@@ -29729,6 +29729,45 @@
    "reason": "Reference lists Condemners, Mighty Cudgel (non-Ex, Lv70) and Agni's Staff greyed. Kuluu's entered list omits all three; its preview list shows them white without apostrophes. Omission is not tied to Ex.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: gamepad button and stick events restart the full idle period",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[0]; reference --padmode-xinput 0 pad press: warning +543.9 s, execute +603.5 s; Kuluu key-drive pad: +540.5 s, +600.5 s; survey-5ef9-w6 2026-12-03",
+   "identity": "november",
+   "reason": ""
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: an NPC event dialog pauses the idle expiry",
+   "status": "different",
+   "bead": "kuluu-next-vxne.49",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[1]; event 615 held open: reference no warning 7.5 min past unpaused time, Kuluu warned at T0+540",
+   "identity": "november",
+   "reason": "Kuluu idle_disconnect gates only on stage != InZone, so an open event dialog does not pause the timer.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Language Filter toggle changes only lines received afterwards",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.37",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[2]; reference: lines keep the mask state they were written with across ON/OFF; Kuluu applies no mask",
+   "identity": "november",
+   "reason": "Kuluu has no Chat Language Filter mask (vxne.37), so the toggle has nothing to apply.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Language Filter ON masks a dictionary term in another player's search comment",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.4",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[3]; reference ON: 'test ???? comment' (mode 204), OFF plain; Kuluu has no search comment text request or viewer",
+   "identity": "november",
+   "reason": "Kuluu does not show other players' search comments (zdd.7.4); mask also needs vxne.37.",
+   "reason_class": "needs-fix"
   }
  ]
 }

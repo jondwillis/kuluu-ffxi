@@ -20310,7 +20310,48 @@
    "owner_bead": "kuluu-next-vxne.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: only chat channels were run; w101 confirmed the dictionary mask on yell and shout only. Other surfaces need the Search and message viewer fixture; prohibited word lists from other players need lock bundle kuluu-next-ak76.",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): search comment branch paired (missing, zdd.7.4); residuals split. | open: only chat channels were run; w101 confirmed the dictionary mask on yell and shout only. Other surfaces need the Search and message viewer fixture; prohibited word lists from other players need lock bundle kuluu-next-ak76.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Set a search comment and a message title with the word; read the Search and message viewer output on the reference and Kuluu with ON and OFF.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   },
+   "scorecard_rows": [
+    "config: Chat Language Filter ON masks a dictionary term in another player's search comment"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Chat Language Filter in the message viewer (From, Title and Message of delivery mail)",
+   "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "reachability": "Needs a delivery-box mail fixture carrying a dictionary term.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Set a search comment and a message title with the word; read the Search and message viewer output on the reference and Kuluu with ON and OFF.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Chat Language Filter whole-line modes 13-16 and 28",
+   "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "reachability": "Identify the message modes, then produce one line of each with a dictionary term.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20709,7 +20750,7 @@
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: Kuluu pad press after the warning cancels the expiry; the reference control-port virtual pad did not reset (attach and south press) and may not feed the guest idle path, so the reference needs a real device or another injection route.",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): matched; reference default XInput seed does not reset (reference-defect, vxne.48); real hardware pad not run. | open: Kuluu pad press after the warning cancels the expiry; the reference control-port virtual pad did not reset (attach and south press) and may not feed the guest idle path, so the reference needs a real device or another injection route.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20718,7 +20759,9 @@
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
    "residual_of": "Config > Global: Auto-Disconnect mouse wheel resets the idle timer",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Auto-Disconnect: gamepad button and stick events restart the full idle period"
+   ],
    "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
@@ -20730,7 +20773,7 @@
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: cutscene and event pause not timed on either client; reference home-point teleport happened untimed. Resume timing after a KO raise also unmeasured.",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): NPC dialog branch paired (different, vxne.49); residuals split. | open: cutscene and event pause not timed on either client; reference home-point teleport happened untimed. Resume timing after a KO raise also unmeasured.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20739,8 +20782,48 @@
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
    "residual_of": "Config > Global: Auto-Disconnect pauses in menus and KO and resumes",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Auto-Disconnect: an NPC event dialog pauses the idle expiry"
+   ],
    "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect after an event ends: restart versus continue of the idle period (client-ended event)",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "reachability": "Client-local: end an event with a client input and time the next warning; the reference gave no warning for 716 s after a server-side release.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
   },
   {
    "family": "config",
@@ -20751,7 +20834,7 @@
    "owner_bead": "kuluu-next-vxne.9.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not run; needs the reference Config toggle after a masked line shows. Kuluu received view also not captured (chat window hidden in the minimum frame).",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): reference half paired; Kuluu has no mask (missing, vxne.37). | open: not run; needs the reference Config toggle after a masked line shows. Kuluu received view also not captured (chat window hidden in the minimum frame).",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20760,7 +20843,9 @@
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
    "residual_of": "Config > Global: Chat Language Filter on yell and shout",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Chat Language Filter toggle changes only lines received afterwards"
+   ],
    "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
