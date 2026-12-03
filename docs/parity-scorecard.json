@@ -23359,9 +23359,9 @@
    "scenario": "Config > Chat Filters: other-player battle lines hide with Attacks by others and Attacks evaded by others ON (Kuluu observer)",
    "status": "different",
    "bead": "kuluu-next-fljh",
-   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (B-others-kuluu-observer)",
+   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (B-others-kuluu-observer); docs/config-chat-filters-paired-observations-w78-20261203.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu shows the other client's hit lines and the monster's lines with rows ON; reference hides them (w36) Kuluu binary fe313e89 predates 664d67ce (1yjl.65) and e36c3ff0 (1yjl.64); re-trial after those land in a survey build.",
+   "reason": "Kuluu shows the other client's hit lines and the monster's lines with rows ON; reference hides them (w36) Kuluu binary fe313e89 predates 664d67ce (1yjl.65) and e36c3ff0 (1yjl.64); re-trial after those land in a survey build. | survey-f8a8-w78 2026-12-03 re-trial on Kuluu 6eeafc36 (after 1yjl.64 and 1yjl.65), each others row alone: still different; see 'Chat Filters others rows 38-41 toggled alone ...'.",
    "identity": "november"
   },
   {
@@ -28273,6 +28273,56 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "The reference prints 'Records of Eminence: Total Successful Synthesis Attempts.'. Kuluu prints 'Records of Eminence: <record>.' with the record name unresolved. Owner 0x8c.5 (record name resolution)."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters 'Special action effects on/by you' (row 13) ON alone hides the own Provoke line during a fight",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "reason_class": "needs-fix",
+   "reason": "Reference: row 13 ON removes the own 'uses Provoke' line (mode 65; the Kuluu peer drew both Provokes, chat_log has none); row OFF shows it; own hits, misses and monster lines stay. Kuluu: row 13 ON still draws the own Provoke 2 of 2.",
+   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (phases R13, K13b)"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters foes rows 32-35 and others special rows 36-37 toggled alone while observing another player's fight: rows 32-36 hide no sampled line, row 37 hides the other player's Provoke",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "reason_class": "needs-fix",
+   "reason": "Rows 32-36 ON alone hide none of the sampled lines (hits, misses, monster lines against the other player, Provoke) in either client. Row 37 ON: the reference hides the other player's 'uses Provoke' (mode 65); Kuluu draws it. No other-player starts-casting line was sampled for row 36.",
+   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (phases A, B, B3)"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters others rows 38-41 toggled alone while observing another player's fight hide its hits, its misses, monster misses on it and monster hits on it",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer: row 38 hides the other player's hits (mode 40), row 39 its misses (41), row 40 monster misses on it (41), row 41 monster hits on it (40); other classes stay. Kuluu observer draws every class with each row ON.",
+   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (phases A, B, B2, B3)"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Log Window default routing under Multi-window Vertical: another player's battle lines and monster lines against it go to Window 1",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": null,
+   "reason": "Default Log lists: the other player's hits, misses and Provoke and the monster's hits, misses, readies and fall against it go to Window 1 only in both clients.",
+   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (routing case R0)"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Log Multi-window Vertical: For Others 'HP/MP others lose' OFF in Window 1 and ON in Window 2 moves monster hits on another player to Window 2; its misses, Provoke and readies stay in Window 1",
+   "status": "different",
+   "bead": "kuluu-next-vxne.14",
+   "reason_class": "needs-fix",
+   "reason": "Reference: monster hits on the other player (mode 40) go to Window 2 only; monster misses on it (41), its Provoke (65), readies (110) and the fall (44) stay in Window 1. Kuluu draws all third-party hits and misses in both windows.",
+   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (routing case R1)"
   }
  ]
 }

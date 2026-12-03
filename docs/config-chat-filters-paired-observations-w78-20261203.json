@@ -1,0 +1,116 @@
+{
+ "bead": "kuluu-next-qqf2",
+ "actor": "survey-f8a8-w78",
+ "date": "2026-12-03",
+ "fixture_group": "two-client-social",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "identity": "Reference: patched build /Volumes/Kuluu/src/xi-ref-chatwin commit 813fd32 (branch kuluu/chat-line-windows-20261203; local change: chat_log returns post-filter lines with mode, windows and split) on pin 4cb22de, game 30261102_0, launcher baseline profile baseline-118nc9_b (empty DAT and texture overrides). Kuluu: target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e (same executable as w64 and w71, built at repo HEAD 62e70cf6; repo HEAD during the trial 764c2b94..2c88a3e4, no rebuild), run-client minimal-ui Reference Minimum 30 FPS, UI Scale 1.0, isolated settings, baseline profile.",
+ "scenario": "xi-trial, South Gustaberg zone 107 (Huge Hornet and Tunnel Worm spawns near 540,-450). Surveyref char 9 (account 1006, reference, WAR75) and Surveynat char 10 (account 1007, Kuluu, WAR8). Not in a party. One character fights a monster; the other stands 7 m away as the observer.",
+ "settings": {
+  "staging": "Kuluu actor Surveynat had in-memory mods REGEN 15, ATT -150, ACC -40 so fights last and it survives; the reference actor needed none. Special action: Provoke (/ja \"Provoke\" <t>) every 31-33 s. Mods ended with the session; char rows restored from before.sql.",
+  "filter_rows": "Every Chat Filters row was set through the Config > Chat Filters list in the observing client (never database bits). Each step toggled exactly one row ON (the previous row OFF), read back from a list screenshot (*_c.png). A change takes effect on leaving the screen; each sample window starts after the menus close.",
+  "log_windows": "Routing cases set Config > Windows > Shared > Multi-window Vertical, then Config > Log > Window 1 / Window 2 > For Others in both clients through the UI. Both clients were reset with Config > Log > Default (Yes) and Multi-window OFF, and verified by screenshot."
+ },
+ "method": "Reference observer: chat_log is post-filter and gives the mode and window of each line; the Kuluu actor's agent chat_line events give the lines that were sent. Kuluu observer: agent chat_line events are pre-filter, so the drawn lines are read by OCR from log-window screenshots taken about every second (crop 1130x165+15+540; both windows in 1150x350+10+360 with Multi-window). A line class counts as hidden when the actor side shows it in the window and the observer draws none. Scripts: drv/phase.py, drv/tog.py, drv/anaB.py, drv/ana2.py.",
+ "observer_modes": "Reference observer modes: other player's hits and monster hits on the other player 40; other player's misses and monster misses on the other player 41; other player's Provoke 65; monster readies 110; monster falls 44. Own Provoke 65; own hits/misses 20/21; monster hits/misses on you 28/29.",
+ "phases": {
+  "A_kuluu_observer_rows_32_41": {
+   "observer": "Kuluu (Surveynat)",
+   "actor": "reference Surveyref",
+   "evidence": [
+    "artifacts/survey-f8a8-w78/phase_A.json",
+    "artifacts/survey-f8a8-w78/ana2_A.json",
+    "artifacts/survey-f8a8-w78/kuluu/A_r32_c.png .. A_r41_c.png, A_base1_c.png"
+   ],
+   "result": "Every row 32-41 ON alone: every pre-filter line class was drawn (drawn = arrived for hits, misses, monster hits and misses on the actor, the actor's Provoke and the monster's readies). Kuluu hides none of rows 32-41."
+  },
+  "B_B2_B3_reference_observer_rows_32_41": {
+   "observer": "reference (Surveyref)",
+   "actor": "Kuluu Surveynat",
+   "evidence": [
+    "artifacts/survey-f8a8-w78/phase_B.json",
+    "artifacts/survey-f8a8-w78/phase_B2.json",
+    "artifacts/survey-f8a8-w78/phase_B3.json",
+    "artifacts/survey-f8a8-w78/anaB_B.json",
+    "artifacts/survey-f8a8-w78/anaB_B2.json",
+    "artifacts/survey-f8a8-w78/anaB_B3.json",
+    "artifacts/survey-f8a8-w78/ref/B_r32_c.png .. B3_base2_c.png"
+   ],
+   "per_row": {
+    "32_attacks_by_foes": "nothing hidden (actor hits 6/6, monster hits on actor 7/7, misses, Provoke shown)",
+    "33_missed_attacks_by_foes": "nothing hidden (monster misses on actor 3/3, monster hits 4->5 incl. history)",
+    "34_attacks_evaded_by_foes": "nothing hidden",
+    "35_damage_taken_by_foes": "nothing hidden",
+    "36_special_actions_started_by_others": "nothing hidden in B and B3 (Provoke 1/1, hits, misses, falls); no other-player starts-casting or readies line was sampled",
+    "37_special_action_effects_by_others": "actor's Provoke (mode 65) hidden 1->0; hits, misses and monster lines stay",
+    "38_attacks_by_others": "actor's hits (mode 40) hidden 5->0; monster hits on actor, misses and Provoke stay",
+    "39_missed_attacks_by_others": "actor's misses (mode 41) hidden 3->0; hits, monster hits and Provoke stay",
+    "40_attacks_evaded_by_others": "monster misses on the actor (mode 41) hidden 1->0 (B3); in B2 none occurred; actor misses stay",
+    "41_damage_taken_by_others": "monster hits on the actor (mode 40) hidden 6->0; actor hits, misses and Provoke stay",
+    "base_rows_off": "base0, base1 (row 41 OFF) and base2 (row 40 OFF): every class shown"
+   }
+  },
+  "R13_reference_row13": {
+   "observer": "reference (own lines)",
+   "evidence": [
+    "artifacts/survey-f8a8-w78/phase_R13.json",
+    "artifacts/survey-f8a8-w78/ref/R13_lines.json",
+    "artifacts/survey-f8a8-w78/ref/R13_r13_c.png",
+    "artifacts/survey-f8a8-w78/ref/R13_off13_c.png",
+    "artifacts/survey-f8a8-w78/ref/fix2_c.png",
+    "artifacts/survey-f8a8-w78/events.jsonl (Kuluu peer view)"
+   ],
+   "result": "Row 13 OFF (base13): own 'Surveyref uses Provoke on the Huge Hornet.' (mode 65) shown 2/2. Row 13 ON (r13): the Kuluu peer drew both Provokes; the reference chat_log has none. Own hits/misses and monster lines stay. The off13 step is void: the list cursor had reset to row 1, Say toggled ON and row 13 stayed ON (R13_off13_c.png); fixed by fix2 before phase B."
+  },
+  "K13b_kuluu_row13": {
+   "observer": "Kuluu (own lines)",
+   "evidence": [
+    "artifacts/survey-f8a8-w78/phase_K13b.json",
+    "artifacts/survey-f8a8-w78/ana2_K13b.json",
+    "artifacts/survey-f8a8-w78/ocr/mK13.png",
+    "artifacts/survey-f8a8-w78/ocr/mK13r.png"
+   ],
+   "result": "Row 13 ON alone (list crop r13 ON): own 'Surveynat uses Provoke on the Huge Hornet.' drawn 2/2; OFF drawn 1/1. Kuluu does not consume row 13."
+  },
+  "R0_K0_routing_default_vertical": {
+   "evidence": [
+    "artifacts/survey-f8a8-w78/ref/R_routing_lines.json (seq 1700-1774)",
+    "artifacts/survey-f8a8-w78/ref/n7.png",
+    "artifacts/survey-f8a8-w78/kuluu/kn6_t.png"
+   ],
+   "result": "Multi-window Vertical, default Log lists: the other player's battle lines and monster lines against it (modes 40, 41, 65, 110, 44) go to Window 1 only in the reference; Kuluu draws them in Window 1. Matched."
+  },
+  "R1_K1_routing_for_others_hpmp_lose": {
+   "evidence": [
+    "artifacts/survey-f8a8-w78/ref/R_routing_lines.json (seq 1775-1825)",
+    "artifacts/survey-f8a8-w78/ref/n14.png",
+    "artifacts/survey-f8a8-w78/ref/n16.png",
+    "artifacts/survey-f8a8-w78/ref/n17.png",
+    "artifacts/survey-f8a8-w78/kuluu/kn13_t.png",
+    "artifacts/survey-f8a8-w78/kuluu/kn15_t.png",
+    "artifacts/survey-f8a8-w78/kuluu/kR1_3.png",
+    "artifacts/survey-f8a8-w78/ocr/kR1_3c.png"
+   ],
+   "setting": "Window 1 For Others 'HP/MP others lose' OFF, Window 2 same row ON, all other rows default.",
+   "reference": "Monster hits on the other player (mode 40, also the 'uses Sharp Sting. Surveynat takes 3 points' line) go to Window 2 only (28 lines). Monster misses on the other player (41), its Provoke (65), monster readies (110) and falls (44) stay in Window 1 only. Seq 1781-1787 show windows [] while Window 1 was OFF and Window 2 not yet ON.",
+   "kuluu": "Both windows draw the same third-party lines: monster hits and misses on Surveyref appear in Window 1 and in Window 2.",
+   "result": "different: Kuluu does not route third-party lines by the For Others row (Bead kuluu-next-vxne.14)."
+  }
+ },
+ "results": {
+  "row13": "different (needs-fix, kuluu-next-fljh)",
+  "rows32_37": "different (needs-fix, kuluu-next-fljh): rows 32-36 hide nothing in either client for the sampled lines; row 37 hides the other player's Provoke only in the reference",
+  "rows38_41": "different (needs-fix, kuluu-next-fljh): each row hides its class only in the reference",
+  "routing_default_vertical_third_party": "matched",
+  "routing_for_others_hpmp_lose": "different (needs-fix, kuluu-next-vxne.14)"
+ },
+ "limits": [
+  "Row 36: no other-player starts-casting or readies line was sampled; only its no-effect on hits, misses and Provoke is paired.",
+  "Rows 32-35: the observer was not engaged, so the monster was not its foe; foe rows with a monster engaged by the observer's party are not covered.",
+  "Routing: only For Others 'HP/MP others lose' was moved; the other For Others rows, the For Self rows other than evade, and System and Chat routing beyond earlier trials are not paired.",
+  "anaB classifies a joined 'uses <skill>.\\n<target> takes N points' line as S_foe_special_effect on the actor side and as other text on the reference side; counts of that class (for example 2->0 in B3 r40) are a classifier artifact, not a filter result.",
+  "w71 staged rows 40-41 by database bits and saw modes 40/41 kept; those were the other player's own lines (rows 38-39 OFF), so this record does not contradict it."
+ ],
+ "menu_drive_notes": "The reference Chat Filters list cursor resets to row 1 on each open; tog.py reads the drawn cursor before moving. The Kuluu list cursor is remembered and not drawn (kuluu/rowcur). While engaged, Kuluu keeps a battle action menu open and '-' does not open Commands; disengage first. OrbStack ran out of ephemeral ports during long control-port polling; drv/retry.py retries.",
+ "fixture_restore": "artifacts/survey-f8a8-w78/before.sql (sha256 8ca7573ffdc3e7bad3a26f71cc3a276ef627b0afacf61171e11a4d31cd7251f1) restored for charid 9,10 and accounts 1006,1007; after.sql is byte identical. Both clients shut down with /shutdown; no accounts_sessions rows remained."
+}
