@@ -1,0 +1,37 @@
+{
+ "id": "effects-plan-b-paired-observations-20261202",
+ "worker": "survey-f8a8-w41",
+ "date": "2026-12-02",
+ "recipes": [
+  "plan-b-item-effects-mithra99",
+  "plan-b-abilities-and-levelup-mithra99",
+  "plan-b-skirt-dress-mithra99"
+ ],
+ "result": "no paired observation obtained; no gap closed, split or scored",
+ "fixture": {
+  "pair": "sv8 (chars 26 Lobbyrone, 28 Lobbykone; accounts 1021, 1022)",
+  "restored": true,
+  "restore_check": "gen_restore.py from the before-dump; char_inventory slots 18-30 and char_look.race=1 read back as before. Race was never changed."
+ },
+ "item_effects": {
+  "state": "blocked-on-reference-drive",
+  "observed": [
+   "!additem for 5881 4181 4183 5725 6190 6268 6457 5882 succeeded on both characters; the Items menu lists them.",
+   "Marine Bliss captured twice on both clients (cap mb1, mb2): no effect visible.",
+   "Reference control chat_send of /item (name and numeric forms) produced no log line, no effect, and no inventory change.",
+   "Reference chat_input set to /item text and entered: the line stays in the input and is not submitted.",
+   "Reference main menu opens with the - key (Items is fourth). Items > Flarelet > Use is reached, but further enter presses (80 and 250 ms holds) did not advance or use the item; quantity stayed 5 in the database.",
+   "Kuluu agent Chat sends /item as public say text (no slash-command path); the key-drive typing route was not completed."
+  ],
+  "needs": "A reference path that executes the Use confirm (target prompt or enter handling) and a Kuluu key-drive slash line. Gaps 644, 646, 706, 710, 510, 637 stay open and unchanged."
+ },
+ "abilities_and_levelup": {
+  "state": "not-run",
+  "reason": "Ability use needs the same reference menu or slash path that item use lacks; both characters are already RNG 99 (mjob 23)."
+ },
+ "skirt_dress": {
+  "state": "not-run",
+  "reason": "Equip needs the reference Equipment menu path; not reached. Gap 633 unchanged."
+ },
+ "gaps_changed": []
+}
