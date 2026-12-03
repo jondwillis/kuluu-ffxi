@@ -28,6 +28,8 @@ class FakeReference:
         cmd, a = req["cmd"], req["args"]
         self.seen.append((cmd, a))
         if cmd == "key":
+            if self.held and not a.get("down"):
+                self.yaw += self.sign * (1 if self.held == "right" else -1) * cv.ARROW_RAD_PER_FRAME * cv.KEY_LATENCY_FRAMES
             self.held = (a["key"] if a.get("down") else None)
         elif cmd == "wait":
             if self.held:
