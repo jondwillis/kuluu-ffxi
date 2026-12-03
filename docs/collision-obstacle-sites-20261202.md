@@ -46,3 +46,12 @@ Zone 232 is Port San d'Oria, 230 is Southern San d'Oria. The recording named the
 The best low-rim site is in zone 230, so the zone is unresolved.
 Stay with the live walk in kuluu-next-qi9c acceptance 3 to pick the one that looks like a fountain.
 Dumps for re-run are `artifacts/survey-f8a8/w25/z230.tri` and `z232.tri` (untracked, use `--triangles`).
+
+## Verification (survey-f8a8-w31, 2026-12-03)
+
+- The zone 230 site is the Southern San d'Oria fountain basin. Both clients render the same round basin from stand 130.72, 0, 88.01 rot 115.
+- `!pos X H Z zone` has no rotation argument and resets the reference camera and heading to 0.
+- Stage rotation with the `chars.pos_rot` column and a relog, or start west of the basin and walk.
+- The control state reports x, y (the `!pos` Z depth) and z (height). Heading in rad is the rotation byte times 2 pi / 256.
+- Paired walk from 109.2, 0, 86.0 heading 0: see docs/convex-wall-fountain-paired-observations-20261202.json.
+- The zone 232 stepped rims were not walked.

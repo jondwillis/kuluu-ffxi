@@ -1,0 +1,127 @@
+{
+ "bead": "kuluu-next-qi9c",
+ "also_for": [
+  "kuluu-next-0cy.11",
+  "kuluu-next-0cy.13",
+  "kuluu-next-ctw2.3",
+  "kuluu-next-vxne.15",
+  "kuluu-next-1tch"
+ ],
+ "recorded": "2026-12-03",
+ "actor": "survey-f8a8-w31",
+ "identities": {
+  "host": "JonathaMini8044, reference and Kuluu on one host under heavy load",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de (reference/xi-on-anything pin), launcher baseline profile, launch baseline-2x5q090t",
+  "kuluu_commit": "c784921b (HEAD; binary target/debug/kuluu sha256 3892f7ad..., built before the session, not rebuilt)",
+  "settings": "Kuluu: scripts/run-client.py, Minimum graphics, 30 FPS. Reference: baseline profile, 1280x720.",
+  "accounts": "Reference sv4ref1114 Surveyfour (charid 15); Kuluu sv4nat1114 Surveyfoun (charid 16); xi-trial.",
+  "fixture": "chars rows for charids 15 and 16 staged to zone 230 and restored after the trial (artifacts/survey-f8a8/w31/restore.sql)."
+ },
+ "site_verification": {
+  "zone": 230,
+  "name": "Southern San d'Oria",
+  "centre": [
+   119.94,
+   88.01
+  ],
+  "radii": [
+   4.78,
+   3.92
+  ],
+  "result": "At stand 130.72,0,88.01 rot 115 both clients render the same round basin (artifacts/survey-f8a8/w31/fountain-ref*.png, kul-start.png). Zone 232 stepped rims (stand -4.23,-8,22.36 rot 118) were not walked.",
+  "conventions": "!pos X H Z zone has no rotation argument and resets the reference camera and heading to 0. Rotation is staged through chars.pos_rot and a relog. The reference control state reports x, y (= !pos Z depth) and z (height); heading rad = rotbyte*2pi/256; movement direction is (cos h, -sin h) in (x, ctrl y). Kuluu world_input reports published_self_pose with a heading byte."
+ },
+ "scenario": "Stand (109.2, 0, 86.0) heading 0 in zone 230 west of the fountain, hold W 6 s, release, 2 s tail. Kuluu camera yaw set to match. 3 reference runs, 3 Kuluu runs (kul-k0 was a short calibration run and is not counted).",
+ "cases": {
+  "convex_slide": {
+   "reference_runs": {
+    "ref-w1": {
+     "end": [
+      134.09,
+      74.86
+     ],
+     "end_heading_rad": 0.44,
+     "peak_heading_rad": 0.8,
+     "samples": 124
+    },
+    "ref-w2": {
+     "end": [
+      134.17,
+      74.86
+     ],
+     "end_heading_rad": 0.44,
+     "peak_heading_rad": 0.8,
+     "samples": 133
+    },
+    "ref-w3": {
+     "end": [
+      134.13,
+      74.79
+     ],
+     "end_heading_rad": 0.45,
+     "peak_heading_rad": 0.8,
+     "samples": 133
+    }
+   },
+   "kuluu_runs": {
+    "kul-k1": {
+     "end": [
+      121.84,
+      81.34
+     ],
+     "end_heading_rad": 0.0,
+     "peak_heading_rad": 0.0,
+     "samples": 181
+    },
+    "kul-k2": {
+     "end": [
+      127.41,
+      86.09
+     ],
+     "end_heading_rad": 0.0,
+     "peak_heading_rad": 0.0,
+     "samples": 210
+    },
+    "kul-k3": {
+     "end": [
+      121.68,
+      81.34
+     ],
+     "end_heading_rad": 0.0,
+     "peak_heading_rad": 0.0,
+     "samples": 256
+    }
+   },
+   "reading": "Reference: all 3 runs slide the same path to (134.1,74.8) with heading rising to 0.8 and settling at 0.44-0.45, which is the tangent direction. Kuluu: all 3 follow the same path up to about (120,81.8), then 2 runs stick near (121.7-121.8,81.3) and 1 wanders to (127.4,86.1). Kuluu published heading stays 0.0 in every run. Kuluu rendered facing was not sampled."
+  },
+  "speed": "Free-run speed matched this time (reference about 4.47 u/s, Kuluu about 4.3 u/s before contact), so the 1.66 u/s in 0cy.13 was host load, not a client difference."
+ },
+ "rows": [
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-0cy.11"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-0cy.11"
+  }
+ ],
+ "slider_range_pair": {
+  "reference": "Live readback (docs/reference-readback-results-20261202.md): Models 0x3c 25-50 step 1 default 50; Clipping 0x3e 0-25 step 1 default 25.",
+  "kuluu": "Page definitions kuluu-render/src/hud/config_page/pages/misc.rs and misc2.rs declare the same ranges and defaults. Not observed live; the existing slider row stays with vxne.6.",
+  "open": "Which actors count toward the model limit and the drop order need a crowd (kuluu-next-gqop). The Clipping effect on Kuluu fog has no readback."
+ },
+ "unresolved": [
+  "Kuluu rendered facing during the fountain slide (self_facing trace not collected).",
+  "90-degree tangent, request yaw and seam kick cases.",
+  "Zone 232 stepped-rim candidate not walked.",
+  "Crowd membership at the Models limit."
+ ]
+}
