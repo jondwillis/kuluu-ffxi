@@ -1,0 +1,41 @@
+{
+ "bead": "kuluu-next-f6s0.18.54",
+ "worker": "survey-f8a8-w27",
+ "date": "2026-12-02",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, baseline profile, game 30261102_0",
+  "kuluu": "Minimum graphics, 30 FPS, run-client.py",
+  "server": "xi-trial, leased pair jwref1102 (Shadecheck, charid 7) and jwnat1102 (Shadenative, charid 8)"
+ },
+ "note": "Supplemental to docs/solo-event-scene-paired-observations-20261202.json (survey-scene2). Raw logs and frames stay in artifacts/survey-f8a8-w27 (untracked).",
+ "cases": {
+  "7f34-00-event-597": {
+   "scene": "Southern San d'Oria event 597 (Authere, BrothersCS 1); final line Trion 'Ah-choo!' (7F 34 00 then 7F 31)",
+   "reference": "Menu cleared at 51.43 s; 'Trion : Ah-choo!' logged at 53.04 s (mode 150 then 152); the next rem4li2 line window opened at 54.47 s. No key was sent between 50.57 s and 56.14 s, so the sneeze line closed without input within 1.43 s.",
+   "kuluu": "Event dialog 'Trion: Ah-choo!' appeared at 29.34 s and was still held when sampling ended at 70 s with no input (hold-dialog, screenshot at 40.0 s).",
+   "verdict": "different; confirms the survey-scene2 7F 34 00 observation on a second event. Needs-fix bead kuluu-next-f6s0.18.56."
+  },
+  "chat-log-segments-event-6013": {
+   "reference": "Stored in docs/event-prompt-codes-paired-observations-20261202.json: whole line mode 150 at 1.03 s, segment B mode 152 at 2.98 s.",
+   "kuluu": "Event 6013 start: cutscene_started 0.004 s, first event_dialog at 1.20 s (Bountibox, whole part A text as one prompt).",
+   "verdict": "Kuluu half collected; no log-mode lines come from the agent socket, so log-line timing stays with survey-scene2 row. No new row."
+  },
+  "promptless-home-point-8700": {
+   "reference": "Zone 235 Home Point #1 event 8700. Enter at 0.49 s; registration text logged (mode 151 and 190) at 3.02 s; rem4li2 menu at 3.14 s. After Enter: rem4li2 cleared at 1.03 s, query menu at 2.16 s with the help text logged at 2.20 s (about 1.65 s from Enter to the help line).",
+   "kuluu": "First event_dialog (registration text) at 0.93 s after talk; Enter-driven help dialog at 8.78 s and the menu dialog at 8.81 s in the same run (driver sampling at 2.3 s per screenshot).",
+   "verdict": "Timing gap noted: the reference shows its menu 2.2 s after the help line starts; Kuluu pairs the help text and menu in one tick. Within the tolerance of the survey-scene2 matched row; no new row."
+  },
+  "camera-mode-6-event-175-zone-80": {
+   "route": "Zone 80, !cs 175 80 72 (the NPC 684 trigger fails: !gotoid 17105580 'has not been given coordinates').",
+   "reference": "Screenshots at 4.2 s plaza, 9.2 s black (fade), 14.0 s interior doorway shot with the player facing a figure; Mayakov line 'Ah, Shadecheck! Gorgeouth to lay eyeth!' logged at 19.26 s (mode 150 then 152); rem4li2 at 19.37 s.",
+   "kuluu": "The first frames show the plaza with 'Event skipped.' in the log; later frames show a dark exterior world with Mayakov and a floating glow from an overhead camera, dialog box 'Enter to continue'. Mayakov dialog at 9.9 s (about 9.4 s earlier than the reference).",
+   "verdict": "different; needs-fix kuluu-next-dwfc.5.1. Frames: artifacts/survey-f8a8-w27/ref/rcs175-sheet.png and kuluu/k175-sheet.png."
+  }
+ },
+ "blocked": {
+  "camera-mode-2-event-955": "Reference client lost its server connection (FFXI-3001 after a same-zone !zone during an event) before this scene ran. Relaunch needs the FFXI-3201 reservation wait; left as the open residual.",
+  "title-loop": "Needs both clients relaunched with no character; the existing capture exists from survey-fx5 (see gap state). Not rerun because the reference session was lost.",
+  "weather-0x77-0x78": "Skipped by instruction (needs the lock server, bundle kuluu-next-4y3c)."
+ },
+ "fixtures": "chars rows for charid 7 and 8, char_vars and char_inventory restored; readback identical to the saved dump."
+}

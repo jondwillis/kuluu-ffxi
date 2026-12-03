@@ -26108,6 +26108,16 @@
    "reason": "The reference fades, then shows an establishing plaza shot until the Lilisette line at 11.2 s; Kuluu goes black with only the dialog box until its Lilisette line. Cause is not isolated; the Bead covers camera route attach modes and the owner must confirm the black frame stems from them."
   },
   {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/solo-event-scene-supplement-paired-observations-20261202.json#cases.camera-mode-6-event-175-zone-80",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference fades to an interior doorway shot and shows the Mayakov line at 19.3 s; Kuluu shows a dark overhead exterior frame and the line at 9.9 s. The Bead covers camera route attach modes."
+  },
+  {
    "family": "communication",
    "scenario": "Observer view of /bow by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
    "status": "matched",

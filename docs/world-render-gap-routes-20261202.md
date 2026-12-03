@@ -276,3 +276,25 @@ Route: plan B with a race and sex that accepts the dress model.
 
 Return `!pos`, job, level, spells, items and added experience to the pre-run values from the lease fixture
 record. Return weather and server time on the lock server.
+
+## Corrections and staging recipes (survey-f8a8-w34)
+
+Plans A and B are now executable recipes in `docs/trial-staging-recipes-20261202-w34.json`. Each recipe lists the
+lease pair, the GM command list, the expected effect, the dump tables and the restore. Corrections to this file:
+
+- Plan A needs four job passes. Curaga 7, Cura 93, Esuna 95 and Sneak 137 are WHM only. Bar-thunder 64, Enblizzard 101,
+  Blaze Spikes 249 and Ice Spikes 250 are RDM only. Preludes 401 and 402 are BRD (31, 71). Wild Carrot 578, Reactor Cool 613,
+  Triumphant Roar 655 and Orcish Counterstance 696 are BLU and need the Blue Magic set menu.
+- Warp 261 and Regen 108 and Refresh 109 are dropped (no gap). Cura II 474 and Cura III 475 share Cura's animation 298 and file.
+- Spell animation is not the spell id for 93 (298), 95 (300), 137 (499), 401 (400), 402 (401), 578 (640), 613 (742),
+  655 (789), 696 (851). The effect file is 0xAF0 + animation.
+- Position tracks (dwfc.5.13) are reachable: Bar-thunder, Blaze Spikes, Preludes, Wild Carrot (h80 said none).
+- Wing Gorget 13144 has no item_usable row and plays no effect. Konron Hassen 4183 and Goshikitenge 5725 carry stage 0x15
+  and position tracks, not kind or stage 0x23. Stage 0x23 in plan B is Instant Warp 4181 only. These 0x15 items are
+  self-use, so the 0x15 proxy does not wait on rpig except for Fira and Aera.
+- Distortion generators are in Aquaveil, Sneak, Preludes, Orcish Counterstance, Marine Bliss and Mikage. Reactor Cool 613
+  and Triumphant Roar 655 carry the 0x22 stage, not a distortion generator.
+- File 3310 (level-up) is a file id, not an item id. Item 3310 is Barrier Module II. Use `!changejob NIN 98` then `!givexp`.
+- Decennial Dress 10252 race mask is 0xD4: Hume F, Elvaan F, Tarutaru F, Mithra. Use Mithra pair 44/45 (or 48/49, 50/51).
+- Chars 44 and 45 have a full inventory (30 rows, cap 30). The recipe frees slots 18 to 29 by SQL first.
+- Instant Warp glyph items 4187 to 4190 share file 4992, so they are not a second motion-loop sample.
