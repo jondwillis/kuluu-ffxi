@@ -115,21 +115,18 @@ mod tests {
         };
         let mut id = [0u8; 16];
         id[..10].copy_from_slice(b"_ron_w10_m");
-        let one = zone_lod_response(Some(&readout), Some(id));
+        let one = response(Some(&readout), Some(id));
         assert_eq!(one["status"], "ok");
         assert_eq!(one["placements"].as_array().unwrap().len(), 1);
         assert_eq!(one["placements"][0]["level"], "medium");
         assert_eq!(one["placements"][0]["thresholds"]["near"], 30.0);
         assert_eq!(
-            zone_lod_response(Some(&readout), None)["placements"]
+            response(Some(&readout), None)["placements"]
                 .as_array()
                 .unwrap()
                 .len(),
             2
         );
-        assert_eq!(
-            zone_lod_response(None, None)["status"],
-            "resources_unavailable"
-        );
+        assert_eq!(response(None, None)["status"], "resources_unavailable");
     }
 }
