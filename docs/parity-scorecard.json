@@ -28783,12 +28783,13 @@
   },
   {
    "scenario": "Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-vxne.37",
-   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
-   "reason": "Reference half observed (w101): the term is masked in shout and yell with the sender kept. Kuluu received view not captured; reopened by survey-962a 2026-12-03 until a paired Kuluu capture exists.",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json. | Kuluu half: docs/survey-4ce9-w2-chat-filters-20261203.json gap 1 (survey-4ce9-w2 2026-12-03, reference xi-ref-chatwin 813fd32 on pin 4cb22de baseline, game 30261102_0, chars 9/10)",
+   "reason": "Reference (w101) masks the term as '?????' and keeps the sender; Kuluu (w2) draws the term unmasked. Kuluu has no language filter consumer.",
    "family": "config",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "config",
@@ -29109,6 +29110,26 @@
    "reason": "Reference '/target <me>' selects self; Kuluu does not retarget (targeting by own name works).",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters foes row 36 OFF hides the foe readies line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.76",
+   "evidence": "docs/survey-4ce9-w2-chat-filters-20261203.json gap 2 (survey-4ce9-w2 2026-12-03, reference xi-ref-chatwin 813fd32 on pin 4cb22de baseline, game 30261102_0, chars 9/10)",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the mode-110 readies line with row 36 OFF (2/2); Kuluu draws it under every setting.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Log Window 1/2 routing of For Others resist and system lines",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.47",
+   "evidence": "docs/survey-4ce9-w2-chat-filters-20261203.json gap 3 (survey-4ce9-w2 2026-12-03, reference xi-ref-chatwin 813fd32 on pin 4cb22de baseline, game 30261102_0, chars 9/10)",
+   "reason_class": "needs-fix",
+   "reason": "Reference routes 69/41 to Window 1 and 40/110/112/122 to Window 2, reset by Log > Default; Kuluu has one log window.",
+   "identity": "november"
   }
  ]
 }

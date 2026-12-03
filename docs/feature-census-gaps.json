@@ -19270,7 +19270,7 @@
    "owner_bead": "kuluu-next-vxne.9.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: reference half captured by survey-f8a8-w101 (dictionary term masked in shout and yell, sender kept); the Kuluu received view was not captured (chat window hidden in the minimum frame), so the pairing is incomplete. Rerun with the reference sending /sh and /y and a Kuluu chat-log capture.",
+   "state": "scored: survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json): Kuluu half captured (term unmasked); row now different/needs-fix on vxne.37",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -19626,7 +19626,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
-   "state": "open: split 2026-12-03 survey-f8a8-w99; the readies line (mode 110) was drawn once and no row was toggled against it; rows 32-35 target text beyond party-fight hits and misses was not isolated; chatfilters_1 bits 0-1 not staged. | 2026-12-03 survey-962a: needs removed; reachable on xi-trial with the w99 fixture (chars 9/10, South Gustaberg party fight), no lock bundle required.",
+   "state": "scored: survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json): row 36 paired; residuals split",
    "reason": "Needs a monster that readies repeatedly and a non-party foe line; stage chatfilters_1 on the leased char only and restore.",
    "residual_of": "Config > Chat Filters foes rows 32-35 ON alone in a party fight, and row 36 with another player's starts-casting line",
    "triage": {
@@ -19634,7 +19634,9 @@
     "provider": "reachable-with-staging",
     "discovered": "2026-12-03 survey-f8a8-w99 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "config: Chat Filters foes row 36 OFF hides the foe readies line"
+   ]
   },
   {
    "family": "config",
@@ -19666,7 +19668,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
-   "state": "open: residual of the w100 routing pairing; Slow on the hornet produced no resist line and System rows were not triggered",
+   "state": "scored: survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json): For Others resist and system routing paired; residuals split",
    "reason": "Cause a resisted spell and System-row lines (battle messages, calls for help, basic system messages) and compare which window draws them.",
    "residual_of": "Config > Log Window 1/Window 2 routing of For Others beneficial and detrimental rows and For Self rows other than evade",
    "triage": {
@@ -19674,7 +19676,9 @@
     "provider": "reachable-with-staging",
     "discovered": "2026-12-03 survey-f8a8-w99 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "config: Log Window 1/2 routing of For Others resist and system lines"
+   ]
   },
   {
    "family": "config",
@@ -19955,6 +19959,50 @@
    "scorecard_rows": [
     "slash-commands: /target <me> selects self"
    ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w2 did not stage chatfilters_1 bits 0-1",
+   "residual_of": "config: Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-1yjl.76",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: rows 30-35 hid nothing in the w2 skill sequence; party-state samples ended at a reference crash",
+   "residual_of": "config: Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log Window 1/2 routing of For Self resist rows",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-vxne.47",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w2 tested For Others only",
+   "residual_of": "config: Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
+   "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log Window 1/2: System rows flipped between Window 1 and Window 2",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-vxne.47",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w2 did not flip the System rows",
+   "residual_of": "config: Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
+   "scorecard_rows": []
   }
  ]
 }
