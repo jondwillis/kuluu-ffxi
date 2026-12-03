@@ -2638,7 +2638,7 @@
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved.",
    "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)",
-   "needs": "kuluu-next-f6s0.27.8.5",
+   "needs": "kuluu-next-9mxi",
    "scorecard_rows": [
     "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
     "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour"
@@ -14314,7 +14314,7 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture ancestry-moogle-talk-479-480 (7 presets). Inspection event is not separately identified; sweep presets and record which opens the inspection list. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: inspection inside events 832/479/579, lines 12254-12257, 12260, 12261; 12258/12259 (item list) probably server-sent. Live trial needed.",
-   "needs": "kuluu-next-f6s0.28.22",
+   "needs": "kuluu-next-9mxi",
    "scorecard_rows": [
     "npc: Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines",
     "npc: Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths"
