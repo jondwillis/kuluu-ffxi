@@ -19860,10 +19860,10 @@
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: parameter meanings of events 1034-1039 are unknown, so no synthetic body can produce a valid recipe or reinforcement. Unknown input: the argument layout (item ids, unit counts, matter) of each event. Next task: read the layout from the pinned event handlers and the DAT text, then build fixtures.",
+   "state": "open | 2026-12-03 survey-4ce9-w12: parameter meanings of events 1034-1039 are unknown, so no synthetic body can produce a valid recipe or reinforcement. Unknown input: the argument layout (item ids, unit counts, matter) of each event. Next task: read the layout from the pinned event handlers and the DAT text, then build fixtures. | 2026-12-03 survey-4ce9-w20: layouts decoded in docs/limbus-furnace-event-params-20261203.md (499cef63). Remaining: fixture onEventUpdate must reply updateEvent(1|0) and settle; then a 4y3c lock-hold member. | 2026-12-03 survey-4ce9-w23: fixture synProbe route with onEventUpdate settlement landed (83a6589a); ready as 4y3c runsheet chunk 3 member synProbe.",
    "residual_of": "content: Limbus furnace: craft and reinforce equipment with area units and matter",
    "reachability": "synthetic-provider: fixture limbus-furnace-temenos-1033-1039 exists with unqualified parameters",
-   "needs": "kuluu-next-4y3c | 2026-12-03 survey-4ce9-w20: layouts decoded in docs/limbus-furnace-event-params-20261203.md (499cef63). Remaining: fixture onEventUpdate must reply updateEvent(1|0) and settle; then a 4y3c lock-hold member. | 2026-12-03 survey-4ce9-w23: fixture synProbe route with onEventUpdate settlement landed (83a6589a); ready as 4y3c runsheet chunk 3 member synProbe."
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "content",
