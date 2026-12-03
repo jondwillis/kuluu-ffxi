@@ -4776,7 +4776,8 @@
    "evidence": "Region Info Colonization row covers the map, not assignments.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 3 -> one-shot Region Info callback 0x101e9830) + b (assignment NPCs use generic event menus). no-provider (no NPC scripts). Recipe: event overlays coalition-task-delegator-2007, delve-forri-porri-7600, skirmish-ornery-dhole-7599; mode 3 trial on Bead kuluu-next-f6s0.27.65. Generic rows include the needs-fix 'npc: One dialogue line shown at a time'.",
    "observation_2026_12_02": "survey-e1c4-zz2 static research docs/adoulin-assignments-research-20261202.md (a1382df4): Currencies 2 request/one-shot 0x118, Coalition journal ports 0x100/0x108 and ready mask, Task Delegator and exchange lines, entry prompts are field dialog, timer is the shared 0x075 box; Beads kuluu-next-zdd.26.3 kuluu-next-f6s0.27.59.1, trial kuluu-next-f6s0.27.59.2; earlier r1 doc lines 12137/12314 corrected (spoils-information service)",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-4y3c",
+   "observation_2026_12_02_w53": "survey-f8a8-w53 2026-12-02: Western Adoulin Task Delegators (2007/2009/2011/2012), Forri-Porri 7600 and Ornery Dhole 7599 paired, all matched (kuluu-next-f6s0.27.59.2). Delve entry, Skirmish entry and Coalition journal remain unpaired; gap stays open."
   },
   {
    "family": "content",
@@ -4910,7 +4911,8 @@
     "content: Maze voucher change asks notice 246 and clears runes on Yes",
     "content: Maze picker close sends c2s 0x0D8 only after a change"
    ],
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-4y3c",
+   "observation_2026_12_02_w53": "survey-f8a8-w53 2026-12-02: reference Shopfront event 20001 order prompt observed (docs/lock-bundle-4y3c-paired-observations-w53-20261202.json); picker lists not reached, Kuluu half not run; gap stays open."
   },
   {
    "family": "content",
@@ -14408,7 +14410,8 @@
     "npc: Festive Moogle: red Pell equipment list and selected-item card"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; furnace is an event actor (Temenos 1033-1039, Apollyon 132-145); units arrive in 0x118.",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-4y3c",
+   "observation_2026_12_02_w53": "survey-f8a8-w53 2026-12-02 docs/lock-bundle-4y3c-paired-observations-w53-20261202.json: events 1033-1039 paired in Temenos. 1033 matched; 1034 menu placement, 1035-1038 empty-name text and 1039 numeric prompt differ (needs-fix, kuluu-next-f6s0.27.40). Trade, creation and reinforcement outcomes remain unproducible; gap stays open."
   },
   {
    "family": "content",

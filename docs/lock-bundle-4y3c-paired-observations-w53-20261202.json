@@ -1,0 +1,104 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w53",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "lock server xi-survey; evidence is synthetic provider, not LSB-produced behaviour.",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (commit 4cb22de, game 30261102_0), baseline profile, FFXI_FX_* all 0, control port 54530",
+  "kuluu": "target/debug/kuluu, Minimum graphics, 30 FPS, key-drive port 54630",
+  "characters": "Reference Surveysevr (sv7ref1114), Kuluu Surveysevn (sv7nat1114); each GM command sent once.",
+  "evidence_dir": "artifacts/survey-f8a8-w53/ (gitignored): ref/ and kuluu/ frames, kuluu/events.jsonl",
+  "limits": "Not run in this hold: Einherjar (.27.69.2-.4), mob overlays (.27.61.1, zones 82/81/65/37), fishing (dwfc.2.2, dwfc.2.3, .29.4), Campaign reference half (.27.61, .61.5), Trust Ascension reference half (.27.2.5). Cause: hold time and session budget, not a fixture failure. Temenos coffers #1 and #2 (.27.41): neither client reacted to Talk (reference target call rejected the coffer index, Kuluu showed no dialog); coffers #3, #4 and Apollyon coffer 1 not tried; no row scored. Maze (.27.58) reference half saw only the Shopfront order prompt, not the picker lists; the existing picker rows stay missing."
+ },
+ "scenarios": [
+  {
+   "id": "western-adoulin-task-delegators",
+   "member_bead": "kuluu-next-f6s0.27.59.2",
+   "result": "matched",
+   "reference_and_kuluu": "Events 2007, 2009, 2011 and 2012 in zone 256 (npc ids 17825848-51). Reference and Kuluu print the same greeting, the per-delegator coalition line (Pioneers', Inventors', Mummers' Coalition), the unregistered-pioneer refusal and the farewell lines.",
+   "scorecard_rows": [
+    "content: Western Adoulin Task Delegator greetings and unregistered-pioneer refusal lines (events 2007, 2009, 2011, 2012)"
+   ],
+   "frames": "ref/ad-td*; kuluu/ad-td*"
+  },
+  {
+   "id": "western-adoulin-forri-porri",
+   "member_bead": "kuluu-next-f6s0.27.59.2",
+   "result": "matched",
+   "reference_and_kuluu": "Event 7600 at 59.3 -0.75 -68.5. Both clients print the Pioneer's Badge question (badge name highlighted) and the colonization refusal line.",
+   "scorecard_rows": [
+    "content: Western Adoulin Forri-Porri Pioneer's Badge refusal lines (event 7600)"
+   ],
+   "frames": "ref/ad-fp-*; kuluu/ad-fp-*"
+  },
+  {
+   "id": "western-adoulin-ornery-dhole",
+   "member_bead": "kuluu-next-f6s0.27.59",
+   "result": "matched",
+   "reference_and_kuluu": "Skirmish Ornery Dhole event 7599. Both clients print the Brenton referral line and then a Proceed? Yes/No prompt, default No.",
+   "scorecard_rows": [
+    "content: Western Adoulin Ornery Dhole colonization refusal and Proceed prompt (event 7599)"
+   ],
+   "frames": "ref/ad-od-*; kuluu/ad-od-*"
+  },
+  {
+   "id": "temenos-furnace-1033",
+   "member_bead": "kuluu-next-f6s0.27.40",
+   "result": "matched",
+   "reference_and_kuluu": "Event 1033 with probe params: both print 'Fusing your dancer's tiara with 42 Temenos Units to create dancer's tiara.' and then Proceed? Yes/No, cursor on No, lower-left placement.",
+   "scorecard_rows": [
+    "content: Temenos Furnace event 1033 fusing line and Proceed prompt"
+   ],
+   "frames": "ref/lf1-*; kuluu/lf1-*"
+  },
+  {
+   "id": "temenos-furnace-1034-menu",
+   "member_bead": "kuluu-next-f6s0.27.40",
+   "result": "different",
+   "reference_and_kuluu": "Event 1034: both show 'Create alabaster earring. / Create alabaster mantle. / None of these.' with the same rows. The reference draws a lower-left box without a title; Kuluu draws a centred titled panel with a taller frame.",
+   "scorecard_rows": [
+    "content: Temenos Furnace event 1034 'Which?' menu placement"
+   ],
+   "frames": "ref/lf2-*; kuluu/lf2-*"
+  },
+  {
+   "id": "temenos-furnace-1035-1038-blank-items",
+   "member_bead": "kuluu-next-f6s0.27.40",
+   "result": "different",
+   "reference_and_kuluu": "Events 1035 to 1038 with empty item parameters: the reference leaves item names empty ('units of  are required', 'Confirming , ...', 'Able to create .'). Kuluu appends an extra period for each empty name ('of ..', 'Able to create ..', 'Confirming ., ....').",
+   "scorecard_rows": [
+    "content: Temenos Furnace events 1035 to 1038 empty item-name text"
+   ],
+   "frames": "ref/lf3-lf6; kuluu/lf3-lf6"
+  },
+  {
+   "id": "temenos-furnace-1039-number-prompt",
+   "member_bead": "kuluu-next-f6s0.27.40",
+   "result": "different",
+   "reference_and_kuluu": "Event 1039: the reference prints 'Able to change up to 0. Enter 0 to cancel.' and opens an 'Enter number:' prompt. Kuluu prints the same two lines, then 'Cutscene error: event 1039 in zone 37 stalled at 0x71 (offset 1485, unsupported opcode); cancelled.' and shows no number prompt.",
+   "scorecard_rows": [
+    "content: Temenos Furnace event 1039 'Enter number:' numeric prompt"
+   ],
+   "frames": "ref/lf7-*; kuluu/lf7-*"
+  },
+  {
+   "id": "maze-shopfront-order-prompt-reference-only",
+   "member_bead": "kuluu-next-f6s0.27.58",
+   "result": "missing",
+   "reference_and_kuluu": "Reference only: Lower Jeuno, !inject synthetic/maze-0x0ad-vouchers-runes.bin, Maze Mongers Shopfront event 20001 prints 'You are about to order a maze with your specified settings.' then 'Proceed? (You have accumulated 5 C.C. points.)'. Kuluu half not run; the picker lists were not reached.",
+   "scorecard_rows": [
+    "content: Maze Mongers Shopfront order prompt (event 20001)"
+   ],
+   "frames": "ref/maze-*"
+  },
+  {
+   "id": "temenos-coffers-silent",
+   "member_bead": "kuluu-next-f6s0.27.41",
+   "result": "not scored",
+   "reference_and_kuluu": "Temenos Coffer #2 (index 595) at 2.5 yalms: reference target call rejected the index, Kuluu action talk produced no dialog, map server logged 'GP_CLI_COMMAND_BATTLEFIELD_REQ: Not implemented. Kind: 0'. Cause unresolved; no row.",
+   "scorecard_rows": [],
+   "frames": "ref/lc1-*, lc2-*; kuluu/lc1-t-k.png, lc2-t-k.png"
+  }
+ ]
+}

@@ -27444,73 +27444,149 @@
    "identity": "november",
    "reason_class": "needs-fix"
   },
- {
-  "family": "config",
-  "scenario": "Config > Chat Filters: Tell spam and Shout/Yell spam rows send bits 11 and 12 of chatfilters_2",
-  "status": "matched",
-  "bead": "kuluu-next-1yjl.20",
-  "evidence": "docs/chat-filter-spam-rows-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu main c833cc80 binary sha256 7ccd783d minimal-ui 30 FPS; chars Surveysixr/Surveysixn, Southern San d'Oria, xi-trial, 2026-12-02; artifacts/survey-19ec-cf1/",
-  "identity": "november",
-  "reason": "Reference Tell spam ON gives chatfilters_2 +2048, Shout/Yell spam ON +4096 (1644544 with both); Kuluu with both ON reads 1644544."
- },
- {
-  "family": "config",
-  "scenario": "Config > Chat Filters: with Tell spam and Shout/Yell spam ON, ordinary shout and tell lines still print",
-  "status": "matched",
-  "bead": "kuluu-next-1yjl.20",
-  "evidence": "docs/chat-filter-spam-rows-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu main c833cc80 binary sha256 7ccd783d minimal-ui 30 FPS; chars Surveysixr/Surveysixn, Southern San d'Oria, xi-trial, 2026-12-02; artifacts/survey-19ec-cf1/",
-  "identity": "november",
-  "reason": "Both receivers print the sender's shout and tell lines with the spam rows ON. LSB sets no spam marker and the client never reads the spam bits; flagged-spam suppression is the Term Filter path (kuluu-next-vxne.39). The tell line format differs and is tracked by kuluu-next-iaz9."
- },
- {
-  "family": "chat",
-  "scenario": "Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
-  "status": "missing",
-  "bead": "kuluu-next-1yjl.68",
-  "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-  "reason_class": "needs-fix",
-  "reason": "Reference: dimmed with the mentor flag off; all three enabled on a rank-icon line with the flag on; Warn and Thumbs Up dimmed and Mute enabled on a [GM]-icon line without rank icon. Kuluu has no Assist line menu.",
-  "identity": "november"
- },
- {
-  "family": "chat",
-  "scenario": "Assist line menu Warn Player: confirm 'Issue a warning?' then issuer sees 'You have given a warning to <name>'s message.' and the sender sees 'Someone has issued you a warning for your message.'",
-  "status": "missing",
-  "bead": "kuluu-next-1yjl.68",
-  "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-  "reason_class": "needs-fix",
-  "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Warn item and sends no c2s 0x0B7.",
-  "identity": "november"
- },
- {
-  "family": "chat",
-  "scenario": "Assist line menu Thumbs Up: confirm 'Give a thumbs up?' then issuer sees 'You have given a thumbs up to <name>'s message.' and the sender sees 'You have received a thumbs up for your message.'",
-  "status": "missing",
-  "bead": "kuluu-next-1yjl.68",
-  "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-  "reason_class": "needs-fix",
-  "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Thumbs Up item.",
-  "identity": "november"
- },
- {
-  "family": "chat",
-  "scenario": "Assist line menu repeat Warn or Thumbs Up the same day prints 'You have reached the maximum number of warnings/thumbs up that can be issued.' (mode 123)",
-  "status": "missing",
-  "bead": "kuluu-next-1yjl.68",
-  "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-  "reason_class": "needs-fix",
-  "reason": "Reference observed on xi-trial after one warning and one thumbs up; Kuluu has no menu to trigger it.",
-  "identity": "november"
- },
- {
-  "family": "chat",
-  "scenario": "Assist line menu Mute Player: confirm 'Add to the Mute list?' reaches the server",
-  "status": "missing",
-  "bead": "kuluu-next-1yjl.68",
-  "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-  "reason_class": "needs-fix",
-  "reason": "Reference confirm text observed; xi-trial answered 'An error has occurred.' (mode 123) for a char without mastery rank, so the success notices stay unobserved. Kuluu has no Mute item.",
-  "identity": "november"
- }
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Tell spam and Shout/Yell spam rows send bits 11 and 12 of chatfilters_2",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filter-spam-rows-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu main c833cc80 binary sha256 7ccd783d minimal-ui 30 FPS; chars Surveysixr/Surveysixn, Southern San d'Oria, xi-trial, 2026-12-02; artifacts/survey-19ec-cf1/",
+   "identity": "november",
+   "reason": "Reference Tell spam ON gives chatfilters_2 +2048, Shout/Yell spam ON +4096 (1644544 with both); Kuluu with both ON reads 1644544."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: with Tell spam and Shout/Yell spam ON, ordinary shout and tell lines still print",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filter-spam-rows-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu main c833cc80 binary sha256 7ccd783d minimal-ui 30 FPS; chars Surveysixr/Surveysixn, Southern San d'Oria, xi-trial, 2026-12-02; artifacts/survey-19ec-cf1/",
+   "identity": "november",
+   "reason": "Both receivers print the sender's shout and tell lines with the spam rows ON. LSB sets no spam marker and the client never reads the spam bits; flagged-spam suppression is the Term Filter path (kuluu-next-vxne.39). The tell line format differs and is tracked by kuluu-next-iaz9."
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference: dimmed with the mentor flag off; all three enabled on a rank-icon line with the flag on; Warn and Thumbs Up dimmed and Mute enabled on a [GM]-icon line without rank icon. Kuluu has no Assist line menu.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu Warn Player: confirm 'Issue a warning?' then issuer sees 'You have given a warning to <name>'s message.' and the sender sees 'Someone has issued you a warning for your message.'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Warn item and sends no c2s 0x0B7.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu Thumbs Up: confirm 'Give a thumbs up?' then issuer sees 'You have given a thumbs up to <name>'s message.' and the sender sees 'You have received a thumbs up for your message.'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Thumbs Up item.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu repeat Warn or Thumbs Up the same day prints 'You have reached the maximum number of warnings/thumbs up that can be issued.' (mode 123)",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed on xi-trial after one warning and one thumbs up; Kuluu has no menu to trigger it.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu Mute Player: confirm 'Add to the Mute list?' reaches the server",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference confirm text observed; xi-trial answered 'An error has occurred.' (mode 123) for a char without mastery rank, so the success notices stay unobserved. Kuluu has no Mute item.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Western Adoulin Task Delegator greetings and unregistered-pioneer refusal lines (events 2007, 2009, 2011, 2012)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/ad-td*; kuluu/ad-td*",
+   "identity": "november",
+   "reason": "Events 2007, 2009, 2011 and 2012 in zone 256 (npc ids 17825848-51). Reference and Kuluu print the same greeting, the per-delegator coalition line (Pioneers', Inventors', Mummers' Coalition), the unregistered-pioneer refusal and the farewell lines."
+  },
+  {
+   "family": "content",
+   "scenario": "Western Adoulin Forri-Porri Pioneer's Badge refusal lines (event 7600)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/ad-fp-*; kuluu/ad-fp-*",
+   "identity": "november",
+   "reason": "Event 7600 at 59.3 -0.75 -68.5. Both clients print the Pioneer's Badge question (badge name highlighted) and the colonization refusal line."
+  },
+  {
+   "family": "content",
+   "scenario": "Western Adoulin Ornery Dhole colonization refusal and Proceed prompt (event 7599)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/ad-od-*; kuluu/ad-od-*",
+   "identity": "november",
+   "reason": "Skirmish Ornery Dhole event 7599. Both clients print the Brenton referral line and then a Proceed? Yes/No prompt, default No."
+  },
+  {
+   "family": "content",
+   "scenario": "Temenos Furnace event 1033 fusing line and Proceed prompt",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.40",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf1-*; kuluu/lf1-*",
+   "identity": "november",
+   "reason": "Event 1033 with probe params: both print 'Fusing your dancer's tiara with 42 Temenos Units to create dancer's tiara.' and then Proceed? Yes/No, cursor on No, lower-left placement."
+  },
+  {
+   "family": "content",
+   "scenario": "Temenos Furnace event 1034 'Which?' menu placement",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.40",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf2-*; kuluu/lf2-*",
+   "identity": "november",
+   "reason": "Event 1034: both show 'Create alabaster earring. / Create alabaster mantle. / None of these.' with the same rows. The reference draws a lower-left box without a title; Kuluu draws a centred titled panel with a taller frame.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Temenos Furnace events 1035 to 1038 empty item-name text",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.40",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf3-lf6; kuluu/lf3-lf6",
+   "identity": "november",
+   "reason": "Events 1035 to 1038 with empty item parameters: the reference leaves item names empty ('units of  are required', 'Confirming , ...', 'Able to create .'). Kuluu appends an extra period for each empty name ('of ..', 'Able to create ..', 'Confirming ., ....').",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Temenos Furnace event 1039 'Enter number:' numeric prompt",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.40",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf7-*; kuluu/lf7-*",
+   "identity": "november",
+   "reason": "Event 1039: the reference prints 'Able to change up to 0. Enter 0 to cancel.' and opens an 'Enter number:' prompt. Kuluu prints the same two lines, then 'Cutscene error: event 1039 in zone 37 stalled at 0x71 (offset 1485, unsupported opcode); cancelled.' and shows no number prompt.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Mongers Shopfront order prompt (event 20001)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/maze-*",
+   "identity": "november",
+   "reason": "Reference only: Lower Jeuno, !inject synthetic/maze-0x0ad-vouchers-runes.bin, Maze Mongers Shopfront event 20001 prints 'You are about to order a maze with your specified settings.' then 'Proceed? (You have accumulated 5 C.C. points.)'. Kuluu half not run; the picker lists were not reached.",
+   "reason_class": "needs-fix"
+  }
  ]
 }
