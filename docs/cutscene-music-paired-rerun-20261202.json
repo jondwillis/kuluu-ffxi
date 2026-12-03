@@ -1,0 +1,243 @@
+{
+ "schema": "kuluu.cutscene-music-paired-rerun/1",
+ "date": "2026-12-02",
+ "actor": "survey-19ec-mu1",
+ "census_gap": "Cutscene and event music changes",
+ "owner_bead": "kuluu-next-zm81",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "/Volumes/Kuluu/src/xi-ref-audio",
+   "local_changes": "silent-sound-diagnostics.patch + silent-sound-volume-log.patch",
+   "profile": "run-reference.py --reference-profile baseline --silent-audio --accept-agreement, FFXI_SOUND_LOG=1, control port 54310",
+   "game": "30261102_0",
+   "character": "Surveyfour (char 15, account sv4ref1114)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu",
+   "sha256": "7ccd783df02281857de037e2cf12768472cfff05e6f8dac33266c0225d616cf7",
+   "repo_head": "7e8b3fe1",
+   "settings": "run-client.py --graphics-profile saved with isolated HOME (Minimum graphics.json, 30 FPS), --sound with audio.json master 0.0, RUST_LOG kuluu_session::event_dialog=debug, key-drive port 55810",
+   "character": "Surveyfoun (char 16, account sv4nat1114)"
+  },
+  "server": "xi-trial"
+ },
+ "pacing": "Enter every 2.5 s on each client, sent only while that client shows a dialog (reference: menu open or status 4; Kuluu: input_mode dialog; cs70 and cs70b, cs22 used the older Kuluu rule 'cutscene session open' and sent 7-9 Enters against 5-6 reference Enters; cs17g, cs33, cs104 used the dialog gate and sent 15/12/9 against 15/13/10). Chat: reference chat_send, Kuluu key-drive '/', Backspace, text, Enter. Times are seconds after each client's own !cs send.",
+ "definitions": "fade_start = reference stop time minus 1.05 s (first buf=1 volume line of the ramp), Kuluu fade_start = the logged 0x5C line. dialog close = reference menu false edge; Kuluu input_mode leaving 'dialog' (0.5 s poll). Reference 0x5C change: old track ramps -621 to -4595 over 1.03 s (-10000 stop), new track plays about 0.19 s later at -538 with no fade-in.",
+ "runs": {
+  "cs70 (231)": {
+   "ref": {
+    "tracks": [
+     107,
+     126,
+     107
+    ],
+    "fade_start_126": 2.76,
+    "last_dialog_close": 19.33,
+    "restore_fade_start": 23.24,
+    "restore_play": 24.46,
+    "dialog_opens": 4
+   },
+   "kuluu": {
+    "tracks": [
+     107,
+     126,
+     107
+    ],
+    "session_open": 1.95,
+    "song_126": 4.16,
+    "last_dialog_close": 19.3,
+    "restore": 23.32,
+    "session_closed": 23.36,
+    "dialog_opens": 2
+   }
+  },
+  "cs70b (231)": {
+   "ref": {
+    "tracks": [
+     107,
+     126,
+     107
+    ],
+    "fade_start_126": 1.59,
+    "last_dialog_close": 18.88,
+    "restore_fade_start": 22.8,
+    "restore_play": 24.04
+   },
+   "kuluu": {
+    "tracks": [
+     107,
+     126,
+     107
+    ],
+    "session_open": 1.91,
+    "song_126": 4.21,
+    "last_dialog_close": 18.83,
+    "restore": 22.84,
+    "session_closed": 22.87
+   }
+  },
+  "cs22 (232)": {
+   "ref": {
+    "tracks": [
+     107,
+     126,
+     107
+    ],
+    "fade_start_126": 4.52,
+    "last_dialog_close": 24.42,
+    "restore_fade_start": 27.34,
+    "restore_play": 28.57
+   },
+   "kuluu": {
+    "tracks": [
+     107,
+     126,
+     107
+    ],
+    "session_open": 2.12,
+    "song_126": 5.22,
+    "last_dialog_close": 24.4,
+    "restore": 27.42,
+    "session_closed": 27.45
+   }
+  },
+  "cs17g (232)": {
+   "ref": {
+    "tracks": [
+     107,
+     126,
+     159,
+     107
+    ],
+    "fade_start_126": 1.65,
+    "first_dialog_open": 3.11,
+    "song_159_play": 37.39,
+    "last_dialog_close": 53.7,
+    "restore_fade_start": 64.57,
+    "restore_play": 65.81,
+    "ramp_0x5D": "-652 at 36.84, -9896 at 39.82, 159 at -643 41.06 in cs17 (earlier trial)"
+   },
+   "kuluu": {
+    "tracks": [
+     107,
+     126,
+     159,
+     107
+    ],
+    "session_open": 2.52,
+    "song_126": 6.38,
+    "first_dialog_open": 8.09,
+    "music_volume_0x5D": {
+     "t": 39.29,
+     "volume": 0,
+     "fade_frames": 100,
+     "logged_ramp": null
+    },
+    "song_159": 42.23,
+    "last_dialog_close": 54.28,
+    "restore": 70.02,
+    "session_closed": 70.05
+   }
+  },
+  "cs33 (245)": {
+   "ref": {
+    "tracks": [
+     239,
+     127,
+     110
+    ],
+    "fade_start_127": 18.62,
+    "restore_fade_start": 58.32,
+    "restore_play": 59.55
+   },
+   "kuluu": {
+    "tracks": [
+     239,
+     127,
+     110
+    ],
+    "session_open": 1.9,
+    "song_127": 15.69,
+    "restore": 52.22,
+    "session_closed": 52.25
+   }
+  },
+  "cs104 (245, time of day not recorded)": {
+   "ref": {
+    "tracks": [
+     110,
+     127,
+     110
+    ],
+    "fade_start_127": 3.03,
+    "restore_fade_start": 33.06,
+    "restore_play": 34.26,
+    "ramp_0x5D": "none: restore uses the plain 1 s fade"
+   },
+   "kuluu": {
+    "tracks": [
+     110,
+     127,
+     110
+    ],
+    "session_open": 2.06,
+    "song_127": 4.66,
+    "restore": 35.7,
+    "session_closed": 35.73,
+    "music_volume_0x5D": "not logged"
+   }
+  }
+ },
+ "span_onset_to_restore_fade_start": {
+  "cs70": {
+   "ref": 20.5,
+   "kuluu": 19.2
+  },
+  "cs70b": {
+   "ref": 21.2,
+   "kuluu": 18.6
+  },
+  "cs22": {
+   "ref": 22.8,
+   "kuluu": 22.2
+  },
+  "cs17g": {
+   "ref": 62.9,
+   "kuluu": 63.6
+  },
+  "cs33": {
+   "ref": 39.7,
+   "kuluu": 36.5
+  },
+  "cs104": {
+   "ref": 30.0,
+   "kuluu": 31.0
+  },
+  "note": "Kuluu span is -1.3, -2.6, -0.6, +0.7, -3.2, +1.0 s against 19 to 63 s; largest relative gap 8 percent."
+ },
+ "kuluu_stuck": "not reproduced: 0 of 7 Kuluu runs in this session held the event open (cs70 x2, cs22, cs17 x2 including the older rule run, cs33, cs104); w18 had 3 of 8.",
+ "last_dialog_to_restore_fade_start": {
+  "cs70": {
+   "ref": 3.9,
+   "kuluu": 4.0
+  },
+  "cs70b": {
+   "ref": 3.9,
+   "kuluu": 4.0
+  },
+  "cs22": {
+   "ref": 2.9,
+   "kuluu": 3.0
+  },
+  "cs33_note": "dialog-close edges for cs33 not tabulated"
+ },
+ "transition_shape": "Reference changes song with a 1.03 s dB-linear fade-out of the old track, stop at -10000 (or -4595 when a prior ramp ran), then the new track about 0.19 s later at full level. Kuluu logs the 0x5C and the bgm transition at the same instant as the reference fade start (within 0.1 s); the audible shape is Kuluu AudioFade 1.5 s out and 1.5 s in (kuluu-render audio.rs BGM_FADE_SECS), not measured audibly (no Kuluu volume log). Same as kuluu-next-zm81.20 for zone changes.",
+ "not_observed": [
+  "day versus night cs104 variants and the other cs 104 branch (needs !addtime; residual kuluu-next-vw15)",
+  "Kuluu audible gain (no volume log)",
+  "Vana'diel time at the trial"
+ ],
+ "fixture": "Surveyfour and Surveyfoun started in Southern San d'Oria (230) and were returned there with !zone 230; no SQL change. Leases released at end.",
+ "artifacts": "artifacts/survey-19ec-mu1/ (*.marks.jsonl, *.summary.txt, ref/launch.log, kd/client.log, drv.py, summ.py)"
+}
