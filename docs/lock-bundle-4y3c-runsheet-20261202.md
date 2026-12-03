@@ -322,15 +322,14 @@ Server facts: the server timer is 9 s on every cast. The client reads the timer 
 So the injected timer must follow a status change. The server must hold a real cast, or no reply shows.
 
 Setup, both characters (as in the fishing notes of "7. Selbina"): zone 248, `!pos 44.5 1.04142 -44.5 248`, heading 64. Willow Fishing Rod 17391 in the ranged slot, Little Worm 17396 in ammo, fishing skill 20.0 (`!setskill 48 20` if needed; read the command usage first).
-Packet files, once per client (needs a live 0x037 of that character as the base):
+Packet files, once per client (a live 0x037 of that character is the best base):
 1. Reference: `xi.packets.last(false, 0x37)` on the control port returns the last 0x037. Kuluu: the zeroed recipe is the fallback; it clears other status fields for the short test.
    Press the base up while the character is in status 0 (idle) for the status-0 file, and from a cast for the status-56 file.
-2. Status-0 file, then status-56 file, with `ServerId` the character id (REF or NAT):
-   `python3 scripts/synthetic_provider.py render ballista-0x037-self-gatebreach-off-team3 --base <hex> --set 0x24:u32=<ServerId> --set 0x30:u8=0 --set 0x4A:u16=0 --name hook-s0-<side>`
-   `python3 scripts/synthetic_provider.py render ballista-0x037-self-gatebreach-off-team3 --base <hex> --set 0x24:u32=<ServerId> --set 0x30:u8=56 --set 0x4A:u16=300 --set 0x34:u32=<original u32 at 0x34> --name hook-s56-300-<side>`
-   The recipe is a Ballista fixture. Its probe fields change the allegiance bits and one flag. The last `--set` restores 0x34 from the base. Check the output bytes before use.
+2. Status-0 file, then status-56 file, with `ServerId` the character id (REF or NAT). The fixtures `fishing-0x037-hook-idle` and `fishing-0x037-hook-timer` (dwfc.2.6) are neutral: they set only the status byte at 0x30 and the u16 timer at 0x4A.
+   `python3 scripts/synthetic_provider.py render fishing-0x037-hook-idle --base <hex> --set 0x24:u32=<ServerId> --name hook-s0-<side>`
+   `python3 scripts/synthetic_provider.py render fishing-0x037-hook-timer --base <hex> --set 0x24:u32=<ServerId> --set 0x4A:u16=300 --name hook-s56-300-<side>`
+   Without `--base` leave the option out. Check the output bytes before use: byte 0x30 is 56, bytes 0x4A and 0x4B are `2c 01`.
    Timer 300 is `0x2C 0x01`. The low byte is 44. A client that reads u8 waits 44 s. A client that reads u16 waits 300 s.
-   dwfc.2.6 adds a neutral `fishing-0x037-hook-timer` fixture. Use it when it exists.
 3. Print the delayed line: `python3 scripts/synthetic_provider.py inject-command hook-s0-<side> hook-s56-300-<side> --delay 3`. It prints one `!exec` line.
 
 Inputs, one client at a time:
@@ -375,12 +374,21 @@ Region Info level field (optional, needs the shim image `xi-survey-shim:73e01519
 
 Cleanup: `!despawnmob 17043472`. `lock release` removes the overlay.
 
-### W5. Fight arrow scoring (dwfc.2.2)
+### W5. Fight arrow scoring (dwfc.2.2, fixture dwfc.2.6)
 
-Not ready. `registry.json` has no 0x115 fixture, and LSB sends a random 0x115 per fish, so the inputs cannot be compared against known stamina.
-`kuluu-next-dwfc.2.6` adds the fixture and settles whether an injected 0x115 starts a fight. The gap `needs` points to it.
-Until then a real fight can only show the prompt texts, which the fish1 pair already matched.
-Plan after dwfc.2.6: real cast, injected 0x115 with stamina 1000, delay 4, regeneration 128 (zero), rate 5, success damage 200, miss heal 100, intuition 0. Press the shown direction five times, then the wrong direction five times. Record the gauge after each press. Repeat with a high intuition value for golden arrows.
+Fixtures: `fishing-0x115-fight-known` and `fishing-0x115-fight-golden-intuition100`. Synthetic provider packets, not LSB-produced behaviour.
+Layout (body offsets after the 4-byte header, LSB 76de4fbc `0x115_fish.h`): u16 stamina 0, delay 2, regeneration 4 (128 = zero), rate 6, success damage 8, miss heal 10, time limit seconds 12, u8 flags 14 (bit 0 size, bit 1 cue), u32 intuition 16. Known values: stamina 1000, delay 4, regen 128, rate 5, damage 200, heal 100, time 30, flags 0, intuition 0 (golden variant 100).
+Fight-start answer (static, recomp 4cb22de1, not yet run): the client 0x115 handler does not check status or server state. It builds the fight record only when none exists, and a later 0x115 is ignored. The fight loop scores only in status 56 or 57 after the client itself sent CheckHook, so the client needs a hook countdown, not the 0x115.
+Procedure, one client at a time, reference first:
+1. Setup as in W3 (Selbina bank, rod, worm). Start the packet tap on the reference, the event collector on Kuluu.
+2. Print the line: `python3 scripts/synthetic_provider.py inject-command fishing-0x115-fight-known`. Check `render` output first if values are changed.
+3. Type `/fish`. The real server 0x037 (status 56, timer 9 s) arms the countdown. Within 5 s of that line type the `!inject synthetic/fishing-0x115-fight-known.bin` line. It must land before the server timer ends. The server 0x115 that follows is ignored (first record wins).
+4. Do not inject while idle: no countdown runs, so the client never enters the fight sub-state.
+5. Record the gauge at start. Expected 100 percent (1000 of 1000). Press the shown direction five times, then the wrong direction five times. Record the gauge after each press (video on the reference, event log on Kuluu).
+6. Fight A: press nothing. Expect mode 5 para 6 near 23 s after the 0x115 and mode 3 para 300 at 30 s (compare dwfc.2.5).
+7. Repeat with `fishing-0x115-fight-golden-intuition100`: every arrow is golden (correct removes 400, wrong adds 25).
+8. If the gauge does not start from the injected stamina on either client, record that and the server 0x115 values from the tap. Do not guess. File the cause on dwfc.2.6.
+The server answers Enter, Esc and timeouts with its own random fish state, so only the gauge and the c2s 0x110 modes and parameters compare. Press Esc at the end; wait for status 0.
 
 ### W6. Escutcheon natural order and on-site synthesis (f6s0.29.8, two gaps)
 

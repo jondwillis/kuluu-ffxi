@@ -24089,6 +24089,286 @@
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "fishing-0x115-fight-known",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+      ],
+      "owner_bead": "kuluu-next-dwfc.2.6",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x115",
+        "name": "GP_SERV_COMMAND_FISH (fight start)",
+        "size": 24,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "stamina, max and current (body 0)",
+            "value": 1000
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "arrow delay (body 2)",
+            "value": 4
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "regeneration, 128 = zero (body 4)",
+            "value": 128
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "arrow rate, move_frequency (body 6)",
+            "value": 5
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "success damage (body 8)",
+            "value": 200
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "miss heal, arrow_regen (body 10)",
+            "value": 100
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "time limit in seconds (body 12)",
+            "value": 30
+          },
+          {
+            "offset": 18,
+            "type": "u8",
+            "name": "flags: bit 0 size, bit 1 cue (body 14)",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "intuition (body 16)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "LSB 76de4fbc src/map/packets/s2c/0x115_fish.h and 0x115_fish.cpp (GP_SERV_COMMAND_FISH = 0x115, read 2026-12-03 from the checkout on this host): after the 4-byte header the body is u16 stamina, u16 arrow_delay, u16 regen, u16 move_frequency, u16 arrow_damage, u16 arrow_regen, u16 time, u8 angler_sense, u8 padding, u32 intuition; 20 body bytes, 24-byte packet. The constructor stores its parameters in that order (stamina, regen, response, hitDmg, arrowDelay, missRegen, gameTime, sense, special); the wire order is the struct order. Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03: s2c 0x115 handler 0x1009fd30 reads packet 0x04 stamina, 0x06 delay (min 1), 0x08 regen (minus 128), 0x0A rate (min 1, times 20), 0x0C success damage, 0x0E miss heal (min 1), 0x10 time (times 60), 0x12 flags (bit 0 size, bit 1 cue) and 0x14 intuition u32 into the fight record at 0x10489098; it matches the wire layout of LSB and docs/fishing-gap-research-20261202.md item 3. Fixture values are synthetic probe values.",
+      "values_note": "Fight with known values: stamina 1000, delay 4, regeneration 128 (zero), rate 5, success damage 200, miss heal 100, time 30 s, intuition 0 (no golden arrows). Render other values with python3 scripts/synthetic_provider.py render fishing-0x115-fight-known --set 0x04:u16=<stamina> --set 0x06:u16=<delay> --set 0x08:u16=<128 + regen> --set 0x0A:u16=<rate> --set 0x0C:u16=<damage> --set 0x0E:u16=<heal> --set 0x10:u16=<seconds> --set 0x14:u32=<intuition> --name <name>. Keep flags 0: bit 1 asks the client to start fight music through the local player.",
+      "probe_variant": "Intuition 0 gives no golden arrow; the golden variant is fishing-0x115-fight-golden-intuition100.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank at 44.5 1.04142 -44.5 rotation 64, Willow Fishing Rod 17391 and Little Worm 17396, fishing skill as needed. Type /fish, wait for the server 0x037 status 56 (hook wait, server timer 9 s), then type the printed !inject line within 5 s. Do not use the packet while the character is idle: with no hook countdown the client never enters the fight sub-state.",
+        "restore": "Press Esc to give up if the fight stays up, wait for status 0, zone out and back in if a client stays in status 56."
+      },
+      "expected_reference": "The fight gauge starts at 1000 of 1000 (100 percent). The shown direction removes 200 (golden doubles it), a wrong direction adds 100 (minimum 1, quarter when golden), idle recovery applies after 30 ticks without input, and mode 5 warning is sent below 7 s remaining of 30 s. All static predictions from docs/fishing-gap-research-20261202.md item 3; the paired trial decides.",
+      "cleanup": "Esc, wait for the result status and Release. The record clears when the fight ends.",
+      "limits": "Static answer (survey-f8a8-w75, recomp 4cb22de1, evidence only): the 0x115 handler 0x1009fd30 checks no status and no server state. It only builds the fight record when none exists; a second 0x115 while a record exists is ignored and the first values stay. The fight loop (status block of 0x10089100, fight sub-state at 0x100892b8) runs scoring only while the local actor is in status 56 or 57 with sub-state 1 and a record exists; with no record it idles (0x10089392). Sub-state 1 is entered by the client itself when its hook countdown ends and it sends c2s 0x110 mode 2 (CheckHook), not by 0x115; the countdown is armed by a 0x037 change into status 56 with a nonzero timer. So an injected 0x115 gives the client fight gauge known values without server fishing state, if it arrives before or after that CheckHook send while the actor stays in status 56. The server needs a real cast only for replies (hook result, Enter, Release); w60 showed no reply without server state. A real server 0x115 that arrives later is ignored, so inject during the server hook wait. Not yet run on the lock server: acceptance 2 of dwfc.2.6 stays open. The gauge is not numerically readable on the reference; read it from video or the control-port screenshot, and compare Kuluu from the agent event log.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "fishing-0x115-fight-golden-intuition100",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+      ],
+      "owner_bead": "kuluu-next-dwfc.2.6",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x115",
+        "name": "GP_SERV_COMMAND_FISH (fight start)",
+        "size": 24,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "stamina, max and current (body 0)",
+            "value": 1000
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "arrow delay (body 2)",
+            "value": 4
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "regeneration, 128 = zero (body 4)",
+            "value": 128
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "arrow rate, move_frequency (body 6)",
+            "value": 5
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "success damage (body 8)",
+            "value": 200
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "miss heal, arrow_regen (body 10)",
+            "value": 100
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "time limit in seconds (body 12)",
+            "value": 30
+          },
+          {
+            "offset": 18,
+            "type": "u8",
+            "name": "flags: bit 0 size, bit 1 cue (body 14)",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "intuition (body 16)",
+            "value": 100
+          }
+        ]
+      },
+      "layout_source": "LSB 76de4fbc src/map/packets/s2c/0x115_fish.h and 0x115_fish.cpp (GP_SERV_COMMAND_FISH = 0x115, read 2026-12-03 from the checkout on this host): after the 4-byte header the body is u16 stamina, u16 arrow_delay, u16 regen, u16 move_frequency, u16 arrow_damage, u16 arrow_regen, u16 time, u8 angler_sense, u8 padding, u32 intuition; 20 body bytes, 24-byte packet. The constructor stores its parameters in that order (stamina, regen, response, hitDmg, arrowDelay, missRegen, gameTime, sense, special); the wire order is the struct order. Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03: s2c 0x115 handler 0x1009fd30 reads packet 0x04 stamina, 0x06 delay (min 1), 0x08 regen (minus 128), 0x0A rate (min 1, times 20), 0x0C success damage, 0x0E miss heal (min 1), 0x10 time (times 60), 0x12 flags (bit 0 size, bit 1 cue) and 0x14 intuition u32 into the fight record at 0x10489098; it matches the wire layout of LSB and docs/fishing-gap-research-20261202.md item 3. Fixture values are synthetic probe values.",
+      "values_note": "Same values as fishing-0x115-fight-known with intuition 100. Two draws a and b in 1..50 sum to at most 100, so every arrow is golden. Render other values with python3 scripts/synthetic_provider.py render fishing-0x115-fight-golden-intuition100 --set 0x04:u16=<stamina> --set 0x06:u16=<delay> --set 0x08:u16=<128 + regen> --set 0x0A:u16=<rate> --set 0x0C:u16=<damage> --set 0x0E:u16=<heal> --set 0x10:u16=<seconds> --set 0x14:u32=<intuition> --name <name>. Keep flags 0: bit 1 asks the client to start fight music through the local player.",
+      "probe_variant": "Golden arrow variant; compare with the intuition 0 fixture.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank at 44.5 1.04142 -44.5 rotation 64, Willow Fishing Rod 17391 and Little Worm 17396, fishing skill as needed. Type /fish, wait for the server 0x037 status 56 (hook wait, server timer 9 s), then type the printed !inject line within 5 s. Do not use the packet while the character is idle: with no hook countdown the client never enters the fight sub-state.",
+        "restore": "Press Esc to give up if the fight stays up, wait for status 0, zone out and back in if a client stays in status 56."
+      },
+      "expected_reference": "The fight gauge starts at 1000 of 1000 (100 percent). The shown direction removes 200 (golden doubles it), a wrong direction adds 100 (minimum 1, quarter when golden), idle recovery applies after 30 ticks without input, and mode 5 warning is sent below 7 s remaining of 30 s. All static predictions from docs/fishing-gap-research-20261202.md item 3; the paired trial decides.",
+      "cleanup": "Esc, wait for the result status and Release. The record clears when the fight ends.",
+      "limits": "Static answer (survey-f8a8-w75, recomp 4cb22de1, evidence only): the 0x115 handler 0x1009fd30 checks no status and no server state. It only builds the fight record when none exists; a second 0x115 while a record exists is ignored and the first values stay. The fight loop (status block of 0x10089100, fight sub-state at 0x100892b8) runs scoring only while the local actor is in status 56 or 57 with sub-state 1 and a record exists; with no record it idles (0x10089392). Sub-state 1 is entered by the client itself when its hook countdown ends and it sends c2s 0x110 mode 2 (CheckHook), not by 0x115; the countdown is armed by a 0x037 change into status 56 with a nonzero timer. So an injected 0x115 gives the client fight gauge known values without server fishing state, if it arrives before or after that CheckHook send while the actor stays in status 56. The server needs a real cast only for replies (hook result, Enter, Release); w60 showed no reply without server state. A real server 0x115 that arrives later is ignored, so inject during the server hook wait. Not yet run on the lock server: acceptance 2 of dwfc.2.6 stays open. The gauge is not numerically readable on the reference; read it from video or the control-port screenshot, and compare Kuluu from the agent event log.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "fishing-0x037-hook-timer",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set"
+      ],
+      "owner_bead": "kuluu-next-dwfc.2.6",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, fishing hook timer)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u8",
+            "name": "status byte 0x30 (probe)",
+            "value": 56,
+            "probe": true
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "fishing hook timer in seconds, packet 0x4A (probe)",
+            "value": 300,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03 from docs/fishing-gap-research-20261202.md item 1 and the handler address 0x1009d0f0 in dwfc.2.3: the handler returns unless u32 at 0x24 equals the local player id; the status byte is at 0x30 and the hook timer is a u16 at 0x4A, stored times 60 only on a transition into status 56 or 50 with a nonzero value; a repeat of the same status does not rearm it. Status icons are u8[32] at 0x04, as in the ballista-0x037 fixtures. The LSB 0x037 packet (GP_SERV_COMMAND_SERVERSTATUS in the LSB 76de4fbc checkout) writes the same offsets; the field offsets of this fixture are interoperability layout, not behaviour.",
+      "values_note": "Status 56 with a hook timer of 300 s. Preferred use: capture the live 0x037 of each character as the base (reference: xi.packets.last(false, 0x37)) and render with --base <hex> --set 0x24:u32=<ServerId>; only the status byte and the timer overlay. Without --base the zeroed recipe clears every other status field until the next server 0x037. Change the timer with --set 0x4A:u16=<seconds> (300 is bytes 0x2C 0x01; a u8 read gives 44).",
+      "probe_variant": "Status 0 control with fishing-0x037-hook-idle; timer 8 (control) and 264 (u8 reads 8) by --set 0x4A:u16.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank as in fishing-0x115-fight-known. Real /fish first so the server holds a cast; inject the idle file (status 0), then the status 56 file 3 s later, as one inject-command pair. The change from 0 to 56 arms the countdown.",
+        "restore": "Esc when a fight starts; zone out and back in if the client stays in status 56."
+      },
+      "expected_reference": "After the status 0 then status 56 timer 300 pair the reference waits about 300 s before it sends CheckHook (u16 read), against about 44 s for a u8 read (static prediction).",
+      "cleanup": "The next server 0x037 restores the server status; zone out and back in if needed.",
+      "limits": "Client state of the local player until the next server 0x037. w60 showed that with no server cast state the reference sends CheckHook but gets no reply, so the reply time cannot be read; make a real /fish first. A status 56 injected while the client is already in status 56 does not rearm the timer.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "fishing-0x037-hook-idle",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set"
+      ],
+      "owner_bead": "kuluu-next-dwfc.2.6",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, fishing hook timer)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u8",
+            "name": "status byte 0x30 (probe)",
+            "value": 0,
+            "probe": true
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "fishing hook timer in seconds, packet 0x4A (probe)",
+            "value": 0,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03 from docs/fishing-gap-research-20261202.md item 1 and the handler address 0x1009d0f0 in dwfc.2.3: the handler returns unless u32 at 0x24 equals the local player id; the status byte is at 0x30 and the hook timer is a u16 at 0x4A, stored times 60 only on a transition into status 56 or 50 with a nonzero value; a repeat of the same status does not rearm it. Status icons are u8[32] at 0x04, as in the ballista-0x037 fixtures. The LSB 0x037 packet (GP_SERV_COMMAND_SERVERSTATUS in the LSB 76de4fbc checkout) writes the same offsets; the field offsets of this fixture are interoperability layout, not behaviour.",
+      "values_note": "Status 0, timer 0: the step that makes the next status 56 a transition. Preferred use: capture the live 0x037 of each character as the base (reference: xi.packets.last(false, 0x37)) and render with --base <hex> --set 0x24:u32=<ServerId>; only the status byte and the timer overlay. Without --base the zeroed recipe clears every other status field until the next server 0x037. Change the timer with --set 0x4A:u16=<seconds> (300 is bytes 0x2C 0x01; a u8 read gives 44).",
+      "probe_variant": "Pair with fishing-0x037-hook-timer in one inject-command with --delay 3.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank as in fishing-0x115-fight-known. Real /fish first so the server holds a cast; inject the idle file (status 0), then the status 56 file 3 s later, as one inject-command pair. The change from 0 to 56 arms the countdown.",
+        "restore": "Esc when a fight starts; zone out and back in if the client stays in status 56."
+      },
+      "expected_reference": "After the status 0 then status 56 timer 300 pair the reference waits about 300 s before it sends CheckHook (u16 read), against about 44 s for a u8 read (static prediction).",
+      "cleanup": "The next server 0x037 restores the server status; zone out and back in if needed.",
+      "limits": "Client state of the local player until the next server 0x037. w60 showed that with no server cast state the reference sends CheckHook but gets no reply, so the reply time cannot be read; make a real /fish first. A status 56 injected while the client is already in status 56 does not rearm the timer.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
     }
   ],
   "gaps": [
@@ -25430,6 +25710,32 @@
       "route": "After the replay, synthesise with !setskill and !additem staging inside and outside the customer radius; lock bundle kuluu-next-4y3c.",
       "limits": "Order assignment is server state. Request index and customer selector values are not enumerated; treat the reference half as retail-only if the replay does not start the order.",
       "fixture": "faulpie-escutcheon-order-3581"
+    },
+    {
+      "scenario": "Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set",
+      "family": "craft",
+      "owner_bead": "kuluu-next-dwfc.2.3",
+      "fixture_group": "fishing",
+      "fixture_kind": "packet-injection",
+      "route": "Real /fish first, then inject fishing-0x037-hook-idle and fishing-0x037-hook-timer (timer 300 or 264) 3 s apart; compare the CheckHook time on both clients. Lock bundle kuluu-next-4y3c, runsheet W3.",
+      "limits": "Without server cast state the reference gets no reply to CheckHook (w60).",
+      "fixture": "fishing-0x037-hook-timer",
+      "also_fixtures": [
+        "fishing-0x037-hook-idle"
+      ]
+    },
+    {
+      "scenario": "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty",
+      "family": "craft",
+      "owner_bead": "kuluu-next-dwfc.2.2",
+      "fixture_group": "fishing",
+      "fixture_kind": "packet-injection",
+      "route": "Real /fish, then inject fishing-0x115-fight-known during the server hook wait; press the shown direction, then a wrong one; repeat with fishing-0x115-fight-golden-intuition100. Lock bundle kuluu-next-4y3c, runsheet W5.",
+      "limits": "Static: an injected 0x115 starts the client fight record without server state; the first 0x115 wins. The gauge is read from video on the reference.",
+      "fixture": "fishing-0x115-fight-known",
+      "also_fixtures": [
+        "fishing-0x115-fight-golden-intuition100"
+      ]
     }
   ]
 }

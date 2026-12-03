@@ -2106,5 +2106,77 @@ class CrowdPackets(unittest.TestCase):
         for line in provider.crowd_inject_lines(40):
             self.assertLessEqual(len(line.encode()), provider.GM_LINE_LIMIT)
 
+class FishingFixtures(unittest.TestCase):
+    """Fishing 0x115 fight and 0x037 hook-timer fixtures of kuluu-next-dwfc.2.6 (survey-f8a8-w75)."""
+
+    FIGHT_GAP = 'Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty'
+    HOOK_GAP = 'Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set'
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_0x115_fight_layout_follows_the_lsb_struct(self):
+        data = self.packet('fishing-0x115-fight-known')
+        self.assertEqual(len(data), 24)
+        self.assertEqual(int.from_bytes(data[0:2], 'little'), 0x115 | 6 << 9)
+        words = [int.from_bytes(data[o:o + 2], 'little') for o in range(4, 18, 2)]
+        self.assertEqual(words, [1000, 4, 128, 5, 200, 100, 30])
+        self.assertEqual(data[18:20], bytes(2))
+        self.assertEqual(int.from_bytes(data[20:24], 'little'), 0)
+        golden = self.packet('fishing-0x115-fight-golden-intuition100')
+        self.assertEqual(int.from_bytes(golden[20:24], 'little'), 100)
+        self.assertEqual(golden[:20], data[:20])
+
+    def test_0x115_values_render_with_set(self):
+        recipe = provider.fixture(provider.load_registry(), 'fishing-0x115-fight-known')['packet']
+        patches = [provider.parse_patch(text) for text in ('0x04:u16=500', '0x14:u32=7')]
+        data = provider.render_packet(recipe, patches)
+        self.assertEqual(int.from_bytes(data[4:6], 'little'), 500)
+        self.assertEqual(int.from_bytes(data[20:24], 'little'), 7)
+        self.assertEqual(provider.injection_file(data)[24:], bytes(4))
+
+    def test_0x037_hook_timer_is_u16_at_0x4a_and_neutral(self):
+        timer = self.packet('fishing-0x037-hook-timer')
+        idle = self.packet('fishing-0x037-hook-idle')
+        self.assertEqual(len(timer), 96)
+        self.assertEqual((timer[0x30], int.from_bytes(timer[0x4A:0x4C], 'little')), (56, 300))
+        self.assertEqual(timer[0x4A:0x4C], bytes([0x2C, 0x01]))
+        self.assertEqual((idle[0x30], int.from_bytes(idle[0x4A:0x4C], 'little')), (0, 0))
+        self.assertEqual(timer[4:36], b'\xff' * 32)
+        self.assertEqual(timer[0x2E], 0)
+        self.assertEqual(int.from_bytes(timer[0x34:0x38], 'little'), 0)
+
+    def test_0x037_hook_timer_keeps_the_captured_base(self):
+        recipe = provider.fixture(provider.load_registry(), 'fishing-0x037-hook-timer')['packet']
+        capture = bytearray(96)
+        capture[0:2] = (0x037 | 24 << 9).to_bytes(2, 'little')
+        capture[0x2E] = 0xA6
+        capture[0x34:0x38] = (0x80000000 | 3 << 21).to_bytes(4, 'little')
+        data = provider.render_packet(recipe, [provider.parse_patch('0x24:u32=9'), provider.parse_patch('0x4A:u16=264')],
+                                      provider.parse_base(capture.hex() + '0000', recipe))
+        self.assertEqual((data[0x30], int.from_bytes(data[0x4A:0x4C], 'little')), (56, 264))
+        self.assertEqual(data[0x2E], 0xA6)
+        self.assertEqual(int.from_bytes(data[0x34:0x38], 'little'), 0x80000000 | 3 << 21)
+        self.assertEqual(data[4:8], bytes(4), 'non-probe recipe fields must not overwrite the capture')
+
+    def test_fixtures_are_labelled_and_linked_to_the_gaps(self):
+        registry = provider.load_registry()
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        for fixture_id, gap_name in (('fishing-0x115-fight-known', self.FIGHT_GAP),
+                                     ('fishing-0x115-fight-golden-intuition100', self.FIGHT_GAP),
+                                     ('fishing-0x037-hook-timer', self.HOOK_GAP),
+                                     ('fishing-0x037-hook-idle', self.HOOK_GAP)):
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['census_gaps'], [gap_name])
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-4y3c')
+            self.assertEqual(item['owner_bead'], 'kuluu-next-dwfc.2.6')
+            self.assertTrue(item['layout_source'] and item['probe_variant'] and item['limits'])
+            gap = gaps[gap_name]
+            self.assertIn(fixture_id, [gap['fixture'], *gap['also_fixtures']])
+        self.assertIn('LSB 76de4fbc', provider.fixture(registry, 'fishing-0x115-fight-known')['layout_source'])
+        self.assertIn('ignored', provider.fixture(registry, 'fishing-0x115-fight-known')['limits'])
+
+
 if __name__ == '__main__':
     unittest.main()

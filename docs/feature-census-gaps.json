@@ -18670,7 +18670,7 @@
     "discovered": "2026-12-02 survey-fish1",
     "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
    },
-   "needs": "kuluu-next-dwfc.2.6"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
