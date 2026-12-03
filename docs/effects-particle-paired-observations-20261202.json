@@ -218,5 +218,55 @@
   "processes": "Reference stopped with /shutdown after release_keys (PID 2307); Kuluu stopped with /shutdown through key-drive (PID 2712). Both exited normally.",
   "leases": "account:sv2ref1114, account:sv2nat1114, reference-port:54501, kuluu-keydrive-port:55501 released with scripts/lease.py release --all under BEADS_ACTOR=survey-485f-w50.",
   "fixture": "restored and verified byte identical (see fixture.restore)."
+ },
+ "fx6_trial_20261202": {
+  "worker": "survey-fx6",
+  "date": "2026-12-02 (host clock 17:27-18:10 PST)",
+  "identities": {
+   "host": "MacBookPro.lan; server xi-trial",
+   "game": "30261102_0",
+   "reference": "reference/xi-on-anything pin 4cb22de1 baseline profile via scripts/run-reference.py, control port 54640, game pid 87949",
+   "kuluu": "target/debug/kuluu (Dec 2 12:35 debug build, main 73727474 tree) via scripts/run-client.py minimal-ui 30 FPS, key-drive 55640, pid 87997",
+   "accounts": "tp3ref1202 (Trialcr, reference) and tp3nat1202 (Trialck, Kuluu), both at West Ronfaure (147,-49.7,116), Vana night 23:00 then dawn after job change clock",
+   "capture": "scripts/capture_windows.py by pid, scale 0.5, 33-35 fps t_mono frames; send times in artifacts/survey-fx6/*_send.json (Kuluu key-drive Enter and reference chat_send within 0.1 s; cast start offsets differ by up to about 0.8 s between clients, so compare stage order and content, not absolute time). Sheets artifacts/survey-fx6/{c2,g1,b2,s2}_a.png"
+  },
+  "fixture": {
+   "staging": "!changejob WHM 99 then RDM 99, !addspell 93 95 7 64 249 62, !pos 147 -49.7 116 100",
+   "restore": "artifacts/survey-fx6/fixture/before.sql restored with gen_restore.py and sql.sh; fresh dump equals before.sql except accounts_sessions"
+  },
+  "cases": {
+   "cura_self_burst": {
+    "spell": "Cura 93 WHM self-cast",
+    "reference": "Sparkle and ring aura, ground ring with light columns, then a dense violet-white sphere with a bright white core that pulses for about 2 s, ending in large star sparkles",
+    "kuluu": "Same aura and ring stages, fewer sparkles; the burst is only thin violet swirl arcs with no sphere and no bright core, then faint sparkles",
+    "verdict": "different, needs-fix (kuluu-next-dwfc.4.14, same missing core-flash symptom as Curilla). Cause not isolated; op 0x1A not proven."
+   },
+   "curaga_self_burst_retrial": {
+    "spell": "Curaga 7 WHM self-cast",
+    "reference": "Aura, ground ring, then a violet sphere with a bright white core star flare and shafts, ending with violet star sparkles",
+    "kuluu": "Aura, ground ring and a soft violet sphere with small stars; no bright central star flare",
+    "verdict": "Repeats the scored Curaga row (different, needs-fix dwfc.4.5): Kuluu now draws a soft sphere but still no central flare. Caster stood still, so the 0x16 proxy-follow branch of gap 708 was not exercised."
+   },
+   "barthunder_self": {
+    "spell": "Barthunder 64 RDM self-cast",
+    "reference": "Aura, ground ring and white light columns, yellow ring, large pale-yellow translucent bubble, then three small green-yellow discs at offset positions around the player",
+    "kuluu": "Aura, ground ring and columns, yellow-green ring and bubble in the same order, then a dark-blue radial ray burst with white sparks and thin blue arcs that the reference lacks, and no trailing three offset discs",
+    "verdict": "different, needs-fix. Static plan lists Barthunder as a position-track (dwfc.5.13) route; the missing offset discs fit it but the blue ray burst is unattributed."
+   },
+   "blaze_spikes_self_retrial": {
+    "spell": "Blaze Spikes 249 RDM self-cast",
+    "reference": "Violet motes and blue shafts, yellow-green columns with ring, large flame tongues around the player, fireball burst, orange sparkle halo",
+    "kuluu": "Same stage order; flames are fewer and smaller, then red spiral rings instead of the fireball burst, then orange sparkles",
+    "verdict": "Re-confirms the existing row (different, needs-fix dwfc.5.7); no new row."
+   },
+   "esuna_self": {
+    "spell": "Esuna 95",
+    "reference": "Cast aura, ground ring with light columns, then white star flare and a Miss! result in the WHM trial",
+    "kuluu": "Kuluu cast did not start (key-drive chat entry failed, no casting message); RDM retrial: neither client cast.",
+    "verdict": "not paired; unresolved"
+   }
+  },
+  "gap_effect": "No census gap closed. Gaps 639 (position-track offset) and 704 (0x1A burst) receive partial observations. Gaps 702, 705, 706, 707 (enemy target), 640 (needs clouds), 635, 644 need a mob, weather or an untraced trigger and were not reached.",
+  "cleanup": "Both clients ended with /shutdown (pids 87949 and 87997 gone); fixture restored and verified."
  }
 }
