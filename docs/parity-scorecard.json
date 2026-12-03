@@ -26845,10 +26845,10 @@
    "family": "map",
    "scenario": "Full Map allied-party marker glyph and colour",
    "status": "different",
-   "bead": "kuluu-next-rvly.5",
+   "bead": "kuluu-next-ido5",
    "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m6_r, m6_k",
    "reason_class": "needs-fix",
-   "reason": "Reference allied marker is a small blue-grey elongated pin; Kuluu draws a cyan round dot the size of the own-party dot. Own-party red dots match. Fix in kuluu-next-ido5.",
+   "reason": "Reference allied marker is a small blue-grey elongated pin; Kuluu draws a cyan round dot the size of the own-party dot. Own-party red dots match. Fix in kuluu-next-ido5. Routed 2026-12-03 from survey Bead kuluu-next-rvly.5 to implementation Bead kuluu-next-ido5.",
    "identity": "november"
   },
   {
@@ -27674,30 +27674,30 @@
    "family": "content",
    "scenario": "Temenos Furnace event 1034 'Which?' menu placement",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.40",
+   "bead": "kuluu-next-yxn4.82",
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf2-*; kuluu/lf2-*",
    "identity": "november",
-   "reason": "Event 1034: both show 'Create alabaster earring. / Create alabaster mantle. / None of these.' with the same rows. The reference draws a lower-left box without a title; Kuluu draws a centred titled panel with a taller frame.",
+   "reason": "Event 1034: both show 'Create alabaster earring. / Create alabaster mantle. / None of these.' with the same rows. The reference draws a lower-left box without a title; Kuluu draws a centred titled panel with a taller frame. Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.82.",
    "reason_class": "needs-fix"
   },
   {
    "family": "content",
    "scenario": "Temenos Furnace events 1035 to 1038 empty item-name text",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.40",
+   "bead": "kuluu-next-yxn4.92",
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf3-lf6; kuluu/lf3-lf6",
    "identity": "november",
-   "reason": "Events 1035 to 1038 with empty item parameters: the reference leaves item names empty ('units of  are required', 'Confirming , ...', 'Able to create .'). Kuluu appends an extra period for each empty name ('of ..', 'Able to create ..', 'Confirming ., ....').",
+   "reason": "Events 1035 to 1038 with empty item parameters: the reference leaves item names empty ('units of  are required', 'Confirming , ...', 'Able to create .'). Kuluu appends an extra period for each empty name ('of ..', 'Able to create ..', 'Confirming ., ....'). Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.92.",
    "reason_class": "needs-fix"
   },
   {
    "family": "content",
    "scenario": "Temenos Furnace event 1039 'Enter number:' numeric prompt",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.40",
+   "bead": "kuluu-next-yxn4.7",
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf7-*; kuluu/lf7-*",
    "identity": "november",
-   "reason": "Event 1039: the reference prints 'Able to change up to 0. Enter 0 to cancel.' and opens an 'Enter number:' prompt. Kuluu prints the same two lines, then 'Cutscene error: event 1039 in zone 37 stalled at 0x71 (offset 1485, unsupported opcode); cancelled.' and shows no number prompt.",
+   "reason": "Event 1039: the reference prints 'Able to change up to 0. Enter 0 to cancel.' and opens an 'Enter number:' prompt. Kuluu prints the same two lines, then 'Cutscene error: event 1039 in zone 37 stalled at 0x71 (offset 1485, unsupported opcode); cancelled.' and shows no number prompt. Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.7.",
    "reason_class": "needs-fix"
   },
   {
