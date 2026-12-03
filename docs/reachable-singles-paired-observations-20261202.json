@@ -1,0 +1,22 @@
+{
+ "id": "reachable-singles-paired-observations-20261202",
+ "date": "2026-12-02",
+ "worker": "survey-sg1",
+ "host": "MacBookPro.lan",
+ "game": "30261102_0",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "kuluu_repo_commit": "edfe6e5e (target/debug/kuluu built 2026-12-02 12:35)",
+ "settings": "Reference baseline profile (run-reference.py, port 54901, 1280x720); Kuluu minimal-ui 30 FPS (key-drive 55901); xi-trial; pair sv8ref1128/sv8nat1128, chars Lobbyrone (USER/1a) and Lobbykone (USER/1c)",
+ "case_macro_equipset": {
+  "gap": "Equip. Set applied from a macro (/equipset in a macro line) with missing items",
+  "setup": "Ctrl 1 line 1 of macro set 1 patched to '/equipset 1 echo' in USER/1a and USER/1c mcr.dat (MD5 header recomputed); no equipment set stored in either; both mcr.dat restored byte-identical from backup",
+  "reference": "Ctrl+1 via control keys: chat_log mode 157 '>> /equipset 1 echo' then mode 157 '...A command error occurred.'",
+  "kuluu": "key-drive ctrl+1: chat shows '>> /equipset 1 echo' then '...A command error occurred.' (artifacts/survey-sg1/kul/m1.png)",
+  "result": "The macro-line entry reaches the same command parser in both clients; echo and error lines match for the no-set case. Stored-set and missing-item differences stay in the typed rows (needs-fix kuluu-next-kdo9: Kuluu keeps no equipment sets).",
+  "artifacts": [
+   "artifacts/survey-sg1/kul/m1.png",
+   "artifacts/survey-sg1/rc.py"
+  ]
+ },
+ "not_attempted": "audio-silent-log, effects-distortion, chocobo-raising, vendor-exchange, job-combat-gm and lobby-roster groups were not trialled this session; no gap changes"
+}

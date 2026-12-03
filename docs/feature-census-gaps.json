@@ -6250,7 +6250,7 @@
    "owner_bead": "kuluu-next-kdo9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: typed /equipset with a missing item is paired; the macro-line entry is not run (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02 (survey-sg1): macro-line /equipset 1 echo paired live; both clients echo the line then print the command error (no stored set); stored-set and missing-item divergence remain covered by the typed rows (needs-fix kuluu-next-kdo9)",
    "triage": {
     "fixture_group": "solo-gm-items",
     "reachable_on_xi_trial": "yes: /equipset works on LSB",
@@ -6268,7 +6268,8 @@
     "slash-commands: /equipset with a stored set that has a missing item: plain is silent, echo prints the not-found line then 'Set #1 equipped.'",
     "menus-level-2: /equipset 1 with a stored set: no error line"
    ],
-   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Stored set with a missing item observed in the reference through the chat parser shared with macro lines; Kuluu has no set storage. Macro-line entry itself not run."
+   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Stored set with a missing item observed in the reference through the chat parser shared with macro lines; Kuluu has no set storage. Macro-line entry itself not run.",
+   "alias_sample": "docs/reachable-singles-paired-observations-20261202.json case_macro_equipset"
   },
   {
    "family": "macros",
