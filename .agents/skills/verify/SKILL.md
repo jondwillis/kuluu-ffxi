@@ -35,6 +35,28 @@ The buffer retains the last 256 Bevy motor requests. Disconnecting or resetting 
 Send `{"query":"rumble","clear":true}` to read and clear the current buffer.
 The `world_input` response includes the current `rumble_count`.
 
+### Slash lines through key-drive
+
+Verified live 2026-12-03 (kuluu-next-vtd2, xi-trial, chars 9 and 10).
+`python3 scripts/slash_line.py kuluu --key-drive PORT '<line>'` runs one slash line. It does these steps and stops if the chat line did not open.
+
+1. Send `{"text":"/item \"Flarelet\" <me>"}`. A text that starts with `/` opens the chat line by itself.
+2. Wait 0.06 s per character, at least 0.5 s. Query `world_input`; `input_mode` must be `chat`.
+3. Send `{"key":"Enter"}`. `input_mode` returns to `world`.
+
+Do not send Enter first: it opens the command menu (`input_mode` `menu`), and the text then moves the camera. Press Escape to close that menu.
+With a target selected, Enter first runs a check on it; clear the target before a trial.
+Results read from the agent socket (`chat_line`, `action_started`, `inventory_updated`, `equip_updated`) and from `char_inventory` and `char_equip`:
+
+| Line | Kuluu result |
+| --- | --- |
+| `/item "Flarelet" <me>` | `X uses a flarelet.`; the quantity drops by 1 within about 3 s. |
+| `/ja "Warcry" <me>` | `X uses Warcry.`, `X's attacks are enhanced.`, `action_started` kind 6. |
+| `/equip body "Hume Tunic"` | `equip_updated` slot 5; `char_equip` row. Kuluu prints no `Equipment changed.` line. |
+
+A character with stale job rows prints `Unable to use job ability.`. Send `!changejob WAR 99` through the agent `chat` command first (a GM line cannot be typed this way).
+A 2026-11-28 trial reported a command error for `/item "Scroll of Cure IV" <me>` in Kuluu; `kuluu-next-1yjl.47` tracks it. The agent `use_item` and `equip` commands exist as a fallback and were not exercised here.
+
 ### Typed key-drive input
 
 Use one persistent TCP connection for each chord or virtual gamepad session.

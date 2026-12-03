@@ -5098,7 +5098,7 @@
    "owner_bead": "kuluu-next-f6s0.27.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): text lines paired and matched; the momentum gauge differs (Kuluu draws none), tracked by kuluu-next-f6s0.27.62",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: scorecard row content: Reive entry is excluded because colonization_reives.lua marks announcement, confrontation and lockout TODO; no Wildskeeper Reive.",
@@ -5139,7 +5139,10 @@
    "evidence": "No momentum gauge observable on the trial server.",
    "scorecard_rows": [
     "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
-    "npc: NPC dialogue line text and continue marker"
+    "npc: NPC dialogue line text and continue marker",
+    "content: Reive zone text lines 7194, 7176, 7207 and 7209: text and log colour",
+    "content: Wildskeeper Reive lines 7177, 7492 and 7178: text and log colour",
+    "content: Reive Momentum gauge after a 0x075 progress row"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; momentum lines are zone text (Ceizak ROM9/5/106.DAT 7194-7219). No reive s2c handler and no gauge layout exist in build 30261102_0, so the gauge has no reference counterpart.",
    "needs": "kuluu-next-4y3c"
@@ -5153,7 +5156,7 @@
    "owner_bead": "kuluu-next-f6s0.27.63",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): rift events 6000 to 6002 paired and matched; the pyxis and reward lines remain (kuluu-next-f6s0.27.63)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: ENABLE_VOIDWATCH = 1 but settings comment \"(Not Implemented)\"; scorecard Voidwatch entry excluded for the same reason.",
@@ -5187,7 +5190,8 @@
     "npc: One dialogue line shown at a time",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "vendor: Shami: Deimos Orb selection item card"
+    "vendor: Shami: Deimos Orb selection item card",
+    "content: Voidwatch Planar Rift events 6000, 6001 and 6002: menu and text lines"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; rift and pyxis are event actors (Qufim events 6000-6005, ROM/24/63.DAT 11544-11672).",
    "needs": "kuluu-next-4y3c"
@@ -7793,7 +7797,7 @@
    "owner_bead": "kuluu-next-f6s0.20.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
@@ -7829,7 +7833,8 @@
     "npc: Event choice menus keep the chat log drawn while open",
     "menu: Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
     "menu: Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
-    "menu: Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')"
+    "menu: Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')",
+    "transport: Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Selbina actor 17793139, events 10012/10013, ROM/25/57.DAT 7834-7848; same event mechanism as Waypoints.",
    "needs": "kuluu-next-4y3c"
@@ -13108,7 +13113,8 @@
     "world-render: West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
     "world-render: West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22"
    ],
-   "observation_2026_12_02": "survey-e1c4-zq static research docs/screen-distortion-research-20261202.md (ac69243b): four distortion classes (fan, batched fan, mesh, ring); Kuluu draws only the fan, after post; Beads kuluu-next-fk50.31.2 kuluu-next-fk50.31.3 kuluu-next-fk50.31.4, trial kuluu-next-fk50.31.1; no rows until paired"
+   "observation_2026_12_02": "survey-e1c4-zq static research docs/screen-distortion-research-20261202.md (ac69243b): four distortion classes (fan, batched fan, mesh, ring); Kuluu draws only the fan, after post; Beads kuluu-next-fk50.31.2 kuluu-next-fk50.31.3 kuluu-next-fk50.31.4, trial kuluu-next-fk50.31.1; no rows until paired",
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "chat",
@@ -14786,7 +14792,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): cutscene text paired; the scene view differs (kuluu-next-dwfc.5.1); music is not observable in the reference",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream GM command !besieged cs <stronghold> <start|win|loss> plays Al Zahbi events 5-13 with music 142; confirm the deployed image carries it.",
    "triage": {
@@ -14809,7 +14815,11 @@
    },
    "scorecard_rows": [
     "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
-    "npc: Story cutscene: music suppression or change"
+    "npc: Story cutscene: music suppression or change",
+    "content: Al Zahbi siege announcement cutscenes 5, 8 and 11: message text and order",
+    "content: Al Zahbi victory speaker lines in cutscenes 6 and 9",
+    "content: Al Zahbi Hall of Binding lines in cutscenes 7 and 10",
+    "content: Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays"
    ],
    "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): zone 48 event DAT events 5-13 on generic cast actors; music through 0x05F (0x100999f0). Fixtures besieged-cutscenes-alzahbi, music-0x05f-*.",
    "needs": "kuluu-next-4y3c"
@@ -16241,7 +16251,8 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Skirt selector table 2' (survey-f8a8-w26)",
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "world-render",
@@ -16475,7 +16486,8 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
-   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
+   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "world-render",
@@ -16515,7 +16527,8 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
-   "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced"
+   "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced",
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "combat",
