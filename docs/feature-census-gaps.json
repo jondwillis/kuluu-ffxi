@@ -16886,7 +16886,7 @@
   },
   {
    "family": "transport",
-   "scenario": "Ferry and airship route spline playback (kind 0x3E)",
+   "scenario": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura",
    "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: kind 0x3E consumer not located",
    "existing_row": null,
    "reachability": "reachable",
@@ -16907,7 +16907,7 @@
   },
   {
    "family": "transport",
-   "scenario": "Ferry and airship route spline playback (kind 0x3E): in-cutscene interpolation, airship and cabin rows",
+   "scenario": "Ferry and airship route spline playback (kind 0x3E): in-cutscene interpolation, airship routes and cabin rows",
    "basis": "Residual of the Ferry and airship route spline playback gap after the paired Selbina boarding and ride (survey-f8a8-w72).",
    "existing_row": null,
    "reachability": "reachable",
@@ -16922,7 +16922,7 @@
     "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "scorecard_rows": [],
-   "residual_of": "Ferry and airship route spline playback (kind 0x3E)"
+   "residual_of": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura"
   },
   {
    "family": "hud",
