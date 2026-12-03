@@ -1,0 +1,45 @@
+{
+ "bead": "kuluu-next-1yjl.20",
+ "worker": "survey-f8a8-w99",
+ "date": "2026-12-03",
+ "frames": "artifacts/survey-f8a8/w99 (symlink to artifacts/survey-f8a8-w99)",
+ "identity": {
+  "reference": "xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile, chat_log returns post-filter lines with mode, windows and split",
+  "kuluu": "target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS via scripts/run-client.py, isolated settings",
+  "host": "JonathaMini8044, shared xi-trial LSB server, South Gustaberg (zone 107)",
+  "characters": "Surveyref char 9 account 1006 (reference), Surveynat char 10 account 1007 (Kuluu)",
+  "observation": "reference: chat_log modes and windows; Kuluu: agent chat_line events are pre-filter, so drawn lines were counted by OCR of log-window screenshots (drv/ana2.py)"
+ },
+ "baseline_check": "Reference char 9 draws other players' melee lines at baseline (modes 25/26 in party, 40/41 outside). The w95 absence was specific to chars 11/12.",
+ "staging": "Surveyref and Surveynat in one party (party_invite, /join). Both fight Huge Hornet and Tunnel Worm mobs (!exec setPos next to the mob on the reference side). One observer at a time; each Chat Filters row toggled through the UI, one row ON at a time (rows 32-35 each alone), 60 s sample per step. Row 36: the other client casts Cure on itself every 12 s (!changejob on char 10 for a caster, restored). Routing: Multi-window Vertical, For Others rows moved from Window 1 to Window 2 and sampled with a Cure caster and a monster missing the other player.",
+ "results": {
+  "rows_32_35_party_fight": {
+   "reference": "Baseline party fight lines: monster hits on the other player mode 32 (11), misses 33 (3), party melee 25/26 (6/7). With row 32 ON: mode 32 12, 33 3, 25/26 7/7, nothing hidden. 32+33 ON: 32 8, 33 6. 33+34 ON: 32 5, 33 4. 34+35 ON: 32 8, 33 3. 35 ON: 32 7, 33 7. No mode disappeared.",
+   "kuluu": "Observer drew monster hits and misses on the partner and partner hits with every row ON (for example row 32 ON: 13 hit lines, 3 miss lines; rows 34+35 ON: 19 hit lines, 5 miss lines). Nothing hidden.",
+   "verdict": "Matched as to hiding: neither client hides party-fight monster lines with rows 32-35. The rows' own semantic target (a foe that is not the observer's party member's attacker) was not isolated, so the unknown-semantic caveat stays in the residual gap."
+  },
+  "row_36_starts_casting": {
+   "reference": "Row 36 ON: the other player's 'starts casting Cure' lines (mode 52, 4 per sample) disappear; 'casts Cure' (mode 43) stays. Row OFF again: 4 lines return.",
+   "kuluu": "Row 36 ON: 'starts casting' still drawn 6 of 6; baseline 5 of 5. Casts and recovers also drawn.",
+   "verdict": "different, needs-fix kuluu-next-fljh (no consumer for row 36)"
+  },
+  "routing_for_others": {
+   "reference": "Reference moves 'Actions others evade' (monster misses on the other player, mode 41) and 'HP/MP others recover' (casts Cure mode 43 plus recovers lines) to Window 2 only; hits, readies, defeat stay in Window 1 (see ref/route1.json).",
+   "kuluu": "Kuluu draws the same miss, cast, recover and starts-casting lines in both windows (S_route shots).",
+   "verdict": "different, needs-fix kuluu-next-vxne.14"
+  }
+ },
+ "not_reached": [
+  "chatfilters_1 bits 0-1 suppression check on char 9 (optional)",
+  "readies line (mode 110) with row 36",
+  "For Others beneficial, detrimental and resist rows, For Self rows other than evade, System lines routing",
+  "target 3: /aim with a ranged weapon and the Kuluu observer /slap arm extension"
+ ],
+ "restore": {
+  "method": "scripts/trial-staging/gen_restore.py before.sql 9,10 1006,1007; accounts_sessions rows for 1006/1007 deleted",
+  "verified": "fresh dump.sh output identical to before.sql (sha256 prefix 0134bb2b515b)",
+  "client_state": "Reference Log lists reset with Log > Default (Yes), Multi-window OFF, all filter rows OFF, verified by screenshot. Kuluu used isolated per-run settings.",
+  "beads_memory": "2026-12-03-survey-f8a8-w99-fixture-restore"
+ },
+ "artifacts": ["artifacts/survey-f8a8-w99/phase_*.json", "artifacts/survey-f8a8-w99/ana2_*.json", "artifacts/survey-f8a8-w99/ref/route1.json", "artifacts/survey-f8a8-w99/{ref,kuluu}/*.png", "artifacts/survey-f8a8-w99/before.sql"]
+}

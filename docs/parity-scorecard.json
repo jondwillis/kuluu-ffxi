@@ -28524,6 +28524,36 @@
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g6-moon; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
    "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Inner disc mean RGB Kuluu/reference: Lightningday (154,114,215)/(161,120,221), Lightsday (238,238,254)/(244,243,255), Darksday (63,62,86)/(69,69,93); order and hue agree, every channel within 10 percent."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters foes rows 32-35 each ON alone in a party fight hide no monster hit or miss line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/config-chat-filters-foes-w99-20261203.json (survey-f8a8-w99 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w99",
+   "reason_class": null,
+   "reason": "Rows 32, 33, 34 and 35 toggled alone or in adjacent pairs while both clients fought in one party. Reference: monster hits (mode 32), misses (33) and party melee (25/26) all stay drawn. Kuluu observer: monster hit and miss lines and partner hits stay drawn with every row ON. Nothing hidden in either client; the rows' foe-specific target line is not isolated (residual gap)."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters row 36 hides another player's starts-casting line",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "reason_class": "needs-fix",
+   "evidence": "docs/config-chat-filters-foes-w99-20261203.json (survey-f8a8-w99 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w99",
+   "reason": "Reference: row 36 ON removes the other player's 'starts casting Cure' lines (mode 52); 'casts Cure' (43) stays; OFF returns them. Kuluu: with row 36 ON the starts-casting line is still drawn 6 of 6 (baseline 5 of 5)."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Log Multi-window Vertical: For Others 'Actions others evade' and 'HP/MP others recover' OFF in Window 1 and ON in Window 2 move monster misses on another player and their Cure cast and recover lines to Window 2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.14",
+   "reason_class": "needs-fix",
+   "evidence": "docs/config-chat-filters-foes-w99-20261203.json (survey-f8a8-w99 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w99",
+   "reason": "Reference: monster misses on the other player (mode 41) and the other player's 'casts Cure' (43) and 'recovers HP' lines go to Window 2 only; hits, readies and defeat stay in Window 1. Kuluu draws the misses, casts and recovers in both windows."
   }
  ]
 }

@@ -19437,18 +19437,22 @@
    "priority": 2,
    "confidence": "exists",
    "reachability": "reachable",
-   "scenario": "Config > Chat Filters foes rows 32-35 with a monster the observer's party fights, and row 36 with another player's starts-casting or readies line",
-   "state": "open: residual of the third-party rows gap scored by survey-f8a8-w78 2026-12-03; rows 32-36 hid nothing in a non-party observer fight, but no line these rows target was sampled. | survey-f8a8-w95 2026-12-03 (docs/config-chat-filters-foes-rows-w95-20261203.json): nothing scored; the reference character drew no melee line at baseline, so rows 32-35 had no line to hide; row 36 left the starts-casting line visible ON and OFF; no Kuluu starts-casting pairing.",
-   "reason": "Rows 32-35 need a monster that is the observer's foe; row 36 needs another player's starts-casting or readies line. Pair both clients through the UI.",
+   "scenario": "Config > Chat Filters foes rows 32-35 ON alone in a party fight, and row 36 with another player's starts-casting line",
+   "state": "scored: survey-f8a8-w99 2026-12-03 (docs/config-chat-filters-foes-w99-20261203.json): rows 32-35 hide nothing in a party fight in either client (matched); row 36 hides the starts-casting line on the reference only (different, kuluu-next-fljh). The readies line and a foe-specific target are split into a residual gap. | earlier: open: residual of the third-party rows gap scored by survey-f8a8-w78 2026-12-03; rows 32-36 hid nothing in a non-party observer fight, but no line these rows target was sampled. | survey-f8a8-w95 2026-12-03 (docs/config-chat-filters-foes-rows-w95-20261203.json): nothing scored; the reference character drew no melee line at baseline, so rows 32-35 had no line to hide; row 36 left the starts-casting line visible ON and OFF; no Kuluu starts-casting pairing.",
+   "reason": "Both clients paired through the UI in one party fight; a Cure caster provided the starts-casting line.",
    "residual_of": "Config > Chat Filters third-party and special battle rows (others 38-41, foes 32-35, special 12, 13, 36, 37) suppress their matching lines",
-   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json limits",
+   "evidence": "docs/config-chat-filters-foes-w99-20261203.json",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two characters in a party fight one monster; a caster provides a starts-casting line",
     "staging": "Party Surveyref and Surveynat; both engage one worm; toggle rows 32-35 alone; a non-party third player or BLM/WHM job casts for row 36.",
     "kuluu_state": "no consumer for these rows (kuluu-next-fljh comment fce35a5d)",
     "provider": "reachable"
-   }
+   },
+   "scorecard_rows": [
+    "config: Chat Filters foes rows 32-35 each ON alone in a party fight hide no monster hit or miss line",
+    "config: Chat Filters row 36 hides another player's starts-casting line"
+   ]
   },
   {
    "family": "config",
@@ -19457,18 +19461,21 @@
    "priority": 2,
    "confidence": "exists",
    "reachability": "reachable",
-   "scenario": "Config > Log Window 1/Window 2 routing of the remaining For Others and For Self rows and of System lines",
-   "state": "open: residual of the routing-effects gap scored by survey-f8a8-w78 2026-12-03; only For Others 'HP/MP others lose' and For Self 'Actions you evade' were moved.",
+   "scenario": "Config > Log Window 1/Window 2 routing of For Others 'Actions others evade' and 'HP/MP others recover'",
+   "state": "scored: survey-f8a8-w99 2026-12-03 (docs/config-chat-filters-foes-w99-20261203.json): reference moves monster misses on another player and the Cure cast and recover lines to Window 2; Kuluu draws them in both windows (different, kuluu-next-vxne.14). | earlier: open: residual of the routing-effects gap scored by survey-f8a8-w78 2026-12-03; only For Others 'HP/MP others lose' and For Self 'Actions you evade' were moved.",
    "reason": "Move each remaining For Others row (recover, beneficial, detrimental, resist, evade), each For Self row other than evade, and the System rows, and compare which window draws the matching lines.",
    "residual_of": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
-   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json limits",
+   "evidence": "docs/config-chat-filters-foes-w99-20261203.json",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: Multi-window Vertical and the Log lists are client-local; two-character fight with Provoke staged in w78",
     "staging": "Multi-window Vertical; set one Log row OFF in Window 1 and ON in Window 2; cause the matching line; read windows from reference chat_log and Kuluu screenshots; restore with Log > Default.",
     "kuluu_state": "partial: Kuluu draws third-party lines in both windows regardless of For Others rows (kuluu-next-vxne.14)",
     "provider": "reachable"
-   }
+   },
+   "scorecard_rows": [
+    "config: Log Multi-window Vertical: For Others 'Actions others evade' and 'HP/MP others recover' OFF in Window 1 and ON in Window 2 move monster misses on another player and their Cure cast and recover lines to Window 2"
+   ]
   },
   {
    "family": "config",
@@ -19494,6 +19501,44 @@
     "static_pass_h25": "2026-12-02 survey-485f-h25: a client-side level table filters system lines by level (Lv1 examines and stares; Lv2 adds the bazaar looking lines; Lv3 adds logout and shutdown countdowns and Friend List status). This corrects the earlier server-side inference. Lot results bit has no client reader and LSB does not act on it, so it may be an exclusion candidate. Others' synthesis is filtered on the server, and Kuluu never sends that bit. Recipe R4 is in artifacts/survey-485f/h25/spec.md. Source-derived and unobserved."
    },
    "reason": "Open: unpaired."
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "state": "open: split 2026-12-03 survey-f8a8-w99; the readies line (mode 110) was drawn once and no row was toggled against it; rows 32-35 target text beyond party-fight hits and misses was not isolated; chatfilters_1 bits 0-1 not staged.",
+   "reason": "Needs a monster that readies repeatedly and a non-party foe line; stage chatfilters_1 on the leased char only and restore.",
+   "residual_of": "Config > Chat Filters foes rows 32-35 ON alone in a party fight, and row 36 with another player's starts-casting line",
+   "needs": "kuluu-next-yzry",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-03 survey-f8a8-w99 (split)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Log Window 1/Window 2 routing of For Others beneficial, detrimental and resist rows, For Self rows other than evade, and System lines",
+   "state": "open: split 2026-12-03 survey-f8a8-w99; only evade and recover were moved.",
+   "reason": "Move each remaining For Others row (beneficial, detrimental, resist), each For Self row other than evade, and the System rows, and compare which window draws the matching lines.",
+   "residual_of": "Config > Log Window 1/Window 2 routing of the remaining For Others and For Self rows and of System lines",
+   "needs": "kuluu-next-yzry",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-03 survey-f8a8-w99 (split)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
