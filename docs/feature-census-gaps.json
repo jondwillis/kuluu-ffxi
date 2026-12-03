@@ -19114,21 +19114,25 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Global: Auto-Disconnect mouse wheel and gamepad input reset the idle timer",
+   "scenario": "Config > Global: Auto-Disconnect mouse wheel resets the idle timer",
    "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
    "existing_row": "config: Config page Global opens with reference fields",
    "reachability": "client-local: input injected locally; xi-trial accepts logout",
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not run on either client; the static rule says the wheel does not count and pad events do. Kuluu counts both.",
+   "state": "scored 2026-12-03",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "10 min on both clients; wheel event (SDL wheel) and a virtual pad button or axis at T0+3:00; read the warning time. Gamepad needs the patched virtual-gamepad reference build (xi-ref-vpad) combined with the idle patch.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: mouse wheel does not reset the idle timer"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
    "family": "config",
@@ -19139,32 +19143,40 @@
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: an orphan key-up reset neither client; whether a release counts is unsettled. Kuluu counts presses only.",
+   "state": "scored 2026-12-03",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "10 min; key down, hold 5 min, key up; compare warning time against press time and release time. Separates a real release event from the orphan key-up that did not reset.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: a key held 400 s then released restarts the period at the release"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
    "family": "config",
-   "scenario": "Config > Global: Auto-Disconnect a click after the warning cancels the pending expiry on Kuluu",
+   "scenario": "Config > Global: Auto-Disconnect a click after the warning cancels the pending expiry",
    "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
    "existing_row": "config: Config page Global opens with reference fields",
    "reachability": "client-local: input injected locally; xi-trial accepts logout",
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: the reference click came after the warning, the Kuluu click before it.",
+   "state": "scored 2026-12-03",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "10 min Kuluu; click at 9:30 after the warning; expect the next warning 9:00 later and no execute at 10:00.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: a click after the warning cancels the pending expiry"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
    "family": "config",
@@ -19175,50 +19187,63 @@
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: the OFF control was not run.",
+   "state": "scored 2026-12-03",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Select OFF on both clients and idle 12 min with no input; expect no warning and no disconnect.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect OFF never warns or disconnects"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
    "family": "config",
-   "scenario": "Config > Global: Auto-Disconnect pauses in menus, KO and cutscene states and resumes",
+   "scenario": "Config > Global: Auto-Disconnect pauses in menus and KO and resumes",
    "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
    "existing_row": "config: Config page Global opens with reference fields",
    "reachability": "client-local: input injected locally; xi-trial accepts logout",
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: only the normal-play branch was run.",
+   "state": "scored 2026-12-03",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: an open main menu does not pause the idle expiry",
+    "config: Auto-Disconnect: KO pauses the idle expiry"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
    "family": "config",
-   "scenario": "Config > Global: Chat Language Filter on yell and shout, and toggle retroactivity",
+   "scenario": "Config > Global: Chat Language Filter on yell and shout",
    "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
    "existing_row": "config: Config page Global opens with reference fields",
    "reachability": "client-local: input injected locally; xi-trial accepts logout",
    "owner_bead": "kuluu-next-vxne.9.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: one of the back-to-back /y and /sh lines arrived on the reference (mode 10) and neither reached Kuluu; retroactivity not run.",
+   "state": "scored 2026-12-03",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Send /y and /sh separately with a 30 s gap; read the channel of each masked line; toggle the filter after a line shows and read whether old lines change.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
    "family": "config",
@@ -19229,7 +19254,7 @@
    "owner_bead": "kuluu-next-vxne.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: only chat channels were run.",
+   "state": "open: only chat channels were run; w101 confirmed the dictionary mask on yell and shout only. Other surfaces need the Search and message viewer fixture; prohibited word lists from other players need lock bundle kuluu-next-ak76.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -19607,6 +19632,69 @@
     "discovered": "2026-12-03 survey-f8a8-w99 (split)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect gamepad input resets the idle timer",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: Kuluu pad press after the warning cancels the expiry; the reference control-port virtual pad did not reset (attach and south press) and may not feed the guest idle path, so the reference needs a real device or another injection route.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "10 min on both clients; wheel event (SDL wheel) and a virtual pad button or axis at T0+3:00; read the warning time. Gamepad needs the patched virtual-gamepad reference build (xi-ref-vpad) combined with the idle patch.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   },
+   "residual_of": "Config > Global: Auto-Disconnect mouse wheel resets the idle timer",
+   "scorecard_rows": [],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: cutscene and event pause not timed on either client; reference home-point teleport happened untimed. Resume timing after a KO raise also unmeasured.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   },
+   "residual_of": "Config > Global: Auto-Disconnect pauses in menus and KO and resumes",
+   "scorecard_rows": [],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter toggle retroactivity",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: not run; needs the reference Config toggle after a masked line shows. Kuluu received view also not captured (chat window hidden in the minimum frame).",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Send /y and /sh separately with a 30 s gap; read the channel of each masked line; toggle the filter after a line shows and read whether old lines change.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   },
+   "residual_of": "Config > Global: Chat Language Filter on yell and shout",
+   "scorecard_rows": [],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   }
  ]
 }

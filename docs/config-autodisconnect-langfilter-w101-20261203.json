@@ -1,0 +1,24 @@
+{
+ "survey": "survey-f8a8-w101",
+ "date": "2026-12-03",
+ "identity": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+ "vulgar2_dic_sha256": "d0f945deb34902c76297bb237878933123e435333265a2c2491b5d7f22df4e69",
+ "idle_cases": {
+  "off": "Both clients with Auto-Disconnect OFF idled 12 min (epoch 1796312205/6 to +720 s): no warning, no disconnect. Matched.",
+  "wheel": "SDL wheel at T_wheel (1796313233): reference warning unchanged at last reset +540 (no reset); Kuluu warning moved (reset). Different, vxne.36.",
+  "click_after_warning": "A left click after the warning cancelled the pending expiry on both clients (reference T_ref_click 1796313663, Kuluu T_kul_click 1796313804). Matched.",
+  "key_release_after_long_hold": "Key held 400 s (reference P/R 1796313885/1796314285; Kuluu P/R 1796313886/1796314287). Reference warned at release+540 (release resets). Kuluu warned at press+540 and disconnected (release does not reset). Different, vxne.36.",
+  "menu_pause": "Reference main Commands menu open: warning at +540, no pause. Kuluu Config Global open: warning at +540, no pause. Matched for menus. The reference K.O. menu is a separate pause, see ko.",
+  "ko": "Reference char KO via GM on the leased char: no warning at +640 s while the K.O. menu stayed open (pause). Kuluu KO: warning at +539 s and disconnect while KO. Different, new Bead kuluu-next-no2u.",
+  "pad": "Kuluu: south button after the warning (1796316120) cancelled the expiry. Reference: virtual pad attach (1796315589) and press (rpad.txt) did not reset, inconclusive because the control-port virtual pad may not feed the guest idle path. Open.",
+  "cutscene": "Not timed. A reference home-point teleport happened but was not measured. Open."
+ },
+ "language_filter": {
+  "setup": "Reference launched with --game artifacts/survey-f8a8/w101/pg/30261102_0 so the retail Viewer vulgar2.dic is mounted; Config > Global filter ON (default). Kuluu sent through the agent socket with explicit kinds (shout 1, yell 26).",
+  "reference_masks": "Mild words damn, crap, ass, hell, shit arrive unchanged (not in the dictionary). The term bitch arrives as ????? in shout (mode 10, sender kept) and in yell (mode 11), each independently masked at log write.",
+  "reference_own_echo": "The reference's own typed /sh line with the same word showed unmasked in the chat log (mode 2).",
+  "kuluu": "Kuluu received view was not observable: the chat window is not shown in the minimum-profile frame (kuluu/lf1.png). The static contract stays that Kuluu applies no mask (vxne.37).",
+  "not_run": "Toggle retroactivity (needs reference Config toggle after a shown line), search comment, message viewer and whole-line modes. Other players' words and server word lists need lock bundle kuluu-next-ak76."
+ },
+ "restore": "Chars 11 and 12 restored from before.sql with both clients offline (chars row, zone 235 for char 11 as before); stale accounts_sessions rows for accid 1008 and 1009 deleted (none before). Config settings are isolated per launch."
+}
