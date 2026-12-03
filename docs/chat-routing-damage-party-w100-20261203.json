@@ -1,0 +1,73 @@
+{
+ "survey": "survey-f8a8-w100",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-1yjl.20",
+ "identity": {
+  "reference": "patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile, control port 54360",
+  "kuluu": "target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS, run-client.py",
+  "server": "xi-trial (shared)",
+  "chars": "Surveyref 9 (svref1111) reference observer; Surveynat 10 (svnat1111) Kuluu observer; South Gustaberg zone 107; both WHM 99 via !changejob/!addallspells; party formed; fighting Huge Hornet"
+ },
+ "config": "Both clients: Multi-window Vertical; Window 2 ON and Window 1 OFF for For Self rows 1-5, For Others rows 2-5, System rows 1-3; Window 1 left ON for For Self evade and For Others recover and evade.",
+ "phase_A": {
+  "actor": "Surveyref (reference) casts Cure and Protect on self and Slow on the mob; GM !mobskill 648 (Petro Eyes) on the hornet; observer Kuluu (Surveynat) screenshots",
+  "reference_windows": {
+   "window2": [
+    "monster hits on self (HP lose, mode 28)",
+    "own melee hits (mode 20)",
+    "starts casting (52)",
+    "Cure cast and HP recover (31)",
+    "Protect gains the effect (56)",
+    "readies Petro Eyes (100)",
+    "uses Petro Eyes, petrified (102)",
+    "No effect on (59)",
+    "skill-ups (129)",
+    "find/treasure (121)",
+    "learned spells (121)",
+    "obtains (127)"
+   ],
+   "window1": [
+    "monster misses (evade, 29)",
+    "defeats (36)",
+    "no longer petrified (191)",
+    "command echo/error (157)"
+   ]
+  },
+  "kuluu": "Surveynat screenshots A_s_57 and A_s_73 (crops A57_c.png, A73_c.png): Cure, Protect, Petro Eyes, hits, misses and defeats appear in both windows."
+ },
+ "phase_B": {
+  "actor": "Surveynat (Kuluu) same actions, observer reference Surveyref; ref chat_log seq 353-394 in ref/ref_B2.json",
+  "reference_windows": {
+   "window2": [
+    "starts casting Cure/Protect (51)",
+    "hits on other (32)",
+    "critical (25)",
+    "Protect cast and gain (64)",
+    "readies (105)",
+    "uses Petro Eyes, petrified (107)",
+    "No effect on (63)",
+    "find/lost (121)",
+    "obtains (127)"
+   ],
+   "window1": [
+    "Cure cast and recover (24, recover row left ON)",
+    "misses (33, evade row left ON)",
+    "defeats (37)"
+   ]
+  },
+  "kuluu": "Kuluu own screenshots kuluu/B_s_17.png (crop B17_c.png): own-action lines 'readies Petro Eyes', 'uses Petro Eyes', 'Surveynat is petrified' and hits/misses/defeats drawn in both windows."
+ },
+ "result": "Reference routes For Self and For Others beneficial, detrimental, HP lose, starts-casting and readies lines by the Window rows; Kuluu draws every line in both windows (kuluu-next-vxne.14).",
+ "not_observed": [
+  "Effects resist rows (For Self and For Others): Slow on the hornet produced no resist line and Sleep is not a WHM spell",
+  "System rows (Battle Messages, Calls for help, Basic system messages) not triggered deliberately"
+ ],
+ "not_run": [
+  "Chat Filters foes rows 30-36 with a readying monster and chatfilters_1 bits 0-1 (gap 1yjl.20)",
+  "Misc. Damage Display Log/Both/Screen (vxne.9.1)",
+  "Party Icon Display with a nearby member (vxne.20)",
+  "/aim with a ranged weapon (1yjl.13)"
+ ],
+ "cleanup": "Reference Log > Default (Yes) and Multi-window OFF restored (ref/z4.png, z7.png). DB chars 9/10 and accounts 1006/1007 restored from before.sql; a fresh dump is identical (diff empty); accounts_sessions rows deleted. Clients stopped.",
+ "artifacts": "artifacts/survey-f8a8/w100"
+}

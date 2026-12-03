@@ -28554,6 +28554,26 @@
    "reason_class": "needs-fix",
    "evidence": "docs/config-chat-filters-foes-w99-20261203.json (survey-f8a8-w99 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w99",
    "reason": "Reference: monster misses on the other player (mode 41) and the other player's 'casts Cure' (43) and 'recovers HP' lines go to Window 2 only; hits, readies and defeat stay in Window 1. Kuluu draws the misses, casts and recovers in both windows."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Log Multi-window Vertical: For Self HP/MP lose, beneficial and detrimental rows OFF in Window 1 and ON in Window 2 move own hits, own casts, Protect gain and Petro Eyes lines to Window 2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.14",
+   "reason_class": "needs-fix",
+   "evidence": "docs/chat-routing-damage-party-w100-20261203.json (survey-f8a8-w100 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w100",
+   "reason": "Reference: monster hits on self, own hits, starts casting, Cure recover, Protect gain, readies and Petro Eyes lines go to Window 2 only; misses (evade) stay in Window 1. Kuluu draws all of them in both windows."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Log Multi-window Vertical: For Others beneficial and detrimental rows OFF in Window 1 and ON in Window 2 move another player's casts, Protect gain and Petro Eyes lines to Window 2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.14",
+   "reason_class": "needs-fix",
+   "evidence": "docs/chat-routing-damage-party-w100-20261203.json (survey-f8a8-w100 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w100",
+   "reason": "Reference: the other player's starts-casting, hits, Protect gain, readies and Petro Eyes lines go to Window 2; recover and evade rows left ON stay in Window 1. Kuluu draws them in both windows."
   }
  ]
 }
