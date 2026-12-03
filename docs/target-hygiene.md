@@ -170,6 +170,9 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 - It then hashes the source again. The local directory is deleted only after the link resolves to the verified copy.
 - SMB does not keep file modes, so verification ignores them and `fetch` restores them from the manifest.
 - `relink` switches a link to the next available tier. When no tier is available the link dangles, and `status` and `relink` name the volumes to mount.
+- `--exclude NAME` leaves a directory in place, such as one a live session writes. A directory that changes during its copy stays local, and its copy becomes a `.partial` that `rsync --delete` tops up on the next run.
+- `--until-free-gib` skips a directory that does not fit in the tier instead of stopping, and the tool never fills a tier. Sidecar filled up in practice, so use Kuluu for the large directories.
+- Raise the file-descriptor limit (`ulimit -n 20000`) before a run with `--jobs 4`; rsync fails with "Too many open files" otherwise.
 - A measured write to the Kuluu share ran at about 29 MB/s, so `offload --until-free-gib` runs best in the background, largest directories first.
 - `adopt NAME` indexes a directory that `offload_artifacts.py` already linked into Sidecar.
 
