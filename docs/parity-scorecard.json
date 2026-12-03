@@ -28100,11 +28100,11 @@
    "family": "audio",
    "scenario": "Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel",
    "status": "different",
-   "bead": "kuluu-next-zm81.32",
+   "bead": "kuluu-next-yxn4.82",
    "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.window_height (survey-19ec-sp2)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Question for the user: is a 16-row choice panel without scrolling acceptable for the reference's 3-row scrolling window, or must the list match the row count?"
+   "reason_class": "needs-fix",
+   "reason": "Same mechanism as kuluu-next-yxn4.82 (Dremi, rendezvous): long event menus use the standard bottom-left 3-row window with a scroll bar. A 16-row panel changes layout and paging behaviour beyond the 0.9 tolerance; Kuluu should use the shared event-menu window. Decided survey-19ec 2026-12-03."
   },
   {
    "family": "map",
