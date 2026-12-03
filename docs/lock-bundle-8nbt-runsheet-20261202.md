@@ -16,8 +16,16 @@ Scorer: the coordinator. Do not edit the scorecard. Write results to
 | G4 | Sun and sky generator eased colour at dawn and dusk (ROM4/0/14.DAT sun2) | dwfc.5.12 | 7 |
 | G5 | Batched 0x56 ambient cloud, sec3 0x2C factor (ROM9/0/7.DAT mos1) | dwfc.5.7 | 8 |
 | G6 | Moon tint across weekdays at a fixed moon phase | fk50.15.5 | 9 |
+| G7 | Day/night full cycle: sky colour at every Vana hour (Selbina 248) | fk50.15.2 | 12 |
+| G8 | Scheduled lamp switching at dusk and dawn (Northern San d'Oria 231) | 45l.1 | 13 |
+| G9 | Clock-controlled props: Lower Jeuno streetlamps lit at 01:00, off at 05:00 (245) | fk50.15.1 | 14 |
+| G10 | Clock-controlled props: Mhaura Laughing Bison ferry sign flips at hours 0 mod 4 (249) | fk50.15.1 | 15 |
 | O1 | Optional: Clipping Plane 0/12/25 fog scale, zone 100 at noon | fk50.39 | 11 |
 | O2 | Optional: lamp count, zone 231 at 22:00 | fk50.39 | 11 |
+
+G7 to G10 were added by survey-f8a8-w84 (2026-12-03) for the three census gaps of group `vana-time-gm` that had no `needs`.
+They fit this hold: each needs `!addtime`, `!setweather` or a fresh server restart, and each reuses a zone, the clock formula and the
+capture helpers of G1 to G6. They are in sections 12 to 15.
 
 G5 was not in the task list. It carries the same `needs` and the same weather gate, so it is included.
 O1 and O2 are the recipes in the 8nbt description. The census has no `needs` gap for them. Their reference halves
@@ -55,8 +63,12 @@ Two launches. Group by the draw-log need.
 | 1 | pinned baseline, no draw log | G1 (pixels), G2, G3, G4, G5, G6 |
 | 2 (optional) | clone with the draw-log patch | G1 (FOGEND numbers), O1, O2 |
 
-Zone order inside launch 1: La Theine 102 (G1, G2), Selbina 248 (G3, G6), Mount Zhayolm 61 (G4), Yahse 260 (G5).
-G6 is last in launch 1 because its 7-day jumps can drop the reference connection.
+Zone order inside launch 1: La Theine 102 (G1, G2), Selbina 248 (G3, then G7), Mount Zhayolm 61 (G4), Yahse 260 (G5),
+Northern San d'Oria 231 (G8), Lower Jeuno 245 (G9), Mhaura 249 (G10), Selbina 248 again (G6).
+Inside each zone the steps run in rising Vana time, so one forward pass covers them: G7 goes 00:00 to 23:30, G8 runs the dawn window
+(05:45 to 07:45) before the dusk window (17:15 to 19:20), G9 runs 01:00 then 05:00, and G10 runs 04:00, 08:00, 12:00, 16:00.
+`!addtime` is absolute, so a clock step never needs the previous one.
+G6 is last in launch 1 because its 7-day jumps can drop the reference connection. G7 to G10 use jumps under one Vana day only.
 The clock is global, so each scenario sets its own time with `!addtime` and a `!pos`.
 
 ## 1. Before the hold
@@ -247,6 +259,134 @@ Config pages remember their last page. Use Config > Misc. 2 > Clipping Plane. Dr
 3. O2: `!zone 231`, `!pos -207.5 -7.2 102.4 231`, Vana 22:00. w30 found that this pose frames no lamp. Look for a pose between two lamps first,
    with a short walk and a `!pos` readback. Log the enabled light count per actor draw (expect at most one point light) and per zone
    chunk (expect at most four). Kuluu has `model_light_count`; compare by code value and a frame, since no readback exists.
+
+## 12. G7: sky colour at every Vana hour (Selbina 248, fk50.15.2)
+
+Zone, pose and camera: as G6. `!zone 248`, `!pos 46 1.04 -47.5 248`, `!setweather 0` (clear). Camera pitch 0.45, look-rot 0.
+Look-rot 0 faces east. At 15:00 the sun is behind the camera, which removes the glare that withheld 15:00 in w30.
+If the reference clamps pitch, use its achieved pitch for every stop (section 2, step 2). The w30 sky band used a level frame
+with an arrow-up hold, so w30 luminances are not comparable with this camera. Take new numbers in both clients.
+Do not move after `!pos`.
+
+Stops, in rising Vana time, one `!addtime` each (T in Vana hours): 0, 1, 2, 3, 4, 5, 5.5, 6, 6.5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+17.5, 18, 18.5, 19, 20, 21, 22, 23. That is 28 stops. The half hours add density around sunrise and sunset. Section 6 adds the 30 fps
+bursts across 05:50 to 06:07 and 17:50 to 18:07. Do not repeat them here.
+
+Per stop (same recipe as sections 5 and 9): `!addtime <offset for T, lead 45>`, wait 3 s, `!setweather 0`, wait 3 s, both `!pos` lines,
+wait 3 s, camera step, wait 3 s, capture 3 frames at 2 fps. Read the Vana time of each frame from `timestamps.json` and the `!addtime` echo.
+A stop whose frame Vana time is more than 6 Vana minutes (14 s) away from T is retaken, with T moved by the drift.
+End of pass: `!time` once to check the clock is still absolute.
+
+Capture in both clients: the frame, with HUD clock, chat and menus outside the sample boxes. Record three fixed crop boxes
+as fractions of the frame: sky high (top 15 percent, centre 50 percent width), sky horizon (the 10 percent band above the sea line),
+and sea. Record mean RGB and mean luminance (Rec. 709) per box and per stop. Record whether the sun or moon disc is in the frame.
+
+Expected reference behaviour (provenance):
+- Sky, fog and ambient colours interpolate keyframes of the zone's weather records by Vana time.
+  Zone records and the interpolation contract are in `docs/reference-citation-weather-zone-contracts.json` and
+  `docs/reference-citation-environment-weather-contracts.json` (batch EN-C2, citations of `kuluu-render/src/weather.rs` and `vana_time.rs` against the pinned build).
+  The Northern San d'Oria fog keyframes at 18:00, 21:00 and 00:00 and the linear fog end are in
+  `docs/sandoria-lamp-draw-observations-20261129.json` (item q4). Selbina records are not yet read. This run supplies them as pixels.
+- The scene light swaps between sun and moon at 06:00 and 18:00 with a 0.1-per-update blend, and the colour is multiplied by 0.7 per update
+  while the direction swings: `docs/sun-direction-observations-20261129.json` and `docs/scene-light-record-20261203.json`.
+  Expect a smooth level in the reference across 17:30 to 18:30 and 05:30 to 06:30.
+- Prior paired pixels (w30, other camera): 06:00 to 12:00 within about 0.9 of the reference, 19:00 to 03:00 Kuluu darker
+  (`docs/vanatime-lamps-moon-sky-paired-observations-20261201.json`, case D; kuluu-next-rq2o). Treat these as a prediction, not a result.
+- No recomp function was read for this sheet. The expectations are measured prior observations, not new research. The hold produces the reference trajectory.
+
+Scoring rule (proposal; the coordinator can change the numbers): per stop, per box, Kuluu mean RGB over reference mean RGB. A stop is matched when
+each channel ratio is within 0.90 to 1.10 for the sky boxes. A transition is matched when the stop where the horizon box crosses the midpoint
+between its night and day luminance differs by at most 0.5 Vana hour. The row "sky colour at every hour" is matched only when all 28 stops and both
+transitions match. Otherwise score per hour band: dawn (04:00 to 07:00), day (07:30 to 16:30), dusk (17:00 to 20:00), night (20:30 to 03:30).
+Record each failing band as `different` and leave the reason class `undecided` unless the ratio is below 0.85 in the night band,
+which is the open `needs-fix` rq2o. Stops whose scene weather was not clear in either client are `unpaired`.
+Restore: section 10, after G6.
+
+## 13. G8: lamp switching at dusk and dawn (Northern San d'Oria 231, 45l.1)
+
+Zone and pose: `!zone 231`, `!pos 152.1 -0.2 -16.9 231`. This is 8 yalms south of the lamp cluster at DAT position (152.1, -4.58, -24.9).
+The floor is at y -0.2 and the lamp is 4.4 yalms above it. If the chase camera hits a wall behind, use `!pos 152.1 -0.2 -12.9 231`.
+`!pos` sets no rotation, so face the lamp with the camera: pitch 0.25, look-rot 64 (toward -z).
+The earlier pose `!pos -207.5 -7.2 102.4 231` frames no lamp (w30, vt1). Do not use it.
+Weather: `!setweather 1` before each window. Weather changes the fog but not the lamp tracks.
+First take one still in each client and check the lamp glass and halo are in frame. Adjust pitch by 0.05 and repeat if not. Keep the camera for both windows.
+
+Dawn window first (rising clock): `!addtime` for T=5.5 with lead 60. Capture 05:45 to 07:45 Vana (288 s real) at one frame per 6 s
+(2.5 Vana minutes) in both clients. Then dusk window: T=17.0 with lead 60, capture 17:15 to 19:20 (about 300 s) at the same rate.
+Between the windows `!addtime`, `!setweather 1`, both `!pos`, camera step. If both clients zone in lit or unlit state the lit state must match the time
+(lit before 06:23 and after 18:35).
+
+Capture: the frame. Record separate crops for the lamp glass, the halo around it, and a wall or floor patch near the lamp (illumination).
+Record the first and last frame time of each series and the frame Vana time for each sample.
+
+Expected reference behaviour (provenance, static, from the game DATs; the Northern San d'Oria tracks are in `ROM/1/32.DAT` (file id 331), generators with alpha op 0x63,
+sampled by op 0x3F, and the point-light op 0x6C, per `docs/sandoria-lamp-draw-observations-20261129.json`; the pinned reference drew the same path for the tunnel lamps):
+- Halo and glass alpha (optm) is 1.0 until 06:23, falls to 0.02 at 07:38, is 0.0 at 17:31 and returns to 1.0 at 18:35. The alpha tracks fade, they do not toggle.
+- Glass texture and rptm: 06:59 to 07:38 off, on from 18:11.
+- Point light (pttm, value 3.0): off between 06:00 and 07:36, on between 17:48 and 19:12.
+- The Southern lamp (230) was scored in w30: switch-on timing agreed within a few Vana minutes, lit-glass brightness differs (kuluu-next-ycuz).
+  This run adds the Northern set. Kuluu mechanism: `kuluu-render/src/particle_sim.rs` alpha op and `zone_point_lights.rs` `build_active_scene_lights`.
+
+Scoring rule (proposal): per series and client, the lamp-region luminance curve against Vana time. The switch moments are the times where the halo crop
+crosses 50 percent of its range. A row is matched when both moments (dusk-on and dawn-off) differ by at most 10 Vana minutes between clients and the lit and
+unlit end states have the same lit or dark appearance. Lit-glass brightness, halo size and wall or floor wash are scored as separate rows. Their expected
+state is `different`, reason class `needs-fix` for glass brightness (ycuz) and `undecided` for the rest until measured. A series in which the lamp is out of frame in either client is `unpaired`.
+
+## 14. G9: Lower Jeuno streetlamps, lit at 01:00 and off at 05:00 (zone 245, fk50.15.1)
+
+Concrete instances (server image `3177d4f6`, LSB `73e01519`): the lamps are door-type NPCs `_l00` to `_l11`, ids 17780881 to 17780892
+(`scripts/zones/Lower_Jeuno/IDs.lua` `STREETLAMP_OFFSET = GetFirstID('_l00')`, `data/zones/lower_jeuno/npcs.yaml`, look type door, animation `close_door`).
+Schedule (`scripts/zones/Lower_Jeuno/Zone.lua`, `onGameHour`): at Vana 01:00, if zone variable `commServiceComp` is 0 (nobody has finished Community Service),
+`xi.quest.communityServiceStartVhana` is true and NPC Vhana Ehgaklywha (`ID.npc.VHANA_EHGAKLYWHA`) walks `lowerJeunoGlobal.lampPath`
+and sets `OPEN_DOOR` on lamp `STREETLAMP_OFFSET + (12 - path)`, so lamp `_l11` (17780892) first and `_l00` (17780881) last, with a 5 s wait at each lamp.
+At 05:00 `xi.quest.communityServiceCleanup` sets `CLOSE_DOOR` on `_l00` to `_l11`. At 18:00 the script only sends a message, so there is no lamp change at dusk.
+Correct the census staging text on this point: lamps do not light at 18:00 in this server.
+A fresh map restart (section 1, step 4) leaves `commServiceComp` 0, so Vhana starts. Do not run Community Service.
+
+Zone and pose: `!zone 245`, then `!pos -8.76 0 9.6 245`. That point is on Vhana's own path (`lampPath[2]`), so it is on walkable ground, unlike the w30 pose.
+It is 3.8 yalms from lamp `_l11` at (-9.631, -1.2, 13.43) and about 14 yalms from `_l10` at (-19.784, -1.2, -3.878), the second lamp lit.
+Camera pitch 0.15, look-rot 183 (toward +z, a little to -x). Read both poses back (section 2). Fallback: `!gotoid 17780892`, then camera toward the lamp.
+If the lamp is not framed, adjust pitch by 0.05 and keep it for both clients.
+Weather: `!setweather 1`.
+
+Run 1, the on edge (01:00): `!addtime` for T=0.6 with lead 60, so 01:00 arrives about 58 s after the lead. Both clients are in position and the camera is set before 00:50.
+Capture 00:50 to 01:15 Vana (60 s) at 2 fps in both clients, then 1 fps for 120 s more to see the second lamp. Record the real time of the first lit frame of `_l11`
+in each client and of `_l10`. Vhana appears walking at the start; keep her in frame, it is part of the scene.
+Run 2, the off edge (05:00): the lamps are lit. `!addtime` for T=4.6 with lead 60 (this keeps the lit state, since `onGameHour` runs only at hours 1, 5 and 18).
+Capture 04:50 to 05:10 at 2 fps. Record the frame where `_l11` goes dark.
+Between runs, if a client shows the lamps dark after the second `!addtime`, check `!time` and wait for the next hour boundary.
+
+Expected reference behaviour (provenance): the client draws the server's 0x00E animation (8 open, 9 closed) for a door-type object. The reference lights the lamp when
+the animation is set to open (survey-e1c4-ya, 2026-12-01, `!exec setAnimation(8)`, in `docs/feature-census-gaps.json` gap fk50.15.1). Kuluu does not (kuluu-next-fk50.98).
+Kuluu maps animation 8 and 9 to the zone data's open and close routines in `kuluu-render/src/zone_doors.rs`. This run observes the server-driven switch, not the GM command.
+Expected: dark until 01:00, `_l11` lit about 15 to 40 s after the 01:00 tick (an estimate from the path length, not measured), `_l10` about 15 s after that,
+all dark again after 05:00.
+
+Scoring rule (proposal): the lamp state per frame (lit or dark) and the switch time relative to the server tick. Matched when both clients show the same state
+sequence for `_l11` and `_l10`, and the switch frames differ by at most 2 s. A client that never lights the lamp is `different`, reason class `needs-fix`
+(already filed as fk50.98), and the row "Lower Jeuno door-type streetlamp NPC lights when its animation is set to open" stays `different` with that reason.
+If neither client shows a lit lamp, check `!exec GetNPCByID(17780892):getAnimation()`, record it, and stop. Do not score that as matched.
+Optional after run 2, if time allows and only in the reference: `!exec GetNPCByID(17780892):setAnimation(8)` (Option A) to confirm the lit look.
+
+## 15. G10: Mhaura ferry sign flips on the hour (zone 249, fk50.15.1)
+
+Concrete instance (`scripts/zones/Mhaura/Zone.lua` `onGameHour`, `data/zones/mhaura/npcs.yaml`): NPC Laughing Bison, id 17797183, at (51.000, -8.000, 41.700, rot 128),
+model 1315, `animation_sub` 4 in the seed. At each Vana hour with `hour % 8 == 0` the script calls `setAnimationSub(1)` (next ferry is Al Zhabi).
+At `hour % 8 == 4` it calls `setAnimationSub(0)` (next ferry is Selbina). Other hours leave the sign alone.
+This is a clock-controlled prop whose look changes by sub-animation, not by presence. Nothing else in the local zone data has an hour gate on an NPC. Say so in the evidence file.
+
+Pose: `!zone 249`, then `!gotoid 17797183`. Camera toward the NPC at pitch 0.1. Weather: `!setweather 1`.
+Stops in rising clock: T=3.8 with lead 60 (crosses 04:00, expects sub 0), T=7.8 (crosses 08:00, sub 1), T=11.8 (12:00, sub 0), T=15.8 (16:00, sub 1).
+Capture 20 s at 2 fps across each boundary, plus one still 30 s after it. Do not use 24:00. After 08:00 the sub is already 1, so 00:00 gives no change.
+Record the sign look before and after each boundary in both clients.
+
+Expected reference behaviour (provenance): the client draws the NPC's animation sub from the 0x00E update. Which look sub 0 and sub 1 give is unobserved.
+Kuluu uses `kuluu-render/src/zone_doors.rs` and `scene::sync_entities_system` for entity state. Whether the Kuluu sub-animation path draws a different sign face is unobserved.
+The reference look per sub is the observation to record.
+
+Scoring rule (proposal): matched when both clients show the same look for sub 0 and sub 1, and the look changes within 2 s of the server tick. If a client shows no change,
+the row is `different` and the reason class is `undecided` until a look of the standard model 1315 per sub is known. If the reference shows no change either, record that, mark the stops `unpaired`,
+and keep the Mhaura sign out of the scorecard as a null observation. Then run G6 (section 9, last) and section 10 (restore).
 
 ## Result record per scenario
 

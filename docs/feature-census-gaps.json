@@ -8052,7 +8052,8 @@
      "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
      "waiting": "Vana clock without !addtime: Vana minutes = (unix - 1009810800) * 25 / 60 (ffxi_vocab VANA_EPOCH_UNIX; 1 Vana minute = 2.4 s, 1 Vana hour = 144 s, 1 Vana day = 57.6 min). Helper: python3 -c \"import time;m=int((time.time()-1009810800)*25/60);t=H*60+M;print(((t-m%1440)%1440)*2.4/60,'min to H:M')\" with H and M set. Confirm against the HUD clock or the 0x00A time once; the server offset is 0 unless someone ran !addtime. Next boundary is a 57.6 min wait at most; lock-server only if you use !addtime or setAnimation, which change shared state (restore with !addtime 0). Time-gated NPC visibility (06:00 vs 18:00 spawn log) is not identified from the local zone YAML (no hour fields in artifacts/monster-families-cdx27/zones/*/npcs.yaml); take it from the LSB scripts in the server image.",
      "check": "Same window size; lamp lit/dark state at each edge in both clients."
-    }
+    },
+    "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md sections 14 and 15 (G9 Lower Jeuno streetlamps, G10 Mhaura Laughing Bison). Static route only; nothing observed."
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1. | survey-e1c4-ya 2026-12-01: Lower Jeuno lamp NPC 17780881 dark at animation 9 in both clients; setAnimation(8) lights it in the reference only (kuluu-next-fk50.98). No server-driven switch across 01:00; 05:00 edge and other time-gated NPCs open.",
@@ -8061,7 +8062,8 @@
     "world-render: Selbina dock lamp glare halo at 17:50",
     "world-render: Lower Jeuno door-type streetlamp NPC lights when its animation is set to open",
     "world-render: Lower Jeuno door-type streetlamp NPC with closed animation is dark by day and night"
-   ]
+   ],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
@@ -8092,7 +8094,8 @@
      "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
      "waiting": "Vana clock without !addtime: Vana minutes = (unix - 1009810800) * 25 / 60 (ffxi_vocab VANA_EPOCH_UNIX; 1 Vana minute = 2.4 s, 1 Vana hour = 144 s, 1 Vana day = 57.6 min). Helper: python3 -c \"import time;m=int((time.time()-1009810800)*25/60);t=H*60+M;print(((t-m%1440)%1440)*2.4/60,'min to H:M')\" with H and M set. Confirm against the HUD clock or the 0x00A time once; the server offset is 0 unless someone ran !addtime.",
      "check": "Odd hours 01 to 23 plus 15:00 repeat; compare mean sky luminance per hour."
-    }
+    },
+    "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md section 12 (G7). Static route only; nothing observed."
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2).",
@@ -8100,7 +8103,8 @@
     "world-render: Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)",
     "world-render: Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana",
     "world-render: Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu"
-   ]
+   ],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
@@ -8313,7 +8317,8 @@
      "time_window": "Northern lamp tracks (static, DAT 331): glass/halo optm 1.0 to 06:23, 0.02 at 07:38; 0.0 at 17:31, 1.0 at 18:35; point lights pttm on 17:48-19:12, off 06:00-07:36. Burst dusk 17:15-19:20 (288 s real) and dawn 05:45-07:45 (288 s real), one frame every 6 s (2.5 Vana min) per client.",
      "waiting": "Vana clock without !addtime: Vana minutes = (unix - 1009810800) * 25 / 60 (ffxi_vocab VANA_EPOCH_UNIX; 1 Vana minute = 2.4 s, 1 Vana hour = 144 s, 1 Vana day = 57.6 min). Helper: python3 -c \"import time;m=int((time.time()-1009810800)*25/60);t=H*60+M;print(((t-m%1440)%1440)*2.4/60,'min to H:M')\" with H and M set. Confirm against the HUD clock or the 0x00A time once; the server offset is 0 unless someone ran !addtime. Arrive staged 3 min before the window. Dusk repeats every 57.6 min and dawn 33.6 min after dusk starts (17:20 to 05:50 is 12.5 Vana h = 30 min real), so one natural wait per boundary is at most 57.6 min. Lock-server only if you use !addtime; with the natural clock no lock is needed, but both clients must be in the same zone session for the whole window.",
      "check": "Both stills show the lamp glass and halo; the zone-in lit state matches the time (lit before 06:23 or after 18:35)."
-    }
+    },
+    "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md section 13 (G8). Static route only; nothing observed."
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1).",
@@ -8321,7 +8326,8 @@
     "world-render: South San d'Oria lamp switches on between 18:48 and 19:24 Vana (paired frames every 2 s)",
     "world-render: South San d'Oria lamp fades out between 06:20 and 06:56 Vana (paired frames every 2 s)",
     "world-render: South San d'Oria lit lamp glass and halo brightness at night"
-   ]
+   ],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
