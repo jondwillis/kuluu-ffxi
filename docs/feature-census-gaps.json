@@ -8033,7 +8033,7 @@
    "owner_bead": "kuluu-next-fk50.15.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Selbina dock lamp on/off and dusk glare scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); Lower Jeuno door-type streetlamps tried 2026-12-02 (survey-485f-w30) but the !pos position left the character outside walkable geometry, no lamp seen, not observed; time-gated NPC visibility open",
+   "state": "partial: Selbina dock lamp on/off and dusk glare scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); Lower Jeuno door-type streetlamps tried 2026-12-02 (survey-485f-w30) but the !pos position left the character outside walkable geometry, no lamp seen, not observed; time-gated NPC visibility open | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Mhaura Laughing Bison sign flips face at 08:00, 12:00, 16:00 in the reference; Kuluu draws no sign (kuluu-next-fk50.110). Lower Jeuno lamps stayed unlit in both clients at 00:26-01:41 and 04:26-05:29 (null observation, getAnimation 9); still open.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time and !addtime exist",
@@ -8056,13 +8056,15 @@
     },
     "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md sections 14 and 15 (G9 Lower Jeuno streetlamps, G10 Mhaura Laughing Bison). Static route only; nothing observed."
    },
-   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1. | survey-e1c4-ya 2026-12-01: Lower Jeuno lamp NPC 17780881 dark at animation 9 in both clients; setAnimation(8) lights it in the reference only (kuluu-next-fk50.98). No server-driven switch across 01:00; 05:00 edge and other time-gated NPCs open.",
    "scorecard_rows": [
     "world-render: Selbina dock lamps unlit at 17:20 and 05:23, lit at night",
     "world-render: Selbina dock lamp glare halo at 17:50",
     "world-render: Lower Jeuno door-type streetlamp NPC lights when its animation is set to open",
-    "world-render: Lower Jeuno door-type streetlamp NPC with closed animation is dark by day and night"
+    "world-render: Lower Jeuno door-type streetlamp NPC with closed animation is dark by day and night",
+    "world-render: Mhaura Laughing Bison ferry sign board and its name label",
+    "world-render: Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana"
    ],
    "needs": "kuluu-next-8nbt"
   },
@@ -8075,7 +8077,7 @@
    "owner_bead": "kuluu-next-fk50.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Selbina 17:20, 17:50, 19:50, 23:4x and 05:2x scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); 00, 03, 06, 09, 12, 19, 21 Vana scored 2026-12-02 (survey-485f-w30): day hours matched, night hours darker in Kuluu (kuluu-next-rq2o); 15:00 withheld (sun glare and camera confound); odd hours open",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): every hour 00-23 plus half hours paired at matched focal; upper sky and sea matched except 18:30-21:00 (kuluu-next-rq2o); horizon band brighter in Kuluu (kuluu-next-fk50.109). Earlier: partial: Selbina 17:20, 17:50, 19:50, 23:4x and 05:2x scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); 00, 03, 06, 09, 12, 19, 21 Vana scored 2026-12-02 (survey-485f-w30): day hours matched, night hours darker in Kuluu (kuluu-next-rq2o); 15:00 withheld (sun glare and camera confound); odd hours open",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time",
@@ -8098,14 +8100,16 @@
     },
     "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md section 12 (G7). Static route only; nothing observed."
    },
-   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2).",
    "scorecard_rows": [
     "world-render: Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)",
     "world-render: Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana",
-    "world-render: Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu"
-   ],
-   "needs": "kuluu-next-8nbt"
+    "world-render: Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu",
+    "world-render: Selbina upper sky and sea colour at every Vana hour 00-17 and 21-23 (clear weather, matched east view)",
+    "world-render: Selbina sky and sea at 18:30-21:00 Vana are darker in Kuluu",
+    "world-render: Selbina sky band near the horizon is brighter in Kuluu at most Vana hours"
+   ]
   },
   {
    "family": "world-render",
@@ -8296,7 +8300,7 @@
    "owner_bead": "kuluu-next-45l.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: South San d'Oria lamp dusk and dawn fade timing scored 2026-12-02 (survey-485f-w30); lit-glass brightness differs (kuluu-next-ycuz); North San d'Oria lamp not framed, not observed. Earlier: w22 logged zone 231 and 100 lamp-lit chunk lights at night but no lamp-switch time series | survey-vt1 2026-12-02: !pos -207.5 -7.2 102.4 231 puts the camera in a wall nook beside the other character, no lamp in view in either client; pick a lamp from the zone DAT before the next dusk trial (Vana 18:00 is about every 57.6 real minutes).",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): North San d'Oria lamp framed at !pos 152.1 -0.2 -12.9 231; dawn fade and dusk switch-on matched; 05:20-06:00 glass and wall pool differ (kuluu-next-45l.7). Earlier: partial: South San d'Oria lamp dusk and dawn fade timing scored 2026-12-02 (survey-485f-w30); lit-glass brightness differs (kuluu-next-ycuz); North San d'Oria lamp not framed, not observed. Earlier: w22 logged zone 231 and 100 lamp-lit chunk lights at night but no lamp-switch time series | survey-vt1 2026-12-02: !pos -207.5 -7.2 102.4 231 puts the camera in a wall nook beside the other character, no lamp in view in either client; pick a lamp from the zone DAT before the next dusk trial (Vana 18:00 is about every 57.6 real minutes).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time",
@@ -8321,14 +8325,16 @@
     },
     "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md section 13 (G8). Static route only; nothing observed."
    },
-   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1).",
    "scorecard_rows": [
     "world-render: South San d'Oria lamp switches on between 18:48 and 19:24 Vana (paired frames every 2 s)",
     "world-render: South San d'Oria lamp fades out between 06:20 and 06:56 Vana (paired frames every 2 s)",
-    "world-render: South San d'Oria lit lamp glass and halo brightness at night"
-   ],
-   "needs": "kuluu-next-8nbt"
+    "world-render: South San d'Oria lit lamp glass and halo brightness at night",
+    "world-render: North San d'Oria lamp glass fades out between 06:40 and 07:00 Vana (30 fps paired)",
+    "world-render: North San d'Oria lamp glass switches on near 18:00 Vana (30 fps paired)",
+    "world-render: North San d'Oria lamp at 05:20-06:00 Vana: glass panes and wall glow"
+   ]
   },
   {
    "family": "world-render",
@@ -15486,15 +15492,19 @@
    "owner_bead": "kuluu-next-fk50.15.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "open | survey-f8a8-w15 2026-12-02: two La Theine runs gave no usable series (screenshots 5-20 s apart on a saturated host, capture_windows.py TCC -3801); needs 30 fps window capture.",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): 30 fps Selbina capture; actor light steps in the reference and eases in Kuluu (different); sky and sea no step (matched). Earlier: open | survey-f8a8-w15 2026-12-02: two La Theine runs gave no usable series (screenshots 5-20 s apart on a saturated host, capture_windows.py TCC -3801); needs 30 fps window capture.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-8nbt"
+   "scorecard_rows": [
+    "world-render: Scene light at 06:00 Vana: actor light steps within 1 s in the reference, eases over about 10 s in Kuluu (Selbina)",
+    "world-render: Selbina sky and sea show no step at the 06:00 and 18:00 light swap",
+    "world-render: Mount Zhayolm cliff light at the 06:00 and 18:00 swap"
+   ],
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
   {
    "family": "world-render",
@@ -15584,15 +15594,18 @@
    "owner_bead": "kuluu-next-fk50.15.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Lightningday, Lightsday and Darksday at Waxing Crescent 31-36 percent matched; Firesday unpaired (reference dropped); other weekdays and the 84-day step open (each large !addtime drops the reference session).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-8nbt"
+   "scorecard_rows": [
+    "world-render: Moon disc tint at Selbina 03:10 on Lightningday, Lightsday and Darksday (Waxing Crescent 31-36 percent)"
+   ],
+   "needs": "kuluu-next-8nbt",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
   {
    "family": "world-render",
@@ -15704,15 +15717,18 @@
    "owner_bead": "kuluu-next-fk50.95",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | survey-f8a8-w15 2026-12-02: La Theine weather 1 vs 2 captured, but the reference camera is top-down (no pitch control) so no matched horizon; unpaired.",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): far-cliff fog delta matched; overcast sky darker in Kuluu (kuluu-next-y6mp). Earlier: open | survey-f8a8-w15 2026-12-02: La Theine weather 1 vs 2 captured, but the reference camera is top-down (no pitch control) so no matched horizon; unpaired.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-8nbt"
+   "scorecard_rows": [
+    "world-render: Distant fog under overcast weather 2 versus clear weather 1 (La Theine far cliff, matched camera)",
+    "world-render: La Theine overcast (weather 2) sky brightness at matched camera"
+   ],
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
   {
    "confidence": "exists",
@@ -16663,7 +16679,7 @@
    "owner_bead": "kuluu-next-dwfc.5.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w45 2026-12-02: Qufim hub pose paired from a downward camera, cloud drift not tested; Yahse mos1 skipped (weather gate, lock bundle 8nbt) | Earlier: open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260",
+   "state": "partial: survey-f8a8-w45 2026-12-02: Qufim hub pose paired from a downward camera, cloud drift not tested; Yahse mos1 skipped (weather gate, lock bundle 8nbt) | Earlier: open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260 | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Yahse !pos -449 -2 363 260 shows forest canopy and no sky in either client; unpaired, needs an open-sky Yahse pose.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16673,7 +16689,8 @@
    "scorecard_rows": [
     "world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike"
    ],
-   "needs": "kuluu-next-8nbt"
+   "needs": "kuluu-next-8nbt",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
   {
    "family": "world-render",
@@ -16684,15 +16701,18 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): Mount Zhayolm dusk curve shape differs (kuluu-next-dwfc.5.12); sky level brighter in Kuluu (kuluu-next-fk50.109).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "xi-survey",
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Sun eased colour, Sun lens flare, Cloud UV scroll' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-8nbt"
+   "scorecard_rows": [
+    "world-render: Mount Zhayolm dusk sky curve shape (16:43-18:43)",
+    "world-render: Mount Zhayolm sky brightness at dawn and dusk (weather 1)"
+   ],
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
   {
    "family": "world-render",
@@ -18352,7 +18372,7 @@
    "owner_bead": "kuluu-next-dwfc.8.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-03 (survey-f8a8-w88) time base traced: op 0x27/0x28 add payload x frame delta (whole sixtieths, 2.0 at 30 FPS) once per frame, so the reference scrolls payload x 60 per second and Kuluu payload x 30; La Theine suny cld1 0.0002 (3.07 texels/s), cld2 0.0001; docs/cloud-uv-scroll-time-base-research-20261203.md. Paired 10 s La Theine capture planned in lock bundle 8nbt runsheet section 16 | Earlier: partial: 2026-12-02 (survey-f8a8-w58) rate and direction paired at Selbina: same rightward direction, reference about 2 to 3 times faster, needs-fix kuluu-next-dwfc.8.6. Layer identity and the time base remain untraced | Earlier: open: needs a trace or pixel-flow measure of each cloud layer; evidence docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
+   "state": "partial: 2026-12-03 (survey-f8a8-w88) time base traced: op 0x27/0x28 add payload x frame delta (whole sixtieths, 2.0 at 30 FPS) once per frame, so the reference scrolls payload x 60 per second and Kuluu payload x 30; La Theine suny cld1 0.0002 (3.07 texels/s), cld2 0.0001; docs/cloud-uv-scroll-time-base-research-20261203.md. Paired 10 s La Theine capture planned in lock bundle 8nbt runsheet section 16 | Earlier: partial: 2026-12-02 (survey-f8a8-w58) rate and direction paired at Selbina: same rightward direction, reference about 2 to 3 times faster, needs-fix kuluu-next-dwfc.8.6. Layer identity and the time base remain untraced | Earlier: open: needs a trace or pixel-flow measure of each cloud layer; evidence docs/outdoor-sky-cloud-drift-paired-observations-20261202.json | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): La Theine rate paired, different (Kuluu about 0.32-0.41 of the reference at matched focal); direction and layer identity still open.",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local",
@@ -18360,9 +18380,11 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Sun eased colour, Sun lens flare, Cloud UV scroll' (survey-f8a8-w26)"
    },
    "scorecard_rows": [
-    "world-render: Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)"
+    "world-render: Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)",
+    "world-render: La Theine cloud canopy UV drift rate at a matched sky view (G11, 2 fps)"
    ],
-   "needs": "kuluu-next-8nbt"
+   "needs": "kuluu-next-8nbt",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
   {
    "family": "world-render",
@@ -19294,14 +19316,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "Outdoor zone lighting follows the Vana hour (La Theine Plateau, indoor bit clear) at matched weather and camera (residual of the indoor-bit pairing)",
+   "scenario": "Outdoor zone lighting follows the Vana hour in direction and proportion (La Theine Plateau, indoor bit clear, weather 1)",
    "basis": "docs/lod-indoor-static-routes-20261202.md section 2: zone 102 has weat records at 00:00, 05:00, 06:00, 12:00, 17:00 and 18:00",
    "existing_row": null,
    "reachability": "Solo on xi-survey: !setweather the same weather in both clients, !addtime to Vana 12:00, 00:00, 06:00, zone out and in, pitch 0 camera that the reference can reach at the waterfall site",
    "owner_bead": "kuluu-next-fk50.53",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (split 2026-12-02 survey-f8a8-w67): both clients vary with the hour, but Kuluu had Rain and the reference showed no rain icon, and the reference camera clamped at pitch -0.30 against Kuluu +0.05, so frames are not comparable",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): within-client hour ratios matched; split absolute brightness to a residual. Earlier: open (split 2026-12-02 survey-f8a8-w67): both clients vary with the hour, but Kuluu had Rain and the reference showed no rain icon, and the reference camera clamped at pitch -0.30 against Kuluu +0.05, so frames are not comparable",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -19309,7 +19331,29 @@
     "needs": "matched weather via !setweather on the lock server and a camera pose both clients reach"
    },
    "residual_of": "Indoor lighting when the zone environment record sets the indoor bit",
+   "scorecard_rows": [
+    "world-render: La Theine outdoor lighting changes with the Vana hour in the same direction and proportion (12:00, 00:00, 06:00, 18:00, weather 1)"
+   ],
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
+  },
+  {
+   "family": "world-render",
+   "basis": "docs/lod-indoor-static-routes-20261202.md section 2: zone 102 has weat records at 00:00, 05:00, 06:00, 12:00, 17:00 and 18:00",
+   "existing_row": null,
+   "reachability": "Solo on xi-survey: !setweather the same weather in both clients, !addtime to Vana 12:00, 00:00, 06:00, zone out and in, pitch 0 camera that the reference can reach at the waterfall site",
+   "owner_bead": "kuluu-next-fk50.53",
+   "priority": 3,
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-f8a8-w67",
+    "needs": "matched weather via !setweather on the lock server and a camera pose both clients reach"
+   },
+   "scenario": "Outdoor zone lighting absolute level per Vana hour at matched focal (La Theine Plateau, weather 1; residual of the hour-proportion pairing)",
+   "residual_of": "Outdoor zone lighting follows the Vana hour in direction and proportion (La Theine Plateau, indoor bit clear, weather 1)",
    "scorecard_rows": [],
+   "state": "open: w90 2026-12-03 measured Kuluu 1.10-1.23x the reference at noon and midnight only at Kuluu focal 350 against 242; re-try at matched focal 242 (G2 recipe, docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g2-hours). The re-try at 05:25 was abandoned: host load 22 held the reference launch.",
    "needs": "kuluu-next-8nbt"
   },
   {

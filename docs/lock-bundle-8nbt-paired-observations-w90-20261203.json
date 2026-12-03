@@ -1,0 +1,140 @@
+{
+ "identity": {
+  "date": "2026-12-03",
+  "worker": "survey-f8a8-w90",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-8nbt",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "lock server xi-survey (image 3177d4f6, LSB 73e01519; ports 59431/59430/59001); evidence is synthetic provider (not LSB-produced behaviour).",
+  "reference": "reference/xi-on-anything pin 4cb22de, game 30261102_0, launcher baseline profile (baseline-kd3aos2e from 03:40 local; baseline-rivllo79 and baseline-aa9d6vq1 earlier), control port 54390. Focal read 242 (cnf.dat slot 0x49 saved zoom).",
+  "kuluu": "target/debug/kuluu built 02:23 from tree 2c88a3e4, sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, --graphics-profile saved, key-drive port 54391, agent socket /tmp/kuluu-w90.sock. Focal wheel-clamped to 242 (7 notches) from 03:30 local; G1, G2 and G11 ran at Kuluu focal 350 (image 1.45x magnified).",
+  "characters": "Reference Shadecheck (jwref1102, account 1004, charid 7); Kuluu Shadenative (jwnat1102, account 1005, charid 8).",
+  "capture": "scripts/capture_windows.py (ScreenCaptureKit) on both windows at once; scripts/camera_view.py and a drag pitch loop for the reference camera, matched Kuluu to the achieved reference pitch. Clock offset formula of the run sheet; both clients !pos after each !addtime.",
+  "evidence_dir": "artifacts/survey-f8a8-w90/ (git-ignored: per-scenario capture dirs with capture.json, *-series.json, *-light.json, quads and strips, hold.log, helper scripts)"
+ },
+ "scenarios": [
+  {
+   "id": "g1-fog",
+   "member_bead": "kuluu-next-fk50.95",
+   "result": "mixed",
+   "reference_and_kuluu": "La Theine (102) far cliff pose, weather 1 then 2, 60 s at 2 fps each, matched camera; Kuluu focal 350, reference 242. [matched] Distant fog under overcast weather 2 versus clear weather 1 (La Theine far cliff, matched camera): Far-cliff luminance ratio weather 2 / weather 1: reference 0.974, Kuluu 0.960; both clients thin the distant fog the same way. Kuluu focal 350 against reference 242 (ratio within each client, so focal does not change it). [different] La Theine overcast (weather 2) sky brightness at matched camera: Kuluu cloud sky luminance is about 0.80 of the reference under weather 2 at the same view; same symptom as the clod sky darkness tracked in kuluu-next-y6mp. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: Distant fog under overcast weather 2 versus clear weather 1 (La Theine far cliff, matched camera)",
+    "world-render: La Theine overcast (weather 2) sky brightness at matched camera"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g1-w1/, artifacts/survey-f8a8-w90/g1-w2/, artifacts/survey-f8a8-w90/g1b-w1/, artifacts/survey-f8a8-w90/g1b-w2/, artifacts/survey-f8a8-w90/g1b-boxes.png"
+  },
+  {
+   "id": "g2-hours",
+   "member_bead": "kuluu-next-fk50.53",
+   "result": "match",
+   "reference_and_kuluu": "La Theine (102) !pos 480 69 235 102, weather 1, pitch 0, look-rot 192, T 12.1, 0.1, 6.1, 18.1; stills plus 3 frames at 2 fps. Kuluu focal 350. [matched] La Theine outdoor lighting changes with the Vana hour in the same direction and proportion (12:00, 00:00, 06:00, 18:00, weather 1): Within-client ratios of terrain and sky luminance between the four hours agree within 10 percent; absolute level is a residual (Kuluu 1.10-1.23x at focal 350, not re-tried at matched focal). Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: La Theine outdoor lighting changes with the Vana hour in the same direction and proportion (12:00, 00:00, 06:00, 18:00, weather 1)"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g2-00/ g2-06/ g2-12/ g2-18/ and -seq dirs, artifacts/survey-f8a8-w90/g2-grid.png"
+  },
+  {
+   "id": "g3-swap",
+   "member_bead": "kuluu-next-fk50.15.5",
+   "result": "mixed",
+   "reference_and_kuluu": "Selbina (248) !pos 46 1.04 -47.5 248, weather 0, 30 fps capture across 06:00 and 18:00, boxes on actor, sky and sea; FPS reference 28.8-29.1, Kuluu 27.1-27.6. [different] Scene light at 06:00 Vana: actor light steps within 1 s in the reference, eases over about 10 s in Kuluu (Selbina): 30 fps capture across 06:00: reference actor luminance steps +37 percent within about 1 s; Kuluu steps +12 percent, then eases over about 10 s real time. Sky and sea show no step in either client. [matched] Selbina sky and sea show no step at the 06:00 and 18:00 light swap: Sky and sea box luminance is continuous across 06:00 and 18:00 in both clients at 30 fps. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: Scene light at 06:00 Vana: actor light steps within 1 s in the reference, eases over about 10 s in Kuluu (Selbina)",
+    "world-render: Selbina sky and sea show no step at the 06:00 and 18:00 light swap"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g3b-dawn/, artifacts/survey-f8a8-w90/g3b-dusk/, artifacts/survey-f8a8-w90/g3b-*-series.json, artifacts/survey-f8a8-w90/g3b-*-light.json"
+  },
+  {
+   "id": "g7-sky-hours",
+   "member_bead": "kuluu-next-fk50.15.2",
+   "result": "mixed",
+   "reference_and_kuluu": "Selbina (248) !pos 46 1.04 -47.5 248, weather 0, east view pitch 0.45, every hour 00-23 plus 05:30, 06:30, 17:30, 18:30; 4 frames at 2 fps. [matched] Selbina upper sky and sea colour at every Vana hour 00-17 and 21-23 (clear weather, matched east view): Upper sky band and sea box agree within 5-7 percent Rec. 709 luminance with matching hue at every sampled hour outside 18:30-21:00. [different] Selbina sky and sea at 18:30-21:00 Vana are darker in Kuluu: Kuluu/reference luminance at 18:30-21:00: upper sky 0.77-0.89, sea 0.86-0.93; hue agrees. [different] Selbina sky band near the horizon is brighter in Kuluu at most Vana hours: Horizon band (0.1-0.4 frame height above the sea line) Kuluu/reference 1.11-1.27 at night, dawn and afternoon; 1.01-1.07 near noon where both saturate. Upper sky matches, so the gradient toward the horizon differs. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: Selbina upper sky and sea colour at every Vana hour 00-17 and 21-23 (clear weather, matched east view)",
+    "world-render: Selbina sky and sea at 18:30-21:00 Vana are darker in Kuluu",
+    "world-render: Selbina sky band near the horizon is brighter in Kuluu at most Vana hours"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g7-HH.H/, artifacts/survey-f8a8-w90/g7-boxes.json, artifacts/survey-f8a8-w90/g7-prof.json, artifacts/survey-f8a8-w90/g7-check.png"
+  },
+  {
+   "id": "g4-zhayolm",
+   "member_bead": "kuluu-next-dwfc.5.12",
+   "result": "differ",
+   "reference_and_kuluu": "Mount Zhayolm (61) !pos 682 -24 363 61, weather 1, pitch 0.238 (reference clamp, Kuluu matched); rot 0 dawn 04:47-06:48 and rot 128 dusk 16:43-18:43, 2 fps for 300 s. [different] Mount Zhayolm sky brightness at dawn and dusk (weather 1): Sky box Kuluu/reference 1.1-1.3 at 04:47-06:48 and 1.37 falling to 1.0 at 16:43-18:05. [different] Mount Zhayolm dusk sky curve shape (16:43-18:43): Reference sky darkens along a curve that starts slow and steepens toward 18:00; Kuluu falls linearly from a higher start and meets the reference only after 18:05 (eased sun2 track sampled linearly). [different] Mount Zhayolm cliff light at the 06:00 and 18:00 swap: Kuluu cliff luminance steps at 06:00 and 18:00; the reference cliff changes smoothly at both. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
+    "world-render: Mount Zhayolm dusk sky curve shape (16:43-18:43)",
+    "world-render: Mount Zhayolm cliff light at the 06:00 and 18:00 swap"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g4-dawn/, artifacts/survey-f8a8-w90/g4-dusk/, artifacts/survey-f8a8-w90/g4-*-series.json, artifacts/survey-f8a8-w90/g4-*-quad.png"
+  },
+  {
+   "id": "g8-nsandoria-lamp",
+   "member_bead": "kuluu-next-45l.1",
+   "result": "mixed",
+   "reference_and_kuluu": "Northern San d'Oria (231) !pos 152.1 -0.2 -12.9 231, weather 1, pitch 0.15, look-rot 72; 30 fps both windows over Vana 05:20-07:25 and 16:50-18:55. FPS dawn reference 29.1 Kuluu 28.0; dusk reference 28.5 Kuluu 24.3; host load 13.3 (1-min) at 04:34. [matched] North San d'Oria lamp glass fades out between 06:40 and 07:00 Vana (30 fps paired): Glass-box 50 percent crossing about 06:51-06:53 reference and 06:56-06:58 Kuluu, about 5 Vana minutes (40 s real) apart. [matched] North San d'Oria lamp glass switches on near 18:00 Vana (30 fps paired): Glass rises from about 17:36 in both and is at about 51 percent of its range at 18:00 in both. Kuluu saturates by 18:30, the reference by 18:40. [different] North San d'Oria lamp at 05:20-06:00 Vana: glass panes and wall glow: Reference glass panes are lit yellow with a small wall glow; Kuluu panes are dark with a large orange wall light pool, then lit from 06:00 while the pool fades by 06:30. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: North San d'Oria lamp glass fades out between 06:40 and 07:00 Vana (30 fps paired)",
+    "world-render: North San d'Oria lamp glass switches on near 18:00 Vana (30 fps paired)",
+    "world-render: North San d'Oria lamp at 05:20-06:00 Vana: glass panes and wall glow"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g8-dawn/, artifacts/survey-f8a8-w90/g8-dusk/, artifacts/survey-f8a8-w90/g8-*-series.json, artifacts/survey-f8a8-w90/g8-dawn-strip.png, artifacts/survey-f8a8-w90/g8-dawn-strip2.png, artifacts/survey-f8a8-w90/g8-dusk-strip.png"
+  },
+  {
+   "id": "g10-mhaura-sign",
+   "member_bead": "kuluu-next-fk50.15.1",
+   "result": "differ",
+   "reference_and_kuluu": "Mhaura (249) !gotoid 17797183 (Laughing Bison, model 1315), weather 1, look-rot 0, pitch 0.1; T 3.8, 7.8, 11.8, 15.8 with lead 60, 80 s at 1 fps each. Nothing else in the local zone data has an hour gate on an NPC. [different] Mhaura Laughing Bison ferry sign board and its name label: Reference draws the hanging sign board with the label 'Laughing Bison'; Kuluu draws neither at any of the four boundary captures. [missing] Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana: Reference: blue tile face (sub 0) and beige knot face (sub 1), flip 2.6-4 s after 08:00, 12:00 and 16:00, with one edge-on frame. Kuluu has no sign to flip. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: Mhaura Laughing Bison ferry sign board and its name label",
+    "world-render: Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g10-check/cmp.png, artifacts/survey-f8a8-w90/g10-3.8/ g10-7.8/ g10-11.8/ g10-15.8/, artifacts/survey-f8a8-w90/g10-*-strip.png, artifacts/survey-f8a8-w90/signts.py"
+  },
+  {
+   "id": "g11-cloud-uv",
+   "member_bead": "kuluu-next-dwfc.8.6",
+   "result": "differ",
+   "reference_and_kuluu": "La Theine (102) suny and clod sky views, 2 fps; FPS reference 28.4/28.7, Kuluu 26.8/27.4, host load 3.8-5.5. [different] La Theine cloud canopy UV drift rate at a matched sky view (G11, 2 fps): Kuluu/reference drift in pixels 0.46-0.60 at Kuluu focal 350; corrected to matched focal about 0.32-0.41. Consistent with the traced time base: the reference scrolls payload x60 per second and Kuluu payload x30. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: La Theine cloud canopy UV drift rate at a matched sky view (G11, 2 fps)"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g11-suny/, artifacts/survey-f8a8-w90/g11-clod/, artifacts/survey-f8a8-w90/g11-suny-strip.png, artifacts/survey-f8a8-w90/g11.out"
+  },
+  {
+   "id": "g6-moon",
+   "member_bead": "kuluu-next-fk50.15.5",
+   "result": "match",
+   "reference_and_kuluu": "Selbina (248) !pos 46 1.04 -47.5 248, weather 0, look-rot 128 (moon in the west at this phase), pitch 0.238 achieved both; days 227573-227576 at 03:10 (absolute day stepping, both !addtime then !pos). The reference connection dropped after the Darksday step (session cleared 05:20:36), so the Firesday frame is unpaired. Kuluu Firesday disc (191,114,138), red. Kuluu used the zone tint tables or the fallback: not instrumented. 84-day step not run (drop risk). [matched] Moon disc tint at Selbina 03:10 on Lightningday, Lightsday and Darksday (Waxing Crescent 31-36 percent): Inner disc mean RGB Kuluu/reference: Lightningday (154,114,215)/(161,120,221), Lightsday (238,238,254)/(244,243,255), Darksday (63,62,86)/(69,69,93); order and hue agree, every channel within 10 percent. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [
+    "world-render: Moon disc tint at Selbina 03:10 on Lightningday, Lightsday and Darksday (Waxing Crescent 31-36 percent)"
+   ],
+   "frames": "artifacts/survey-f8a8-w90/g6-d0-still/ .. g6-d3-still/, artifacts/survey-f8a8-w90/g6-d*/ (3 frames each), artifacts/survey-f8a8-w90/g6-days.png, artifacts/survey-f8a8-w90/g6-moon.json, artifacts/survey-f8a8-w90/moon.py"
+  },
+  {
+   "id": "g5-yahse",
+   "member_bead": "kuluu-next-dwfc.5.7",
+   "result": "unpaired",
+   "reference_and_kuluu": "Yahse Hunting Grounds (260) !pos -449 -2 363 260, T=12, reference pitch clamped 0.018, weather 2 and 1, 60 s at 2 fps each. The forest canopy fills the upper frame in both clients; no sky or mos1 cloud is in frame. Scene otherwise alike. Not scored. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [],
+   "frames": "artifacts/survey-f8a8-w90/g5-clouds/, g5-sun/, g5-*-quad.png"
+  },
+  {
+   "id": "g9-jeuno-lamps",
+   "member_bead": "kuluu-next-fk50.15.1",
+   "result": "null",
+   "reference_and_kuluu": "Lower Jeuno (245) !pos -8.76 0 9.6 245, pitch 0.15, look-rot 205, lamp post in frame in both; Vana 00:26-01:41 and 04:26-05:29 at 2 fps. No lamp lit in either client at any time; lantern luminance drifts smoothly; Vhana not in frame. Server at about 05:30: getAnimation 9 for _l11 (17780892) and _l00 (17780881); commServiceComp 0. Null observation per the run sheet; not scored. Label: synthetic provider (not LSB-produced behaviour).",
+   "scorecard_rows": [],
+   "frames": "artifacts/survey-f8a8-w90/g9-on/, g9-off/, g9-on-strip.png, g9.out"
+  }
+ ],
+ "limits": [
+  "Launch 2 (fog draw-log build /Volumes/Kuluu/src/xi-ref-fog, kuluu/fog-light-drawlog-20261203 c99668e) was not run; kuluu-next-fk50.108 still waits for it.",
+  "G1, G2 and G11 ran with Kuluu focal 350 against reference 242; only within-client ratios are scored from them. Absolute G2 brightness at matched focal stays open.",
+  "G5 Yahse pose shows forest canopy, no sky, in both clients: unpaired.",
+  "G9 Lower Jeuno lamps stayed unlit in both clients: null observation.",
+  "G6 covers three weekdays of one stage; the reference connection drops after large or repeated !addtime steps (sessions cleared 05:08:27, 05:14:16 and 05:20:36), so the other five weekdays and the 84-day step are open.",
+  "capture_windows.py ignored --fps 0.1667 and captured at about 30 fps for G8; analysis subsampled every 6 s."
+ ]
+}
