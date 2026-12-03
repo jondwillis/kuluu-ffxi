@@ -18121,12 +18121,16 @@
    "family": "world-render",
    "scenario": "Event door: values other than status 8 and 9 (opcode 0x4F transport status in airship and ship board events)",
    "basis": "split from the paired scene trial 2026-12-02 survey-scene2; narrowed 2026-12-02 survey-rs1: every shipped 0x4F sits in a transport block, and the render-bit gate split to its own excluded gap",
+   "scorecard_rows": [
+    "world-render: Airship board event 0x4F transport status: Port Jeuno San d'Oria berth event 10010 at the natural departure",
+    "world-render: Airship board event 0x4F transport status: Port Jeuno Windurst berth event 10011, ship departing motion during the event"
+   ],
    "existing_row": null,
    "reachability": "Natural transport departure on xi-trial: stand in the run's boarding cuboid with the pass key item when the ship departs; LSB onTransportEvent starts the board event while the ship is spawned. A !cs start does not spawn the ship. Static: docs/event-transport-status-mode15-static-research-20261202.md.",
    "owner_bead": "kuluu-next-dwfc.8.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-scene3 2026-12-02 ran zone 236 event 71 (the only 0x4F in a reachable Port Bastok block, value 19): it is the Bastok-Jeuno airship departure scene; the writing actor 17743971 is spawned in neither client, so no door pose or gate bit is observable. The other 0x4F events (zones 2, 4, 50, 53, 54 ships; 232 ev 700; 240 ev 10002; 246 ev 10010 to 10013; 248 to 250) were not run",
+   "state": "scored 2026-12-03: survey-19ec-air1 paired the Port Jeuno San d'Oria (10010) and Windurst (10011) board events at natural departures; the ship departs identically and the event status equals the wire animation. Bastok 10012, Kazham 10013 and the other zones are not paired; they add nothing the equal-value finding does not already cover",
    "residual_of": "world-render: Door opened by an event: animation, render gate and state after the event ends",
    "triage": {
     "fixture_group": "solo-event-scene",

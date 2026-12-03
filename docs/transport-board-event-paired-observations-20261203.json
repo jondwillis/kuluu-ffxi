@@ -1,0 +1,44 @@
+{
+ "date": "2026-12-03",
+ "worker": "survey-19ec-air1",
+ "bead": "kuluu-next-dwfc.8.5.1",
+ "identities": {
+  "reference": "pin 4cb22de1, build/reference-november app, baseline profile (scripts/run-reference.py --reference-profile baseline --accept-agreement), control port 54820, game 30261102_0",
+  "kuluu": "target/debug/kuluu built 2026-12-02 18:49, minimal-ui profile (Reference Minimum, 30 FPS), key-drive 55820",
+  "server": "shared xi-trial, natural schedule, no clock change"
+ },
+ "fixture": {
+  "characters": "reference Surveytwor (char 11), Kuluu Surveytwon (char 12), both level 99 GM",
+  "mutations": "!addkeyitem 8 on both, !pos moves",
+  "restore": "!delkeyitem 8 and !pos back to Bastok Markets (ref) and Southern San d'Oria 230 (Kuluu) at the start coordinates; heading not restorable"
+ },
+ "schedule_finding": "Departures on xi-trial follow unix_time mod 864: Bastok at 182.5, Kazham 384.5, San d'Oria 614.5, Windurst 830.5 (departure phase start, event 0x032 about 0.3 s earlier, ship 0x00E departing animation about 0.2-0.5 s later). This is the zone.yaml offset plus the pre-departure phase times shifted by 431.5 s; the offsets alone do not give wall-clock times.",
+ "cases": {
+  "san-doria-berth-event-10010": {
+   "inputs": [
+    "!addkeyitem 8",
+    "!pos -58 12 118 246 (berth 474)",
+    "dismiss the Abyssea zone-in dialog",
+    "wait for departure at unix mod 864 = 614.5"
+   ],
+   "reference": "board event started at departure, cabin scene then departing-ship shot, ship pulls away along the channel, zone 223 reached (artifacts/survey-19ec-air1/cap2)",
+   "kuluu": "cutscene_started 614.2, ship 0x00E departing animation 19 at 614.7, Mount cue status_event 19 at 615.1, event ended 640.3 (25 s), zone 223 at 642.5. Event value equals the wire value. Window capture of Kuluu was blank (known capture issue), so frames come from case windurst.",
+   "outcome": "event and zone change matched; ship frames from the reference only for this case"
+  },
+  "windurst-berth-event-10011": {
+   "inputs": [
+    "!pos -6 12 -118 246 (berth 476)",
+    "wait for departure at unix mod 864 = 830.5"
+   ],
+   "reference": "cabin scene, departing-ship shot: ship pulls out of the berth channel, zone 224 reached (cap3/ref)",
+   "kuluu": "cutscene_started 830.2, ship 0x00E animation 23 at 830.7, Mount cue status_event 23 at 831.0, event ended 856.2, same departing-ship shot (cap3k key-drive screenshots at 9 fps)",
+   "outcome": "matched: ship departs along the same path at the same pace in both clients (artifacts/survey-19ec-air1/cap3_sheet.png, row 1 reference, row 2 Kuluu, offsets 8 to 28 s). The event status equals the wire animation, so no divergence is observable. Kuluu cabin frames lag 1-2 s from key-drive capture latency."
+  }
+ },
+ "unresolved": [
+  "Bastok 10012 and Kazham 10013 not paired (Bastok board missed behind the Abyssea dialog; Kazham needs key item 9)",
+  "whether the ship carries +0x120 bit 0x80 is not observable because the event value equals the wire value",
+  "the zone-in Abyssea dialog blocks the board event until dismissed in both clients"
+ ],
+ "artifacts": "artifacts/survey-19ec-air1 (untracked)"
+}

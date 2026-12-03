@@ -27253,6 +27253,24 @@
    "identity": "november",
    "reason": "The reference printed the allowed.txt line with prohibited.txt present; Kuluu checks only prohibited.txt. Corrects the earlier static note that allowed.txt was optional. Owner kuluu-next-vxne.42.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Airship board event 0x4F transport status: Port Jeuno San d'Oria berth event 10010 at the natural departure",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.5.1",
+   "evidence": "docs/transport-board-event-paired-observations-20261203.json; artifacts/survey-19ec-air1; reference baseline profile pin 4cb22de1, Kuluu target/debug/kuluu minimal-ui; november identity",
+   "identity": "november",
+   "reason": "San d'Oria berth: both clients start the board event at departure and play the departing ship; Kuluu Mount cue status 19 equals the wire animation 19. Ship frames paired only for the Windurst case (Kuluu window capture blank)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Airship board event 0x4F transport status: Port Jeuno Windurst berth event 10011, ship departing motion during the event",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.5.1",
+   "evidence": "docs/transport-board-event-paired-observations-20261203.json; artifacts/survey-19ec-air1; reference baseline profile pin 4cb22de1, Kuluu target/debug/kuluu minimal-ui; november identity",
+   "identity": "november",
+   "reason": "Both clients show the ship pull out of the berth along the same path and pace through the event; Kuluu status 23 equals the wire animation 23, so TransportPlugin poses the same without consuming the event value."
   }
  ]
 }
