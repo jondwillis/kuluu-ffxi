@@ -1,0 +1,74 @@
+{
+ "worker": "survey-4ce9-w36",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-dwfc.4.4",
+ "identity": {
+  "host": "Mac mini (Darwin 24.3.0), host load 17-20 on 8 CPUs during the trial",
+  "server": "xi-trial (shared), no GM world-state commands, no weather/time change, no spawns",
+  "game": "build/game-installs/30261102_0 (FFXiMain sha256 d809ebe3...48fb per reference/baseline.json)",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_profile": "baseline (launcher manifest reference/xi-on-anything/build/milestone-evidence/launches/baseline-4g_bgzql/runtime/reference-profile.json; live_verified not checked)",
+  "reference_window": "1280x720 launcher-forced, 30 FPS baseline pacing",
+  "kuluu": {
+   "exe": "target/debug/kuluu (debug build, mtime 2026-12-03 12:15)",
+   "exe_sha256": "68c93203bd2a8e8a718f345f8af0a3d0482ea3ff7c570fac6439a0c24be53b4f",
+   "repo_head_at_launch": "b01f3820ef6daed964c7a6bba4b6728e4f1ce0b5",
+   "build_commit": "not recorded; exe built before launch from a tree at or before that head",
+   "graphics": "--graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, window 1280x828 incl. title bar, ui scale default, muted, FFXI_KEY_DRIVE=9636, FFXI_AGENT_LISTEN=/tmp/kw36.sock",
+   "saved_settings_not_matched_to_reference": "saved profile caller settings were not inspected in detail; Kuluu frame rate 16-23 fps vs reference 21-25 fps in capture"
+  },
+  "characters": {
+   "reference": "Surveyref (charid 9, account svref1111)",
+   "kuluu": "Surveynat (charid 10, account svnat1111)"
+  },
+  "fixture": "chars rows staged offline to zone 102 pos_x 379.45 pos_y 51.86 pos_z 294.24 rot 139 (kuluu char x-2). before.sql holds full original rows; only pos_zone/prevzone/rot/x/y/z were changed and restored from the recorded originals.",
+  "capture": "scripts/capture_windows.py, scale 0.75, ~10 s, targets pid:48550 (reference) and pid:51011 (Kuluu); stored frames are every 20th of the capture"
+ },
+ "timeline": [
+  "Reference reached zone 102 in the staged pose on the first launch. Kuluu attempt 1 (log kuluu-launch.log) ended with 'zone-in flood ended without a self-position seed (no CHAR_PC for self before deadline)' and a forced disconnect 'no server packets for 60s' at host load 20, so attempt 1 failed.",
+  "Kuluu attempt 2 (kuluu-launch2.log, kuluu char moved 2 yalms west) reached in_zone (zone 102) in about 10 s of load. Both clients then ran.",
+  "A same-zone !pos on both clients (to the emitter pose 369.8 51.4 296.8 and 369.8 51.4 299.8) triggers a full re-zone, as expected; both re-entered cleanly."
+ ],
+ "gaps": [
+  {
+   "gap": "La Theine waterfall spray (effe/wata) sway",
+   "owner": "kuluu-next-dwfc.4.4",
+   "inputs": "Pose A: DB-staged 379.45 51.86 294.24 rot 139 (wta4 base pose, emitter about 10 yalms west). Pose B: !pos 369.8 51.4 296.8/299.8 102 (at the emitter), camera yaw north in both, 10 s captures in both poses.",
+   "reference": "Frames (spray-pose-ledge/ref, spray-pose-up/ref) show rain, drifting pink petals, a rain splash ring on the rock, flowers and scenery. No grey wata mist sprites or sway were identified by eye; consecutive-frame differencing of the ledge capture was dominated by camera-fixed noise, JPEG, character idle and petals.",
+   "kuluu": "Frames (spray-pose-ledge/kul, spray-pose-up/kul) show rain streaks, petals, flowers, scenery. No grey wata mist sprites or sway were identified either. Kuluu logged 60 zone-static particle generators for DAT 202.",
+   "verdict": "unverified",
+   "proposed_reason_class": "undecided",
+   "reasoning": "The wata sprites are small (0.08-0.24 yalm), dark (colour 0x4C3E50), alpha at most 0.28, rise from the pool, and sit on a dark background. Neither client showed them in this capture, so sway period and amplitude could not be measured. This does not show the spray is absent in either client. A paired trial needs a bright background (sky behind the rising mist), a tight crop, a lossless capture (key-drive PNG) and a camera pitch equal in both clients. The Kuluu pitch clamp prevented pitch matching (requested 0.5, readback 0.16). Do not move the row to matched."
+  },
+  {
+   "gap": "Zone DAT with a duplicated effect directory (La Theine effe/wata twice in ROM/0/115.DAT): the reference runs both generator copies, Kuluu drops exact duplicates (particle density)",
+   "inputs": "As above.",
+   "reference": "Density not measurable: no mist identified (see gap 1). Duplicate directories are from docs/sgqb-spray-gate-research-20261203.md (static, not re-derived here).",
+   "kuluu": "Log: zone_particles DAT 202 -> 60 zone-static generators (deduplicated). Doubling not visible and not measured.",
+   "verdict": "unverified",
+   "proposed_reason_class": "undecided",
+   "reasoning": "The duplicate copies have identical content and position, so Kuluu shows about 8 live sprites per generator against about 16 in the reference. Whether a doubling of peak-alpha-0.28 dark sprites is visible is unobserved. Keep undecided until a paired capture sees the mist at all."
+  },
+  {
+   "gap": "Zeruhn Mines river far-tile fade band ... and La Theine waterfall spray (spray part)",
+   "inputs": "Not reached.",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "unverified",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Stopped after the spray captures were inconclusive; the spray part inherits gap 1. The Zeruhn Mines part was not in this fixture."
+  }
+ ],
+ "cleanup": {
+  "clients": "both exited (reference /shutdown, Kuluu /shutdown through key-drive slash line; agent-socket chat /shutdown did not exit Kuluu)",
+  "db": "chars 9 and 10 position columns restored to the originals (zone 234; 575.186 2.053 -326.948 rot 128 and 600.039 -0.425 -333.177 rot 0) and read back",
+  "leases": "account:svref1111, account:svnat1111, reference-port:54336 released",
+  "forced_exit": "Kuluu attempt 1 stuck at the launcher after the forced disconnect; the owned wrapper pid 49583 was ended with SIGTERM while no session was active."
+ },
+ "artifacts": [
+  "artifacts/survey-4ce9-w36/spray-pose-ledge/{ref,kul}/ (f000000..; timestamps.json; ref-std.png, kul-std.png temporal std maps)",
+  "artifacts/survey-4ce9-w36/spray-pose-up/{ref,kul}/",
+  "artifacts/survey-4ce9-w36/before.sql, before-stats.sql",
+  "artifacts/survey-4ce9-w36/ref-launch.log, kuluu-launch.log, kuluu-launch2.log"
+ ]
+}
