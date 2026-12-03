@@ -26901,6 +26901,51 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' into the chat log every few seconds. The reference prints nothing. Kuluu defect, hides game lines.",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /dance1 to /dance4 by a Galka performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "Both observers show a different full-body dance for each of the four numbers, starting about 0.5 s after the send, peaking at 1.5 to 3 s and ending by about 5 s (frame-difference peaks 11-14 in the reference and 6-8 in Kuluu, whose crop is larger). Same timeline and gesture class.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of plain /dance by a Galka performer: no visible motion in either client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer and the Kuluu observer both see the performer stay in the idle pose for 10 s (frame difference 2 to 3, the same as the pre-send level). The earlier small sway was lighting drift.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote text for /dance, /dance1 to /dance4 on the observer: dances happily, passionate samba, elegant waltz, intricate jig, lively jig",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "Both observers print the same five lines, in chat mode 7 in the reference and as emote channel lines in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Galka performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws each emote from the Kuluu performer as it does for a reference performer: the same dance, crouch and arm gesture classes on the same timelines (dance1 peak 19 at 3 to 5 s, kneel crouch for about 3 s, bow, cheer, wave, clap and point smaller arm motions). Plain /dance stays idle, as in the reference. The Kuluu client sends the same relay.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Tarutaru F performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer animates each emote from the Kuluu Tarutaru F performer (dance1 peak 11, dance2-4 peaks 7 to 9, kneel crouch for about 3 s, bow, cheer, wave, clap and point smaller). Plain /dance stays idle. Crop is small, so the gesture class is judged, not limb detail.",
+   "identity": "november"
   }
  ]
 }

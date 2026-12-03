@@ -18186,15 +18186,21 @@
    "priority": 2,
    "confidence": "exists",
    "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
-   "state": "partial: 2026-12-02 survey-emote1 /dance showed only a small sway in both clients for Galka and Taru and stays inconclusive; the other branches were not run",
-   "reason": "Run a close-up /dance cycle for Galka, then the Kuluu-performer direction for Galka and Tarutaru F, then a Tarutaru M and Mithra remote seen by the reference.",
+   "state": "scored 2026-12-02 survey-soc5: /dance and /dance1-4 paired for a Galka performer (reference and Kuluu observers), plain /dance idle in both, and Kuluu Galka and Tarutaru F performers seen by a reference observer; five rows matched. Split: Tarutaru M and Mithra remote seen by the reference need new trial pairs.",
+   "reason": "Provision a Tarutaru M and a Mithra trial pair, then repeat the observer capture for /dance1-4 and the six gesture emotes.",
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-emote1 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "communication: Observer view of /dance1 to /dance4 by a Galka performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of plain /dance by a Galka performer: no visible motion in either client",
+    "communication: Emote text for /dance, /dance1 to /dance4 on the observer: dances happily, passionate samba, elegant waltz, intricate jig, lively jig",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Galka performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Tarutaru F performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel"
+   ]
   },
   {
    "family": "config",
@@ -18427,6 +18433,24 @@
     "discovered": "2026-12-02 survey-fx9"
    },
    "residual_of": "world-render: Particle colour from op 0x1A (signed random rgb spread)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions for a Tarutaru M and a Mithra performer seen in the reference client (/dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel)",
+   "basis": "docs/observer-emotes-soc5-paired-observations-20261202.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: provision_trial_pair.py --race for Tarutaru M (5) and Mithra (7)",
+   "state": "open: split 2026-12-02 survey-soc5, not yet observed",
+   "reason": "Run the Galka-performer layout with a Tarutaru M and a Mithra performer.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-soc5 (split)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
