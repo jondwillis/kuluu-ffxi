@@ -1,0 +1,74 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game_hash": "30261102_0",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 reference/xi-on-anything, baseline profile",
+  "lock_image": "3177d4f6 (LSB 73e01519)",
+  "kuluu_binary": "target/debug/kuluu sha256 0570b6e6b0c631552747b117504ed8a33f2ec49813aca641a334baf82c6ad364",
+  "repo_head_at_start": "74918826",
+  "accounts": [
+   "sv2ref1114",
+   "sv2nat1114"
+  ],
+  "characters": [
+   "Surveytwor (id 12, reference)",
+   "id 11 (Kuluu)"
+  ],
+  "scenario": "zone 230 plus 245 (Game Table), GM !inject of staged synthetic fixtures, chat-text comparison; menu navigation by keys not reached",
+  "fixture_changes": "!setallegiance 6 sent by mistake on reference Surveytwor, restored with !setallegiance 1; party formed and broken up; vrScen local variable; SQL mog_segments=6789/fellow points 500 staged for chars 11,12 restored by lock release baseline checksum",
+  "not_run": "G272 lobby, G707 fault proxy, Venture Roll vrScen 4-8, Mog Segments, fellow points, Stinknix, Smithy, Geas Fete, Mog Cowboy, Style Lock 766, ballista injections"
+ },
+ "results": [
+  {
+   "gap": "305/304 title announce 0x027",
+   "verdict": "different",
+   "reason": "needs-fix",
+   "summary": "Reference prints 8990 (mode 142, 'Moozo-Koozo : ' prefix) and 8994 with the title resolved ('Bean Cuisine Salter, a hero of our time!...') and the hidden variant without name prefix. Kuluu prints 8990 text as game_message without the speaker prefix, and 8994 with raw '{Title:0}' token (say channel, sender Bardprobe for the visible variant), so title substitution is missing (kuluu-next-mdpy).",
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": "311/312 maintenance messages",
+   "verdict": "matched",
+   "reason": "",
+   "summary": "messageSystem(8,30),(35,30),(257),(258),(259): same text and same chat mode (136 for 8/35, 123 for 257-259) in both. Reference log shows a leading colour byte before the first character; Kuluu strips it. 0x04D login-time server message not injectable (no fixture; needs login setting) and the lobby notices (G272) not run.",
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": "704/710 Master Level sync",
+   "verdict": "matched",
+   "reason": "",
+   "summary": "Party of two (Surveytwor leader). master-level-unlocked-0x061 + std-message-324: same two lines, same mode 121 in both ('The party's master level has been restricted to 10.' and 'Straying too far...'). Status > master-level panel and locked/highlight variants not captured (menu navigation by keys not reached).",
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": "231 objective countdown 0x075",
+   "verdict": "different",
+   "reason": "needs-fix",
+   "summary": "objective-countdown-hms: reference draws a countdown box top-left reading '677:52:44' (h:mm:ss, white); Kuluu draws no countdown box after two injections (with and without a prior tell). Screens g231_count (ref, kuluu) and g231_count2 (kuluu).",
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": "231 objective phase help rows 0x075",
+   "verdict": "different",
+   "reason": "needs-fix",
+   "summary": "objective-phase-help-rows: reference draws the help strip 'Phase 1 | Perform the requisite number of skillchains!' with a 'Phase Gauge' row; Kuluu draws neither (no 0x075 objective HUD). Screens g231_phase.",
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": "388 Venture Roll rules/join (vrScen 1,2,3)",
+   "verdict": "matched",
+   "reason": "",
+   "summary": "Game Table zone 245: talk menu rows (Join table (300 gil)/Leave/Read manual) same; vrScen1 'The final place at the table has already been taken.', vrScen2 'You do not have enough gil.', vrScen3 'Someone has dropped the die down the drain!...' same text in both. vrScen 4-8 (wait/Esc, double up, hold, bust, collect) not run.",
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": "G730-recheck (730) Target header icon, remote BallistaInfo 0-7",
+   "verdict": "partial: reference captured, Kuluu header not captured",
+   "reason": "undecided",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "summary": "Injected nameplate-0x00d-remote-alleg6-bi0..bi7 (rendered live ids) with no server 0x00D refresh. Reference Target header shows a team/shield glyph that changes per BallistaInfo (crops differ by md5 across bi0..7; colours seen: bi1 red, bi2 blue, bi3/bi4 yellow-green, bi5 purple, bi0/bi6/bi7 green-brown), not a '?' glyph. This agrees in kind with the static prediction of team glyphs 0x9E/0x9F/0xA0/0xA3/0xA4; exact glyph ids were not read from memory. Kuluu: nameplate on remote drew a shield in the Griffons colour, but no Target window opened (set_cursor_target did not open it; Tab selected the nearest NPC Moozo-Koozo). Kuluu header not compared; rerun with an id-based target selection. Over the 15-minute allowance, stopped.",
+   "evidence": "artifacts/survey-4ce9/w1/ref/g730h_bi0..7.png, ref/g730_bi0..7.png, kuluu/g730_bi0..7.png"
+  }
+ ]
+}
