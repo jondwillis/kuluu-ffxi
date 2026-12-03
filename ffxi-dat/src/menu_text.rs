@@ -52,6 +52,12 @@ pub const TITLE_NAME_FILE_ID: u32 = 55704;
 /// (docs/action-shorthand-observations.json).
 pub const MOUNT_NAME_FILE_ID: u32 = 55681;
 
+/// VTABLE/FTABLE file id of the chocobo naming words (`ROM/202/48.DAT`),
+/// indexed from zero: entry 0 reads "G", 12 "Ace", 830 "Firecracker". The
+/// reference binds this id as a constant, not through the client language
+/// (docs/chocobo-raising-research-20261202.md section 8.1).
+pub const NAMING_WORD_FILE_ID: u32 = 55474;
+
 /// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 
@@ -279,5 +285,32 @@ mod tests {
         let titles = MenuTextTable::open_from_root(&root, TITLE_NAME_FILE_ID);
         assert_eq!(titles.get(1), Some("Fodderchief Flayer"));
         assert_eq!(titles.get(206), Some("New Adventurer"));
+    }
+
+    /// The installed naming word table holds the 831 words the research
+    /// recorded, grouped by letter count. Self-skips without an install.
+    #[test]
+    fn installed_naming_words_match_the_recorded_checks() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !MENU_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("skipping: unsupported client {}", root.profile().name());
+            return;
+        }
+        let words = MenuTextTable::open_from_root(&root, NAMING_WORD_FILE_ID);
+        assert_eq!(words.len(), 831);
+        for (index, word) in [
+            (0, "G"),
+            (5, "Z"),
+            (12, "Ace"),
+            (59, "XII"),
+            (167, "Zero"),
+            (342, "Airain"),
+            (830, "Firecracker"),
+        ] {
+            assert_eq!(words.get(index), Some(word), "entry {index}");
+        }
     }
 }

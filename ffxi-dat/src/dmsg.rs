@@ -163,6 +163,14 @@ pub(crate) const INLINE_KIND_MISSION_NAME: u8 = 0x83;
 /// the quest area. East Ronfaure [S] zone 81 entry 7659 names Crystal War
 /// quests (area 7) beside missions of groups 7 and 8.
 pub(crate) const INLINE_KIND_QUEST_NAME: u8 = 0x81;
+/// Chocobo naming word: `01 05 86 82 <n0> <n1> <n2>`. Like the mission-name
+/// tag, the length byte counts the bytes after itself. The operand names the
+/// message parameter whose value indexes the naming word table
+/// ([`crate::menu_text::NAMING_WORD_FILE_ID`]). Message 10699 of zone 230 lists
+/// its 30 rows this way.
+pub(crate) const INLINE_KIND_NAMING_WORD: u8 = 0x86;
+/// Bytes of an inline tag before its length byte counts: `01 <len>`.
+const INLINE_TAG_HEADER_LEN: usize = 2;
 const MISSION_NAME_TAG_LEN: u8 = 8;
 const TAG_OPERAND_BYTE: u8 = 0x81;
 const TAG_OPERAND_WORD: u8 = 0x82;
@@ -198,6 +206,9 @@ pub const MARKER_MISSION_NAME: &str = "MissionName";
 /// `{QuestName:N:A}`: the title of the quest whose id is in parameter `N`,
 /// from quest area `A` (see [`crate::journal_metadata`]).
 pub const MARKER_QUEST_NAME: &str = "QuestName";
+/// `{NamingWord:N}`: the chocobo naming word whose table index is in
+/// parameter `N`.
+pub const MARKER_NAMING_WORD: &str = "NamingWord";
 /// The adjective form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
@@ -308,7 +319,8 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 23] = [
+const NUM_PARAM_MARKERS: [&str; 24] = [
+    MARKER_NAMING_WORD,
     MARKER_MISSION_NAME,
     MARKER_QUEST_NAME,
     MARKER_DATE_YEAR,
@@ -981,7 +993,10 @@ pub(crate) struct InlineTag {
 }
 
 pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
-    let len = *bytes.get(at + 1)? as usize;
+    let mut len = *bytes.get(at + 1)? as usize;
+    if bytes.get(at + 2) == Some(&INLINE_KIND_NAMING_WORD) {
+        len += INLINE_TAG_HEADER_LEN;
+    }
     if len < INLINE_TAG_MIN_LEN || at + len > bytes.len() {
         return None;
     }
@@ -1003,6 +1018,7 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         INLINE_KIND_KEY_ITEM_ARTICLED => Some(MARKER_KEY_ITEM_ARTICLED),
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
         INLINE_KIND_TITLE => Some(MARKER_TITLE),
+        INLINE_KIND_NAMING_WORD => Some(MARKER_NAMING_WORD),
         INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
         INLINE_KIND_WEATHER_ADJECTIVE => Some(MARKER_WEATHER_ADJECTIVE),
         // Recognized but not rendered: consumed whole so its data bytes never
@@ -1871,6 +1887,32 @@ mod tests {
             Some("Commencing {MissionName:0:5}!\nObjective: Remove all threats{Auto:49}\n")
         );
         assert_eq!(dat.param_slots(7468), Some(1));
+    }
+
+    /// A row of the chocobo naming list in zone 230 (entry 10699): the tag
+    /// `01 05 86 82 <0x80|row> 80 80` names the parameter that holds the word
+    /// index. Text after the tag stays in place.
+    #[test]
+    fn a_naming_word_tag_names_its_parameter() {
+        let row = |param: u8| {
+            [
+                &[
+                    CC_INLINE_TAG,
+                    0x05,
+                    INLINE_KIND_NAMING_WORD,
+                    0x82,
+                    0x80 | param,
+                    0x80,
+                    0x80,
+                ][..],
+                b"|",
+            ]
+            .concat()
+        };
+        let dat = StringDat::parse(&synth(&[&row(0), &row(29)])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("{NamingWord:0}|"));
+        assert_eq!(dat.text(1).as_deref(), Some("{NamingWord:29}|"));
+        assert_eq!(dat.param_slots(1), Some(1 << 29));
     }
 
     /// A row of the title changer's menu in zone 230 (entry 8991): the
