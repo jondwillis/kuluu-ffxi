@@ -29794,6 +29794,16 @@
    "bead": "kuluu-next-f6s0.27.14",
    "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 409 (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Items row press-drag released over open world: press behavior and carried icon",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world",
+   "reason_class": "needs-fix",
+   "reason": "Reference: plain arrow, no carried icon, release over world does nothing and the list stays open. Kuluu: pressing the row uses the item at once (sub_target arrow) and draws no pointer sprite. The carried-icon absence matches.",
+   "identity": "november"
   }
  ]
 }

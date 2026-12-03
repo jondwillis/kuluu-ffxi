@@ -4732,14 +4732,15 @@
    "existing_row": null,
    "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
    "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; reference pitch and focus-return unobserved.",
+   "state": "open: survey-5ef9-w45 2026-12-03 reference session reads Keyboard Size Compact 2 (edge suppressed); needs Full on both clients and kuluu-next-lg9.18.2",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-lg9.18.2"
   },
   {
    "family": "config",
@@ -14006,14 +14007,15 @@
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not observable by internal capture.",
+   "state": "open: survey-5ef9-w45 2026-12-03 capture hit foreign windows on the shared desktop; needs kuluu-next-lg9.18.2",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (screen capture with cursor)",
     "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-lg9.18.2"
   },
   {
    "family": "input",
@@ -14025,14 +14027,18 @@
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Drag an inventory item out of the Items menu onto the world in both clients; reference drag observed, drop-target icon not run.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); reference drag observed; carried icon at the drop target not run.",
+   "state": "scored: paired 2026-12-03 (survey-5ef9-w45); different/needs-fix",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Items menu drag to a world position; capture the pointer.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "input: Items row press-drag released over open world: press behavior and carried icon"
+   ],
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world"
   },
   {
    "family": "world-render",
