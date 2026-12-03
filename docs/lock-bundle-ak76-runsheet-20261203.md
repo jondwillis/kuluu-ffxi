@@ -25,7 +25,7 @@ Kuluu legs: Trust Ascension, Quests (RoE and Vana'Bout) and the Ballista HUD hav
 
 ## 1. Members
 
-Gaps found with `python3 -c` on `docs/feature-census-gaps.json` (`needs` contains `kuluu-next-ak76`). Bundle tracks 45 Beads (`bd dep list kuluu-next-ak76`); the bundle has no children.
+Gaps found with `python3 -c` on `docs/feature-census-gaps.json` (`needs` contains `kuluu-next-ak76`). Bundle tracks 32 Beads (`bd dep list kuluu-next-ak76`); the bundle has no children.
 
 | Gap | Scenario | Owner Bead | Block | State |
 | --- | --- | --- | --- | --- |
