@@ -1,0 +1,73 @@
+{
+ "identity": {
+  "date": "2026-12-03",
+  "worker": "survey-f8a8-w77",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "lock server xi-survey (LSB 73e01519 image); evidence is synthetic provider (not LSB-produced behaviour).",
+  "reference": "reference/xi-on-anything pin 4cb22de (clean submodule, no local changes), game 30261102_0, baseline profile manifest build/milestone-evidence/launches/baseline-ddqldc3l (textures empty-overrides, nameplates as the game draws them, lod as the game picks), control port 54330",
+  "kuluu": "target/debug/kuluu at 764c2b94, --menu-profile baseline, key-drive port 54331",
+  "characters": "Reference Surveytwor (account sv2ref1114, charid 11), Kuluu Surveytwon (sv2nat1114, charid 12).",
+  "evidence_dir": "artifacts/survey-f8a8-w77/ (git-ignored: ref screenshots w1r/w4r/w6r, hook_*.json, w5 fight json, kul_events.jsonl, launch logs ref.log and ref2.log)",
+  "limits": "W2 entry of a catch not run: the map server crashed at the !addfish step (last parsed packet 0x00B5, tombstone 'terminate called without an active exception'); cause not isolated. W5 arrow scoring unpaired: no arrow input registered on the reference and the golden variant was not run. W6 synthesis hook did not fire on the reference; Kuluu synthesis not run. Besieged Region Info level field not run (shim image missing). Fish Ranking menu choices past the first screens were read on the reference only. Fixtures restored by lock release."
+ },
+ "scenarios": [
+  {
+   "id": "fish-ranking-presenting",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "different",
+   "reference_and_kuluu": "Contest status 4. Reference Chenon talk: introduction, 'We are currently presenting ranking results to the public.', time remaining line, menu (View ranking board, Ask about rules, View award history, What is Fish Ranking?, Receive award). Board shows two rows; award history shows rank counts; Receive award gives Pelican ring and 10000 gil. Kuluu cancels event 10006 at unsupported opcode 0xB3 with no menu.",
+   "scorecard_rows": [
+    "npc: Chenon Fish Ranking: ranking board list in the PRESENTING stage (synthetic provider)",
+    "npc: Chenon Fish Ranking: award history and Receive award lines (synthetic provider)"
+   ],
+   "frames": "ref w1r_*; kuluu kul_events.jsonl"
+  },
+  {
+   "id": "fish-ranking-entry",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "not run",
+   "reference_and_kuluu": "Map server crash at !addfish; no entry staged.",
+   "scorecard_rows": [],
+   "frames": ""
+  },
+  {
+   "id": "hook-timer-300",
+   "member_bead": "kuluu-next-dwfc.2.3",
+   "result": "different",
+   "reference_and_kuluu": "Injected status 56 timer 300: reference CheckHook 310.6 s after rearm, timer 8 control 8.65 s. Kuluu ignored the injected rearm, reply at about 13 to 14 s in both runs.",
+   "scorecard_rows": [
+    "craft: Fishing: injected s2c 0x037 status 56 with timer 300 rearms the hook wait to about 300 s (u16 read)"
+   ],
+   "frames": "hook_ref_300.json, hook_ref_8.json, hook_nat_300.json, hook_nat_8.json"
+  },
+  {
+   "id": "fight-arrow-scoring",
+   "member_bead": "kuluu-next-dwfc.2.2",
+   "result": "unpaired",
+   "reference_and_kuluu": "Injected 0x115 f1 (stamina 1000, delay 4, regen 128, rate 5, damage 200, heal 100, time 30) arrived 1.6 s after status 56. Reference showed the fight UI after its own 0x115 but no arrow registered. Kuluu applied the injected record and the server 0x115 replaced it.",
+   "scorecard_rows": [],
+   "frames": "w5_ref_f1.json, w5_nat_f1.json"
+  },
+  {
+   "id": "besieged-level-12",
+   "member_bead": "kuluu-next-f6s0.27.60",
+   "result": "matched",
+   "reference_and_kuluu": "Mob overlay Mamool Ja Savant at level 12, zone 65: identical /check text and battle lines on both clients. Region Info level field not run.",
+   "scorecard_rows": [
+    "content: Besieged: Level 12 beastmen /check text on a mob overlay at level 12 (synthetic provider)"
+   ],
+   "frames": "ref w4r_*"
+  },
+  {
+   "id": "escutcheon-order-3581",
+   "member_bead": "kuluu-next-f6s0.29.8",
+   "result": "different",
+   "reference_and_kuluu": "Talk starts event 3581 on both. Same four lines; Kuluu delivery line ends 'in .' without West Ronfaure. Reference synthesis of item 851 succeeded (Dark crystal 4103, Leathercraft kit) but the fixture hook printed no Order done line.",
+   "scorecard_rows": [
+    "craft: Crafting Escutcheon: natural customer-order Talk lines name the destination (fixture order 3581)"
+   ],
+   "frames": "ref w6r_*; kul_events.jsonl"
+  }
+ ]
+}

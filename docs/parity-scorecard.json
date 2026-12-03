@@ -28188,6 +28188,55 @@
    "evidence": "Paired 2026-12-02 (survey-f8a8-w72), shared xi-trial LSB server (GM !pos and !addkeyitem 101 on leased characters), accounts svref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus vpad patches), Kuluu target/debug/kuluu at 5570749c, game 30261102_0. docs/residual-routes-paired-w72-20261202.json; artifacts/survey-f8a8-w72/ship_dock/ (ref_samples.jsonl, kuluu_events.jsonl, sheet1.png), ship_ride1/, ship/ (git-ignored)",
    "identity": "november",
    "reason": "Reference ride 900 s (zone 221 at 1796282406 to zone 249 at 1796283306), Kuluu 903 s (1796282401 to 1796283304). Both arrive at Mhaura with the Dieh Yamilsiah line. Kuluu prints the docking line twice; that line count is tracked by kuluu-next-0qi7."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: ranking board list in the PRESENTING stage (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w1r_*.png (reference), kul_events.jsonl (Kuluu event 10006 cancel).",
+   "reason_class": "needs-fix",
+   "reason": "With contest status 4 the reference Chenon menu offers View ranking board and shows a two-row list ('176 Amateur', '156 Amateur'). Kuluu auto-skips event 10006 at unsupported opcode 0xB3 and shows no board. Owner yxn4.50 covers opcode 0xB3 and the 0x04D ranking fragments.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: award history and Receive award lines (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w1r_*.png (reference), kul_events.jsonl.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows 'Number of awards won thus far' with rank counts, the contest rules line, and award lines 'Obtained: Pelican ring.' and 'Obtained 10000 gil.'. Kuluu stalls at 0xB3 and cancels event 10006, so none of these appear. Owner yxn4.50.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: injected s2c 0x037 status 56 with timer 300 rearms the hook wait to about 300 s (u16 read)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.3",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/hook_ref_300.json, hook_ref_8.json, hook_nat_300.json, hook_nat_8.json.",
+   "reason_class": "needs-fix",
+   "reason": "Reference sent CheckHook (c2s 0x110) 310.6 s after the injected rearm with timer 300 and 8.65 s after timer 8. Kuluu ignored the injected rearm in both runs and the server reply came at about 13 to 14 s. FishingMachine::on_cast arms only from Casting or Idle, and fishing_timer is u8 in ffxi-proto decode status. Owner dwfc.2.3.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: natural customer-order Talk lines name the destination (fixture order 3581)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.7",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w6r_*.png (reference), kul_events.jsonl.",
+   "reason_class": "needs-fix",
+   "reason": "Both clients start event 3581 from Talk and show the same four lines. The reference ends the delivery line with 'Diadonour at the watch tower in West Ronfaure.'. Kuluu prints 'in .' with the zone name missing, as in the existing replay row. Owner f6s0.29.7.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged: Level 12 beastmen /check text on a mob overlay at level 12 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w4r_*.png (reference), kul_events.jsonl.",
+   "reason": "A Mamool Ja Savant overlay mob set to level 12 gives the same /check text on both clients ('seems too weak to be worthwhile. It seems to have low evasion and defense.'). Battle lines (Blink, Haste, gains the effect) appear on both. The overlay is a generic mob, so Besieged-specific rules and the Region Info level field are not covered (residual gap).",
+   "identity": "november"
   }
  ]
 }
