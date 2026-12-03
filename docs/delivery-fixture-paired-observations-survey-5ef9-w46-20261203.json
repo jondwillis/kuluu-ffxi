@@ -1,0 +1,71 @@
+{
+ "actor": "survey-5ef9-w46",
+ "date": "2026-12-03",
+ "fixture_group": "delivery-fixture",
+ "owner_bead": "kuluu-next-558",
+ "host": "MacBookPro.lan (load 11 to 17; launches passed the capacity gate)",
+ "server": "xi-trial (shared, no server:lock)",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_launch": "scripts/run-reference.py --reference-profile baseline --accept-agreement, control port 54546 (leased), 1280x720; two sessions (Auction, Mog House)",
+  "kuluu_executable": "/tmp/w46/kuluu (copy of target/debug/kuluu built 2026-12-03 12:32)",
+  "kuluu_sha256": "56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f (same binary as w16 and w27)",
+  "kuluu_launch": "scripts/run-client.py --executable /tmp/w46/kuluu --menu-profile baseline --graphics-profile minimal-ui --fps-cap 15, key-drive 55546, agent socket /tmp/kuluu-w46.sock; captures 2560x1440",
+  "accounts": "sv3ref1114 (char 13 Surveythrr, reference, WAR 99) and sv3nat1114 (char 14 Surveythrn, Kuluu, WAR 30); recipient char 63 Triallk on leased account tp12nat1203 (third account, never logged in)",
+  "pids": "session 1: reference 40599, Kuluu 40600; session 2: reference 65026, Kuluu 65027"
+ },
+ "fixture": {
+  "before_dump": "artifacts/survey-5ef9-w46/before_*.sql (git-ignored)",
+  "staging": "char_inventory slot 20 = 16509 Aspir Knife with extdata 02 03 01 50 and slot 23 = 1488 'A' Egg on chars 13 and 14. Char 13 and 14 slot 21 Bronze Cap (12448) already held augment extdata 02 03 01 50 09 78 17 18 (the server rewrote the older 'P\\tx' bytes on login; restored to the dumped bytes). Session 1: pos_zone 230 pos 0,0,0 moghouse 0, then !gotoname Auction_Counter 1 on both. Session 2: moghouse=charid.",
+  "gm_lines": [
+   "!gotoname Auction_Counter 1 (both)",
+   "/equip main \"Aspir Knife\" (reference, probe of inventory; char_equip row deleted afterwards)"
+  ],
+  "restore_check": "char_inventory rows of chars 13 and 14: 69 of 69 INSERT rows byte identical to the dump; char_equip 7 of 7 identical; chars pos_zone 106, pos, rot, moghouse 0 restored by UPDATE; delivery_box 0 rows; accounts_sessions rows of accid 1010 and 1011 deleted (a stale row of char 13 remained after the hung reference exit).",
+  "delivery_box_note": "Placing an item in a send slot created an unsent box-2 row at once (Bronze Sword for char 13, Bronze Bullet for char 14, recipient Triallk, sent 0). Nothing was confirmed with OK; both rows were deleted."
+ },
+ "trials": [
+  {
+   "id": "T1-auction-sell-list",
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w46/ref-a3.png",
+     "artifacts/survey-5ef9-w46/ref-a4.png",
+     "artifacts/survey-5ef9-w46/ref-pages.png",
+     "artifacts/survey-5ef9-w46/ref-k1.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w46/kul-a2.png",
+     "artifacts/survey-5ef9-w46/kul-a3.png",
+     "artifacts/survey-5ef9-w46/kul-a4.png",
+     "artifacts/survey-5ef9-w46/kul-a5.png"
+    ],
+    "crop": "artifacts/survey-5ef9-w46/crop-auction-aug.png"
+   },
+   "result": "Auction counter 1, Sell list, cursor on the augmented Aspir Knife (extdata 02 03 01 50; greyed in both because Ex). Reference card: Aug, Ex badges at the card's right edge (Aspir Knife title green because the knife was equipped by a probe). Kuluu card: Alt, Ex after the title. The reference lists the knife and 'A' Egg at the end of the list (new items append), Kuluu lists them in slot order. The augmented Bronze Cap (non-Ex) is greyed in the reference list and white in Kuluu. Aug is not drawn on the Auction card in Kuluu."
+  },
+  {
+   "id": "T2-alt-send-other-account",
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w46/ref-d7.png",
+     "artifacts/survey-5ef9-w46/ref-e2.png",
+     "artifacts/survey-5ef9-w46/ref-f1.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w46/kul-d7.png",
+     "artifacts/survey-5ef9-w46/kul-e1.png",
+     "artifacts/survey-5ef9-w46/kul-f2.png",
+     "artifacts/survey-5ef9-w46/kul-f5.png"
+    ]
+   },
+   "result": "Mog House Delivery Box > Send, recipient Triallk (other account, offline). Cursor on 'A' Egg (Alt), Enter: reference placed nothing and printed no chat line (chat_log unchanged; list stays open on the egg). Kuluu placed nothing, printed no line, and moved focus back to the empty slot grid; the egg row is white in Kuluu and the reference row could not be told from the cursor highlight. Control: Bronze Sword in the reference and Bronze Bullet in Kuluu (after the quantity prompt 1/96) were placed at once and the window showed 'Recipient (preparing)'. No delivery_box row for the egg in either client. Outcome of the Alt attempt matches: silent refusal. The row colour difference stays on kuluu-next-i0cp. Also seen: the Kuluu help line read 'Cancel Delivery' while the cursor sat on slot 1 after the recipient was confirmed."
+  }
+ ],
+ "unresolved": [
+  "Tmp badge on the five cards: not staged (no temporary-container route).",
+  "The reference process 65026 hung after 'unloaded control' and was ended with kill on its own pid; Kuluu exited on /shutdown."
+ ],
+ "leases": "released at finish"
+}

@@ -13800,12 +13800,35 @@
    "existing_row": null,
    "residual_of": "delivery: Aug and Tmp badges on the Shop, Auction, Delivery, Check and Equipment detail cards",
    "reachability": "Auction sell list with an augmented item (fixture of w27: extdata 02 03 01 50 in slots 8-11) in both clients. Tmp needs a temporary-container item; no durable staging route found (research says the five cards never pass container 3), so it needs a GM route such as addTempItem or stays static.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w27); Auction not opened, Tmp not staged.",
+   "state": "scored: Aug on the Auction card different needs-fix (kuluu-next-zdd.116); Tmp split to a residual 2026-12-03 (survey-5ef9-w46).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes for Aug; unknown for Tmp",
     "staging": "Augmented item at the Auction counter; temporary item via GM.",
+    "triaged": "survey-5ef9-w27 2026-12-03"
+   },
+   "scorecard_rows": [
+    "delivery: Auction sell list detail card: Aug badge on augmented Aspir Knife",
+    "delivery: Auction sell list: augmented non-Ex Bronze Cap greyed"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w46 paired the Aug part on the Auction card 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "reachability": "Tmp needs a temporary-container item; no durable staging route found (research says the five cards never pass container 3), so it needs a GM route such as addTempItem or stays static.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w46); Tmp not staged.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "unknown",
+    "staging": "Temporary item via GM; no durable route.",
     "triaged": "survey-5ef9-w27 2026-12-03"
    }
   },
@@ -13888,14 +13911,17 @@
    "existing_row": null,
    "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
    "reachability": "xi-trial: two leased accounts; send an Alt item from one to the other in both clients and compare the refusal or acceptance text.",
-   "state": "open: tried 2026-12-03 (survey-5ef9-w27): reference Return on a white 'A' Egg row with a recipient on another account placed nothing and printed no line; Kuluu Enter placed nothing; refusal route not isolated, not scored. Needs: confirm the Kuluu Enter target, read the server refusal, and find the unexplained unsent Wing Egg delivery_box row from char 10 (see observation T6).",
+   "state": "scored: Alt send to another account refused silently in both, matched 2026-12-03 (survey-5ef9-w46).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Two accounts; attempt the send; do not keep the item moved (restore fixture).",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "delivery: Delivery send of an Alt item ('A' Egg) to a character on another account is refused silently"
+   ]
   },
   {
    "family": "map",

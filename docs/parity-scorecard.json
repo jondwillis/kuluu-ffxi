@@ -29859,6 +29859,34 @@
    "bead": "kuluu-next-f6s0.27.1",
    "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
    "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction sell list detail card: Aug badge on augmented Aspir Knife",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; Auction counter 1 Sell list; frames artifacts/survey-5ef9-w46 ref-k1, kul-a5, crop-auction-aug (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Aug, Ex at the card's right edge on the augmented Aspir Knife. Kuluu draws Alt, Ex after the title and no Aug."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction sell list: augmented non-Ex Bronze Cap greyed",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; frames ref-a5, ref-pages, kul-a4 (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference greys the augmented non-Ex Bronze Cap in the Auction sell list. Kuluu shows it white. Same rule as the delivery send list row on kuluu-next-i0cp."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send of an Alt item ('A' Egg) to a character on another account is refused silently",
+   "status": "matched",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; Mog House Delivery Box > Send, recipient on a third account; frames ref-e2, kul-e1, kul-f2, ref-f1, kul-f5 (git-ignored); control items placed in both clients",
+   "identity": "november",
+   "bead": "kuluu-next-558"
   }
  ]
 }
