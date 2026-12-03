@@ -1,0 +1,164 @@
+# Kuluu agent socket and key-drive reference
+
+Use this page to drive a running Kuluu client from a script.
+Two listeners exist. Each serves one peer at a time.
+Source of truth: `AgentCommand` in `kuluu-session/src/state.rs` and `kuluu/src/view_native/key_drive.rs`.
+Check the source when a field is missing here. The enum grows often.
+
+## Connect
+
+`scripts/run-client.py` passes its environment to the client. It opens no socket by itself.
+Set the variables before the launch.
+
+| Listener | Enable | Wire |
+| --- | --- | --- |
+| Agent socket | `FFXI_AGENT_LISTEN=/tmp/kuluu-<name>.sock` or `--agent-listen PATH` | Unix socket. JSON lines in, JSON lines out. |
+| Key-drive | `FFXI_KEY_DRIVE=<port>` (bare number or `host:port`; a bad value falls back to 9538) | TCP on loopback. JSON lines. |
+
+Rules:
+
+- Use a unique path and port for each client. Never connect to a socket you do not own.
+- `FFXI_AGENT_LISTEN=auto` picks `$TMPDIR/ffxi-agent-<pid>.sock` and writes `ffxi-agent.pid`. Prefer an explicit path.
+- The socket is bound once for the window. At the launcher it answers `no active session`. Reconnect after login.
+- Hold one persistent connection. Events and readbacks return on the connection that asked.
+- A line is one JSON object. Blank lines and lines that start with `#` are ignored.
+- A bad line returns `{"type":"error","message":"invalid command JSON: ... (input: ...)"}`. Read it. It names the missing field.
+
+Example from a shell:
+
+```sh
+FFXI_AGENT_LISTEN=/tmp/kuluu-a.sock FFXI_KEY_DRIVE=9601 \
+  python3 scripts/run-client.py --credentials /abs/login.json --character Example
+```
+
+```python
+import socket, json
+s = socket.socket(socket.AF_UNIX); s.connect('/tmp/kuluu-a.sock')
+f = s.makefile('rw')
+f.write(json.dumps({"cmd": "snapshot"}) + "\n"); f.flush()
+print(f.readline())   # one JSON event per line
+```
+
+## Command shape
+
+Every agent command is `{"cmd":"<snake_case_name>", ...fields}`.
+Enums nest as objects. Example: `"kind":{"kind":"talk"}`.
+A missing required field is an error. Optional fields say `default` below.
+The agent socket also emits events as `{"type":"<snake_case>",...}`. Types match `AgentEvent`.
+
+## Agent commands (common set)
+
+Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
+
+| Command | Required fields | Example |
+| --- | --- | --- |
+| `snapshot` | none | `{"cmd":"snapshot"}` |
+| `chat` | `kind` (u8), `text` | `{"cmd":"chat","kind":0,"text":"!pos 0 0 0 230"}` |
+| `tell` | `to`, `text` | `{"cmd":"tell","to":"Name","text":"hi"}` |
+| `action` | `target_id`, `target_index`, `kind` | `{"cmd":"action","target_id":42,"target_index":7,"kind":{"kind":"talk"}}` |
+| `set_cursor_target` | `zone_id`, `target_index` | `{"cmd":"set_cursor_target","zone_id":230,"target_index":7}` |
+| `check_target` | `target_id`, `target_index`, `kind` (`check`, `check_name`, `check_param`) | `{"cmd":"check_target","target_id":42,"target_index":7,"kind":"check"}` |
+| `move` | `x`,`y`,`z`,`heading` | `{"cmd":"move","x":1.0,"y":0.0,"z":2.0,"heading":0}` |
+| `path_to` | `x`,`y`,`z`,`force` | `{"cmd":"path_to","x":1.0,"y":0.0,"z":2.0,"force":false}` |
+| `stop_move`, `cancel` | none | `{"cmd":"stop_move"}` |
+| `follow` | `target_id`, `distance` | `{"cmd":"follow","target_id":42,"distance":3.0}` |
+| `engage` | `target_id` | `{"cmd":"engage","target_id":42}` |
+| `end_event` | none | `{"cmd":"end_event"}` |
+| `end_event_back` | none | `{"cmd":"end_event_back"}` |
+| `end_event_choice` | `event_id`,`act_index`,`event_num`,`choice` | `{"cmd":"end_event_choice","event_id":1,"act_index":7,"event_num":1,"choice":2}` |
+| `custom_menu_respond` | `title`, `option` (label or null to cancel) | `{"cmd":"custom_menu_respond","title":"GM","option":"Yes"}` |
+| `text_input` | `text` | `{"cmd":"text_input","text":"Name"}` |
+| `use_item` | `container`,`slot`,`item_no`,`target_id`,`target_index` | see source |
+| `equip` | `container`,`container_index`,`equip_slot` | see source |
+| `party_invite`, `party_kick`, `party_leader` | `name` | `{"cmd":"party_invite","name":"Name"}` |
+| `party_respond` | `accept` | `{"cmd":"party_respond","accept":true}` |
+| `trade_request` | `target_id`,`target_index` | see source |
+| `npc_trade` | `target_id`,`target_index`,`offer` (list of `[slot,count]`) | see source |
+| `emote` | `emote_id`,`mode`,`param`,`target_id`,`target_index` (last two may be null) | see source |
+| `screenshot` | `path` (default null) | `{"cmd":"screenshot","path":"/tmp/f.png"}` |
+| `disconnect` | none | `{"cmd":"disconnect"}` |
+
+Other commands exist for shops, auction house, bazaar, linkshell, fishing, delivery box, mog house, config flags and search.
+Read `AgentCommand` for them. Each variant has a doc comment.
+`action` kinds: `talk`, `attack`, `attack_off`, `help`, `assist`, `fish`, `change_target`, `shoot`, `cast_magic`, `weaponskill`, `job_ability`, `homepoint_menu`, `raise_menu`. Check `ActionKind` for fields.
+The test `action_kind_talk_decodes` in `kuluu-session/src/state/tests.rs` pins the talk shape.
+
+Chat `kind` values (`ffxi_proto::map::chat_kind`): say 0, shout 1, tell 3, party 4, linkshell 5, yell 26, unity 33.
+A GM command is plain say text with kind 0.
+`debug_drive`, `debug_heights` and `screenshot` need the window host. A headless session ignores them.
+
+## Key-drive commands
+
+One JSON object per line. Full list: the header of `kuluu/src/view_native/key_drive.rs`.
+
+| Line | Effect |
+| --- | --- |
+| `{"key":"Enter"}` | Tap a key. Add `"down":true` or `"up":true` to hold or release. |
+| `{"key":"a","modifiers":["ctrl"]}` | Tap a chord. |
+| `{"text":"abc"}` | Type text, one character per frame. |
+| `{"screenshot":"/tmp/f.png"}` | Capture the app window asynchronously. |
+| `{"query":"world_input"}` | Reply: local target, mode, pose, session stage. |
+| `{"query":"chat_sources"}` | Reply: published chat sources. |
+| `{"query":"knobs"}` | Reply: what this build can drive. |
+| `{"cursor":[x,y]}`, `{"button":"left","down":true}` | Pointer input in logical pixels. |
+| `{"reset":true}` | Release all synthetic input. |
+
+Key-drive input needs no OS focus.
+
+## Find an entity id and index
+
+The agent socket has no entity list query. Use one of these routes.
+
+1. Event stream. `entity_upserted` events carry the full entity: `id`, `act_index`, `kind`, `name`, `pos`.
+   Connect before the zone-in, or force a re-send by changing zone. `snapshot` does not repeat them.
+2. `world_input` query on key-drive. It reports the local target and the player pose.
+   Tab to the NPC in the window first, then read the target from the reply.
+3. Relay feature. Build with `--features native-window,relay`, run with `--relay-listen`, and read the full scene from `?format=json`. See the verify skill.
+4. Server side. Read the NPC row from the trial server database for the zone.
+   Use this only as a lead. Confirm the id and index in a client event.
+
+Bead `kuluu-next-r55a` tracks an `entities` lookup command by name, kind and distance.
+
+## Recipes
+
+Talk to an NPC:
+
+```json
+{"cmd":"action","target_id":17719297,"target_index":1,"kind":{"kind":"talk"}}
+```
+
+Then watch for `event_start` and `event_dialog`. The dialog holds `choices`.
+
+Send a GM command (needs a GM account on the trial server):
+
+```json
+{"cmd":"chat","kind":0,"text":"!pos 0 0 0 230"}
+{"cmd":"chat","kind":0,"text":"!exec player:setCharVar('x',1)"}
+```
+
+`!exec` runs server Lua. Own the account and clean up afterwards.
+Do not type GM commands in the window. Enter can open /tell instead.
+
+Select a menu option:
+
+1. Read the `event_dialog` event. Take `event_id`, `act_index`, `event_num`, `choices`.
+2. Send `end_event_choice` with `choice` set to the zero-based index in `choices`.
+   Check the sign and base in a first trial. Record what the server did.
+3. If the dialog has `custom_menu: true`, use `custom_menu_respond` with the label.
+4. If it has `text_entry: true`, use `text_input`.
+5. To leave: `end_event_back` for one level, `end_event` to end.
+
+Capture a frame:
+
+```json
+{"screenshot":"/tmp/kuluu-frame.png"}
+```
+
+Send it on the key-drive connection. Wait for the file. Then inspect it.
+Use Minimum graphics at 30 FPS for UI checks. See the verify skill.
+
+## Known limits
+
+- Tab target cycling picks the nearest entity, often another player. Use `action` with an id.
+- Agent `screenshot` and `debug_*` commands need the window host. Prefer key-drive for capture.
+- Commands sent while the agent is paused are dropped without a reply.

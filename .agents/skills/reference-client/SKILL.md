@@ -242,6 +242,8 @@ Until the host has a typed text command (`kuluu-next-e4n2`), push SDL key and te
 Use `artifacts/parity-survey-61fc/g1/rtext.py` for text and `rseq.py` for scancodes (Tab 43, Enter 40, Backspace 42).
 Open the line with `RTEXT_KEYS=1 rtext.py <trial> '/p '`, then `rseq.py <trial> tab` opens menu `fep`.
 Observe `state` after each step. Close menus first; a menu can stop the line from opening.
+For the Kuluu half of a paired trial, drive the client through its sockets. See [the Kuluu agent socket reference](../../../docs/kuluu-agent-socket.md).
+Talk to an NPC with the `action` command and an id, not Tab. Send GM text with `chat` kind 0, not the chat line.
 
 The default pinned reference does not expose a virtual gamepad control API.
 Use that API only with an explicitly selected, patched reference build and confirmed adapter capability.
