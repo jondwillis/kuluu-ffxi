@@ -1,0 +1,125 @@
+{
+ "bead": "kuluu-next-dwfc.5",
+ "date": "2026-12-03",
+ "worker": "survey-4ce9-w22",
+ "fixture_group": "effects-particle",
+ "identity": {
+  "host": "JonathaMini8044 (load average 31 at the failed launch, 8 CPUs)",
+  "server": "xi-trial shared server, no clock/weather change",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de, launched with --reference-root reference/xi-on-anything (the baseline.json root build/reference-november is absent on this host, docs/hosts.md), --reference-profile baseline; app sha256 6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0; control port 54420",
+  "kuluu": "repo HEAD ac63338f, target/debug/kuluu sha256 dbbfd6ef152af4ea24fdfa8c52ba0d57eb02560ccb36981d24a6c3d9eee8a5d7, run-client.py --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, FFXI_KEY_DRIVE=54421, FFXI_AGENT_LISTEN",
+  "settings": "saved graphics profile (Kuluu), reference baseline 30 fps (--fps-divisor 2); no frame sequences captured, only 1 fps setup probes",
+  "characters": "pair sv2ref1114 (Surveytwor, char 11, reference) and sv2nat1114 (Surveytwon, char 12, Kuluu)",
+  "fixture": "before dump artifacts/survey-4ce9-w22/db/before.sql; restored with gen_restore.py; after.sql diff against before.sql is empty (accounts_sessions rows clear before restore)"
+ },
+ "result": "setup failure; no gap scored",
+ "setup_failure": "Kuluu client lost the server connection ('Login failed: Disconnected from server') while zoning to West Ronfaure after the !pos and !changejob GM lines at host load 31; no cast was sent in either client. First Kuluu launch also lacked FFXI_AGENT_LISTEN, so GM lines could not reach it; relaunching it by kill hit FFXI-3201 'Same character is already logged in' for about 3 minutes. Stopped per the fixture-failure rule.",
+ "new_findings": [
+  "The default reference root build/reference-november path is absent on the mini; use --reference-root reference/xi-on-anything.",
+  "A !pos to another zone from the stacked Bastok pose at load 31 made Kuluu disconnect; set the character position offline in the DB before launch to avoid a zone change through GM lines.",
+  "Killing Kuluu leaves the account blocked (FFXI-3201) for about 3 minutes."
+ ],
+ "gaps": [
+  {
+   "scenario": "Particle colour from op 0x1A (signed random rgb spread)",
+   "inputs": "none sent (setup failure before any cast)",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "missing",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Earlier pairs (w37 Esuna, fx9 Sleepga II and Aera) already differ and name dwfc.4.7. This session added nothing. Plan: !changejob WHM 99, !addspell 95 and 93 on both, cast Esuna and Cura at the stacked pose, burst-capture with capture_windows.py and diff with motion_pair.py.",
+   "owning_bead": "kuluu-next-dwfc.4.7",
+   "frames": "artifacts/survey-4ce9-w22/ (probe frames only; git-ignored)",
+   "remaining_branches": [
+    "Esuna and Cura frame-sequence pair at matched camera",
+    "Isolating 0x1A from the other generators in the same effect"
+   ]
+  },
+  {
+   "scenario": "Particle distance fade (op 0x2E) kill flag re-entry",
+   "inputs": "none sent (setup failure before any cast)",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "missing",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Not attempted: the recorded state says no visible finite-life flag-set emitter is reachable on the shared server (sk06 draws nothing, map 593 not sent, zone 283 too small, zone 181 is a battle instance). Static research (w87) already predicts needs-fix. No new route found without a lock server.",
+   "owning_bead": "kuluu-next-dwfc.5.5",
+   "frames": "artifacts/survey-4ce9-w22/ (probe frames only; git-ignored)",
+   "remaining_branches": [
+    "Needs a visible finite-life flag-set emitter; none known"
+   ]
+  },
+  {
+   "scenario": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
+   "inputs": "none sent (setup failure before any cast)",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "missing",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Fixture staged (RDM 99 and spells 53 and 54 added on both characters), cast not run because Kuluu disconnected. Plan: self-cast Blink then Stoneskin in both clients, 30 fps frame sequences, compare scroll direction and rate with motion_pair.py.",
+   "owning_bead": "kuluu-next-dwfc.4.6",
+   "frames": "artifacts/survey-4ce9-w22/ (probe frames only; git-ignored)",
+   "remaining_branches": [
+    "Frame-aligned scroll direction and rate for Blink and Stoneskin"
+   ]
+  },
+  {
+   "scenario": "Eased keyframe tracks (track flags & 0xF nonzero) on effect fades, for example ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da",
+   "inputs": "none sent (setup failure before any cast)",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "missing",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Not run. Plan: Protect (43) and Bar-thunder (64) self-casts, frame sequences at matched camera distance, fade-curve comparison.",
+   "owning_bead": "kuluu-next-dwfc.5.12",
+   "frames": "artifacts/survey-4ce9-w22/ (probe frames only; git-ignored)",
+   "remaining_branches": [
+    "Protect and Bar-thunder fade curve at 30 fps"
+   ]
+  },
+  {
+   "scenario": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
+   "inputs": "none sent (setup failure before any cast)",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "missing",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Not attempted. w102 found the Hennetiel trigger untraced; Bar-thunder th00 to th02 carry position tracks and Bar-thunder 64 was added to both characters, so a Bar-thunder pair is the next route.",
+   "owning_bead": "kuluu-next-dwfc.5.13",
+   "frames": "artifacts/survey-4ce9-w22/ (probe frames only; git-ignored)",
+   "remaining_branches": [
+    "Bar-thunder th00-th02 pair",
+    "Hennetiel nam3/nam4 trigger untraced"
+   ]
+  },
+  {
+   "scenario": "Scheduler routine with a negative stage delay or duration (for example ROM4/0/1.DAT into)",
+   "inputs": "none sent (setup failure before any cast)",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "missing",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Not attempted: needs the ship door phase, which follows the server clock (lock server, needs kuluu-next-vw15); not shared-server work.",
+   "owning_bead": "kuluu-next-dwfc.5.8",
+   "frames": "artifacts/survey-4ce9-w22/ (probe frames only; git-ignored)",
+   "remaining_branches": [
+    "Zone 47 cargo ship door _1b0 on a lock server"
+   ]
+  },
+  {
+   "scenario": "Scheduler timing after a 0x3D random block whose opening delay is nonzero",
+   "inputs": "none sent (setup failure before any cast)",
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "missing",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Not run. Next step from w102 stands: anchor each client on its own 0x028 receipt (reference_packet_tap.py and the Kuluu info log) with Marine Bliss item 5882 and compare onset after receipt.",
+   "owning_bead": "kuluu-next-dwfc.5.9",
+   "frames": "artifacts/survey-4ce9-w22/ (probe frames only; git-ignored)",
+   "remaining_branches": [
+    "Per-client 0x028 anchored onset after Marine Bliss"
+   ]
+  }
+ ]
+}
