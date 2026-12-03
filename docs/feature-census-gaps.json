@@ -21115,7 +21115,11 @@
    "state": "open: residual after the 4y3c chunk 3 L1 trial (2026-12-03); detail on kuluu-next-f6s0.27.58.7",
    "residual_of": "content: Maze Monger runes and vouchers",
    "reachability": "shared server, Maze Tabula item path (630ec1d9 fixture)",
-   "reason": "Branches of the Maze gap not yet paired."
+   "reason": "Branches of the Maze gap not yet paired.",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "reachable_on_xi_trial": "yes: Maze Tabula R01/M01 item path on a leased character (630ec1d9 fixture); audio capture needed for the error sound"
+   }
   }
  ]
 }
