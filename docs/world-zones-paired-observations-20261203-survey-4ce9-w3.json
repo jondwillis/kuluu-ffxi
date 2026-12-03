@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "worker": "survey-4ce9-w3",
+  "date": "2026-12-03",
+  "bead": "kuluu-next-w7r7",
+  "gap": "475 Monster-family animation coverage beyond the sampled actors",
+  "scope": "Natural-spawn paired monster-family sample in West Ronfaure (zone 100). Stopped at the first fixture failure. No Kuluu client launched. No row scored.",
+  "identity": {
+    "host": "JonathaMini8044.lan",
+    "game": "30261102_0",
+    "reference": "pin 4cb22de, baseline profile, --window 1280x720 --ui 1280x720, control port 54430, app sha256 6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+    "kuluu": "commit 74918826; target/debug/kuluu not launched (cargo build finished, no source change)",
+    "pair": "jwref1102/jwnat1102 (Shadecheck charid 7 reference, Shadenative charid 8 Kuluu), both gmlevel 5"
+  },
+  "fixture": "Reference Shadecheck moved with !pos 147 -49.7 116 100 Shadecheck. Only own-character GM commands were sent: !pos, !gotoid. No !spawnmob, !mobhere, or time changes.",
+  "ordered_inputs": [
+    "run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline --window 1280x720 --ui 1280x720 --character Shadecheck: in South Gustaberg, level 1",
+    "!pos 147 -49.7 116 100 Shadecheck: arrived in West Ronfaure",
+    "entities radius 400: only the player (no loaded monster actor); frame artifacts/survey-4ce9-w3/ref-wr0.png shows an empty field",
+    "!gotoid 17187061 (Bomb): 'Bomb (17187061) has not been given coordinates.'",
+    "!pos 387 41.014 290 107 Shadecheck, then /shutdown"
+  ],
+  "findings": [
+    "The trial database has no natural monster spawns for the four w7r7 staging zones. mob_groups holds 0 rows for zone 100 (West Ronfaure), 151, 105 and 114. mob_spawn_points holds 0 rows for zone 100.",
+    "mob_groups has rows only for zones 34, 36, 44, 55, 56, 60, 63, 64, 66, 69, 73-77, 86, 93, 129, 133, 154, 165, 170, 183, 189, 206, 210, 259, 264, 271 and 287. Zones 34, 36, 44, 64, 154, 165, 170, 206 and 210 hold 1-2 rows each; the rest are instance or event zones. No field zone has a usable natural family roster.",
+    "The 'ahri, bomb, buta West Ronfaure' recipe therefore needs !spawnmob and !mobhere (as survey-vt3 and survey-vt4 found), which are world-changing staging. A natural-spawn pair cannot be built on xi-trial.",
+    "The recipe's !pos coordinates 147 -49.7 116 100 land on open ground in West Ronfaure and work."
+  ],
+  "verdicts": {
+    "idle": "not observed",
+    "walk_run": "not observed",
+    "melee": "not observed",
+    "family_action": "not observed",
+    "overall": "blocked: no natural spawns exist, so no paired family sample was possible"
+  },
+  "proposed_reason_class": "none (fixture blocker, not a parity difference)",
+  "next": "Route w7r7 family samples through a server that has field mob rows (a lock hold with a populated mob_groups table, or !spawnmob staging by a worker that holds server:lock). Record the missing field mob rows as the fixture need.",
+  "cleanup": {
+    "reference": "shut down with /shutdown; process confirmed gone",
+    "characters": "Shadecheck restored to zone 107 387, 41.014, 290 (verified in chars table); Shadenative never launched, still zone 234 541.6, 2.6, -410; no accounts_sessions rows",
+    "leases": "account pair and reference-port:54430 released"
+  }
+}
