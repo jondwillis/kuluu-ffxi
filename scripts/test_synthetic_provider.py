@@ -3,6 +3,8 @@
 import argparse
 import importlib.util
 import json
+import struct
+import math
 import os
 import re
 import shutil
@@ -2011,6 +2013,57 @@ class FellowMarkerFixtures(unittest.TestCase):
         self.assertEqual(talk[0][1][2] & 0xFFFFFFFF, 0xFFFFFFFE & ~(1 << 5))
         self.assertEqual(talk[2][1][2], 1 << 5)
 
+
+
+class CrowdPackets(unittest.TestCase):
+    def test_spawn_layout_matches_the_decoder_offsets(self):
+        packet = provider.encode_crowd_pc(3, center=(10.0, 2.0, -20.0))
+        self.assertEqual(len(packet), 124)
+        self.assertEqual(int.from_bytes(packet[:2], 'little'), 0x00D | 31 << 9)
+        self.assertEqual(int.from_bytes(packet[4:8], 'little'), 900003)
+        self.assertEqual(int.from_bytes(packet[8:10], 'little'), 0x603)
+        self.assertEqual(packet[10], 0x1F)
+        x, z, y = struct.unpack_from('<fff', packet, 12)
+        self.assertEqual(y, 2.0)  # the wire stores x, z, y
+        self.assertAlmostEqual(math.hypot(x - 10.0, z + 20.0), 1.5 * math.sqrt(4), places=3)
+        self.assertEqual(packet[30], 100)
+        self.assertEqual(packet[90:106], b'Crowd004'.ljust(16, b'\0'))
+
+    def test_look_slots_are_tagged_and_vary(self):
+        looks = {provider.crowd_look(n) for n in range(48)}
+        self.assertEqual(len(looks), 48)
+        for n in range(48):
+            slots = struct.unpack('<9H', provider.crowd_look(n))
+            self.assertEqual([s >> 12 for s in slots], list(range(9)))
+            self.assertEqual((slots[0] >> 8) & 0xF, n % 8 + 1)
+
+    def test_members_are_distinct_actors_and_positions(self):
+        packets = [provider.encode_crowd_pc(n) for n in range(60)]
+        self.assertEqual(len({p[4:10] for p in packets}), 60)
+        self.assertEqual(len({p[12:24] for p in packets}), 60)
+
+    def test_despawn_clears_only_the_actor_flag(self):
+        packet = provider.encode_crowd_pc(5, despawn=True)
+        self.assertEqual(packet[10], 0x20)
+        self.assertEqual(packet[4:10], provider.encode_crowd_pc(5)[4:10])
+        self.assertEqual(packet[12:], bytes(112))
+
+    def test_rejects_an_index_outside_the_pc_range(self):
+        with self.assertRaises(ValueError):
+            provider.encode_crowd_pc(256)
+        with self.assertRaises(ValueError):
+            provider.encode_crowd_pc(0, index_base=0x6FF + 1)
+
+    def test_command_writes_files_and_the_inject_lines_fit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = argparse.Namespace(count=40, center=[1.0, 0.0, 2.0], spacing=1.5, id_base=900000,
+                                      index_base=0x600, out=tmp)
+            provider.cmd_crowd(args)
+            self.assertEqual(len(list(Path(tmp).glob('c*.bin'))), 40)
+            self.assertEqual(len(list(Path(tmp).glob('d*.bin'))), 40)
+            self.assertEqual((Path(tmp) / 'c40.bin').stat().st_size, 124 + 4)
+        for line in provider.crowd_inject_lines(40):
+            self.assertLessEqual(len(line.encode()), provider.GM_LINE_LIMIT)
 
 if __name__ == '__main__':
     unittest.main()
