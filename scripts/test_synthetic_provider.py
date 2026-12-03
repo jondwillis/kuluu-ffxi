@@ -710,6 +710,37 @@ class FellowAndGardenFixtures(unittest.TestCase):
                 checked += 1
         self.assertGreaterEqual(checked, 30)
 
+    def test_remaining_provider_group_gaps_wait_for_a_lock_bundle_and_route_to_the_registry(self):
+        registry = provider.load_registry()
+        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        bundles = ('kuluu-next-43ya', 'kuluu-next-4y3c', 'kuluu-next-ak76', 'kuluu-next-jo28',
+                   'kuluu-next-9mxi', 'kuluu-next-2xn8')
+        groups = ('vendor-exchange-synthetic', 'escha-provider', 'npc-minigames', 'quest-progression',
+                  'brenner-provider', 'update-specific-zones', 'chocobo-racing-synthetic',
+                  'chocobo-raising-synthetic', 'event-dialogue', 'retail-only-content',
+                  'seasonal-event-provider', 'session-account-service', 'network-private-proxy',
+                  'craft-synthesis')
+        routed = {g['scenario']: g for g in registry['gaps']}
+        ids = {f['id'] for f in registry['fixtures']}
+        kinds = registry['kinds']
+        open_states = ('partial', 'open')
+        checked = 0
+        for gap in census['gaps']:
+            if (gap.get('triage') or {}).get('fixture_group') not in groups or not gap['state'].startswith(open_states):
+                continue
+            checked += 1
+            self.assertIn(gap.get('needs'), bundles, gap['scenario'])
+            entry = routed.get(gap['scenario'])
+            if entry:
+                self.assertIn(entry['fixture_kind'], kinds, gap['scenario'])
+                if entry.get('fixture'):
+                    self.assertIn(entry['fixture'], ids, gap['scenario'])
+        self.assertGreaterEqual(checked, 30)
+        for scenario in ('Master Level Sync with master-level state set (0x061)',
+                         'Network indicator: percentage under controlled packet loss and added delay',
+                         'Server maintenance or shutdown warning messages'):
+            self.assertIn(scenario, routed)
+
     def test_rendezvous_overlay_keeps_the_cycling_default_and_replies_to_menu_7(self):
         text = (provider.PROVIDER / 'fixtures/rendezvous-point-talk-779-781/Rendezvous_Point.lua').read_text()
         self.assertIn('local ids = { 779, 780, 781 }', text)

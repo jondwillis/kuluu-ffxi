@@ -2632,7 +2632,8 @@
    },
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved.",
-   "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)"
+   "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "activities",
@@ -5087,7 +5088,7 @@
     "reachable_on_xi_trial": "no: scorecard row content: Reive entry is excluded because colonization_reives.lua marks announcement, confrontation and lockout TODO; no Wildskeeper Reive.",
     "staging": "Requires a Reive-capable provider.",
     "kuluu_state": "absent (only bug kuluu-next-ptu4.5 about melee lines on reive obstacles)",
-    "provider": "no-provider",
+    "provider": "packet-injection (survey-f8a8-w21: reive-momentum-score-7194, reive-momentum-text-7176/7207/7209, reive-wildskeeper-* fixtures)",
     "client_contract": "Unknown. A synthetic 0x075 progress-row replay is a candidate fixture only if the pinned client is shown to draw momentum through 0x075 (inference).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): momentum is zone text (ROM9/5/106.DAT 7194-7219), no gauge layout or handler; propose scenario 'Reive momentum score and bonus lines' with zone-text fixture",
@@ -5142,7 +5143,7 @@
     "reachable_on_xi_trial": "no: ENABLE_VOIDWATCH = 1 but settings comment \"(Not Implemented)\"; scorecard Voidwatch entry excluded for the same reason.",
     "staging": "Requires a Voidwatch provider.",
     "kuluu_state": "absent: generic event path only (kuluu-session/src/event_dialog.rs)",
-    "provider": "no-provider",
+    "provider": "event-overlay (survey-f8a8-w21: voidwatch-planar-rift-6000, voidwatch-riftworn-pyxis-6003)",
     "client_contract": "Not established; it would need original rift and pyxis event IDs and arguments from the pinned zone event DATs.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: Planar Rift events 6000-6002, Riftworn Pyxis 6003-6005, text ROM/24/63.DAT 11544-11672; provider: synthetic overlays",
@@ -6200,11 +6201,13 @@
     "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.32.3.1",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow kuluu-next-f6s0.32.3.1 (synthetic lobby expansion and update notice overlay). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b+c via kuluu-next-f6s0.32.3.1.",
     "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
-    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Banner masks and --select-error 214/215/331. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Banner masks and --select-error 214/215/331. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Lobby shim fixture lobby-error-select (--select-error 24 and 25). Trial Bead kuluu-next-f6s0.32.13 in lock bundle kuluu-next-2xn8."
    },
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331.",
-   "observation_2026_12_02": "survey-e1c4-yq static: 0x05 masks drive 11 lit/dim banners and one 0xD7 not-installed box; LSB masks are server-wide (explains survey-8409-m); no news feature in FFXiMain."
+   "observation_2026_12_02": "survey-e1c4-yq static: 0x05 masks drive 11 lit/dim banners and one 0xD7 not-installed box; LSB masks are server-wide (explains survey-8409-m); no news feature in FFXiMain.",
+   "needs": "kuluu-next-2xn8"
   },
   {
    "family": "macros",
@@ -7106,7 +7109,8 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixtures title-npc-talk-674-675 and title-announce-0x027-*. Daily random branch is masked by the overlay: unreachable without a real title_changer handler across the JST rollover. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement.",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "quests-roe",
@@ -7310,14 +7314,16 @@
     "provider": "reachable-with-staging",
     "client_contract": "Reference: Shut Down prompts 'Shut down?' and prints 'Executing shutdown in N seconds.' every 5 s in pale yellow. Kuluu sends 0x0E7 with no prompt and shows white text.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (no LSB broadcast hook; the only server stop seen was a map watchdog crash, which gave no warning text; next route: synthetic-provider packet injection of the 0x04D server message and message ids 8 and 35 on the private stack)"
+    "survey_2026_12_01": "open (no LSB broadcast hook; the only server stop seen was a map watchdog crash, which gave no warning text; next route: synthetic-provider packet injection of the 0x04D server message and message ids 8 and 35 on the private stack)",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry route gm-command. Messages 8 and 35 and 257-259 come from GM exec player:messageSystem(id,30) on the lock server; the login message is the 0x04D SERVER_MESSAGE fragment. Trial Bead kuluu-next-f6s0.32.3.2 in lock bundle kuluu-next-2xn8."
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover client-side shutdown lines.",
    "scorecard_rows": [
     "chat: Server system message header and colour",
     "slash-commands: /servmes with no argument, solo outdoors"
    ],
-   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: ROM/27/76.DAT has no maintenance line; its shutdown family is 7, 8 and 35. s2c 0x017 kinds 6 and 7 print the SystemMessage banner; login text comes through 0x04D servmes. Warning text is server data shown through these generic paths."
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: ROM/27/76.DAT has no maintenance line; its shutdown family is 7, 8 and 35. s2c 0x017 kinds 6 and 7 print the SystemMessage banner; login text comes through 0x04D servmes. Warning text is server data shown through these generic paths.",
+   "needs": "kuluu-next-2xn8"
   },
   {
    "family": "slash-commands",
@@ -7399,7 +7405,8 @@
    "observation_2026_12_02": "survey-e1c4-zz4 static research docs/trust-ascension-research-20261202.md (9d47e4fd): full client surface in 30261102_0 (fe_main, fe_equip, fe_inven, new in ROM/119/51.DAT); Status row rule, 0x08F/0x0C5/0x0C6 contracts, slot expansion via RoE 1093/1094; Beads kuluu-next-f6s0.27.2.5.1 kuluu-next-f6s0.27.2.5.2 kuluu-next-f6s0.27.2.5.3 kuluu-next-f6s0.27.2.5.4 kuluu-next-f6s0.27.2.5.5; trial on kuluu-next-f6s0.27.2.5 (bundle 4y3c) | survey-e1c4-zz14 ak76 hold (85831b37): reference Trust Ascension window opened; Kuluu missing. Faith Points, registration and c2s 0x0C5/0x0C6 still unobserved. | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): Celestite Tank type view observed on the reference (existing missing row updated); 0x08F zero, probe and slot fixtures not run",
    "scorecard_rows": [
     "status: Status > Trust Ascension window with the unlock: category list and Celestite pane"
-   ]
+   ],
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "status",
@@ -7756,7 +7763,7 @@
     "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
     "staging": "Requires a provider handling Proto-Waypoints.",
     "kuluu_state": "absent beyond generic event path (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/event_query.rs); Kinetic Units not decoded",
-    "provider": "no-provider",
+    "provider": "event-overlay (survey-f8a8-w21: proto-waypoint-selbina-10012)",
     "client_contract": "Not established from the client. BG Wiki (not proof): 5 devices attuned by the quest Researchers from the West, 30 Kinetic Units between them, 100 to Geomagnetic Founts, cap 50,000. The event id and param layout are unobserved; do not infer them from LSB Waypoint.lua.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: actor 17793139 events 10012/10013, menu ROM/25/57.DAT 7848; provider: synthetic overlay",
@@ -9305,7 +9312,8 @@
    "scorecard_rows": [
     "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon"
    ],
-   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37) | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run"
+   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37) | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run",
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "instances",
@@ -9493,7 +9501,8 @@
     "npc: Venture Roll: Game Table talk lines, menu and manual (Lower Jeuno)",
     "npc: Venture Roll: primary roll, double up, hold fast and results lines name each seat",
     "npc: Venture Roll: join refusals (table full, not enough gil)"
-   ]
+   ],
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "content",
@@ -9516,7 +9525,8 @@
     "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)",
     "survey_2026_12_01_r2": "route none; kuluu-next-f6s0.27.13; Requirement: multiplayer Venture Roll server state.",
     "survey_2026_12_01_h5": "survey-485f-h5: still not-yet-producible; the Game Table actors carry one event each (10073-10075) so double up, hold and bust have no separate pinned event; turn ownership is multiplayer server state.",
-    "static_triage_2026_12_01": "case b. Lower Jeuno event DAT file 6065 blocks 155-157, actors 17780925-17780927, one event each (10073, 10074, 10075). Each event holds every Venture Roll line of dialog file 6665 (9606-9608, 9610-9623, 9625-9634): roll 9611, 'Double up?' 9612, double up 9613, bust 9614, hold fast 9615, complete 9616, results 9617-9621. The whole game runs inside one event per table; server event updates (0x05C) drive the turns. No separate opcode. Covering rows: 'npc: NPC dialogue line text and continue marker', 'npc: Event choice menu placement above the chat log; log kept; no target box or marker', 'npc: Lucky Roll: Play states the roll and the shared running total'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
+    "static_triage_2026_12_01": "case b. Lower Jeuno event DAT file 6065 blocks 155-157, actors 17780925-17780927, one event each (10073, 10074, 10075). Each event holds every Venture Roll line of dialog file 6665 (9606-9608, 9610-9623, 9625-9634): roll 9611, 'Double up?' 9612, double up 9613, bust 9614, hold fast 9615, complete 9616, results 9617-9621. The whole game runs inside one event per table; server event updates (0x05C) drive the turns. No separate opcode. Covering rows: 'npc: NPC dialogue line text and continue marker', 'npc: Event choice menu placement above the chat log; log kept; no target box or marker', 'npc: Lucky Roll: Play states the roll and the shared running total'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Scripted 0x05C replies per phase and 0x05D seat names on the Game Table overlay (Bead kuluu-next-f6s0.27.13.5, static spec docs/venture-roll-research-20261202.md). Not retail-only: the reply layout is decoded, so a synthetic provider can drive both clients. Lock bundle kuluu-next-9mxi."
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665.",
    "scorecard_rows": [
@@ -9524,7 +9534,8 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Lucky Roll: Play states the roll and the shared running total"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; generic event menus (event DAT 6065, actors 17780925-17780927, events 10073-10075, dialog DAT 6665 9606-9634)."
+   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; generic event menus (event DAT 6065, actors 17780925-17780927, events 10073-10075, dialog DAT 6665 9606-9634).",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "map",
@@ -10035,7 +10046,8 @@
     "npc: Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
     "npc: NPC dialogue line text and continue marker"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Item-to-tally trade is a generic NPC trade (c2s 0x036) plus Habitox events 800-803 (dialog 6652 lines 11493-11498). No LSB provider; a synthetic overlay is tracked by kuluu-next-f6s0.27.14.2."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Item-to-tally trade is a generic NPC trade (c2s 0x036) plus Habitox events 800-803 (dialog 6652 lines 11493-11498). No LSB provider; a synthetic overlay is tracked by kuluu-next-f6s0.27.14.2.",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "npc",
@@ -10768,7 +10780,8 @@
     "npc: Affi event 9701 main menu rows",
     "content: Geas Fete: success lines (Zi'Tah ??? key item accepted)",
     "content: Geas Fete: refusal without the key item"
-   ]
+   ],
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "content",
@@ -10803,7 +10816,8 @@
     "content: Affi: insufficient silt refusal",
     "content: Affi: area blessings query window",
     "content: Register of Deeds: notorious monster star rows"
-   ]
+   ],
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "content",
@@ -10841,10 +10855,12 @@
     },
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the nine listed DI fixtures (synthetic_fixtures_2026_12_01). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Domain Invasion message fixtures di-* and unity-tabulation-begin-7041 exist.",
     "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: jo28 di-* fixtures. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: jo28 di-* fixtures. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry fixtures di-fence-blue-naga, di-fence-clear, di-participating-7772, di-elvorseal-receive-7607, di-elvorseal-fade-7607, di-evaluation-7767, di-points-7789, di-critical-mass-7786 and unity-tabulation-begin-7041. Trial Bead kuluu-next-f6s0.27.16.2 in lock bundle kuluu-next-jo28."
    },
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): objective fence s2c 0x075 (0x10098e90); zone text generic; di-* fixtures and unity-tabulation-begin-7041 exist.",
-   "observation_2026_12_02": "survey-e1c4-zz15 static (pin 4cb22de, game 30261102_0): elvorseal 603, shared Affi/Dremi/Shiftrix script, teleport sites, Zurim tiers; Kuluu skips 0xD4 sub-case 3 rows (kuluu-next-yxn4.66)."
+   "observation_2026_12_02": "survey-e1c4-zz15 static (pin 4cb22de, game 30261102_0): elvorseal 603, shared Affi/Dremi/Shiftrix script, teleport sites, Zurim tiers; Kuluu skips 0xD4 sub-case 3 rows (kuluu-next-yxn4.66).",
+   "needs": "kuluu-next-jo28"
   },
   {
    "family": "equipment",
@@ -10894,9 +10910,11 @@
     "provider": "partial: event-overlay (menus); not-yet-producible (field dig)",
     "client_contract": "Retail rules (wildgrass, marker, distance reactions, fatigue, end) are only from https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. The hunt's zone dialog lines are not yet decoded. The client side is event 546 plus server messages (inference).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.4; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.4; bundle kuluu-next-9mxi",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Menus: fixture keturah-talk-546-550. Field marker and dig feedback are server zone-text lines and an entity; zone-text ids are not decoded yet, so that branch waits on kuluu-next-f6s0.27.4. Lock bundle kuluu-next-9mxi."
    },
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider.",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "content",
@@ -12636,7 +12654,8 @@
    "scorecard_rows": [
     "world-render: Temenos ??? marker after s2c 0x00E (model 2423): marker model and green '???' name label (synthetic)"
    ],
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): marker look paired; in-place model change and status 2/3/7 gate not run"
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): marker look paired; in-place model change and status 2/3/7 gate not run",
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "content",
@@ -12760,13 +12779,15 @@
     "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 0x08E fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: 0x08E points and c2s 0x0C1 validate paths exist.",
     "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved.",
-    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: h29 recipe; follow-up 0x08E and 0x029 msg 828 fixtures are not yet registered. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: h29 recipe; follow-up 0x08E and 0x029 msg 828 fixtures are not yet registered. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry fixtures trust-ascension-points-0x08e (plus after-spend, cap, empty and cleanup variants). Trial Bead kuluu-next-f6s0.27.70.6 in lock bundle kuluu-next-ak76."
    },
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76.",
    "scorecard_rows": [
     "status: Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)"
    ],
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): AEP menus, spend dialog and refresh paired; outside-Mog-House and c2s 0x0C1 capture not run"
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): AEP menus, spend dialog and refresh paired; outside-Mog-House and c2s 0x0C1 capture not run",
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "delivery",
@@ -13159,7 +13180,8 @@
     "npc: Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
     "npc: Shabi offer menu: item-description pane beside the rows (synthetic provider)",
     "npc: Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')"
-   ]
+   ],
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "content",
@@ -13280,7 +13302,8 @@
    "scorecard_rows": [
     "quests-roe: Records of Eminence > Current list with count"
    ],
-   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x111 (0x100990e0) slots 43-62 fill the same Current list; fixtures roe-activelog-0x111-development-slot42 and -empty (bundle kuluu-next-ak76)."
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x111 (0x100990e0) slots 43-62 fill the same Current list; fixtures roe-activelog-0x111-development-slot42 and -empty (bundle kuluu-next-ak76).",
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "npc",
@@ -13359,7 +13382,8 @@
     "vendor: Vendor refusal with insufficient gil: shop window state after Enter",
     "vendor: Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client"
    ],
-   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): zone 245 actor 17780841, event 20070 empty, 20071 lines 10999/11000; generic shop window."
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): zone 245 actor 17780841, event 20070 empty, 20071 lines 10999/11000; generic shop window.",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "vendor",
@@ -13470,7 +13494,8 @@
     "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
     "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
     "quests-roe: Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)"
-   ]
+   ],
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "npc",
@@ -13562,7 +13587,8 @@
     "npc: Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
     "npc: Erudite Moogle confirm line 'Purchase 12 pinches of pungent powder for 10 points?': item name highlighted (synthetic provider, not LSB-produced behaviour)",
     "npc: Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)"
-   ]
+   ],
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "activities",
@@ -13620,7 +13646,8 @@
     "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
     "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)",
     "vendor: Mog Cowboy prize query 'Trade in for a prize?': row text and wait-for-advance order (synthetic provider)"
-   ]
+   ],
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "vendor",
@@ -14038,7 +14065,8 @@
     "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture ancestry-moogle-talk-479-480 (7 presets). Inspection event is not separately identified; sweep presets and record which opens the inspection list. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: inspection inside events 832/479/579, lines 12254-12257, 12260, 12261; 12258/12259 (item list) probably server-sent. Live trial needed."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: inspection inside events 832/479/579, lines 12254-12257, 12260, 12261; 12258/12259 (item list) probably server-sent. Live trial needed.",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "npc",
@@ -14611,7 +14639,7 @@
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
-    "provider": "no-provider (LSB 73e01519 trial image, checked 2026-12-01 survey-e1c4): scripts/globals/besieged.lua has only the Imperial Defense status NPC and stub mob/ally hooks ('hardcoded constants for now until we have a Besieged system'); Al_Zahbi/Zone.lua has no siege, music or cutscene hook. No siege engine starts the cutscenes or switches the zone music.",
+    "provider": "gm-command + packet-injection (survey-f8a8-w21: besieged-cutscenes-alzahbi, music-0x05f-day-142, music-0x05f-night-142; no siege engine on LSB)",
     "staging": "Event overlay on the lock server: play the Al Zahbi siege start/victory/defeat CS IDs from the pinned zone event DAT via !cs, and inject the zone music change (s2c 0x05F) to observe presentation. The siege state itself needs a provider.",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): provider: GM !cs 5-13 + !setmusic 142 (reachable-with-staging)",
     "synthetic_fixtures_2026_12_01": {
@@ -14958,10 +14986,12 @@
     "provider": "reachable-with-staging",
     "discovered": "2026-12-01 survey-485f-h10",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Southern San d'Oria (230). Repeat the w12 setStatus route: '!exec GetNPCByID(17719826):setStatus(xi.status.NORMAL)' (also 17719827 and the Valentione NPCs 17719656-17719659), '!pos -160 -2 54 230'. Reference check: control port 'lua' game.entity(530,'ServerId'/'Name'/'Render.Flags0'/'Movement.LocalPosition.X') instead of 'entities'. Capture model 1293 at (-160.3, -2.0, 54.3) on both clients. Restore with setStatus(xi.status.DISAPPEAR). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The w12 result 'actor 530 never spawned' is a measurement artifact. Kuluu artifacts/survey-485f/w12/events.jsonl line 12886 shows entity_upserted act_index 530 at (-160.309, 54.277, -2.0), name blank, name_vis 104. So the server did send 0x00E. The reference control.lua 'entities' command (lines 278-298) drops entities with an empty Name or Render.Flags0 == 0, and this decoration has a blank DAT name. LSB npcs.yaml 17719826: model 1293, entity_flags 2075, name_vis 104. The Starlight row (matched) uses the same nameless dynamic NPC mechanism.",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 57fz GM setStatus route; reference probe first. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 57fz GM setStatus route; reference probe first. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: GM setStatus route (docs/provider-gap-staging-recipes-20261202.md gap 576); the reference control entity command hides nameless actors, so read game.entity(530,...) instead. Trial Bead kuluu-next-f6s0.27.1.1 in lock bundle kuluu-next-9mxi."
    },
    "scorecard_rows": [],
-   "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class b mechanism: no client date gate or event mask (s2c 0x00A); Valentine actors appear on s2c 0x00E spawn and leave on despawn; no code compares against models 1285/1287/1293/1294/1302. Generic path matched by the Starlight and Egg Hunt seasonal rows. Kept open because the staged trial spawned no visible reference actor: the remaining check is whether these models render, after a staging route that makes the server send the 0x00E spawn (verify status with a packet capture before comparing)."
+   "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class b mechanism: no client date gate or event mask (s2c 0x00A); Valentine actors appear on s2c 0x00E spawn and leave on despawn; no code compares against models 1285/1287/1293/1294/1302. Generic path matched by the Starlight and Egg Hunt seasonal rows. Kept open because the staged trial spawned no visible reference actor: the remaining check is whether these models render, after a staging route that makes the server send the 0x00E spawn (verify status with a packet capture before comparing).",
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "npc",
@@ -16788,8 +16818,10 @@
     "provider": "synthetic-provider",
     "staging": "LSB Faulpie.lua (Windurst Woods guild) has no customer-order quest. Needs an event overlay/replay holding order state: lock server, one leased character, craft skill via !setskill, talk to guild NPC with replayed order event. Source: docs/escutcheon-proximity-observations-20261122.json and f6s0.29.8 gap 'proximity reminder' (same fixture); reference side needs retail order logic, so reference half may be retail-only; ruled out only after overlay fixture is tried.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c"
-   }
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry route gm-command replay on Faulpie (zone 230, event 3581). Natural order assignment is server order state with no LSB logic; the replay shows only the client side. Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
@@ -16808,8 +16840,10 @@
     "provider": "synthetic-provider",
     "staging": "Same fixture as customer-order assignment: replayed order state, then synthesise inside and outside the customer NPC radius. One leased character with craft skill and recipe materials (!additem). Source: kuluu-next-f6s0.29.8, docs/escutcheon-proximity-observations-20261122.json.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c"
-   }
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Same replay as the assignment gap, then synthesis inside and outside the customer radius with !addtime-free staging (!setskill, !additem). Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "npc",
@@ -16828,8 +16862,10 @@
     "provider": "synthetic-provider",
     "staging": "Registry fixture smithy-moogle-talk-1057 (events 1057-1060 injectable, presentation already paired). Trade and Iris settlement need a custom handler: lock server, one leased character, Iris items via !additem, inject 1057 then trade valid and invalid items. Source: kuluu-next-f6s0.27.31 and scripts/synthetic-provider/registry.json.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixture smithy-moogle-talk-1057; add owner to bundle kuluu-next-9mxi"
-   }
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixture smithy-moogle-talk-1057; add owner to bundle kuluu-next-9mxi",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Fixture smithy-moogle-talk-1057 starts the Talk events; trade replies need the probe variants. Bead kuluu-next-f6s0.27.31 in lock bundle kuluu-next-9mxi."
+   },
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "craft",
@@ -17144,8 +17180,10 @@
     "provider": "synthetic-provider",
     "staging": "Lock server, one leased party of two; inject registry fixtures master-level-unlocked-0x061 and std-message-324-master-level-sync (s2c 0x009 MesNo 324), then Level Sync. LSB has no master level storage. Source: kuluu-next-f6s0.27.2.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 294: lock bundle kuluu-next-jo28"
-   }
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 294: lock bundle kuluu-next-jo28",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry fixtures master-level-unlocked-0x061, master-level-locked-0x061, master-level-highlight-0x061 and std-message-324-master-level-sync. Trial Bead kuluu-next-f6s0.27.2.22 in lock bundle kuluu-next-jo28."
+   },
+   "needs": "kuluu-next-jo28"
   },
   {
    "family": "craft",
@@ -17202,8 +17240,10 @@
     "provider": "synthetic-provider",
     "staging": "Private cloned backend plus loss/delay proxy only (shared trial impairment excluded). Source: kuluu-next-ucg3.19.3 and ucg3.19 comments; follows existing gap 572 route.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 572: ucg3.19.3 in lock bundle kuluu-next-ak76"
-   }
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 572: ucg3.19.3 in lock bundle kuluu-next-ak76",
+    "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: No packet fixture. Route is a private lock backend with scripts/fault_proxy.py (recipe docs/network-indicator-research-20261202.md lines 141-182, docs/provider-gap-staging-recipes-20261202.md gap 572). Trial Bead kuluu-next-ucg3.19.3 in bundle kuluu-next-ak76; run it last in the hold because it rewrites zone_settings."
+   },
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "npc",

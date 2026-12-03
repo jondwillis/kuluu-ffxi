@@ -25,14 +25,16 @@
     "gm-command": "GM commands typed in each client (for example !cs, !zone, !setmusic). No mount and no packet; the registry records the exact commands and staging.",
     "packet-serve": "A packet recipe that a map-server shim sends as the answer to a client request. The derived shim image holds the module; `shim enable <id>` selects the fixture and `shim disable` restores LSB. `!inject` also accepts the same packet file.",
     "lobby-shim": "A lobby-server shim in the derived shim image. `shim enable <id> --code N` makes the character select answer with loginErrors code N; `shim disable` restores LSB.",
-    "settings-overlay": "Environment variables for the map service that set scalar LSB settings (XI_<FILE>_<KEY>). Staged only when the lock hold names the fixture with `lock acquire --settings <id>`; table settings and fixed date windows need an overlay instead."
+    "settings-overlay": "Environment variables for the map service that set scalar LSB settings (XI_<FILE>_<KEY>). Staged only when the lock hold names the fixture with `lock acquire --settings <id>`; table settings and fixed date windows need an overlay instead.",
+    "fault-proxy": "No fixture packets. scripts/fault_proxy.py sits between both clients and a private lock backend and applies a loss, delay or blackhole schedule. Needs the proxy-port lease."
   },
   "fixtures": [
     {
       "id": "smithy-moogle-talk-1057",
       "kind": "event-overlay",
       "census_gaps": [
-        "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris"
+        "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris",
+        "Smithy Moogle: ordinary Talk, eligibility, valid and invalid trade and Moogle Iris settlement"
       ],
       "owner_bead": "kuluu-next-f6s0.27.31",
       "zone": {
@@ -93,7 +95,8 @@
       "id": "std-message-324-master-level-sync",
       "kind": "packet-injection",
       "census_gaps": [
-        "Master Level Sync notifications"
+        "Master Level Sync notifications",
+        "Master Level Sync with master-level state set (0x061)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2",
       "packet": {
@@ -11417,7 +11420,8 @@
       "id": "master-level-unlocked-0x061",
       "kind": "packet-injection",
       "census_gaps": [
-        "Master Level Sync notifications"
+        "Master Level Sync notifications",
+        "Master Level Sync with master-level state set (0x061)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2",
       "packet": {
@@ -11559,7 +11563,8 @@
       "id": "master-level-locked-0x061",
       "kind": "packet-injection",
       "census_gaps": [
-        "Master Level Sync notifications"
+        "Master Level Sync notifications",
+        "Master Level Sync with master-level state set (0x061)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2",
       "packet": {
@@ -11701,7 +11706,8 @@
       "id": "master-level-highlight-0x061",
       "kind": "packet-injection",
       "census_gaps": [
-        "Master Level Sync notifications"
+        "Master Level Sync notifications",
+        "Master Level Sync with master-level state set (0x061)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2",
       "packet": {
@@ -24869,6 +24875,89 @@
         "ballista-0x0c9-general-chevrons-flags0"
       ],
       "route": "Fixtures listed in census_gaps of each registry entry; see the lock bundle named in each fixture."
+    },
+    {
+      "scenario": "Server maintenance or shutdown warning messages",
+      "family": "session",
+      "owner_bead": "kuluu-next-f6s0.32.3.2",
+      "fixture_group": "session-account-service",
+      "fixture_kind": "gm-command",
+      "route": "Lock server GM commands '!exec player:messageSystem(8,30)', '(35,30)' and '(257)' to '(259)' print the maintenance and shutdown lines; the login-time server message is the 0x04D SERVER_MESSAGE fragment set through the map or login setting. Paired capture in lock bundle kuluu-next-2xn8 (system-message-probes in docs/lobby-session-paired-observations-20261128.json is the earlier GM-exec trial).",
+      "limits": "Text and colour only. A real timed shutdown broadcast and the disconnect after it are server behaviour; LSB has no timed announcement script."
+    },
+    {
+      "scenario": "Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.16.2",
+      "fixture_group": "escha-provider",
+      "fixture_kind": "packet-injection",
+      "fixture": "di-fence-blue-naga",
+      "also_fixtures": [
+        "di-fence-clear",
+        "di-participating-7772",
+        "di-elvorseal-receive-7607",
+        "di-elvorseal-fade-7607",
+        "di-evaluation-7767"
+      ],
+      "route": "Zone 289 with !zone and !pos 0 -43.775 -238 289; inject the fence, then the Unity and Elvorseal text fixtures. Lock bundle kuluu-next-jo28.",
+      "limits": "No admission NPC, status icon or Domain Points total. Those need the Zurim fixture and a retail-shaped 0x118."
+    },
+    {
+      "scenario": "Trust Ascension: spend alter ego points on stats and combat or magic skills",
+      "family": "status",
+      "owner_bead": "kuluu-next-f6s0.27.70.6",
+      "fixture_group": "retail-only-content",
+      "fixture_kind": "packet-injection",
+      "fixture": "trust-ascension-points-0x08e",
+      "also_fixtures": [
+        "trust-ascension-points-0x08e-after-spend",
+        "trust-ascension-points-0x08e-cap",
+        "trust-ascension-points-0x08e-empty"
+      ],
+      "route": "Inject the 0x08E point block, open the alter ego point menus, spend, then inject the after-spend block. Lock bundle kuluu-next-ak76.",
+      "limits": "The c2s 0x0C1 spend request is a client send; its server reply is the injected 0x08E block."
+    },
+    {
+      "scenario": "Master Level Sync with master-level state set (0x061)",
+      "family": "party",
+      "owner_bead": "kuluu-next-f6s0.27.2.22",
+      "fixture_group": "retail-only-content",
+      "fixture_kind": "packet-injection",
+      "fixture": "master-level-unlocked-0x061",
+      "also_fixtures": [
+        "master-level-locked-0x061",
+        "master-level-highlight-0x061",
+        "std-message-324-master-level-sync"
+      ],
+      "route": "Inject master-level-unlocked-0x061 on a two-member party, then Level Sync; compare lines 235-238 and colours. LSB has no master-level storage. Lock bundle kuluu-next-jo28.",
+      "limits": "State is carried by the packet; real master-level progress and sync restrictions are server state."
+    },
+    {
+      "scenario": "Network indicator: percentage under controlled packet loss and added delay",
+      "family": "status",
+      "owner_bead": "kuluu-next-ucg3.19.3",
+      "fixture_group": "network-private-proxy",
+      "fixture_kind": "fault-proxy",
+      "route": "Lock acquire, point zone_settings at the proxy port, run the JSON schedule from docs/network-indicator-research-20261202.md lines 141-182, capture the HUD each second in both clients. Last in the kuluu-next-ak76 hold.",
+      "limits": "The shared xi-trial server is never impaired. Percentage at baseline is already scored."
+    },
+    {
+      "scenario": "Crafting Escutcheon quest: natural customer-order assignment",
+      "family": "craft",
+      "owner_bead": "kuluu-next-f6s0.29.8",
+      "fixture_group": "craft-synthesis",
+      "fixture_kind": "gm-command",
+      "route": "Replay Faulpie event 3581 (zone 230, actor 17719379) with !cs 3581 851 1 1 0 0 0 0 1 and the customer selector variants from docs/escutcheon-proximity-observations-20261122.json; lock bundle kuluu-next-4y3c.",
+      "limits": "Order assignment is server state. Request index and customer selector values are not enumerated; treat the reference half as retail-only if the replay does not start the order."
+    },
+    {
+      "scenario": "Crafting Escutcheon quest: on-site synthesis at the customer",
+      "family": "craft",
+      "owner_bead": "kuluu-next-f6s0.29.8",
+      "fixture_group": "craft-synthesis",
+      "fixture_kind": "gm-command",
+      "route": "After the replay, synthesise with !setskill and !additem staging inside and outside the customer radius; lock bundle kuluu-next-4y3c.",
+      "limits": "Order assignment is server state. Request index and customer selector values are not enumerated; treat the reference half as retail-only if the replay does not start the order."
     }
   ]
 }
