@@ -36,8 +36,24 @@ Findings:
 - The slider clamps at 25. The extra Left left it at 25.
 - The limit global follows the option immediately, while the slider is still grabbed.
 - Counter 12 is the per-pass count in Southern San d'Oria with the character stationary; it did not change with the limit.
-- The control value 0x3e stayed 25 throughout, so it is not the Models slider.
+- Option 0x3e is the Clipping Plane slider (Misc. 2, first row), not Models. See below.
 - The setting was restored to 50 and the menus closed. Menu state read empty afterwards.
+
+## Clipping Plane readback (option 0x3e)
+
+Same launch. Config > Misc. 2 first row, Enter, then keys. Models stayed 50 and counter 1 throughout.
+
+| Step | 0x3e |
+| --- | --- |
+| Fresh | 25 |
+| Enter, Left x25 | 0 |
+| One more Left | 0 (clamp) |
+| Right x1 | 1 |
+| Right x24 more | 25 |
+| One more Right | 25 (clamp) |
+
+The Clipping Plane value runs 0 to 25 in steps of 1, default 25. Models runs 25 to 50, default 50.
+Raw reads: `artifacts/survey-f8a8/w31/readback-clipping.json` (untracked).
 
 ## Limits of this result
 
