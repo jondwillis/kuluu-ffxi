@@ -28723,6 +28723,73 @@
    "bead": "kuluu-next-dwfc.5.11",
    "evidence": "Paired 2026-12-03 (survey-f8a8-w102), xi-trial pair sv3ref1114/sv3nat1114 (char 13 Surveythrr reference, char 14 Surveythrn Kuluu), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (FFXI_FX_* 0, 30 fps, 1280x748), Kuluu target/debug/kuluu sha256 8606244a saved profile (1280x828, 31-35 fps), game 30261102_0, host JonathaMini8044, scripts/capture_windows.py 30 fps by pid; docs/particle-scheduler-paired-w102-20261203.json cases.blink_run_0x23_proxy; artifacts/survey-f8a8/w102/blink-run-ref and blink-run-kul, event files in artifacts/survey-f8a8/w102/logs (git-ignored).",
    "reason": "Forward held for 3 s from the 'gains the effect of Blink' line. In each client's own view the bubble rings travel with the running caster (reference 9.25-9.94 s, Kuluu 9.70-10.66 s after send) and end about 1 s later. A remote moving target is not covered: the remote runner moves after the rings end."
+  },
+  {
+   "scenario": "Auto-Disconnect OFF never warns or disconnects",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "Both clients idled 12 min with OFF and neither warned or disconnected.",
+   "family": "config",
+   "identity": "november"
+  },
+  {
+   "scenario": "Auto-Disconnect: mouse wheel does not reset the idle timer",
+   "status": "different",
+   "bead": "kuluu-next-vxne.36",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "Reference warning stayed at the last reset +540 s after a wheel event; Kuluu reset the timer.",
+   "family": "config",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Auto-Disconnect: a click after the warning cancels the pending expiry",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "A click after the warning cancelled the expiry on both clients.",
+   "family": "config",
+   "identity": "november"
+  },
+  {
+   "scenario": "Auto-Disconnect: a key held 400 s then released restarts the period at the release",
+   "status": "different",
+   "bead": "kuluu-next-vxne.36",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "Reference warned at release +540 s; Kuluu warned at press +540 s and disconnected, because only presses count.",
+   "family": "config",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Auto-Disconnect: an open main menu does not pause the idle expiry",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "Reference Commands menu and Kuluu Config Global both warned at +540 s.",
+   "family": "config",
+   "identity": "november"
+  },
+  {
+   "scenario": "Auto-Disconnect: KO pauses the idle expiry",
+   "status": "different",
+   "bead": "kuluu-next-no2u",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "Reference showed no warning at +640 s in the K.O. menu; Kuluu warned at +539 s and disconnected while KO.",
+   "family": "config",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept",
+   "status": "different",
+   "bead": "kuluu-next-vxne.37",
+   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "Reference masked bitch as ????? in shout and in yell with the sender kept; Kuluu applies no mask (static contract); the Kuluu received view was not captured.",
+   "family": "config",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
