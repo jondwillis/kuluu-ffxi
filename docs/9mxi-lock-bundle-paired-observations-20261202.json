@@ -394,6 +394,13 @@
     "notes": "Confirms end_event_choice choice is zero-based (index 7 = eighth row). Overlay logs only; no title or gil change. The daily random title and the 0x027 announcement lines are not covered (see gap 'NPC title selection: nearby announcement and daily random selection').",
     "proposed_row": "npc: Moozo-Koozo event 675 bard-decides row and reply pages"
    }
-  ]
+  ],
+  "kuluu_legs_of_other_scenarios": {
+   "note": "survey-ev2 local-server Kuluu legs for scenarios scored earlier by survey-e1c4-zz29 (docs/9mxi-lock-bundle-paired-observations-2-20261202.json); no row change.",
+   "geas_success": "Kuluu printed the five reference lines (mode 142 disappear, time limit, say 'A monster appears!', silt 100/1100, beads 5/25) after key item 2895 choice index 1 and Yes (index 0); gfReward must be set after the last !pos.",
+   "geas_refusal_gfRefuse10": "Kuluu mode 123 'One or more party members do not possess a Wepwawet's tooth.' (no stray '{'); event ends without menu.",
+   "affi_ki_price": "Kuluu 'A tribulens will run you 1000 silt.' then 'Pay silt? (current silt: 200000)' rows 'Yes. (pay 1000 silt)', 'Maybe not.' default Maybe not.",
+   "affi_insufficient_silt": "With vsXSilt 30, Yes via key-drive prints \"What kinda dunce do you take me fer? That's not nearly enough silt!\" then the menu; end_event_choice on this query did not."
+  }
  }
 }

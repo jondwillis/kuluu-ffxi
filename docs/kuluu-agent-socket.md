@@ -145,7 +145,8 @@ Select a menu option:
 1. Read the `event_dialog` event. Take `event_id`, `act_index`, `event_num`, `choices`.
 2. Send `end_event_choice` with `choice` set to the zero-based index in `choices`.
    The index is zero-based: on the Moozo-Koozo fee menu (8 rows) choice 7 picked the eighth row 'Let the bard decide your title.' (survey-ev2, 2026-12-02, local server).
-   Send it after the dialog with `choices` arrives. Page-only dialogs (`choices` empty) advance with the key-drive `{"key":"Enter"}`; `end_event` skips the remaining pages.
+   Send it after the dialog with `choices` arrives. For a confirm query inside a multi-step event (Affi `Pay silt?`), the answer did not reach the event like a menu key did; use key-drive Up/Down and Enter there.
+   Selector local variables set by `!exec` are per session and reset on every zone change, including `!pos` that rezones. Page-only dialogs (`choices` empty) advance with the key-drive `{"key":"Enter"}`; `end_event` skips the remaining pages.
 3. If the dialog has `custom_menu: true`, use `custom_menu_respond` with the label.
 4. If it has `text_entry: true`, use `text_input`.
 5. To leave: `end_event_back` for one level, `end_event` to end.
