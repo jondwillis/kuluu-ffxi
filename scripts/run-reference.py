@@ -16,6 +16,7 @@ from reference_stderr import capture_stderr
 
 ROOT = Path(__file__).resolve().parents[1]
 # The host log line of a reference build that keeps lobby traffic on --server under --pol-status.
+VIRTUAL_GAMEPAD_MARKER = b'XI virtual gamepad'
 POL_STATUS_SERVER_MARKER = b'session with --server: game hosts stay on the server'
 REF = ROOT / 'reference/xi-on-anything'
 DATA = REF / 'build/milestone-evidence'
@@ -392,6 +393,11 @@ def main():
                     help='Seed the identified bundled controller entries into this launch registry.')
     ap.add_argument('--padmode-force-feedback', choices=('0', '1'),
                     help='With --controller-trial-seed, set only force feedback (field 2 of padmode000) in this launch registry.')
+    ap.add_argument('--virtual-gamepad', action='store_true',
+                    help='Enable the patched control-port virtual gamepad (FFXI_VPAD=1); reject executables without it. '
+                         'See scripts/reference-patches/README.md.')
+    ap.add_argument('--rumble-log', type=Path,
+                    help='With --virtual-gamepad, append each host rumble call to this file (FFXI_RUMBLELOG).')
     audio = ap.add_mutually_exclusive_group()
     audio.add_argument('--sound', action='store_true', help='Use the system audio device and clear inherited mute controls.')
     audio.add_argument('--silent-audio', action='store_true',
@@ -439,6 +445,15 @@ def main():
         if not keeps_server:
             ap.error('--pol-status requires a reference app whose host keeps game hosts on --server with a '
                      'session; without it the lobby connects to ffxi00.pol.com.')
+    if args.rumble_log is not None and not args.virtual_gamepad:
+        ap.error('--rumble-log requires --virtual-gamepad.')
+    if args.virtual_gamepad:
+        try:
+            _, supports_virtual_gamepad = inspect_executable(exe, VIRTUAL_GAMEPAD_MARKER)
+        except OSError as error:
+            ap.error(f'Cannot inspect the reference app: {error}')
+        if not supports_virtual_gamepad:
+            ap.error('--virtual-gamepad requires a reference app built with the FFXI_VPAD virtual gamepad patch.')
     if args.silent_audio and not supports_silent_audio:
         ap.error('--silent-audio requires a reference app built with the FFXI_NULL_AUDIO null sink.')
     if args.silent_audio:
@@ -491,6 +506,14 @@ def main():
                       FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
                       FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0',
                       FFXI_CHARACTER=args.character or '', FFXI_CACHE_DIR=str(data / 'cache'))
+    # Ignore inherited gamepad controls; only an explicit, marker-checked request enables them.
+    for name in ('FFXI_VPAD', 'FFXI_RUMBLELOG', 'SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'):
+        os.environ.pop(name, None)
+    if args.virtual_gamepad:
+        # The window opens unfocused; SDL drops joystick input without focus unless this is set.
+        os.environ.update(FFXI_VPAD='1', SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS='1')
+        if args.rumble_log is not None:
+            os.environ['FFXI_RUMBLELOG'] = str(args.rumble_log.resolve())
     manifest_path = runtime / 'reference-profile.json'
     manifest = json.loads(manifest_path.read_text())
     manifest.update(reference_root=str(ref), game=str(args.game),
@@ -513,6 +536,13 @@ def main():
         }
         if args.padmode_force_feedback is not None:
             manifest['controller_trial_seed']['force_feedback_override'] = args.padmode_force_feedback
+    if args.virtual_gamepad:
+        manifest['virtual_gamepad'] = {
+            'marker': VIRTUAL_GAMEPAD_MARKER.decode(), 'executable_sha256': executable_sha256,
+            'environment': {name: os.environ[name] for name in
+                            ('FFXI_VPAD', 'SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS', 'FFXI_RUMBLELOG') if name in os.environ},
+            'live_verified': False,
+        }
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'[run-reference] profile manifest: {manifest_path}', file=sys.stderr, flush=True)
     print(f'[run-reference] audio mode: {audio_mode}', file=sys.stderr, flush=True)

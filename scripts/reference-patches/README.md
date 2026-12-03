@@ -52,3 +52,25 @@ Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/pyth
 Launch with `FFXI_SOUND_LOG=1 scripts/run-reference.py --reference-root <clone> --silent-audio`.
 The launcher requires the line `dsound: null audio sink (FFXI_NULL_AUDIO=1)` before it reports the sink as verified.
 Music streams reopen the `.bgw` file about every 280 ms; sound-effect buffers are streaming rings, so identify sounds by file opens, not hashes.
+
+## Virtual gamepad
+
+`virtual-gamepad.patch` (sha256 `03688a50...628adbd64`) adds an opt-in control-port gamepad for trials.
+It was written at the current pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`, as commit `e6a08e3` in `/Volumes/Kuluu/src/xi-ref-vpad`.
+
+- `FFXI_VPAD=1` lets `gamepad_attach` add an SDL virtual gamepad as the game's pad 0.
+- Commands: `gamepad_attach`, `gamepad_axis`, `gamepad_button`, `gamepad_state`, `gamepad_rumble`, `gamepad_detach`.
+- The attaching connection owns the pad. Other commands answer `must attach first` until then. The pad goes when that connection closes.
+- `FFXI_RUMBLELOG=<file>` appends `<SDL_GetTicksNS> <pad> <low> <high>` for each host rumble call. Lines that end in `device` are pairs SDL delivered.
+- The patch adds `docs/control-gamepad.md` with names, ranges and an example, and `tests/control_gamepad_test.lua`.
+
+Apply it in an isolated clone of the pin. Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
+Launch with `scripts/run-reference.py --reference-root <clone> --virtual-gamepad [--rumble-log <file>] --controller-trial-seed`.
+The launcher requires the executable marker `XI virtual gamepad`. It sets `FFXI_VPAD=1` and `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1`, because the window opens unfocused.
+Without `--virtual-gamepad`, the launcher removes inherited `FFXI_VPAD`, `FFXI_RUMBLELOG` and the background hint.
+
+## Quit source log
+
+`quit-source-log.patch` (sha256 `f4c36c51...b83e458c`) is commit `34d136d` on top of the gamepad patch.
+The host log line `[recomp] quit` gains its cause: `(the window's close button)` or `(quit request: Cmd+Q, Dock Quit or a signal)`.
+It changes no behavior. The build in `/Volumes/Kuluu/src/xi-ref-vpad` includes both patches.

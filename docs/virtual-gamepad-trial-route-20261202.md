@@ -92,6 +92,29 @@ Zero-patch fallback (lower confidence):
 
 Alternative: copy commits `390ffb9`, `1280348`, `1651a8a` from the MacBook if they exist there. Then add the background-events env and the `input_rumble` log line.
 
+### 1a'. Rebuilt patch (2026-12-02, `survey-f8a8-w12`, `kuluu-next-feel`)
+
+The section 1a patch now exists and was smoke-tested on the Mac mini.
+
+- Patch: `scripts/reference-patches/virtual-gamepad.patch`, sha256 `03688a50ac4a2a634b1e05bed78e14f0df04514712b0f9ae9e9d743628adbd64`. It applies to the pin.
+- Clone: `/Volumes/Kuluu/src/xi-ref-vpad`, branch `kuluu/virtual-gamepad-20261202`, commit `e6a08e3`. The pin is unchanged.
+- App executable sha256: `2f2139e713ed0a6a6505b73d5ba7e6249cc852a46d23e1110572fe659413abe2`. It also carries `quit-source-log.patch`.
+- Protocol: `docs/control-gamepad.md` in the clone. Test: `tests/control_gamepad_test.lua`.
+- Launch: `scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed [--rumble-log <file>]`.
+- The launcher checks the marker `XI virtual gamepad`. It sets `FFXI_VPAD=1` and `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1`.
+
+Smoke (account `sv3ref1114`, Surveythrr, La Theine Plateau, window unfocused):
+
+- `gamepad_state` before attach failed with `must attach first`. Attach returned SDL id 3.
+- Readback showed `left_y` -32768, `right_x` 32767, `right_z` 19999 and `left_trigger` down. The background hint fixes the `p3ap` `right_x = 0` readback.
+- `left_y` -32768 for 2.5 s moved the actor from x 480, y 235 to x 487.6, y 236.5.
+- `left_trigger` (shoulder) opened menu `mcr2pall`. Escape closed it.
+- Out-of-range values and unknown names failed with a message.
+- The rumble log recorded zero-value calls about every 100 ms. No nonzero motor value was seen in this scenario.
+- Control EOF and `gamepad_detach` both removed the pad. State then failed with `must attach first`.
+
+This is host device evidence. Default mappings and confirm/cancel swapping still need paired gameplay trials.
+
 ### 1b. Kuluu: key-drive gamepad seam
 
 - Backend: Bevy 0.20 `default_platform` uses `bevy_gilrs` and `gilrs` (Cargo.lock). Kuluu does not use SDL.
@@ -200,7 +223,7 @@ These rows are proposals. Do not edit `docs/parity-scorecard.json` from this sur
 
 ## 5. Open questions
 
-1. Do commits `390ffb9`, `1280348`, `1651a8a` exist on the MacBook? If not, recreate the patch from section 1a.
+1. Resolved: section 1a' recreates the patch. The MacBook commits are no longer needed.
 2. Does the game gate pad input on window focus beyond XInputEnable? Test with `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` and no focus.
 3. How does `padsin000` become the selector table at `0x104575f8`?
 4. What are actor flags `vt+0x330` and `vt+0x340`? Candidates: free-run follow and first person.
@@ -212,6 +235,6 @@ These rows are proposals. Do not edit `docs/parity-scorecard.json` from this sur
 
 ## 6. Next tasks
 
-1. Build the env-gated reference patch (section 1a) on a scratch branch. Keep it small for upstream review.
+1. Done: section 1a'.
 2. Land the Kuluu rumble tap (`kuluu-next-wuti`).
 3. Run paired trials for the rows in section 4 with matched seeds, settings and frame rate.

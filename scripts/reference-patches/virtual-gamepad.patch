@@ -1,0 +1,711 @@
+diff --git a/docs/control-gamepad.md b/docs/control-gamepad.md
+new file mode 100644
+index 0000000..f5e36c3
+--- /dev/null
++++ b/docs/control-gamepad.md
+@@ -0,0 +1,70 @@
++# The control port's virtual gamepad
++
++A test driver can attach one virtual gamepad through the control port (`host/addons/lua/control.lua`)
++and drive its sticks and buttons. The game sees an ordinary SDL gamepad as its pad 0.
++
++## Enable it
++
++Launch with `FFXI_VPAD=1`. Without it, `gamepad_attach` fails and nothing else changes.
++
++- The pad is an SDL virtual joystick of type gamepad, named `XI virtual gamepad`. SDL gives it the
++  standard gamepad mapping.
++- While it is attached, it is pad 0, ahead of any connected hardware pad.
++- SDL drops joystick input while no window has focus. On attach, the host sets
++  `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` unless the environment already sets it. It resets the hint
++  on detach. The driver can then leave the window in the background.
++- `FFXI_RUMBLELOG=<file>` appends one line per rumble call:
++  `<SDL_GetTicksNS> <pad index> <low> <high>`. Lines that end in `device` are the pairs that SDL
++  delivered to the virtual pad. SDL drops repeated values and resends every 2 s, so the call lines are
++  the game's own sequence.
++
++## Commands
++
++Requests and replies are the control port's JSON lines.
++
++| Command | Arguments | Result |
++| --- | --- | --- |
++| `gamepad_attach` | none | `{"id": <SDL_JoystickID>}` |
++| `gamepad_axis` | `axis`, `value` | `true` |
++| `gamepad_button` | `button`, `down` (default true) | `true` |
++| `gamepad_state` | none | `{"id", "axes": {...}, "buttons": {...}}` |
++| `gamepad_rumble` | `since_ns` (default 0) | `{"records": [...], "last_ns"}` |
++| `gamepad_detach` | none | `true` |
++
++- The connection that attaches owns the pad. Before attach, the other commands fail with
++  `must attach first`. Another connection cannot attach while the pad is owned.
++- When the owning connection closes, the host removes the pad. A crashed driver leaves no held stick.
++- `gamepad_state` reads the pad as SDL reports it. A value set in this frame shows after the window
++  thread pumps events again, usually within one frame.
++- This reads host device state only. It does not show how the game maps the input.
++
++## Names and ranges
++
++| Kind | Name | SDL name | Range |
++| --- | --- | --- | --- |
++| Axis | `left_x`, `left_y` | `leftx`, `lefty` | -32768..32767, Y down |
++| Axis | `right_x`, `right_y` | `rightx`, `righty` | -32768..32767, Y down |
++| Axis | `left_z`, `right_z` | `lefttrigger`, `righttrigger` | 0..32767 |
++| Button | `south`, `east`, `west`, `north` | `a`, `b`, `x`, `y` | |
++| Button | `left_trigger`, `right_trigger` | `leftshoulder`, `rightshoulder` | |
++| Button | `left_trigger2`, `right_trigger2` | none | sets the trigger axis to 0 or 32767 |
++| Button | `select`, `start`, `mode` | `back`, `start`, `guide` | |
++| Button | `left_thumb`, `right_thumb` | `leftstick`, `rightstick` | |
++| Button | `dpad_up`, `dpad_down`, `dpad_left`, `dpad_right` | `dpup`, `dpdown`, `dpleft`, `dpright` | |
++
++The first names match Bevy's gamepad names. `left_trigger` is the shoulder button there, and
++`left_trigger2` is the analog trigger. SDL's own names are accepted too. The result tables use the
++first names.
++
++## Example
++
++```
++-> {"id":1,"cmd":"gamepad_state","args":{}}
++<- {"id":1,"ok":false,"error":"control:...: must attach first (gamepad_attach on this connection)"}
++-> {"id":2,"cmd":"gamepad_attach","args":{}}
++<- {"id":2,"ok":true,"result":{"id":17}}
++-> {"id":3,"cmd":"gamepad_axis","args":{"axis":"left_y","value":-32768}}
++-> {"id":4,"cmd":"gamepad_state","args":{}}
++-> {"id":5,"cmd":"gamepad_axis","args":{"axis":"left_y","value":0}}
++-> {"id":6,"cmd":"gamepad_detach","args":{}}
++```
+diff --git a/host/addons/lua/control.lua b/host/addons/lua/control.lua
+index 82edb43..e2b190f 100644
+--- a/host/addons/lua/control.lua
++++ b/host/addons/lua/control.lua
+@@ -25,6 +25,19 @@ key holds, frame captures, waits). Commands:
+   target {index}             target an entity as the game does
+   wait {ms | frames}         returns after that long
+   lua {code}                 Lua run in this addon (xi.* available): what it returns, as JSON
++
++The virtual gamepad (FFXI_VPAD=1; see docs/control-gamepad.md). The connection that attaches owns
++the pad; its other commands answer "must attach first" until then, and the pad goes when it closes:
++
++  gamepad_attach             an SDL virtual gamepad, the game's pad 0 -> {id}
++  gamepad_axis {axis, value}     left_x left_y right_x right_y: -32768..32767, Y down;
++                             left_z right_z (the analog triggers): 0..32767
++  gamepad_button {button, down}  south east west north, left_trigger right_trigger (shoulders),
++                             left_trigger2 right_trigger2 (analog triggers fully), select start mode,
++                             left_thumb right_thumb, dpad_up dpad_down dpad_left dpad_right
++  gamepad_state              the pad as SDL reads it: {id, axes, buttons}
++  gamepad_rumble {since_ns}  rumble records after since_ns: {records, last_ns}
++  gamepad_detach             removes the pad
+ --]==]
+ 
+ local socket = require('socket.core')
+@@ -351,6 +364,59 @@ local function release_keys()
+     return { released = n }
+ end
+ 
++-------------------------------------------------------------------------------- the virtual gamepad
++
++local pad_owner = nil -- the connection that attached the virtual gamepad
++
++local function pad_check(c)
++    if not c or pad_owner ~= c then error('must attach first (gamepad_attach on this connection)') end
++end
++
++local function pad_release(why)
++    if pad_owner then
++        xi.input.gamepad_detach()
++        pad_owner = nil
++        xi.log('control: virtual gamepad detached (' .. why .. ')')
++    end
++end
++
++local pad_commands = {
++    gamepad_attach = function(_, c)
++        if pad_owner and pad_owner ~= c then error('gamepad_attach: another connection owns the virtual gamepad') end
++        local id, err = xi.input.gamepad_attach()
++        if not id then error('gamepad_attach: ' .. tostring(err)) end
++        pad_owner = c
++        return { id = id }
++    end,
++    gamepad_axis = function(a, c)
++        pad_check(c)
++        if type(a.axis) ~= 'string' then error('gamepad_axis: axis') end
++        xi.input.gamepad_axis(a.axis, tonumber(a.value) or 0)
++        return true
++    end,
++    gamepad_button = function(a, c)
++        pad_check(c)
++        if type(a.button) ~= 'string' then error('gamepad_button: button') end
++        xi.input.gamepad_button(a.button, a.down ~= false)
++        return true
++    end,
++    gamepad_state = function(_, c)
++        pad_check(c)
++        return xi.input.gamepad_state()
++    end,
++    gamepad_rumble = function(a, c)
++        pad_check(c)
++        local records = xi.input.gamepad_rumble_log(tonumber(a.since_ns) or 0)
++        local last = #records > 0 and records[#records].ns or (tonumber(a.since_ns) or 0)
++        return { records = records, last_ns = last }
++    end,
++    gamepad_detach = function(_, c)
++        pad_check(c)
++        pad_release('gamepad_detach')
++        return true
++    end,
++}
++
+ -------------------------------------------------------------------------------- the rest of the commands
+ 
+ local function capture(a)
+@@ -425,6 +491,7 @@ local commands = {
+     end,
+     lua = run_lua,
+ }
++for name, fn in pairs(pad_commands) do commands[name] = fn end
+ 
+ -------------------------------------------------------------------------------- the server
+ 
+@@ -458,7 +525,7 @@ local function handle(c, line)
+         return
+     end
+     xi.tasks.spawn(function()
+-        local ok2, r = pcall(fn, type(req.args) == 'table' and req.args or {})
++        local ok2, r = pcall(fn, type(req.args) == 'table' and req.args or {}, c)
+         if ok2 then
+             send(c, { id = req.id, ok = true, result = r })
+         else
+@@ -498,6 +565,7 @@ local function poll()
+             c.sock:close()
+             table.remove(clients, i)
+             xi.log('control: a client left')
++            if pad_owner == c then pad_release('its connection closed') end
+         end
+     end
+ end
+@@ -597,6 +665,7 @@ server = listen()
+ xi.events.on('frame', function() poll() auto_agreement() auto_character() end)
+ xi.events.on('unload', function()
+     release_keys()
++    pad_release('unload')
+     for _, c in ipairs(clients) do c.sock:close() end
+     if server then server:close() end
+ end)
+diff --git a/host/addons/lua_xi.c b/host/addons/lua_xi.c
+index 2074203..a2f3d8e 100644
+--- a/host/addons/lua_xi.c
++++ b/host/addons/lua_xi.c
+@@ -6,7 +6,7 @@
+  *              (whether text_in sees the game's own lines)
+  *   xi.ui      text objects, primitives, textures, screen size; the ImGui manager (Ashita's)
+  *   xi.packets inject, last
+- *   xi.input   binds, key state
++ *   xi.input   binds, key state, the virtual gamepad (FFXI_VPAD=1)
+  *   xi.addons  load, unload, reload, list
+  *   xi.fs      host paths, listing, folders
+  *   xi.game    the game's data (game_lua.c), xi.res its resources (res_lua.c)
+@@ -24,6 +24,7 @@
+ #include "gthread.h"
+ #include "gwin.h"
+ #include "host.h"
++#include "input.h"
+ #include "res.h"
+ #include "plat.h"
+ 
+@@ -691,8 +692,142 @@ static int i_inject(lua_State* L)
+     xi_key_inject((uint32_t)d, lua_toboolean(L, 2));
+     return 0;
+ }
++/* The virtual gamepad (input_vpad_*). Names are SDL's (SDL_GetGamepadAxisFromString, ...FromString)
++ * or the ones Kuluu's key-drive seam uses, where Bevy's left_trigger is the shoulder button and
++ * left_trigger2 the analog trigger. Sticks -32768..32767 with Y down, triggers 0..32767. */
++static const char* const PAD_AXES[INPUT_VPAD_AXES] = { "left_x", "left_y", "right_x", "right_y", "left_z", "right_z" };
++static const char* const PAD_BUTTONS[INPUT_VPAD_BUTTONS] = { "south", "east", "west", "north", "select", "mode", "start",
++    "left_thumb", "right_thumb", "left_trigger", "right_trigger", "dpad_up", "dpad_down", "dpad_left", "dpad_right" };
++
++static int pad_axis(const char* name)
++{
++    for (int i = 0; i < INPUT_VPAD_AXES; ++i)
++        if (!strcmp(name, PAD_AXES[i]))
++            return i;
++    if (!strcmp(name, "left_trigger2"))
++        return SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
++    if (!strcmp(name, "right_trigger2"))
++        return SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
++    int a = SDL_GetGamepadAxisFromString(name);
++    return a >= 0 && a < INPUT_VPAD_AXES ? a : -1;
++}
++
++static int pad_button(const char* name)
++{
++    for (int i = 0; i < INPUT_VPAD_BUTTONS; ++i)
++        if (!strcmp(name, PAD_BUTTONS[i]))
++            return i;
++    int b = SDL_GetGamepadButtonFromString(name);
++    return b >= 0 && b < INPUT_VPAD_BUTTONS ? b : -1;
++}
++
++static int i_gamepad_attach(lua_State* L)
++{
++    const char* err;
++    uint32_t id = input_vpad_attach(&err);
++    if (!id)
++    {
++        lua_pushnil(L);
++        lua_pushstring(L, err ? err : "cannot attach");
++        return 2;
++    }
++    lua_pushinteger(L, id);
++    return 1;
++}
++/* gamepad_axis(name, value): an int16 stick value, or 0..32767 for a trigger */
++static int i_gamepad_axis(lua_State* L)
++{
++    const char* name = luaL_checkstring(L, 1);
++    int a = pad_axis(name);
++    if (a < 0)
++        return luaL_error(L, "gamepad_axis: no axis %s", name);
++    lua_Number v = luaL_checknumber(L, 2);
++    int trigger = a == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || a == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
++    if (v != (lua_Number)(int)v || v < (trigger ? 0 : -32768) || v > 32767)
++        return luaL_error(L, "gamepad_axis: %s takes an integer %s..32767", name, trigger ? "0" : "-32768");
++    if (!input_vpad_axis(a, (int16_t)v))
++        return luaL_error(L, "gamepad_axis: no virtual gamepad is attached");
++    return 0;
++}
++/* gamepad_button(name, down); left_trigger2 / right_trigger2 press the analog trigger fully */
++static int i_gamepad_button(lua_State* L)
++{
++    const char* name = luaL_checkstring(L, 1);
++    int down = lua_toboolean(L, 2), ok;
++    if (!strcmp(name, "left_trigger2") || !strcmp(name, "right_trigger2"))
++        ok = input_vpad_axis(pad_axis(name), down ? 32767 : 0);
++    else
++    {
++        int b = pad_button(name);
++        if (b < 0)
++            return luaL_error(L, "gamepad_button: no button %s", name);
++        ok = input_vpad_button(b, down);
++    }
++    if (!ok)
++        return luaL_error(L, "gamepad_button: no virtual gamepad is attached");
++    return 0;
++}
++/* gamepad_state() -> nil, or { id, axes = { left_x = ... }, buttons = { south = true, ... } } as SDL
++ * reads the pad now (a value set this frame shows after the window thread's next event pump) */
++static int i_gamepad_state(lua_State* L)
++{
++    int16_t axes[INPUT_VPAD_AXES];
++    uint8_t buttons[INPUT_VPAD_BUTTONS];
++    uint32_t id = input_vpad_state(axes, buttons);
++    if (!id)
++        return 0;
++    lua_createtable(L, 0, 3);
++    lua_pushinteger(L, id);
++    lua_setfield(L, -2, "id");
++    lua_createtable(L, 0, INPUT_VPAD_AXES);
++    for (int i = 0; i < INPUT_VPAD_AXES; ++i)
++    {
++        lua_pushinteger(L, axes[i]);
++        lua_setfield(L, -2, PAD_AXES[i]);
++    }
++    lua_setfield(L, -2, "axes");
++    lua_createtable(L, 0, INPUT_VPAD_BUTTONS);
++    for (int i = 0; i < INPUT_VPAD_BUTTONS; ++i)
++    {
++        lua_pushboolean(L, buttons[i]);
++        lua_setfield(L, -2, PAD_BUTTONS[i]);
++    }
++    lua_setfield(L, -2, "buttons");
++    return 1;
++}
++static int i_gamepad_detach(lua_State* L)
++{
++    lua_pushboolean(L, input_vpad_detach());
++    return 1;
++}
++/* gamepad_rumble_log(since_ns) -> { { ns, index, low, high, source = "call" | "device" }, ... } */
++static int i_gamepad_rumble_log(lua_State* L)
++{
++    lua_Number since = luaL_optnumber(L, 1, 0);
++    InputRumble r[512];
++    unsigned n = input_rumble_log(since > 0 ? (uint64_t)since : 0, r, 512);
++    lua_createtable(L, (int)n, 0);
++    for (unsigned i = 0; i < n; ++i)
++    {
++        lua_createtable(L, 0, 5);
++        lua_pushnumber(L, (lua_Number)r[i].ns);
++        lua_setfield(L, -2, "ns");
++        lua_pushinteger(L, r[i].index);
++        lua_setfield(L, -2, "index");
++        lua_pushinteger(L, r[i].low);
++        lua_setfield(L, -2, "low");
++        lua_pushinteger(L, r[i].high);
++        lua_setfield(L, -2, "high");
++        lua_pushstring(L, r[i].source ? "device" : "call");
++        lua_setfield(L, -2, "source");
++        lua_rawseti(L, -2, (int)i + 1);
++    }
++    return 1;
++}
+ static const luaL_Reg INPUT_FNS[] = { { "bind", i_bind }, { "unbind", i_unbind }, { "key_down", i_key_down },
+-    { "code", i_code }, { "inject", i_inject }, { NULL, NULL } };
++    { "code", i_code }, { "inject", i_inject }, { "gamepad_attach", i_gamepad_attach }, { "gamepad_axis", i_gamepad_axis },
++    { "gamepad_button", i_gamepad_button }, { "gamepad_state", i_gamepad_state }, { "gamepad_detach", i_gamepad_detach },
++    { "gamepad_rumble_log", i_gamepad_rumble_log }, { NULL, NULL } };
+ 
+ /* --- xi.addons -------------------------------------------------------------------------------- */
+ 
+diff --git a/runtime/portable/input.c b/runtime/portable/input.c
+index d1aceef..ac8e5a0 100644
+--- a/runtime/portable/input.c
++++ b/runtime/portable/input.c
+@@ -5,6 +5,7 @@
+  * DirectInput's mouse is. Gamepads are SDL gamepads, presented in the layout an Xbox controller
+  * has under DirectInput (the one FFXI's gamepad configuration is written around). */
+ #include <SDL3/SDL.h>
++#include <stdio.h>
+ #include <string.h>
+ 
+ #include "input.h"
+@@ -421,8 +422,78 @@ int input_pad_dinput(int index, uint8_t state[80], uint32_t xbits[32])
+     return 1;
+ }
+ 
++/* --- the rumble record (input.h) -------------------------------------------------------------- */
++#define RUMBLE_RING 512
++
++static struct
++{
++    InputRumble r[RUMBLE_RING];
++    uint32_t n; /* records written; the newest is r[(n - 1) % RUMBLE_RING] */
++    int state;  /* 0 not yet decided, 1 off, 2 on */
++    FILE* file;
++} g_rumble;
++
++/* Its own lock, innermost: taken under SDL's joystick lock (the Rumble callback), never around it. */
++static SDL_Mutex* rumble_lock(void)
++{
++    static SDL_SpinLock once;
++    static SDL_Mutex* m;
++    SDL_LockSpinlock(&once);
++    if (!m)
++        m = SDL_CreateMutex();
++    SDL_UnlockSpinlock(&once);
++    return m;
++}
++
++static int vpad_enabled(void)
++{
++    const char* v = SDL_getenv("FFXI_VPAD");
++    return v && !strcmp(v, "1");
++}
++
++static void rumble_record(int index, uint16_t low, uint16_t high, int source)
++{
++    uint64_t ns = SDL_GetTicksNS();
++    SDL_Mutex* m = rumble_lock();
++    SDL_LockMutex(m);
++    if (!g_rumble.state)
++    {
++        const char* path = SDL_getenv("FFXI_RUMBLELOG");
++        g_rumble.file = path && *path ? fopen(path, "a") : NULL;
++        if (path && *path && !g_rumble.file)
++            rt_log("[recomp] input: cannot open FFXI_RUMBLELOG %s\n", path);
++        g_rumble.state = g_rumble.file || vpad_enabled() ? 2 : 1;
++    }
++    if (g_rumble.state == 2)
++    {
++        g_rumble.r[g_rumble.n++ % RUMBLE_RING] = (InputRumble){ ns, low, high, (int8_t)index, (int8_t)source };
++        if (g_rumble.file)
++        {
++            /* <monotonic ns> <pad index> <low> <high>, and "device" for what SDL delivered */
++            fprintf(g_rumble.file, "%llu %d %u %u%s\n", (unsigned long long)ns, index, low, high, source ? " device" : "");
++            fflush(g_rumble.file);
++        }
++    }
++    SDL_UnlockMutex(m);
++}
++
++unsigned input_rumble_log(uint64_t since_ns, InputRumble* out, unsigned max)
++{
++    SDL_Mutex* m = rumble_lock();
++    SDL_LockMutex(m);
++    uint32_t n = g_rumble.n, first = n > RUMBLE_RING ? n - RUMBLE_RING : 0;
++    while (first < n && g_rumble.r[first % RUMBLE_RING].ns <= since_ns)
++        ++first;
++    unsigned k = 0;
++    for (; first < n && k < max; ++first)
++        out[k++] = g_rumble.r[first % RUMBLE_RING];
++    SDL_UnlockMutex(m);
++    return k;
++}
++
+ void input_rumble(int index, uint16_t low, uint16_t high)
+ {
++    rumble_record(index, low, high, 0); /* every call: SDL drops repeats and resends on its own clock */
+     SDL_Gamepad* p = pad(index);
+     if (p)
+         SDL_RumbleGamepad(p, low, high, (low || high) ? 0xFFFFFFFFu : 0);
+@@ -456,3 +527,142 @@ int input_pad_state(int index, PadState* s)
+     }
+     return 1;
+ }
++
++
++/* --- the virtual gamepad (FFXI_VPAD=1, input.h) ---------------------------------------------- */
++static struct
++{
++    SDL_Gamepad* pad; /* our own reference: the pump opens the pad again on SDL_EVENT_GAMEPAD_ADDED */
++    SDL_JoystickID id;
++    uint32_t prefer_before;
++    int set_background; /* we set SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS */
++} g_vpad;
++
++_Static_assert(INPUT_VPAD_AXES == SDL_GAMEPAD_AXIS_COUNT, "every gamepad axis");
++_Static_assert(INPUT_VPAD_BUTTONS == SDL_GAMEPAD_BUTTON_DPAD_RIGHT + 1, "the standard buttons");
++
++static SDL_Mutex* vpad_lock(void)
++{
++    static SDL_SpinLock once;
++    static SDL_Mutex* m;
++    SDL_LockSpinlock(&once);
++    if (!m)
++        m = SDL_CreateMutex();
++    SDL_UnlockSpinlock(&once);
++    return m;
++}
++
++static bool SDLCALL vpad_rumble(void* userdata, Uint16 low, Uint16 high)
++{
++    (void)userdata;
++    rumble_record(0, low, high, 1);
++    return true;
++}
++
++uint32_t input_vpad_attach(const char** err)
++{
++    *err = NULL;
++    if (!vpad_enabled())
++    {
++        *err = "the virtual gamepad is off: launch with FFXI_VPAD=1";
++        return 0;
++    }
++    SDL_Mutex* m = vpad_lock();
++    SDL_LockMutex(m);
++    if (!g_vpad.id)
++    {
++        /* driven pads move while the window is in the background (SDL drops their input otherwise) */
++        if (!SDL_GetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS))
++            g_vpad.set_background = SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
++        SDL_VirtualJoystickDesc d;
++        SDL_INIT_INTERFACE(&d);
++        d.type = SDL_JOYSTICK_TYPE_GAMEPAD;
++        d.naxes = SDL_GAMEPAD_AXIS_COUNT;
++        d.nbuttons = INPUT_VPAD_BUTTONS; /* SOUTH .. DPAD_RIGHT, in SDL_GamepadButton order */
++        d.name = "XI virtual gamepad";
++        d.Rumble = vpad_rumble;
++        SDL_JoystickID id = SDL_AttachVirtualJoystick(&d);
++        SDL_Gamepad* p = id ? SDL_OpenGamepad(id) : NULL;
++        if (!p)
++        {
++            *err = SDL_GetError();
++            if (id)
++                SDL_DetachVirtualJoystick(id);
++        }
++        else
++        {
++            g_vpad.pad = p;
++            g_vpad.id = id;
++            g_vpad.prefer_before = SDL_GetAtomicU32(&g_prefer);
++            input_prefer_pad(id); /* pad 0, ahead of a connected hardware pad */
++            rt_log("[recomp] input: virtual gamepad %u attached (FFXI_VPAD)\n", (unsigned)id);
++        }
++    }
++    uint32_t id = g_vpad.id;
++    SDL_UnlockMutex(m);
++    return id;
++}
++
++int input_vpad_axis(int axis, int16_t value)
++{
++    if (axis < 0 || axis >= INPUT_VPAD_AXES)
++        return 0;
++    int raw = value;
++    if (axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)
++    {
++        /* a trigger 0..32767 is the joystick axis' whole range, released at its minimum */
++        if (value < 0)
++            return 0;
++        raw = value * 2 - 32768;
++        if (raw > 32767)
++            raw = 32767;
++    }
++    SDL_Mutex* m = vpad_lock();
++    SDL_LockMutex(m);
++    int ok = g_vpad.pad && SDL_SetJoystickVirtualAxis(SDL_GetGamepadJoystick(g_vpad.pad), axis, (Sint16)raw);
++    SDL_UnlockMutex(m);
++    return ok;
++}
++
++int input_vpad_button(int button, int down)
++{
++    if (button < 0 || button >= INPUT_VPAD_BUTTONS)
++        return 0;
++    SDL_Mutex* m = vpad_lock();
++    SDL_LockMutex(m);
++    int ok = g_vpad.pad && SDL_SetJoystickVirtualButton(SDL_GetGamepadJoystick(g_vpad.pad), button, down != 0);
++    SDL_UnlockMutex(m);
++    return ok;
++}
++
++uint32_t input_vpad_state(int16_t axes[INPUT_VPAD_AXES], uint8_t buttons[INPUT_VPAD_BUTTONS])
++{
++    SDL_Mutex* m = vpad_lock();
++    SDL_LockMutex(m);
++    uint32_t id = g_vpad.id;
++    for (int i = 0; i < INPUT_VPAD_AXES; ++i)
++        axes[i] = id ? SDL_GetGamepadAxis(g_vpad.pad, (SDL_GamepadAxis)i) : 0;
++    for (int i = 0; i < INPUT_VPAD_BUTTONS; ++i)
++        buttons[i] = id && SDL_GetGamepadButton(g_vpad.pad, (SDL_GamepadButton)i);
++    SDL_UnlockMutex(m);
++    return id;
++}
++
++int input_vpad_detach(void)
++{
++    SDL_Mutex* m = vpad_lock();
++    SDL_LockMutex(m);
++    int had = g_vpad.id != 0;
++    if (had)
++    {
++        input_prefer_pad(g_vpad.prefer_before);
++        SDL_CloseGamepad(g_vpad.pad);
++        SDL_DetachVirtualJoystick(g_vpad.id);
++        if (g_vpad.set_background)
++            SDL_ResetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS);
++        rt_log("[recomp] input: virtual gamepad %u detached\n", (unsigned)g_vpad.id);
++        memset(&g_vpad, 0, sizeof g_vpad);
++    }
++    SDL_UnlockMutex(m);
++    return had;
++}
+diff --git a/runtime/portable/input.h b/runtime/portable/input.h
+index 8ee0fef..4924b7f 100644
+--- a/runtime/portable/input.h
++++ b/runtime/portable/input.h
+@@ -76,3 +76,26 @@ int input_pad_count(void);
+ void input_prefer_pad(uint32_t id);
+ int input_pad_state(int index, PadState* out);
+ const char* input_pad_name(int index);
++
++/* A virtual gamepad for test drivers (the control port's gamepad_* commands), when FFXI_VPAD=1:
++ * an SDL virtual joystick with the standard gamepad layout, the game's pad 0 while it is attached.
++ * Axes and buttons are SDL_GamepadAxis and SDL_GamepadButton values; sticks -32768..32767 with Y
++ * down, triggers 0..32767. attach returns the SDL_JoystickID, or 0 with *err set. */
++uint32_t input_vpad_attach(const char** err);
++int input_vpad_axis(int axis, int16_t value);
++int input_vpad_button(int button, int down);
++/* The attached pad's state as SDL reads it: 0 if none. axes[6], buttons[INPUT_VPAD_BUTTONS]. */
++enum { INPUT_VPAD_AXES = 6, INPUT_VPAD_BUTTONS = 15 };
++uint32_t input_vpad_state(int16_t axes[INPUT_VPAD_AXES], uint8_t buttons[INPUT_VPAD_BUTTONS]);
++int input_vpad_detach(void);
++
++/* Rumble record (FFXI_RUMBLELOG=<file> or an attached virtual pad): every input_rumble call
++ * (source 0) and every pair SDL delivers to the virtual pad (source 1), with SDL_GetTicksNS. */
++typedef struct InputRumble
++{
++    uint64_t ns;
++    uint16_t low, high;
++    int8_t index, source;
++} InputRumble;
++/* Records after since_ns, oldest first, up to max. */
++unsigned input_rumble_log(uint64_t since_ns, InputRumble* out, unsigned max);
+diff --git a/tests/control_gamepad_test.lua b/tests/control_gamepad_test.lua
+new file mode 100644
+index 0000000..9ec0ef8
+--- /dev/null
++++ b/tests/control_gamepad_test.lua
+@@ -0,0 +1,82 @@
++-- Run from the reference root: lua tests/control_gamepad_test.lua
++-- The control port's virtual gamepad: ownership by connection, cleanup on close and unload.
++local function fake_socket()
++    local s = { inbox = {}, sent = {}, closed = false }
++    function s:settimeout() end
++    function s:setoption() end
++    function s:receive()
++        if #self.inbox > 0 then return table.remove(self.inbox, 1) end
++        if self.eof then return nil, 'closed' end
++        return nil, 'timeout'
++    end
++    function s:send(line, i) self.sent[#self.sent + 1] = line:sub(i or 1) return #line end
++    function s:close() self.closed = true end
++    return s
++end
++
++local f = { events = {}, tasks = {}, pending = {}, pad = { attached = false, calls = {} } }
++local server = { accept = function() return table.remove(f.pending, 1) end }
++setmetatable(server, { __index = function() return function() return true end end })
++local pad = f.pad
++local env = setmetatable({
++    os = { getenv = function(k) if k == 'FFXI_CONTROL' then return '54300' end end },
++    require = function(k) assert(k == 'socket.core'); return { tcp = function() return server end } end,
++    coroutine = setmetatable({ sleep = coroutine.yield, sleepf = coroutine.yield }, { __index = coroutine }),
++    xi = {
++        game = { login_status = function() return 0 end }, res = {},
++        memory = { find = function() return nil end },
++        events = { on = function(k, fn) f.events[k] = fn end },
++        tasks = { spawn = function(fn) f.tasks[#f.tasks + 1] = coroutine.create(fn) end },
++        input = {
++            code = function() return nil end, inject = function() end,
++            gamepad_attach = function() pad.attached = true return 7 end,
++            gamepad_axis = function(a, v) pad.calls[#pad.calls + 1] = { a, v } end,
++            gamepad_button = function(b, d) pad.calls[#pad.calls + 1] = { b, d } end,
++            gamepad_state = function() return pad.attached and { id = 7 } or nil end,
++            gamepad_detach = function() local had = pad.attached pad.attached = false return had end,
++            gamepad_rumble_log = function() return {} end,
++        },
++        log = function() end,
++    },
++}, { __index = _G })
++assert(loadfile('host/addons/lua/control.lua', 't', env))()
++
++local function step()
++    f.events.frame()
++    for i = #f.tasks, 1, -1 do
++        local ok, err = coroutine.resume(f.tasks[i]); assert(ok, err)
++        if coroutine.status(f.tasks[i]) == 'dead' then table.remove(f.tasks, i) end
++    end
++end
++local function connect()
++    local s = fake_socket()
++    f.pending[#f.pending + 1] = s
++    step()
++    return s
++end
++local function ask(s, line)
++    local before = #s.sent
++    s.inbox[#s.inbox + 1] = line .. '\n'
++    for _ = 1, 3 do step() end
++    assert(#s.sent == before + 1, 'one reply per request')
++    return s.sent[#s.sent]
++end
++
++local a, b = connect(), connect()
++assert(ask(a, '{"id":1,"cmd":"gamepad_state"}'):find('must attach first'), 'state needs attach')
++assert(ask(a, '{"id":2,"cmd":"gamepad_axis","args":{"axis":"left_x","value":1}}'):find('must attach first'), 'axis needs attach')
++assert(ask(a, '{"id":3,"cmd":"gamepad_attach"}'):find('"id":7'), 'attach returns the SDL id')
++assert(ask(b, '{"id":4,"cmd":"gamepad_attach"}'):find('another connection owns'), 'one owner')
++assert(ask(b, '{"id":5,"cmd":"gamepad_button","args":{"button":"south"}}'):find('must attach first'), 'non-owner refused')
++assert(ask(a, '{"id":6,"cmd":"gamepad_button","args":{"button":"south"}}'):find('"ok":true'), 'owner drives')
++assert(pad.calls[1][1] == 'south' and pad.calls[1][2] == true, 'button defaults to down')
++a.eof = true
++step()
++assert(a.closed and not pad.attached, 'closing the owner removes the pad')
++assert(ask(b, '{"id":7,"cmd":"gamepad_attach"}'):find('"ok":true'), 'a new owner can attach')
++assert(ask(b, '{"id":8,"cmd":"gamepad_detach"}'):find('"ok":true') and not pad.attached, 'detach')
++assert(ask(b, '{"id":9,"cmd":"gamepad_state"}'):find('must attach first'), 'detach ends ownership')
++assert(ask(b, '{"id":10,"cmd":"gamepad_attach"}'):find('"ok":true'), 'attach again')
++f.events.unload()
++assert(not pad.attached, 'unload removes the pad')
++print('control gamepad: attach first, single owner, close and unload cleanup, detach passed')

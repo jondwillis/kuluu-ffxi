@@ -1,0 +1,15 @@
+diff --git a/runtime/portable/user32.c b/runtime/portable/user32.c
+index 6dceba7..3a58734 100644
+--- a/runtime/portable/user32.c
++++ b/runtime/portable/user32.c
+@@ -720,7 +720,9 @@ static void pump(void)
+             /* Cmd+Q, the Dock's Quit, Ctrl+C, the window's close button: the player leaving. FFXI
+              * only leaves from its own menus (its window procedure ignores WM_CLOSE), so the host
+              * ends the run here; nothing is lost - the registry is saved as the game changes it. */
+-            rt_log("[recomp] quit\n");
++            /* say which, so a run that ends with no one at the menus can be traced to its cause */
++            rt_log("[recomp] quit (%s)\n", e.type == SDL_EVENT_QUIT ? "quit request: Cmd+Q, Dock Quit or a signal"
++                                                                       : "the window's close button");
+             if (user32_quit_hook)
+                 user32_quit_hook();
+             fflush(NULL);

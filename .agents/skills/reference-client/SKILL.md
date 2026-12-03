@@ -245,9 +245,11 @@ Observe `state` after each step. Close menus first; a menu can stop the line fro
 
 The default pinned reference does not expose a virtual gamepad control API.
 Use that API only with an explicitly selected, patched reference build and confirmed adapter capability.
-The isolated host patch at commit `128034859f2465bf0c1cd0873df624cb9d85e738` documents its protocol in `docs/control-gamepad.md`.
-Inspect that file in the selected patched reference worktree before a trial.
-Use `--controller-trial-seed` for the documented launch-local controller settings.
+On the Mac mini, `/Volumes/Kuluu/src/xi-ref-vpad` holds that build: `scripts/reference-patches/virtual-gamepad.patch` at the pin.
+Its protocol is in `docs/control-gamepad.md` of that checkout. Inspect it before a trial.
+Launch with `--reference-root /Volumes/Kuluu/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed`.
+The launcher checks the build's marker and sets `FFXI_VPAD=1` and `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1`.
+Add `--rumble-log <file>` to record each host rumble call.
 See [the registry contract](../../../docs/reference-controller-trial-registry.md) for source validation and provenance.
 The seed does not establish retail defaults; verify original-game consumption after attachment.
 On the owned control connection, send `{"id":1,"cmd":"gamepad_state","args":{}}` before attachment.
@@ -258,7 +260,7 @@ The owning connection's EOF removes its virtual device; a reconnect must attach 
 Use typed commands, not arbitrary native FFI. Keep the virtual device from competing with a hardware pad.
 SDL state readback verifies host device state, not original-game input mapping.
 The host patch and Kuluu adapter both accept SDL-oriented stick Y values; negative Y means up.
-Their button names differ for shoulders and triggers; use the patched reference's pairing table.
+The patch accepts the Kuluu key-drive names (Bevy's: `left_trigger` is the shoulder) and SDL's names. Its pairing table is in `docs/control-gamepad.md`.
 Record patched build identity and host changes separately from the pinned game identity.
 Paired gameplay observations remain necessary for default mappings and confirm/cancel swapping.
 
@@ -329,6 +331,12 @@ In Codex, request `require_escalated`. In Claude Code or pi, use the harness hos
 No launcher can detect the restricted context before launch without causing the abort, so host permission is the contract.
 `scripts/run-reference.py` prints this rule on macOS; it does not preflight.
 These are launch precautions. They do not prove every application abort has the same cause.
+
+A reference that logs `[recomp] quit` without a driver command usually got a person's close click or Cmd+Q.
+The host exits on both. Find the source in the macOS unified log for that minute:
+`/usr/bin/log show --start '<t-1m>' --end '<t+1m>' | grep -E 'windowShouldClose|trackMouse|QUITTING|SETFRONT|screensharingd'`.
+`trackMouse` then `windowShouldClose` marks a title-bar close click. `screensharingd` marks a remote desktop session.
+Remote desktop operators must not close trial windows. Builds with `scripts/reference-patches/quit-source-log.patch` name the cause in the quit line.
 
 `FFXI-3201` reports that the character is already logged in. An active session or stale reservation can cause it.
 Stop login attempts on this error. Preserve the other session and record the inspected dialog in Beads.
