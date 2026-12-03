@@ -29033,6 +29033,82 @@
    "reason_class": "needs-fix",
    "reason": "Reference prints the lines in event modes 150/152 (cs 12) and 151/190 (cs 13); Kuluu prints both on the say channel. Mode sets colour and filter routing, so it is behaviour, not presentation.",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: no flags and new-adventurer only (T1, T2, T3 with anon)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T1-T3 (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Both show no icon on a clean target and the '?' with the new-adventurer flag; anon adds no glyph and turns the name blue in both.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: self target with the new-adventurer flag (T10a)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T10a (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Both show '?' on self.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: town NPC (T11)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T11 (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Neither client draws a header icon on Zopago.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: mentor beats new adventurer (T4)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T4 (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference draws the mentor globe; Kuluu keeps '?'. Kuluu has no flag precedence table.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: away beats new adventurer, mentor, GM and anon (T5, T8, T9, T10b self)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T5, T8, T9, T10b (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference draws the away glyph in every combination, including self; Kuluu keeps '?'.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: GM glyph by visible GM level (T6a level 7, T6b level 3)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T6a, T6b (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference draws a grey sphere at level 7 (name pink) and a blue sphere at level 3; Kuluu keeps '?'.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: placement relative to the name",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json D6 across states (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Both put the icon top-right above the name; Kuluu sits slightly right and higher. Same grouping and order, so the offset is inside the 0.9 tolerance (scored matched, not intentional).",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/target <me> selects self",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.75",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T10a deviation note (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference '/target <me>' selects self; Kuluu does not retarget (targeting by own name works).",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

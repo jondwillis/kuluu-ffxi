@@ -18511,9 +18511,17 @@
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored: survey-4ce9-w10 2026-12-03 (docs/gap-731-header-icon-paired-observations-20261203.json): T1-T6, T8-T11 paired; reference matched the static precedence; Kuluu draws only the ?. Residual split for the allegiance 0xA9 override and GM/NPC nameplate-state headers (D3, D5). T7 is gap 797.",
    "residual_of": "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "hud: Target window header icon: no flags and new-adventurer only (T1, T2, T3 with anon)",
+    "hud: Target window header icon: self target with the new-adventurer flag (T10a)",
+    "hud: Target window header icon: town NPC (T11)",
+    "hud: Target window header icon: mentor beats new adventurer (T4)",
+    "hud: Target window header icon: away beats new adventurer, mentor, GM and anon (T5, T8, T9, T10b self)",
+    "hud: Target window header icon: GM glyph by visible GM level (T6a level 7, T6b level 3)",
+    "hud: Target window header icon: placement relative to the name"
+   ],
    "triage": {
     "route_w36": "Section 713. xi-trial, no lock (all flags are per-character). Subject S plus viewers R and K: !exec player:setNewPlayer, !setmentor 1, !togglegm, /away, /anon over the matrix in the doc; targets S, a town NPC and self (/target <me>). Record header icon and name colour. Full route: docs/open-gap-routes-20261202-w36.md."
    }
@@ -19923,6 +19931,30 @@
    "scorecard_rows": [],
    "state": "open: w11 staged allied_notes=1234 but did not open the currencies menu",
    "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
+   "basis": "Split from the non-Ballista header precedence gap by survey-4ce9 2026-12-03",
+   "owner_bead": "kuluu-next-bobe",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w10 did not stage allegiance 8/9 or the D3/D5 nameplate states; allegiance needs an injected 0x00D/0x037 value",
+   "residual_of": "world-render: Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
+   "needs": "kuluu-next-ak76",
+   "scorecard_rows": []
+  },
+  {
+   "family": "chat",
+   "scenario": "/target <me> selects self",
+   "basis": "Found during the gap 731 trial by survey-4ce9-w10 2026-12-03",
+   "owner_bead": "kuluu-next-1yjl.75",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored: survey-4ce9-w10 2026-12-03 (docs/gap-731-header-icon-paired-observations-20261203.json T10a): reference selects self, Kuluu does not",
+   "scorecard_rows": [
+    "slash-commands: /target <me> selects self"
+   ]
   }
  ]
 }
