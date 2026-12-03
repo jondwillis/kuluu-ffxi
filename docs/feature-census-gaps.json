@@ -19795,9 +19795,9 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: not injectable on the lock server (no fixture or login setting); needs the fixture Bead.",
+   "state": "open | 2026-12-03 survey-4ce9-w12: not injectable on the lock server (no fixture or login setting); needs the fixture Bead. | survey-4ce9 2026-12-03: fixtures login-servmes-0x04d-one-fragment and -two-fragments built (65d75547, f6s0.32.3.3); route: settings-overlay via lock acquire --settings, one fixture per hold; needs a live paired login in lock bundle kuluu-next-2xn8",
    "residual_of": "session: Server maintenance or shutdown warning messages",
-   "needs": "kuluu-next-f6s0.32.3.3",
+   "needs": "kuluu-next-2xn8",
    "reachability": "synthetic-provider: needs the login-time fixture"
   },
   {
