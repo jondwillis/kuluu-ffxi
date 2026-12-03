@@ -26475,8 +26475,9 @@
    "bead": "kuluu-next-f6s0.27.2.20",
    "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Reference prints leftover buffer bytes for the short fixture; Kuluu prints zeros or an empty name. Recheck with full-length parameters before classing."
+   "reason_class": "intentional",
+   "reason": "Short synthetic fixture: the reference prints stale buffer bytes for parameters the packet did not carry; Kuluu prints zeros or an empty name. Printing uninitialised memory is a defect Kuluu should not copy (survey-19ec decision 2026-12-02). The full-length parameter case stays open as the residual 219/227 gap, needs kuluu-next-f6s0.27.2.20.",
+   "intent": "reference-defect"
   },
   {
    "family": "instances",
@@ -26485,8 +26486,9 @@
    "bead": "kuluu-next-f6s0.27.2.20",
    "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Reference prints leftover buffer bytes for the short fixture; Kuluu prints zeros or an empty name. Recheck with full-length parameters before classing."
+   "reason_class": "intentional",
+   "reason": "Short synthetic fixture: the reference prints stale buffer bytes for parameters the packet did not carry; Kuluu prints zeros or an empty name. Printing uninitialised memory is a defect Kuluu should not copy (survey-19ec decision 2026-12-02). The full-length parameter case stays open as the residual 219/227 gap, needs kuluu-next-f6s0.27.2.20.",
+   "intent": "reference-defect"
   }
  ]
 }
