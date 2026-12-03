@@ -40,8 +40,12 @@
    "owner": "kuluu-next-dwfc.4.9",
    "reference_frames": "artifacts/survey-485f/w50/ref/A_melee1 f051-f053; artifacts/survey-485f/w50/small/r_m1_hit.png",
    "reference_observation": "Yellow dots then a bright blue-white star burst for about 0.5 s.",
-   "kuluu_observation": "Not captured. CRITHITRATE 100 made every Kuluu hit a crit; retries A_khit6 and A_khit7 found no reachable mob before daytime ended.",
-   "verdict": "unpaired"
+   "kuluu_observation": "Yellow-peach dots, then a cyan glow with a bright white star and radial streaks for about 0.2 s (7 to 8 frames at 40 fps), then fading glow and lingering dots to about 0.25 s. Same ordering and look as the reference. Damage popup 5 shows over the target. Kuluu character had no weapon equipped; reference character swung a sword. The hit spark is the same.",
+   "verdict": "matched: yellow dots then blue-white star burst, order and lifetime within tolerance. Residual: reference timing resolution is 0.2 s per frame, so sub-frame shape of the star is not compared.",
+   "kuluu_leg": "survey-hit1 (kuluu-next-1uho), 2026-12-02",
+   "kuluu_frames": "artifacts/survey-hit1/cap4/kuluu f302-f311, f623-f631, f940-f947 (three non-crit hits, damage 5, 5, 5 on a Goblin Butcher); pair sheet artifacts/survey-hit1/pair_hit1.png (reference A_melee1 f050-f053 on top, Kuluu cap4 f301/f303/f305/f307 below)",
+   "kuluu_identity": "target/debug/kuluu (pid started by survey-hit1) with Shadenative (char 8, acc jwnat1102), default crit rate (no CRITHITRATE change), scripts/run-client.py minimal-ui 30 FPS, isolated settings; capture scripts/capture_windows.py ScreenCaptureKit about 40 fps, scale 0.75 of 1280x752 window; La Theine Plateau about (468,316) on a ledge, Vana 10:45-11:05, server xi-trial",
+   "camera_note": "Kuluu chase camera was behind the player at fixed distance 4.0; the reference camera was closer. Spark size judged by proportion to the target."
   },
   "B_generator_kinds_0x23_0x2C_0x5A_0x5C": {
    "gap": 635,

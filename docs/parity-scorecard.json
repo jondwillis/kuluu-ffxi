@@ -24679,6 +24679,15 @@
   },
   {
    "family": "combat",
+   "scenario": "Player normal melee hit spark (hit1 g010) on the target: yellow dots then blue-white star burst",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010; artifacts/survey-485f/w50/ref/A_melee1 f050-f053; artifacts/survey-hit1/pair_hit1.png; artifacts/survey-hit1/cap4/kuluu f302-f311",
+   "reason": "Both draw yellow dots, then a cyan glow with a white star and radial streaks for about 0.2 s, then fading dots. Kuluu hit a Goblin Butcher with no weapon; the reference hit a Mad Sheep with a sword.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
    "scenario": "Mob melee hit spark on the player: core flash, red-orange burst, magenta smoke",
    "status": "matched",
    "bead": "kuluu-next-dwfc.4.9",

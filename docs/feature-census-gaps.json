@@ -17603,19 +17603,21 @@
    "scenario": "Player normal melee hit spark (hit1 g010)",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
    "existing_row": null,
+   "scorecard_rows": [
+    "combat: Player normal melee hit spark (hit1 g010) on the target: yellow dots then blue-white star burst"
+   ],
    "reachability": "Solo: melee a field monster at a fixed camera; burst-capture a normal hit and a critical hit in both clients",
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: reference frames exist (w50 ref A_melee1 f051-f053); no Kuluu non-crit capture",
+   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-fx1 (split)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Normal melee spark' (survey-f8a8-w26)"
    },
-   "residual_of": "combat: Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape",
-   "needs": "kuluu-next-1uho"
+   "residual_of": "combat: Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape"
   },
   {
    "family": "world-render",
