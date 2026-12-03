@@ -690,7 +690,25 @@ class FellowAndGardenFixtures(unittest.TestCase):
                 self.assertIn(fixture_id, ids)
                 self.assertIn(scenario, provider.fixture(registry, fixture_id)['census_gaps'])
         self.assertEqual(gaps['Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag']['fixture_kind'],
-                         'not-yet-producible')
+                         'packet-injection')
+        amp = gaps['Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray']
+        self.assertEqual(amp['fixture_kind'], 'event-overlay')
+        for fixture_id in [amp['fixture']] + amp['also_fixtures']:
+            self.assertIn(amp['scenario'], provider.fixture(registry, fixture_id)['census_gaps'])
+        for scenario in ('Ballista: Scout location with and without a Petra',
+                         'Ballista: Sprint location with and without a Petra'):
+            self.assertIn(scenario, provider.fixture(registry, 'ballista-0x0e6-mode3-rook')['census_gaps'])
+            self.assertEqual(gaps[scenario]['fixture'], 'ballista-0x0e6-mode3-rook')
+
+    def test_open_provider_group_gaps_wait_for_a_lock_bundle(self):
+        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        groups = ('unsupported-content-provider', 'mog-garden-provider', 'fellow-provider')
+        checked = 0
+        for gap in census['gaps']:
+            if (gap.get('triage') or {}).get('fixture_group') in groups and gap.get('needs', '').startswith('kuluu-next-') \
+                    and gap['needs'] in ('kuluu-next-43ya', 'kuluu-next-4y3c', 'kuluu-next-ak76', 'kuluu-next-jo28', 'kuluu-next-9mxi'):
+                checked += 1
+        self.assertGreaterEqual(checked, 30)
 
     def test_rendezvous_overlay_keeps_the_cycling_default_and_replies_to_menu_7(self):
         text = (provider.PROVIDER / 'fixtures/rendezvous-point-talk-779-781/Rendezvous_Point.lua').read_text()
