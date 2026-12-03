@@ -86,3 +86,23 @@ To build on the Mac mini, copy `build/` and `generated/` from its submodule into
 Launch with `scripts/run-reference.py --reference-root <clone> --ffxiuser-dir <folder>`.
 The launcher requires the marker `[recomp] ffxiuser -> ` and records the folder and its list hashes in the profile manifest.
 The list format and the paired-trial recipe for census gap 209 are on Bead `kuluu-next-vxne.39`.
+
+## Idle activity and chat mask
+
+`idle-activity-dic-mask.patch` (sha256 `ccd9e868...dd849604`, see Bead `kuluu-next-udw2`) changes only `runtime/portable/gamecore_files.c`.
+It was written at the pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`, as commit `74bae67` on branch `kuluu/idle-activity-dic-mask-20261203`.
+The source clone is `/Volumes/Kuluu/src/xi-ref-idlemask`. The MacBook build is in `/Users/jon/src/xi-ref-idlemask`, with `build/` and `generated/` from `build/reference-november`.
+It replaces two stubs of the host's own gamecore. Generated game code is unchanged.
+
+- Slot 1148 sets an activity flag. The next pump restarts the Auto-Disconnect period and clears the warning, as the original core does.
+  The game calls the slot for key events (press and release), pad events and mouse button presses. Motion and wheel do not call it.
+- Slot 362 decrypts a `vulgar2.dic` image in place (key 1), stores the caller's 8 option bytes, and returns the buffer as the handle. A failed checksum returns 0.
+- Slot 363 masks the vulgar words of a string in place with the mask byte and returns 1 if it changed anything. Separators (such as `.` or space) inside a word are skipped and kept. Allowed words cover their span.
+  Only mask mode 0 is implemented. The game always opens the dictionary in that mode.
+- The matcher reads the dictionary tables at run time. The dictionary stays outside Git.
+- One deliberate difference: when a word tail meets the end of the string, the original walks on through the NUL and the following bytes. The patch fails the match there.
+
+Check: 5,033 strings and 423 double-byte cases, built from the dictionary's own words with case, separator, prefix, suffix and length variations, gave the same result and bytes as the original `polcore.dll` 1.18.00n slots 362/363, run in an x86 emulator.
+Apply it in an isolated clone of the pin. Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
+Launch with `scripts/run-reference.py --reference-root <clone>`. The launcher has no marker for this patch yet.
+The dictionary must be in the viewer folder the host mounts (`data\dic\vulgar2.dic`) and Config > Global must show Chat Language Filter ON.

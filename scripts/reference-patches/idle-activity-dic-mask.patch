@@ -1,0 +1,364 @@
+diff --git a/runtime/portable/gamecore_files.c b/runtime/portable/gamecore_files.c
+index d7024c2..e3c9cdd 100644
+--- a/runtime/portable/gamecore_files.c
++++ b/runtime/portable/gamecore_files.c
+@@ -7,8 +7,8 @@
+  *
+  * Choices where the spec left a design decision (docs/client-native-arm64.md, R3.1 progress):
+  * patch.ver keyed from the game's registry key's Interface value, as retail; option.bin read, not
+- * written back; the profanity filter off (LSB checks names server-side); no storage server
+- * ("NO DATA"); our own English wording for the message lines. */
++ * written back; the profanity word mask built from the dictionary format (the name dictionary is
++ * accepted unread); no storage server ("NO DATA"); our own English wording for the message lines. */
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -813,7 +813,10 @@ static void s1141_idle_period(Guest* g)
+ }
+ 
+ static void s1149_idle_callbacks(Guest* g) { g_idle_warn_cb = ARG(0); g_idle_expire_cb = ARG(1); RETC(0); }
+-static void s1148_idle_hook(Guest* g) { RETC(1); }
++/* Slot 1148 reports input activity (the main loop calls it each frame that keys, pad events or
++ * mouse button presses arrived). It only sets a flag; the next pump restarts the period. */
++static int g_idle_activity;
++static void s1148_idle_hook(Guest* g) { g_idle_activity = 1; RETC(1); }
+ static void s1150_go_offline(Guest* g) { RETC(0); } /* there is no online session to drop */
+ 
+ /* Run from slots 705/818 (gamecore_slots.c), with the guest lock held: warn 60 s before, then
+@@ -823,6 +826,11 @@ void gamecore_idle_tick(void)
+     if (!g_idle_on)
+         return;
+     uint64_t now = now_ms();
++    if (g_idle_activity)
++    {
++        g_idle_activity = 0;
++        idle_restart();
++    }
+     if (!g_idle_warned)
+     {
+         uint64_t rem = g_idle_deadline > now ? g_idle_deadline - now : 0;
+@@ -847,9 +855,321 @@ void gamecore_idle_tick(void)
+     }
+ }
+ 
+-/* --- the profanity filter: off (the retail default), dictionaries accepted as they are ------------- */
+-static void s362_dic_open(Guest* g) { RETC(ARG(0)); }
+-static void s363_dic_filter(Guest* g) { RETC(0); }
++/* --- the profanity filter: slots 362 (open) and 363 (mask) --------------------------------------
++ * The game reads data\dic\vulgar2.dic into guest memory and hands it to slot 362, which decrypts
++ * it in place with the core's file cipher (key 1) and returns the buffer as the handle, or 0 when
++ * the checksum fails. Slot 363 masks the vulgar words of a string in place and returns 1 if it
++ * changed anything. Both are done here from the file format, described as the host uses it:
++ *
++ * The image starts with the 8 options bytes the caller passes (u32 mode, u8 mask, u8[2] for the
++ * double-byte mask; only mode 0, mask every byte of a word with the mask byte, is implemented).
++ * +0x10 and +0x30: two 32-byte bitmaps; a character is a separator (skipped inside words, kept when
++ * masking) when its byte is set in the first, or, for a double-byte pair, both its lead byte in the
++ * first and its trail byte in the second. +0x50 and +0x150: u8[256] lead and trail byte classes
++ * (zero = not a double-byte byte; a pair needs both nonzero). +0x250: u16 table indexed by
++ * lead class + 48 * trail class giving the folded code of a pair. +0x4930: u8[256] folding of single
++ * bytes (case). u32 at +0x4a30 and +0x4a34 give the offsets of two tries, the vulgar words and the
++ * allowed words. A trie is: u32 offsets of four pools (relative to trie + 0x48f4: u16 links, u16
++ * negated sorted keys, negated word bytes, 8-byte nodes), u32 fold-pairs flag at +0x10, u16 first
++ * node per double-byte code from +0x14 and per single-byte code from +0x46f4. Node: u8 kind (1 =
++ * branch on one character out of the sorted keys, 2 = literal tail), u8 key count, u16 link base
++ * (0: the word ends here), u32 pool offset. A link of 0 also ends a word. Text is matched on folded
++ * codes; separators in the text are skipped. A word matches anywhere in a string, as a prefix of a
++ * longer one too, unless an allowed word matches at that position and covers it. */
++#define DIC_OPEN_MAX 8
++typedef struct DicOpen
++{
++    uint32_t handle; /* guest address of the image, 0 = free */
++    uint32_t size;
++} DicOpen;
++static DicOpen g_dic[DIC_OPEN_MAX];
++
++typedef struct DicImg
++{
++    const uint8_t* b;
++    uint32_t size;
++} DicImg;
++
++static uint32_t dic_u8(const DicImg* d, uint32_t o) { return o < d->size ? d->b[o] : 0; }
++static uint32_t dic_u16(const DicImg* d, uint32_t o) { return o + 1 < d->size ? (uint32_t)(d->b[o] | d->b[o + 1] << 8) : 0; }
++static uint32_t dic_u32(const DicImg* d, uint32_t o) { return dic_u16(d, o) | dic_u16(d, o + 2) << 16; }
++
++/* A double-byte pair at p (the two bytes must be readable: p[1] is only read when p[0] is not 0). */
++static int dic_pair(const DicImg* d, const uint8_t* p)
++{
++    return p[0] && d->b[0x50 + p[0]] && d->b[0x150 + p[1]];
++}
++
++/* Length of the separator at p: 2 for a pair, 1 for a byte, 0 for none. */
++static int dic_sep(const DicImg* d, const uint8_t* p)
++{
++    if (dic_pair(d, p))
++        return (d->b[0x30 + (p[1] >> 3)] >> (p[1] & 7) & d->b[0x10 + (p[0] >> 3)] >> (p[0] & 7) & 1) ? 2 : 0;
++    return (d->b[0x10 + (p[0] >> 3)] >> (p[0] & 7) & 1) ? 1 : 0;
++}
++
++/* The folded code of the character at p: the pair's table entry when the trie folds pairs, else the
++ * raw pair as lead | trail << 8; single bytes use the byte folding table. */
++static uint32_t dic_fold(const DicImg* d, const uint8_t* p, uint32_t fold_pairs)
++{
++    if (!p[0] || !dic_pair(d, p))
++        return d->b[0x4930 + p[0]];
++    uint32_t raw = p[0] | (uint32_t)p[1] << 8;
++    if (!fold_pairs)
++        return raw;
++    return dic_u16(d, 0x250 + 2 * (d->b[0x50 + (raw & 0xff)] + 48u * d->b[0x150 + (raw >> 8)]));
++}
++
++typedef struct DicTrie
++{
++    uint32_t base, link, key, word, node, fold;
++} DicTrie;
++
++static DicTrie dic_trie(const DicImg* d, uint32_t base)
++{
++    DicTrie t;
++    uint32_t pool = base + 0x48f4;
++    t.base = base;
++    t.link = pool + dic_u32(d, base);
++    t.key = pool + dic_u32(d, base + 4);
++    t.word = pool + dic_u32(d, base + 8);
++    t.node = pool + dic_u32(d, base + 12);
++    t.fold = dic_u32(d, base + 0x10);
++    return t;
++}
++
++/* Index of key in the sorted negated keys at off (count of them), or -1. */
++static int dic_find(const DicImg* d, uint32_t off, int count, uint32_t key)
++{
++    int lo = 0, hi = count - 1;
++    while (lo < hi)
++    {
++        int mid = (lo + hi) >> 1;
++        if (((0u - dic_u16(d, off + 2u * (uint32_t)mid)) & 0xffff) < key)
++            lo = mid + 1;
++        else
++            hi = mid;
++    }
++    return ((0u - dic_u16(d, off + 2u * (uint32_t)lo)) & 0xffff) == key ? lo : -1;
++}
++
++/* Walks the nodes from node over p (n bytes may be read). -1: a word matched and *len counts the
++ * bytes after its first character; 0: no match. */
++static int dic_walk(const DicImg* d, const DicTrie* t, const uint8_t* p, int32_t n, uint32_t node, int32_t* len)
++{
++    for (;;)
++    {
++        uint32_t kind = dic_u8(d, node), cont = dic_u16(d, node + 2), aux = dic_u32(d, node + 4);
++        int32_t used;
++        if (kind == 1)
++        {
++            used = 0;
++            for (int s; (s = dic_sep(d, p + used)) > 0;)
++            {
++                used += s;
++                if (used >= n)
++                {
++                    *len = 0;
++                    return 0;
++                }
++            }
++            uint32_t code = dic_fold(d, p + used, t->fold);
++            used += code < 0x100 ? 1 : 2;
++            int count = (int)dic_u8(d, node + 1);
++            int idx = dic_find(d, t->key + 2 * aux, count, code & 0xffff);
++            if (idx < 0)
++            {
++                *len = 0;
++                return 0;
++            }
++            if (cont)
++                cont = dic_u16(d, t->link + 2 * (cont + (uint32_t)idx));
++            else
++                cont = 0;
++        }
++        else if (kind == 2)
++        {
++            uint32_t w = t->word + aux;
++            uint8_t word[256];
++            uint32_t wl = 0;
++            while (dic_u8(d, w + wl) && wl < 0xff)
++            {
++                word[wl] = (uint8_t)(0u - dic_u8(d, w + wl));
++                ++wl;
++            }
++            if (wl >= 0xff)
++            {
++                *len = 0;
++                return 0;
++            }
++            word[wl] = 0;
++            used = 0;
++            for (const uint8_t* wp = word; *wp;)
++            {
++                int s = dic_sep(d, p + used);
++                if (s > 0)
++                {
++                    used += s;
++                    if (used >= n)
++                    {
++                        *len = 0;
++                        return 0;
++                    }
++                    continue;
++                }
++                if (used >= n || dic_fold(d, wp, t->fold) != dic_fold(d, p + used, t->fold))
++                {
++                    *len = 0;
++                    return 0;
++                }
++                wp += dic_pair(d, wp) ? 2 : 1;
++                used += dic_pair(d, p + used) ? 2 : 1;
++            }
++            if (cont)
++                cont = dic_u16(d, t->link + 2 * cont);
++        }
++        else
++            return 0;
++        *len += used;
++        if (!cont)
++            return -1;
++        node = t->node + 8 * cont;
++        n -= used;
++        p += used;
++    }
++}
++
++/* Matches a word of trie t at the start of p. -1: matched, *len counts the bytes after the first
++ * character. Otherwise the result is 1 when the first character is a pair (skip 2), else 0. */
++static int dic_match(const DicImg* d, const DicTrie* t, const uint8_t* p, int32_t n, int32_t* len)
++{
++    int first_pair = 0;
++    uint32_t first;
++    *len = 0;
++    if (n > 1 && dic_pair(d, p))
++    {
++        uint32_t code = dic_fold(d, p, t->fold);
++        first = dic_u16(d, t->base + 0x14 + 2 * (d->b[0x50 + (code & 0xff)] + 48u * d->b[0x150 + ((code >> 8) & 0xff)]));
++        if (!first)
++            return 1;
++        first_pair = 1;
++        n -= 2;
++        p += 2;
++    }
++    else
++    {
++        uint32_t code = dic_fold(d, p, t->fold);
++        first = code < 0x100 ? dic_u16(d, t->base + 0x46f4 + 2 * code) : 0;
++        if (!first)
++            return 0;
++        n -= 1;
++        p += 1;
++    }
++    return dic_walk(d, t, p, n, t->node + 8 * first, len) ? -1 : first_pair;
++}
++
++/* Masks the bytes in [from, to) of s: separators stay, everything else becomes the mask byte. */
++static void dic_mask(const DicImg* d, uint8_t* s, int32_t from, int32_t to)
++{
++    uint8_t mask = d->b[4];
++    for (int32_t i = from; i < to;)
++    {
++        if (dic_pair(d, s + i))
++        {
++            if (!dic_sep(d, s + i))
++                s[i] = s[i + 1] = mask;
++            i += 2;
++        }
++        else
++        {
++            if (!dic_sep(d, s + i))
++                s[i] = mask;
++            i += 1;
++        }
++    }
++}
++
++/* Masks the vulgar words in s[0..len) in place; 1 if any byte changed. Allowed words that match at
++ * a position are skipped over whole. */
++static int dic_filter(const DicImg* d, uint8_t* s, int32_t len)
++{
++    if (d->size < 0x4a38 || len <= 0 || dic_u32(d, 0) != 0)
++        return 0;
++    DicTrie vulgar = dic_trie(d, dic_u32(d, 0x4a30)), allowed = dic_trie(d, dic_u32(d, 0x4a34));
++    int changed = 0;
++    for (int32_t i = 0; i < len;)
++    {
++        uint8_t* p = s + i;
++        int sep = dic_sep(d, p);
++        if (sep > 0)
++        {
++            i += sep;
++            continue;
++        }
++        int32_t matched;
++        int32_t skip;
++        int r = dic_match(d, &allowed, p, len - i, &matched);
++        if (r >= 0)
++        {
++            r = dic_match(d, &vulgar, p, len - i, &matched);
++            if (r >= 0)
++            {
++                i += r + 1;
++                continue;
++            }
++            skip = matched + 1 + (dic_pair(d, p + matched) ? 1 : 0);
++            dic_mask(d, s, i, i + skip);
++            changed = 1;
++        }
++        else
++            skip = matched + 1 + (dic_pair(d, p + matched) ? 1 : 0);
++        i += skip;
++    }
++    return changed;
++}
++
++static int dic_get(uint32_t handle, DicImg* d)
++{
++    for (int i = 0; i < DIC_OPEN_MAX; ++i)
++        if (handle && g_dic[i].handle == handle)
++        {
++            d->b = GUEST_PTR(handle);
++            d->size = g_dic[i].size;
++            return 1;
++        }
++    return 0;
++}
++
++/* 362: DicOpen(buf, opts[8], size). */
++static void s362_dic_open(Guest* g)
++{
++    uint32_t buf = ARG(0), size = ARG(2);
++    if (!buf || size < 0x4a38 + 8 || (size & 7))
++        RETC(0);
++    uint8_t* b = GUEST_PTR(buf);
++    if (!core_decrypt(b, b, size, 1))
++        RETC(0);
++    memcpy(b, GUEST_PTR(ARG(1)), 8);
++    int slot = 0;
++    for (int i = DIC_OPEN_MAX - 1; i >= 0; --i)
++        if (!g_dic[i].handle)
++            slot = i;
++    for (int i = 0; i < DIC_OPEN_MAX; ++i)
++        if (g_dic[i].handle == buf)
++            slot = i;
++    g_dic[slot].handle = buf;
++    g_dic[slot].size = size;
++    RETC(buf);
++}
++
++/* 363: DicFilter(handle, text, len). */
++static void s363_dic_filter(Guest* g)
++{
++    DicImg d;
++    if (!dic_get(ARG(0), &d) || (int32_t)ARG(2) <= 0)
++        RETC(0);
++    RETC(dic_filter(&d, (uint8_t*)GUEST_PTR(ARG(1)), (int32_t)ARG(2)));
++}
+ 
+ static void s1109_name_dic_open(Guest* g)
+ {
