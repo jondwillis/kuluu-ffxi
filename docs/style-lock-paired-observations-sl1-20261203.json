@@ -1,0 +1,25 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-03",
+ "actor": "survey-19ec-sl1",
+ "owners": ["kuluu-next-vxne.25", "kuluu-next-vxne.40", "kuluu-next-vxne.44"],
+ "mode": "reconciliation of stored paired evidence; no new live trial and no client launched this session",
+ "identity": {
+  "game": "30261102_0; FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline profile (as recorded in each cited file)"
+ },
+ "reason_no_new_trial": "Every case requested by kuluu-next-vxne.25 already has a matched paired row in both wearer/observer role directions. A repeat would not add coverage. The two uncovered items cannot be reached on xi-trial (see residuals).",
+ "cases": [
+  {"case": "1 lock then change equipment, wearer and observer", "rows": ["config: Style Lock Static keeps the Robe look for wearer and observer after the tunic is equipped; Normal then shows the tunic to the wearer while the observer still shows the Robe, reference wearer seen by Kuluu and Kuluu wearer seen by reference", "config: Style Lock Static/Normal lines and wearer/observer appearance after unequip", "config: Style Lock: fresh unlocked body equip appears to wearer and observer"], "evidence": ["docs/party-two-client-paired-observations-20261201.json", "docs/two-client-party-filter-paired-observations-20261128.json case style-lock"]},
+  {"case": "2 Static versus Normal", "rows": ["config: Style Lock: wearer appearance after Static equip and Normal selection"], "evidence": ["artifacts/survey-uncharted65/ref2-static-robe.png"]},
+  {"case": "3 unlock on job change", "rows": ["config: Style Lock Static automatically disables on main-job change in own Mog House"], "evidence": ["artifacts/survey-uncharted65/ref5-static.png", "artifacts/survey-uncharted65/ref5-monk.png"]},
+  {"case": "3 unlock on /lockstyle off, observer timing", "rows": ["equipment: /lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer", "equipment: Observer keeps the previous look for 95 s after /lockstyle off, reference wearer seen by Kuluu and Kuluu wearer seen by reference"], "evidence": ["docs/party-two-client-paired-observations-20261201.json case style_lock_observer_timing"]},
+  {"case": "client-initiated equipment removal", "rows": ["config: Style Lock Static: wearer removes the locked body then the main weapon; observer and wearer keep the locked look, reference wearer seen by Kuluu and Kuluu wearer seen by reference"], "evidence": ["docs/party-style-lock-emote-observer-paired-observations-20261202.json cases A1a A1b"]},
+  {"case": "Kuluu initial Config value for a stored-Static character", "rows": ["config: Style Lock: Kuluu Config Misc. 3 initial value for a character stored Static"], "status": "different, needs-fix, kuluu-next-vxne.40 (already open)", "evidence": ["docs/party-style-lock-emote-observer-paired-observations-20261202.json case A2"]}
+ ],
+ "residuals": [
+  {"item": "server-initiated unlock by an equipment-removal attack (s2c 0x11B)", "bead": "kuluu-next-vxne.44", "cause": "vendored LSB has no s2c 0x11B writer, so xi-trial cannot send it; needs an injected packet or lock server"},
+  {"item": "source of the reference initial Style Lock mode (server packet or saved per-character config)", "bead": "kuluu-next-vxne.40", "cause": "open question recorded in that Bead; unchanged"}
+ ],
+ "restore": "No fixtures, leases, Config settings or clients touched this session."
+}

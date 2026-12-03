@@ -28013,6 +28013,144 @@
    "bead": "kuluu-next-f6s0.27.41",
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario limbus-coffers-silent (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
+   "reason": "The Kuluu arm motion is a received emote: entity_emoted id 96 starts it, two sends 15 s apart each repeat it for about 4 s, and the idle control and /doubt show none. The reference observer gets the same 0x05A packet and draws no motion. Kuluu should refuse the aim emote when the reference refuses it.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
+   "reason": "Three sends: the reference observer prints 'Failed to execute command.' (mode 121) each time and no emote line; the Kuluu observer prints 'Trialdr readies his weapon.' each time.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 1 idle shrink at the default Resize Time: about one row per 6 s on both clients, hidden at zero rows",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/log-window-idle-shrink-default-paired-observations-20261203.json#scenarios.w1_window1_default (survey-19ec-sp2; ref 4cb22de baseline, game 30261102_0, xi-trial; frames artifacts/survey-19ec-sp2/w1)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.3",
+   "evidence": "docs/log-window-idle-shrink-default-paired-observations-20261203.json#scenarios.d1_d2_window2_default (survey-19ec-sp2; frames artifacts/survey-19ec-sp2/d1, d2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Window 2 holds 10 rows for about 50 s and then drops one row per 30 s with sliders at default on both clients; Kuluu applies the Window 1 formula to Window 2. Whether the reference interval follows the Window 2 slider is open (residual gap)."
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list page 1: Don't change at all and the first 15 track names, order and default cursor",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.page1_first_15_tracks (survey-19ec-sp2; frames artifacts/survey-19ec-sp2/r_pgd*.png, k_pgd*.png)",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list: Up at the first row and Down at the last row do not wrap",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.no_wrap_at_ends (survey-19ec-sp2)",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list: Don't change at all returns to the instrument query",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.dont_change_returns_to_instrument_query (survey-19ec-sp2)",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
+   "status": "different",
+   "bead": "kuluu-next-zm81.32",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed (survey-19ec-sp2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference page 1 lists 16 tracks ending in Tu'Lia and then Next page; Kuluu lists 15 tracks and stops, with no page row."
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
+   "status": "different",
+   "bead": "kuluu-next-zm81.32",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed.reference (survey-19ec-sp2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cannot reach pages 2-4 because the page rows are missing; the reference opens them with the cursor on Don't change at all."
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.window_height (survey-19ec-sp2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same mechanism as kuluu-next-yxn4.82 (Dremi, rendezvous): long event menus use the standard bottom-left 3-row window with a scroll bar. A 16-row panel changes layout and paging behaviour beyond the 0.9 tolerance; Kuluu should use the shared event-menu window. Decided survey-19ec 2026-12-03."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker position against the peer's live position at open",
+   "status": "matched",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-position; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason": "Reference and Kuluu place the allied marker at the peer's position at open. The offsets agree within 3 px at 1280x720 for two peer positions. Glyph and colour stay under kuluu-next-ido5.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker visibility until the Markers list is entered",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-visibility; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no allied marker on open; entering Markers lists the peer and draws it. Kuluu draws it on open. Fix in kuluu-next-rvly.34.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker update while the Map stays open",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-update; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference marker holds its open-time position for 20 s after the peer moves and updates on reopen. Kuluu moves it live after about 3.7 s. Fix in kuluu-next-rvly.34.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker after the peer leaves the alliance",
+   "status": "matched",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-cleanup-leave; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason": "After the peer leaves, neither client shows a marker or a Markers row once the Map shows the new state.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display OFF with a held other-party alliance member",
+   "status": "different",
+   "bead": "kuluu-next-nuba",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case party-icon-off-alliance-peer; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no lower-left panel or name for the held allied peer with OFF or ON. Kuluu draws a name label in both states. Fix in kuluu-next-nuba.",
+   "identity": "november"
   }
  ]
 }
