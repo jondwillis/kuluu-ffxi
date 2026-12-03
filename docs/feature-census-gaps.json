@@ -13078,7 +13078,7 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed",
+   "state": "partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed | survey-f8a8-w37 2026-12-02: Sneak (dis0) paired, same purple bubble stage in both, no visible haze difference; Aquaveil g002 paired only through the cast phase (reference ends on a white pillar the Kuluu capture window missed). Distortion still unresolved; Bar-thunder and the 0x22 mob cases not run",
    "triage": {
     "fixture_group": "effects-distortion",
     "reachable_on_xi_trial": "unknown: depends on which effect uses the distortion model",
@@ -16288,7 +16288,7 @@
    "owner_bead": "kuluu-next-dwfc.5.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; w60 Yughott mist and Cure on self observed without a verdict; 0x23 and 0x5A not run | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at Dangruf Wadi (-133.1,3,133.2) at Vana 06/09/12/15/18/23, weather 0: rock floor only, no geyser; the pose may be in a pit. Parse the 0x2C generator position from the zone DAT before the next trial.",
+   "state": "open; w60 Yughott mist and Cure on self observed without a verdict; 0x23 and 0x5A not run | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at Dangruf Wadi (-133.1,3,133.2) at Vana 06/09/12/15/18/23, weather 0: rock floor only, no geyser; the pose may be in a pit. Parse the 0x2C generator position from the zone DAT before the next trial. | survey-f8a8-w37 2026-12-02: Cure self-cast paired, same cast orbs, rings and pillars; the 0x5C heal-number generators were not isolated (chat log carries the number but the number sprite was not captured)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -16339,7 +16339,7 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open | survey-f8a8-w10 2026-12-02: Protect paired again, stage order matches, cyan orb unresolved at sampling rate, easing not measured | survey-fx6 2026-12-02: Barthunder paired (different, needs-fix dwfc.5.13; docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202); Preludes, Wild Carrot, 4bl1 and 3os1 not observed.",
+   "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open | survey-f8a8-w10 2026-12-02: Protect paired again, stage order matches, cyan orb unresolved at sampling rate, easing not measured | survey-fx6 2026-12-02: Barthunder paired (different, needs-fix dwfc.5.13; docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202); Preludes, Wild Carrot, 4bl1 and 3os1 not observed. | survey-f8a8-w37 2026-12-02: Protect and Shell paired on sv3, stage order matches (stars, hexagon, glow), easing not measured at 25-30 fps sampling",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -17678,7 +17678,7 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w10 2026-12-02 paired Blink and Stoneskin self-casts: stage order and proportion matched at 1.5-3 fps (docs/effects-particle-w10-paired-observations-20261202.json); scroll direction and rate still need a frame-aligned comparison | Earlier: open: w50 judged sequence and timing from stills only; scroll direction and rate need a frame-aligned comparison | survey-fx6 2026-12-02: Cura self-cast paired, burst core missing in Kuluu (different, needs-fix dwfc.4.14); Esuna not paired.",
+   "state": "partial: survey-f8a8-w10 2026-12-02 paired Blink and Stoneskin self-casts: stage order and proportion matched at 1.5-3 fps (docs/effects-particle-w10-paired-observations-20261202.json); scroll direction and rate still need a frame-aligned comparison | Earlier: open: w50 judged sequence and timing from stills only; scroll direction and rate need a frame-aligned comparison | survey-fx6 2026-12-02: Cura self-cast paired, burst core missing in Kuluu (different, needs-fix dwfc.4.14); Esuna not paired. | survey-f8a8-w37 2026-12-02: Blink and Stoneskin re-paired through the cast phase only; effect-phase capture lost to a map-server restart, scroll rate still unmeasured",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17701,7 +17701,7 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w9): Curilla summon paired; visible burst differs (needs-fix kuluu-next-dwfc.4.14, docs/effects-particle-w9-paired-observations-20261202.json). Cause not isolated to 0x1A; other 0x1A spells not run. | survey-f8a8-w10 2026-12-02: Carbuncle, Fenrir, Ifrit, Leviathan self-cast paired (docs/effects-particle-w10-paired-observations-20261202.json): cast aura and ring match, arrival burst missing and avatar appears early in Kuluu; different/needs-fix (kuluu-next-ptu4.29, kuluu-next-dwfc.4.14). Sleepga II, Breakga, Aera are enemy-target only: need a lock-server spawn.",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Curilla summon paired; visible burst differs (needs-fix kuluu-next-dwfc.4.14, docs/effects-particle-w9-paired-observations-20261202.json). Cause not isolated to 0x1A; other 0x1A spells not run. | survey-f8a8-w10 2026-12-02: Carbuncle, Fenrir, Ifrit, Leviathan self-cast paired (docs/effects-particle-w10-paired-observations-20261202.json): cast aura and ring match, arrival burst missing and avatar appears early in Kuluu; different/needs-fix (kuluu-next-ptu4.29, kuluu-next-dwfc.4.14). Sleepga II, Breakga, Aera are enemy-target only: need a lock-server spawn. | survey-f8a8-w37 2026-12-02 sv3 pair: Cura (0x1A kr/pk/rr) paired, matched at stage order; Esuna (0x1A kr00/kr03/kr04/pk03) paired, DIFFERENT: reference ends in a large white flash with star flares, Kuluu shows ring discs and dark glyph shapes and no flash (needs-fix kuluu-next-dwfc.4.7, docs/effects-plan-a-paired-observations-20261202.json); Curaga matched",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17780,7 +17780,7 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
+   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target. | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",

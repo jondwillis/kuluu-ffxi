@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-f8a8-w37",
+ "scope": "Plan A WHM99 and RDM99 self-cast effects from docs/trial-staging-recipes-20261202-w34.json. Recipe gap ids 704, 708, 638, 509, 639, 703, 707, 636 map to docs/feature-census-gaps.json indexes 706, 710, 639, 510, 640, 705, 709, 637 (indexes shifted since w34).",
+ "identities": {
+  "host": "Mac mini; server xi-trial",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile via scripts/run-reference.py, control port 54830",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py --graphics-profile saved, key-drive 54831",
+  "accounts": "sv3ref1114 (char 13 Surveythrr, reference) and sv3nat1114 (char 14 Surveythrn, Kuluu); tp1 credentials do not exist on this host",
+  "capture": "scripts/capture_windows.py a=pid b=pid --fps 30 --scale 0.5; reference 25-28 fps, Kuluu 23-34 fps; sheets in artifacts/survey-f8a8-w37/<spell>_r1/sheet_a.jpg (reference) and sheet_b.jpg (Kuluu), git-ignored"
+ },
+ "fixture": {
+  "staging": "WHM 99 then RDM 99, !addspell for the recipe spells, !pos 147 -49.7 116 100 (the rotation argument is not supported on this server)",
+  "restore": "BEFORE.sql from scripts/trial-staging/dump.sh restored with gen_restore.py and sql.sh; a fresh dump of chars 13 and 14 equals BEFORE.sql except accounts_sessions. Recorded with bd remember."
+ },
+ "cases": {
+  "cura": {
+   "gaps": [
+    706,
+    637
+   ],
+   "verdict": "matched at the visible tier: same cast orbs, ground rings and light pillars in the same order. The 0x5C heal-number generators were not isolated."
+  },
+  "esuna": {
+   "gap": 706,
+   "owner": "kuluu-next-dwfc.4.7",
+   "reference": "Cast orbs, rings, then a large white flash with star flares and a green ring.",
+   "kuluu": "Cast orbs and ring discs, then dark glyph discs spinning around the body; no white flash or star flares.",
+   "verdict": "different, needs-fix. Existing Bead kuluu-next-dwfc.4.7 (0x1A colour variance) is the nearest owner; cause is not isolated to 0x1A, so a comment was added there rather than widening it."
+  },
+  "curaga": {
+   "gap": 710,
+   "verdict": "matched at the visible tier (orbs, pillars, ground ring). The 0x16 proxy offset was not measurable on a self-cast."
+  },
+  "sneak": {
+   "gap": 510,
+   "verdict": "matched at the visible tier (cast orbs, ring, purple bubble). No visible haze difference at this sampling; distortion stays unresolved."
+  },
+  "protect_shell": {
+   "gap": 639,
+   "verdict": "matched at the visible tier (stars, hexagon or diamond, glow and fade). Easing not measured at 25 to 30 fps."
+  },
+  "blink_stoneskin_aquaveil": {
+   "gaps": [
+    705,
+    510
+   ],
+   "verdict": "cast phase only. Reference and Kuluu cast phases match. A map-server restart dropped both clients before the effect phase, so UV scroll and the Aquaveil distortion generator were not compared."
+  }
+ },
+ "split": {
+  "residual_gaps": "Bar-thunder, Enblizzard, Blaze Spikes, Ice Spikes (gaps 640, 709, 710 and 705 effect phase), Cure heal-number sprite (637), Aquaveil effect phase (510). Cause: the xi-trial map server restarted mid-run; relaunched clients stayed at 'entering' with expired pending sessions while host load was about 24 on 8 CPUs.",
+  "needs": "kuluu-next-dwfc.5.13, kuluu-next-dwfc.5.4, kuluu-next-dwfc.5.11, kuluu-next-dwfc.4.6, kuluu-next-dwfc.5.6, kuluu-next-fk50.31"
+ }
+}
