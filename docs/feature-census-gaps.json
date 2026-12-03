@@ -18941,7 +18941,8 @@
     "staging": "Static wearer with an alternate body; inject s2c 0x11B byte +4 = 0; record Config Misc. 3 readback and wearer and observer looks in both clients.",
     "kuluu_state": "partial: kuluu/src/view_native/style_lock.rs"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-ak76"
   }
  ]
 }
