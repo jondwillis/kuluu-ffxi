@@ -1,0 +1,136 @@
+{
+ "bundle": "mixed2 (kuluu-next-ak76, 9mxi, 43ya, jo28, sgqb, 2xn8, yzry)",
+ "runsheet": "docs/lock-bundle-mixed2-runsheet-20261203.md (L1, B1 members 796, 536, 409, 791, 792)",
+ "actor": "survey-4ce9-w38",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game_hash": "30261102_0",
+  "reference_pin": "4cb22de1 (baseline profile)",
+  "lsb": "73e01519",
+  "kuluu_commit": "e6a31d98 binary built 2026-12-03 13:41, not rebuilt",
+  "kuluu_exe_sha256": "8ce68124f37255880d807115e17564b91db6b65d038595206c2e145a35f79d39",
+  "settings": "reference via scripts/run-reference.py; Kuluu via scripts/run-client.py; reference control port 54480, Kuluu key drive 54481, agent socket /tmp/k38.sock; frames under artifacts/survey-4ce9-w38/ (not committed)",
+  "characters": {
+   "reference": "Shadecheck charid 7 (account jwref1102)",
+   "kuluu": "Shadenative charid 8 (account jwnat1102)"
+  }
+ },
+ "members": [
+  {
+   "id": "796 master-levels-menu",
+   "gaps": [],
+   "scenario": "Status > Master Levels row in locked, highlight (flags 3) and unlocked (flags 1) states, no party formed.",
+   "inputs": [
+    "!inject master-level fixtures per runsheet, Status menu, Enter on row",
+    "no party formed; runsheet party step skipped"
+   ],
+   "reference": "Locked: row dimmed, Enter opens nothing. Flags 3 and 1: Enter opens a 'Master Levels' window.",
+   "kuluu": "Locked: row focused, no window. Flags 3 and 1: Enter opens no window; left panel shows no M.Level or Exemplar lines.",
+   "verdict": "Kuluu lacks the Master Levels window and dimmed locked row",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Reference shows information (window, dim state) absent in Kuluu.",
+   "frames": [
+    "artifacts/survey-4ce9-w38/pair-*.png (796 captures)"
+   ],
+   "note": "Party-dependent variants not run."
+  },
+  {
+   "id": "536 erudite-elite-training",
+   "gaps": [],
+   "scenario": "Erudite NPC (Moogle registration desk) synS 6, 8, 9, 10, 11 plus menu rows, Southern San d'Oria.",
+   "inputs": [
+    "!exec reveal actor (setPos, setUntargetable(false), setStatus(0)), setLocalVar synS, talk, rows 0/1/8"
+   ],
+   "reference": "Main query 'Ask about which? (100 pt.)'; synS 11 shows 16383 pt.; first-visit lines; row 0 'Best of luck, kupo!'; system lines for rows 0, 1, 8. Prize list is a 3-row scroller with an item help pane.",
+   "kuluu": "All text and system lines match. Prize list is a 12-row centred panel headed with the NPC name 'blank' and has no item help pane.",
+   "verdict": "Text matches; list layout differs and item help pane is missing",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Missing item help pane is information the reference shows (needs-fix). Panel size and row count are within remaster tolerance and could be intentional/remaster-presentation; coordinator to decide.",
+   "frames": [
+    "artifacts/survey-4ce9-w38/pair-*.png (536 captures)"
+   ]
+  },
+  {
+   "id": "409 gobbie-mystrix",
+   "gaps": [],
+   "scenario": "Gobbie Mystrix (index 345) talk presets 1-10 via synS; trade presets synT.",
+   "inputs": [
+    "!pos 106 4 53.5 230, setLocalVar synS 1..10, talk"
+   ],
+   "reference": "Presets 1-6 menu and dial lists match. Preset 7 prints extra system line 'You cannot obtain the / Come back after sorting your inventory.'",
+   "kuluu": "Presets 1-6 and 8-10 match. Preset 7 showed only the first line at capture (continue arrow pending).",
+   "verdict": "Talk presets matched; preset 7 second line unconfirmed in Kuluu; trade presets not run",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Preset 7 may be capture timing. Trade presets not compared because trade-window navigation diverged between clients.",
+   "frames": [
+    "artifacts/survey-4ce9-w38/pair-*.png (409 captures)"
+   ],
+   "note": "Both characters are 36 days old versus the 45-day requirement; overlay presets still worked."
+  },
+  {
+   "id": "791 trust-ascension",
+   "gaps": [],
+   "scenario": "Status > Trust Ascension with key items 3361 and 3375, level 99, outside Mog House.",
+   "inputs": [
+    "!addkeyitem 3361, 3375; Status menu, Enter on Trust Ascension"
+   ],
+   "reference": "Opens 'Alter Ego Points' submenu (Tank, Melee Fighter, Ranged Fighter, Offensive Caster, Healer, Support); Tank shows Categories HP/MP, Attributes, Skills, Alter Ego Points 50/1000, 'HP/MP Valid from Lv. 99 or higher.'",
+   "kuluu": "Row is enabled with help 'View Faith Points and change Celestite for each alter ego type.' but Enter opens nothing, tried twice.",
+   "verdict": "Kuluu has no Trust Ascension panel",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Whole panel absent.",
+   "frames": [
+    "artifacts/survey-4ce9-w38/pair-*.png (791 captures)"
+   ],
+   "note": "Variant fixtures (after-spend, cap, empty, equipment 0x08f, celestite) not run because Kuluu has no panel."
+  },
+  {
+   "id": "792 vanabout-roe",
+   "gaps": [],
+   "scenario": "Vana'Bout and Records of Eminence list and plaudits after injecting roe-activelog-0x111-slots-43-62.",
+   "inputs": [
+    "!inject synthetic/roe-activelog-0x111-slots-43-62.bin on both; main menu page 2; Missions, Quests"
+   ],
+   "reference": "Missions opens a submenu (Nations, Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons). Quests opens a tabbed Quests window (San d'Oria, Coalition, Adoulin, Abyssea ... tabs). Records of Eminence entry not found in these within the session.",
+   "kuluu": "Missions Enter opens nothing; Quests Enter prints 'This command is not available yet.' No quest, mission or RoE window.",
+   "verdict": "Kuluu has no Missions or Quests window; RoE list and plaudits not compared",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Kuluu lacks the Missions and Quests windows that host the reference entries. RoE order and plaudits could not be compared; the reference RoE entry point was not located.",
+   "frames": [
+    "artifacts/survey-4ce9-w38/pair-ro2.png",
+    "artifacts/survey-4ce9-w38/pair-ro6s.png"
+   ],
+   "note": "Plaudits injections and removal packet not run."
+  }
+ ],
+ "not_reached": [
+  {
+   "id": "409 trade presets",
+   "gaps": [],
+   "reason": "Trade-window navigation diverged between clients (item placement and cursor landing), so synT presets 4003/4004/4010/4012/4013 were abandoned."
+  },
+  {
+   "id": "792 plaudits and removal",
+   "gaps": [],
+   "reason": "Kuluu has no Missions or Quests window and the reference RoE entry was not located; plaudits injections not run."
+  },
+  {
+   "id": "791 variants",
+   "gaps": [],
+   "reason": "Kuluu has no Trust Ascension panel."
+  }
+ ],
+ "fixture_corrections": [
+  "run-reference.py needs --reference-root reference/xi-on-anything.",
+  "Omit --server 127.0.0.1 from run-client.py; it overrides --server-ports by argparse prefix match.",
+  "Set FFXI_AGENT_LISTEN=/tmp/k38.sock at Kuluu launch; the socket appears only after zone-in.",
+  "Runsheet sv* pairs were held; lease pool gave jwref1102/jwnat1102.",
+  "Killing Kuluu by PID leaves a stale map session for about 4 min (lobby 'select refused 201'); wait about 45 s or more before relaunch.",
+  "Reference chat lines can be dropped right after !pos; resend synS and verify with r log.",
+  "Reference remembers menu cursor positions; Kuluu starts at the top.",
+  "Characters are 36 days old versus the 45-day Mystrix requirement; overlay presets still worked.",
+  "Prior w34 corrections apply: !pos has no heading argument; Mog House fix !pos 26 2.1 -5.1 230; Kuluu ignores 0x00D SendFlg 0x04; set_cursor_target is inert; client pose y/z swapped."
+ ],
+ "cleanup": "Key items 3375 and 3361 removed, points cleanup injected, synS/synT set 0 (synS reset at 792 end was not sent; local vars are in memory and server state restored by lock release); lock released with 'checksum verified'; clients stopped by own PIDs 58729 and 61666; leases released (jwref1102, jwnat1102, reference-port:54480, kuluu-port:54481)."
+}
