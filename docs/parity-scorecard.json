@@ -27075,6 +27075,82 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' into the chat log every few seconds. The reference prints nothing. Kuluu defect, hides game lines.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi siege announcement cutscenes 5, 8 and 11: message text and order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi victory speaker lines in cutscenes 6 and 9",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi Hall of Binding lines in cutscenes 7 and 10",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the scene camera during the siege cutscenes; Kuluu shows a black screen. Kuluu defect, camera attach (dwfc.5.1).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Voidwatch Planar Rift events 6000, 6001 and 6002: menu and text lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.63",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.12",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Reive zone text lines 7194, 7176, 7207 and 7209: text and log colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.62",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Wildskeeper Reive lines 7177, 7492 and 7178: text and log colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.62",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Reive Momentum gauge after a 0x075 progress row",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.62",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a Reive Momentum gauge after the 0x075 row; Kuluu draws nothing. Kuluu lacks the widget (f6s0.27.62).",
+   "identity": "november"
   }
  ]
 }

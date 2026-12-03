@@ -1,0 +1,79 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w46",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "lock server xi-survey; evidence is synthetic provider, not LSB-produced behaviour. zone_settings.zoneip set to 192.168.107.6 for the hold; lock release resets the baseline.",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (commit 4cb22de, game 30261102_0), baseline profile, FFXI_FX_* all 0, control port 54500",
+  "kuluu": "target/debug/kuluu sha256 7a04a4a9 (repo HEAD 6b38eeef), Minimum graphics, 30 FPS, key-drive port 54501",
+  "characters": "Reference Surveyfivr (sv5ref1114), Kuluu Surveyfivn (sv5nat1114), GM commands sent once each.",
+  "evidence_dir": "artifacts/survey-f8a8-w46/ (gitignored): ref/ and kuluu/ frames",
+  "limits": "Not run for lack of hold time: Western Adoulin Task Delegators, fishing, Limbus 37/38, Einherjar, mob overlays, Chenon, hook timer. Reference-only halves (Maze 0x0AD, Campaign, Trust Ascension) not run. Music is not observable in the reference (dummy audio), so music rows stay unpaired. Qufim weather leg (!setweather 0 then !cs 1) showed no visible difference in the frames; dwfc.6.4 stays open. Riftworn Pyxis 6003 status-reveal position (Kuluu 0,0,0) is unresolved and not scored. Row-candidate fixture 0x075 is the only reive step whose reference output is a gauge, not text."
+ },
+ "scenarios": [
+  {
+   "id": "al-zahbi-cs5-cs11-text",
+   "member_bead": "kuluu-next-f6s0.27.60",
+   "result": "matched",
+   "reference_and_kuluu": "!cs 5 to 11 in zone 48. Both clients print the same announcement lines for cs 5, 8, 11, the victory speaker lines for cs 6 and 9 and the Hall of Binding lines for cs 7 and 10, in the same order.",
+   "scorecard_rows": [
+    "content: Al Zahbi siege announcement cutscenes 5, 8 and 11: message text and order",
+    "content: Al Zahbi victory speaker lines in cutscenes 6 and 9",
+    "content: Al Zahbi Hall of Binding lines in cutscenes 7 and 10"
+   ],
+   "frames": "ref/cs5-cs11; kuluu/cs5-cs11"
+  },
+  {
+   "id": "al-zahbi-cutscene-view",
+   "member_bead": "kuluu-next-dwfc.5.1",
+   "result": "different",
+   "reference_and_kuluu": "During the Al Zahbi cutscenes the reference shows the scene camera. Kuluu shows a black screen.",
+   "scorecard_rows": [
+    "content: Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays"
+   ],
+   "frames": "ref/cs7-m, cs7; kuluu/cs7-m, cs7"
+  },
+  {
+   "id": "voidwatch-planar-rift",
+   "member_bead": "kuluu-next-f6s0.27.63",
+   "result": "matched",
+   "reference_and_kuluu": "Planar Rift 6000, 6001, 6002 in zone 126: same menu and text lines in both clients.",
+   "scorecard_rows": [
+    "content: Voidwatch Planar Rift events 6000, 6001 and 6002: menu and text lines"
+   ],
+   "frames": "ref/rift1-3, rift6001, rift6002; kuluu same"
+  },
+  {
+   "id": "proto-waypoint-selbina",
+   "member_bead": "kuluu-next-f6s0.20.12",
+   "result": "matched",
+   "reference_and_kuluu": "Proto-Waypoint (17793139) in zone 248: three choices 'Nowhere, thanks.', 'I'd rather read an explanation.', 'Decline destination confirmation.' with Kinetic Units 0; the explanation shows the same two text pages. No warp (overlay).",
+   "scorecard_rows": [
+    "transport: Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)"
+   ],
+   "frames": "ref/selwp-t, selwp2-e1..e8; kuluu same"
+  },
+  {
+   "id": "reive-text-lines",
+   "member_bead": "kuluu-next-f6s0.27.62",
+   "result": "matched",
+   "reference_and_kuluu": "Injected 7194, 7176, 7207, 7209, 7177, 7492, 7178: same text; log mode 121 for the first four, 123 for 7177 and 7178, 142 for 7492.",
+   "scorecard_rows": [
+    "content: Reive zone text lines 7194, 7176, 7207 and 7209: text and log colour",
+    "content: Wildskeeper Reive lines 7177, 7492 and 7178: text and log colour"
+   ],
+   "frames": "ref/c-reive-*; kuluu/c-reive-*"
+  },
+  {
+   "id": "reive-momentum-gauge",
+   "member_bead": "kuluu-next-f6s0.27.62",
+   "result": "different",
+   "reference_and_kuluu": "After reive-momentum-row-candidate-0x075 the reference draws a 'Reive Momentum' gauge at top left. Kuluu draws nothing. Both print no chat text.",
+   "scorecard_rows": [
+    "content: Reive Momentum gauge after a 0x075 progress row"
+   ],
+   "frames": "ref/c-reive-momentum-row-candidate-0x075; kuluu same"
+  }
+ ]
+}
