@@ -2991,5 +2991,52 @@ class W17Fixtures(unittest.TestCase):
             self.assertTrue(set(item['census_gaps']) <= census, fixture_id)
 
 
+
+class SurveyW13LockFixtures(unittest.TestCase):
+    """Fixtures of kuluu-next-f6s0.27.2.23, .29.19 and .27.78 (survey-5ef9-w13)."""
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_npc_allegiance_sets_only_the_flags3_team_byte(self):
+        for value in (0, 2, 3, 4, 5, 6):
+            packet = self.packet(f'npc-allegiance-0x00e-ceraule-a{value}')
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x00E)
+            self.assertEqual(int.from_bytes(packet[4:8], 'little'), 17719297)
+            self.assertEqual(int.from_bytes(packet[8:10], 'little'), 17719297 - 0x1000000 - 230 * 0x1000)
+            self.assertEqual(packet[10], 0x05)
+            flags3 = int.from_bytes(packet[40:44], 'little')
+            self.assertEqual(flags3, value << 8)
+            self.assertEqual(struct.unpack('<fff', packet[12:24]), struct.unpack('<fff', struct.pack('<fff', -86.077, 1.999, -34.793)))
+
+    def test_fishing_result_statuses_and_gap_routes(self):
+        registry = provider.load_registry()
+        for status, tag in ((58, 'caught'), (59, 'rod-break'), (60, 'line-break'), (61, 'monster'), (62, 'stop')):
+            packet = self.packet(f'fishing-0x037-result-{status}-{tag}')
+            self.assertEqual(packet[48], status)
+            self.assertEqual(int.from_bytes(packet[74:76], 'little'), 0)
+        gap, = (g for g in registry['gaps'] if g['scenario'].startswith('Release delay for rod break'))
+        self.assertEqual(len([gap['fixture'], *gap['also_fixtures']]), 5)
+
+    def test_new_fixtures_are_labelled_and_bundled(self):
+        registry = provider.load_registry()
+        ids = ('michaela-trophy-trade-staging', *(f'npc-allegiance-0x00e-ceraule-a{v}' for v in (0, 2, 3, 4, 5, 6)),
+               *(f['id'] for f in registry['fixtures'] if f['id'].startswith('fishing-0x037-result-')))
+        for fixture_id in ids:
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)', fixture_id)
+            self.assertTrue(item['lock_bundle'], fixture_id)
+            self.assertTrue(item.get('expected_reference') or item.get('limits'), fixture_id)
+
+    def test_michaela_trophy_ids_match_item_basic(self):
+        text = (provider.PROVIDER / 'fixtures/michaela-talk-404-405/Michaela.lua').read_text()
+        sql = (ROOT / 'vendor/server/sql/item_basic.sql').read_text()
+        for item_id, name in ((303, 'crystal_stakes_gold_cup'), (304, 'crystal_stakes_mythril_cup'), (305, 'crystal_stakes_bronze_cup'),
+                              (307, 'mythril_trophy'), (308, 'bronze_trophy'), (375, 'cs_gold_stand'), (376, 'cs_mythril_stand'),
+                              (377, 'cs_bronze_stand')):
+            self.assertIn(f'[{item_id}] = true', text)
+            self.assertIn(f"VALUES ({item_id},0,'{name}'", sql)
+
+
 if __name__ == '__main__':
     unittest.main()

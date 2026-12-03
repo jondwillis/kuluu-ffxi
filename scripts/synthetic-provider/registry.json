@@ -25934,6 +25934,858 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Staging values are probes: synTier, synGil, synHint, synUpgrade and MimicId choose branches that are random in the content.",
       "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "npc-allegiance-0x00e-ceraule-a2",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "nameplate: NPC allegiance team colour in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.23",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, Flags3.BallistaTeam)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 41,
+            "type": "u8",
+            "name": "Flags3.BallistaTeam (allegiance) = 2",
+            "value": 2
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x04 general), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31. The Flags1/2/3 words are PosHead flags1..3 at packet offsets 32/36/40, shared by 0x00D and 0x00E and refreshed in the General block only (SendFlg 0x04). Flags3.BallistaTeam is bits 8..15 of the Flags3 word (flags3::BALLISTA_TEAM, 8 bits), so the allegiance byte is packet offset 41. LSB writes PEntity allegiance there (CEntityUpdatePacket::updateWith, per the decoder comment). Actor: Ceraule 17719297, ActIndex 1 (id - 0x1000000 - 230 * 0x1000), position (-86.077, 1.999, -34.793), dir 115, published by LSB 73e01519 data/zones/southern_san_doria/npcs.yaml (actor lead only). Colour and glyph consumers: docs/conflict-nameplate-colour-research-20261202.md F3, F5, F6 (static reading of pin 4cb22de1, evidence only). That reading located the allegiance store for 0x00D (byte 0x29) and 0x037; the 0x00E handler's allegiance store is not located, so a nil result is a finding, not a fixture defect.",
+      "values_note": "Allegiance 2: values 2..6 are the nation and team values of the PC test (!setallegiance 2..6; 2 San d'Oria, 3 Bastok, 4 Windurst per entity.rs and the 0x100a3800 label reading in the research note; 5 and 6 are Brenner teams). Value 0 is the clear step, the ALLEGIANCE_TYPE MOB value that entity.rs documents; Ceraule's real value before injection is unknown, so zone out and back in to restore the server's own value. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192, as in valentione-spawn-230). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1) so the name draws. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected byte on its next 0x00E for Ceraule. NPC and PC are different cases: the static reading says a team colour reaches no NPC (colour rows 6..12 overwrite it), so the PC test (!setallegiance on xi-trial) and this NPC test do not substitute for each other.",
+      "probe_variant": "Values 2, 3, 4, 5, 6 and the clear value 0. Run 2 then 0 first as the cheapest read; the other values only when the allegiance byte changes colour or glyph.",
+      "expected_reference": "unknown, observe. Static prediction (evidence only): nameplate colour stays the NPC row (4); a nation glyph (0x9E 0x9F 0xA0 0xA3 0xA4 for 2..6) may prefix the name when the 0x00E path stores the byte. Capture the name plate and target panel at each value.",
+      "cleanup": "Inject npc-allegiance-0x00e-ceraule-a0 last, then zone out and back in; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-allegiance-0x00e-ceraule-a3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "nameplate: NPC allegiance team colour in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.23",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, Flags3.BallistaTeam)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 41,
+            "type": "u8",
+            "name": "Flags3.BallistaTeam (allegiance) = 3",
+            "value": 3
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x04 general), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31. The Flags1/2/3 words are PosHead flags1..3 at packet offsets 32/36/40, shared by 0x00D and 0x00E and refreshed in the General block only (SendFlg 0x04). Flags3.BallistaTeam is bits 8..15 of the Flags3 word (flags3::BALLISTA_TEAM, 8 bits), so the allegiance byte is packet offset 41. LSB writes PEntity allegiance there (CEntityUpdatePacket::updateWith, per the decoder comment). Actor: Ceraule 17719297, ActIndex 1 (id - 0x1000000 - 230 * 0x1000), position (-86.077, 1.999, -34.793), dir 115, published by LSB 73e01519 data/zones/southern_san_doria/npcs.yaml (actor lead only). Colour and glyph consumers: docs/conflict-nameplate-colour-research-20261202.md F3, F5, F6 (static reading of pin 4cb22de1, evidence only). That reading located the allegiance store for 0x00D (byte 0x29) and 0x037; the 0x00E handler's allegiance store is not located, so a nil result is a finding, not a fixture defect.",
+      "values_note": "Allegiance 3: values 2..6 are the nation and team values of the PC test (!setallegiance 2..6; 2 San d'Oria, 3 Bastok, 4 Windurst per entity.rs and the 0x100a3800 label reading in the research note; 5 and 6 are Brenner teams). Value 0 is the clear step, the ALLEGIANCE_TYPE MOB value that entity.rs documents; Ceraule's real value before injection is unknown, so zone out and back in to restore the server's own value. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192, as in valentione-spawn-230). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1) so the name draws. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected byte on its next 0x00E for Ceraule. NPC and PC are different cases: the static reading says a team colour reaches no NPC (colour rows 6..12 overwrite it), so the PC test (!setallegiance on xi-trial) and this NPC test do not substitute for each other.",
+      "probe_variant": "Values 2, 3, 4, 5, 6 and the clear value 0. Run 2 then 0 first as the cheapest read; the other values only when the allegiance byte changes colour or glyph.",
+      "expected_reference": "unknown, observe. Static prediction (evidence only): nameplate colour stays the NPC row (4); a nation glyph (0x9E 0x9F 0xA0 0xA3 0xA4 for 2..6) may prefix the name when the 0x00E path stores the byte. Capture the name plate and target panel at each value.",
+      "cleanup": "Inject npc-allegiance-0x00e-ceraule-a0 last, then zone out and back in; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-allegiance-0x00e-ceraule-a4",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "nameplate: NPC allegiance team colour in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.23",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, Flags3.BallistaTeam)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 41,
+            "type": "u8",
+            "name": "Flags3.BallistaTeam (allegiance) = 4",
+            "value": 4
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x04 general), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31. The Flags1/2/3 words are PosHead flags1..3 at packet offsets 32/36/40, shared by 0x00D and 0x00E and refreshed in the General block only (SendFlg 0x04). Flags3.BallistaTeam is bits 8..15 of the Flags3 word (flags3::BALLISTA_TEAM, 8 bits), so the allegiance byte is packet offset 41. LSB writes PEntity allegiance there (CEntityUpdatePacket::updateWith, per the decoder comment). Actor: Ceraule 17719297, ActIndex 1 (id - 0x1000000 - 230 * 0x1000), position (-86.077, 1.999, -34.793), dir 115, published by LSB 73e01519 data/zones/southern_san_doria/npcs.yaml (actor lead only). Colour and glyph consumers: docs/conflict-nameplate-colour-research-20261202.md F3, F5, F6 (static reading of pin 4cb22de1, evidence only). That reading located the allegiance store for 0x00D (byte 0x29) and 0x037; the 0x00E handler's allegiance store is not located, so a nil result is a finding, not a fixture defect.",
+      "values_note": "Allegiance 4: values 2..6 are the nation and team values of the PC test (!setallegiance 2..6; 2 San d'Oria, 3 Bastok, 4 Windurst per entity.rs and the 0x100a3800 label reading in the research note; 5 and 6 are Brenner teams). Value 0 is the clear step, the ALLEGIANCE_TYPE MOB value that entity.rs documents; Ceraule's real value before injection is unknown, so zone out and back in to restore the server's own value. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192, as in valentione-spawn-230). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1) so the name draws. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected byte on its next 0x00E for Ceraule. NPC and PC are different cases: the static reading says a team colour reaches no NPC (colour rows 6..12 overwrite it), so the PC test (!setallegiance on xi-trial) and this NPC test do not substitute for each other.",
+      "probe_variant": "Values 2, 3, 4, 5, 6 and the clear value 0. Run 2 then 0 first as the cheapest read; the other values only when the allegiance byte changes colour or glyph.",
+      "expected_reference": "unknown, observe. Static prediction (evidence only): nameplate colour stays the NPC row (4); a nation glyph (0x9E 0x9F 0xA0 0xA3 0xA4 for 2..6) may prefix the name when the 0x00E path stores the byte. Capture the name plate and target panel at each value.",
+      "cleanup": "Inject npc-allegiance-0x00e-ceraule-a0 last, then zone out and back in; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-allegiance-0x00e-ceraule-a5",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "nameplate: NPC allegiance team colour in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.23",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, Flags3.BallistaTeam)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 41,
+            "type": "u8",
+            "name": "Flags3.BallistaTeam (allegiance) = 5",
+            "value": 5
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x04 general), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31. The Flags1/2/3 words are PosHead flags1..3 at packet offsets 32/36/40, shared by 0x00D and 0x00E and refreshed in the General block only (SendFlg 0x04). Flags3.BallistaTeam is bits 8..15 of the Flags3 word (flags3::BALLISTA_TEAM, 8 bits), so the allegiance byte is packet offset 41. LSB writes PEntity allegiance there (CEntityUpdatePacket::updateWith, per the decoder comment). Actor: Ceraule 17719297, ActIndex 1 (id - 0x1000000 - 230 * 0x1000), position (-86.077, 1.999, -34.793), dir 115, published by LSB 73e01519 data/zones/southern_san_doria/npcs.yaml (actor lead only). Colour and glyph consumers: docs/conflict-nameplate-colour-research-20261202.md F3, F5, F6 (static reading of pin 4cb22de1, evidence only). That reading located the allegiance store for 0x00D (byte 0x29) and 0x037; the 0x00E handler's allegiance store is not located, so a nil result is a finding, not a fixture defect.",
+      "values_note": "Allegiance 5: values 2..6 are the nation and team values of the PC test (!setallegiance 2..6; 2 San d'Oria, 3 Bastok, 4 Windurst per entity.rs and the 0x100a3800 label reading in the research note; 5 and 6 are Brenner teams). Value 0 is the clear step, the ALLEGIANCE_TYPE MOB value that entity.rs documents; Ceraule's real value before injection is unknown, so zone out and back in to restore the server's own value. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192, as in valentione-spawn-230). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1) so the name draws. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected byte on its next 0x00E for Ceraule. NPC and PC are different cases: the static reading says a team colour reaches no NPC (colour rows 6..12 overwrite it), so the PC test (!setallegiance on xi-trial) and this NPC test do not substitute for each other.",
+      "probe_variant": "Values 2, 3, 4, 5, 6 and the clear value 0. Run 2 then 0 first as the cheapest read; the other values only when the allegiance byte changes colour or glyph.",
+      "expected_reference": "unknown, observe. Static prediction (evidence only): nameplate colour stays the NPC row (4); a nation glyph (0x9E 0x9F 0xA0 0xA3 0xA4 for 2..6) may prefix the name when the 0x00E path stores the byte. Capture the name plate and target panel at each value.",
+      "cleanup": "Inject npc-allegiance-0x00e-ceraule-a0 last, then zone out and back in; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-allegiance-0x00e-ceraule-a6",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "nameplate: NPC allegiance team colour in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.23",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, Flags3.BallistaTeam)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 41,
+            "type": "u8",
+            "name": "Flags3.BallistaTeam (allegiance) = 6",
+            "value": 6
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x04 general), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31. The Flags1/2/3 words are PosHead flags1..3 at packet offsets 32/36/40, shared by 0x00D and 0x00E and refreshed in the General block only (SendFlg 0x04). Flags3.BallistaTeam is bits 8..15 of the Flags3 word (flags3::BALLISTA_TEAM, 8 bits), so the allegiance byte is packet offset 41. LSB writes PEntity allegiance there (CEntityUpdatePacket::updateWith, per the decoder comment). Actor: Ceraule 17719297, ActIndex 1 (id - 0x1000000 - 230 * 0x1000), position (-86.077, 1.999, -34.793), dir 115, published by LSB 73e01519 data/zones/southern_san_doria/npcs.yaml (actor lead only). Colour and glyph consumers: docs/conflict-nameplate-colour-research-20261202.md F3, F5, F6 (static reading of pin 4cb22de1, evidence only). That reading located the allegiance store for 0x00D (byte 0x29) and 0x037; the 0x00E handler's allegiance store is not located, so a nil result is a finding, not a fixture defect.",
+      "values_note": "Allegiance 6: values 2..6 are the nation and team values of the PC test (!setallegiance 2..6; 2 San d'Oria, 3 Bastok, 4 Windurst per entity.rs and the 0x100a3800 label reading in the research note; 5 and 6 are Brenner teams). Value 0 is the clear step, the ALLEGIANCE_TYPE MOB value that entity.rs documents; Ceraule's real value before injection is unknown, so zone out and back in to restore the server's own value. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192, as in valentione-spawn-230). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1) so the name draws. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected byte on its next 0x00E for Ceraule. NPC and PC are different cases: the static reading says a team colour reaches no NPC (colour rows 6..12 overwrite it), so the PC test (!setallegiance on xi-trial) and this NPC test do not substitute for each other.",
+      "probe_variant": "Values 2, 3, 4, 5, 6 and the clear value 0. Run 2 then 0 first as the cheapest read; the other values only when the allegiance byte changes colour or glyph.",
+      "expected_reference": "unknown, observe. Static prediction (evidence only): nameplate colour stays the NPC row (4); a nation glyph (0x9E 0x9F 0xA0 0xA3 0xA4 for 2..6) may prefix the name when the 0x00E path stores the byte. Capture the name plate and target panel at each value.",
+      "cleanup": "Inject npc-allegiance-0x00e-ceraule-a0 last, then zone out and back in; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-allegiance-0x00e-ceraule-a0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "nameplate: NPC allegiance team colour in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.23",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, Flags3.BallistaTeam)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 41,
+            "type": "u8",
+            "name": "Flags3.BallistaTeam (allegiance) = 0",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x04 general), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31. The Flags1/2/3 words are PosHead flags1..3 at packet offsets 32/36/40, shared by 0x00D and 0x00E and refreshed in the General block only (SendFlg 0x04). Flags3.BallistaTeam is bits 8..15 of the Flags3 word (flags3::BALLISTA_TEAM, 8 bits), so the allegiance byte is packet offset 41. LSB writes PEntity allegiance there (CEntityUpdatePacket::updateWith, per the decoder comment). Actor: Ceraule 17719297, ActIndex 1 (id - 0x1000000 - 230 * 0x1000), position (-86.077, 1.999, -34.793), dir 115, published by LSB 73e01519 data/zones/southern_san_doria/npcs.yaml (actor lead only). Colour and glyph consumers: docs/conflict-nameplate-colour-research-20261202.md F3, F5, F6 (static reading of pin 4cb22de1, evidence only). That reading located the allegiance store for 0x00D (byte 0x29) and 0x037; the 0x00E handler's allegiance store is not located, so a nil result is a finding, not a fixture defect.",
+      "values_note": "Allegiance 0: values 2..6 are the nation and team values of the PC test (!setallegiance 2..6; 2 San d'Oria, 3 Bastok, 4 Windurst per entity.rs and the 0x100a3800 label reading in the research note; 5 and 6 are Brenner teams). Value 0 is the clear step, the ALLEGIANCE_TYPE MOB value that entity.rs documents; Ceraule's real value before injection is unknown, so zone out and back in to restore the server's own value. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192, as in valentione-spawn-230). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1) so the name draws. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected byte on its next 0x00E for Ceraule. NPC and PC are different cases: the static reading says a team colour reaches no NPC (colour rows 6..12 overwrite it), so the PC test (!setallegiance on xi-trial) and this NPC test do not substitute for each other.",
+      "probe_variant": "Values 2, 3, 4, 5, 6 and the clear value 0. Run 2 then 0 first as the cheapest read; the other values only when the allegiance byte changes colour or glyph.",
+      "expected_reference": "unknown, observe. Static prediction (evidence only): nameplate colour stays the NPC row (4); a nation glyph (0x9E 0x9F 0xA0 0xA3 0xA4 for 2..6) may prefix the name when the 0x00E path stores the byte. Capture the name plate and target panel at each value.",
+      "cleanup": "Inject npc-allegiance-0x00e-ceraule-a0 last, then zone out and back in; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "fishing-0x037-result-58-caught",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Release delay for rod break, monster and fsh7-9 results and other races"
+      ],
+      "owner_bead": "kuluu-next-f6s0.29.19",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, fishing result 58)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u8",
+            "name": "status byte 0x30 (probe), fishing result 58 caught",
+            "value": 58,
+            "probe": true
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "fishing hook timer, packet 0x4A (zero: not a hook)",
+            "value": 0,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03 from docs/fishing-gap-research-20261202.md item 1 and the handler address 0x1009d0f0 in dwfc.2.3: the handler returns unless u32 at 0x24 equals the local player id; the status byte is at 0x30 and the hook timer is a u16 at 0x4A, stored times 60 only on a transition into status 56 or 50 with a nonzero value; a repeat of the same status does not rearm it. Status icons are u8[32] at 0x04, as in the ballista-0x037 fixtures. The LSB 0x037 packet (GP_SERV_COMMAND_SERVERSTATUS in the LSB 76de4fbc checkout) writes the same offsets; the field offsets of this fixture are interoperability layout, not behaviour. Status values 56 start, 57 fish on the line, 58 caught, 59 rod break, 60 line break, 61 monster, 62 stop come from docs/fishing-rod-observations.json phase_source (server leads from the trial server animation table; the client mapping is not traced in the binary). Release rule (result motion fsh2..fsh6 plays, then c2s 0x110 mode 4) from docs/fishing-gap-research-20261202.md item 3.",
+      "values_note": "Status 58 (caught), timer 0. Use render with --base <live 0x037 hex> --set 0x24:u32=<ServerId> --name fishing-0x037-result-58-caught--<character>, as for fishing-0x037-hook-timer; without --base the zeroed recipe clears the other status fields until the next server 0x037.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank (44.5, 1.04142, -44.5) heading 64, Willow rod 17391 equipped, Little Worm 17396 as bait (docs/fishing-paired-observations-20261202.json). Real /fish first; type the inject line after the server 0x115 starts the fight (status 57). Release time = the c2s 0x110 mode 4 inferred from the server's idle 0x037, minus the inject time.",
+        "restore": "Zone out and back in if the client stays in a result status."
+      },
+      "limits": "Client state of the local player until the next server 0x037. The server still holds the real cast and answers the Release in its own way; whether it returns to idle after a result it did not choose is unobserved. This forces the client leg only. No LSB route to force a result on the server is known: LSB fishing is C++ (fishingutils) with DB-driven pools, so a Lua overlay cannot replace the catch (kuluu-next-f6s0.29.19 notes).",
+      "expected_reference": "unknown, observe. Release delay equals the result motion length for the race and result (fishing-gap-research item 3, high confidence for the rule, unmeasured per race). Earlier: status 60 on Hume M took 5.31 s to idle in the reference against 3.5 s in Kuluu (R1).",
+      "cleanup": "Next server 0x037 restores the server status; zone out and back in if needed.",
+      "probe_variant": "One fixture per result status 58..62; 59, 60 and 61 are the target results, 58 and 62 are controls that the earlier trial already measured (62: 3.17 to 4.27 s).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "trials": []
+    },
+    {
+      "id": "fishing-0x037-result-59-rod-break",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Release delay for rod break, monster and fsh7-9 results and other races"
+      ],
+      "owner_bead": "kuluu-next-f6s0.29.19",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, fishing result 59)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u8",
+            "name": "status byte 0x30 (probe), fishing result 59 rod-break",
+            "value": 59,
+            "probe": true
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "fishing hook timer, packet 0x4A (zero: not a hook)",
+            "value": 0,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03 from docs/fishing-gap-research-20261202.md item 1 and the handler address 0x1009d0f0 in dwfc.2.3: the handler returns unless u32 at 0x24 equals the local player id; the status byte is at 0x30 and the hook timer is a u16 at 0x4A, stored times 60 only on a transition into status 56 or 50 with a nonzero value; a repeat of the same status does not rearm it. Status icons are u8[32] at 0x04, as in the ballista-0x037 fixtures. The LSB 0x037 packet (GP_SERV_COMMAND_SERVERSTATUS in the LSB 76de4fbc checkout) writes the same offsets; the field offsets of this fixture are interoperability layout, not behaviour. Status values 56 start, 57 fish on the line, 58 caught, 59 rod break, 60 line break, 61 monster, 62 stop come from docs/fishing-rod-observations.json phase_source (server leads from the trial server animation table; the client mapping is not traced in the binary). Release rule (result motion fsh2..fsh6 plays, then c2s 0x110 mode 4) from docs/fishing-gap-research-20261202.md item 3.",
+      "values_note": "Status 59 (rod-break), timer 0. Use render with --base <live 0x037 hex> --set 0x24:u32=<ServerId> --name fishing-0x037-result-59-rod-break--<character>, as for fishing-0x037-hook-timer; without --base the zeroed recipe clears the other status fields until the next server 0x037.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank (44.5, 1.04142, -44.5) heading 64, Willow rod 17391 equipped, Little Worm 17396 as bait (docs/fishing-paired-observations-20261202.json). Real /fish first; type the inject line after the server 0x115 starts the fight (status 57). Release time = the c2s 0x110 mode 4 inferred from the server's idle 0x037, minus the inject time.",
+        "restore": "Zone out and back in if the client stays in a result status."
+      },
+      "limits": "Client state of the local player until the next server 0x037. The server still holds the real cast and answers the Release in its own way; whether it returns to idle after a result it did not choose is unobserved. This forces the client leg only. No LSB route to force a result on the server is known: LSB fishing is C++ (fishingutils) with DB-driven pools, so a Lua overlay cannot replace the catch (kuluu-next-f6s0.29.19 notes).",
+      "expected_reference": "unknown, observe. Release delay equals the result motion length for the race and result (fishing-gap-research item 3, high confidence for the rule, unmeasured per race). Earlier: status 60 on Hume M took 5.31 s to idle in the reference against 3.5 s in Kuluu (R1).",
+      "cleanup": "Next server 0x037 restores the server status; zone out and back in if needed.",
+      "probe_variant": "One fixture per result status 58..62; 59, 60 and 61 are the target results, 58 and 62 are controls that the earlier trial already measured (62: 3.17 to 4.27 s).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "trials": []
+    },
+    {
+      "id": "fishing-0x037-result-60-line-break",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Release delay for rod break, monster and fsh7-9 results and other races"
+      ],
+      "owner_bead": "kuluu-next-f6s0.29.19",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, fishing result 60)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u8",
+            "name": "status byte 0x30 (probe), fishing result 60 line-break",
+            "value": 60,
+            "probe": true
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "fishing hook timer, packet 0x4A (zero: not a hook)",
+            "value": 0,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03 from docs/fishing-gap-research-20261202.md item 1 and the handler address 0x1009d0f0 in dwfc.2.3: the handler returns unless u32 at 0x24 equals the local player id; the status byte is at 0x30 and the hook timer is a u16 at 0x4A, stored times 60 only on a transition into status 56 or 50 with a nonzero value; a repeat of the same status does not rearm it. Status icons are u8[32] at 0x04, as in the ballista-0x037 fixtures. The LSB 0x037 packet (GP_SERV_COMMAND_SERVERSTATUS in the LSB 76de4fbc checkout) writes the same offsets; the field offsets of this fixture are interoperability layout, not behaviour. Status values 56 start, 57 fish on the line, 58 caught, 59 rod break, 60 line break, 61 monster, 62 stop come from docs/fishing-rod-observations.json phase_source (server leads from the trial server animation table; the client mapping is not traced in the binary). Release rule (result motion fsh2..fsh6 plays, then c2s 0x110 mode 4) from docs/fishing-gap-research-20261202.md item 3.",
+      "values_note": "Status 60 (line-break), timer 0. Use render with --base <live 0x037 hex> --set 0x24:u32=<ServerId> --name fishing-0x037-result-60-line-break--<character>, as for fishing-0x037-hook-timer; without --base the zeroed recipe clears the other status fields until the next server 0x037.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank (44.5, 1.04142, -44.5) heading 64, Willow rod 17391 equipped, Little Worm 17396 as bait (docs/fishing-paired-observations-20261202.json). Real /fish first; type the inject line after the server 0x115 starts the fight (status 57). Release time = the c2s 0x110 mode 4 inferred from the server's idle 0x037, minus the inject time.",
+        "restore": "Zone out and back in if the client stays in a result status."
+      },
+      "limits": "Client state of the local player until the next server 0x037. The server still holds the real cast and answers the Release in its own way; whether it returns to idle after a result it did not choose is unobserved. This forces the client leg only. No LSB route to force a result on the server is known: LSB fishing is C++ (fishingutils) with DB-driven pools, so a Lua overlay cannot replace the catch (kuluu-next-f6s0.29.19 notes).",
+      "expected_reference": "unknown, observe. Release delay equals the result motion length for the race and result (fishing-gap-research item 3, high confidence for the rule, unmeasured per race). Earlier: status 60 on Hume M took 5.31 s to idle in the reference against 3.5 s in Kuluu (R1).",
+      "cleanup": "Next server 0x037 restores the server status; zone out and back in if needed.",
+      "probe_variant": "One fixture per result status 58..62; 59, 60 and 61 are the target results, 58 and 62 are controls that the earlier trial already measured (62: 3.17 to 4.27 s).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "trials": []
+    },
+    {
+      "id": "fishing-0x037-result-61-monster",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Release delay for rod break, monster and fsh7-9 results and other races"
+      ],
+      "owner_bead": "kuluu-next-f6s0.29.19",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, fishing result 61)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u8",
+            "name": "status byte 0x30 (probe), fishing result 61 monster",
+            "value": 61,
+            "probe": true
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "fishing hook timer, packet 0x4A (zero: not a hook)",
+            "value": 0,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03 from docs/fishing-gap-research-20261202.md item 1 and the handler address 0x1009d0f0 in dwfc.2.3: the handler returns unless u32 at 0x24 equals the local player id; the status byte is at 0x30 and the hook timer is a u16 at 0x4A, stored times 60 only on a transition into status 56 or 50 with a nonzero value; a repeat of the same status does not rearm it. Status icons are u8[32] at 0x04, as in the ballista-0x037 fixtures. The LSB 0x037 packet (GP_SERV_COMMAND_SERVERSTATUS in the LSB 76de4fbc checkout) writes the same offsets; the field offsets of this fixture are interoperability layout, not behaviour. Status values 56 start, 57 fish on the line, 58 caught, 59 rod break, 60 line break, 61 monster, 62 stop come from docs/fishing-rod-observations.json phase_source (server leads from the trial server animation table; the client mapping is not traced in the binary). Release rule (result motion fsh2..fsh6 plays, then c2s 0x110 mode 4) from docs/fishing-gap-research-20261202.md item 3.",
+      "values_note": "Status 61 (monster), timer 0. Use render with --base <live 0x037 hex> --set 0x24:u32=<ServerId> --name fishing-0x037-result-61-monster--<character>, as for fishing-0x037-hook-timer; without --base the zeroed recipe clears the other status fields until the next server 0x037.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank (44.5, 1.04142, -44.5) heading 64, Willow rod 17391 equipped, Little Worm 17396 as bait (docs/fishing-paired-observations-20261202.json). Real /fish first; type the inject line after the server 0x115 starts the fight (status 57). Release time = the c2s 0x110 mode 4 inferred from the server's idle 0x037, minus the inject time.",
+        "restore": "Zone out and back in if the client stays in a result status."
+      },
+      "limits": "Client state of the local player until the next server 0x037. The server still holds the real cast and answers the Release in its own way; whether it returns to idle after a result it did not choose is unobserved. This forces the client leg only. No LSB route to force a result on the server is known: LSB fishing is C++ (fishingutils) with DB-driven pools, so a Lua overlay cannot replace the catch (kuluu-next-f6s0.29.19 notes).",
+      "expected_reference": "unknown, observe. Release delay equals the result motion length for the race and result (fishing-gap-research item 3, high confidence for the rule, unmeasured per race). Earlier: status 60 on Hume M took 5.31 s to idle in the reference against 3.5 s in Kuluu (R1).",
+      "cleanup": "Next server 0x037 restores the server status; zone out and back in if needed.",
+      "probe_variant": "One fixture per result status 58..62; 59, 60 and 61 are the target results, 58 and 62 are controls that the earlier trial already measured (62: 3.17 to 4.27 s).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "trials": []
+    },
+    {
+      "id": "fishing-0x037-result-62-stop",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Release delay for rod break, monster and fsh7-9 results and other races"
+      ],
+      "owner_bead": "kuluu-next-f6s0.29.19",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, fishing result 62)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u8",
+            "name": "status byte 0x30 (probe), fishing result 62 stop",
+            "value": 62,
+            "probe": true
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "fishing hook timer, packet 0x4A (zero: not a hook)",
+            "value": 0,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), evidence only, survey-f8a8-w75 2026-12-03 from docs/fishing-gap-research-20261202.md item 1 and the handler address 0x1009d0f0 in dwfc.2.3: the handler returns unless u32 at 0x24 equals the local player id; the status byte is at 0x30 and the hook timer is a u16 at 0x4A, stored times 60 only on a transition into status 56 or 50 with a nonzero value; a repeat of the same status does not rearm it. Status icons are u8[32] at 0x04, as in the ballista-0x037 fixtures. The LSB 0x037 packet (GP_SERV_COMMAND_SERVERSTATUS in the LSB 76de4fbc checkout) writes the same offsets; the field offsets of this fixture are interoperability layout, not behaviour. Status values 56 start, 57 fish on the line, 58 caught, 59 rod break, 60 line break, 61 monster, 62 stop come from docs/fishing-rod-observations.json phase_source (server leads from the trial server animation table; the client mapping is not traced in the binary). Release rule (result motion fsh2..fsh6 plays, then c2s 0x110 mode 4) from docs/fishing-gap-research-20261202.md item 3.",
+      "values_note": "Status 62 (stop), timer 0. Use render with --base <live 0x037 hex> --set 0x24:u32=<ServerId> --name fishing-0x037-result-62-stop--<character>, as for fishing-0x037-hook-timer; without --base the zeroed recipe clears the other status fields until the next server 0x037.",
+      "staging": {
+        "zone": 248,
+        "note": "Selbina bank (44.5, 1.04142, -44.5) heading 64, Willow rod 17391 equipped, Little Worm 17396 as bait (docs/fishing-paired-observations-20261202.json). Real /fish first; type the inject line after the server 0x115 starts the fight (status 57). Release time = the c2s 0x110 mode 4 inferred from the server's idle 0x037, minus the inject time.",
+        "restore": "Zone out and back in if the client stays in a result status."
+      },
+      "limits": "Client state of the local player until the next server 0x037. The server still holds the real cast and answers the Release in its own way; whether it returns to idle after a result it did not choose is unobserved. This forces the client leg only. No LSB route to force a result on the server is known: LSB fishing is C++ (fishingutils) with DB-driven pools, so a Lua overlay cannot replace the catch (kuluu-next-f6s0.29.19 notes).",
+      "expected_reference": "unknown, observe. Release delay equals the result motion length for the race and result (fishing-gap-research item 3, high confidence for the rule, unmeasured per race). Earlier: status 60 on Hume M took 5.31 s to idle in the reference against 3.5 s in Kuluu (R1).",
+      "cleanup": "Next server 0x037 restores the server status; zone out and back in if needed.",
+      "probe_variant": "One fixture per result status 58..62; 59, 60 and 61 are the target results, 58 and 62 are controls that the earlier trial already measured (62: 3.17 to 4.27 s).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "trials": []
+    },
+    {
+      "id": "michaela-trophy-trade-staging",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Chocobo Racing: combine same-type race trophies into one display"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.78",
+      "commands": [
+        "!zone 70 then !pos -319.4 0 -527 70    # 2.5 yalms south of Michaela (index 204); target her",
+        "!additem 303 1    # crystal stakes gold cup; repeat once for a same-type pair (stack size 1, Ex, not Rare)",
+        "!additem 304 1    # mythril cup, the mixed-type partner",
+        "!additem 375 1    # gold stand (Rare/Ex), optional: the Bead notes pair a trophy with a matching stand",
+        "SQL for same-type trophies 307 and 308 (Rare, one per holder): python3 scripts/synthetic_provider.py sql \"UPDATE item_basic SET flags=flags&~32768 WHERE itemid IN (307,308)\", then docker compose -p xi-survey restart map; then !additem 307 1 twice",
+        "Trade 1: two item 303 to Michaela. Trade 2: 303 and 304 (mixed). Trade 3: Never mind at the event menu (cancel). Compare event, menu and item rows in both clients."
+      ],
+      "layout_source": "Item ids from vendor/server/sql/item_basic.sql (LSB 73e01519) and the xi-trial item_basic read by survey-u93 (kuluu-next-f6s0.27.19, 2026-11-29): crystal_stakes_gold_cup 303, mythril_cup 304, bronze_cup 305, mythril_trophy 307, bronze_trophy 308, cs_gold_stand 375, cs_mythril_stand 376, cs_bronze_stand 377. The gold trophy id 306 has no row there (unknown; the earlier note that item_basic has no race-trophy rows was wrong). Flag values: FLAG_EX 16384 and FLAG_RARE 32768 from the same file. Trade script: fixtures/michaela-talk-404-405/Michaela.lua (trophy Trade route). Events 404 and 405: pinned ROM4/0/75.DAT, game 30261102_0, as in michaela-talk-404-405. Text rows 9841-9857 per kuluu-next-f6s0.27.19.",
+      "staging": {
+        "zone": 70,
+        "pos": [
+          -319.419,
+          0.0,
+          -527.0,
+          64
+        ],
+        "note": "Same spot as michaela-talk-404-405. Needs the lock server with that overlay staged (stage mounts it for every hold). Restart the map after the item_basic SQL: LSB loads item data at start (assumed, unverified)."
+      },
+      "limits": "Presentation only. The overlay starts 404 then 405 on trophy Trades with arbitrary probe parameters (item id, count, mixed flag); it does not consume, combine or give items, and no retail combine rule is known (the 2008 update text is a lead only). Whether a retail combine uses event 404/405, another event id, or an inventory action is unknown. A same-type pair of Rare trophies needs the SQL step; cups 303-305 do not.",
+      "probe_variant": "Same-type pair, mixed pair and single item, with cups, with trophies and with stands. The event parameters that carry the trophy list are undecoded, so a changed row in only one client shows the parameter layout.",
+      "expected_reference": "unknown, observe. Record whether the reference trade starts 404 or 405, the menu rows, the default row, and whether the item rows (item name text) show for the probe parameters.",
+      "cleanup": "lock release resets xidb (item_basic, inventory) and removes the overlay.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-9mxi",
+        "python3 scripts/synthetic_provider.py lock release"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trials": []
     }
   ],
   "gaps": [
@@ -26552,8 +27404,11 @@
       "owner_bead": "kuluu-next-f6s0.27.19",
       "fixture_group": "chocobo-racing",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Michaela (actor 17064140) starting events 404/405, as already paired with !cs.",
-      "fixture": "michaela-talk-404-405"
+      "route": "Overlay on Michaela (actor 17064140) starting events 404/405, as already paired with !cs. Trophy Trade route (kuluu-next-f6s0.27.78): stage with michaela-trophy-trade-staging, trade same-type and mixed cups 303-305 or trophies 307-308.",
+      "fixture": "michaela-talk-404-405",
+      "also_fixtures": [
+        "michaela-trophy-trade-staging"
+      ]
     },
     {
       "scenario": "Campaign battle: physician NPCs heal and enhance nearby allied troops",
@@ -27377,6 +28232,39 @@
         "limbus-coffer-temenos-1028",
         "limbus-coffer-temenos-1030",
         "limbus-coffer-apollyon-124-127"
+      ]
+    },
+    {
+      "scenario": "NPC allegiance team colour in nameplates",
+      "family": "nameplate",
+      "owner_bead": "kuluu-next-f6s0.27.2.23",
+      "fixture_group": "trial-allegiance-staging",
+      "fixture_kind": "packet-injection",
+      "route": "Lock bundle kuluu-next-ak76. Southern San d'Oria (230) beside Ceraule (index 1). Inject npc-allegiance-0x00e-ceraule-a2, then a3..a6, then a0 to clear, in each client; capture the nameplate and target panel at each value.",
+      "limits": "Client response to an injected 0x00E allegiance byte; static reading says no team colour reaches an NPC, and the 0x00E store of the byte is not located.",
+      "fixture": "npc-allegiance-0x00e-ceraule-a2",
+      "also_fixtures": [
+        "npc-allegiance-0x00e-ceraule-a3",
+        "npc-allegiance-0x00e-ceraule-a4",
+        "npc-allegiance-0x00e-ceraule-a5",
+        "npc-allegiance-0x00e-ceraule-a6",
+        "npc-allegiance-0x00e-ceraule-a0"
+      ]
+    },
+    {
+      "scenario": "Release delay for rod break, monster and fsh7-9 results and other races",
+      "family": "craft",
+      "owner_bead": "kuluu-next-f6s0.29.19",
+      "fixture_group": "fishing",
+      "fixture_kind": "packet-injection",
+      "route": "Lock bundle kuluu-next-4y3c. Real /fish at Selbina, then after the server 0x115 inject fishing-0x037-result-61-monster, -60-line-break and -59-rod-break (rendered per character with --base and --set 0x24:u32); measure inject to Release in both clients. 58 and 62 are controls.",
+      "limits": "Client leg only. No server route forces a rare result: LSB fishing is C++ with DB pools, not Lua. fsh7-9 are minigame nudge routines (docs/fishing-rod-observations.json), not result statuses, so they have no result packet; they play during the arrow phase of a real fight (observe there).",
+      "fixture": "fishing-0x037-result-60-line-break",
+      "also_fixtures": [
+        "fishing-0x037-result-58-caught",
+        "fishing-0x037-result-59-rod-break",
+        "fishing-0x037-result-61-monster",
+        "fishing-0x037-result-62-stop"
       ]
     }
   ]
