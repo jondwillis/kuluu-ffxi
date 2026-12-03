@@ -20404,7 +20404,7 @@
    "scenario": "Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
    "status": "different",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 02, 03, 06 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither)",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 02, 03, 06 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither); docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference draws up to six named progress bars; a later packet replaces the earlier rows; a negative row shows its name without a bar; Mode 0xFFFE draws the bar only when Progress >= 0. Kuluu drops s2c 0x075, so nothing is drawn."
@@ -20414,7 +20414,7 @@
    "scenario": "Objective utility scoreboard (0x075 Mode 0x1000): score line and two named bars",
    "status": "different",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 07, 08 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 07, 08 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference draws two emblems around 'MScore - SScore', then 'Marchland' and 'Stronghold' bars; with SOverride the second reads 'Balamor's Adumbration' (DAT source of these strings still to find). Kuluu drops s2c 0x075, so nothing is drawn."
@@ -20424,7 +20424,7 @@
    "scenario": "Objective help in the top Help strip (0x075 help ids)",
    "status": "different",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 09, 10, 11, 18 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither)",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 09, 10, 11, 18 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither); docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference shows 'title | description' (description id + 19) once in the shared top Help strip; it stays shown until a help packet with both ids 0. Kuluu drops s2c 0x075, so nothing is drawn."
@@ -26044,10 +26044,10 @@
    "scenario": "Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-bobe",
-   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) B1",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) B1; docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 797 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline profile; frames artifacts/survey-4ce9-w34/{ref,kuluu}/797-*.png)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Header never shows a team shield for any value; the red '?' appears only intermittently (frames 1 and 3 of 10 captured) and the header name colour alternates between green and blue between frames with no relation to BallistaInfo. Contradiction 2026-12-03 (survey-4ce9-w1, docs/lock-bundle-mixed-paired-observations-20261203.json): a later synthetic recheck saw the reference header glyph change per BallistaInfo 0-7 (crops differ by md5; colours bi1 red, bi2 blue, bi3/bi4 yellow-green, bi5 purple, bi0/bi6/bi7 green-brown) and not a \"?\". The text above does not say which client it describes: if it describes the reference, it conflicts with the recheck; if Kuluu, the recheck did not capture Kuluu (no Target window opened). Status and class are kept until a Kuluu header capture with id-based target selection exists (residual gap)."
+   "reason": "Resolved 2026-12-03 by the survey-4ce9-w34 paired capture: the reference header shows a glyph per BallistaInfo (nb0/nb5/nb7 green shield, nb1 red banner, nb2 blue emblem, nb3 yellow emblem, nb4/nb6 blue flag; nbt7 and nbt7g keep the green shield) and recolours the target name (nb1 red, nb2 blue, nb3 yellow, nb4/nb6 cyan, others green). Kuluu draws no header glyph for nb0-nb7 or nbt7g and keeps the name green; only nbt7 shows a red '?'. The earlier lock2 text described Kuluu. Missing team information with no remaster rationale, so needs-fix."
   },
   {
    "family": "check",

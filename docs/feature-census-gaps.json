@@ -20823,10 +20823,12 @@
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: reference header glyph varies per BallistaInfo 0-7 (not \"?\"); Kuluu Target window did not open from set_cursor_target or Tab. | survey-4ce9-w17 2026-12-03: T7 self fixture header-icon-0x037-self-t7 built (Bead kuluu-next-bauw); Kuluu id-target tooling gap filed as kuluu-next-7ooz",
+   "state": "scored 2026-12-03 survey-4ce9-w34 (lock mixed2 B1 member 797, docs/lock-bundle-mixed2-paired-observations-20261203-w34.json): paired nb0-nb7, nbt7, nbt7g; Kuluu target selected by Tab with facing (ak76 tooling not needed); hud row holds the result",
    "residual_of": "world-render: Target window header icon: Ballista BallistaInfo 0-7 shield and wyvern/griffon replacing the new-adventurer flag",
-   "needs": "kuluu-next-ak76",
-   "reachability": "synthetic-provider: nameplate-0x00d-remote-alleg6-bi0..bi7; select the remote by id"
+   "reachability": "synthetic-provider: nameplate-0x00d-remote-alleg6-bi0..bi7; select the remote by id",
+   "scorecard_rows": [
+    "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)"
+   ]
   },
   {
    "family": "content",
