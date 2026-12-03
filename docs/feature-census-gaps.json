@@ -4676,7 +4676,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON/OFF/suppressed paired 2026-12-02 (survey-lock1, docs/ak76-lock1-paired-observations-20261202.json G1: reference follows self 0x037, Kuluu token unimplemented); 0x053 messages 219/227 carrier unidentified; Petra-held Sprint gate needs a character with Sprint (kuluu-next-f6s0.27.2.15); Scout/Sprint/Petra location cases open",
+   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON/OFF/suppressed paired 2026-12-02 (survey-lock1, docs/ak76-lock1-paired-observations-20261202.json G1: reference follows self 0x037, Kuluu token unimplemented); 0x053 messages 219/227 carrier unidentified; Petra-held Sprint gate needs a character with Sprint (kuluu-next-f6s0.27.2.15); Scout/Sprint/Petra location cases open | survey-f8a8-w103 2026-12-03: Scout lines by Petra and allegiance, Petra icon x 3/x 0 and <petra> at 0 paired; 0x053 messages 219/227 carrier (kuluu-next-f6s0.27.2.20) and command gate (gap \"Ballista: Scout location with and without a Petra\") remain",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -4719,7 +4719,10 @@
     "instances: Ballista: zone text name placeholders with a zero parameter (7384-7387, 7396) (synthetic provider)",
     "combat: Ballista: battle messages 124, 399 and 65, self and other (synthetic provider)",
     "combat: Ballista: battle message 133 with no ability name (synthetic provider)",
-    "instances: Ballista: system messages 209-215 and 229 (synthetic provider)"
+    "instances: Ballista: system messages 209-215 and 229 (synthetic provider)",
+    "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: scoreboard shield and Petra icon 'x 3' and 'x 0' under allegiance 3, hidden under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+    "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)"
    ],
    "needs": "kuluu-next-ak76"
   },
@@ -7478,14 +7481,14 @@
   },
   {
    "family": "status",
-   "scenario": "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
+   "scenario": "Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
    "basis": "Square Enix November 2026 version update and pinned locked Status menu. Paired acceptance includes keyboard and controller two-column navigation when unlocked.",
    "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
    "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
    "owner_bead": "kuluu-next-f6s0.27.2.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-e1c4 zz60: Celestite Tank type view observed on the reference (existing missing row updated); 0x08F zero, probe and slot fixtures not run. Earlier: partial: static research only (9d47e4fd); paired trial kuluu-next-f6s0.27.2.5 open",
+   "state": "scored survey-f8a8-w103 2026-12-03: 0x08F zero, probe and slots fixtures paired; residual \"Trust Ascension: Faith Points, Celestite registration and slot expansion\"",
    "triage": {
     "fixture_group": "retail-only-content",
     "reachable_on_xi_trial": "no: no Trust Ascension storage or command on LSB (row status: Master Levels and Trust Ascension pages with the unlocks, excluded)",
@@ -7517,9 +7520,10 @@
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): s2c 0x08E (0x100e51b0) and 0x08F (0x100e5290); layouts fe_main (opener 0x1014cb40), fe_equip, fe_inven, fp_cat, fp_cat2, fp_info. trust-ascension-* fixtures exist; trial in lock bundle kuluu-next-ak76. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x08F layout: owned 256-bit mask @0x04 (item 29424+n); Kind u8 at 0x24+20k and Equipped u8[10] at 0x2E+20k for categories k 1..6; 0x24-0x37 unread. Celestite selection sends c2s 0x0C5. New fixture trust-ascension-equipment-0x08f-slots on kuluu-next-f6s0.27.2.5. Kuluu has no 0x08E/0x08F decode.",
    "observation_2026_12_02": "survey-e1c4-zz4 static research docs/trust-ascension-research-20261202.md (9d47e4fd): full client surface in 30261102_0 (fe_main, fe_equip, fe_inven, new in ROM/119/51.DAT); Status row rule, 0x08F/0x0C5/0x0C6 contracts, slot expansion via RoE 1093/1094; Beads kuluu-next-f6s0.27.2.5.1 kuluu-next-f6s0.27.2.5.2 kuluu-next-f6s0.27.2.5.3 kuluu-next-f6s0.27.2.5.4 kuluu-next-f6s0.27.2.5.5; trial on kuluu-next-f6s0.27.2.5 (bundle 4y3c) | survey-e1c4-zz14 ak76 hold (85831b37): reference Trust Ascension window opened; Kuluu missing. Faith Points, registration and c2s 0x0C5/0x0C6 still unobserved. | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): Celestite Tank type view observed on the reference (existing missing row updated); 0x08F zero, probe and slot fixtures not run",
    "scorecard_rows": [
-    "status: Status > Trust Ascension window with the unlock: category list and Celestite pane"
+    "status: Status > Trust Ascension window with the unlock: category list and Celestite pane",
+    "status: Status > Trust Ascension type editor from s2c 0x08F zero, probe and slots fixtures, inside and outside the Mog House (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-ak76"
+   "observation_2026_12_03": "survey-f8a8-w103 2026-12-03 docs/lock-bundle-ak76-paired-observations-w103-20261203.json: reference editor filled from each fixture; Kuluu opens no window"
   },
   {
    "family": "status",
@@ -12945,7 +12949,7 @@
    "owner_bead": "kuluu-next-fk50.46",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-e1c4 zz60: marker look paired; in-place model change and status 2/3/7 gate not run. Earlier: partial: static rule recorded (docs/temenos-qqq-marker-research-20261202.md, zz50 a703126e): pinned data has no Temenos-only colour, colour follows server model id (2423 amber Logging sparkle); paired trial kuluu-next-fk50.46.1 in lock bundle kuluu-next-ak76; size/colour defect on kuluu-next-f6s0.29.1",
+   "state": "scored survey-f8a8-w103 2026-12-03: in-place change 2423/1336 and status 2/3/7 gate paired; residual \"Temenos Limbus: ??? marker models 2424 and 2422 and the 2423 to 2424 in-place change\"",
    "reason": "The official update reports a display-color change for ??? in Temenos. Identify the exact marker, material, viewing conditions and targetable state in the pinned reference before comparing Kuluu.",
    "evidence": "Official retail update only. No pinned reference observation or paired Kuluu render is recorded. Local provider has one candidate ??? actor 16929269/model 2423 without fixed position; the reference arrival-area query published only the player. This neither proves absence elsewhere nor identifies the official marker condition. See kuluu-next-fk50.46.",
    "triage": {
@@ -12963,10 +12967,11 @@
    },
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): model 2423 via generic 0x00E (0x1009b550); colour probably model or effect data selected by the animation byte (unconfirmed). DATs post-update. Fixture temenos-qqq-0x00e; no row exists.",
    "scorecard_rows": [
-    "world-render: Temenos ??? marker after s2c 0x00E (model 2423): marker model and green '???' name label (synthetic)"
+    "world-render: Temenos ??? marker after s2c 0x00E (model 2423): marker model and green '???' name label (synthetic)",
+    "world-render: Temenos ??? marker in-place model change 2423 to 1336 and back (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Temenos ??? marker model 2423 with status 2, 3 and 7: sparkle hidden and not targetable (synthetic provider, not LSB-produced behaviour)"
    ],
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): marker look paired; in-place model change and status 2/3/7 gate not run",
-   "needs": "kuluu-next-ak76"
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): marker look paired; in-place model change and status 2/3/7 gate not run"
   },
   {
    "family": "content",
@@ -13099,7 +13104,7 @@
    "owner_bead": "kuluu-next-f6s0.27.70",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-e1c4 zz60: AEP menus, spend dialog and refresh paired; outside-Mog-House and c2s 0x0C1 capture not run. Earlier: partial: static rule recorded (docs/trust-ascension-spend-research-20261202.md, zz51 0b26c023); mechanism Beads kuluu-next-f6s0.27.70.1, kuluu-next-f6s0.27.70.2, kuluu-next-f6s0.27.70.3, kuluu-next-f6s0.27.70.4, kuluu-next-f6s0.27.70.5; paired trial kuluu-next-f6s0.27.70.6 in lock bundle kuluu-next-ak76",
+   "state": "scored survey-f8a8-w103 2026-12-03: outside-Mog-House refusal and c2s 0x0C1 paired; earlier zz60 menus and spend dialog",
    "reason": "The updates add stat, combat-skill and magic-skill upgrades bought with alter ego points. Record category selection, cost, confirmation, balance change and resulting alter ego values.",
    "evidence": "Official retail update only. The pinned client, unlock state and paired Kuluu results remain unverified.",
    "triage": {
@@ -13128,10 +13133,11 @@
    },
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76.",
    "scorecard_rows": [
-    "status: Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)"
+    "status: Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)",
+    "status: Status > Trust Ascension > Alter Ego Points outside the Mog House and the c2s 0x0C1 spend request (synthetic provider, not LSB-produced behaviour)"
    ],
    "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): AEP menus, spend dialog and refresh paired; outside-Mog-House and c2s 0x0C1 capture not run",
-   "needs": "kuluu-next-ak76"
+   "observation_2026_12_03": "survey-f8a8-w103 2026-12-03 docs/lock-bundle-ak76-paired-observations-w103-20261203.json: c2s 0x0C1 c104ef0108002169 and 0x08E echo; refusal line outside"
   },
   {
    "family": "delivery",
@@ -13639,7 +13645,7 @@
    "owner_bead": "kuluu-next-f6s0.21.3",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored survey-f8a8-w103 2026-12-03: slot 42 development objective paired (reference lists it in Current, Kuluu has no window)",
    "evidence": "https://forum.square-enix.com/ffxi/threads/64115-May-11-2026-%28JST%29-Version-Update; observed and unobserved branches recorded in kuluu-next-f6s0.21.3.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -13660,10 +13666,10 @@
     }
    },
    "scorecard_rows": [
-    "quests-roe: Records of Eminence > Current list with count"
+    "quests-roe: Records of Eminence > Current list with count",
+    "quests-roe: Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)"
    ],
-   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x111 (0x100990e0) slots 43-62 fill the same Current list; fixtures roe-activelog-0x111-development-slot42 and -empty (bundle kuluu-next-ak76).",
-   "needs": "kuluu-next-ak76"
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x111 (0x100990e0) slots 43-62 fill the same Current list; fixtures roe-activelog-0x111-development-slot42 and -empty (bundle kuluu-next-ak76)."
   },
   {
    "family": "npc",
@@ -13818,13 +13824,13 @@
   },
   {
    "family": "quests-roe",
-   "scenario": "Vana’Bout: active objectives, Plaudits and personal reward selection",
+   "scenario": "Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
    "basis": "Official Vana’Bout campaign description; discovery lead, not pinned executable behavior",
    "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
    "owner_bead": "kuluu-next-f6s0.21.4",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: 2026-12-02 survey-e1c4 zz60: Plaudits header paired; Vana'Bout row stayed dim in the reference with fixture values, list and detail unreached (unlock condition unknown, f6s0.21.4.2). Earlier: partial: static research docs/vanabout-research-20261202.md; paired trial kuluu-next-f6s0.21.4.2 on lock bundle ak76",
+   "state": "scored survey-f8a8-w103 2026-12-03: list, slot 43 detail, hold prompt and fixed VBD row paired; residual \"Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)\"",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.21.4 for scope and trial prerequisites.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -13853,9 +13859,9 @@
     "quests-roe: Quests > Vana'Bout objective list with progress bars",
     "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
     "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
-    "quests-roe: Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)"
-   ],
-   "needs": "kuluu-next-ak76"
+    "quests-roe: Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
+    "quests-roe: Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "npc",
@@ -16842,7 +16848,7 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed).",
+   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -17828,7 +17834,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 2026-12-02 survey-ak2: the mode 3 Rook and no-Rook packet is paired under the parent row. A Petra-dependent Scout gate was not observed: no fixture or trial varies Petra possession for Scout.",
+   "state": "partial: survey-f8a8-w103 2026-12-03: PetraCount 3, PetraCount 0 and allegiance 0 paired; Petra does not gate the Scout line in the reference. The Sprint and Scout command entries (route_w83) and the Petra-held command gate (kuluu-next-f6s0.27.2.15) are not run.",
    "reason": "Trial the flagged 0x0E6 Scout packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -17839,7 +17845,12 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76",
     "route_w83": "survey-f8a8-w83 2026-12-03: Petra possession is client state (0x0E6 mode 2 PetraCount, client +0x27c), not an item. New fixtures ballista-0x0e6-mode2-petra3 and -petra0 set it. Run !setallegiance 3 in Jugner Forest, inject petra3, check /echo <petra>, the Sprint and Scout entries and the mode 3 Scout line, then inject petra0 and repeat, with !setallegiance 0 as the control. The Conflict predicate and the effect of gate code 0x17 are unobserved; server Petra rules stay server-side. Bundle kuluu-next-ak76."
    },
-   "needs": "kuluu-next-ak76"
+   "needs": "kuluu-next-ak76",
+   "scorecard_rows": [
+    "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+    "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "observation_2026_12_03": "survey-f8a8-w103 2026-12-03 docs/lock-bundle-ak76-paired-observations-w103-20261203.json: Scout lines and <petra> paired; command entries not run"
   },
   {
    "family": "instances",
@@ -18080,7 +18091,7 @@
    "owner_bead": "kuluu-next-ucg3.19.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored survey-f8a8-w103 2026-12-03: downstream loss 0.2/0.6/0.9 and delay 200/1000 ms paired through scripts/fault_proxy.py; residual \"Network indicator: percentage under jitter, upstream loss, blackholes and zone change\"",
    "reason": "Stage loss and delay on the trial link and read the percentage on both clients.",
    "residual_of": "status: Network indicator: percentage at baseline, first zone-loading frame and downstream silence",
    "triage": {
@@ -18091,7 +18102,10 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 572: ucg3.19.3 in lock bundle kuluu-next-ak76",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: No packet fixture. Route is a private lock backend with scripts/fault_proxy.py (recipe docs/network-indicator-research-20261202.md lines 141-182, docs/provider-gap-staging-recipes-20261202.md gap 572). Trial Bead kuluu-next-ucg3.19.3 in bundle kuluu-next-ak76; run it last in the hold because it rewrites zone_settings."
    },
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "status: Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)"
+   ],
+   "observation_2026_12_03": "survey-f8a8-w103 2026-12-03 docs/lock-bundle-ak76-paired-observations-w103-20261203.json: reference -6/+12 per 3 s rule confirmed at loss 0.9; Kuluu send_health differs (kuluu-next-ucg3.19.2)"
   },
   {
    "family": "npc",
@@ -19080,7 +19094,7 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn).",
+   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lock-server",
@@ -19335,7 +19349,7 @@
    "owner_bead": "kuluu-next-vxne.44",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-03 survey-19ec-sl1; client-initiated removal is matched, server-initiated unlock not observable on xi-trial",
+   "state": "scored survey-f8a8-w103 2026-12-03",
    "residual_of": "Style Lock: alternate equipment appearance for wearer and observer without zoning",
    "triage": {
     "fixture_group": "lock-server",
@@ -19343,8 +19357,12 @@
     "staging": "Static wearer with an alternate body; inject s2c 0x11B byte +4 = 0; record Config Misc. 3 readback and wearer and observer looks in both clients.",
     "kuluu_state": "partial: kuluu/src/view_native/style_lock.rs"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "config: Style Lock: Config Misc. 3 readback after s2c 0x11B unlock (byte +4 = 0) and relock (1) (synthetic provider, not LSB-produced behaviour)",
+    "config: Style Lock: wearer and observer looks after s2c 0x11B unlock (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "needs": "kuluu-next-ak76",
+   "observation_2026_12_03": "survey-f8a8-w103 2026-12-03 docs/lock-bundle-ak76-paired-observations-w103-20261203.json: looks matched; Misc. 3 readback different (kuluu-next-vxne.46)"
   },
   {
    "family": "map",
@@ -19695,6 +19713,62 @@
    "residual_of": "Config > Global: Chat Language Filter on yell and shout",
    "scorecard_rows": [],
    "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under jitter, upstream loss, blackholes and zone change",
+   "basis": "Residual of the scored gap \"Network indicator: percentage under controlled packet loss and added delay\" (survey-f8a8-w103 2026-12-03)",
+   "existing_row": null,
+   "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments); lock server with scripts/fault_proxy.py",
+   "owner_bead": "kuluu-next-ucg3.19.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "reason": "Run the remaining ucg3.19.3 schedule (jitter, c2s loss, blackholes, disconnect timeout, zone change) and read the percentage on both clients.",
+   "residual_of": "status: Network indicator: percentage under controlled packet loss and added delay",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension: Faith Points, Celestite registration and slot expansion",
+   "basis": "Residual of the scored gap \"Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House\" (survey-f8a8-w103 2026-12-03)",
+   "existing_row": null,
+   "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
+   "owner_bead": "kuluu-next-f6s0.27.2.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split survey-f8a8-w103 2026-12-03; needs a c2s 0x0C5 reply fixture and Faith Points staging",
+   "reason": "Register Celestite inside the Mog House, record c2s 0x0C5 and the server reply, Faith Points and slot expansion on both clients.",
+   "residual_of": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "basis": "Residual of the scored gap \"Vana’Bout: active objectives, Plaudits, objective detail and removal prompt\" (survey-f8a8-w103 2026-12-03)",
+   "existing_row": null,
+   "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "open: split survey-f8a8-w103 2026-12-03; reward selection (Coordinator Moogle event 404) and a full hold were not run",
+   "reason": "Hold Yes to completion and record c2s 0x10D; open the Coordinator Moogle reward menu on both clients.",
+   "residual_of": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos Limbus: ??? marker models 2424 and 2422 and the 2423 to 2424 in-place change",
+   "basis": "Residual of the scored gap \"Temenos Limbus: display the updated color for ??? markers\" (survey-f8a8-w103 2026-12-03)",
+   "existing_row": null,
+   "reachability": "No provider: LSB upstream Temenos has empty npc and mob tables in IDs.lua, and none of the 36 battlefield scripts are for Temenos or Limbus. Needs a GM-placed 16929269 (model 2423) on an isolated server with varied animation bytes, or a replay of a retail 0x00E.",
+   "owner_bead": "kuluu-next-fk50.46.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "reason": "Inject marker-gate-0x00e models 2424 and 2422 and an in-place 2423 to 2424 change; record sparkle colour and targeting on both clients.",
+   "residual_of": "world-render: Temenos Limbus: display the updated color for ??? markers",
+   "needs": "kuluu-next-ak76"
   }
  ]
 }

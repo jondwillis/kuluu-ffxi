@@ -23417,7 +23417,7 @@
    "scenario": "Quests > Vana'Bout objective list with progress bars",
    "status": "missing",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout (reference frames q1-r..q15-r)",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout (reference frames q1-r..q15-r) | docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (survey-f8a8-w103 2026-12-03): list repeated with orb icons and bars 1/3 and 6/1000; Kuluu missing",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows the Vana'Bout objective list with progress bars. Kuluu Quests prints 'This command is not available yet.' Missing feature. zz67: reference lists slots 43-62 in a top-left window with 7 visible rows, a progress bar and count per row and state colours; Kuluu has no Quests window."
@@ -23427,7 +23427,7 @@
    "scenario": "Vana'Bout objective detail with progress and the select-and-hold removal prompt",
    "status": "missing",
    "bead": "kuluu-next-f6s0.21.1",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (survey-f8a8-w103 2026-12-03): with fixtures 0x110 and 0x111 slots 43-62 the reference slot 43 detail shows 1/3, 1000 Spa. 5000 EXP and (Not Repeatable); the hold prompt starts on No and an early release resets the gauge. Kuluu has no Quests window.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows detail text, 1/3 progress and 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' Kuluu has no RoE window. c2s 0x10D not captured."
@@ -28789,6 +28789,125 @@
    "reason": "Reference half observed (w101): the term is masked in shout and yell with the sender kept. Kuluu received view not captured; reopened by survey-962a 2026-12-03 until a paired Kuluu capture exists.",
    "family": "config",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: Config Misc. 3 readback after s2c 0x11B unlock (byte +4 = 0) and relock (1) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-vxne.46",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Misc. 3 reads Normal after the unlock packet and Static after the relock packet, with no c2s reply. Kuluu stays Static: it has no 0x11B consumer."
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: wearer and observer looks after s2c 0x11B unlock (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.44",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json style-lock-0x11b (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason": "Both clients keep the locked Robe look for the wearer, and the observer still sees it after more than 95 s."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Current shows 1/30 and 'Unlocking Alter Ego Points' with a 0/1 bar. Kuluu Quests prints 'This command is not available yet.'"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.4.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens no Remove prompt for VBD rows, while slot 43 offers it. Kuluu has no Quests window."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.3",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'The nearest Rook is 23[Ym], dir: E.'/'dir: N.' and 'There are no Rooks nearby.' in all three states; Petra does not gate the line. Kuluu prints none."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard shield and Petra icon 'x 3' and 'x 0' under allegiance 3, hidden under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the 0-0 shield with flag and Petra icon x 3 or x 0, and hides it under allegiance 0. Kuluu draws no HUD."
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference /echo prints 0 for PetraCount 0 and leaves <petra> unexpanded under allegiance 0. Kuluu prints the literal token in every state."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos ??? marker in-place model change 2423 to 1336 and back (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference removes the sparkle and shows the green '???' label for 1336. Kuluu shows the label but keeps the sparkle and halo at 3 s and 8 s. The change back to 2423 matches."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos ??? marker model 2423 with status 2, 3 and 7: sparkle hidden and not targetable (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the sparkle and /targetnpc selects the Temenos Furnace. Kuluu draws the sparkle; it selects nothing for status 2 and 3 and selects ??? for status 7."
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json network-loss-delay (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference stays 100 % except one dip at loss 0.9 (94 to 64 in -6 steps every 3 s, then +12 to 100). Kuluu send_health swings 0-100 % at loss 0.6 and 0.9 and reads 0-67 % at 1000 ms delay."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension > Alter Ego Points outside the Mog House and the c2s 0x0C1 spend request (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.70.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json trust-ascension-aep (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Yes sends c2s 0x0C1 category 8 and the 0x08E echo refreshes the view; outside, rows are grey and Enter prints the Mog House refusal. Kuluu opens no Trust Ascension window."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension type editor from s2c 0x08F zero, probe and slots fixtures, inside and outside the Mog House (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json trust-ascension-0x08f (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference fills the type editor and Celestite list from each fixture and refuses changes outside the Mog House without a c2s 0x0C5. Kuluu opens no window."
   }
  ]
 }
