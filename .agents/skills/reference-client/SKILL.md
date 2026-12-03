@@ -214,6 +214,8 @@ Treat OS-window capture and internal backbuffer capture as separate capabilities
 Require advancing `xi.ui.capture_result()` serials, successful readbacks, and inspected fresh pixels before relying on that path.
 Zone readiness can precede actor loading. Inspect required subjects before scenario inputs; early zone-entry images do not establish model readiness.
 Confirm each getter's scope; an absent actor target does not exclude a scene-object selection.
+Read Config option values and the model-pass counter with `python3 scripts/reference_readback.py --port PORT --option 0x3c --models`.
+It is read-only and refuses an unrecorded reference commit, game build, or code signature.
 
 Match MCP or the direct control adapter to the owned process and control port.
 A default-port connection may reach another session; do not send a probe merely because that endpoint responds.
