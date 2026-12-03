@@ -8,6 +8,11 @@
 -- come from ROM/21/45.DAT. Parameters are named in the registry entry.
 -- Selectors are per-player local variables set with GM chat, for example
 -- !exec player:setLocalVar('synS', 1). Talk uses preset synS and an update reply uses synU.
+-- Inspection list (kuluu-next-f6s0.28.22): the client's option-3 update (the Yes answer at the 'Have the moogle check?' query) is
+-- answered with server message packets and a count when synI is set: 1 one item, 2 four items, 3 none (count 0, the
+-- client then prints its own 'Wait...I can't take anything you have.'), 99 the item ids in synI0..synI3 (0 skips a slot).
+-- Message ids are the Port Bastok dialog strings 14212 'I can take the following:' and 14213 'Your <item>.' (ROM/25/45.DAT,
+-- San d'Oria 12258/12259 + 1954). Item ids are LSB item.lua Dancer's pieces. With synI at 0 the earlier synU reply applies.
 -- With synS at 0, synE and synP0..synP7 give a free probe. With every selector at 0 each Talk starts the next default step (cycle table).
 -----------------------------------
 ---@type TNpcEntity
@@ -31,6 +36,15 @@ local talk = {
 local upd = {
     { p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- all zero
     { p = { 1, 0, 0, 0, 0, 0, 0, 0 } }, -- p0 = 1
+}
+
+-- Inspection lists by synI preset. The message ids are Port Bastok (zone 236) dialog strings.
+local inspectHead = 14212 -- I can take the following:
+local inspectItem = 14213 -- Your <item>.
+local inspect = {
+    { 16138 }, -- Dancer's Tiara +0 (male)
+    { 16138, 14578, 15002, 15659 }, -- Dancer's Tiara, Casaque, Bangles, Tights (male)
+    {}, -- no item: count 0
 }
 
 -- Default steps when synS and synE are 0: each Talk starts the next step of this list, cycling per player.
@@ -75,6 +89,27 @@ end
 -- Reply to a client event update with eight parameters: preset synU, or synU0..synU7 when synU is 99.
 -- With synU at 0 no reply is sent.
 entity.onEventUpdate = function(player, csid, option, npc)
+    local si = player:getLocalVar('synI')
+    if si > 0 and option == 3 then
+        local items = inspect[si]
+        if si == 99 then
+            items = {}
+            for i = 0, 3 do
+                local id = player:getLocalVar('synI' .. i)
+                if id > 0 then
+                    items[#items + 1] = id
+                end
+            end
+        end
+        if items and #items > 0 then
+            player:messageSpecial(inspectHead)
+            for _, id in ipairs(items) do
+                player:messageSpecial(inspectItem, id)
+            end
+        end
+        player:updateEvent(items and #items or 0, 0, 0, 0, 0, 0, 0, 0)
+        return
+    end
     local s = player:getLocalVar('synU')
     local p = nil
     if s == 99 then

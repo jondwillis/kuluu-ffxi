@@ -22,6 +22,7 @@
     "packet-injection": "A packet recipe (opcode, size, field offsets, values, layout source). The tool encodes it into packets/<fixture>.bin; the player under test types !inject synthetic/<fixture>.bin in each client.",
     "event-overlay+packet-injection": "Both mechanisms in one scenario.",
     "not-yet-producible": "No fixture can be written yet; the reason names the missing research or the server-side mechanism outside the map server.",
+    "command-overlay": "A Lua GM command script bind-mounted as a new file under /server/scripts/commands. It replaces a GM !exec line that is longer than the 130-byte chat limit. The command loads at map start, so a map restart follows `stage`.",
     "gm-command": "GM commands typed in each client (for example !cs, !zone, !setmusic). No mount and no packet; the registry records the exact commands and staging.",
     "packet-serve": "A packet recipe that a map-server shim sends as the answer to a client request. The derived shim image holds the module; `shim enable <id>` selects the fixture and `shim disable` restores LSB. `!inject` also accepts the same packet file.",
     "lobby-shim": "A lobby-server shim in the derived shim image. `shim enable <id> --code N` makes the character select answer with loginErrors code N; `shim disable` restores LSB.",
@@ -6201,9 +6202,10 @@
       },
       "events": {
         "trigger": "With synS, synE and synU at 0: the earlier cycling default (479, 480). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
-        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
+        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout.",
+        "inspect": "synI set: the option-3 update (Yes at 'Have the moogle check?') is answered with messageSpecial 14212 ('I can take the following:'), messageSpecial 14213 with an item id per item ('Your <item>.'), then updateEvent(count). synI 1 = Dancer's Tiara 16138; 2 = 16138, 14578, 15002, 15659; 3 = none (count 0, client prints 14215); 99 = ids in synI0..synI3. Use with talk preset 6 or 7 (480 on cooldown, flags 5)."
       },
-      "layout_source": "Ancestry Moogle 17744239 carries events 479 and 480 only (block 242) in ROM/21/45.DAT, SHA256 c0e6dbad530f4645e2a35d92930ada37721c052caef47d65c426515a037adea8, game 30261102_0; zone 236 strings 14179-14207. Params for 479 and 480 follow the image LSB race-change handler as trial input; the gender-change equipment inspection events are not in this actor block. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
+      "layout_source": "Ancestry Moogle 17744239 carries events 479 and 480 only (block 242) in ROM/21/45.DAT, SHA256 c0e6dbad530f4645e2a35d92930ada37721c052caef47d65c426515a037adea8, game 30261102_0; zone 236 strings 14179-14207. Params for 479 and 480 follow the image LSB race-change handler as trial input; the gender-change equipment inspection events are not in this actor block. Inspection reply: Port Bastok dialog strings 14212 and 14213 read from ROM/25/45.DAT (SHA256 916ceb1213d70c164739712b9f7d9087500fa61b82f2b10abbc58dd76bb642f1), equal to San d'Oria 12258 and 12259 plus 1954 per docs/ancestry-moogle-research-20261202.md section 5; item ids from LSB 73e01519 scripts/enum/item.lua; survey-4ce9-w18 2026-12-03. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
       "staging": {
         "zone": 236,
         "pos": [
@@ -6214,7 +6216,7 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No gender-change equipment list.",
+      "limits": "The inspection list needs synI (see events.inspect); it is a synthetic reply, not LSB behaviour. No trade, exchange or race change is applied.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "The gender-change equipment inspection has no event in the pinned actor block beyond 479 and 480; presets 3 to 7 reuse the image race-change layout as trial input, not as behaviour authority. Other zones (232 actor 17727687 events 832/833, 239 actor 17756513 events 579/580) are not mounted.",
       "lock_bundle": "kuluu-next-9mxi",
@@ -6340,6 +6342,30 @@
             }
           }
         ],
+        "inspect": [
+          {
+            "n": 1,
+            "name": "synI 1: one item, Dancer's Tiara (male) 16138",
+            "items": [
+              16138
+            ]
+          },
+          {
+            "n": 2,
+            "name": "synI 2: four items, Dancer's Tiara, Casaque, Bangles, Tights (male)",
+            "items": [
+              16138,
+              14578,
+              15002,
+              15659
+            ]
+          },
+          {
+            "n": 3,
+            "name": "synI 3: no item, count 0 (client prints message 14215)",
+            "items": []
+          }
+        ],
         "update": [
           {
             "n": 1,
@@ -6374,7 +6400,50 @@
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> ancestry-moogle-talk-479-480",
         "!exec player:setLocalVar('synS',3)  (479 with race 1, face 0, size 1, hair 0, 86400 s left); 4 for race 5; 5 to 7 for 480 refusals",
+        "!exec player:setLocalVar('synS',6) and player:setLocalVar('synI',2) (inspection list of four items; synI 1 one item, 3 none), Talk, answer Yes at 'Have the moogle check?'; reset with player:setLocalVar('synI',0)",
         "!exec player:setLocalVar('synS',1) then 2 to compare the zero-parameter events; synS 0 restores the 479 then 480 cycle"
+      ]
+    },
+    {
+      "id": "valentione-spawn-230",
+      "kind": "command-overlay",
+      "census_gaps": [
+        "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.1.1",
+      "zone": {
+        "id": 230,
+        "name": "Southern San d'Oria"
+      },
+      "overlay": {
+        "file": "fixtures/valentione-spawn-230/synvalentione.lua",
+        "mount": "/server/scripts/commands/synvalentione.lua"
+      },
+      "commands": [
+        "!zone 230 then !pos -150 -2 60 230 (about 10 yalms east of the model 1293 decoration at -160.3, -2.0, 54.3)",
+        "!synvalentione    # setStatus(NORMAL) on 17719826 and 17719827 (model 1293) and the Valentione NPCs 17719656..17719659",
+        "!synvalentione dyn    # same, plus one dynamic model 1293 NPC 2 yalms east of the GM (insertDynamicEntity, nil-checked)",
+        "!synvalentione off    # setStatus(DISAPPEAR) on every shown actor and the dynamic one"
+      ],
+      "layout_source": "Published actors from LSB 73e01519 data/zones/southern_san_doria/npcs.yaml: 17719826 at (-160.309, -2.0, 54.277) and 17719827 at (123.96, 0.0, 74.165), model 1293, entity_flags 2075, name_vis 104; Valentione Single 17719656 (129, 0, 74), 17719657 (-160, -2, 54), 17719658 (22.957, 2.101, 5.204), 17719659 (-260.502, -3.601, 114.618), each with an equipped look. Positions of the Valentione NPCs beside the model 1293 decorations are the placement evidence of docs/survey-485f-h10-decoration-models-20261201.json. The image has no Valentione_Single script, so the actors are inert once shown. The dynamic route copies the insertDynamicEntity parameters of scripts/events/starlight_celebration.lua (name of five spaces, look = model, entityFlags 2075) and the CZone.lua dynamicEntityParams spec; the old failure came from reading actor 530 through the reference `entities` command, which hides nameless actors (docs/provider-gap-staging-recipes-20261202.md, gap 576), so the check is game.entity(530,...). survey-4ce9-w18 2026-12-03, static only; no client or server run.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -150.0,
+          -2.0,
+          60.0,
+          192
+        ],
+        "note": "Run !synvalentione after the zone-in and the second in-zone !pos. Adjust the heading until the decoration is in view. Read actor 530 with the reference control port lua game.entity(530,'Name') and 'Render.Flags0', not the entities command."
+      },
+      "limits": "Shows the published actors and one dynamic copy. The Valentine's Day date gate (per-NPC 0x00E) is not reproduced and no event or dialogue exists for the Valentione NPCs. Use it only under server:lock. The command exists in the running map until the next map restart; run `off` before release.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "`dyn` adds a dynamic model 1293 NPC; the published actors keep the yaml models and positions. The model 1293 and Valentione looks are compared in both clients by the paired trial only.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py stage, then docker compose -p xi-survey restart map (the command file loads at map start)",
+        "!zone 230, !pos -150 -2 60 230, a second !pos, then !synvalentione",
+        "!synvalentione dyn for the dynamic route; !synvalentione off before the lock release"
       ]
     },
     {
@@ -26255,7 +26324,7 @@
       "fixture_group": "vendor-exchange-synthetic",
       "fixture_kind": "event-overlay",
       "fixture": "ancestry-moogle-talk-479-480",
-      "route": "Overlay on the Port Bastok Ancestry Moogle cycling events 479 and 480."
+      "route": "Overlay on the Port Bastok Ancestry Moogle events 479 and 480. Set synS 6 and synI 1 to 3 (or 99 with synI0..synI3) so the option-3 update returns messages 14212 and 14213 per item and the count (inspection list)."
     },
     {
       "scenario": "Limbus furnace: craft and reinforce equipment with area units and matter",
@@ -26454,8 +26523,9 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.1",
       "fixture_group": "seasonal-event-provider",
-      "fixture_kind": "not-yet-producible",
-      "route": "GM staging under server:lock on xi-survey: !exec GetNPCByID(17719826):setStatus(xi.status.NORMAL) in zone 230, view from -150,-2,60, then restore DISAPPEAR. Needs no overlay; the seasonal gate is the per-NPC 0x00E spawn (docs/survey-485f-h6-seasonal-gate-research-20261201.json)."
+      "fixture_kind": "command-overlay",
+      "fixture": "valentione-spawn-230",
+      "route": "Under server:lock on xi-survey, in zone 230 at -150,-2,60 type !synvalentione (setStatus(NORMAL) on 17719826, 17719827 and 17719656-17719659), or !synvalentione dyn for one nil-checked dynamic model 1293 NPC; !synvalentione off restores. The seasonal gate is the per-NPC 0x00E spawn (docs/survey-485f-h6-seasonal-gate-research-20261201.json). Read actor 530 through game.entity, not the entities command."
     },
     {
       "scenario": "Adventuring Fellow: fellow speech lines from zone dialog personality groups",

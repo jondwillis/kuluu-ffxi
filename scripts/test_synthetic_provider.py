@@ -458,7 +458,8 @@ class ContentFixtures(unittest.TestCase):
                   for o in f.get('overlays', [f['overlay']] if 'overlay' in f else [])]
         self.assertEqual(len(mounts), len(set(mounts)), 'two overlays mount the same script path')
         for mount in mounts:
-            self.assertTrue(mount.startswith('/server/scripts/zones/') and mount.endswith('.lua'), mount)
+            self.assertTrue(mount.startswith(('/server/scripts/zones/', '/server/scripts/commands/'))
+                            and mount.endswith('.lua'), mount)
 
     def test_overlays_parse_as_lua(self):
         lua = require_lua(self)
@@ -1167,6 +1168,125 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
         self.assertEqual(done.stdout.split(), ['3638,1603,1,0,0,0,0,0,0', '1523,1,16,0,0,0,0,0',
                                                '723,1,17,0,0,0,0,0', '723,1,17,0,0,0,0,0'], done.stderr)
+
+
+class EventOverlayGapFixtures(unittest.TestCase):
+    """Ancestry inspection reply and Valentione spawn command for lock bundle 9mxi (survey-4ce9-w18)."""
+
+    run_mock = FellowAndGardenFixtures.run_mock
+
+    ANCESTRY = 'ancestry-moogle-talk-479-480/Ancestry_Moogle.lua'
+    INSPECT_GAP = 'Ancestry Moogle: inspect equipment affected by a gender change'
+    VALENTINE_GAP = "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them"
+
+    def test_ancestry_inspection_reply_lists_items_then_the_count(self):
+        rel = self.ANCESTRY
+        one = self.run_mock(rel, '{synI=1}', '{}', 'e.onEventUpdate(player,480,3,npc)')
+        self.assertEqual(one, ['msg 14212', 'msg 14213,16138', 'update 1,0,0,0,0,0,0,0'])
+        four = self.run_mock(rel, '{synI=2}', '{}', 'e.onEventUpdate(player,480,3,npc)')
+        self.assertEqual(four[0], 'msg 14212')
+        self.assertEqual(four[1:5], ['msg 14213,16138', 'msg 14213,14578', 'msg 14213,15002', 'msg 14213,15659'])
+        self.assertEqual(four[-1], 'update 4,0,0,0,0,0,0,0')
+        none = self.run_mock(rel, '{synI=3}', '{}', 'e.onEventUpdate(player,480,3,npc)')
+        self.assertEqual(none, ['update 0,0,0,0,0,0,0,0'])
+        custom = self.run_mock(rel, '{synI=99,synI0=16138,synI2=27681}', '{}', 'e.onEventUpdate(player,480,3,npc)')
+        self.assertEqual(custom, ['msg 14212', 'msg 14213,16138', 'msg 14213,27681', 'update 2,0,0,0,0,0,0,0'])
+
+    def test_ancestry_inspection_leaves_other_updates_and_default_untouched(self):
+        rel = self.ANCESTRY
+        look = self.run_mock(rel, '{synI=2}', '{}', 'e.onEventUpdate(player,480,2,npc)')
+        self.assertEqual(look, [''])
+        off = self.run_mock(rel, '{synU=2}', '{}', 'e.onEventUpdate(player,480,3,npc)')
+        self.assertEqual(off, ['update 1,0,0,0,0,0,0,0'])
+        cycle = self.run_mock(rel, '{}', '{}', 'e.onTrigger(player,npc) e.onTrigger(player,npc)', npc_id=17744239)
+        self.assertEqual(cycle, ['start 479,0,0,0,0,0,0,0,0', 'start 480,0,0,0,0,0,0,0,0'])
+
+    def test_ancestry_inspection_ids_match_the_registry_and_sources(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'ancestry-moogle-talk-479-480')
+        text = (provider.PROVIDER / item['overlay']['file']).read_text()
+        for number in ('14212', '14213'):
+            self.assertIn(number, text)
+            self.assertIn(number, item['events']['inspect'])
+        lists = [p['items'] for p in item['presets']['inspect']]
+        self.assertEqual(lists, [[16138], [16138, 14578, 15002, 15659], []])
+        item_lua = self.lsb('scripts/enum/item.lua')
+        for name, number in (('DANCERS_TIARA_M', 16138), ('DANCERS_CASAQUE_M', 14578), ('DANCERS_BANGLES_M', 15002),
+                             ('DANCERS_TIGHTS_M', 15659)):
+            self.assertRegex(item_lua, rf'\b{name}\s*=\s*{number},')
+        gap = {g['scenario']: g for g in registry['gaps']}[self.INSPECT_GAP]
+        self.assertIn('synI', gap['route'])
+        self.assertIn('synI', ' '.join(item['trial_commands']))
+
+    @staticmethod
+    def lsb(rel):
+        path = ROOT / 'build/lsb-server' / rel
+        return path.read_text() if path.is_file() else ''
+
+    def test_valentione_command_is_registered_and_mounted_as_a_command(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'valentione-spawn-230')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertIn('command-overlay', registry['kinds'])
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/synvalentione.lua')
+        self.assertEqual(item['lock_bundle'], 'kuluu-next-9mxi')
+        self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+        gap = {g['scenario']: g for g in registry['gaps']}[self.VALENTINE_GAP]
+        self.assertEqual((gap['fixture_kind'], gap['fixture']), ('command-overlay', 'valentione-spawn-230'))
+        self.assertIn(self.VALENTINE_GAP, item['census_gaps'])
+        for command in item['commands'] + item['trial_commands']:
+            for part in command.split('!')[1:]:
+                gm = '!' + part.split('   #')[0].split(' then')[0].split(',')[0].split(' (')[0].strip()
+                self.assertLessEqual(len(gm.encode()), 130, gm)
+
+    def test_valentione_actor_ids_match_the_published_data(self):
+        text = (ROOT / 'scripts/synthetic-provider/fixtures/valentione-spawn-230/synvalentione.lua').read_text()
+        ids = [17719826, 17719827, 17719656, 17719657, 17719658, 17719659]
+        self.assertIn('local published = { ' + ', '.join(map(str, ids)) + ' }', text)
+        yaml = self.lsb('data/zones/southern_san_doria/npcs.yaml')
+        if yaml:
+            for number in ids[:2]:
+                self.assertRegex(yaml, rf'{number}:\n\s+script: blank\n(?:.*\n){{2,4}}?\s+look:\n\s+type:\s+standard\n\s+model: 1293')
+            for number in ids[2:]:
+                self.assertRegex(yaml, rf'{number}:\n\s+script:\s+Valentione_Single')
+
+    def run_command(self, mode, zone=230, insert_nil=False):
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures/valentione-spawn-230/synvalentione.lua'
+        npc = ('local function mk(id) return {getID=function() return id end,'
+               "setStatus=function(_,s) out[#out+1]='status '..id..' '..s end} end ")
+        insert = 'nil' if insert_nil else 'mk(900001)'
+        mock_lua = (
+            "local out={} xi={status={NORMAL=0,DISAPPEAR=2},objType={NPC=2}} " + npc +
+            "function GetNPCByID(id) if id==17719827 then return nil end return mk(id) end "
+            "local zone={insertDynamicEntity=function(_,t) "
+            "out[#out+1]='insert '..t.look..' '..t.entityFlags..' '..t.namevis return " + insert + " end} "
+            "local player={getZoneID=function() return " + str(zone) + " end,getZone=function() return zone end,"
+            "getRotPos=function() return 9 end,getXPos=function() return 10 end,getYPos=function() return -2 end,"
+            "getZPos=function() return 60 end,printToPlayer=function(_,m) out[#out+1]=m end} "
+            f"local c=dofile('{script}') c.onTrigger(player,{json.dumps(mode) if mode else 'nil'}) "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_valentione_command_shows_hides_and_nil_checks_the_dynamic_insert(self):
+        shown = self.run_command(None)
+        self.assertIn('Actor 17719827 not found.', shown)
+        self.assertIn('status 17719826 0', shown)
+        self.assertEqual(shown[-1], 'Showed 5 published actors and 0 dynamic.')
+        dyn = self.run_command('dyn')
+        self.assertIn('insert 1293 2075 104', dyn)
+        self.assertIn('status 900001 0', dyn)
+        self.assertEqual(dyn[-1], 'Showed 5 published actors and 1 dynamic.')
+        nil = self.run_command('dyn', insert_nil=True)
+        self.assertIn('insertDynamicEntity returned nil: no dynamic decoration.', nil)
+        self.assertEqual(nil[-1], 'Showed 5 published actors and 0 dynamic.')
+        off = self.run_command('off')
+        self.assertIn('status 17719656 2', off)
+        self.assertEqual(off[-1], 'Hid 5 published actors and 0 dynamic.')
+        self.assertEqual(self.run_command('on', zone=231), ["Go to Southern San d'Oria (230) first."])
+        self.assertEqual('|'.join(self.run_command('bogus')), '!synvalentione [on|dyn|off]')
 
 
 class LockBundleStagingRoutes(unittest.TestCase):
