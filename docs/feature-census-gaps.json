@@ -3842,14 +3842,14 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
+   "scenario": "Config > Chat Filters: System Lv. 2 Bazaar notices on the seller",
    "basis": "docs/feature-census-october-config-chat.json",
    "existing_row": "config: Config page Chat Filters opens with reference fields",
    "reachability": "reachable",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w50 2026-12-02: not reached (sessions dropped); no countdown command in the reference, bazaar, lot and synthesis need a second actor | Earlier: partial: survey-485f-w41 2026-12-02: no /countdown command in the reference image (no output); GM !addtreasure put an item in the pool message-only, no lot result lines reached on either client; System Lv. 1-3 rows not toggled for these lines | Earlier: partial: System Lv. 1-3 'Equipment removed.' and row linking paired; Lv2 lines (s2c 0x106-0x108), Lv3 countdowns, bazaar notices and lot results open",
+   "state": "scored 2026-12-03 survey-f8a8-w94: reference seller hides the bazaar browse and leave lines with Lv. 2 ON; Kuluu draws the browse line (different needs-fix, kuluu-next-1yjl.48). Evidence docs/config-chat-filters-system-bazaar-w94-20261203.json.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: bazaar, treasure lots and synthesis run on LSB; countdown lines come from server battlefield timers (xi_map CLuaBaseEntity::countdown, GP_SERV_COMMAND_BATTLEFIELD::addCountdown)",
@@ -3866,7 +3866,7 @@
    "evidence": "Overlaps gap 'config: Config > Chat Filters battle-message categories suppress their matching lines', whose category list includes synthesis, lot and System Lv. 1-3 but not fishing results; kept separate.",
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): chat filters are a 12-byte block in c2s 0x0DB bytes 8..0x13, not config slots; System Lv is a 2-bit value (word0 byte1 bits 3-4), hence linked rows. Lv>=1 hides 'Equipment removed.' (55648 #0x44); Lv>=2 hides bazaar 0x108 enter/leave, 0x106 success/fail, 0x107 close. Lv3 countdowns, lot results (word1 bit27), others' synthesis/fishing (bit26) and the examine notice have no client reader: probably server-side. Conflicts with the client-side examine suppression assumed by kuluu-next-1yjl.48; confirm live. Recipe: lock server inject 0x108/0x106/0x107 at Lv0-3 and unequip at Lv0/1; xi-trial pair for /check, lot, synthesis, countdown.",
    "scorecard_rows": [
-    "config: Chat Filters System Lv. 1, 2 and 3 suppress 'Equipment removed.' (mode 121); OFF shows it"
+    "config: Chat Filters System Lv. 2 suppresses bazaar browse and leave notices on the seller"
    ],
    "observation_2026_12_02": "survey-e1c4-yg: ref hides 'Equipment removed.' at Lv1-3, Kuluu never hides; Lv2/Lv3 triggers not reachable on xi-trial."
   },
@@ -19370,6 +19370,31 @@
     "kuluu_state": "partial: Kuluu draws third-party lines in both windows regardless of For Others rows (kuluu-next-vxne.14)",
     "provider": "reachable"
    }
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+   "state": "open: Lv. 3 Countdowns: the reference /logout printed no countdown line within 9 s with Lv. 3 ON and the Kuluu half was not run; lot results and others' synthesis/fishing need a second actor in the treasure pool or synthesis (2026-12-03 survey-f8a8-w94)",
+   "residual_of": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: bazaar, treasure lots and synthesis run on LSB; countdown lines come from server battlefield timers (xi_map CLuaBaseEntity::countdown, GP_SERV_COMMAND_BATTLEFIELD::addCountdown)",
+    "staging": "Two leased characters; toggle System Lv. 1-3, lot results and others' synthesis/fishing results; trigger each source from the other client; compare suppression.",
+    "kuluu_state": "partial",
+    "provider": "reachable",
+    "client_contract": "lot results word1 bit27, others' synthesis/fishing bit26; System Lv. 1-3 likely the 2-bit SysMesFilterLevel in word0 (inference).",
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_xh": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
+    "survey_2026_12_01_xh2": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial, two chars. Config > Chat Filters > System Lv. set 0..3 on B (Config list remembers last page). A opens bazaar (set price, /bazaar); B browses and buys (0x105/0x106/0x107 bazaar notices). At Lv0/1 also unequip to see 'Equipment removed.'. Countdown and lot-result parts: server-only on LSB (filter bits stored via c2s 0x0DB but no consumer); exclusion candidate for those sub-parts with that reason. Others' synthesis results are filtered server-side (LSB isPacketFiltered s2c 0x070). Evidence: LSB CCharEntity::isPacketFiltered only checks others_synthesis_and_fishing_results; other chatfilter bits are stored but unused.",
+    "static_pass_h25": "2026-12-02 survey-485f-h25: a client-side level table filters system lines by level (Lv1 examines and stares; Lv2 adds the bazaar looking lines; Lv3 adds logout and shutdown countdowns and Friend List status). This corrects the earlier server-side inference. Lot results bit has no client reader and LSB does not act on it, so it may be an exclusion candidate. Others' synthesis is filtered on the server, and Kuluu never sends that bit. Recipe R4 is in artifacts/survey-485f/h25/spec.md. Source-derived and unobserved."
+   },
+   "reason": "Open: unpaired."
   }
  ]
 }

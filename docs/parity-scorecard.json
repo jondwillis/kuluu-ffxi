@@ -28332,6 +28332,16 @@
    "bead": "kuluu-next-dwfc.5.5",
    "evidence": "docs/distance-fade-r1-korroloka-paired-w93-20261203.json (survey-f8a8-w93 2026-12-03); reference pin 4cb22de baseline profile, game 30261102_0; Kuluu target/debug/kuluu saved graphics; chars Surveyref 9 / Surveynat 10, xi-trial zone 173; artifacts/survey-f8a8/w93",
    "reason": "Both clients draw no smoke puff at the sk06 emitter from 2.6 to 21.7 yalms, with the same floor (within 0.02 yalm) and scenery. The fade band between near 8 and far 12 and the kill-flag re-entry stay unobserved because there is nothing visible to fade; see the residual gaps."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters System Lv. 2 suppresses bazaar browse and leave notices on the seller",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.48",
+   "evidence": "docs/config-chat-filters-system-bazaar-w94-20261203.json; artifacts/survey-f8a8-w94/ref/p5_c.png, artifacts/survey-f8a8-w94/kuluu/d11c.png",
+   "identity": "november",
+   "reason": "Reference with Lv. 1 and Lv. 2 ON prints no browse or leave line for a buyer in the bazaar; Kuluu with Lv. 2 ON still prints the browse line.",
+   "reason_class": "needs-fix"
   }
  ]
 }

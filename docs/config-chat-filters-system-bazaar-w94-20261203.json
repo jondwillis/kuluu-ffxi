@@ -1,0 +1,29 @@
+{
+ "bead": "kuluu-next-1yjl.20",
+ "actor": "survey-f8a8-w94",
+ "date": "2026-12-03",
+ "fixture_group": "two-client-social",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "identity": "Reference: patched build /Volumes/Kuluu/src/xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, launcher baseline profile. Kuluu: target/debug/kuluu, run-client Minimum 30 FPS, isolated settings, baseline profile.",
+ "scenario": "xi-trial, Surveytwor (account 1008, reference, seller with a priced item) and Surveytwon (account 1009, Kuluu, buyer). The seller sets System Lv. rows through the Config > Chat Filters list (never database bits, highlighted row confirmed by screenshot before each toggle). The buyer targets the seller, opens the target menu, Check, then View Wares, then leaves.",
+ "reference_seller": {
+  "Lv0": "examine line, bazaar browse line and bazaar leave line all print (ref/q8.png).",
+  "Lv1_only": "examine line hidden; browse and leave lines still print.",
+  "Lv1_and_Lv2": "examine, browse and leave lines all hidden (ref/p5_c.png).",
+  "Lv1_Lv2_Lv3": "all three rows ON read back (ref/u2_c.png); a /logout on the reference printed no countdown line within 9 s and ended in the title screen, so Lv3 Countdowns is ambiguous."
+ },
+ "kuluu_seller": {
+  "Lv2_ON": "the browse line still draws (kuluu/d11c.png, burst sheet kuluu/L2a_sheet.png); Lv2 does not hide it. Rows are not linked in Kuluu (kuluu-next-1yjl.48)."
+ },
+ "result": {
+  "bazaar_notices": "different, needs-fix, kuluu-next-1yjl.48",
+  "countdowns_lv3": "open: reference /logout gave no visible countdown line; the Kuluu half was not run",
+  "lot_results_and_others_synthesis": "open: no second actor staged; LSB acts on others_synthesis only server-side"
+ },
+ "not_run": {
+  "assist": "Kuluu has no Assist send path (kuluu-next-1yjl.46, .66-.69); gap stays open.",
+  "spam": "needs prohibited.txt recipe with a lock server (bundle kuluu-next-ak76); gap stays open.",
+  "dream_bell_audio": "no paired audio capture of both clients was available; gap stays open."
+ },
+ "restore": "Surveytwor and Surveytwon rows restored from before.sql with gen_restore.py; dump diff against before.sql identical apart from chars timestamps; accounts_sessions rows for accid 1008 and 1009 deleted; both clients shut down."
+}
