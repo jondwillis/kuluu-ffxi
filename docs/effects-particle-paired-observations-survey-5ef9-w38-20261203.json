@@ -1,0 +1,26 @@
+{
+ "worker": "survey-5ef9-w38",
+ "date": "2026-12-03",
+ "server": "xi-trial",
+ "game": "30261102_0",
+ "reference": "pin 4cb22de, baseline profile",
+ "kuluu": "target/debug/kuluu (shared target, saved graphics profile, KULUU_UNFOCUSED_CONTINUOUS=1)",
+ "accounts": "sv3ref1114 (Surveythrr, char 13, reference), sv3nat1114 (Surveythrn, char 14, Kuluu)",
+ "scenarios": [
+  {
+   "gap": "Negative-life generator dis1 (North Gustaberg bonfire 1)",
+   "inputs": "!pos 500 -2 618 106 in both; frames at 0/10/60 s",
+   "reference": "No haze around the bonfire in any frame (artifacts/survey-5ef9-w38/b1_r_0.png, b1_r_10.png, b1_r_60.png; artifacts not committed)",
+   "kuluu": "No visible haze at 60 s (b1_k_0/10/60.png)",
+   "verdict": "inconclusive: control shows no haze either"
+  },
+  {
+   "gap": "Control bonfire 2 (dis2 heat haze expected)",
+   "inputs": "!pos 180 2 257 106; frames at 0/10/60 s",
+   "reference": "No visible haze (b2_r_*.png)",
+   "kuluu": "Camera inside the character after !pos, bonfire not in view (b2_k_*.png)",
+   "verdict": "inconclusive; reference shows no haze so the control fails"
+  }
+ ],
+ "limits": "Camera rotation was not controlled; bonfire 1 sat at the character's feet. A first Kuluu relaunch hit FFXI-3201 (stale session after my own kill); waited about 4 min and relaunched. Gaps dwfc.5.12, 4.7, 5.13, 4.6 not attempted (stopped after the P3 setup finding)."
+}
