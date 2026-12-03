@@ -1,0 +1,109 @@
+{
+ "identity": {
+  "worker": "survey-4ce9-w28",
+  "date": "2026-12-03",
+  "host": "JonathaMini8044.lan",
+  "kuluu_commit_at_start": "c54c9796",
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "profile": "reference baseline; Kuluu Minimum 30 FPS",
+  "server": "shared xi-trial",
+  "characters": {
+   "reference": "Surveytwor (charid 11, account sv2ref1114)",
+   "kuluu": "Surveytwon (charid 12, account sv2nat1114)"
+  },
+  "staging": "GM !pos to open void in zone 234 (Bastok Mines), performer 4 yalms ahead of observer; [ASSIST]Eligible var and RoE 1448 completed via !completerecord; bow/ammo equipped via /equip lines",
+  "restore": "DB rows for charids 11, 12 and accounts 1008, 1009 restored from artifacts/survey-4ce9-w28/db/before.sql (git-ignored); verified positions, char_vars, inventory, skills, spells, equip counts",
+  "host_load": "15.8 to 20 on 8 CPUs; second reference client not launched for that reason",
+  "limits": "No lock server, overlays or packet injection. Only one reference and one Kuluu client ran, so reference-observer and reference-receiver halves were not reached."
+ },
+ "cases": [
+  {
+   "gap": "Observer /aim with a ranged weapon equipped, and Kuluu observer /slap arm extension",
+   "owner": "kuluu-next-1yjl.13",
+   "trials": [
+    {
+     "id": "a0",
+     "setup": "reference performer, no bow, Kuluu observer",
+     "ref_performer": "mode 121 'Failed to execute command.'",
+     "kuluu_observer": "entity_emoted id 96 param 65535 plus chat 'Surveytwor readies his weapon.'"
+    },
+    {
+     "id": "a1",
+     "setup": "bow without ammo on performer",
+     "ref_performer": "mode 121 'Failed to execute command.'",
+     "kuluu_observer": "entity_emoted 96 param 65535 plus chat"
+    },
+    {
+     "id": "a1b/a1c",
+     "setup": "bow and ammo on performer",
+     "ref_performer": "self line 'readies his weapon.' accepted",
+     "kuluu_observer": "entity_emoted 96 param 17174 (bow item id) plus chat"
+    },
+    {
+     "id": "a2",
+     "setup": "bow on Kuluu observer only, performer none",
+     "ref_performer": "mode 121 failed",
+     "kuluu_observer": "entity_emoted 96 param 65535 plus chat; observer pose montage m_a2.png"
+    },
+    {
+     "id": "c1",
+     "setup": "reference performer /slap, Kuluu observer",
+     "ref_performer": "self line 'slaps his own face.'",
+     "kuluu_observer": "entity_emoted id 17 param 0 plus chat 'Surveytwor slaps his own face.'"
+    }
+   ],
+   "verdict": "partial",
+   "result": "Kuluu observer receives /aim as emote 96 whose param carries the performer bow item id (17174), or 65535 with none. The reference performer needs a ranged weapon and ammo, otherwise /aim fails locally, yet the server still relays emote 96 to the observer. Kuluu receives /slap as emote 17, so the arm extension is a received emote. Reference-observer halves (bow on performer only, bow on observer only) and pose comparison against the reference were not reached.",
+   "residual": "Needs a second reference client as observer to compare the ranged-slot pose and the slap arm on the reference side.",
+   "evidence": "artifacts/survey-4ce9-w28/res_a*.json, res_c1_slap_ref2kul.json, m_a1c.png, m_a2.png (git-ignored)"
+  },
+  {
+   "gap": "Assist channel (/assistj, /assiste) delivery and warnings",
+   "owner": "kuluu-next-1yjl.35",
+   "trials": [
+    {
+     "id": "b1",
+     "setup": "reference /assistj to Kuluu",
+     "ref": "mode 219 'Surveytwor(J) : w28 J line one'",
+     "kuluu": "chat_line 'w28 J line one', grey, no speaker tag"
+    },
+    {
+     "id": "b2",
+     "setup": "reference /assiste to Kuluu",
+     "ref": "mode 221 'Surveytwor(E) : w28 E line one'",
+     "kuluu": "chat_line 'w28 E line one', grey, no speaker tag"
+    },
+    {
+     "id": "b3",
+     "setup": "Kuluu /assistj to reference",
+     "kuluu": "not supported yet, nothing sent",
+     "ref": "no line received"
+    },
+    {
+     "id": "b4",
+     "setup": "Kuluu /assiste to reference",
+     "kuluu": "not supported yet, nothing sent",
+     "ref": "no line received"
+    }
+   ],
+   "verdict": "different",
+   "reason_class_suggestion": "needs-fix",
+   "result": "Staging by SQL/GM worked: reference printed 'You will be able to use the Assist Channel until 12/9/2026 8:42 (JST).' (mode 121) after the RoE 1448 completion. The reference shows Assist lines tagged (J)/(E) with the sender name in its Assist chat modes. Kuluu shows the line text without sender name or tag and cannot send on the Assist channel.",
+   "residual": "Reference-receiver halves of the delivery pair (Kuluu sender is unsupported anyway) and warnings that need mentor rank 6 or higher.",
+   "evidence": "artifacts/survey-4ce9-w28/res_b*.json, b2_kul_chat.png, b4_chat.png"
+  },
+  {
+   "gap": "Dream Bell nearby listeners hear pitches",
+   "owner": "kuluu-next-1yjl.42",
+   "verdict": "not reached",
+   "result": "No audio capture on both clients was set up; host load stayed above 15."
+  }
+ ],
+ "new_findings": [
+  "Kuluu observer plays emote 96 for /aim in every ranged-slot combination; the reference performer's local failure does not stop the server relay.",
+  "Kuluu Assist receive drops the sender name and the (J)/(E) tag that the reference shows.",
+  "Kuluu has no Assist send path; /assistj and /assiste print not supported yet.",
+  "Reference chat_log mode 7 emote text begins with a mangled first character ('urveytworreadies his weapon.1'); a log-capture artifact to account for when matching emote lines."
+ ]
+}
