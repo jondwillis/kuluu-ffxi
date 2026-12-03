@@ -13113,7 +13113,8 @@
     "world-render: West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
     "world-render: West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22"
    ],
-   "observation_2026_12_02": "survey-e1c4-zq static research docs/screen-distortion-research-20261202.md (ac69243b): four distortion classes (fan, batched fan, mesh, ring); Kuluu draws only the fan, after post; Beads kuluu-next-fk50.31.2 kuluu-next-fk50.31.3 kuluu-next-fk50.31.4, trial kuluu-next-fk50.31.1; no rows until paired"
+   "observation_2026_12_02": "survey-e1c4-zq static research docs/screen-distortion-research-20261202.md (ac69243b): four distortion classes (fan, batched fan, mesh, ring); Kuluu draws only the fan, after post; Beads kuluu-next-fk50.31.2 kuluu-next-fk50.31.3 kuluu-next-fk50.31.4, trial kuluu-next-fk50.31.1; no rows until paired",
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "chat",
@@ -16250,7 +16251,8 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Skirt selector table 2' (survey-f8a8-w26)",
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "world-render",
@@ -16484,7 +16486,8 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
-   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
+   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "world-render",
@@ -16524,7 +16527,8 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
-   "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced"
+   "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced",
+   "needs": "kuluu-next-vtd2"
   },
   {
    "family": "combat",
