@@ -336,5 +336,5 @@ Prerequisites: follow the reference-client and verify skills. Use the launcher b
 7. Exit with edits: Exit, then Yes at 12236. Capture the restore, the zone reload, the fade and the c2s `0x05B` option `0x40000000`.
 8. Repeat with no edits, and once with menu cancel.
 9. Inspection: set `[RaceChange]Last` to now to reach the cooldown branch (833, param 5 = 5). Answer No at 12256, then Yes.
-10. Restore the charvars and position. Record the fixture change and its revert in a Beads memory.
+10. Restore the charvars and position. Record the fixture change and its revert on the owning Bead.
 11. Record the host, game hash, reference commit, settings and scenario with each capture.

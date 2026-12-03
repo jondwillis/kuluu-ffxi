@@ -8,6 +8,7 @@ Hooks deliver review context without running a second model or classifying prose
 
 `UserPromptSubmit` resets temporary prompt-delivery state for the current session.
 `PostToolUse` supplies the full policy after the first supported edit tool in each turn.
+Edits to prose and data files, such as Markdown and JSON, hold no source comments and do not trigger it.
 The first shell-tool completion also supplies a shorter conditional reminder.
 This covers source edits performed through shell commands without parsing those commands for writes.
 Read-only commands may receive that reminder; they require no cleanup.

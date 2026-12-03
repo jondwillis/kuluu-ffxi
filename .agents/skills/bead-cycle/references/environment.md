@@ -42,7 +42,7 @@ python3 scripts/lease.py release --all                                # every le
 - Empty pair pool: run `python3 scripts/provision_trial_pair.py --pairs 2` (pre-authorized; `--dry-run` previews).
   It clones a level 99 character into new accounts, writes private credential files, and adds registry entries.
   It never changes an existing account. `--race N`, `--place zone:x,y,z,rot`, and `--template charid` vary the fixture.
-  Commit the `docs/trial-characters.json` change. Record fixture changes in Beads memories.
+  Commit the `docs/trial-characters.json` change. Record fixture changes on the owning Bead, and in the entry's `fixture` note when they stay.
 - Trial accounts allow one active client per account per server. Characters on one account do not isolate sessions.
 - Restore a character from a complete row dump with `scripts/fixture_restore_sql.py`.
 

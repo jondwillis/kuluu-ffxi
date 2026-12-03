@@ -177,7 +177,7 @@ Slot unlocks and slot levels are RoE rewards. The data is in 55672 (objective me
 5. Inject `trust-ascension-points-0x08e`, then `trust-ascension-equipment-0x08f-slots`, on the Status menu.
 6. Do not confirm an alter ego point spend in `fp_cat2` (gap 501).
 7. Cleanup: `!delkeyitem 3375`, `!delkeyitem 3361`, restore the saved level, then zone or relog.
-   Or inject `trust-ascension-points-0x08e-cleanup`. Record the restore in Beads memory.
+   Or inject `trust-ascension-points-0x08e-cleanup`. Record the restore on the owning Bead.
 
 ## Paired-trial recipe
 

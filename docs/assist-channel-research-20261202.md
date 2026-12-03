@@ -223,7 +223,7 @@ Use `xi-trial` with a leased pair. Follow the bead-cycle lease rules. Stop on "h
    - Restore `accounts_sessions` rows.
    - Dump `after.sql`. Diff it with `before.sql`. Only session bookkeeping may differ.
    - Release leases: `BEADS_ACTOR=<actor> python3 scripts/lease.py release`.
-   - Record the fixture result with `bd remember`.
+   - Record the fixture result on the owning Bead.
 
 ## Proposed rows
 

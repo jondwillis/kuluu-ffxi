@@ -48,6 +48,11 @@ class ReviewScheduling(unittest.TestCase):
         self.assertIsNone(self.handle())
         self.assert_context(self.handle(turn_id="turn-2"))
 
+    def test_prose_and_data_edits_leave_the_policy_for_a_source_edit(self):
+        self.assertIsNone(self.handle(tool_name="Write", tool_input={"file_path": "/w/docs/notes.md"}))
+        self.assertIsNone(self.handle(tool_name="Edit", tool_input={"file_path": "/w/docs/rows.JSON"}))
+        self.assert_context(self.handle(tool_name="Edit", tool_input={"file_path": "/w/src/menu.rs"}))
+
     @unittest.skipUnless(os.name == "posix", "POSIX state serialization")
     def test_parallel_edits_deliver_once(self):
         with patch.object(self.module.tempfile, "gettempdir", return_value=str(self.directory)):

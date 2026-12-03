@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "docs/comment-policy.md"
 EDIT_TOOLS = {"apply_patch", "Edit", "Write", "MultiEdit", "NotebookEdit"}
 SHELL_TOOLS = {"Bash", "exec_command", "shell", "shell_command"}
+# Edits to these files hold no source comments, so they do not use up the turn's policy delivery.
+PROSE_OR_DATA = {".md", ".json", ".jsonl", ".txt", ".csv", ".yaml", ".yml", ".png", ".jpg"}
 SHELL_REMINDER = (
     "If this command or this turn changed source comments, review only your own edits "
     "against docs/comment-policy.md before committing or finishing. "
@@ -42,6 +44,9 @@ def schedule(payload, state):
     tool = payload.get("tool_name")
     category = "edit" if tool in EDIT_TOOLS else "shell" if tool in SHELL_TOOLS else None
     if category is None:
+        return None, state
+    path = (payload.get("tool_input") or {}).get("file_path") if category == "edit" else None
+    if isinstance(path, str) and Path(path).suffix.lower() in PROSE_OR_DATA:
         return None, state
     if turn is not None and state.get("turn_id") != turn:
         state = {"turn_id": turn, "boundary": True, "sent": []}
