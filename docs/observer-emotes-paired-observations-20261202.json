@@ -1,0 +1,43 @@
+{
+ "schema": "paired-observations/v1",
+ "date": "2026-12-02",
+ "actor": "survey-emote1",
+ "owners": {
+  "emotes": "kuluu-next-1yjl.13",
+  "taru_remote": "kuluu-next-ovc4"
+ },
+ "identity": {
+  "host": "MacBookPro.lan (Darwin 27)",
+  "game": "30261102_0",
+  "reference": "4cb22de, run-reference.py --reference-profile baseline --accept-agreement, 1280x720, control ports 54731 and 54732, control addon only",
+  "kuluu": "target/idx-survey-w35/debug/kuluu sha256 a1077cedd42f87dd5d5c8c205a8a11fa06acc428dc9ae0753120800262f57771 (repo main e3836f4a; not rebuilt), run-client.py --menu-profile baseline --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 127.0.0.1:55731, window moved to x 1700 so it is not occluded (an occluded Kuluu window captures dark)",
+  "server": "xi-trial (local LSB)",
+  "capture": "scripts/capture_windows.py by pid, 20 fps requested, 23-24 fps achieved, max gap 108 ms, scale 0.5; emote sent 2.0 s after capture start by the reference chat_send; t=0 is the host wall time of the send"
+ },
+ "fixture": {
+  "accounts": "tp4ref1202 Trialdr (charid 46, Galka race 8), tp4nat1202 Trialdk (47, Galka), tp6ref1202 Trialfr (50, Tarutaru F race 6), tp6nat1202 Trialfk (51, Tarutaru F); Bastok Mines 234",
+  "moves": "GM !exec player:setPos(x,-16,z,rot) from each client; performer at (90,-16,-122.1) rot 128 (later (87,-16,-123.6)); observers 6 yalms west, 3.5 yalms either side (Galka run: reference (86,-124.1), Kuluu (86,-120.1) heading 0; Taru run: reference (84,-125.6), Kuluu (84,-118.6)). Reference observer camera set with held left/right arrow keys; Kuluu chase camera default.",
+  "before": "artifacts/survey-emote1/fixture/before.txt",
+  "restore": "artifacts/survey-emote1/fixture/restore.sql (positions only; char_look race values 8 and 6 were not changed)",
+  "after": "artifacts/survey-emote1/fixture/after.txt",
+  "note": "The server rewrites the position at logout, so the restore ran after sessions ended and was verified."
+ },
+ "cases": {
+  "galka_performer": {
+   "inputs": "Reference Trialdr (Galka) performs /bow /cheer /wave /clap /point /dance /kneel in turn, 7 s captures. Reference Trialfr (Tarutaru F) and Kuluu Trialfk (Tarutaru F) observe at about 6.5 yalms, performer facing them.",
+   "capture": "artifacts/survey-emote1/cap/galka_<emote>/{ref,kuluu}/, sheets cap/mont_galka.png (rows bow, cheer, wave, clap, point, dance, kneel at t=1.3, 2.0, 2.8 s; left reference, right Kuluu)",
+   "result": "matched for bow, cheer, wave, clap, point and kneel: both observers show the same gesture class on the same timeline (arms raised for cheer, one arm raised and swung for wave, hands together for clap, arm out for point, crouch from about 1.3 to 4.8 s for kneel, torso lean for bow). Kuluu is darker (lighting, separate row) and its diff amplitude is about half the reference's because the Kuluu crop is larger. /dance shows only a small sway in both and stays inconclusive.",
+   "series": "mean abs gray diff of the performer crop against the pre-send frame; reference peaks at 2.0-2.3 s (bow 9.8, cheer 17, wave 12, clap 8.8, point 10, kneel 16.6), Kuluu peaks at the same times (4.5, 9, 5.5, 4, 4.6, 8.3); Kuluu pre-send 0.0"
+  },
+  "taru_f_performer": {
+   "inputs": "Reference Trialfr (Tarutaru F) performs the same emotes. Reference Trialdr (Galka) and Kuluu Trialdk (Galka) observe at about 6.5 yalms. A second pass also captured the performer's own reference window (pid 50191).",
+   "capture": "artifacts/survey-emote1/cap/taru_<emote>, taruB_{cheer,kneel,wave} (with perf label), taruC_wave; cap/mont_taru.png (bow, cheer, clap, kneel at 1, 2, 3 s), cap/mont_taruB.png (wave), cap/kneel_perf_zoom.png and cap/perf_cheer_zoom.png (performer own view), cap/kneel_ref_zoom.png (observer view)",
+   "result": "different: the reference observer draws the Tarutaru F in one unchanged pose through every emote, while the reference performer's own view shows the kneel and arm motion and the chat of the observer prints each emote line. The reference observer also did not redraw the Taru after a 3.4 yalm setPos (cap r7, r8, r9: same screen position; the observer's entity list reports the new position, distance 3.6). The Kuluu observer animates each emote (crouch for kneel, arms for cheer and wave). Reverse role (Galka performer) is correct in both clients, so the fault follows the Tarutaru remote entity in the reference. Cause unknown: translation defect, fixture artifact or retail behaviour (bead kuluu-next-ovc4).",
+   "unobserved": "Taru M, Mithra remote in the reference, Hume remote at the same spot, /dance (inconclusive in both)"
+  },
+  "local_avatar_race": {
+   "result": "Kuluu local avatar of Trialfk (race 6) draws Tarutaru F and of Trialdk (race 8) draws Galka (artifacts/survey-emote1/kuluu/k0.png, k2.png), matching the reference own-view of Trialfr and Trialdr (ref/r0.png, r2.png). The earlier needs-fix row for race 5 (Tarutaru M) is untouched and still open.",
+   "unobserved": "race 5 own view in the reference"
+  }
+ }
+}

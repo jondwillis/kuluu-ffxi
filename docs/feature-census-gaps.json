@@ -17823,8 +17823,8 @@
    "priority": 2,
    "confidence": "exists",
    "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
-   "state": "scored 2026-12-02",
-   "reason": "Six rows scored different, undecided: the reference observer draws a remote Tarutaru F frozen; Kuluu animates. Cause tracked in kuluu-next-ovc4.",
+   "state": "partial: 2026-12-02 survey-emote1 six emote rows scored different with reason class undecided (the reference observer draws a remote Tarutaru F frozen, Kuluu animates); stays open until kuluu-next-ovc4 names the cause and the rows are classified",
+   "reason": "Decide whether the frozen remote Tarutaru F is a reference defect or retail behaviour (kuluu-next-ovc4), then classify the six rows.",
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
    "triage": {
     "fixture_group": "two-client-social",
