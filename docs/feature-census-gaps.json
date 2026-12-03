@@ -8317,7 +8317,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w11): lava matched at one pose; waterfall different (needs-fix kuluu-next-fk50.15.6); Zeruhn Mines river flow period and look matched on a main build. Open: river far-tile fade band, La Theine spray, ponds (residual gap below). Static rule: docs/water-surface-research-20261202.md",
+   "state": "partial: survey-f8a8-w48 2026-12-02: Reisenjima river pose paired, water colour differs (needs-fix fk50.15.3); Zeruhn Mines far-tile fade repeated, cave too dark again; La Theine pond not found at wta4 base | Earlier: partial 2026-12-02 (survey-f8a8-w11): lava matched at one pose; waterfall different (needs-fix kuluu-next-fk50.15.6); Zeruhn Mines river flow period and look matched on a main build. Open: river far-tile fade band, La Theine spray, ponds (residual gap below). Static rule: docs/water-surface-research-20261202.md",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: zones with waterfalls/rivers/lava exist on LSB",
@@ -8337,7 +8337,8 @@
     "world-render: Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
     "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
     "world-render: North Gustaberg waterfall surface: white translucent scrolling water at the fall spot",
-    "world-render: Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge"
+    "world-render: Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge",
+    "world-render: Reisenjima river rp01 pose: water surface colour"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6.",
    "observation_2026_12_02": "survey-e1c4-yr static: water is generator-only UV scroll per element, ToD alpha track on falls and mist, fade band 0x2e, no specular; Kuluu matches statically except per-generator scroll offset (K2) and untested ToD alpha. | survey-e1c4-yy (cc2b43f9): water S1-S13 not run (needs relocations, 12:00/22:00 and rain); unscored note: Kuluu shows a ripple ring around the character in Selbina water, reference frame did not, depths differed",
@@ -8352,7 +8353,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login. | survey-vt1 2026-12-02: matched yaw reached (DB heading 64 plus scripts/camera_view.py pitch 0 on both; same down-river view), but the cave is too dark at 80-100 yalms to count tile edges in either client, and Kuluu (saved profile, 2560x1600) differs from the reference (1280x720) in aspect. Unscored. Next: stand where the river is lit, or compare luminance profiles along the river axis at a matched 16:9 window.",
+   "state": "partial: survey-f8a8-w48 2026-12-02: repeated at z 18, 78, 108, 128 with matched yaw; still too dark to count tile edges, poses beyond 78 yalms sit inside rock; unscored | Earlier: open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login. | survey-vt1 2026-12-02: matched yaw reached (DB heading 64 plus scripts/camera_view.py pitch 0 on both; same down-river view), but the cave is too dark at 80-100 yalms to count tile edges in either client, and Kuluu (saved profile, 2560x1600) differs from the reference (1280x720) in aspect. Unscored. Next: stand where the river is lit, or compare luminance profiles along the river axis at a matched 16:9 window.",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
@@ -15870,14 +15871,16 @@
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera.",
+   "state": "partial: survey-f8a8-w48 2026-12-02: wta4 base pose paired, no spray in either client at Vana 07:52; wta2 ledge shot unmatched (reference still loading); sway untested | Earlier: partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'La Theine spray sway' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: La Theine wta4 base pose: no waterfall spray in either client"
+   ],
    "needs": "kuluu-next-sgqb"
   },
   {
@@ -15909,14 +15912,16 @@
    "owner_bead": "kuluu-next-dwfc.5.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open | survey-f8a8-w15 2026-12-02: not a clock or weather gate; the flag-set branch is in spell-effect DATs and needs a cast target at distance, so a lock server clock does not reach it.",
+   "state": "partial: survey-f8a8-w48 2026-12-02: Silver Knife 283 chandelier paired at 6 and 12 yalms (alike, room ends before the 40 yalm far distance); Reisenjima 291 rp01 draws no visible object at 8 to 40 yalms in either client; fade and kill flag still unobserved; needs a larger walkable line or cast target (kuluu-next-sgqb) | Earlier: partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open | survey-f8a8-w15 2026-12-02: not a clock or weather gate; the flag-set branch is in spell-effect DATs and needs a cast target at distance, so a lock server clock does not reach it.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Distance fade 0x2E flag' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Silver Knife tavern chandelier lights at 6 and 12 yalms: draw alike"
+   ],
    "needs": "kuluu-next-sgqb"
   },
   {
@@ -16398,7 +16403,7 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open",
+   "state": "partial: survey-f8a8-w48 2026-12-02: East Ronfaure pose 381 -38 45 paired; reference fish crosses the feet, Kuluu draws none (needs-fix dwfc.5.13); which of 4bl1 or 3os1 draws it not identified | Earlier: partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16407,7 +16412,8 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [
-    "world-render: Position-track generators: East Ronfaure sakn gyj2 jumping fish"
+    "world-render: Position-track generators: East Ronfaure sakn gyj2 jumping fish",
+    "world-render: East Ronfaure riverbed pose (381,-38,45): fish swimming past the feet"
    ]
   },
   {

@@ -27151,6 +27151,44 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws a Reive Momentum gauge after the 0x075 row; Kuluu draws nothing. Kuluu lacks the widget (f6s0.27.62).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Silver Knife tavern chandelier lights at 6 and 12 yalms: draw alike",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 283",
+   "reason": "Both clients draw the chandelier flames and wall candle lights at both distances. The 40 yalm far distance cannot be walked inside the room, so the kill flag is untested."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "La Theine wta4 base pose: no waterfall spray in either client",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 102",
+   "reason": "Same terrain and sky; neither draws spray at Vana 07:52 in daylight."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "scenario": "Reisenjima river rp01 pose: water surface colour",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 291",
+   "reason": "Reference water is dark blue and clear with the bank visible below; Kuluu water is opaque grey with streaks, at 8 and 20 yalms from the emitter with matched camera.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "scenario": "East Ronfaure riverbed pose (381,-38,45): fish swimming past the feet",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 101",
+   "reason": "Reference shows a pale fish crossing the feet within 8 s and again later; Kuluu draws only ripples over 32 s.",
+   "reason_class": "needs-fix"
   }
  ]
 }
