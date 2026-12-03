@@ -287,6 +287,13 @@ Inspect a fresh screenshot for visible behavior; authentication alone does not e
 A locked screen or an occluded window can give blank captures. Launch with `KULUU_WINDOW_HIDDEN=1` and use the key-drive `{"screenshot":"frame.png"}` capture.
 Check that each PNG is not blank before you report a rendering defect.
 
+### Executable and application identity
+
+Reuse existing executables, app bundles, and application identities during verification, including CUA.
+Do not rename binaries or copy them only so that CUA can find or target an application.
+Build or copy binaries only for a concrete source, build, packaging, or verification need. Record the reason in Beads.
+Resolve CUA discovery failures through application identifiers, process ownership, and window inspection before you change artifacts.
+
 ### Paired window recording for motion trials
 
 Use `scripts/capture_windows.py` for rotation, swing, and timing trials. Single screenshots give about 5 fps.

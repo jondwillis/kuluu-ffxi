@@ -7,6 +7,7 @@ description: Build, launch, inspect, and drive the pinned xi-on-anything referen
 
 Use `reference/xi-on-anything` as the executable reference. Preserve its pin.
 Use Beads for work and evidence. Keep `/Users/jon/src/ffxi` files unchanged.
+Keep reference changes small and suitable for upstream review.
 Read [recomp notes](references/recomp-notes.md) before you choose a generated tree, build a reference variant, sample motion, or test character creation.
 
 ## Reference recomp modifications and baseline settings
@@ -80,6 +81,10 @@ Read-only inspection and isolated diagnostic probes may identify gaps; they do n
 4. Reuse it only when those identities and scenario coverage remain applicable; otherwise obtain missing executable observations first.
 5. Record an observable specification in Beads before editing affected production implementation.
 6. Implement from the recorded observable specification. Do not transcribe recomp output or disassembly into Kuluu, as `AGENTS.md` requires.
+
+Packets and DATs are interoperability contracts, so Kuluu may encode their wire and file formats directly.
+Prefer deriving those layouts from data at build or run time when practical. Record their provenance either way.
+Review source reuse separately from behavioral observation.
 
 The specification must include:
 
