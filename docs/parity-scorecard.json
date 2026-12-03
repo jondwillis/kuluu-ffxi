@@ -26307,6 +26307,26 @@
    "identity": "november",
    "reason": "Eighth row 'Let the bard decide your title.' and the three reply pages are equal; choice index is zero-based in Kuluu.",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Spell effect particles: Cura self-cast burst core flash",
+   "bead": "kuluu-next-dwfc.4.14",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.cura_self_burst; artifacts/survey-fx6/c2_a.png",
+   "reason": "Reference ends the cast in a dense violet-white sphere with a bright pulsing core. Kuluu shows only thin violet swirl arcs with no sphere or core. Cause not isolated."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Spell effect particles: Barthunder self-cast end stages",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.barthunder_self; artifacts/survey-fx6/b2_a.png, b2_c.png",
+   "reason": "Reference ends with a pale-yellow bubble then three small discs at offset positions. Kuluu adds a dark-blue radial ray burst and omits the offset discs. Link to position-track offset is likely, not proven."
   }
  ]
 }
