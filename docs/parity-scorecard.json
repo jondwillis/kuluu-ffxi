@@ -30755,6 +30755,52 @@
    "reason": "Reference c1, c3 and c5 give the failure line and no motion for a performer without bow or without ammo, with or without an observer bow. Kuluu observer plays emote 96 in every combination (w28 a0-a2).",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84, view rotation 64): slide path and end position",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "End positions of the two clients differ by 0.4-0.7 yalm in 3 of 3 runs (reference 57.8-57.9, -117.1 to -117.4; Kuluu 57.5, -116.8 to -117.0); both stop at the step-down.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84) at view rotations 80 and 48: slide path and end position",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "One run each: end positions differ by 2.0 yalm at rotation 80 and 0.2 yalm at rotation 48.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W along the Port San d'Oria second rim (zone 232, from -4.67, 22.36, view rotation 118): slide path and end position",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "End positions differ by 0.4 yalm in 2 of 2 runs (reference -12.9, 18.1; Kuluu -12.7, 17.8).",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rims (zone 232): camera yaw turns with the slide",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "Reference camera turns 0.34 rad (rotation 48) and 0.2 rad (rotation 118) during the slide; Kuluu chase yaw turns 0.25-0.37 rad. Both re-aim a held W with the camera.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "reason_class": "needs-fix",
+   "reason": "Reference heading ends -0.48 (rotation 48) and -2.36/-2.37 (rotation 118, 2 of 2) rad. Kuluu rendered yaw ends 2.60, 1.46 and 1.99 rad: 3.08, 2.46 and 1.92 rad away, and 0.5 rad apart between its own runs. Read after key release, so release-turn variance is part of it; the cause is the facing filter tracked on 0cy.11.",
+   "identity": "november"
   }
  ]
 }

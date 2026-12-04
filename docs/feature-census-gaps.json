@@ -3965,6 +3965,7 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+   "needs": "kuluu-next-vufv",
    "basis": "docs/feature-census-october-config-chat.json (messages deemed spam)",
    "existing_row": "config: Config page Chat Filters opens with reference fields",
    "reachability": "synthetic-provider (packet-injection): fixtures chat-shout-control, chat-shout-attr-fe, chat-tell-control, chat-tell-attr-fe",
@@ -20168,21 +20169,28 @@
   },
   {
    "family": "movement",
-   "scenario": "Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims",
+   "scenario": "Convex wall contact: request yaw and slide at the zone 232 stepped rims",
    "basis": "Residual of the fountain slide trial (survey-f8a8-w31). Rendered facing paired in survey-5ef9-w75.",
    "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "reachability": "Client-local. Start (109.2, 0, 86.0) heading 0 in zone 230 as in the scored rows; zone 232 stepped rims (stand -4.23,-8,22.36 rot 118) are a second site.",
    "owner_bead": "kuluu-next-0cy.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: next trial starts the request more than 90 degrees from the rim tangent, reads the reference camera yaw, and walks a seam site. Rendered facing is paired (docs/movement-wall-paired-observations-survey-5ef9-w75-20261204.json).",
+   "state": "scored 2026-12-04 (survey-solo-w3): paired at zone 232, 7 runs per client; see docs/movement-wall-paired-observations-survey-solo-w3-20261204.json. Zone 230 fountain tangent and seam kick split to a residual gap.",
    "triage": {
     "fixture_group": "movement-wall",
     "provider": "client-local",
     "discovered": "2026-12-03 survey-f8a8-w31 (split)"
    },
    "residual_of": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
-   "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json unresolved"
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json",
+   "scorecard_rows": [
+    "movement: Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84, view rotation 64): slide path and end position",
+    "movement: Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84) at view rotations 80 and 48: slide path and end position",
+    "movement: Hold W along the Port San d'Oria second rim (zone 232, from -4.67, 22.36, view rotation 118): slide path and end position",
+    "movement: Hold W into the Port San d'Oria step rims (zone 232): camera yaw turns with the slide",
+    "movement: Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide"
+   ]
   },
   {
    "family": "craft",
@@ -21940,6 +21948,23 @@
     "provider": "reachable-with-staging",
     "discovered": "2026-12-04 survey-5ef9-w88"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: 90-degree tangent request at the zone 230 fountain and an isolated seam kick",
+   "basis": "Residual of the convex wall gap after survey-solo-w3 paired the zone 232 stepped rims 2026-12-04.",
+   "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "reachability": "Client-local. Zone 230 fountain start (109.2, 86.0) as in the scored rows; the seam kick needs per-frame position from the reference (Lua frame hook, as survey-5ef9-w75), not the 14 Hz control state.",
+   "owner_bead": "kuluu-next-0cy.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-04 (survey-solo-w3). Next: run the zone 230 fountain start with the request more than 90 degrees from the tangent, and sample both clients above 30 Hz (a Lua frame observer) to isolate the facet-seam kick.",
+   "triage": {
+    "fixture_group": "movement-wall",
+    "provider": "client-local",
+    "discovered": "2026-12-03 survey-f8a8-w31 (split)"
+   },
+   "residual_of": "movement: Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims"
   }
  ]
 }
