@@ -1,0 +1,22 @@
+{
+  "bundle": "kuluu-next-9mxi",
+  "runsheet": "docs/lock-bundle-mixed2-runsheet-20261203.md",
+  "leg": "B",
+  "actor": "survey-4ce9-w47",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "host": "JonathaMini8044.lan",
+  "result": "not run: host capacity queue (exit 75); no paired observations",
+  "members": [
+    {"id": "448 menus (zone 234)", "verdict": "not run"},
+    {"id": "552 Ancestry Moogle inspection (zone 236, B22)", "verdict": "not run"},
+    {"id": "692 Smithy Moogle (zone 237)", "verdict": "not run"}
+  ],
+  "timeline": [
+    "Leases taken: pair jwref1102/jwnat1102, reference-port:54470, kuluu-keydrive-port:54471, then server:lock (44 s start). Chars 7 and 8 placed at the Keturah fixture.",
+    "First launch: both clients started under host load about 25; map pending sessions for chars 7 and 8 expired after 60 s; reference showed FFXI-3001 timeout and Kuluu returned to the launcher (no server packets for 60 s). Relay and map container were up.",
+    "Both clients shut down by own PID. Kuluu relaunch waited 909 s in the capacity gate (load 11 to 25, above ceiling) and exited 75.",
+    "Lock released: database restored to baseline; checksum verified. All four other leases released. No client of this actor is running."
+  ],
+  "fixtures_changed": "chars 7 and 8 moved to zone 234 (Keturah) in the private lock database only; reset by lock release",
+  "retry": "Rerun leg B when host_capacity reports a free paired slot before acquiring the lock. Driver scripts are under artifacts/survey-4ce9-w47/drv (copy of w38, ports 54470/54471, socket /tmp/k47.sock)."
+}
