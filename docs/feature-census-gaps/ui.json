@@ -1,0 +1,44 @@
+{
+ "gaps": [
+  {
+   "basis": "docs/alliance-map-party-icon-trial-20261203.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-5ef9-w65",
+   "scorecard_rows": [
+    "map: Full Map: own-party member marker before the Markers list is entered"
+   ],
+   "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
+   "family": "ui",
+   "scenario": "Map: own-party member marker visibility before the Markers list is entered, Kuluu side",
+   "owner_bead": "kuluu-next-rvly.5",
+   "reason": "The reference shows no own-party marker on open and a blue square after Markers is entered. Observe Kuluu with a same-party member 18 yalms away, open the Map, then enter Markers.",
+   "residual_of": "Map",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable"
+   },
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-own-party-visibility-kuluu"
+  },
+  {
+   "family": "ui",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant",
+   "basis": "survey-5ef9-w77 2026-12-04 side note while pairing the La Theine pond: Kuluu HUD clock read 5:32 when the reference read 6:00 in the same real minute; not investigated. Earlier clock Bead kuluu-next-920f (day orb after relog) is closed.",
+   "existing_row": null,
+   "reachability": "Both clients on one server read the same server time. Compare the two HUD clocks and the server time (!gettime) at several instants; also after a relog and after a zone change.",
+   "state": "scored 2026-12-04 (survey-5ef9-w87): matched in 6 paired samples across login, a Vana hour spacing, a zone change and a Kuluu relog; the w77 5:32 versus 6:00 did not reproduce",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "owner_bead": "kuluu-next-lg9.18.9",
+   "scorecard_rows": [
+    "ui: HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant"
+   ],
+   "evidence": "docs/hud-clock-paired-observations-survey-5ef9-w87-20261204.json"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "gaps": [
+  {
+   "family": "equipment",
+   "scenario": "Equipping armour updates the character model for self and observers",
+   "basis": "knowledge of the retail client; docs/feature-census-items.json open (visual appearance changes)",
+   "existing_row": "menus-level-2: Equipment: unequip and re-equip a body piece",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-r2sp",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Style Lock command feedback: /lockstyle on enable and empty /lockstyleset N refusal",
+   "basis": "docs/feature-census-commands.json /lockstyle /lockstyleset; docs/feature-census-system-messages.json message.appearance",
+   "existing_row": "equipment: Equip. Set > Style Lock with an empty set returns to the list",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.11",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "equipment: /lockstyle on: enable line",
+    "equipment: /lockstyleset N with no stored set: refusal"
+   ],
+   "evidence": "Paired November captures artifacts/parity-survey-61fc/g2/pairs/lk1-crop.png and lk3-crop.png show matching enable and no-stored-set refusal lines. This does not test a saved set, appearance retention after equipment changes, or the separate Style Lock menu row (equipment: Equip. Set > Style Lock with an empty set returns to the list)."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Main/Sub/Range/Ammo restrictions: two-handed weapon clears Sub, grip slot",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.38",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-gm-items",
+    "reachable_on_xi_trial": "yes: !additem weapons and grips"
+   },
+   "scorecard_rows": [
+    "equipment: Two-handed weapon clears Sub, grip equips in Sub, shield refused with 2H, 1H clears grip"
+   ],
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h06"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Style Lock state: retain locked appearance across equipment changes and apply a saved set through /lockstyleset N",
+   "basis": "docs/feature-census-commands.json command.lockstyle; docs/action-shorthand-observations.json; existing paired command-line rows only cover enable/refusal text.",
+   "existing_row": "slash-commands: /lockstyle on: enable line",
+   "reachability": "Save an equipment set with visibly different gear, enable Style Lock, change equipment, then apply the saved set with /lockstyleset N.",
+   "owner_bead": "kuluu-next-1yjl.11.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h22",
+   "triage": {
+    "fixture_group": "solo-gm-items",
+    "reachable_on_xi_trial": "yes: /lockstyle and equip sets on LSB"
+   },
+   "scorecard_rows": [
+    "equipment: Style held through an equipment change (self view)",
+    "equipment: /lockstyleset N with a saved equipment set"
+   ]
+  }
+ ]
+}

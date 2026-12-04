@@ -1,0 +1,198 @@
+{
+ "gaps": [
+  {
+   "family": "trust",
+   "scenario": "Trust summon refusals: in party not leader, maximum companions, duplicate trust",
+   "basis": "docs/feature-census-system-messages.json message.trust",
+   "existing_row": "trust: Trust summon refusal: in a party and not the leader",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1fs",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "trust: Trust summon refusal: duplicate trust",
+    "trust: Trust summon refusal: maximum companions"
+   ],
+   "scorecard_rows": [
+    "trust: Trust summon refusal: in a party and not the leader",
+    "trust: Trust summon refusal: duplicate trust",
+    "trust: Trust summon refusal: maximum companions"
+   ],
+   "evidence": "docs/feature-census-system-messages.json message.trust; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust combat behaviour: trust engages, casts and speaks during a fight",
+   "basis": "docs/feature-census-completeness.json rank 3",
+   "existing_row": "combat: Trust summon fights for the master (Thunder V defeats the engaged mob)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: ENABLE_TRUST_CASTING = 1."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h19",
+   "scorecard_rows": [
+    "trust: Trust combat: trust engages, casts and speaks during a fight"
+   ]
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust automatic dismissal on zoning",
+   "basis": "docs/feature-census-system-messages.json message.trust",
+   "existing_row": "trust: Trust /refa all farewell and Solo party title",
+   "reachability": "reachable; LSB despawns trusts on zone-out, disband, member removal, a PC joining, leader pass, battlefield and Mog House entry",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes.",
+    "provider": "reachable"
+   },
+   "evidence": "trust: Trust /refa all farewell covers explicit dismissal only. | h7 2026-12-01: Rows cover two of three triggers.",
+   "scorecard_rows": [
+    "trust: Trust dismissal on zoning"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: Growth dismissal uses the same despawn plus party-list update as the matched triggers; refusals arrive as sysmes 265/266 through 0x009. No client-side trust check exists. LSB refuses invites while a trust is out, so growth cannot be staged."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust dismissal on leader pass",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private, two or more characters",
+   "state": "scored 2026-12-02",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "LSB upstream despawns trusts on these triggers; refusal lines 265/266 are in ROM/27/76.DAT. The existing gap names only zoning and party growth. | h7 2026-12-01: The state note already says so.",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable-with-staging"
+   },
+   "related_rows": [
+    "trust: Trust dismissal on leader pass"
+   ],
+   "scorecard_rows": [
+    "trust: Trust dismissal on leader pass"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The server despawns trusts at battlefield and Mog House entry; the client shows normal party and entity removal. Lines 265/266 come from ROM/27/76.DAT through the same 0x009 mode as 235-238."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust automatic dismissal when another player joins the party",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "trust: trust: Trust dismissal on zoning",
+   "basis": "Residual of census gap 333 'Trust automatic dismissal on zone or when the party grows' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable",
+    "route_w36": "Section 672. Flagged unproducible on LSB: the server refuses an invite or join while a trust is out, in both directions (zz81 evidence), and the dismissal is a server despawn. Needs a server that lets a trust holder join; ak76 injection tests packet handling only. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "reason": "LSB refuses a party invite or join while either player has a trust out (zz81, docs/trust-abyssea-paired-observations-zz81-20261202.json), so no join-triggered dismissal reaches either client. Unknown input: the server packets (trust despawn 0x00E/0x0DD party update order and any message) sent when a PC joins a trust-holding party. A synthetic packet would guess that order. Needs a retail capture of a PC joining a party with a trust out."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust dismissal on battlefield entry and Mog House entry",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 survey-19ec-tr1: Trust refusal in Mog House door cities paired (Western Adoulin and Bastok Markets, same line in both clients); dismissal on Mog House entry and on battlefield entry split to residuals",
+   "residual_of": "trust: trust: Trust dismissal on leader pass",
+   "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "trust: Trust call refused in a Mog House door city (Western Adoulin, Bastok Markets): 'You cannot call forth alter egos here.'"
+   ],
+   "reason": "Closed: the observable part (refusal in door cities) is matched; the dismissal itself is split.",
+   "resolution_evidence": "docs/trust-distortion-paired-observations-tr1-20261203.json"
+  },
+  {
+   "family": "trust",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "trust: Trust dismissal on battlefield entry and Mog House entry",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "needs-lock-server-overlay"
+   },
+   "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
+   "state": "scored 2026-12-04 survey-a0a0-w50: paired on a local lock server with visible GM level 3 (no overlay); both clients remove the Trust silently on Mog House entry",
+   "scorecard_rows": [
+    "trust: Trust dismissal on Mog House entry (visible GM level 3 lets a Trust be called in Southern San d'Oria): silent removal, Solo party row"
+   ],
+   "resolution_evidence": "docs/trust-mog-house-paired-observations-survey-a0a0-w50-20261204.json",
+   "reason": "Closed: matched in a paired trial.",
+   "basis": "Every Mog House door zone is a city and xi-trial refuses Trust magic there; zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door in both clients."
+  },
+  {
+   "family": "trust",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "trust: Trust dismissal on battlefield entry and Mog House entry",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable-with-staging"
+   },
+   "scenario": "Trust dismissal messages and model despawn on battlefield entry",
+   "state": "scored: partial 2026-12-03 (survey-5ef9-w17): model/party row removal matched; Burning Circle menu different (kuluu-next-yxn4.97).",
+   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first.",
+   "scorecard_rows": [
+    "trust: Trust model and party row removed on battlefield entry (Beyond Infinity, Waughroon Shrine)",
+    "npc: Burning Circle entry menu rows (Beyond Infinity)"
+   ]
+  },
+  {
+   "family": "trust",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Trust battlefield entry: Kuluu chat lines on entry (no dismissal line, level restriction, Soul Gem, time limit) and Trust count after exit",
+   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "trust: Trust dismissal messages and model despawn on battlefield entry",
+   "reachability": "xi-trial Waughroon Shrine Beyond Infinity with a Trust out; attach the Kuluu agent socket before the menu choice; character alive (the earlier run died to Atori-Tutori and a GM revive did not clear the dead state).",
+   "state": "scored 2026-12-03 (survey-5ef9-w83): chat lines and post-exit Trust count matched | Earlier: open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "trust: Trust battlefield entry: chat lines on entry (level restriction, Soul Gem, key item loss, clearance, time limit, no dismissal line)",
+    "trust: Trust count after leaving the battlefield: Solo party row and no Trust model"
+   ]
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust: party invite refusal lines while alter egos are present",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "residual_of": "trust: trust: Trust dismissal on leader pass",
+   "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "party: Party invite to a player who has an alter ego out or a leftover one-member party: 'You cannot invite that person at this time.'",
+    "party: Party invite sent by a leader with an alter ego out: reference refuses with 'You are not authorized to perform that action.'"
+   ]
+  }
+ ]
+}

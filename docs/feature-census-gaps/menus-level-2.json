@@ -1,0 +1,171 @@
+{
+ "gaps": [
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Mount list with an owned mount and summoning it",
+   "basis": "knowledge of the retail client; docs/feature-census-action-data.json",
+   "existing_row": "menus-level-2: Abilities > Mount list with an owned mount and summoning it",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.29.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "menus-level-2: Abilities > Mount list with an owned mount and summoning it"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md, pairs/r5/mt2.png, mt3.png, and n2/mn2.png. The reference lists mounts and summons Chocobo; Kuluu dims Abilities. The row is missing/needs-fix under kuluu-next-zdd.29.28."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic > Trust list: rows, help text and target prompt",
+   "basis": "docs/feature-census-october-trust.json",
+   "existing_row": "menus-level-2: Magic > Trust list: rows, help text and target prompt",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1fs",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "menus-level-2: Magic > Trust list: rows, help text and target prompt"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/u4.png, ts7.png; nat3/tn1.png. Both clients show Shantotto and Kupipi, the same help and MP cost, and the same target prompt. The cast was not activated."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic > Trust list: cast the selected alter ego and display its party row",
+   "basis": "docs/feature-census-october-trust.json",
+   "existing_row": "trust: Trust summon: model, nameplate and party list entry",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1fs",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h01-trust-cast",
+   "related_rows": [
+    "trust: Trust summon: model, nameplate and party list entry"
+   ],
+   "triage": {
+    "fixture_group": "solo-gm-trust",
+    "reachable_on_xi_trial": "yes: alter egos summon on the trial server (trust rows matched); !addalltrusts exists in /server/scripts/commands"
+   },
+   "scorecard_rows": [
+    "menus-level-2: Magic > Trust list: cast the selected alter ego and display its party row"
+   ]
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Options: Auto and Manual choices and help text",
+   "basis": "docs/feature-census-layout-data.json mgcsortw, abisortw",
+   "existing_row": "menus-level-2: Magic Options box: Auto and Manual sort choices and their help text",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-98ra",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "menus-level-2: Magic Options box: Auto and Manual sort choices and their help text"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw2.png; nat3/ng3.png and ng4.png. Both clients show Auto and Manual with matching help. The Magic trial found no filter choices."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic and Abilities Options: apply sort choices and observe resulting list order",
+   "basis": "docs/feature-census-layout-data.json mgcsortw, abisortw",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.29.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json cases h02, h03, h04",
+   "related_rows": [
+    "menus-level-2: Magic Options box: Auto and Manual sort choices and their help text",
+    "menus-level-2: Magic Manual sort places the selected spell directly and follows its identity"
+   ],
+   "triage": {
+    "fixture_group": "solo-gm-menus",
+    "reachable_on_xi_trial": "yes: client-side list order; any character with several spells and abilities"
+   },
+   "scorecard_rows": [
+    "menus-level-2: Magic Auto sort opens Sort list? with No focused, and Yes applies the sort",
+    "menus-level-2: Magic Manual sort places the selected spell directly and follows its identity",
+    "menus-level-2: Abilities Options: Sort box with Auto/Manual and Manual move of a job ability"
+   ]
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Enter without a target selects a target; F1 followed by Enter opens self Commands",
+   "basis": "docs/ui-menu-inventory.md Untargeted quick actions",
+   "existing_row": "menus-level-2: Enter with no target selects the nearest valid target (reference chose the NPC Fulchia; Kuluu chose the nearby player Surveyfivr)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.13.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "menus-level-2: Self target (F1) then Enter opens the Commands menu: Chat, Magic, Abilities, Trust, Items, Trade, Check in that order"
+   ],
+   "scorecard_rows": [
+    "menus-level-2: Enter with no target selects a nearer player ahead and Fulchia when the nearer player is behind",
+    "menus-level-2: Self target (F1) then Enter opens the Commands menu: Chat, Magic, Abilities, Trust, Items, Trade, Check in that order"
+   ],
+   "evidence": "docs/ui-menu-inventory.md Untargeted quick actions; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skills with several learned skills and newly learned skill line",
+   "basis": "docs/feature-census-menu-data.json menu-data.weapon-skills; older October paired row covers only an empty list and Combo.",
+   "existing_row": "menus-level-2: Abilities > Weapon Skills list, empty and with Combo",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.29.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "related_rows": [
+    "menus-level-2: Abilities > Weapon Skills list, empty and with Combo"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases p01-p05",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addallweaponskills and weapon skill points"
+   },
+   "scorecard_rows": [
+    "menus-level-2: Abilities > Weapon Skills with ten learned sword skills",
+    "combat: Weapon skill learned line ('<name> learns \"Spirits Within\"!')"
+   ]
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Search > Area results",
+   "basis": "docs/feature-census-menu-data.json; docs/ui-menu-inventory.md Player Search",
+   "existing_row": "menus-level-2: Search > Area results",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "menus-level-2: Search > Area results"
+   ],
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Cast-time bar duration against the cast byte times 0.25 s",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: cast-time unit not confirmed from the binary; matched row rests on its paired trial",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-w63): Cure gauge fills 36%/s (byte x 20 ticks) in both and closes near full at the server finish; Dia and Fire not sampled | Earlier: open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "menus-level-2: Magic: Casting Time gauge fill rate and close at server finish (Cure self-cast, light capture)"
+   ]
+  }
+ ]
+}

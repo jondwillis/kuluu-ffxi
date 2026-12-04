@@ -1,0 +1,239 @@
+{
+ "gaps": [
+  {
+   "family": "instances",
+   "scenario": "Ballista: Rook proximity chat lines",
+   "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the Rook chat lines | Earlier: partial: Rook chat lines paired (85831b37); Scout, Sprint and Petra location cases remain",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "reachable_on_xi_trial": "no: no Ballista match engine.",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "Jugner Forest ROM/24/41.DAT 7389-7390.",
+   "scorecard_rows": [
+    "instances: Ballista: s2c 0x0E6 mode 3 Rook proximity chat lines (Rook and no-Rook)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: Afdeen instruction topics, island access and Pursuivant return",
+   "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Upper Jeuno ROM/25/53.DAT message 8607 lists instruction subjects.",
+   "existing_row": "instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo",
+   "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): Afdeen.lua event 179 travel only (no onEventUpdate, so no instruction subjects); island npcs/ has only Pursuivant.lua; return still needs an actor-bound Pursuivant.",
+   "owner_bead": "kuluu-next-f6s0.27.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "brenner-provider",
+    "reachable_on_xi_trial": "partial: Afdeen (upper_jeuno) travel works; Pursuivant listed in abdhaljs_isle_purgonorgo npcs.yaml but absent at the return point during trial.",
+    "staging": "Afdeen instruction topics; island return via Pursuivant.",
+    "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
+    "provider": "reachable-with-staging",
+    "client_contract": "Afdeen event 179 option 1 moves to zone 44; Pursuivant event 3 option 1 returns to zone 244. Instruction subjects in Upper Jeuno text 8607 need server event-update handling that LSB lacks."
+   },
+   "evidence": "Matched Afdeen travel row covers outbound travel. Synthetic self-bound event 3 showed Teleport to Upper Jeuno? Yes/No default No in both clients; No left both in zone 44. This does not establish actor access or travel, and source qualification remains open. See kuluu-next-f6s0.27.12.",
+   "scorecard_rows": [
+    "instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "zone: Zone change: Area line in the log on arrival"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Instruction topics are event VM menus (need a server event update LSB lacks); Pursuivant return is event 3 then a zone change.",
+   "alias_sample": "instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring",
+   "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7440, 7468–7478, 7482 and 7567–7568 cover the capture and timer.",
+   "existing_row": null,
+   "reachability": "synthetic-provider (packet-injection): fixtures brenner-0x0e6-mode2-flammes, -flammes-team0/1, zone-msg-brenner-44-74xx",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-ak2): Brenner Flamme state paired in zone 44 under allegiance 5/6; both clients observed, Kuluu differences carry needs-fix rows | Earlier: partial: 2026-12-02 survey-e1c4 zz60: score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run. Earlier: partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
+   "triage": {
+    "fixture_group": "brenner-provider",
+    "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
+    "provider": "packet-injection"
+   },
+   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited. Paired: docs/ak76-lock2-paired-observations-20261202.json D1 (flammes, flammes-none, team0, team1, suppressed: reference widget and burner pips, Kuluu none); docs/ak76-lock3-paired-observations-20261202.json B1 and docs/ak76-lock4-paired-observations-20261202.json B1 (zone 44 texts 7440, 7468-7484, 7602); docs/ak76-conflict-text-paired-observations-20261202.json S6 (scoreboard Flamme glyphs).",
+   "scorecard_rows": [
+    "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
+    "hud: Brenner: Flamme burner widget from 0x0E6 mode 2 under allegiance 5 (synthetic provider)",
+    "instances: Ballista: mode 2 scoreboard with Flamme glyphs and Flamme count (synthetic provider)",
+    "nameplate: Conflict: FlammeFlg Flamme-holder glyph on a remote plate via 0x067 (synthetic provider)",
+    "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+    "instances: Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)",
+    "instances: Brenner: zone texts 7473-7475, 7478, 7479, 7482 and 7483 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",
+    "instances: Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)",
+    "instances: Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)",
+    "instances: Brenner: zone texts 7488-7490, 7522, 7523 and 7586 (synthetic provider)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: switch repair by Petra and observe burner repair eligibility",
+   "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7522–7523 confirm both rule values.",
+   "existing_row": null,
+   "reachability": "synthetic-provider (packet-injection): fixtures zone-msg-brenner-44-7522/7523 and brenner-0x0e6 flammes; eligibility logic is server-side and not reproduced",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "brenner-provider",
+    "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
+    "provider": "packet-injection (text); server logic (eligibility)"
+   },
+   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
+   "scorecard_rows": [
+    "instances: Brenner: zone texts 7488-7490, 7522, 7523 and 7586 (synthetic provider)",
+    "instances: Brenner: zone text 7587 opens the Repair by Petra menu (synthetic provider)",
+    "instances: Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: Scout location with and without a Petra",
+   "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
+   "existing_row": null,
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-5ef9-w60 2026-12-03: /scout refusal at allegiance 0 paired; acceptance at allegiance 3 and the Petra gate split out | Earlier: partial: survey-f8a8-w103 2026-12-03: PetraCount 3, PetraCount 0 and allegiance 0 paired; Petra does not gate the Scout line in the reference. The Sprint and Scout command entries (route_w83) and the Petra-held command gate (kuluu-next-f6s0.27.2.15) are not run.",
+   "reason": "Trial the flagged 0x0E6 Scout packet with and without a Petra and record the text on both clients.",
+   "residual_of": "instances: Ballista: Rook proximity chat lines",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "synthetic-provider",
+    "route_w83": "survey-f8a8-w83 2026-12-03: Petra possession is client state (0x0E6 mode 2 PetraCount, client +0x27c), not an item. New fixtures ballista-0x0e6-mode2-petra3 and -petra0 set it. Run !setallegiance 3 in Jugner Forest, inject petra3, check /echo <petra>, the Sprint and Scout entries and the mode 3 Scout line, then inject petra0 and repeat, with !setallegiance 0 as the control. The Conflict predicate and the effect of gate code 0x17 are unobserved; server Petra rules stay server-side. Bundle kuluu-next-ak76."
+   },
+   "scorecard_rows": [
+    "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+    "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: /scout under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: Sprint location with and without a Petra",
+   "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
+   "existing_row": null,
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-5ef9-w60 2026-12-03: /sprint refusal at allegiance 0 paired; Petra 0 and 3 injects produced no chat line in either client; acceptance and Petra gate split out | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.15 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: 2026-12-02 survey-ak2: ak76-lock1 G4 and lock4 not_run show Sprint unreachable on the level 1 trial character; the Petra-held gate (code 0x17) was not reached on either client.",
+   "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
+   "residual_of": "instances: Ballista: Rook proximity chat lines",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [
+    "instances: Ballista: /sprint under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7440 and 7470/7484 placeholder and selector expansion under allegiance 5",
+   "basis": "survey-lock3 B1: three Brenner lines differ",
+   "existing_row": null,
+   "reachability": "synthetic-provider: zone-msg-brenner-44-7440, -7470, -7484",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-lock3 B1)",
+   "scorecard_rows": [
+    "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+    "instances: Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: remaining zone-44 lines 7471-7479, 7481-7483 and 7602 under allegiance 5",
+   "basis": "survey-lock3 residual: only 7440, 7468-7470, 7480, 7484, 7488, 7522, 7523, 7586 were injected",
+   "existing_row": null,
+   "reachability": "synthetic-provider: zone-msg-brenner-44-74xx fixtures staged",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-lock4 B1)",
+   "residual_of": "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+   "scorecard_rows": [
+    "instances: Brenner: zone texts 7473-7475, 7478, 7479, 7482 and 7483 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",
+    "instances: Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Check window: Ballista chevron chat line after 0x0C9 (mode 121)",
+   "basis": "survey-lock3 B2 with lock2 C1",
+   "existing_row": null,
+   "reachability": "synthetic-provider: ballista-0x0c9-general-chevrons rendered for the checked actor",
+   "owner_bead": "kuluu-next-f6s0.27.2.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-lock3 B2)",
+   "scorecard_rows": [
+    "instances: Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)"
+   ]
+  },
+  {
+   "family": "instances",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+   "basis": "Residual of 'Ballista: Scout location with and without a Petra' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "instances: Ballista: Scout location with and without a Petra",
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
+   "reason": "Record the c2s 0x01A the reference sends for /scout and /sprint under allegiance 3 with Petra 0 and 3, and compare Kuluu.",
+   "state": "scored survey-a0a0-w10 2026-12-04: reference sends c2s 0x01A for /sprint (action 0x16) and /scout (action 0x17) at allegiance 3 for Petra 0, 3, mode3 variants alike, and none at allegiance 0 (line 123); the Petra gate is not client-side. Kuluu prints '/sprint: not supported yet' / '/scout: not supported yet' and sends no 0x01A (docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json). Messages 7389/7390 never printed on the lock server (no Conflict handler), residual 'Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision' (retail-only). Earlier: open: split survey-5ef9-w60 2026-12-03; the reference prints no line at allegiance 3 and the tap is s2c only, so acceptance is unobservable; needs kuluu-next-8nus (Petra gate observation kuluu-next-f6s0.27.2.15); 8nus built the c2s tap 2026-12-03 (survey-5ef9-w62, unit-tested, live check pending no free slot): install `scripts/reference_packet_tap.py --port <p> install --direction c2s --ids 0x01A --payload` before the action, `read --out`, then `remove`; the first paired worker also captures /check 0x0DD to verify it, then drops `needs`; Kuluu: KULUU_TRACE_OUT_IDS=0x01A map_packet trace",
+   "scorecard_rows": [
+    "instances: /sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "instances",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision",
+   "basis": "Residual of 'Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)' after its paired part was scored (survey-a0a0-w10 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "instances: Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+   "reachability": "retail-only: the lock server drops c2s 0x01A actions 0x16/0x17 without a Conflict handler, so messages 7389/7390 are never sent; only a retail server or a custom handler supplies them.",
+   "reason": "Observe the 7389/7390 lines after a server answer to Sprint/Scout with Petra 3 and 0; Kuluu must print the same text.",
+   "state": "scored survey-a0a0-w51 2026-12-04: with the server answer injected after /sprint and /scout (fixtures zone-msg-ballista-104-7389/7390, Jugner Forest, allegiance 3), both clients print identical lines (7389: 'You have obtained a Petra.' / 'You can no longer use Sprint.' / 'Scout can be used to locate the nearest Rook.'; 7390: 'You do not possess a Petra.' / 'You cannot use Scout.' / 'Sprint can be used to temporarily increase movement speed.'); evidence docs/lock-bundle-ak76-refusal-paired-observations-20261204-w51.json. Which request states a real server refuses is the residual 'Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout' (retail-only).",
+   "scorecard_rows": [
+    "instances: Ballista: /sprint then /scout at allegiance 3 followed by injected zone texts 7389 and 7390 print the same three lines (synthetic provider, injected server answer)"
+   ]
+  },
+  {
+   "family": "instances",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout",
+   "basis": "Residual of 'Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision' after its display part was scored (survey-a0a0-w51 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "instances: Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision",
+   "reachability": "retail-only: the lock image has no Conflict handler, so no server decides which Sprint or Scout request is refused; only a retail server or a custom handler does.",
+   "reason": "Observe which server decision prints 7389 versus 7390 after /sprint and /scout with Petra 0 and 3.",
+   "state": "open: split survey-a0a0-w51 2026-12-04; text display paired with injection, decision logic unobservable here"
+  }
+ ]
+}

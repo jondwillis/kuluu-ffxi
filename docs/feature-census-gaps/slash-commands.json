@@ -1,0 +1,135 @@
+{
+ "gaps": [
+  {
+   "family": "slash-commands",
+   "scenario": "/recast \"<ability>\" with an argument: remaining time line",
+   "basis": "docs/feature-census-commands.json /recast",
+   "existing_row": "slash-commands: /recast with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo showtp on|off: party list TP numerals",
+   "basis": "November party and relaunch trials in artifacts/partyinfo-568a; remaining differences owned by kuluu-next-7m8.9.6.5 and kuluu-next-7m8.9.6.6",
+   "existing_row": "slash-commands: /partyinfo showtp off/on visibility on both rows in a two-member party",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "slash-commands: /partyinfo showtp off/on visibility on both rows in a two-member party"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: slash-commands: /partyinfo showtp off/on visibility on both rows in a two-member party [matched/no difference]; artifacts/partyinfo-568a/{r,k}-{enabled,disabled}.png"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Command abbreviations /a, /as, /c, /cn, /h, /mo, /ms, /nin, /so, /ta, /ws, /u resolve to their primary commands",
+   "basis": "docs/feature-census-commands.json groups (spellings with no scorecard row)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "reachable_on_xi_trial": "yes: commands resolve client-side"
+   },
+   "scorecard_rows": [
+    "slash-commands: Abbreviations /a, /as, /c, /cn, /mo, /ms, /ta, /ws and /u behave as their primary commands",
+    "slash-commands: /nin, /so and /ma with a spell the job cannot cast: command error",
+    "slash-commands: /h outdoors: Call for Help refusal"
+   ],
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-e-abbreviations, l-b-target-name"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell C4 delivers the same performance note to a nearby listener",
+   "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
+   "existing_row": "slash-commands: Equipped Dream Bell: /bell C4 delivers the same performance note to a nearby listener",
+   "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell with no pitch defaults to C4",
+   "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
+   "existing_row": "slash-commands: Equipped Dream Bell: /bell with no pitch defaults to C4",
+   "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell C6 rejects an out-of-range pitch",
+   "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
+   "existing_row": "slash-commands: Equipped Dream Bell: /bell C6 rejects an out-of-range pitch",
+   "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell 1 and /bell 8 preserve their legacy note assignments",
+   "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
+   "existing_row": "slash-commands: Equipped Dream Bell: /bell 1 and /bell 8 preserve their legacy note assignments",
+   "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell A3+ performs the official sharp-note spelling",
+   "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
+   "existing_row": "slash-commands: Equipped Dream Bell: /bell A3+ performs the official sharp-note spelling",
+   "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell sound switch: /bellsw on and /bellsw off announce the new setting",
+   "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
+   "existing_row": "slash-commands: Dream Bell sound switch: /bellsw on and /bellsw off announce the new setting",
+   "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "slash-commands: /bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)"
+   ]
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/? with no argument, outdoors",
+   "basis": "docs/feature-census-commands.json group command.? (primary command table, spelling '/?'); survey-8409 cross-check 2026-11-28 found no scorecard row or gap naming it",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency); run on the November baseline reference and current Kuluu outdoors",
+   "owner_bead": "kuluu-next-1yjl.52",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "evidence": "Paired November command trial: reference prints 277 spellings individually; Kuluu prints grouped help. Kuluu executable source provenance remains unestablished; fresh verified-build check is required. See docs/slash-question-observation-20261129.json and kuluu-next-1yjl.52.",
+   "scorecard_rows": [
+    "slash-commands: /? with no argument, outdoors"
+   ]
+  }
+ ]
+}

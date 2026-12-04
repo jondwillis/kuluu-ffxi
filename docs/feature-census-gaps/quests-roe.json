@@ -1,0 +1,344 @@
+{
+ "gaps": [
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: nation mission list, current mission and detail text",
+   "basis": "docs/feature-census-journals.json; docs/ui-menu-inventory.md 2/1",
+   "existing_row": "root-menu: Root menu row Missions",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
+   "basis": "docs/feature-census-completeness.json rank 2",
+   "existing_row": "quests-roe: Quest progress: accept, update and complete an ordinary quest and re-open the journal",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: Seekers, Adoulin, Rhapsodies and Add-on scenario categories with arrow paging",
+   "basis": "docs/ui-menu-inventory.md 2/1 (one Add-ons arrow transition)",
+   "existing_row": "quests-roe: Missions: expansion selector and journal arrow paging",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "quests-roe: Missions: expansion selector and journal arrow paging"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: quests-roe: Missions: expansion selector and journal arrow paging [missing/needs-fix]; artifacts/parity-survey-61fc/g5/notes.md"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
+   "basis": "docs/journal-data-observations.json; docs/feature-census-journals.json",
+   "existing_row": "root-menu: Root menu row Missions",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
+   "basis": "docs/feature-census-journals.json",
+   "existing_row": "quests-roe: Quests > Current list for the home area",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed records and their notice",
+   "basis": "docs/feature-census-menu-data.json menu-data.objectives (time-limited notice); docs/feature-census-battle-messages.json battle-message.roe",
+   "existing_row": "quests-roe: Records of Eminence: limited-time record notice at login",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.21",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "quests-roe: Records of Eminence: completion line for a timed record",
+    "quests-roe: Records of Eminence: timed record in the Current list of the Quests window"
+   ],
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: limited-time record notice at login",
+    "quests-roe: Records of Eminence: completion line for a timed record",
+    "quests-roe: Records of Eminence: timed record in the Current list of the Quests window"
+   ],
+   "evidence": "docs/feature-census-menu-data.json menu-data.objectives (time-limited notice); docs/feature-census-battle-messages.json battle-message.roe; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Conquest: weekly tally and regional control change lines",
+   "basis": "knowledge of the retail client; docs/conquest-provider-observations.json",
+   "existing_row": "combat: Zone-in conquest update lines: colour and indent",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.23.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "reachable_on_xi_trial": "partial: weekly tally requires conquest update; server:lock lease on the lock server and possibly GM conquest update."
+   },
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (t00-t03)",
+   "scorecard_rows": [
+    "quests-roe: Conquest tally and regional control change lines after a staged weekly update: text",
+    "combat: Zone-in conquest update lines: colour and indent"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Fame level shown by NPCs and title changes from events",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Fame and title change via GM commands: reply lines",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.52",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "reachable_on_xi_trial": "yes: fame NPCs and event titles in LSB."
+   },
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (q00-q15)",
+   "scorecard_rows": [
+    "quests-roe: Namonutice fame level 9 dialogue resolves the player-gender alternative",
+    "npc: Moozo-Koozo title changer: deeds line and 'Which title do you return to?' rows",
+    "npc: Title changer NPC: default None charge and paid 200-gil event completion",
+    "npc: Title changer NPC: show the newly selected earned title in Status > Profile"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: repeatable objective and blocked rewards",
+   "basis": "docs/feature-census-battle-messages.json battle-message.roe",
+   "existing_row": null,
+   "reachability": "LSB roe.lua completeRecord: item reward given only on first completion; failed giveItem sends msg ROE_UNABLE_BONUS_ITEM (695) and leaves the record claimable; repeat sends 691. Stage full bag plus record 932 item reward.",
+   "owner_bead": "kuluu-next-f6s0.21",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "reachable_on_xi_trial": "yes: ENABLE_ROE = 1, globals/roe.lua.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "No row for repeat or blocked reward. | survey-d4e1 2026-12-01 reconcile: Repeat branch matched (world-npc-mog-house 20261128); blocked-reward branch paired 2026-12-01 as different/needs-fix; first-completion special-bonus line matched (events-quests 20261201 case roe-blocked-reward). Residual: Kuluu bag fullness was approximate; row reason already requests a re-trial.",
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: repeatable record claims print sparks, limit points and the repeat line",
+    "quests-roe: Records of Eminence: first completion with an item reward prints the special-bonus line naming the item",
+    "quests-roe: Records of Eminence: a full bag blocks the bonus item and prints the unable-to-receive line"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Unity: ranking, Unity search and member chat status",
+   "basis": "docs/feature-census-menu-data.json menu-data.unity",
+   "existing_row": "social: Unity: member menu (Any actions to take? rows)",
+   "reachability": "LSB: c2s 0x116 request, s2c 0x110 and 0x063 (type Unity: previous/current week members and points, personal rank), c2s 0x118 chat toggle. Ranking is server tally data; Unity search has no map-server provider.",
+   "owner_bead": "kuluu-next-f6s0.21",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "reachable_on_xi_trial": "partial: Unity in LSB (globals/unity.lua); ranking depends on server tally.",
+    "staging": "Unity member; ranking menu; Unity search; /unity chat status.",
+    "kuluu_state": "partial: chat affiliation only (kuluu-session/src/chat_sources.rs); Unity submenu and 0x110/0x063 decode and 0x118 send absent",
+    "provider": "reachable-with-staging",
+    "client_contract": "Status > Unity sends c2s 0x116 (Kind 0 and 1) and renders from s2c 0x110 plus 0x063 replies. c2s 0x118 toggles Unity chat membership, and chat channel = leader id (LSB 0x116/0x118/0x063/0x110 cpp, unitychat.cpp; inference for the client side). LSB's 0x063 'last finalized' timestamp is a placeholder, so that text cannot match retail.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/fame-roe-unity",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL.",
+      "302: set fame levels with !setfamelevel and talk to NPCs that show fame; capture the lines and title changes from events.",
+      "305: accept a repeatable objective and a blocked-reward record; capture the objective list.",
+      "306: open Unity rankings, Unity search and member chat status."
+     ],
+     "gm_commands": [
+      "!setfamelevel <zone 0-15> <level 1-9> [target]",
+      "!completerecord <id> (RoE record)"
+     ],
+     "expect_observations": [
+      "NPC fame level lines",
+      "RoE repeatable and blocked-reward rows",
+      "Unity ranking and search"
+     ],
+     "restore": "Restore char_profile and char_points; RoE records live in the chars blob (unverified): restore from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
+   },
+   "evidence": "Member menu row covers rows only.",
+   "scorecard_rows": [
+    "status: Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+    "social: Status > Unity > Unity Info: Unity chat Active/Inactive setting",
+    "status: Status > Unity submenu and points box"
+   ],
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x063 (0x10099270) and 0x110 (0x10099070), layout ranking; labels 77.DAT 395-453, 75.DAT 885-892 (888/889 member search). Search results are a server reply drawn by the same ranking path.",
+   "alias_sample": "status: Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: automatically accepted development objectives",
+   "basis": "Official update or campaign announcement; discovery lead, not pinned executable behavior",
+   "reachability": "LSB upstream has no auto-accept flag or producer (only the c2s 0x10c start path); needs reference-side 0x111 injection of slots 43-62 or a custom isolated provider.",
+   "owner_bead": "kuluu-next-f6s0.21.3",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored survey-f8a8-w103 2026-12-03: slot 42 development objective paired (reference lists it in Current, Kuluu has no window)",
+   "evidence": "https://forum.square-enix.com/ffxi/threads/64115-May-11-2026-%28JST%29-Version-Update; observed and unobserved branches recorded in kuluu-next-f6s0.21.3.",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "provider": "packet-injection (existing fixture)"
+   },
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence > Current list with count",
+    "quests-roe: Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x111 (0x100990e0) slots 43-62 fill the same Current list; fixtures roe-activelog-0x111-development-slot42 and -empty (bundle kuluu-next-ak76)."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+   "basis": "Official Vana’Bout campaign description; discovery lead, not pinned executable behavior",
+   "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored survey-a0a0-w46 2026-12-04: root row boundaries, live rebuild, slot 44 detail, short hold, notice 6496 paired | scored survey-f8a8-w103 2026-12-03: list, slot 43 detail, hold prompt and fixed VBD row paired; residual \"Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)\"",
+   "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.21.4 for scope and trial prerequisites.",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "provider": "packet-injection"
+   },
+   "scorecard_rows": [
+    "quests-roe: Quests > Vana'Bout objective list with progress bars",
+    "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
+    "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
+    "quests-roe: Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
+    "quests-roe: Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
+    "quests-roe: Vana'Bout row stays dim with no 0x111 and with a count-only slot 43 (id 0, count 1); 520 caption is the dim row itself (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout slot 62 with count 0 enables the row and lists one row 'Lizard Skins (VBD)' 0/1 (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout list empties live on s2c 0x111 empty, and the root row is dim again on back out (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Quests header Plaudits, Sparks and Deeds read 0 before the 0x110 inject (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout zone notice 6496 in Mhaura via s2c 0x02A prints 'Vana'Bout No. 7 has commenced!' (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "basis": "Residual of the scored gap \"Vana’Bout: active objectives, Plaudits, objective detail and removal prompt\" (survey-f8a8-w103 2026-12-03)",
+   "existing_row": null,
+   "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored survey-5ef9-w60 2026-12-03: Quests window with Vana'Bout state paired (reference window, Kuluu none); residuals for full-hold removal and reward selection | Earlier: open: split survey-f8a8-w103 2026-12-03; reward selection (Coordinator Moogle event 404) and a full hold were not run | survey-4ce9-w17 2026-12-03: fixture roe-activelog-0x111-vanabout-removed-slot43 built (Bead kuluu-next-n3wy); LSB answers c2s 0x10D with s2c 0x111 then 0x110 but never for slots 43-62, so the 0x111 is synthetic",
+   "reason": "Hold Yes to completion and record c2s 0x10D; open the Coordinator Moogle reward menu on both clients.",
+   "residual_of": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+   "scorecard_rows": [
+    "quests-roe: Status page 2 > Quests with Vana'Bout 0x110/0x111 injects: Quests window with Current, Completed and the Records of Eminence block (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+   "basis": "Residual of 'Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
+   "reason": "Hold Yes to completion, record the 0x111/0x110 answer and the rebuilt Vana'Bout list on both clients.",
+   "state": "scored survey-a0a0-w10 2026-12-04: reference full hold (about 2.5 s, 46 percent at about 1.2 s) sends c2s 0x10D 0d058a01 ab0b0000, V1.3 inject rebuilds the list without slot 43, V1.4 zeros; Kuluu Quests opens no window and sends no 0x10D (docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json); row owned by kuluu-next-f6s0.21.4. Earlier: open: split survey-5ef9-w60 2026-12-03; key navigation into the Vana'Bout list did not land in the w54 hold and V1.2 to V1.4 were time-boxed out; needs a re-hold (kuluu-next-ak76); c2s 0x10D bytes need kuluu-next-8nus; 8nus built the c2s tap 2026-12-03 (survey-5ef9-w62, unit-tested, live check pending no free slot): install `scripts/reference_packet_tap.py --port <p> install --direction c2s --ids 0x10D --payload` before the action, `read --out`, then `remove`; the first paired worker also captures /check 0x0DD to verify it, then drops `needs`; Kuluu: KULUU_TRACE_OUT_IDS=0x10D map_packet trace",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: personal reward selection (Coordinator Moogle event 404)",
+   "basis": "Residual of 'Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
+   "reason": "Open the Coordinator Moogle reward menu on both clients and record the selection.",
+   "state": "scored survey-a0a0-w52 2026-12-04 (local slot 1, docs/lock-bundle-ak76-paired-observations-20261204-w52.json): personal tier list, Limit rewards list and Receive 0 EXP? Yes/No paired matched; residual split for nonzero tiers, Gold/Silver, Yes and item rows | Earlier: open: needs dropped 2026-12-04 (survey-stale-w15): lock bundle kuluu-next-57fz is closed (all its fixture steps paired); the Coordinator overlay coordinator-moogle-talk-404 remains in scripts/synthetic-provider/registry.json, so a fresh lock hold can run this. | Earlier: split survey-5ef9-w60 2026-12-03; not run in the w54 hold",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout personal rewards via Coordinator Moogle event 404 (synthetic): Check personal rewards lists Limit, Gold and Silver, Limit rewards list, 8417/8420 lines, Receive 0 EXP? Yes/No default No (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows",
+   "basis": "Residual of 'Vana’Bout: personal reward selection (Coordinator Moogle event 404)' after its zero-plaudit Limit path was scored (survey-a0a0-w52 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward selection (Coordinator Moogle event 404)",
+   "reachability": "synthetic-provider (event overlay): fixture coordinator-moogle-talk-404 now has staged presets (synPreset 1 and 2) with the decoded p0 plaudit count, p1 received bits, p2 and p3 tier thresholds and p6 row flags. LSB has no reward logic; the Yes claim reply stays the stock empty update.",
+   "reason": "Run the paired trial in docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md: tiers, Gold and Silver lists, Yes claim and item rows on both clients.",
+   "state": "scored survey-a0a0-w57 2026-12-04 (local slot 2, docs/lock-bundle-ak76-paired-observations-20261204-w57.json): tiers, Gold and Silver item lists, rcvd mark and item claim prompts paired matched; item description pane and colour different (needs-fix kuluu-next-f6s0.21.4.5); residual split for the claim update bit order and Kuluu c2s 0x5B | Earlier: open: parameters decoded statically and overlay extended (survey-a0a0-w55 2026-12-04); paired trial pending in lock bundle kuluu-next-ak76",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout personal rewards with nonzero plaudits via Coordinator Moogle event 404 (synthetic): tier list, Limit (unav.) list and no-claim presses, Gold and Silver item lists, (rcvd.) mark, claim prompts (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout reward item rows: item description pane and green item name in the Gold/Silver lists, Yes/No prompt and chat line (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes",
+   "basis": "Residual of 'Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows' after its item paths were scored (survey-a0a0-w57 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows",
+   "reachability": "synthetic-provider (event overlay): needs a synPreset 3 with plaudits at or above the Limit threshold (p0 bits 16-31 >= 40) so the exemplar, EXP and job point rows are claimable; launch Kuluu with KULUU_TRACE_OUT_IDS=0x05B to capture its c2s bytes.",
+   "reason": "Claim each of exemplar, EXP and job point rows with Yes on both clients and compare the c2s 0x5B option bits (deeds 3, exemplar 2, EXP 1, job points 4 versus older note EXP 3); capture Kuluu's item-row 0x5B (reference 0x10085 Gold, 0x100c5 Silver).",
+   "state": "scored survey-a0a0-w61 2026-12-04 (local slot 0, docs/lock-bundle-ak76-paired-observations-20261204-w61.json): update bits exemplar 2, EXP 1, job points 4 and Kuluu c2s bytes identical; finish option row|1<<6|1<<16 (EXP matches); exemplar prompt defect Bead kuluu-next-f6s0.21.4.6",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout Limit-available personal rewards via Coordinator Moogle event 404 (synthetic): Limit list rows, update and finish c2s 0x5B option bits for exemplar, EXP and job point rows (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: Limit-available job point and Old case +1 Yes claim finish c2s 0x5B in Kuluu",
+   "basis": "Residual of 'Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes' (survey-a0a0-w61 2026-12-04): Kuluu job point and Old case +1 Yes finishes were not captured.",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes",
+   "reachability": "synthetic-provider (event overlay): fixture coordinator-moogle-talk-404 synPreset 3; launch Kuluu with RUST_LOG=warn,map_packet=trace KULUU_TRACE_OUT_IDS=0x05B; press Up to move the cursor to Yes before Enter.",
+   "reason": "Reference finish options are job points 0x00010044 (seen); capture the Old case +1 finish in the reference and both clients' job point and Old case Yes finishes. Exemplar needs Bead kuluu-next-f6s0.21.4.6 first.",
+   "state": "scored survey-a0a0-w62 2026-12-04 (local slot 0, docs/lock-bundle-ak76-paired-observations-20261204-w62.json): job points 0x00010044 and Old case +1 0x00010045 finish bytes identical in both clients; Old case prompt colour and description pane differ (Bead kuluu-next-f6s0.21.4.5)",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout Limit-available job point and Old case +1 Yes claim finish c2s 0x5B (synthetic provider (not LSB-produced behaviour))"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "gaps": [
+  {
+   "family": "pets",
+   "scenario": "Pet out of range or dies: pet box removal and lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.22.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: pet death and distance release in LSB."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h15",
+   "scorecard_rows": [
+    "pets: Pet dies or goes out of range: pet gauge removal and lines"
+   ]
+  }
+ ]
+}

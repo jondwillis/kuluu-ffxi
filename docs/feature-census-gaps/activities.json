@@ -1,0 +1,876 @@
+{
+ "gaps": [
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit: race entry, race card and spectator result",
+   "basis": "Square Enix August 2007 Chocobo Circuit update and docs/feature-census-layout-data.json race1-8, racecard",
+   "existing_row": null,
+   "reachability": "LSB implements it natively. ENABLE_CHOCOBO_RACING=true; stands.lua handles grandstand entry (event 261+index; option 16 uses the Grandstand Pass key item, option 17 charges 50 gil); broadcast.lua streams event 210 to the grandstand box; the schedule is 900 s per race (bets close +47 s, start +359 s, end +555 s). The result needs a leased server clock.",
+   "owner_bead": "kuluu-next-f6s0.27.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "chocobo-racing",
+    "reachable_on_xi_trial": "yes (scripts present): Chocobo_Circuit zone with scripted NPCs (Gate_Chocobo_Circuit.lua, Dealer_Moogle.lua, ...); ENABLE_CHOCOBO_RACING = true; globals/hobbies/chocobo_racing/{race,schedule,stands}.lua.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule. Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "absent for racing packets (no decoder for 0x069/0x073/0x074/0x09B); generic event path only",
+    "provider": "reachable",
+    "client_contract": "S2C 0x069/0x073/0x074 and C2S 0x09B carry the race state (LSB packet headers). The event 210 option sequence 5/274/530/17/-5 is the server's expectation of the client (inference).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-circuit-grandstand (local copy artifacts/survey-e1c4/recipes/chocobo-circuit-grandstand/)",
+     "server_class": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
+     "characters": "one leased char per side; run sides sequentially on the lock server",
+     "trial_steps": [
+      "Acquire server:lock (scripts/synthetic_provider.py lock acquire); verify clock; stage; start before a +0 s race slot.",
+      "Pass run: !addkeyitem 908, talk to stands NPC, choose option 16 (pass consumed), observe event 210 broadcast.",
+      "Gil run: !delkeyitem 908, option 17 (50 gil).",
+      "Bet before +47 s with 5 quills on a pair; wait to +555 s; redeem the ticket (collect/keep/dispose)."
+     ],
+     "gm_commands": [
+      "!addkeyitem 908 (CHOCOBO_CIRCUIT_GRANDSTAND_PASS): grandstand option 16 consumes it; option 17 charges 50 gil",
+      "!zone <Chocobo_Circuit zone id from zone_settings.sql> then walk to the stands NPC (stands.lua, event 261 + index)",
+      "Chocobet counter (betting.lua): 100 gil per quill, up to 999 quills, 28 pairs, 75% payout; ticket item 2479 valid 672 races"
+     ],
+     "expect_observations": [
+      "Entry menu rows, fee/pass consumption, race card, bet window closing line, odds board, result and payout"
+     ],
+     "restore": "Replay common restore for @c; release server:lock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
+   },
+   "evidence": "No scorecard row covers this workflow. Paired Ilsoire no-pass grandstand quote and decline match in a directly staged UI fixture. Paid/pass entry and spectator result remain open. See kuluu-next-f6s0.27.5 and artifacts/grandstand94. Paid Ilsoire admission deducts 50 gil and reaches the same destination in both staged fixtures. Pass, insufficient funds and spectator result remain open. See artifacts/grandstand-paid94. Paired no-pass zero-gil admission refusal also matches; pass and spectator result remain open. See artifacts/grandstand-poor94. | h7 2026-12-01: Rows cover admission and the missing spectator observation.",
+   "scorecard_rows": [
+    "npc: Chocobet open counter: entrant list card",
+    "npc: Chocobet open counter: toteboard odds and countdowns",
+    "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The 'race1-8' basis is lobby race layouts. Race card is event 0xB4 sub 0x11/0x12 plus s2c 0x073 (0x100ec280), covered by the Chocobet rows. Race entry (s2c 0x074, event opcode 0xBF) is owned by gap 150 / kuluu-next-f6s0.27.8.",
+   "alias_sample": "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet: view odds, purchase a ticket and redeem it",
+   "basis": "Square Enix August 2007 Chocobo Circuit update",
+   "existing_row": null,
+   "reachability": "betting.lua and toteboard.lua are implemented: 100 gil per quill, 28 quinella pairs, 75% payout, tickets valid 672 races, ticket options collect/keep/dispose.",
+   "owner_bead": "kuluu-next-f6s0.27.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored: toteboard odds and entrant list rows are different (needs-fix, f6s0.27.46 and f6s0.27.45) from the paired introduction (survey-5ef9-w21 2026-12-03); quill purchase and redemption split to a residual. | Earlier: partial: static research only (282a936a); paired trial kuluu-next-f6s0.27.6.1 open | 2026-12-03 survey-5ef9-w10: Kuluu stops at the quill numeric entry (yxn4.7); toteboard also needs kuluu-next-f6s0.27.46",
+   "triage": {
+    "fixture_group": "chocobo-racing",
+    "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
+    "provider": "reachable"
+   },
+   "evidence": "No scorecard row covers this workflow. Paired open counter first three options match, but Kuluu omits the entrant card. The reference capture came from its control port; the nearby Kuluu character accounts for the visible other nameplate. Staged interior geometry was absent; wagering and settlement remain open. See kuluu-next-f6s0.27.45 and artifacts/chocobet-open94. Paired toteboard shows an odds matrix and countdowns in the reference but none in Kuluu; no wager or settlement was tested. See kuluu-next-f6s0.27.46 and artifacts/chocobet-tote94.",
+   "scorecard_rows": [
+    "npc: Chocobet open counter: toteboard odds and countdowns",
+    "npc: Chocobet open counter: entrant list card"
+   ]
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.6",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobet: purchase a quill ticket and redeem it",
+   "basis": "Residual of 'Chocobet: view odds, purchase a ticket and redeem it' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobet: view odds, purchase a ticket and redeem it",
+   "state": "scored 2026-12-04 (survey-vw15-w36, local server slot 1): pair selection, odds quote, closed counter and losing-ticket redeem matched; quill entry limits and the purchase result are different (needs-fix, kuluu-next-yxn4.7); winner Collect path and ticket help split to a residual | open: residual split 2026-12-03 (survey-5ef9-w21); Kuluu stops at the quill numeric entry (kuluu-next-yxn4.7); reference purchase and redeem not yet paired",
+   "reachability": "betting.lua and toteboard.lua are implemented: 100 gil per quill, 28 quinella pairs, 75% payout, tickets valid 672 races, ticket options collect/keep/dispose.",
+   "triage": {
+    "fixture_group": "chocobo-racing",
+    "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "activities: Chocobet pair selection and odds quote lines (9457 to 9461)",
+    "activities: Chocobet quill entry limits (999 and zero cancel)",
+    "activities: Chocobet purchase result: Best of luck line and ticket",
+    "activities: Chocobet counter after the bet window closes (+47 s)",
+    "activities: Chocobet ticket redeem: losing ticket results and processing"
+   ]
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.6",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobet: winning ticket Collect path and Keep answer",
+   "basis": "Residual of 'Chocobet: purchase a quill ticket and redeem it' after its paired part was scored (survey-vw15-w36 2026-12-04). Item help scored survey-a0a0-w78 2026-12-04.",
+   "existing_row": null,
+   "residual_of": "activities: Chocobet: purchase a quill ticket and redeem it",
+   "state": "open: w78 (local server slot 2) staged tickets with !exec; the winner needs quills on the winning pair, so insert quills for all 28 pairs of the open race with AddChocoboRaceQuills before any clerk talk (race row exists once posted, about 3 slots ahead). Redeem after +555 s on both clients. Item help paired: differs (kuluu-next-f6s0.27.6.2). Collect and Keep not run: wrap-up before race end.",
+   "reachability": "Schedule follows GetSystemTime (Earth clock), so keep !addtime at 0. Ticket exdata staging proven byte-identical (docs/lock-bundle-vw15-paired-observations-20261204.json).",
+   "scorecard_rows": [],
+   "needs": "kuluu-next-f6s0.27.6"
+  },
+  {
+   "family": "activities",
+   "scenario": "National Chocobo Races: registration, Official Race and Private Race",
+   "basis": "Square Enix March 2007 Chocobo Racing update",
+   "existing_row": null,
+   "reachability": "Alangriche is in chocobo_circuit/npcs.yaml (17063941) but no Alangriche.lua exists, and no Official/Private race registration code exists upstream. Needs a private handler on pinned events 420-429/450.",
+   "owner_bead": "kuluu-next-f6s0.27.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w2 (9mxi leg G, docs/lock-bundle-9mxi-legG-paired-observations-20261204.json): events 421 to 428 matched; events 429 and 450 differ (Kuluu never ends the silent event, needs-fix kuluu-next-f6s0.27.8.6). Race registration result and race start have no provider (residual gap). Earlier: partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): event 420 lines paired; events 421 to 429 and 450 and the 0x073/0x074 race packets not run (kuluu-next-f6s0.27.8.5)",
+   "triage": {
+    "fixture_group": "chocobo-racing-synthetic",
+    "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
+    "provider": "event-overlay"
+   },
+   "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
+   "scorecard_rows": [
+    "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
+    "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
+    "activities: Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
+    "activities: Chocobo race desk: Alangriche events 429 and 450 end silently and release the player (synthetic provider)"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo raising: stable, care plan and chick growth",
+   "basis": "Square Enix August 2006 Chocobo Raising update and docs/feature-census-layout-data.json chocobat, choconor, chocobor, chocopc",
+   "existing_row": null,
+   "reachability": "ENABLE_CHOCOBO_RAISING=true. Full implementation under hobbies/chocobo_raising: trainers Hantileon (zone 230), Zopago (234), Pulonono (241); stable clerks; a GM debug menu on the trainer's chocobo; eggs via !additem 2312.",
+   "owner_bead": "kuluu-next-f6s0.27.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): menus, egg trade, hatch, scene model, naming and the debug growth-stage route paired through its eight scorecard_rows (zz33 752702d9; matched or different needs-fix). Residuals: condition, care plan and schedule; give-up and retire; report clock and cursor. | Earlier: partial: menus, trade, hatch, scene model, naming and debug route paired 2026-12-02 (zz33 752702d9); condition, care, schedule, give-up, retire, report clock and cursor open in kuluu-next-f6s0.27.7.9",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "reachable_on_xi_trial": "yes (scripts present): ENABLE_CHOCOBO_RAISING = true; VCS trainers (e.g. Southern_San_dOria/npcs/Hantileon.lua -> xi.chocoboRaising.*).",
+    "provider": "reachable"
+   },
+   "evidence": "No scorecard row covers this workflow.",
+   "scorecard_rows": [
+    "npc: Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting",
+    "npc: Chocobo raising: egg trade to Hantileon dialog text (trade sent by agent command)",
+    "npc: Chocobo raising: egg-stage Hantileon menu rows",
+    "npc: Chocobo raising: chick-stage Hantileon menu, nine rows (10585)",
+    "npc: Chocobo raising: hatch intro and report",
+    "npc: Chocobo raising: egg and chick scene model",
+    "npc: Chocobo raising: naming flow word lists and completion",
+    "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)"
+   ],
+   "needs": "kuluu-next-f6s0.27.7.4"
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: condition, care plan and schedule windows",
+   "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "reachability": "xi-trial with ENABLE_CHOCOBO_RAISING: recipe chocobo-raising-forget (docs/trial-staging-recipes-20261201.json); open the stable clerk plan window and the condition view in both clients.",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Raised chocobo via GM debug menu; compare condition view, care plan and schedule rows."
+   },
+   "needs": "kuluu-next-f6s0.27.7.8"
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: give-up and retire choices",
+   "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "reachability": "xi-trial: choose give-up and retire from the trainer menu on a disposable raised chocobo (char_chocobos restore replays).",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Disposable raised chocobo; restore char_chocobos after the run."
+   },
+   "needs": "kuluu-next-f6s0.27.7.8"
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: report clock and menu cursor memory",
+   "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
+   "state": "open: split 2026-12-03 (survey-5ef9-w21): menu cursor memory needs the naming fix (f6s0.27.7.8); the report scene clock hour is its own residual. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Raised chocobo; reopen the trainer menu twice per client."
+   },
+   "needs": "kuluu-next-f6s0.27.7.8"
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: report scene clock hour (event 823)",
+   "basis": "Residual of 'Chocobo raising: report clock and menu cursor memory' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); scene clock holds a stale hour until opcode 0xAA is implemented (kuluu-next-f6s0.27.7.4)",
+   "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Raised chocobo; reopen the trainer menu twice per client."
+   },
+   "needs": "kuluu-next-f6s0.27.7.4"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+   "basis": "docs/feature-census-system-messages.json message.garden-house (Mog Garden entry eligibility)",
+   "existing_row": "mog-house: Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w77 (synthetic provider, not LSB-produced behaviour): every garden actor kind is paired (Talk, presets, Trade) across legs A to F and w89; see docs/lock-bundle-43ya-legH-runsheet-20261204.md. Entry menu and Mog House Gardening rows sit in the mog-house shard with their own needs-fix Beads. Earlier: partial 2026-12-04 survey-5ef9-w89: furrow Talk and query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade'. Earlier: open 2026-12-03 survey-5ef9: no paired Mog Garden sample yet; ready as member 157 of docs/lock-bundle-43ya-runsheet-20261203.md (a37a1776). The prior 'scored' text described the chat-filter spam rows, not Mog Garden, and is withdrawn. Earlier: partial: the alias claim rests on static research; one paired sample is needed (alias rule 2026-12-02). Earlier: alias 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
+    "provider": "synthetic-provider (overlay needed); entry reachable on xi-trial"
+   },
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "activities: Mog Garden furrow (rank 3, spicy cracker, synS 1): Talk then query 'What will you do?' with Inspect the garden / Uproot everything / Absolutely nothing",
+    "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+    "activities: Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+    "activities: Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
+    "activities: Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
+    "activities: Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
+    "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden pond dredger bait Trade 1002 (little worm, synT 1 and 2)",
+    "activities: Mog Garden furrow seed and fertilizer Trade (little worm, synT 1 and 3)",
+    "activities: Mog Garden first and second arboreal grove and first mineral vein Trade (little worm, synT 1)",
+    "activities: Mog Garden arboreal grove presets 2 to 5 (synS 2 weeds rows, 3 and 4 two-row queries, 5 garlic cracker line): lines, rows and default cursor",
+    "activities: Mog Garden mineral vein presets 2 and 3 (garlic cracker line, one excavation left): lines, rows and default cursor",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload",
+    "activities: Mog Garden furrow refusal Trade presets (p0 0, synT 2 plant and synT 4 fertilize)",
+    "activities: Mog Garden arboreal grove refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Gathering and furnishing results are generic zone-280 events (1033-1040, 1057-1064) with no provider; fixtures in lock bundle kuluu-next-43ya. No dedicated client path."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade",
+   "basis": "docs/feature-census-system-messages.json message.garden-house (Mog Garden entry eligibility)",
+   "existing_row": "mog-house: Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-43ya-w27 (docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json): Talk on every garden actor kind is paired: furrows (survey-a0a0-w34, w27), groves 1 to 4, veins 1 to 3 and 4, pond (synS 1 and 2). Trade (furrow, grove, vein, pond) stays in the residual gaps down the chain, last 'Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond'. Earlier: partial 2026-12-04 survey-a0a0-w17: first grove, first vein and pond dredger Talk query paired matched (synS 1); residual gap holds furrow presets, Trade presets and the other actors.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
+    "provider": "synthetic-provider (overlay needed); entry reachable on xi-trial"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+    "activities: Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+    "activities: Mog Garden arboreal grove presets 2 to 5 (synS 2 weeds rows, 3 and 4 two-row queries, 5 garlic cracker line): lines, rows and default cursor",
+    "activities: Mog Garden mineral vein presets 2 and 3 (garlic cracker line, one excavation left): lines, rows and default cursor",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload"
+   ],
+   "needs": "kuluu-next-43ya",
+   "alias_sample": "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: attendant introduction and three-map prerequisite",
+   "basis": "Square Enix Chocobo Raising, https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html; November Bastok Mines event 546, artifacts/survey-f643/keturah",
+   "existing_row": "activities: Chocobo Hot and Cold: Keturah’s introductory choice in Bastok Mines",
+   "related_rows": [
+    "activities: Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play"
+   ],
+   "reachability": "Bastok Mines attendant and refusal observed in both clients. Field hunt requires an eligible fixture.",
+   "owner_bead": "kuluu-next-f6s0.27.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "activities: Chocobo Hot and Cold: Keturah’s introductory choice in Bastok Mines",
+    "activities: Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play"
+   ],
+   "evidence": "Paired November event 546, Bastok Mines: artifacts/survey-f643/keturah/natural-prompt-{ref,kuluu}.png, natural-prompt-state.json and effective-settings.json cover the attendant introduction; next-{ref,kuluu}.png and next-log.json cover the three-map refusal. Reference pin 4cb22de1, game 30261102_0; Kuluu 10e78103, Minimum/30 FPS, baseline menu, 1280x720; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: collect a saltwater catch from the coastal fishing net",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 7513–7518 distinguish the coastal net and inland dredger.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Coastal_Fishing_Net (17924149) in npcs.yaml but has no script; mog_garden.lua hides it on init. Needs a trial-only script that un-hides it per character and starts the original event (id from zone 280 DAT).",
+   "owner_bead": "kuluu-next-f6s0.24.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w77: rank line, bait, Trade and Raise the net? paired (legs C, E, w89). The catch award is server onEventFinish work the overlay lacks; split to gap 'Mog Garden: coastal fishing net catch award after Raise the net'. Earlier: partial 2026-12-04 survey-5ef9-w89: net rank line and Raise the net? query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
+    "provider": "synthetic-provider (overlay needed)"
+   },
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "chat: Obtain lines: item name form and plural",
+    "npc: Dangueubert: staged Mog Garden menu and entry",
+    "activities: Mog Garden coastal fishing net (rank 2): Talk then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'",
+    "activities: Mog Garden coastal fishing net accepted-bait Trade 1004 (little worm, synT 1 and 2) and Raise the net (synS 1)",
+    "activities: Mog Garden pond dredger bait Trade 1002 (little worm, synT 1 and 2)",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 280 events 1004/1005, lines 7399-7410; fixture mog-garden-coastal-net-1005."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 7513–7518 distinguish the coastal net and inland dredger.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Coastal_Fishing_Net (17924149) in npcs.yaml but has no script; mog_garden.lua hides it on init. Needs a trial-only script that un-hides it per character and starts the original event (id from zone 280 DAT).",
+   "owner_bead": "kuluu-next-f6s0.24.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "partial 2026-12-04 survey-a0a0-w34: Trade of a non-bait item with synT 1 and 2 paired matched ('You cannot use that here.'). Residual split to gap 'Mog Garden: coastal fishing net accepted-bait Trade lines and the catch result'. Earlier: open: survey-4ce9-w56 2026-12-03 paired the bait line (synS 2: 'A spicy cracker is being used as bait.' then Raise the net?) matched (docs/lock-bundle-mixed2-paired-observations-20261203-w56.json, scored 2026-12-04 by survey-a0a0-w2). Trade presets synT 1 to 3 and the catch are not run (no reference trade driver; no award).",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
+    "staging": "Overlay Coastal_Fishing_Net (17924149) with local-var params; setStatus(0).",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "synthetic-provider (overlay needed)",
+    "client_contract": "Zone 280 event 1005: 7410 rank {p0}, bait line if p1, query 7399 Raise the net? (No = cancel 0x40000000, Yes = 0). Bait trade 1004: 7405 / 7402+7403 / 7404."
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'"
+   ],
+   "needs": "kuluu-next-43ya"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: coastal fishing net accepted-bait Trade lines and the catch result",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 7513–7518 distinguish the coastal net and inland dredger.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Coastal_Fishing_Net (17924149) in npcs.yaml but has no script; mog_garden.lua hides it on init. Needs a trial-only script that un-hides it per character and starts the original event (id from zone 280 DAT).",
+   "owner_bead": "kuluu-next-f6s0.24.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w38: accepted-bait Trade (little worm 17396, synT 1 and 2) and Raise the net paired matched (synthetic provider). The overlay needs p0 = a real bait item and synT set after the last rezone; the catch award is absent from the overlay and not observable.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
+    "provider": "synthetic-provider (overlay needed)"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden coastal fishing net accepted-bait Trade 1004 (little worm, synT 1 and 2) and Raise the net (synS 1)"
+   ],
+   "needs": "kuluu-next-43ya",
+   "residual_of": "Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: collect shoreline flotsam and inspect the shore after collection",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
+   "owner_bead": "kuluu-next-f6s0.24.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w77: Talk, Pick it up. query and 7413 Posthaste/Wait/zero paired (leg G, w89). Shore state stays in gap 'Mog Garden: flotsam shore state after collection', now needing the onEventFinish overlay. Earlier: partial 2026-12-04 survey-5ef9-w89: flotsam Talk and Pick it up./Leave it be. query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
+    "provider": "synthetic-provider (overlay needed)"
+   },
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "chat: Obtain lines: item name form and plural",
+    "npc: Dangueubert: staged Mog Garden menu and entry",
+    "activities: Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query",
+    "activities: Mog Garden flotsam (update reply p0 item, synU 3): Pick it up. then 'Dispose of the ?' Posthaste./Wait. query, Posthaste ends the event",
+    "activities: Mog Garden flotsam (update reply p0 item, synU 1): 'Dispose of the ?' query, Wait. ends the event",
+    "activities: Mog Garden flotsam (update reply p0 zero, synU 2): Pick it up. ends the event with no Dispose query"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1065, lines 7409-7414; fixture mog-garden-flotsam-1065."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
+   "owner_bead": "kuluu-next-f6s0.24.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "partial 2026-12-04 survey-a0a0-w60: the update-reply p0 query 7413 (synU 3 Posthaste, synU 1 Wait, synU 2 zero reply) paired matched on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro); evidence docs/lock-bundle-43ya-legG-paired-observations-survey-a0a0-w60-20261204.json. Residual split to gap 'Mog Garden: flotsam shore state after collection'. Earlier: open: survey-a0a0-w58 2026-12-04 decoded event 1065 from the pinned DAT (game 30261102_0, ROM/303/28.DAT): the start p0 is not read. Pick it up. sends an event update and p0 comes from the s2c 0x05C reply; nonzero opens query 7413, zero ends. The overlay now has update presets (synU 1 to 3); trial recipe in docs/lock-bundle-43ya-legG-runsheet-20261204.md. Earlier: open: survey-a0a0-w53 2026-12-04 swept the reference with synE 1065 and item 4466 in each of p1 to p7 (synS 0; p0 was run by survey-4ce9-w56): every slot gives the same menu sequence and text as synS 1, no query 7413 and no Posthaste line (synthetic provider, local slot 0, reference only; docs/lock-bundle-mog-garden-provider-survey-a0a0-w53-20261204.json). Reaching 7413 needs a parameter mapping from the event script, not another item slot. Earlier: open: survey-4ce9-w56 2026-12-03 ran synS 1 and 2; both show identical output in both clients and no query 7413, so the p0 item does not change the display. Query 7413 and the shore state after collection are not producible by the overlay.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
+    "staging": "Overlay Flotsam (17924150) with local-var params; setStatus(0).",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "synthetic-provider (overlay needed)",
+    "client_contract": "Zone 280 event 1065: 7411, query 7412 Pick it up/Leave it be (Pick = 1); if p0 item, query 7413 Dispose? default Wait, Posthaste = 2 and 7414. Pre-unlock inspect line 7409."
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden flotsam (update reply p0 item, synU 3): Pick it up. then 'Dispose of the ?' Posthaste./Wait. query, Posthaste ends the event",
+    "activities: Mog Garden flotsam (update reply p0 item, synU 1): 'Dispose of the ?' query, Wait. ends the event",
+    "activities: Mog Garden flotsam (update reply p0 zero, synU 2): Pick it up. ends the event with no Dispose query"
+   ],
+   "needs": "kuluu-next-43ya"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: flotsam shore state after collection",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
+   "owner_bead": "kuluu-next-f6s0.24.8.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w80 (docs/lock-bundle-43ya-legH-paired-observations-survey-a0a0-w80-20261204.json): matched on synthetic provider onEventFinish overlay (not LSB-produced behaviour); both clients receive the same server output. Earlier: open: split 2026-12-04 survey-a0a0-w60 from 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. The catch or disposal and the shore state after end parameter 1 or 2 are the server's onEventFinish work; the overlay produces neither (leg G decode, docs/lock-bundle-43ya-legG-runsheet-20261204.md). Needs a server-side shim or an LSB script for the Flotsam actor before a paired trial.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no",
+    "provider": "synthetic-provider (server-side script needed)"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden flotsam shore state after Pick it up. (end parameter 1): Obtained line, actor hidden",
+    "activities: Mog Garden flotsam shore state after Posthaste (end parameter 2): no Obtained line, actor hidden"
+   ],
+   "residual_of": "activities: Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: coastal fishing net catch award after Raise the net",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
+   "existing_row": null,
+   "reachability": "Coastal_Fishing_Net 17924149 via fixture mog-garden-coastal-net-1005; award is server-side.",
+   "owner_bead": "kuluu-next-f6s0.24.8.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w80 (docs/lock-bundle-43ya-legH-paired-observations-survey-a0a0-w80-20261204.json): matched on synthetic provider onEventFinish overlay (not LSB-produced behaviour); both clients receive the same server output. Earlier: open: split 2026-12-04 survey-a0a0-w77. Event 1005 choice 0 ends with 0 and the server awards the catch in onEventFinish; the overlay has no finish handler. Needs the onEventFinish overlay, then a paired Obtained line and net scene (docs/lock-bundle-43ya-legH-runsheet-20261204.md).",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no",
+    "provider": "synthetic-provider (server-side script needed)"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden coastal fishing net catch after Raise the net (synReward 4306, end parameter 0): net scene then Obtained line"
+   ],
+   "residual_of": "activities: Mog Garden: collect a saltwater catch from the coastal fishing net"
+  },
+  {
+   "family": "activities",
+   "scenario": "Monster rearing: choose a creature and parenting style, then observe its growth",
+   "basis": "Square Enix monster rearing overview, https://www.playonline.com/pcd2/topics/ff11us/detail/15988/detail.html. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entry 8609 supplies the rearing choices.",
+   "existing_row": null,
+   "reachability": "Chacharoon rows exist in mog_garden/npcs.yaml (17924187 cutscene_only; 17924231/17924232 normal) but there is no Chacharoon.lua and no rearing logic anywhere upstream. Even unhidden, the NPC has no handler.",
+   "owner_bead": "kuluu-next-f6s0.27.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). Growth and creature selection effects are not producible. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
+    "staging": "Overlay Chacharoon (17924231) event 1075 with local-var params; setStatus(0).",
+    "kuluu_state": "absent beyond generic event dialog",
+    "provider": "synthetic-provider (overlay needed); growth over days not producible",
+    "client_contract": "Zone 280 event 1075: 8607 then query 8609 (rows: nothing, raise new, parenting style, part, rearing priority 8610-8613/8711, Boss's Advice, cheering, move location 7335); hide mask from p0/p2 bits. Result scenes 2047-2074 untraced."
+   },
+   "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075.",
+   "needs": "kuluu-next-43ya",
+   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Monster rearing: select, replace and stop Chacharoon’s cheer using shining stars",
+   "basis": "Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 8617–8626 cover rank, expenditure, replacement, insufficient stars and cancellation.",
+   "existing_row": null,
+   "reachability": "Same as the previous gap: no upstream rearing or cheer logic and no Chacharoon handler. Needs a private handler plus star-balance state.",
+   "owner_bead": "kuluu-next-f6s0.27.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "partial 2026-12-04 survey-43ya-w27: cheer row choice, cheer line, 'Let me show good thing to you!' and the rank query paired matched (synS 5, row in scorecard_rows). Update replies (synU 1 to 3), star spend, replace and stop lines not run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). The cheer row (8616/8617) and the update round trip were not reachable with presets 1 and 3; synS 2, 4 and 5 not run. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
+    "staging": "Chacharoon overlay; onEventUpdate replies updateEvent(p0..p6) from local vars.",
+    "kuluu_state": "absent beyond generic event dialog",
+    "provider": "synthetic-provider (overlay needed) with event-update reply",
+    "client_contract": "Event 1075 cheer row: 8614, 8615/8616 by p1 KI, event update (option 0) then s2c 0x05C reloads p0..p6, query 8617 rank, 8618 KI list, 8619-8628 cost/replace/insufficient/stop."
+   },
+   "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden",
+    "activities: Chacharoon (Mog Garden) cheer row (synS 5, ninth menu row) after the cheer line: 'Let me show good thing to you!' and the 'Select your cheering pleasure.' rank menu (synthetic provider)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1075 cheer row with a generic event-update reply (s2c 0x05C), lines 8614-8628. No scorecard row yet covers the 0x05C event update itself.",
+   "needs": "kuluu-next-43ya",
+   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending",
+   "basis": "Square Enix Aug. 22, 2006 Chocobo Raising update: https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. It specifies Tandjana wildgrass, chocobo map marker, distance-dependent dig reactions, fatigue and hunt termination.",
+   "existing_row": "activities: Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
+   "scorecard_rows": [
+    "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+    "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+    "activities: Chocobo digging: item found",
+    "activities: Chocobo digging: nothing found line",
+    "craft: Chocobo digging: 'You dig and you dig, but find nothing.'",
+    "activities: Hot and Cold: event 901 marker and dig lines 8646 to 8657"
+   ],
+   "reachability": "Reachable through synthetic overlay hotcold-field-jugner-901 (Alexius, zone 104): it starts zone-block marker event 901 on the player and replays dig lines 8647-8657. LSB has no Hot and Cold logic; distance rules, crate spawn and cleanup stay server-side and unproducible.",
+   "owner_bead": "kuluu-next-f6s0.27.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): event 901 marker, line 8646 and dig lines 8647 to 8657 with presets 0 to 5 matched in text and map markers. Distance thresholds and hunt state are server rules that the fixture does not model, so only the client reactions are scored. Earlier: partial: field flow decoded statically (event 901 params, dig lines, attendant gates) in docs/chocobo-hot-and-cold-research-20261203.md; fixture hotcold-field-jugner-901 awaits a paired trial in lock bundle kuluu-next-9mxi. Earlier: alias rule 2026-12-02, alias 2026-12-01 | survey-4ce9-w50 2026-12-03: Keturah menu part paired and matched; field part still waits for leg I",
+   "evidence": "The paired November trials cover only the attendant introduction and three-map prerequisite refusal. They do not cover field marker placement, dig feedback, fatigue or hunt termination. Start with the existing eligible-field fixture request in kuluu-next-f6s0.27.4; include cancellation/disconnect cleanup if the field event starts. | h7 2026-12-01: Gap evidence already says so.",
+   "triage": {
+    "fixture_group": "chocobo-raising-synthetic",
+    "reachable_on_xi_trial": "yes likely: globals/hobbies/chocobo_digging/logic.lua and VCS scripts.",
+    "provider": "event-overlay (menus: keturah-talk-546-550; field: hotcold-field-jugner-901) plus packet-injection (zone-msg-hotcold-104-*); distance logic not producible"
+   },
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: combine same-type race trophies into one display",
+   "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
+   "existing_row": null,
+   "reachability": "No Michaela.lua in Chocobo_Circuit npcs on upstream base. Actor 17064140 exists via YAML; events 404/405 are injectable (already paired as synthetic).",
+   "owner_bead": "kuluu-next-f6s0.27.19",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "partial 2026-12-04 survey-a0a0-w39 (9mxi leg K, docs/lock-bundle-9mxi-legK-paired-observations-20261204.json): two-item Trade (two gold cups, gold plus mythril) paired, both start event 404 greeting and menu in the reference and Kuluu (matched); reference list rows identified by position only, mythril row not located, combine/engraving settlement unobserved. Earlier: partial 2026-12-04 survey-a0a0-w35 (9mxi leg J, docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json): reference Trade route works; single gold cup Trade 404 greeting and menu matched; second Trade 405 engraving text with the cup name differs (needs-fix kuluu-next-f6s0.27.19.1); same-type pair and mixed pair unpaired (reference trade window holds one item by this route). Earlier: partial 2026-12-04 survey-a0a0-w24 (docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): Kuluu npc_trade of two cups 303 starts event 404 with the plain greeting and nums [303,304,305]; the reference could not open a Trade window (kuluu-next-17g0). Unpaired. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
+   "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
+   "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open.",
+   "triage": {
+    "fixture_group": "chocobo-racing",
+    "reachable_on_xi_trial": "unknown: trophy NPC not identified in scripts.",
+    "staging": "Race trophies; trophy NPC.",
+    "kuluu_state": "absent beyond generic event dialog",
+    "provider": "event-overlay (existing fixture, add Trade)",
+    "client_contract": "Pinned events 404/405 with text rows 9841-9857: free stands, stand choice, details, engraving confirmation; a trophy is handed in with its matching stand (from the Bead notes)."
+   },
+   "scorecard_rows": [
+    "npc: Michaela synthetic event 404 greeting and main choices",
+    "npc: Michaela synthetic event 405 engraving confirmation",
+    "activities: Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)",
+    "activities: Chocobo Racing: two-item cup Trade to Michaela starts event 404 greeting and choice menu (synthetic provider)"
+   ],
+   "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
+   "needs": "kuluu-next-9mxi"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Raising: use fodder to make a reared chocobo forget a learned ability",
+   "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
+   "existing_row": null,
+   "reachability": "chocobo_raising constants: Lethe Consomme (2568) and Lethe Potage (2569) have forgetsAbility; event_vm.lua clears one random of ability1/ability2 with 25 percent chance per feed.",
+   "owner_bead": "kuluu-next-f6s0.27.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "excluded 2026-12-01",
+   "reason": "The official update describes fodder that makes a reared chocobo forget learned abilities. Observe item acquisition, use eligibility, refusal, cancellation, ability removal and inventory delta; do not infer the event route from the update. Static recomp triage survey-e1c4-wn (pin 4cb22de, game 30261102_0): trainer dialogs 6650/6654/6661 have no forget-ability line, only feeding and 'learns the ability' lines; Lethe Potage and Lethe Consomme item text says only 'Standard chocobo fodder.' Fodder uses the generic feeding lines, so this build has no forget-ability counterpart. Reopen if a retail capture shows a server-sent forget line.",
+   "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. The local provider recognizes Lethe Consommé and Lethe Potage with a probabilistic forget branch. A synthetic adult bird reached Hantileon’s care interface; no fodder was traded and an accidental retirement prompt was declined. Do not infer retail probability. See kuluu-next-f6s0.27.20.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "reachable_on_xi_trial": "unknown: chocobo_raising scripts present; fodder item support unverified.",
+    "provider": "reachable-with-staging"
+   }
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training Program: find and disarm timed town traps",
+   "basis": "Official campaign announcement; discovery lead, not pinned executable behavior",
+   "reachability": "No upstream script or data. Needs a retail-derived spec and a custom provider.",
+   "owner_bead": "kuluu-next-f6s0.27.33",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-02",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "partial: synthetic-provider (overlay needed) plus 0x02A zone-message injection; traps not producible",
+    "kuluu_state": "absent",
+    "client_contract": "Text in zones 230/235/238 (zone 235: 15215-15272): registration 15226, rules 15228-15243, query 15245, prizes 15248-15259; trap feedback zone messages 15260-15272. Registration actors 17739949 (545/547) and 17740021 (694/695).",
+    "staging": "Overlay on Bastok Markets 17740021 (events 694/695, needs placement) and inject-command 0x02A messages 15261/15264/15271."
+   },
+   "scorecard_rows": [
+    "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Only event, zone-message and menu text reach the client; the timed traps are server logic.",
+   "alias_sample": "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Blazing Buffaloes: guide cows and calves and collect bovine brands",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "No cow/calf/brand scripts or settings upstream. The West Ronfaure event tags 71-78 have no server script. Needs a custom provider.",
+   "owner_bead": "kuluu-next-f6s0.27.34",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-02",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "partial: synthetic-provider (overlay needed); herding entities not producible",
+    "kuluu_state": "absent",
+    "client_contract": "Zone 100 events: 71 queries 8272/8292/8297/8308 (results 300/310 start, 201 decline; p2 scent doses), 72 exchange 8328/8329/8330 (results 601/701/1001...), 76 tally p3-p7 counts 8320-8323 and menu 8326 (510/502), 77 menu 8326, 78 busy 8324.",
+    "staging": "Overlay on West Ronfaure Moogle 17187573 keyed by npc:getID(), events 71/72/76/77 with local-var params."
+   },
+   "scorecard_rows": [
+    "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
+    "activities: Blazing Buffaloes: event 76 with no catches prints 'Feelin' a bit tuckered out? You ain't caught yerself a single buffalo yet.' (synthetic provider)",
+    "activities: Blazing Buffaloes: event 76 herd list (p6=1 p7=2) prints 'Cow [Herd1]' and 'Bull [Herd1].' (synthetic provider)",
+    "npc: NPC Trade window: item list keeps its position after placing an item"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Zone 100 events 71-78 are text; cows would be ordinary 0x00E entities and herding is server logic with no provider.",
+   "alias_sample": "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: trade treats to costumed NPCs for costume or rewards",
+   "basis": "Official seasonal announcement and trial-server handler lead; not pinned executable behavior",
+   "reachability": "harvest_festivals.lua 2005 version, enabled by HALLOWEEN_2005=1 and HALLOWEEN_YEAR_ROUND=1 on a private server (both default 0). The 2008-2010 variants are commented out.",
+   "owner_bead": "kuluu-next-f6s0.27.35",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-01; scored 2026-12-01 survey-485f-w25 (lock hold with harvest-festival-2005-settings): first treat trade text and Costume effect, repeat 'Thank you...', Horror Head reward branch matched; costume command gating different (kuluu-next-m6m8) and costume model different (kuluu-next-f6s0.35.2). Not produced: costumed NPC model framing (Machielle, Corua, Phamelise, Apairemant, Pourette), IF_YOU_WEAR_THIS hint, Treat Staff upgrade, full-bag refusal, other nations, menu trade window.",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "reachable-with-staging",
+    "kuluu_state": "absent",
+    "client_contract": "Zone NPC trades. Wearing the NQ Pumpkin Head or Trick Staff and trading upgrades it to Horror Head (13917) or Treat Staff (17566), and so on. Retail costume trades beyond the 2005 flow are not implemented upstream."
+   },
+   "scorecard_rows": [
+    "npc: NPC Trade window: item list keeps its position after placing an item",
+    "npc: NPC Trade window: OK returns to the world with no menu open",
+    "chat: Obtain lines: item name form and plural",
+    "npc: NPC dialogue line text and continue marker",
+    "activities: Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)",
+    "activities: Harvest Festival: trading an already traded treat says only 'Thank you...'",
+    "activities: Harvest Festival: reward branch prints 'Here, take this...' then 'Obtained: Horror head.' and adds Horror Head when wearing Pumpkin Head",
+    "activities: Harvest Festival: /equip and /item <t> are refused while the Costume effect is active ('That command cannot be performed while wearing a costume.')",
+    "status: Costume: creature model for self and other players"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 230 lines 7398/7399; Pink Masquerade actor 17719829 events 3542-3544 lines 16374-16394; fixture harvest-festival-2005-settings.",
+   "alias_sample": "activities: Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Tablet: discover a field tablet and announce its recovery",
+   "basis": "Official Mog Tablet guide and trial-server source leads; not pinned executable behavior",
+   "reachability": "LSB globals/mog_tablets.lua is a stub. The recovery branch is gated on npc local var interactedWith==1, which nothing sets. Only Valkurm has a location entry, the Mog-Tablet NPC rows have no position, and there is no Mog-Tablet.lua. Needs a private placed NPC plus announcement hook.",
+   "owner_bead": "kuluu-next-f6s0.27.36",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-02",
+   "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.36 for trial prerequisites.",
+   "triage": {
+    "fixture_group": "mog-tablet-provider",
+    "provider": "packet-injection",
+    "kuluu_state": "absent (generic event/chat path only)",
+    "client_contract": "Announcement strings are base-relative messages 0 to 15 in the zone message table (LSB mog_tablets.lua header; pinned ROM/24/40.DAT idx 22-37 for Valkurm, earlier comment). LSB's intended recovery is setAnimationSub(5) fly-away then DISAPPEAR after 5 s (inference; it never runs). Retail behaviour only from the official guide https://www.playonline.com/ff11us/guide/mogtab/."
+   },
+   "scorecard_rows": [
+    "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+    "npc: Explorer Moogle finder greeting, signing choice and decline line (synthetic provider)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; the field tablet actor 17187553 has no event block; the recovery line is no-prompt zone text (zone 100 line 11499, 30 field zones) and the broadcast is a 16-entry block in every zone table; no DLL string.",
+   "alias_sample": "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit: grandstand entry with a Grandstand Pass key item",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.27.5",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private with GM setup",
+   "state": "alias 2026-12-02",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "LSB upstream stands.lua option 16 admits with the key item instead of the 50 gil fee (option 17, already paired). | h7 2026-12-01: Rows cover the fee branch.",
+   "triage": {
+    "fixture_group": "chocobo-racing",
+    "provider": "reachable-with-staging",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-circuit-grandstand (local copy artifacts/survey-e1c4/recipes/chocobo-circuit-grandstand/)",
+     "server_class": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
+     "characters": "one leased char per side; run sides sequentially on the lock server",
+     "trial_steps": [
+      "Acquire server:lock (scripts/synthetic_provider.py lock acquire); verify clock; stage; start before a +0 s race slot.",
+      "Pass run: !addkeyitem 908, talk to stands NPC, choose option 16 (pass consumed), observe event 210 broadcast.",
+      "Gil run: !delkeyitem 908, option 17 (50 gil).",
+      "Bet before +47 s with 5 quills on a pair; wait to +555 s; redeem the ticket (collect/keep/dispose)."
+     ],
+     "gm_commands": [
+      "!addkeyitem 908 (CHOCOBO_CIRCUIT_GRANDSTAND_PASS): grandstand option 16 consumes it; option 17 charges 50 gil",
+      "!zone <Chocobo_Circuit zone id from zone_settings.sql> then walk to the stands NPC (stands.lua, event 261 + index)",
+      "Chocobet counter (betting.lua): 100 gil per quill, up to 999 quills, 28 pairs, 75% payout; ticket item 2479 valid 672 races"
+     ],
+     "expect_observations": [
+      "Entry menu rows, fee/pass consumption, race card, bet window closing line, odds board, result and payout"
+     ],
+     "restore": "Replay common restore for @c; release server:lock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    },
+    "staging": "Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe)."
+   },
+   "duplicate_note": "Same owner (kuluu-next-f6s0.27.5). The parent gap's evidence already lists 'Pass ... remain open'. Keep one of the two: either close this as a split residual or trim the parent's residual list.",
+   "scorecard_rows": [
+    "npc: Chocobo Circuit Ilsoire: grandstand quote and decline",
+    "npc: Chocobo Circuit Ilsoire: paid grandstand admission",
+    "npc: Chocobo Circuit grandstand arrival: gendered address",
+    "transport: Geomagnetic Fount: format the key-item name in the attunement line"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The pass branch is generic event 262 with key item 908 and lines 9206, 9208-9210 (zone 70 dialog 6490); covered by the event and key-item-name rows.",
+   "alias_sample": "npc: Chocobo Circuit Ilsoire: grandstand quote and decline"
+  },
+  {
+   "family": "activities",
+   "basis": "Square Enix March 2007 Chocobo Racing update",
+   "reachability": "Alangriche is in chocobo_circuit/npcs.yaml (17063941) but no Alangriche.lua exists, and no Official/Private race registration code exists upstream. Needs a private handler on pinned events 420-429/450.",
+   "owner_bead": "kuluu-next-f6s0.27.8",
+   "priority": 3,
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "chocobo-racing-synthetic",
+    "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "event-overlay",
+    "client_contract": "Pinned events 420-429/450 contain the racing dialogue (earlier comment). The registration conditions need decoding of those events' params."
+   },
+   "scenario": "National Chocobo Races: Official and Private Race registration result and race start",
+   "existing_row": null,
+   "state": "retail-only",
+   "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
+   "scorecard_rows": [],
+   "residual_of": "activities: National Chocobo Races: registration, Official Race and Private Race",
+   "reason": "Events 429 and 450 end silently in both clients. The race registration result and start come from server race packets that no synthetic fixture produces; the pinned DATs hold no text for them. Needs a retail capture of the race start sequence."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: furrow presets 2-8, grove, vein and pond Trade presets, and the second and later furrows, groves and veins",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-43ya-w27 (docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json): grove synS 2 to 5, vein synS 2 and 3, pond synS 2 and the later groves, veins and furrow #3 (synS 1) paired matched; the furrow hides its plants during the event in the reference only (new row, needs-fix, kuluu-next-f6s0.24.15.1). Trade presets stay in the residual gap. Earlier: partial 2026-12-04 survey-a0a0-w34: furrow synS 2-8, the second furrow and the second vein paired matched (synthetic provider). Residual split to gap 'Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond'.",
+   "residual_of": "Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade",
+   "needs": "kuluu-next-43ya",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "provider": "event-overlay"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
+    "activities: Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
+    "activities: Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
+    "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden arboreal grove presets 2 to 5 (synS 2 weeds rows, 3 and 4 two-row queries, 5 garlic cracker line): lines, rows and default cursor",
+    "activities: Mog Garden mineral vein presets 2 and 3 (garlic cracker line, one excavation left): lines, rows and default cursor",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-43ya-w27 (docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json): the second grove (17924133) and the pond (synS 2) Talk paired matched; item-bearing Trade presets were paired by survey-a0a0-w38. The p0-zero refusal presets stay in the residual gap 'Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets'. Earlier: partial 2026-12-04 survey-a0a0-w38: item-bearing Trade presets (little worm, synT 1 and 3 on the furrow, synT 1 and 2 on the pond, synT 1 on both groves and the vein) paired matched. Residual split to gap 'Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets'. The published data has no second pond actor (17924148 does not exist).",
+   "residual_of": "Mog Garden: furrow presets 2-8, grove, vein and pond Trade presets, and the second and later furrows, groves and veins",
+   "needs": "kuluu-next-43ya",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "provider": "event-overlay"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden pond dredger bait Trade 1002 (little worm, synT 1 and 2)",
+    "activities: Mog Garden furrow seed and fertilizer Trade (little worm, synT 1 and 3)",
+    "activities: Mog Garden first and second arboreal grove and first mineral vein Trade (little worm, synT 1)",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w43 (synthetic provider): pond synT 3 matched; furrow synT 2 and 4, grove synT 2 and vein synT 2 differ (needs-fix kuluu-next-yxn4.56: Kuluu prints 'a .' or '.' for item id 0, the reference prints nothing). Second grove and vein share the same overlay line.",
+   "residual_of": "Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond",
+   "needs": "kuluu-next-43ya",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "provider": "event-overlay"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden furrow refusal Trade presets (p0 0, synT 2 plant and synT 4 fertilize)",
+    "activities: Mog Garden arboreal grove refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)"
+   ]
+  }
+ ]
+}

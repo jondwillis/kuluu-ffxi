@@ -1,0 +1,2102 @@
+{
+ "gaps": [
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters channel rows and Window 1/Window 2 routing lists",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Chat Filters: list of Say/Tell/Party/Linkshell/Linkshell 2/Assist J/Assist E/Unity/Emotes/Shout/Yell rows with OFF/ON/Hold state per row",
+    "config: Config > Log: Window 1 / Window 2 routing lists"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/p_chat.png, cf1-cf5.png, r2-r3.png); artifacts/vxne3-log-research/{NOTES.md,frames2,frames3}; artifacts/vxne3-kuluu/d1_c.png."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: battle-message category list",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/cf2-cf5.png)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: On-screen damage display Log/Both/Screen choice",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Effects opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-f8a8-w104): party member hits paired for Log (different, vxne.38), Screen (different, vxne.9.1) and Both (matched) | Earlier: scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
+    "config: Config > Misc.: Damage Display Log shows own and a party member's melee hits as log lines only, with no floating numbers",
+    "config: Config > Misc.: Damage Display Screen shows own and a party member's hits as popups and hides their hit lines in the log",
+    "config: Config > Misc.: Damage Display Both shows own melee hits as popups and log lines"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md; ref1/pg_misc.png; current selector source kuluu-render/src/hud/config_page/pages/misc.rs."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Auto-target during battle ON/OFF selects (or not) the next attacker when the target dies",
+   "basis": "docs/feature-census-october-config-controls.json field config.gameplay.controls-auto-target-during-battle",
+   "existing_row": "targeting: Auto-target after the battle target dies (Auto-target default ON)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "config: Config > Gameplay: Auto-target during battle ON/OFF",
+    "targeting: Auto-target after the battle target dies (Auto-target default ON)"
+   ],
+   "evidence": "Paired setting and target-death evidence: artifacts/parity-survey-61fc/g3/notes.md; artifacts/vxne5-kuluu/g_before.png; artifacts/parity-survey-61fc/g2/pairs/a2.png and dt2.png."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Sound Effects and Music Volume slider controls; retain SFX value and cursor on re-entry",
+   "basis": "docs/feature-census-october-config-controls.json (Sound Effects Volume, Music Volume)",
+   "existing_row": "config: Config page Gameplay opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Gameplay: Sound Effects Volume and Music Volume sliders",
+    "config: Gameplay Config retains Sound Effects Volume and cursor when closed and reopened"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/s1*.png); artifacts/vxne5-kuluu; artifacts/ctw2-config-20261120/{ref,kuluu}-gp-{initial,enter-release-92,reopen-92,final-restored}.png."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: item Sort and Type settings change the automatic Items order",
+   "basis": "docs/feature-census-october-config-controls.json (Sort, Type)",
+   "existing_row": "config: Config > Gameplay: Inventory Sort ON and Type 1/2 reorder items as they enter",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "config: Config > Gameplay: Inventory Sort ON and Type 1/2 reorder items as they enter"
+   ],
+   "evidence": "Paired setting and item-order evidence: artifacts/vxne5-gameplay-research, artifacts/vxne5-kuluu, and artifacts/vxne5-retrial."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Window 1: Maximum lines and Window Width resize the chat log",
+   "basis": "docs/feature-census-october-log-choices.json",
+   "existing_row": "config: Config page Log opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-znz",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Windows > Window 1: Maximum/Minimum lines displayed and Window Width resize the chat log"
+   ],
+   "evidence": "artifacts/vxne3-log-research (NOTES.md, frames2, frames3); artifacts/vxne3-kuluu/.../{a_sheet,b_sheet}.png."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows: Multi-window Vertical/Horizontal/OFF layout and Window 1/Window 2 routing lists",
+   "basis": "docs/feature-census-october-log-choices.json (Multi-window, Window 1/Window 2)",
+   "existing_row": "config: Config page Log opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Windows > Shared: Multi-window Vertical/Horizontal/OFF splits the log into two windows",
+    "config: Config > Log: Window 1 / Window 2 routing lists"
+   ],
+   "evidence": "artifacts/vxne3-log-research (NOTES.md, frames2, frames3); artifacts/vxne3-kuluu/{b_sheet,d1_c,g_sheet}.png."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Timestamp ON prefixes each log line with the time",
+   "basis": "docs/feature-census-october-log-choices.json (Timestamp); docs/feature-census-commands.json /timestamp",
+   "existing_row": "config: Timestamp prefix on log lines: 00:00 gives [08:25], 00:00:00 gives [8:25:36] (effect through /timestamp in Kuluu)",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-vxne.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "config: Config > Windows > Shared: Timestamp OFF / 00:00 / 00:00:00 field",
+    "config: Timestamp prefix on log lines: 00:00 gives [08:25], 00:00:00 gives [8:25:36] (effect through /timestamp in Kuluu)"
+   ],
+   "evidence": "The field and resulting line prefixes are covered separately: artifacts/vxne3-log-research frames; artifacts/vxne3-kuluu/d1_c.png; artifacts/parity-survey-61fc/g3/notes.md."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Keyboard Size and Key Assignment fields and choices",
+   "basis": "docs/feature-census-october-config-effects.json; docs/feature-census-bindings.json unreconciled",
+   "existing_row": "config: Config page Misc. 2 opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Keyboard Size (Full/Compact 1/Compact 2) and Key Assignment (Movement/Commands/Default) fields"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Macro Palette Size and Position move and resize the Ctrl/Alt macro bar",
+   "basis": "November paired matrix in artifacts/macro-palette-568a and kuluu-next-vxne.8.2",
+   "existing_row": "config: Config > Misc. 2: Macro Palette Size (Full/Compact) and Position (Dynamic/Static) fields",
+   "reachability": "Observed a held Ctrl palette while disengaged and engaged",
+   "owner_bead": "kuluu-next-vxne.8.2",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-22",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Macro Palette Size (Full/Compact) and Position (Dynamic/Static) fields"
+   ],
+   "evidence": "Paired size and position evidence: docs/macro-palette-paired-observations-20261122.json; artifacts/macro-palette-568a/reference-matrix-contact.png; artifacts/vxne.8.2-c7a1/t3/*.png."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Character Information and Area Display fields; Area Display controls the Bard self-target indicator",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 3 opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Misc.: Character Information Show/Hide (help: make character data public for party and Friend List searches)",
+    "config: Config > Misc. 3: Area Display ON/OFF, Target Expressions, Weapon Effect, Style Lock, Party Icon Display fields",
+    "jobs: Bard: Army’s Paeon area indicator during self-target selection"
+   ],
+   "evidence": "docs/config-field-consumer-trials-20261120.json; artifacts/vxne.19-c7a1/t1; docs/november-field-survey-20261120.json:215-219; artifacts/survey-f643/song/."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Timer Display ON/OFF field",
+   "basis": "docs/feature-census-october-config-effects.json; docs/feature-census-october-status-timer.json",
+   "existing_row": "config: Config page Misc. 3 opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.9.15.1.2",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Misc. 3: Timer Display ON/OFF field"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/pg_misc3.png; artifacts/survey-f643-menu/retry-misc3.png, retry-timer-focus.png, retry-timer-off.png, retry-timer-on.png."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2 Clipping Plane removes distant geometry; Character Models Displayed has no Kuluu consumer (paired part)",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ctw2.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-962a): Clipping Plane effect paired by survey-f8a8-w96 (row matched); the missing Models Displayed consumer is scored by the combined slider row (different, needs-fix). Crowd membership stays with the open gap 'Config > Misc. Character Models Displayed threshold changes named crowd membership' (needs kuluu-next-gqop). | partial: 2026-12-03 (survey-f8a8-w96) Clipping Plane paired: reference 25/12/0 and Kuluu Min vs 25 both drop distant buildings at Min (row matched). Models Displayed limit 25 vs 50 not exercisable (only about 3 models in frame; Kuluu has no consumer); crowd membership stays with the open residual. | partial: 2026-12-02 (survey-485f-w37) reference slider is live and read back (0x3e 25/13/0) but the dusk fog change was below clock drift, inconclusive; Models Displayed crowd not run. Earlier: partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved Slider ranges paired 2026-12-03 (survey-f8a8-w31): reference readback Models 25-50 and Clipping 0-25, step 1, defaults 50 and 25 (docs/reference-readback-results-20261202.md); Kuluu page definitions declare the same, not observed live.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
+    "config: Config > Misc. 2: Clipping Plane Min versus 25 removes distant buildings in Lower Jeuno"
+   ],
+   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes | docs/config-clipping-models-w96-20261203.json",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Camera View choice changes the third-person camera behaviour",
+   "basis": "docs/feature-census-october-config-controls.json (Camera View)",
+   "existing_row": "config: Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: Camera View Normal/Chase Cam choice"
+   ],
+   "evidence": "Paired camera-view evidence: docs/screen-edge-panning-prerequisites-observations.json and artifacts/edge-kuluu-20261123/ cases and held frames."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control OFF disables pointer targeting and camera drag",
+   "basis": "docs/feature-census-october-config-controls.json (Mouse Control)",
+   "existing_row": "config: Config page Mouse/Cam. opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "excluded 2026-11-28",
+   "reason": "Misdescribed: the in-game Config Mouse Control row offers only Type 1 and Type 2, so no OFF state exists to pair. Type 1/Type 2 effects remain under kuluu-next-vxne.18.",
+   "related_rows": [
+    "config: Config > Mouse/Cam.: Mouse Control Type 2 drag starts"
+   ],
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local; any trial character"
+   },
+   "evidence": "artifacts/feature-census-o1/mouse-cam-open.png; docs/feature-census-october-config-controls.json (Mouse Control: Type 1, Type 2)"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person and first-person Y/X Axis fields and Normal/Inverted choices",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "existing_row": "config: Config page Mouse/Cam. opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png, cam0.png, cam1.png, nat2/cam1n.png)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config settings persist across logout and reload per character",
+   "basis": "docs/feature-census-config.json selected_build_reconciliation; automatic character-scoped persistence",
+   "existing_row": "config: Gameplay Config retains Sound Effects Volume and cursor when closed and reopened",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.16",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "config-persistence-relog",
+    "reachable_on_xi_trial": "yes: logout/login on the trial server; config stored client-side per character"
+   },
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case config-persistence; logout/relog, second character and process reload paired.",
+   "scorecard_rows": [
+    "config: Option commands persist across /logout and relog of the same character",
+    "config: Option commands stay per character: a second character on the same install has defaults and shows names",
+    "config: Option commands persist across a process reload of the same character"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+   "needs": "kuluu-next-vufv",
+   "basis": "docs/feature-census-october-config-chat.json (messages deemed spam)",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "synthetic-provider (packet-injection): fixtures chat-shout-control, chat-shout-attr-fe, chat-tell-control, chat-tell-attr-fe",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "unknown: spam flags are server-set",
+    "staging": "Two leased characters; Config > Chat Filters spam rows ON/OFF; send repeated shouts/tells; observe suppression.",
+    "kuluu_state": "partial",
+    "provider": "synthetic-provider",
+    "client_contract": "Bits 11/12 of word2; flags originate from retail server; client suppression unobserved."
+   },
+   "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only.",
+   "scorecard_rows": [
+    "config: Config > Chat Filters: Say ON/Hold sends the chat filter state to the server",
+    "config: Config page Chat Filters opens with reference fields",
+    "config: Config > Chat Filters: Tell spam and Shout/Yell spam rows open OFF on a fresh profile and both ON changes chatfilters_2 by +6144 with chatfilters_1 unchanged"
+   ],
+   "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): spam rows 48/49 (labels 192/193, DAT 55650) are filter bits 41/42 in config slot 0x33 (word bits 11/12), sent in c2s 0x0DB byte 0x11 bits 3/4 and restored by s2c 0x0B4 (handler 0x100e4f90). The client never tests bits 41/42; the 0x017 chat handler does not read the word, so deciding 'flagged' and suppressing spam is server data. The client part is the generic config-to-server path the two rows show. Optional check: toggle each spam row and capture 0x0DB byte 0x11."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: System Lv. 2 Bazaar notices on the seller",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 survey-f8a8-w94: reference seller hides the bazaar browse and leave lines with Lv. 2 ON; Kuluu draws the browse line (different needs-fix, kuluu-next-1yjl.48). Evidence docs/config-chat-filters-system-bazaar-w94-20261203.json.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: bazaar, treasure lots and synthesis run on LSB; countdown lines come from server battlefield timers (xi_map CLuaBaseEntity::countdown, GP_SERV_COMMAND_BATTLEFIELD::addCountdown)",
+    "provider": "reachable"
+   },
+   "evidence": "Overlaps gap 'config: Config > Chat Filters battle-message categories suppress their matching lines', whose category list includes synthesis, lot and System Lv. 1-3 but not fishing results; kept separate.",
+   "scorecard_rows": [
+    "config: Chat Filters System Lv. 2 suppresses bazaar browse and leave notices on the seller"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: All effects during battle toggle scope",
+   "basis": "docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4: original binary stores the All-effects bit in settings word 0x92; behavior scope remains unknown.",
+   "existing_row": "config: Config page Effects opens with reference fields",
+   "reachability": "LSB upstream: combat near another party's fight. Settings word option 146 is also read by 0x1004a980, 0x10057fb0, 0x1008f740 and 0x1009dee0 (candidate bit-0 routes).",
+   "owner_bead": "kuluu-next-vxne.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-w40): reference scope paired with Banish and Status readback: All ON keeps the target effect idle and removes it engaged with You->monster ON; All OFF removes it idle and engaged; both rows OFF keeps it. Kuluu matches all cells except engaged with All ON, where it keeps the effect (row different, needs-fix, vxne.4.4; engage signals line stayed self_bt_target_id=0). | Earlier: partial: w38 2026-12-02 (survey-485f-w38): reference engaged Status 1 confirmed, idle 0, with All ON and You->monster ON and OFF; Dia target sparkle still not visible in either client, so scope not isolated. Kuluu ANIM_STATUS 0x00 -> 0x01 on engage while the engage signals line stays self_bt_target_id=0 (supports vxne.4.4); Kuluu cast failed. Earlier: partial: the You->you plus All effects scope on a self Cure out of battle is paired (row config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle; different); w32 2026-12-01 reference in-battle half observed; w35 2026-12-02 unresolved.",
+   "reason": "The pinned binary handlers 0x10199940/0x10199960 and 0x10199a50 update the settings word; the effect admission consumer at 0x100ADEE0 checks the sixteen relation bits. The first All-effects bit has no live paired scope observation. Exercise it with relation rows both on and off, then compare admitted effects in both clients.",
+   "evidence": "Reference game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4. | h7 2026-12-01: The row records out-of-battle behaviour. The gap names in-battle scope. | docs/config-world-visuals-paired-observations-20261201.json",
+   "related_rows": [
+    "config: Config > Effects: source and target relation toggles suppress battle effects"
+   ],
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: combat on the trial server",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: who-to-whom effect matrix (You/Party/Non-party PC/Monster) hides spell and ability effects",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config > Effects: source and target relation toggles suppress battle effects",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-vxne.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Effects: source and target relation toggles suppress battle effects"
+   ],
+   "evidence": "Reference page and original-binary consumer evidence: artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png) and the original-binary consumer evidence recorded on kuluu-next-vxne.4."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors: remaining class-to-message mappings and third-party battle lines",
+   "basis": "docs/feature-census-october-font-choices.json",
+   "existing_row": "config: Font Colors > For Others > HP/MP others lose recolors the player's outgoing melee hit",
+   "reachability": "reachable with two characters; nothing new statically",
+   "owner_bead": "kuluu-next-vxne.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: third-party combat needs two characters",
+    "provider": "reachable"
+   },
+   "evidence": "docs/config-client-local-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Font Colors: For Self and For Others Beneficial effects rows recolor 'gains the effect of' lines by actor (modes 101 and 111)",
+    "config: Font Colors defaults: 'No effect on' self line is white and the other player's line is pale yellow"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter filters potentially offensive words",
+   "basis": "November game 30261102_0, ROM/165/75.DAT help entry 182 (behavior and affected channels still need a trial)",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: LSB relays chat unmodified; only the inbound-versus-outbound direction needs a live tell",
+   "owner_bead": "kuluu-next-vxne.9.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-01 (survey-485f-h20; covered by rows config: Chat Language Filter ON leaves the tested English profanity unchanged; config: Chat Language Filter ON masks profanity in received chat bodies with the sender name intact). Earlier: partial: ON leaves tested English words unchanged in both clients (row config: Chat Language Filter ON leaves the tested English profanity unchanged); the filtering effect itself is unobserved",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
+    "staging": "Two leased characters; Config > Global Chat Language Filter ON/OFF; send a line with a filtered word; compare.",
+    "kuluu_state": "absent: field only (global.rs)",
+    "provider": "client-local",
+    "client_contract": "The Bead already holds the strongest evidence: guard mode 0 and a dictionary handle. Nothing stronger is available statically."
+   },
+   "evidence": "Row 'Config page Global opens with reference fields' covers fields only. A local retail Viewer vulgar2.dic was found and hashed; its version and successful reference loading remain unqualified. See kuluu-next-vxne.9.4. An isolated dictionary-present/absent trace supports successful vulgar2.dic loading, but the pinned reference host implements DicFilter as a stub, so it cannot establish original filtering behavior. An identified original-binary or independent observable route remains required. See kuluu-next-vxne.9.4. Read-only binary research identified the retail Viewer module and shifted original dictionary slots; their processing code exists, but no filtered-string result or client ON/OFF routing is established. See kuluu-next-vxne.9.4. Isolated emulation of identified retail Viewer slots with the hashed dictionary showed case-insensitive masking for one controlled term and unchanged controls, including a null-handle case. This is function-level evidence only; client ON/OFF routing and parity remain open. See kuluu-next-vxne.9.4 and artifacts/survey-unch94-filter. Original November client wrapper and option callback were identified; controlled emulation shows filtering is invoked only for stored mode zero with a non-null dictionary handle. Visible ON/OFF mapping and affected chat directions remain unverified. See kuluu-next-vxne.9.4. Normal reference Config ON → OFF → ON mapped to original guard mode 0 → 1 → 0 and dictionary handle present → null → present in isolated read-only memory checks. The host filter remains a stub, so visible masking and chat directions are still unverified. See kuluu-next-vxne.9.4. In the stubbed host, local /echo made no filter-slot call; self-tell made one with ON, none OFF and one after ON restored. A self-tell combines sending and receiving, so direction is unresolved. Controlled original-code emulation additionally tested punctuation, spacing, repeated words and full-width cases. See kuluu-next-vxne.9.4. | h7 2026-12-01: Row reason says the reference vocabulary is unknown and the effect stays unobserved.",
+   "scorecard_rows": [
+    "config: Chat Language Filter ON leaves the tested English profanity unchanged",
+    "config: Chat Language Filter ON masks profanity in received chat bodies with the sender name intact",
+    "config: Chat Language Filter OFF shows the profanity unchanged in say, tell, emote and linkshell"
+   ],
+   "alias_sample": "config: Chat Language Filter ON leaves the tested English profanity unchanged"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: idle auto-disconnect timer logs the character out after the chosen minutes",
+   "basis": "docs/feature-census-october-config-controls.json (Idle time (min.) until auto-disconnect); docs/feature-census-system-messages.json message.shutdown",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: idle timer is client-driven; trial server accepts logout"
+   },
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case auto-disconnect. Timer reset by input and OFF stay as survey items on kuluu-next-vxne.9.5.",
+   "scorecard_rows": [
+    "config: Config > Global: Auto-Disconnect 10 minutes warns at 60 seconds remaining, then disconnects and ends the game",
+    "config: Auto-Disconnect: a left mouse click restarts the full idle period",
+    "config: Auto-Disconnect: mouse motion alone does not reset the idle timer"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Reactive window sizing, Resize Time, Window Effect and Window Type change log behaviour",
+   "basis": "docs/feature-census-october-log-choices.json",
+   "existing_row": "config: Config page Log opens with reference fields",
+   "reachability": "client-local; /echo bursts are enough",
+   "owner_bead": "kuluu-next-f6s0.44.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-11-30",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "staging": "Config > Windows Window 1 Reactive ON/OFF and Resize Time levels; Window Effect and Window Type; send bursts of lines; capture frame sequences.",
+    "kuluu_state": "partial: config fields only; no reactive-resize consumer located",
+    "provider": "client-local",
+    "client_contract": "The Bead already holds the measurement plan (artifacts/vxne3-log-research/NOTES.md). Only log-resize timing remains; Window Effect and Type are already scored."
+   },
+   "evidence": "Rows 'config: Config > Windows > Shared: Window Type patterns on sampled UI surfaces' and '... Window Effect opening presentation' (different/needs-fix) cover UI surfaces, not log resizing; 'Window 1: Maximum/Minimum lines ...' (matched) covers Reactive OFF hold only.",
+   "scorecard_rows": [
+    "config: Config > Windows > Window 1: Maximum/Minimum lines displayed and Window Width resize the chat log",
+    "config: Config > Windows > Window 1: Minimum lines 3 is the floor of the Reactive shrink",
+    "config: Config > Windows > Window 1: Resize Time maximum slows the Reactive shrink",
+    "config: Config > Windows > Shared: Window Type patterns on sampled UI surfaces",
+    "config: Config > Windows > Shared: Window Effect opening presentation"
+   ],
+   "resolution_reason": "The gap's own triage says only log-resize timing remained and Window Effect/Type are scored. Resize timing is now paired: Reactive ON shrink at Resize Time level 2 and at maximum both match, and Reactive OFF hold matches. Window Type (log frame included) and Window Effect have needs-fix rows. Caveat: Resize Time levels 0 and 10 have no paired frames (unit tests only).",
+   "resolution_evidence": "docs/config-client-local-paired-observations-20261128.json cases window1-minimum, resize-time-max; artifacts/vxne3-log-research/NOTES.md B.4; rows in docs/parity-scorecard.json (beads kuluu-next-vxne.3, kuluu-next-znz, kuluu-next-f6s0.44.2, kuluu-next-zqlo.17).",
+   "alias_sample": "config: Config > Windows > Window 1: Resize Time maximum slows the Reactive shrink"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Background Aspect Ratio changes the world aspect",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 2 opens with reference fields",
+   "reachability": "Client-local, but blocked by the reference host's fix_aspect, which overwrites the same projection field (+0x2f0). Needs a host build that honours aspect off.",
+   "owner_bead": "kuluu-next-vxne.6.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-01",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "staging": "Config > Misc. 2 Background Aspect Ratio each value at one window size; capture the same scene.",
+    "kuluu_state": "absent: misc2.rs slider only",
+    "provider": "client-local",
+    "client_contract": "Option 67 takes levels 0..5. They map to 4:3, 15:9, 15:10, 16:9, 16:10 and 5:4 (table 0x103504a0, clamped at 5). The applier recomputes only the 3D projection aspect, scene+0x2f0 = h/(w*k) (0x10002e80 -> 0x100153a0); the window and UI are untouched."
+   },
+   "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect"
+   ],
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference slot 0x43 drives only the projection aspect; Kuluu slider is inert. Scored different/needs-fix.",
+   "alias_sample": "config: Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 4: Software Keyboard Off, Full and Compact with keyboard text entry",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 4 opens with reference fields",
+   "reachability": "client-local; the gamepad text-entry branch needs a connected gamepad in both clients",
+   "owner_bead": "kuluu-next-vxne.8.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the keyboard-entry branch | Earlier: partial: keyboard-entry branch paired (row config: Software Keyboard Compact cannot be applied with a keyboard; different); gamepad text-entry branch open",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "Keyboard branch classified: 'config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry' (different/needs-fix). Missing: the gamepad text-entry branch, where the software keyboard appears. | h7 2026-12-01: Gap evidence already names the gamepad branch as missing.",
+   "scorecard_rows": [
+    "config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 3 opens with reference fields",
+   "reachability": "LSB upstream: party buffs via 0x076, two leased characters in one party. Option 194 (ON=1) is read by party-list draw 0x10229950.",
+   "owner_bead": "kuluu-next-vxne.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the own-party peer, self, wear-off, trust and timer digits | Earlier: partial: reference ON/OFF/ON, self, wear-off, trust (earlier) and peer timer digits (none at 14 to 6 s) scored 2026-12-01; Kuluu draws a name label only (different, needs-fix vxne.31); alliance peer open (needs four characters)",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: parties form on the trial server",
+    "provider": "reachable"
+   },
+   "evidence": "docs/party-two-client-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Party Icon Display ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
+    "config: Party Icon Display: /statusparty off/on lines, self-target has no panel, and wear-off drops the peer panel icon",
+    "config: Party Icon Display: targeting a trust shows no member panel",
+    "config: Party Icon Display peer panel draws no timer digits on the peer's icons while an effect has 14 to 6 s left"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Icon Type 1/2 effect",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "client-local; Items list, status icons and target marker under Type 1 still need capture",
+   "owner_bead": "kuluu-next-vxne.9.2.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local menus",
+    "staging": "Config > Misc. Icon Type 1/2; open menus with icons (Items, Magic); compare icon rendering.",
+    "kuluu_state": "absent: field only (misc.rs)",
+    "provider": "client-local",
+    "client_contract": "No new static fact."
+   },
+   "evidence": "Magic and Abilities lists classified: 'config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons' (different/needs-fix, kuluu-next-vxne.27). Missing: Items list, status icons and target marker under Type 1 were not captured. Paired sampled item, self-effect and NPC target setting effects match; peer effects and unsampled menus remain open. See kuluu-next-vxne.9.2.1. Peer Haste comparison is blocked by the existing missing member-effect panel; receipt remains unqualified. See kuluu-next-vxne.9.2.1 and .31. | h7 2026-12-01: Rows cover Items, status strip, NPC target and the Magic/Ability lists.",
+   "scorecard_rows": [
+    "config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons",
+    "config: Config > Misc.: Icon Type 1 and 2 leave the self status icon strip (Protect, Haste, Paralysis, Stoneskin) unchanged",
+    "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged",
+    "config: Icon Type 1/2 leaves sampled item, self-effect and NPC target icons unchanged"
+   ],
+   "related_rows": [
+    "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged"
+   ],
+   "resolution_reason": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 2 (Type 1 sets it; Type 2 default). List rows use generic icons under Type 1; status strips switch between 16x16 ROM/287/81.DAT and 32x32 ROM/119/57.DAT with the same designs, inside tolerance. The listed rows cover every consumer; the list-icon difference is needs-fix on its row.",
+   "alias_sample": "config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: PC Armor Display Normal/Static effect",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-vxne.6.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: needs a remote PC"
+   },
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case pc-armor-display",
+   "scorecard_rows": [
+    "config: PC Armor Display Normal/Static on a remote player's gear change"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Style Lock Normal/Static selection changes visible equipment appearance",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 4 opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-vxne.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: /lockstyle works on LSB (rows matched)"
+   },
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case style-lock",
+   "scorecard_rows": [
+    "config: Style Lock Static/Normal lines and wearer/observer appearance after unequip"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Target Expressions ON/OFF changes target marker presentation",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 4 opens with reference fields",
+   "reachability": "Client-local; any NPC or mob. The option is bit 7 of option 0x99 (set = OFF). Consumers 0x10151770/0x102038c0 set actor render bits 0x600 for a non-default target colour.",
+   "owner_bead": "kuluu-next-vxne.23",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01 | scored 2026-12-02 (survey-485f-w37): sub-target model pulse ON, flat OFF, absent in Kuluu; Config page toggle UI and area cursor not observed. Earlier: scored 2026-12-01",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "reachable_on_xi_trial": "yes: any target",
+    "provider": "client-local"
+   },
+   "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open.",
+   "scorecard_rows": [
+    "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 4 opens with reference fields",
+   "reachability": "client-local: LSB has no term filter; the dictionary lives in the client. Character names are validated at creation, so test with NPC, item or chat names",
+   "owner_bead": "kuluu-next-vxne.9.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): default Off, the three help lines and the On-without-prohibited.txt missing-file line paired through its two scorecard_rows (matched; missing-file line different needs-fix). Residual: name replacement with a populated prohibited.txt. | Earlier: partial: default Off and help lines matched for all three choices; On without prohibited.txt prints the missing-file line (rows config: Term Filter); the name-replacement effect with a populated prohibited.txt is open | 2026-12-02 survey-f8a8-w16: FFXI_RECOMP_TRACE=1 logs CreateFileA failed for \\ffxiuser/prohibited.txt; the guest path is C:\\ffxiuser, which the reference VFS does not mount on macOS (it mounts the game dir, viewer dir, game\\USER and patch.ver). Blocked on kuluu-next-vxne.39; needs: kuluu-next-vxne.39",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: needs names to filter",
+    "provider": "client-local"
+   },
+   "evidence": "Not run: the retrial:config lease was held by survey-8409-c for this whole session, and session time ran out after the social cases. | h7 2026-12-01: Rows cover help text and the missing-file refusal only.",
+   "scorecard_rows": [
+    "config: Config > Misc. 4: Term Filter On, Display Name Only and Off keep Off as the default and show the reference help lines",
+    "config: Term Filter On without prohibited.txt prints the missing-file line and stays Off"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Term Filter On with a populated prohibited.txt replaces displayed names (Display Name Only keeps chat)",
+   "basis": "Residual of 'Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names",
+   "reachability": "Client-local: the reference VFS mapping for a test prohibited.txt exists (kuluu-next-vxne.39, closed); Kuluu needs the dictionary loader (kuluu-next-vxne.42) before a paired run shows replaced names.",
+   "state": "scored: paired in docs/term-filter-paired-observations-20261203.json (survey-19ec-tf2): On drops listed shout lines and Display Name Only replaces them in the reference, Kuluu shows them unchanged; both different, needs-fix, kuluu-next-vxne.42 (survey-5ef9-w21 2026-12-03). | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu loader kuluu-next-vxne.42.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes once vxne.42 lands"
+   },
+   "scorecard_rows": [
+    "config: Term Filter On with prohibited.txt and allowed.txt present drops shout and assist lines containing listed terms, honours (i) and (n) entries, lets allowed.txt entries through and leaves say unfiltered",
+    "config: Term Filter Display Name Only replaces filtered shout lines with 'Name :  ***This message has been deleted.***'"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 4 opens with reference fields",
+   "reachability": "LSB upstream: Mog House layout placement (0x0FA) works on trial. The option is bit 6 of option 0x99; camera routine 0x1016c7a0 adds a furnishing collision test only when ON.",
+   "owner_bead": "kuluu-next-vxne.24",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "reachable_on_xi_trial": "yes: Mog House furnishing placement works on LSB (moghouse rows)",
+    "provider": "reachable"
+   },
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision",
+    "config: Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
+    "config: Config > Misc. 3: Furniture Camera Collision in the 2F Mog House at the wardrobe yaw",
+    "config: Config > Misc. 3: Furniture Camera Collision has no effect in another nation's Mog House and at yaws away from furniture",
+    "config: Config > Misc. 3: Furniture Camera Collision OFF persists across relog",
+    "config: Config > Misc. 3: Furniture Camera Collision pulls the camera in at other solid furnishings (bookshelf, table corner)",
+    "config: Config > Misc. 3: Furniture Camera Collision in an empty Mog House: no pull-in at any yaw from the Moogle, player or walls",
+    "config: Config > Misc. 3: Furniture Camera Collision does not change the camera at the Mog House door",
+    "camera: Camera pulls in with its back to the Mog House door (zone geometry, history dependent)",
+    "config: Config > Misc. 3: lowest camera pitch over the Mog House table clamps the eye at height 0.17 (floor probe alone unobservable)"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Animation Frame Rate setting changes character animation cadence",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "Client-local. Option 64 (0..3, default 3) gives throttle t = 3 - v. Actor update 0x100cbde0 updates every frame, 3 of 4, 1 of 2 or 1 of 4 frames, staggered by a per-actor phase.",
+   "owner_bead": "kuluu-next-vxne.6.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "docs/config-macro-anim-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Animation Frame Rate Max: an idle NPC changes pose on every frame",
+    "config: Config > Misc. 2: Animation Frame Rate Level 2, Level 1 and Min throttle other actors' pose updates",
+    "config: Config > Misc. 2: Animation Frame Rate slider has four positions (Min, 2 middle levels, Max) and opens on Max"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Weather Effects ON/OFF changes weather particles",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB upstream: !setweather. Option 59 (ON=1) is applied as a 1.0/0.0 float factor read by 5 emitters. A separate engine flag forces 1.0.",
+   "owner_bead": "kuluu-next-vxne.6.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: !setweather",
+    "provider": "reachable"
+   },
+   "evidence": "Row 'world-render: Weather particles: rain (forced)' (matched) covers ON only.",
+   "scorecard_rows": [
+    "config: Config > Misc.: Weather Effects ON draws weather particles and OFF removes them"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Weapon Effect ON/OFF gates the drawn and engaged weapon glow, including OFF while drawn (paired part)",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB upstream: !additem a relic/empyrean weapon (e.g. Mjollnir) and equip. Option 190 (ON=0) gates starting the '!w01'/'!w11'/'!f01' actor schedulers.",
+   "owner_bead": "kuluu-next-vxne.6.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-962a): idle drawn, engaged, OFF before draw, OFF while drawn and redraw paired by survey-485f-w45 and survey-f8a8-w97 (docs/config-weapon-effect-w97-20261203.json); rows owned by kuluu-next-vxne.6.9. Weapon-skill action visuals split to a residual. | partial: 2026-12-02 (survey-485f-w45): Fermion Sword idle drawn ON/OFF/ON paired (toggles made while sheathed): reference blade at ON, Kuluu hilt only (different); OFF matched; Fast Blade and toggle-while-drawn not run; see docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json | Earlier: partial: w44 2026-12-02 (survey-485f-w44): reference Naegling drawn with Weapon Effect ON and OFF captured at 1280x720 without a distinguishable glow (one faint haze frame, possibly motion blur); weapon-skill case and Kuluu half not observed; see docs/weapon-effect-distortion-logwindow-paired-observations-20261202.json | Earlier: partial: w35 2026-12-02: with Fermion Sword on WAR 99; Naegling and the weapon-skill case not tried; reference OFF-while-drawn observed directly. | earlier: open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'. | docs/config-world-visuals-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 3 Weapon Effect OFF before draw: drawing and sheathing an effect weapon shows no flash and no glow",
+    "config: Config > Misc. 3 Weapon Effect OFF takes effect at the next draw: a loop already running continues until sheathe, a redraw with OFF shows no glow, and switching ON again does not restart the glow until the next draw",
+    "config: Config > Misc. 3 Weapon Effect ON with a drawn-weapon-effect weapon in the sub hand (NIN, Bronze Sword main, Fermion Sword sub): only the sub-hand blade flashes and glows on draw",
+    "config: Config > Misc. 3 Weapon Effect ON: a weapon with a drawn-weapon effect routine (Fermion Sword 20694, WAR 99) shows a draw flash then a looping blade glow while engaged, and the glow ends on sheathe"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Weapon Effect ON/OFF during weapon-skill action visuals (Fast Blade with a glowing weapon)",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB upstream: !additem a relic/empyrean weapon (e.g. Mjollnir) and equip. Option 190 (ON=0) gates starting the '!w01'/'!w11'/'!f01' actor schedulers.",
+   "owner_bead": "kuluu-next-vxne.6.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open (undecided): survey-obdg2-w20 2026-12-04: Fast Blade on a held Funguar; reference with Fermion Sword draws a white winged blade glow through the action with Weapon Effect ON and none with OFF (action visuals otherwise equal); Excalibur shows no glow in either client; Kuluu Fermion Sword clip not run (docs/lock-bundle-obdg2-paired-observations-20261204-w20.json) | open: 2026-12-03 (survey-962a) split from the paired idle and engaged part; no weapon skill was run with Weapon Effect ON and OFF in either client. Reachable on xi-trial with the relic-weapon-glow recipe and a mob in West Ronfaure (w97 found the reference could not target a Forest Hare: 'Unable to see'). | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md)",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
+    "staging": "Equip a glowing weapon; Config > Misc. 3 Weapon Effect ON/OFF; idle and weapon skill; compare. Recipe: relic-weapon-glow (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "absent: misc3.rs field only",
+    "provider": "reachable-with-staging",
+    "client_contract": "Consumers 0x100d5fe0 and 0x100d6060 handle the per-hand pending bits in actor field +0x840. With ON they start scheduler !w01 (main hand), !w11 (sub hand) or !f01; with OFF they clear the pending bit without starting it. A glow that is already running is not stopped on this path (static; whether the toggle affects other players' weapons is inference).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/relic-weapon-glow (local copy artifacts/survey-e1c4/recipes/relic-weapon-glow/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per client side, e.g. pair 22/23 (sv7) or 15/16 (sv4)",
+     "trial_steps": [
+      "Log both leased chars out; take full before-dump (common/dump.sh); run stage.sql with @c set.",
+      "Log in; !changejob MNK 99; equip Spharai (18264) in main hand via Equipment menu. Control run: unequip and use a plain weapon.",
+      "Config > Misc. 3 Weapon Effect ON: record 10 s idle, engage a mob 5 s, use a weapon skill; capture frames at fixed camera.",
+      "Config Weapon Effect OFF: repeat. Repeat with Spharai 99 (19746) and Excalibur 75 (18276) to learn which tiers glow."
+     ],
+     "gm_commands": [
+      "!changejob MNK 99 (Spharai is hand-to-hand; use !changejob PLD 99 for Excalibur 18276)",
+      "!gotoid / !pos to an outdoor spot with a weak mob in reach, e.g. West Ronfaure; !spawnmob optional"
+     ],
+     "expect_observations": [
+      "Glow present or absent per item tier and per Weapon Effect state, idle versus engaged versus weapon skill",
+      "Frame timestamps of glow start/stop, colour, any '!w01'/'!w11' scheduler-driven change"
+     ],
+     "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
+   },
+   "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'. | docs/config-world-visuals-paired-observations-20261201.json",
+   "residual_of": "Config > Misc. 3: Weapon Effect ON/OFF gates the drawn and engaged weapon glow, including OFF while drawn (paired part)",
+   "needs": "kuluu-next-obdg.2"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Footstep Effects ON/OFF changes footprints and shallow-water ripples",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB upstream: snow zone and shallow water. Option 63 (ON=0) feeds enabled = 1 - v, read only by actor movement-effect routine 0x100d4bc0 ('fmrk').",
+   "owner_bead": "kuluu-next-vxne.6.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: snow zones and shallow water on LSB",
+    "provider": "reachable"
+   },
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Footstep Effects ON shows white footprint puffs behind a runner on snow and OFF removes them"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Shadows setting changes character shadow drawing",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "Client-local. On the reference, first confirm sun shadows are off and fx gameshadows is 0/1 with no modern.cfg game_shadows key, because the port forces option 58 to Off while its sun shadows are on.",
+   "owner_bead": "kuluu-next-ctw2.3.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "not run: survey-8409-q stopped on a user wrap-up request before this case. Prior results: docs/config-client-local-paired-observations-20261128.json and docs/two-client-party-filter-paired-observations-20261128.json. Resume note on the owner Bead.",
+   "scorecard_rows": [
+    "config: Config > Misc.: Shadows High, Normal and Off change the character ground shadow"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
+   "basis": "docs/screen-edge-panning-prerequisites-observations.json, qualified November Full keyboard OFF/ON and Compact 2 right-edge control",
+   "existing_row": "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-vxne.21",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Screen Edge Panning ON/OFF, Compact 2, inverted axes, Compact 1/Type 2/Chase Cam and corner behavior paired through its five scorecard_rows (two matched, three different needs-fix vxne.21.1). Residual: eye-unit pitch pairing and focus-return resume. | Earlier: partial: 2026-12-02 (survey-ep1, static + stored November live evidence) the reference suppresses edge pan only for Keyboard Size Compact 2 (predicate 0x1025f680, [0x10663924]+0x44 == 2); it pans with Compact 1, Type 2, Chase Cam, any axis inversion (same direction) and at corners. Compact 2 row matched; Inverted row needs-fix; Compact 1/Type 2/Chase Cam and corner rows wait for a Kuluu capture; fix kuluu-next-vxne.21.1. Still open: eye-unit pitch pairing and focus-return resume (kuluu-next-vxne.33) | Earlier: partial: 2026-12-02 (survey-cl3) cause found: Kuluu pans only with the Standard keybinds preset and Normal third-person axes (isolated profile defaults are Compact 2 and Inverted, so earlier no-pan runs were gated, not a regression); with both set it pans about 1.7 rad/s yaw and clamps pitch (top 0.40 to -1.14, bottom -1.06 to 0.96); reference gives no pan under injected SDL motion, so Compact 2 and Inverted-axis reference behavior and reference pitch stay open under vxne.33 | Earlier: partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior",
+    "config: Config > Mouse/Cam.: Screen Edge Panning with Compact 2 keyboard size",
+    "config: Config > Mouse/Cam.: Screen Edge Panning with Inverted third-person axes",
+    "config: Config > Mouse/Cam.: Screen Edge Panning with Compact 1 keyboard size, Type 2 mouse or Chase Cam view",
+    "config: Config > Mouse/Cam.: Screen Edge Panning at diagonal corners"
+   ],
+   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.33",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Screen Edge Panning eye-unit pitch rates and focus-return resume",
+   "basis": "Residual of 'Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
+   "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
+   "state": "scored 2026-12-03 (survey-5ef9-w57): yaw rate matched in the ON/OFF row; new different/needs-fix rows for top/bottom pitch and for focus loss (owner kuluu-next-vxne.21.1); evidence docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json. Unpaired residual: visual turn direction, first-person routing, Kuluu Config list memory across zoning.",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: Screen Edge Panning pitch at top and bottom edges",
+    "config: Config > Mouse/Cam.: Screen Edge Panning continues after the window loses focus"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows: Shared Window Type changes window chrome",
+   "basis": "November game 30261102_0, ROM/165/75.DAT help entries 198–205",
+   "existing_row": "config: Config > Windows > Shared: Window Type patterns on sampled UI surfaces",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zqlo.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-16",
+   "scorecard_rows": [
+    "config: Config > Windows > Shared: Window Type patterns on sampled UI surfaces"
+   ],
+   "evidence": "Reference evidence: artifacts/vxne3-log-research/NOTES.md (B.4); Kuluu type frames artifacts/zqlo.6-c7a1/t3/type1.png through type8.png; dialog pair artifacts/zqlo.6-dialog-c7a1/d1/adv5.png and artifacts/survey-568a-title/bard-paid-choice-ref.png."
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "reachability": "reachable",
+   "state": "scored 2026-12-02 survey-19ec-un2: Unity fixture (pair tp10 in Unity 1, kuluu-next-1yjl.72) works; Unity chooser is OFF/Hold in both clients; Unity OFF and Hold show the other member's /unity line in both (no suppression); Hold lifetime about 9-10 s vs 5 s OFF in the reference and about 5 s for both in Kuluu (row 1yjl.62); Unity line color differs (undecided) | Earlier: partial: 2026-12-02 survey-485f-w46: Yell lines print with Yell ON and OFF in the reference (no Hold) and with ON, Hold and OFF in Kuluu; Hold lifetime at Resize Time level 2 is about 10 s vs 5 s OFF in the reference and 5 s in Kuluu, at maximum about 60 s vs 30 s in the reference and about 30 s for both in Kuluu; Unity unreached (no leased character in Unity) | Earlier: partial: survey-485f-w41 2026-12-02: Linkshell lines print in OFF, ON/Hold and OFF again on both clients (reference observer sees Kuluu /l in all four presses; Kuluu observer sees the reference /l in OFF, ON, Hold, OFF); Yell not allowed in South Gustaberg ('You cannot use that command in this area'), Unity not joined ('not participating in Unity chat'), Hold seconds per resize level not run | Earlier: partial: Say/Shout/Emotes ON/Hold visibility (survey-485f-w23) and Hold panel and duration (survey-e1c4-xw) scored 2026-12-01; Yell, Linkshell, Unity OFF and Hold seconds per resize level open. survey-485f-w36 2026-12-02: Say ON/Hold/OFF wire 1/0/0 matched on both clients; reference prints the other client's Say line in all three states; per-row choice sets recorded for all 55 rows (Kuluu differs, kuluu-next-1yjl.64); Linkshell, Unity and Yell suppression and Hold seconds still open",
+   "reason": "The paired evidence records controls and one Say trial with no visible change in single-window mode. Test the listed channels and each state.",
+   "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md records fields and one inconclusive Say trial. | h7 2026-12-01: Rows cover the chooser and three channels. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Config > Chat Filters Say ON and Say Hold do not suppress other players' Say lines, and the chooser cycles OFF, ON, Hold",
+    "config: Config > Chat Filters chooser cycles OFF, ON, Hold in the same order",
+    "config: Chat Filters Say/Party/Tell ON and Hold keep the other player's lines in the single log window",
+    "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
+    "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window",
+    "config: Chat Filters Say, Shout and Tell Hold open no held-speaker panel; the other player's lines stay in the normal log bar",
+    "config: Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap",
+    "config: Chat Filters Unity chooser cycles OFF and Hold only, and Unity OFF and Hold both still show another member's /unity line",
+    "config: Unity chat line text color in the log bar"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
+   "reachability": "reachable",
+   "state": "scored: survey-f8a8-w78 2026-12-03 (docs/config-chat-filters-paired-observations-w78-20261203.json): default Vertical routing of third-party battle lines matched; For Others 'HP/MP others lose' routing different (kuluu-next-vxne.14). Unpaired routes split into a residual gap. | open: reachable with the patched reference xi-ref-chatwin; trial planned in kuluu-next-qqf2. | partial: survey-f8a8-w64 2026-12-02 did not reach Window 1/Window 2 routing (self rows used the session); earlier: partial: 2026-12-02 (survey-485f-w45): default say/emote/echo/error routing, Window 2 Say OFF, Window 2 Emotes OFF and Window 1 Battle OFF matched; examine notice (mode 208) routing different; Window 1 Basic OFF blocked by kuluu-next-1yjl.2; Window 2 Basic ON reference only; see docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json | Earlier: partial: default Vertical routing (survey-485f-w10) and For Self evade-row routing (survey-e1c4-xw, yd) scored; chat and system custom routing beyond Say/Shout/Tell open | Earlier: partial: survey-f8a8-w71 2026-12-03 did not reach routing (menu cursor memory drift and lost sessions); next: Config > Windows Multi-window then Log lists with Enter from the remembered cursor",
+   "reason": "The routing-list trial leaves seven lines and third-party battle categories unobserved. Exercise each uncovered route with named lines.",
+   "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
+   "related_rows": [
+    "config: Config > Log: Window 1 / Window 2 routing lists"
+   ],
+   "evidence": "artifacts/vxne3-log-research/{NOTES.md,frames2,frames3}; linked row reason lists unobserved routes. | h7 2026-12-01: Row covers the lists, not routing effects. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Config > Log: Window 1 / Window 2 routing lists",
+    "config: Log Window default routing with Multi-window Vertical: chat to Window 2, system to Window 1",
+    "config: Config > Log > Default asks to reset all log windows and restores the default routing",
+    "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
+    "config: Log Window default routing under Multi-window Vertical: own and monster battle lines in Window 1, chat in Window 2",
+    "config: Log Multi-window Vertical: For Self 'Actions you evade' ON in Window 2 and OFF in Window 1 routes evade lines to Window 2; own hits stay in Window 1",
+    "config: Log Window default routing under Multi-window Vertical: another player's battle lines and monster lines against it go to Window 1",
+    "config: Log Multi-window Vertical: For Others 'HP/MP others lose' OFF in Window 1 and ON in Window 2 moves monster hits on another player to Window 2; its misses, Provoke and readies stay in Window 1"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Chat Filters own battle rows (Attacks by you, Missed attacks by you, Attacks you evade, Damage you take) suppress their matching lines",
+   "reachability": "reachable",
+   "state": "scored: survey-f8a8-w64 2026-12-02 (docs/config-chat-filters-paired-observations-w64-20261202.json): rows 14-17 toggled one at a time in both clients hide modes 20/21/29/28; matched. Third-party and special rows split into a residual gap. | earlier: partial: survey-f8a8-w64 2026-12-02 (docs/config-chat-filters-paired-observations-w64-20261202.json): own rows 14-17 (Attacks by you, Missed attacks by you, Attacks you evade, Damage you take) toggled alone in both clients; each hides exactly its own log mode in both (two scorecard rows matched); others rows 38-41, foes rows 32-35 and special rows 12, 13, 36, 37 not reached | Earlier: partial: survey-f8a8-w50 2026-12-02 (docs/config-chat-filters-paired-observations-w50-20261202.json): Kuluu observer with Attacks/Missed/Evaded/Damage taken by party ON hides the partner's hits, monster misses and hits on the partner (two rows flipped to matched); own, others, foes, allies, NPC, alter ego, synthesis, lot and spam rows not reached (sessions dropped by the map server mid-run) | Earlier: partial: survey-485f-w47 2026-12-02: reference observer hides the monster's misses on the partner with Attacks evaded by party ON, and Kuluu with rows 21+22 ON still shows them (different, kuluu-next-fljh); Missed attacks by party ON showed no partner miss on the reference, but no paired Kuluu sample had a partner miss; Attacks by foes + Missed attacks by foes ON do not hide monster misses on a party member (reference only); Lot results ON did not hide the party member's lot and obtain lines on the reference, and Kuluu showed no other-player lot line to compare; allies, NPC, synthesis, spam, alter ego and foes rows 30, 31, 34, 35 not reached | Earlier: partial: survey-485f-w41 2026-12-02: reference hides the party member's hit lines with Attacks by party ON and the monster's hit lines on the party with Damage taken by party ON (Attacks evaded by party alone hides nothing seen); Kuluu with the same rows ON still shows partner hits and monster hits (kuluu-next-fljh); Kuluu as observer with Attacks by others and Attacks evaded by others ON still shows the other client's hit and monster lines; party miss, allies, foes, NPC, synthesis, lot and spam rows not reached | Earlier: partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; by party miss, partner own miss, allies, NPC, synthesis, lot and spam categories open. survey-485f-w36 2026-12-02: you evade/damage rows and special started/effects rows scored different (Kuluu shows the lines, kuluu-next-fljh); reference hides the other client's hit and dodge lines with Attacks by others and Attacks evaded by others ON (Kuluu not run as observer); bit map confirmed for eight rows; party, allies, foes, NPC, alter ego, synthesis, lot and spam rows still open",
+   "reason": "Self rows are paired. The third-party rows (others, foes, special actions) still need a two-character fight toggled one row at a time in both clients.",
+   "residual_of": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, others, foes, NPCs) suppress their lines",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md says suppression was not observed. | h7 2026-12-01: Rows cover the list and one system level. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: third-party battle lines need two characters",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight",
+    "config: Chat Filters 'Attacks you evade' and 'Damage you take' ON hide the monster's miss and hit lines against you; own hit and miss lines stay"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Chat Filters third-party and special battle rows (others 38-41, foes 32-35, special 12, 13, 36, 37) suppress their matching lines",
+   "reachability": "reachable",
+   "state": "scored: survey-f8a8-w78 2026-12-03 (docs/config-chat-filters-paired-observations-w78-20261203.json): row 13 different, rows 32-37 different (row 37), rows 38-41 different, all kuluu-next-fljh; row 12 stays scored by w71/w36. Foe rows with an engaged foe and row 36 starts lines split into a residual gap. | open: residual of the own-rows gap (scored 2026-12-02, survey-f8a8-w64). Reachable on xi-trial with the patched reference xi-ref-chatwin; trial planned in kuluu-next-qqf2 (two-character fights in both directions, a stationary or leashed mob). | earlier: partial: survey-f8a8-w64 2026-12-02 (docs/config-chat-filters-paired-observations-w64-20261202.json): own rows 14-17 (Attacks by you, Missed attacks by you, Attacks you evade, Damage you take) toggled alone in both clients; each hides exactly its own log mode in both (two scorecard rows matched); others rows 38-41, foes rows 32-35 and special rows 12, 13, 36, 37 not reached | Earlier: partial: survey-f8a8-w50 2026-12-02 (docs/config-chat-filters-paired-observations-w50-20261202.json): Kuluu observer with Attacks/Missed/Evaded/Damage taken by party ON hides the partner's hits, monster misses and hits on the partner (two rows flipped to matched); own, others, foes, allies, NPC, alter ego, synthesis, lot and spam rows not reached (sessions dropped by the map server mid-run) | Earlier: partial: survey-485f-w47 2026-12-02: reference observer hides the monster's misses on the partner with Attacks evaded by party ON, and Kuluu with rows 21+22 ON still shows them (different, kuluu-next-fljh); Missed attacks by party ON showed no partner miss on the reference, but no paired Kuluu sample had a partner miss; Attacks by foes + Missed attacks by foes ON do not hide monster misses on a party member (reference only); Lot results ON did not hide the party member's lot and obtain lines on the reference, and Kuluu showed no other-player lot line to compare; allies, NPC, synthesis, spam, alter ego and foes rows 30, 31, 34, 35 not reached | Earlier: partial: survey-485f-w41 2026-12-02: reference hides the party member's hit lines with Attacks by party ON and the monster's hit lines on the party with Damage taken by party ON (Attacks evaded by party alone hides nothing seen); Kuluu with the same rows ON still shows partner hits and monster hits (kuluu-next-fljh); Kuluu as observer with Attacks by others and Attacks evaded by others ON still shows the other client's hit and monster lines; party miss, allies, foes, NPC, synthesis, lot and spam rows not reached | Earlier: partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; by party miss, partner own miss, allies, NPC, synthesis, lot and spam categories open. survey-485f-w36 2026-12-02: you evade/damage rows and special started/effects rows scored different (Kuluu shows the lines, kuluu-next-fljh); reference hides the other client's hit and dodge lines with Attacks by others and Attacks evaded by others ON (Kuluu not run as observer); bit map confirmed for eight rows; party, allies, foes, NPC, alter ego, synthesis, lot and spam rows still open | Earlier: partial: survey-f8a8-w71 2026-12-03 (docs/config-chat-filters-paired-observations-w71-20261202.json): row 12 ON hides the own item-use line in the reference and not in Kuluu (different, kuluu-next-fljh); rows 38-41 ON hide no other-player line in either client (reference had only rows 40, 41 ON); System Lv. 1 ON leaves the own check result in both; foes 32-35, rows 13, 36, 37 and each others row alone not reached. Both clients keep menu cursors across opens, so blind Down presses reach Log Out; use Enter from the remembered cursor",
+   "reason": "Self rows are paired. The third-party rows (others, foes, special actions) still need a two-character fight toggled one row at a time in both clients.",
+   "residual_of": "Config > Chat Filters own battle rows (Attacks by you, Missed attacks by you, Attacks you evade, Damage you take) suppress their matching lines",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md says suppression was not observed. | h7 2026-12-01: Rows cover the list and one system level. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: third-party battle lines need two characters",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
+    "config: Chat Filters System Lv. 1 suppresses examine notices",
+    "config: Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player",
+    "config: Chat Filters 'Attacks by party' ON hides the party partner's hit lines for the observing member",
+    "config: Chat Filters 'Special action effects on/by you' (row 13) ON alone hides the own Provoke line during a fight",
+    "config: Chat Filters foes rows 32-35 and others special rows 36-37 toggled alone while observing another player's fight: rows 32-36 hide no sampled line, row 37 hides the other player's Provoke",
+    "config: Chat Filters others rows 38-41 toggled alone while observing another player's fight hide its hits, its misses, monster misses on it and monster hits on it"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "owner_bead": "kuluu-next-vxne.26",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
+   "reachability": "LSB upstream: combat with a party plus an outside player. Option 19 is Log 0 / Both 1 / Screen 2; the consumer 0x100ad8f0 combines with the relation test in 0x100ade80.",
+   "state": "scored 2026-12-02 (survey-485f-w47): weapon-skill popup cells under Damage Display Both matched on both clients in both roles: You->monster (performer) and Party->monster (observer) OFF and ON keep the Combo popup, ON removes the Combo animation (two matched rows); with T5 hit sparks (w41, different) and the earlier Log/Both/Screen and T2-T7 rows, every relation cell now has a paired row | Earlier: partial: survey-485f-w41 2026-12-02: T5 (Party->monster ON, All effects OFF, Both) lit scene: partner hit popup shown on both clients; reference draws no hit spark in 16 sampled frames, Kuluu draws a purple burst on the party member when the monster hits it (Monster->party OFF), different; weapon-skill popup cells not reached (weapon skill list unusable on both clients) | Earlier: partial: w40 2026-12-02 (survey-485f-w40): D1 (Both, all rows OFF), D4 (Monster->you ON) and T7 (party member hits, Both) matched in both clients; T5 (Party->monster ON, observer) undecided, lines match but spark and popup gating not resolved in dark frames; WS and per-hit spark gating open. | Earlier: partial: w38 2026-12-02 (survey-485f-w38): cells D2 and D3 run in both clients with readbacks; D2 different (reference hides own battle lines with Screen, Kuluu prints them), D3 probable popup difference (reference no popup in 6 sampled frames); D4 and D1 not scored, T5, T7 party, WS and hit-spark gating open. Earlier: partial: Log, Both, Screen, T2, T3 (via chat filter row), T4 and T6 scored 2026-12-01 (survey-485f-w14, survey-e1c4-xu, xy); T5, T7 party, WS and hit-spark gating open | w35 2026-12-02: unreached.",
+   "reason": "No paired row establishes Screen/Both floating-number output by source/target relation or its interaction with the Effects matrix. Add a paired row and compare each output mode and relation.",
+   "residual_of": "Config > Effects: On-screen damage display matrix hides floating damage per relation",
+   "related_rows": [
+    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
+    "config: Config > Effects: source and target relation toggles suppress battle effects"
+   ],
+   "evidence": "The Effects row explicitly says floating damage uses the separate Misc. setting; neither row establishes the combined matrix. | h7 2026-12-01: Rows cover each control on its own.",
+   "triage": {
+    "fixture_group": "party-combat-gm",
+    "reachable_on_xi_trial": "yes: combat on LSB",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Config > Effects: Party->monster OFF and ON both keep a party member's weapon-skill damage popup for the observer under Damage Display Both; ON removes the weapon-skill animation",
+    "config: Config > Effects: You->monster OFF and ON both keep the performer's weapon-skill damage popup under Damage Display Both; ON removes the weapon-skill animation",
+    "config: Config > Effects: You->monster toggle does not gate damage popups or battle lines under Damage Display Both",
+    "config: Config > Effects: source and target relation toggles suppress battle effects",
+    "config: Config > Misc.: Damage Display Log shows battle lines and no floating damage popups",
+    "config: Config > Misc.: Damage Display Screen self Cure shows a recovery popup on the caster and no log line",
+    "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log",
+    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: source and target relation toggles suppress battle effects",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config > Effects: source and target relation toggles suppress battle effects",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "config: Config > Effects: source and target relation toggles suppress battle effects"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png); November original binary consumer evidence in kuluu-next-vxne.4"
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-controls.json (Sound Effects Volume, Music Volume)",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Audible playback level changes from Sound Effects Volume and Music Volume",
+   "reachability": "Client-local. Options 9 (SE) and 10 (Music), 0..100, applied live as linear gain value*0.01. Music is pushed to the stream as trunc(v*0.01*127). Needs an unmuted capture of one client at a time.",
+   "state": "scored 2026-12-01",
+   "reason": "Both prior captures were silent. Compare audible output at low, middle, and high settings for sound effects and music.",
+   "residual_of": "Config > Gameplay: Sound Effects Volume and Music Volume sliders change playback level and persist",
+   "triage": {
+    "fixture_group": "audio-silent-log",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Audible playback level changes from Sound Effects Volume and Music Volume"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-controls.json (Sound Effects Volume, Music Volume)",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Music Volume persists after closing and reopening Gameplay Config",
+   "reachability": "client-local (no server dependency)",
+   "state": "scored 2026-11-28",
+   "reason": "The paired re-entry row covers SFX only. Adjust Music Volume, reopen the page, and compare the retained value.",
+   "residual_of": "Config > Gameplay: Sound Effects Volume and Music Volume sliders change playback level and persist",
+   "related_rows": [
+    "config: Gameplay Config retains Sound Effects Volume and cursor when closed and reopened"
+   ],
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case music-volume",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local"
+   },
+   "scorecard_rows": [
+    "config: Gameplay Config retains Music Volume and cursor when closed and reopened"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-log-choices.json",
+   "owner_bead": "kuluu-next-znz",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Windows > Window 1 Minimum lines changes the displayed chat log",
+   "reachability": "client-local (no server dependency)",
+   "state": "scored 2026-11-28",
+   "reason": "Minimum has unit-test coverage against measured values but no paired Kuluu frame. Set multiple values and capture the live log in both clients.",
+   "residual_of": "Config > Log: Maximum/Minimum lines displayed and Window Width resize the chat log",
+   "related_rows": [
+    "config: Config > Windows > Window 1: Maximum/Minimum lines displayed and Window Width resize the chat log"
+   ],
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local"
+   },
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case window1-minimum",
+   "scorecard_rows": [
+    "config: Config > Windows > Window 1: Minimum lines 3 is the floor of the Reactive shrink"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-log-choices.json (Multi-window, Window 1/Window 2)",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Windows routes chat, battle and system messages by category",
+   "reachability": "client-local (no server dependency)",
+   "state": "excluded 2026-11-28",
+   "reason": "Duplicate of the gap \"config: Config > Log Window 1/Window 2 routing effects for chat, battle and system lines\". Category routing lives on Config > Log, not Config > Windows: the Windows page holds Shared/Window 1/Window 2 size, timestamp, type and effect fields.",
+   "residual_of": "Config > Log: Multi-window splits Chat and battle/System lines into two log windows",
+   "related_rows": [
+    "config: Config > Windows > Shared: Multi-window Vertical/Horizontal/OFF splits the log into two windows",
+    "config: Config > Log: Window 1 / Window 2 routing lists"
+   ],
+   "evidence": "artifacts/vxne3-log-research/NOTES.md lines 66-81 (Log submenu Window 1/Window 2 lists route logs; 'Designate which logs appear in which window'); scorecard rows 'config: Config page Windows opens with reference fields' and 'config: Config > Log: Window 1 / Window 2 routing lists'. The Multi-window split itself is matched in 'config: Config > Windows > Shared: Multi-window Vertical/Horizontal/OFF splits the log into two windows'."
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-effects.json; docs/feature-census-bindings.json unreconciled",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
+   "reachability": "Client-local. Implementation owners are kuluu-next-vxne.8 (in_progress, implement-a221) and vxne.8.6 (assignment drives bindings) and vxne.8.7 (accepted keys).",
+   "state": "scored 2026-11-30",
+   "reason": "The paired page-field row records that Compact 1 preview, assignment windows, and layout effects are absent in Kuluu. Exercise each choice and key map.",
+   "residual_of": "Config > Misc. 2: Keyboard Size (Standard/Compact) and Key Assignment change the active key layout",
+   "related_rows": [
+    "config: Config > Misc. 2: Keyboard Size (Full/Compact 1/Compact 2) and Key Assignment (Movement/Commands/Default) fields"
+   ],
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "Row 'config: Config > Misc. 2: Keyboard Size ... and Key Assignment ... fields' (different/needs-fix) covers fields.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
+    "config: Config > Misc. 2: Compact 1 shows the key preview, Compact 2 shows none, and Key Assignment Movement/Commands windows list the same rows",
+    "menus-level-2: Items Options header shows + :Sort at Compact 2"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Character Information nameplate effects and Area Display area-name effects",
+   "reachability": "Both halves map to existing rows. Character Information is the 0x0DC anonymous flag (anon nameplate colour, matched). Area Display is area-of-effect subtarget delineation (reference help 929/930) and has no area-name surface.",
+   "state": "alias 2026-11-30",
+   "reason": "The linked paired row covers the other client’s white versus anon-blue nameplate colour for Character Information Show/Hide. Other nameplate extras remain unqualified. Area Display evidence covers the Bard self-target circle, not area-name labels; the prior Curaga subtarget trial was inconclusive.",
+   "residual_of": "Config > Misc. 3: Character Information and Area Display toggles change nameplate and area-name display",
+   "related_rows": [
+    "config: Config > Misc.: Character Information Show/Hide (help: make character data public for party and Friend List searches)",
+    "jobs: Bard: Army’s Paeon area indicator during self-target selection"
+   ],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: needs a second character",
+    "staging": "Compare any remaining Character Information nameplate extras and Area Display area-name labels separately; retain the scored observer colour control.",
+    "kuluu_state": "present: server_fields.rs; config_pages.rs:389 Switch::AreaEffect",
+    "provider": "reachable",
+    "client_contract": "Leaving Misc. sends one 0x0DC with the anonymous flag (kuluu/src/view_native/config_pages/server_fields.rs:1-10). Its only nameplate surface is the anonymous ncol row (docs/reference-citation-nameplate-color-contracts.json). Reference help reads 'Display graphics delineating areas of effect when displaying the subtarget of abilities and spells' (artifacts/survey-config98/area-help.png)."
+   },
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case character-information; matched scorecard row for observer nameplate colour. Area-name labels remain unobserved. GM-zone arrival bursts showed no centered reference area-name banner with Area Display ON or OFF; Kuluu showed a banner in both. Kuluu result is provisional: dirty-tree source and an enhanced-only current ZoneFlashPlugin prevent a baseline inference. Ordinary zone-line and continuous capture remain open. See artifacts/survey-area99 and kuluu-next-7m8.18.",
+   "scorecard_rows": [
+    "config: Character Information Show/Hide page-exit line and the other client's nameplate colour",
+    "jobs: Bard: Army’s Paeon area indicator during self-target selection"
+   ],
+   "resolution_reason": "The 'area-name' half is misdescribed. Pinned help for Area Display reads 'Display graphics delineating areas of effect when displaying the subtarget of abilities and spells.' Its observed effect is the Bard AoE perimeter (needs-fix row). Character Information's only nameplate surface is the anon colour (matched row). The separate area-name banner question is already the open gap 'hud: Zone arrival: centred area-name banner on the baseline profile'.",
+   "resolution_evidence": "build/game-installs/30261102_0/ROM/165/75.DAT (d_msg, XOR 0xFF) string at decoded offset 90997; docs/config-page-observations.md Misc. 3 table (Area Display help 929/930); docs/november-field-survey-20261120.json song case ('With Area Display on, only the reference drew a broad blue perimeter'); docs/two-client-party-filter-paired-observations-20261128.json case character-information.",
+   "alias_sample": "config: Character Information Show/Hide page-exit line and the other client's nameplate colour"
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-effects.json; docs/feature-census-october-status-timer.json",
+   "owner_bead": "kuluu-next-7m8.9.15.1.2",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Misc. 3 Timer Display OFF removes status-icon countdowns",
+   "reachability": "LSB trial/private",
+   "state": "scored 2026-11-28",
+   "reason": "The paired observation confirms the setting field and toggling only. It does not test whether countdown values disappear from timed status icons.",
+   "residual_of": "Config > Misc. 3: Timer Display OFF removes status-icon countdowns",
+   "related_rows": [
+    "config: Config > Misc. 3: Timer Display ON/OFF field"
+   ],
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addeffect"
+   },
+   "scorecard_rows": [
+    "config: Config > Misc. 3 Timer Display OFF removes the status-icon countdowns"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases c04-c13"
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "owner_bead": "kuluu-next-ctw2.3",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Config > Misc. Character Models Displayed threshold changes named crowd membership",
+   "reachability": "LSB caps the PC spawn list at 32 within 45 yalms (zone_entities.cpp CHARACTER_SYNC_LIMIT_MAX, checked 2026-11-29), and the trial pool has about 15 accounts. A crowd of more than 26 identifiable bodies needs about 6 characters with 5 Trusts each (only if Trusts count) or a synthetic 0x00D spawn replay.",
+   "state": "partial: 2026-12-02 (survey-485f-w37) probe corrected to the live addresses (counter 0x1048b500, limit 0x1048b504), counter 4 with limit 50 in a 16-entity scene; no 26-body crowd staged. Earlier: partial: slider observed (row config: Clipping Plane slider; Character Models Displayed slider; different); named crowd membership effect open Slider ranges paired 2026-12-03 (survey-f8a8-w31): reference readback Models 25-50 and Clipping 0-25, step 1, defaults 50 and 25 (docs/reference-readback-results-20261202.md); Kuluu page definitions declare the same, not observed live. Crowd membership waits for the crowd provider. | 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json) member C1: crowd fixture works (one !exec loop delivers 48 0x00D spawns, no 0x00E needed); reference at 25 hid no bodies in frame; 38 step unconfirmed; Kuluu not measured. Next: crowd within 20 yalms in front view, count bodies at 25 and 50 on both clients. | survey-4ce9-w49 2026-12-03 (d7db1bb5): reference counter 29 unchanged for limits 25/30/37/50 in Lower Jeuno, no visible omission; Kuluu has no consumer. Needs a per-model submission observer or a scene with >37 candidates.",
+   "reason": "The classified row establishes threshold ranges and missing renderer consumers. Compare named crowd inclusion and exclusion at multiple thresholds.",
+   "residual_of": "Config > Misc.: Clipping Plane and Character Models Displayed change draw distance and how many characters are drawn",
+   "related_rows": [
+    "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
+   ],
+   "evidence": "docs/config-field-consumer-trials-20261120.json says named crowd membership remains open. | h7 2026-12-01: Row covers the slider only. | w96 2026-12-03: limit 25 vs 50 on the reference showed no omission with about 3 models in frame (docs/config-clipping-models-w96-20261203.json)",
+   "triage": {
+    "fixture_group": "crowd-fixture",
+    "reachable_on_xi_trial": "unknown: needs many actors; city NPC crowds may suffice",
+    "staging": "Config > Misc. Character Models Displayed each threshold in a crowded city; compare which named actors draw.",
+    "kuluu_state": "absent: hud/config_page/pages/misc.rs:48-50 stores a 0-100 slider with no consumer; Kuluu draws every published actor",
+    "provider": "reachable-with-staging",
+    "client_contract": "The setting ranges 25-50 in steps of 1. A per-pass counter is compared with the threshold on one model branch; some actors at or above it are exempt and other branches bypass it (docs/config-field-consumer-trials-20261120.json, vxne.15). Which actor classes count and the drop order are unknown; getConfig in the 2026-11-02 generated code is 0x10194e20.",
+    "staging_recipe_w22": "crowd-fixture (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+   },
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
+   ],
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
+   "reachability": "Client-local. Options 139-142 (third X/Y, first X/Y); mouse handler 0x10126050 reads 139/140/141 plus 143. Pair camera yaw/pitch deltas per setting in an open area.",
+   "state": "scored 2026-12-02 (survey-cl2): third-person mouse-drag rate per pixel and mixed X/Y drag scored; keyboard and drag direction 2026-12-01 (survey-485f-w2); stick direction both-axes 2026-12-02 (survey-485f-w64) | Earlier: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction scored 2026-12-02 (survey-485f-w64, both-axes Normal and Inverted in third and first person, mixed X/Y not run); drag rate per pixel open | Earlier: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction and drag rate per pixel open",
+   "reason": "Page fields and test consumers are recorded, but no live paired input trial covers inverted axes. Compare each axis in both camera modes at matched input cadence.",
+   "residual_of": "Config > Mouse/Cam.: X Axis and Y Axis inversion for camera and first-person control",
+   "related_rows": [
+    "config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
+    "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting"
+   ],
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "Row 'config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields' (different/needs-fix) says the effect is not yet paired live.",
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting",
+    "config: Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting",
+    "input: Gamepad right stick direction follows the third-person X/Y Normal and Inverted setting",
+    "input: Gamepad right stick direction follows the first-person X/Y Normal and Inverted setting",
+    "input: Gamepad right stick full-deflection orbit rate in third person",
+    "input: Gamepad right stick small deflection (0.25 and 0.30) does not turn the third-person camera",
+    "input: Gamepad right stick diagonal 0.30 per axis does not move the third-person camera",
+    "input: Gamepad right stick turn rate above the dead zone is linear in deflection without renormalization",
+    "input: Camera keys held together with the right stick",
+    "input: Gamepad first-person glance limit and return when the right stick is released",
+    "config: Config > Mouse/Cam.: third-person right-button drag turn rate and tilt rate follow the pointer offset",
+    "config: Config > Mouse/Cam.: mixed third-person X and Y axis settings flip each mouse-drag axis independently"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4: original binary screen-shake path checks bit 17 of settings word 0x92.",
+   "owner_bead": "kuluu-next-vxne.4",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB upstream: needs a repeatable screen-shaking mob TP move. Bit 17 of option 146 is checked at 0x100adf70.",
+   "state": "scored 2026-12-02 (survey-485f-w43): ON branch matched (row 'Quake with Effects > Screen shaking ON leaves the camera still'); OFF branch different, needs-fix vxne.4.3 (row 'Quake ... shakes the camera with Effects > Screen shaking shown OFF'). | Earlier: partial: w35 2026-12-02: reference shake measured (Quake nonzero displacement with the row OFF, all zero with the row ON, Fire zero both); Kuluu has no shake (needs-fix vxne.4.3). Kuluu ON/OFF toggle not exercised since there is no consumer. | earlier: open 2026-11-27; w32 2026-12-01: reference Comet and Quake captured with the Screen shaking row OFF and ON (about 6 frames per second); no frame shift could be isolated in either state (Comet covers the screen with colour sweeps); Kuluu draws no screen shake by source and was not captured; not scored, confounded by sampling rate",
+   "evidence": "Reference game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4. Binary control-flow evidence only; action and paired Kuluu result remain open. | docs/config-world-visuals-paired-observations-20261201.json",
+   "related_rows": [
+    "config: Config > Effects: source and target relation toggles suppress battle effects"
+   ],
+   "scenario": "Config > Effects: Screen shaking toggle controls the screen-shake effect",
+   "reason": "The pinned binary screen-shake path at 0x100ADF70 checks a separate settings bit. No paired live action has established its visible scope or timing. Find a repeatable reference action that triggers screen shake, then compare ON/OFF frames and camera motion in both clients.",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: shaking moves need combat",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "world-render: Quake (spell 210, BLM 99, hare 3 to 14 yalms away) shakes the camera with Effects > Screen shaking shown OFF",
+    "world-render: Fire (spell 144) does not move the camera (negative control for screen shake)"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Controller vibration during effects and its on/off setting",
+   "basis": "FFXiMain.dll 30261102_0: 10008e10 resolves XInputSetState into 0x10457704; per-frame 10007ae0 calls 10008ed0 to set motor speeds from accumulators (+0xdb0/+0xdb4/+0xdbc, clamp 0..0x100, 5-tick hold +0xdb8) written by 100381d0, 1004a980 and 102542f0. Help 628/630 'Turn on/off the controller vibration function.'. Found through native-composition rumble::RumblePlugin. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "Client-local; any effect on a training mob. Verified from source: the reference host forwards XInputSetState to a real pad (runtime/portable/dinput.c:866-874 -> input.c:424-429 SDL_RumbleGamepad), but only in XInput pad mode. The on/off is likely the registry padmode000 force-feedback field, not an in-game Config row (inference).",
+   "owner_bead": "kuluu-next-6fme",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): call-tag vibration, Screen shaking filter, output scale and melee/kill silence paired through its four scorecard_rows (three different needs-fix, one matched). Residual: Kuluu force-feedback-off, weapon skill and spell rumble comparisons. | Earlier: partial: 2026-12-02 (survey-cl2) Kuluu force-feedback-off, weapon skill and spell comparisons have no observable until the rumble readback lands (needs kuluu-next-wuti) | Earlier: partial: call-tag vibration paired 2026-12-02 (survey-f8a8-w14; row different, needs-fix); force-feedback-off reference observed, Kuluu side open; weapon skill, spell and effect-source rumble open (no reachable source) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
+   "triage": {
+    "fixture_group": "gamepad",
+    "reachable_on_xi_trial": "yes: any zone; weapon skills and large spells on a training mob. Host forwarding of XInputSetState is unverified.",
+    "provider": "client-local"
+   },
+   "evidence": "docs/feature-census-discovery-audit.json native.ViewerCorePlugin.rumble::RumblePlugin.",
+   "scorecard_rows": [
+    "input: controller vibration output scale and summing",
+    "input: chat call tags pulse the controller",
+    "input: Config > Effects Screen shaking filter also stops controller vibration",
+    "input: Controller motors stay still during melee hits given and taken and a kill on a field mob"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-6fme",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Controller vibration: force-feedback-off, weapon skill and spell rumble comparison",
+   "basis": "Residual of 'Controller vibration during effects and its on/off setting' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Controller vibration during effects and its on/off setting",
+   "reachability": "Kuluu side has no observable until the key-drive rumble readback lands (kuluu-next-wuti); reference force-feedback-off already observed.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu rumble readback kuluu-next-wuti.",
+   "needs": "kuluu-next-wuti",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes once wuti lands",
+    "staging": "Weapon skill and spell on a field mob with force feedback on and off; read rumble requests per client."
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: alternate equipment appearance for wearer and observer without zoning",
+   "basis": "Style Lock partial paired alternate-body trial; observer frame followed intervening warp",
+   "reachability": "LSB upstream: lockstyle 0x053 handling. Paired wearer and observer; observer timing, automatic unlock, removal attack and /lockstyle remain.",
+   "owner_bead": "kuluu-next-vxne.25",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-19ec-sl1): reconciliation, no new trial; every vxne.25 case is matched in both role directions (docs/style-lock-paired-observations-sl1-20261203.json). Server-initiated removal-attack unlock split to kuluu-next-vxne.44 (no LSB 0x11B writer); stored-Static initial value is vxne.40. | scored 2026-12-02 (survey-485f-w39): equipment removal with Static kept the locked look for wearer and observer in both roles; Kuluu shows Normal on first Config open for a stored-Static character (reference shows Static; needs-fix). | Earlier: partial: /lockstyle cross-check paired 2026-12-01; observer keeps the old look 95 s after unlock in both roles (survey-485f-w16) | w33 2026-12-02: Static and Normal with an alternate body matched in both directions 2026-12-01 (w33); equipment-removal attack and Kuluu's initial value for a character stored Static not observed",
+   "evidence": "docs/style-lock-paired-observations-sl1-20261203.json; docs/party-two-client-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Style Lock Static automatically disables on main-job change in own Mog House",
+    "config: Style Lock Static keeps the Robe look for wearer and observer after the tunic is equipped; Normal then shows the tunic to the wearer while the observer still shows the Robe, reference wearer seen by Kuluu and Kuluu wearer seen by reference",
+    "config: Style Lock: fresh unlocked body equip appears to wearer and observer",
+    "config: Style Lock: wearer appearance after Static equip and Normal selection",
+    "equipment: /lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer",
+    "equipment: Observer keeps the previous look for 95 s after /lockstyle off, reference wearer seen by Kuluu and Kuluu wearer seen by reference"
+   ],
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display for an alliance peer",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": null,
+   "reachability": "LSB upstream: party buffs via 0x076, two leased characters in one party. Option 194 (ON=1) is read by party-list draw 0x10229950.",
+   "owner_bead": "kuluu-next-vxne.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-al1): ON with a held allied leader: reference draws no lower-left member panel, Kuluu draws a name label; one different needs-fix row (kuluu-next-nuba); OFF not captured, split into a residual | Earlier: open",
+   "reason": "Hold an other-party alliance member as target with Party Icon Display ON and OFF; record the member panel on both clients. Needs four characters in an alliance.",
+   "residual_of": "config: Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "config: Party Icon Display ON with a held other-party alliance member: no lower-left member panel"
+   ],
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case party-icon-alliance-peer; artifacts/survey-al1 (cfg5c, pi_on_f2, pi_on_f11, kc5, kon_f2, kon_tab)"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 4: Software Keyboard Full and Compact with gamepad text entry",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": null,
+   "reachability": "client-local; the gamepad text-entry branch needs a connected gamepad in both clients",
+   "owner_bead": "kuluu-next-vxne.8.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8-w14): row \"input: pad R1 opens the Software Keyboard when Config > Misc. 4 is Full\" different, needs-fix (vxne.8.9); Compact is greyed in the reference | Earlier: open",
+   "reason": "Enter text with a gamepad under Off, Full and Compact; record the keyboard window layout on both clients. Needs a gamepad input route in both clients.",
+   "residual_of": "config: Config > Misc. 4: Software Keyboard Off, Full and Compact with keyboard text entry",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "input: pad R1 opens the Software Keyboard when Config > Misc. 4 is Full"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad stick camera under mixed third-person X/Y Normal/Inverted",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "existing_row": null,
+   "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8-w28): third-person mixed X/Y stick signs matched; diagonal tilt rate different (needs-fix on lg9.5); axis rate per second recorded, not scored | Earlier: open: split 2026-12-02 (survey-cl2) from the X/Y camera-motion gap; third-person mouse mixed X/Y scored",
+   "residual_of": "config: Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+    "config: Config > Mouse/Cam.: third-person right-stick camera rate on a diagonal tilt"
+   ],
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad first-person stick camera at X/Y Normal: ramp, saturation and release return",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "existing_row": null,
+   "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-solo-w3): paired on the patched virtual-gamepad reference; see docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json",
+   "residual_of": "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+   "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
+   "evidence": "docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: first-person right-stick camera at X/Y Normal: yaw and pitch ramp and release return"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display OFF with a held alliance peer",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": null,
+   "reachability": "LSB upstream: party buffs via 0x076, two leased characters in one party. Option 194 (ON=1) is read by party-list draw 0x10229950.",
+   "owner_bead": "kuluu-next-vxne.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-19ec-al1): reference draws no lower-left label with OFF or ON, Kuluu draws a name label in both (needs-fix, kuluu-next-nuba)",
+   "reason": "Set Party Icon Display OFF with an allied leader held and record the lower-left label on both clients; the reference draws none with ON, Kuluu draws a name label.",
+   "residual_of": "config: Config > Misc. 3: Party Icon Display for an alliance peer",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "config: Config > Misc. 3: Party Icon Display OFF with a held other-party alliance member"
+   ],
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect mouse wheel resets the idle timer",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: mouse wheel does not reset the idle timer"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect a key held then released after a long hold restarts the period at the release",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: a key held 400 s then released restarts the period at the release"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect a click after the warning cancels the pending expiry",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: a click after the warning cancels the pending expiry"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect OFF never warns or disconnects",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect OFF never warns or disconnects"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect pauses in menus and KO and resumes",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: an open main menu does not pause the idle expiry",
+    "config: Auto-Disconnect: KO pauses the idle expiry"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter on yell and shout",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored: survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json): Kuluu half captured (term unmasked); row now different/needs-fix on vxne.37",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): search comment branch paired (missing, zdd.7.4); residuals split. | open: only chat channels were run; w101 confirmed the dictionary mask on yell and shout only. Other surfaces need the Search and message viewer fixture; prohibited word lists from other players need lock bundle kuluu-next-ak76.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Chat Language Filter ON masks a dictionary term in another player's search comment"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Chat Language Filter in the message viewer (From, Title and Message of PlayOnline mail)",
+   "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "reachability": "retail-only: the viewer shows a PlayOnline message, not delivery mail or a game packet. Opener: Friend List flistmai item 2 or flmes item 3 -> msglist (f_102021f0) -> item action f_10202380 -> read job f_100f7730 -> callback f_102023f0. From/Title/Message come from the PlayOnline message service (polcore slots 278/275/280, header +0x10 sender, body split at 0x07 by slot 271). LSB has no PlayOnline service; see docs/message-viewer-source-research-20261203.md.",
+   "state": "retail-only: survey-5ef9-w36 2026-12-03 (kuluu-next-vxne.50): no game-server opcode feeds f_102023f0; data is PlayOnline mail, so no synthetic packet fixture. The pinned reference also stubs slot 271, so its callback gets status 0x10 and prints nothing even with retail data; a pair needs an original-polcore split too.",
+   "triage": {
+    "fixture_group": "retail-only-content",
+    "reachable_on_xi_trial": "no: PlayOnline message service only; LSB stores no title or message and has no PlayOnline service",
+    "staging": "Needs a retail PlayOnline message to the character (Friend List > messages). The reference needs slot 271 split (not the port stub) to print Title and Message. Optional From probe on LSB: see docs/trial-server-gm-notes.md.",
+    "provider": "retail"
+   },
+   "reason": "Only a retail PlayOnline session supplies From, Title and Message (PlayOnline message service, polcore slots 278/275/280); the job runs only when slot 836 returns 1 (0x100f2060). No LSB table or game packet carries them. Evidence: docs/message-viewer-source-research-20261203.md (recomp 4cb22de, FFXiMain 30261102_0)."
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Chat Language Filter whole-line modes 13-16 and 28",
+   "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "reachability": "Identify the message modes, then produce one line of each with a dictionary term.",
+   "state": "scored: survey-5ef9-w47 2026-12-03 patched reference (idle-activity-dic-mask 74bae67) masks modes 13-16 and 28, control 17 unmasked; Kuluu masks none; see docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Chat Language Filter ON masks a dictionary term in whole-line server messages (modes 13-16 and 28), unlike the unmasked mode 17"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: server-initiated automatic unlock after an equipment-removal attack (s2c 0x11B)",
+   "basis": "docs/style-lock-paired-observations-sl1-20261203.json",
+   "reachability": "Vendored LSB has no s2c 0x11B writer; needs an injected packet or lock server.",
+   "owner_bead": "kuluu-next-vxne.44",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-f8a8-w103 2026-12-03",
+   "residual_of": "Style Lock: alternate equipment appearance for wearer and observer without zoning",
+   "triage": {
+    "fixture_group": "lock-server",
+    "provider": "needs-injection"
+   },
+   "scorecard_rows": [
+    "config: Style Lock: Config Misc. 3 readback after s2c 0x11B unlock (byte +4 = 0) and relock (1) (synthetic provider, not LSB-produced behaviour)",
+    "config: Style Lock: wearer and observer looks after s2c 0x11B unlock (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "basis": "docs/alliance-map-party-icon-trial-20261203.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04",
+   "scorecard_rows": [
+    "config: Config > Misc. 3: Party Icon Display opens ON on a fresh baseline profile"
+   ],
+   "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
+   "family": "config",
+   "scenario": "Config Misc. 3 Party Icon Display default value on a clean baseline profile",
+   "owner_bead": "kuluu-next-vxne.20",
+   "reason": "Reference defaulted to ON in the al1 launch and OFF in the earlier survey; check a fresh baseline profile and new character.",
+   "residual_of": "Config Party Icon Display",
+   "triage": {
+    "fixture_group": "config-pages",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Chat Filters foes rows 32-35 ON alone in a party fight, and row 36 with another player's starts-casting line",
+   "state": "scored: survey-f8a8-w99 2026-12-03 (docs/config-chat-filters-foes-w99-20261203.json): rows 32-35 hide nothing in a party fight in either client (matched); row 36 hides the starts-casting line on the reference only (different, kuluu-next-fljh). The readies line and a foe-specific target are split into a residual gap. | earlier: open: residual of the third-party rows gap scored by survey-f8a8-w78 2026-12-03; rows 32-36 hid nothing in a non-party observer fight, but no line these rows target was sampled. | survey-f8a8-w95 2026-12-03 (docs/config-chat-filters-foes-rows-w95-20261203.json): nothing scored; the reference character drew no melee line at baseline, so rows 32-35 had no line to hide; row 36 left the starts-casting line visible ON and OFF; no Kuluu starts-casting pairing.",
+   "reason": "Both clients paired through the UI in one party fight; a Cure caster provided the starts-casting line.",
+   "residual_of": "Config > Chat Filters third-party and special battle rows (others 38-41, foes 32-35, special 12, 13, 36, 37) suppress their matching lines",
+   "evidence": "docs/config-chat-filters-foes-w99-20261203.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two characters in a party fight one monster; a caster provides a starts-casting line",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Chat Filters foes rows 32-35 each ON alone in a party fight hide no monster hit or miss line",
+    "config: Chat Filters row 36 hides another player's starts-casting line"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Log Window 1/Window 2 routing of For Others 'Actions others evade' and 'HP/MP others recover'",
+   "state": "scored: survey-f8a8-w99 2026-12-03 (docs/config-chat-filters-foes-w99-20261203.json): reference moves monster misses on another player and the Cure cast and recover lines to Window 2; Kuluu draws them in both windows (different, kuluu-next-vxne.14). | earlier: open: residual of the routing-effects gap scored by survey-f8a8-w78 2026-12-03; only For Others 'HP/MP others lose' and For Self 'Actions you evade' were moved.",
+   "reason": "Move each remaining For Others row (recover, beneficial, detrimental, resist, evade), each For Self row other than evade, and the System rows, and compare which window draws the matching lines.",
+   "residual_of": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
+   "evidence": "docs/config-chat-filters-foes-w99-20261203.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: Multi-window Vertical and the Log lists are client-local; two-character fight with Provoke staged in w78",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "config: Log Multi-window Vertical: For Others 'Actions others evade' and 'HP/MP others recover' OFF in Window 1 and ON in Window 2 move monster misses on another player and their Cure cast and recover lines to Window 2"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+   "state": "open: Lv. 3 Countdowns: the reference /logout printed no countdown line within 9 s with Lv. 3 ON and the Kuluu half was not run; lot results and others' synthesis/fishing need a second actor in the treasure pool or synthesis (2026-12-03 survey-f8a8-w94)",
+   "residual_of": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: bazaar, treasure lots and synthesis run on LSB; countdown lines come from server battlefield timers (xi_map CLuaBaseEntity::countdown, GP_SERV_COMMAND_BATTLEFIELD::addCountdown)",
+    "staging": "Two leased characters; toggle System Lv. 1-3, lot results and others' synthesis/fishing results; trigger each source from the other client; compare suppression.",
+    "kuluu_state": "partial",
+    "provider": "reachable",
+    "client_contract": "lot results word1 bit27, others' synthesis/fishing bit26; System Lv. 1-3 likely the 2-bit SysMesFilterLevel in word0 (inference).",
+    "staging_w48": "Lot results: party both characters, then '!exec player:addTreasure(4096)' (needs a party pool; proven for solo only). Countdown: '!exec player:countdown(20)' (bar; chat line unobserved). Others' hits need the held mob (Bead kuluu-next-ktv1). Recipe: docs/two-client-social-fixtures-20261203.md F1."
+   },
+   "reason": "Open: unpaired.",
+   "needs": "kuluu-next-obdg.2"
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "state": "scored: survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json): row 36 paired; residuals split",
+   "reason": "Needs a monster that readies repeatedly and a non-party foe line; stage chatfilters_1 on the leased char only and restore.",
+   "residual_of": "Config > Chat Filters foes rows 32-35 ON alone in a party fight, and row 36 with another player's starts-casting line",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "config: Chat Filters foes row 36 OFF hides the foe readies line"
+   ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Log Window 1/Window 2 routing of For Others beneficial and detrimental rows and For Self rows other than evade",
+   "state": "scored: survey-f8a8-w100 2026-12-03 (docs/chat-routing-damage-party-w100-20261203.json): reference moves For Self and For Others casts, effect and readies lines to Window 2; Kuluu draws both windows (different, kuluu-next-vxne.14). | earlier: open: split 2026-12-03 survey-f8a8-w99; only evade and recover were moved. | 2026-12-03 survey-962a: needs removed; reachable on xi-trial with the w99 fixture (chars 9/10, South Gustaberg party fight), no lock bundle required.",
+   "reason": "Move each remaining For Others row (beneficial, detrimental, resist), each For Self row other than evade, and the System rows, and compare which window draws the matching lines.",
+   "residual_of": "Config > Log Window 1/Window 2 routing of the remaining For Others and For Self rows and of System lines",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "config: Log Multi-window Vertical: For Self HP/MP lose, beneficial and detrimental rows OFF in Window 1 and ON in Window 2 move own hits, own casts, Protect gain and Petro Eyes lines to Window 2",
+    "config: Log Multi-window Vertical: For Others beneficial and detrimental rows OFF in Window 1 and ON in Window 2 move another player's casts, Protect gain and Petro Eyes lines to Window 2"
+   ],
+   "evidence": "docs/chat-routing-damage-party-w100-20261203.json"
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "reachable",
+   "scenario": "Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
+   "state": "scored: survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json): For Others resist and system routing paired; residuals split",
+   "reason": "Cause a resisted spell and System-row lines (battle messages, calls for help, basic system messages) and compare which window draws them.",
+   "residual_of": "Config > Log Window 1/Window 2 routing of For Others beneficial and detrimental rows and For Self rows other than evade",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "config: Log Window 1/2 routing of For Others resist and system lines"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect gamepad input resets the idle timer",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): matched; reference default XInput seed does not reset (reference-defect, vxne.48); real hardware pad not run. | open: Kuluu pad press after the warning cancels the expiry; the reference control-port virtual pad did not reset (attach and south press) and may not feed the guest idle path, so the reference needs a real device or another injection route.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "residual_of": "Config > Global: Auto-Disconnect mouse wheel resets the idle timer",
+   "scorecard_rows": [
+    "config: Auto-Disconnect: gamepad button and stick events restart the full idle period"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): NPC dialog branch paired (different, vxne.49); residuals split. | open: cutscene and event pause not timed on either client; reference home-point teleport happened untimed. Resume timing after a KO raise also unmeasured.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "residual_of": "Config > Global: Auto-Disconnect pauses in menus and KO and resumes",
+   "scorecard_rows": [
+    "config: Auto-Disconnect: an NPC event dialog pauses the idle expiry"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect after an event ends: restart versus continue of the idle period (client-ended event)",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "reachability": "Client-local: end an event with a client input and time the next warning; the reference gave no warning for 716 s after a server-side release.",
+   "state": "scored: survey-5ef9-w47 2026-12-03 reference restarts the full period at event end (warning T0+788.7 s), Kuluu continues (warning T0+541.5 s); needs-fix vxne.49",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: the idle period restarts in full when an event ends without input"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
+   "state": "scored: survey-5ef9-w47 2026-12-03 zoning half matched (both restart at zone end); non-dialog cutscene half split to the next entry",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: zoning restarts the full idle period"
+   ],
+   "needs": "kuluu-next-lg9.18.10"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-x9pd",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect during a non-dialog cutscene (camera or movie event)",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning' after survey-5ef9-w47 paired the zoning half (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
+   "reachability": "Client-local: event 73 (!exec player:startEvent(73)) in Port Bastok with the timer near its warning; see docs/config-local-paired-observations-survey-5ef9-w81-20261204.json.",
+   "state": "open: survey-5ef9-w81 2026-12-03 fixture found: event 73 in Port Bastok (zone 236) is a camera and fade event with no text, no zoning, about 12 s, ends itself; reference half run (Auto-Disconnect 10 min, event at T0+241 s: warning at T0+792.9 s = event end plus 540 s, so the period restarts at the event end); Kuluu half failed (transport stalled, no server packets for 60 s at T0+391 s, before the warning), rerun needed; fixture Bead kuluu-next-x9pd",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local"
+   },
+   "needs": "kuluu-next-lg9.18.10"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter toggle retroactivity",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): reference half paired; Kuluu has no mask (missing, vxne.37). | open: not run; needs the reference Config toggle after a masked line shows. Kuluu received view also not captured (chat window hidden in the minimum frame).",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "provider": "client-local"
+   },
+   "residual_of": "Config > Global: Chat Language Filter on yell and shout",
+   "scorecard_rows": [
+    "config: Chat Language Filter toggle changes only lines received afterwards"
+   ],
+   "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored: 2026-12-04 survey-obdg2-w42 (docs/lock-bundle-obdg2-paired-observations-20261204-w42.json, synthetic provider (not LSB-produced behaviour)) | earlier: open: w2 did not stage chatfilters_1 bits 0-1",
+   "residual_of": "config: Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "scorecard_rows": [
+    "config: Config > Chat Filters: chatfilters_1 bits 0-1 (Assist J and Assist E rows) and the others rows 38-41 do not hide an unpartied fighter's melee lines"
+   ],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes: others' melee lines (modes 25/26 in party, 40/41 outside) draw on the reference at baseline for chars 9/10 (w99 baseline_check); chars 11/12 did not draw them."
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: foes rows 30-35 ON do not hide the held mob's skill and melee lines for an unpartied observer",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-1yjl.76",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored: 2026-12-04 survey-obdg2-w42 (docs/lock-bundle-obdg2-paired-observations-20261204-w42.json, synthetic provider (not LSB-produced behaviour)) | earlier: open: rows 30-35 hid nothing in the w2 skill sequence",
+   "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "scorecard_rows": [
+    "config: Config > Chat Filters: foes rows 30-35 ON do not hide the held mob's skill and melee lines for an unpartied observer"
+   ],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes: two characters and a GM-placed mob on the shared trial server; recipe ran in w2 and w99 (docs/survey-4ce9-w2-chat-filters-20261203.json, docs/config-chat-filters-foes-w99-20261203.json)."
+   },
+   "reachability": "reachable on xi-trial: see triage.staging"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log Window 1/2 routing of For Self resist rows",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-vxne.47",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w2 tested For Others only",
+   "residual_of": "config: Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes: Log rows are client-local; the resist line needs one character and a monster.",
+    "staging": "South Gustaberg (107), one character per client, Multi-window on. Set Log Window 1 For Self resist rows ON and Window 2 OFF. Cause own resist lines: '!changejob' to a level-99 caster and cast Slow or Paralyze on a monster until a resist line prints, or have a monster use a status skill on the character. Read the window and mode of each line on the reference (chat_log) and from Kuluu screenshots. Then swap the two windows and finish with Log > Default (Yes). Kuluu has one log window (kuluu-next-vxne.47), so its half is a single screenshot of the lines.",
+    "kuluu_state": "single log window, no routing.",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Needs the chat-line-windows build (F2: /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32, exe sha256 e098cdd3...cec65d); use !mobskill 309 (Spore, Paralysis) until a resist line prints."
+   },
+   "needs": "kuluu-next-obdg.2"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log Window 1/2: System rows flipped between Window 1 and Window 2",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-vxne.47",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored: paired in docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json (survey-5ef9-w55 2026-12-03, patched reference xi-ref-chatwin 813fd32): the System rows move modes 121 and 122 between windows in the reference; Kuluu has one log frame; both different, needs-fix, kuluu-next-vxne.47. | Earlier: open: w2 did not flip the System rows",
+   "residual_of": "config: Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
+   "scorecard_rows": [
+    "config: Log Multi-window Vertical: System Battle Messages and Basic system messages OFF in Window 1 and ON in Window 2 move the 'cannot call for help' line (122) and the option lines (121) to Window 2; echo, command errors and server notices stay in Window 1",
+    "config: Log System rows: Battle Messages gates mode 122, Basic system messages gates mode 121, Calls for help gates neither"
+   ],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes: client-local Log rows; system lines come from commands."
+   },
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and third-person stick rate per second",
+   "basis": "Residual after survey-solo-w3 paired the default first-person stick camera 2026-12-04.",
+   "existing_row": null,
+   "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-solo-w53): mixed first-person X/Y stick and third-person stick rate paired and matched; first-person mouse drag split to a residual gap. See docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
+   "residual_of": "config: Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and stick camera rate per second",
+   "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
+   "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: first-person right-stick camera under X Inverted with Y Normal and X Normal with Y Inverted: direction flips on the inverted axis only",
+    "config: Third-person right-stick camera at default Mouse/Cam. settings: yaw and pitch rate per second"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad first-person mouse drag under first-person X/Y Normal/Inverted (reference and Kuluu)",
+   "basis": "Residual after survey-solo-w53 paired the mixed first-person X/Y stick camera 2026-12-04.",
+   "existing_row": null,
+   "reachability": "client-local; needs a pointer driver that posts drag input in first person: the host shell has no PostEvent permission and Kuluu key-drive cursor drags do not engage in first person",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-04 (survey-solo-w53). Static: options 139-141 are shared by keys, stick and drag in the reference (kuluu-next-lg9.5 note 2026-12-01), and the 2026-11-06 reference drag trial found first-person drag follows the first X/Y options.",
+   "residual_of": "config: Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and third-person stick rate per second",
+   "reason": "Drag in first person under each first-person X/Y choice in both clients and compare view deltas. Needs an in-process pointer injection for the reference and a first-person-capable key-drive cursor drag in Kuluu.",
+   "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters foes rows 30-35 in the party state and for status-inflicting and defeat lines",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-1yjl.76",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w42 paired only the unpartied observer with Spore, Frogkick-class melee and skill-ready lines; party samples (modes 25/26) and status and defeat lines not run",
+   "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes: two characters and a GM-placed mob on the shared trial server; recipe ran in w2 and w99 (docs/survey-4ce9-w2-chat-filters-20261203.json, docs/config-chat-filters-foes-w99-20261203.json).",
+    "staging": "South Gustaberg (zone 107), chars 9/10 Surveyref (reference) and Surveynat (Kuluu), NOT partied. Put both next to one Huge Hornet or Tunnel Worm ('!exec' setPos beside the mob on the reference side). Surveynat engages; Surveyref observes. Toggle Chat Filters foes rows 30-35 one at a time (rest default), 60 s per step, and add foe lines the earlier runs never produced: a mob skill that inflicts a status ('!mobskill' with a status effect on the other player) and the defeat line. Capture the reference chat_log modes after filtering and list the mode that vanishes per row. Run the non-party samples before any party sample, because the reference crashed (SIGBUS) in the party state. Repeat in Kuluu with log-window screenshots, since Kuluu chat_line events are pre-filter. Restore: all rows default.",
+    "kuluu_state": "ChatFilterPolicy consumes only battle modes 20, 21, 25, 26, 28, 29, 32, 33 (kuluu-next-1yjl.76 covers row 36 only).",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above; use !mobskill 309 for status lines."
+   },
+   "reachability": "reachable on xi-trial: see triage.staging",
+   "needs": "kuluu-next-obdg.2"
+  }
+ ]
+}

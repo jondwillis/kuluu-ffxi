@@ -1,0 +1,306 @@
+{
+ "gaps": [
+  {
+   "family": "nameplate",
+   "scenario": "Party member name colour in nameplates (own party)",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "The party half matched (survey-8409-k). An alliance needs the invitee to lead a party (LSB 0x06e_group_solicit_req.cpp, checked 2026-11-29): four characters (A+B, C+D), or possibly two characters each leading a party with one Trust (unverified; retail forbids it).",
+   "owner_bead": "kuluu-next-f6s0.36.1",
+   "priority": 2,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the own-party colour | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Nearby rows cover party list name colour ('party: Party list: other member name colour', matched) and claim colours, not world nameplates of party members. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "nameplate: Party member's nameplate turns party colour for the other client after joining",
+    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup"
+   ],
+   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: NameColorSet 0x1008db40 colours group members through iterator mode 5, which has no own-party filter, so every alliance member gets ncol row 1 (PARTY), the same rule Kuluu name_color_choice applies to any party-list member. Static reading; no alliance nameplate capture."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "/names and /hide: nameplate visibility toggles take effect",
+   "basis": "docs/feature-census-commands.json /names /hide",
+   "existing_row": "slash-commands: /names with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: needs PCs and NPCs nearby"
+   },
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case names_hide",
+   "scorecard_rows": [
+    "nameplate: /names toggles self, PC and NPC nameplates; /hide changes only the Friend List status"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict/Ballista team colours in nameplates",
+   "basis": "docs/feature-census-system-messages.json message.competitive",
+   "existing_row": null,
+   "reachability": "reachable-with-staging for nation teams (LSB upstream 76de4fbc, checked 2026-11-29): '!setallegiance <2..6> <player>' writes Flags3.BallistaTeam (0x00D) and Flags2.BallistaFlg (0x037); team codes 0x20-0x27/40-43 and BallistaInfo have no provider. Restore allegiance 1 before combat.",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): remote and own team colours, default allegiance, nation crest glyph and party precedence paired through its five scorecard_rows (xi-trial 97f90558 and lock-server survey-lock1 G2/G3; two matched, three different needs-fix). Residuals: GM flag precedence; target-window and minimap colour; codes 0x22..0x27 and 0x29..0x2B; NPC allegiance. | Earlier: partial: xi-trial colour rows paired 97f90558; lock-server steps paired 2026-12-02 (survey-lock1 G2/G3: FlammeFlg glyph, BallistaInfo 0..7, codes 0x20/0x21/0x28/7, seeking: all different except 7). Open: GM flag precedence, target-window colour, minimap colour, codes 0x22..0x27 and 0x29..0x2B, NPC allegiance",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "reachable_on_xi_trial": "partial: Ballista/Brenner registration is excluded (no scripts); !setallegiance exists in /server/scripts/commands and may set the team allegiance",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "nameplate: Conflict: remote nameplate team colour for allegiance 2..6",
+    "nameplate: Conflict: default allegiance 1 nameplate",
+    "nameplate: Conflict: nation crest glyph on team nameplates",
+    "nameplate: Conflict: party member with a team allegiance takes the party colour",
+    "nameplate: Conflict: own nameplate colour under allegiance 2..6"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Nameplate GM flag precedence over team allegiance colour",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "!setallegiance plus a GM flag on the same character on xi-trial; compare the nameplate colour in both clients.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w11); fix kuluu-next-f6s0.27.2.24.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "nameplate: GM flag against team colour on a remote PC (allegiance 2..6, visible GM level 7 and 3)",
+    "nameplate: Own nameplate GM badge and colour from the visible GM level"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "basis": "Residual after survey-5ef9-w11 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "nameplate: Nameplate GM flag precedence over team allegiance colour",
+   "reachability": "!setallegiance 4..6 and setVisibleGMLevel 4..6 on the observed character on xi-trial; tap 0x00D on both clients.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49): remote plate team colour wins in the reference for allegiance 4..6 with GM levels 4..6, Kuluu draws the GM badge; allegiance 1 control matched; fix kuluu-next-f6s0.27.2.24. 0x00D flag bytes scored matched 2026-12-04 (survey-5ef9-w79): both clients receive the same GM level byte (offset 0x23) and team byte (0x29) for every staged combination, so the plate difference is the client selector, not the packet.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "nameplate: GM flag against team colour on a remote PC (allegiance 4..6, visible GM level 4, 5 and 6)",
+    "nameplate: Remote GM badge and colour at allegiance 1 for visible GM levels 4, 5 and 6",
+    "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "existing_row": null,
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scenario": "Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6",
+   "basis": "Residual after survey-5ef9-w49 paired the visible nameplates 2026-12-03.",
+   "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
+   "state": "scored: matched 2026-12-04 (survey-5ef9-w79 evidence, closed by survey-allegiance-w13 2026-12-03 as a stale state): reference payload tap and Kuluu map_packet trace show byte 0x23 (GM level) and byte 0x29 (team) equal for every staged allegiance 1,4,5,6 and GM level 0,4,5,6 combination; the plate difference is the client selector (kuluu-next-f6s0.27.2.24). Evidence docs/trial-allegiance-paired-observations-survey-5ef9-w79-20261204.json.",
+   "scorecard_rows": [
+    "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Conflict team colour in the target window and minimap",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "!setallegiance 2..6 on the observed character; target it and open the minimap in both clients.",
+   "state": "scored: matched 2026-12-03 (survey-5ef9-w11).",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "nameplate: Conflict team colour in the target window name (allegiance 2..6)",
+    "nameplate: Conflict team colour in the minimap (PC dot is not team coloured)",
+    "nameplate: Conflict: nation crest glyph on team nameplates"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Conflict team colour in the target window when targeting the own character",
+   "basis": "Residual after survey-5ef9-w11 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict team colour in the target window and minimap",
+   "reachability": "!setallegiance 2..6 on self; target self in both clients and compare the target window name colour.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49); fix kuluu-next-f6s0.27.2.8.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "nameplate: Target window name colour and crest when targeting the own character (allegiance 2..6)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista team codes 0x22..0x27 and 0x29..0x2B in nameplates",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "No LSB wire source; lock-server provider recipe in docs/provider-gap-staging-recipes-20261202.md section \"Gap 286\" (lock bundle kuluu-next-ak76).",
+   "state": "scored 2026-12-04 survey-a0a0-w6 (burst capture, local server slot 2): plate glyph matched for 0x22..0x27 and 0x29..0x2B; name colour and header icon different (kuluu-next-f6s0.27.2.25). Evidence docs/lock-bundle-ak76-paired-observations-20261204-w6.json | Earlier: open: partly observed survey-5ef9-w60 2026-12-03 (w54 hold): Kuluu draws a red glyph for 0x22, 0x23, 0x25, blue for 0x24, 0x26, 0x27 and none for 0x29..0x2B; the reference injection is overwritten by the server update within about 1 s and no team glyph was caught for any code (control allegiance 6 shows the green Griffons glyph). No row; needs a 30 fps burst or a re-sent packet (kuluu-next-ohhb). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.11 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); codes 0x20/0x21/0x28/7 already paired; remaining codes unobserved.; needs the runnable lock-bundle Bead kuluu-next-f6s0.27.2.11 Harness built (kuluu-next-ohhb, survey-5ef9-w61 2026-12-04, unit-tested, live run pending): python3 scripts/burst_capture.py --out DIR --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject ...' [--resend-every 0.5 --resend-count 6]; burst.json gives frames at 30 fps around each send. Needs stays until its first live run.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "lock-server",
+    "reachable_on_xi_trial": "lock server"
+   },
+   "scorecard_rows": [
+    "nameplate: Ballista team glyph on a remote plate for codes 0x22..0x27",
+    "nameplate: Ballista codes 0x29..0x2B draw no glyph on a remote plate",
+    "nameplate: Injected team code recolours the plate name, Target window name and header icon (0x22..0x27)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "NPC allegiance team colour in nameplates",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "Set an NPC allegiance byte through the lock-server provider or a synthetic update; compare the NPC nameplate colour.",
+   "state": "scored survey-5ef9-w60 2026-12-03: all seven allegiance values paired (glyph versus recolour) | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled. | fixtures npc-allegiance-0x00e-ceraule-a0..a6 built 9a3dfab0 (f6s0.27.2.23); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 1",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "lock server or synthetic provider"
+   },
+   "scorecard_rows": [
+    "nameplate: NPC allegiance bytes 2-6 on s2c 0x00E (Ceraule, npc-allegiance-0x00e-ceraule-a0..a6): team glyph before the name (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "GM name and icon",
+   "basis": "knowledge of the retail client; docs/feature-census-layout-data.json gmtell",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "gm-flag",
+    "reachable_on_xi_trial": "yes: /server/scripts/commands/togglegm.lua"
+   },
+   "scorecard_rows": [
+    "nameplate: GM icon and name after !togglegm, self and peer"
+   ],
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (j00-j10)"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Alliance member of another party: name colour in the world nameplate",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "The party half matched (survey-8409-k). An alliance needs the invitee to lead a party (LSB 0x06e_group_solicit_req.cpp, checked 2026-11-29): four characters (A+B, C+D), or possibly two characters each leading a party with one Trust (unverified; retail forbids it).",
+   "owner_bead": "kuluu-next-f6s0.36.1",
+   "priority": 2,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-02 (survey-al1): reference keeps the non-party blue for an other-party alliance member and shows the Target window name blue; Kuluu uses the own-party cyan in both; two different needs-fix rows (kuluu-next-8kco) | Earlier: open",
+   "reason": "Observe the nameplate colour of an other-party alliance member from both clients on the alliance-three-client fixture, against non-party PC blue and own-party cyan.",
+   "residual_of": "nameplate: Party member name colour in nameplates (own party)",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "nameplate: Alliance member of another party: name colour in the world nameplate",
+    "nameplate: Alliance member of another party: Target window name colour"
+   ],
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json cases nameplate-ally-colour and target-ally-colour; artifacts/survey-al1 (a2, t4, pi_on_f11)"
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-dwfc.5.10",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
+   "basis": "Residual of 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+   "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712",
+   "reason": "Inject a 0x00E whose name is unreadable and a control with a readable name; compare the nameplate label on both clients.",
+   "state": "scored 2026-12-04 (survey-stale-w15): the unreadable-name case was paired by survey-a0a0-w10 (reference 'NPC', Kuluu 'Turner'; row needs-fix, rule in docs/npc-0x00e-name-selection-research-20261204-w12.json); the name-flag variants and a readable-name control move to the residual gap. | Earlier: reproduced survey-a0a0-w10 2026-12-04 in Bastok Markets with the staged spawn fixture; | Earlier: open: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold the turnclip actor shows 'NPC' in the reference and 'Turner' in Kuluu; the fixtures were re-rendered before commit 5556a053, so rerun with the staged fixtures",
+   "scorecard_rows": [
+    "nameplate: Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t697 (survey-a0a0-w10, local lock server, synthetic provider turnclip-0x00e-spawn-2712)."
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-ak76.1",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "s2c 0x00E name variants residual: rule C and B long-name field at 0x44, a DAT record with an empty name, rule D names of 17 to 24 bytes, and the door-kind name",
+   "basis": "Residual of the 'NPC with an unreadable name on s2c 0x00E' gap after the unreadable-name case was paired (survey-a0a0-w10).",
+   "existing_row": null,
+   "residual_of": "nameplate: NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
+   "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712 variants (name marker byte, readable name, DAT-record id)",
+   "reason": "Inject 0x00E variants that change only the name bytes and marker, then compare the nameplate label on both clients against the research rule.",
+   "state": "scored 2026-12-04 survey-ak76-w48 (local server slot 1, burst capture 25 to 35 fps): rules B and C matched with the 0x18 marker; without the marker, empty DAT name and rule D name length different, needs-fix (kuluu-next-n2df.19). Door kind and a clean full-length reference label split to a residual gap. Evidence docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | Earlier: open: split 2026-12-04 survey-ak76-w21: V1 to V5 paired and scored in docs/parity-scorecard/nameplate.json (V1, V3 matched; V2, V4, V5 needs-fix under kuluu-next-n2df.19); V6 door kind showed no actor on either client; rules B and C, empty DAT name and name length not fixtured. Evidence docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | Earlier: open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
+   "scorecard_rows": [
+    "nameplate: Injected s2c 0x00E long-name rules B and C: look kind 1, SendFlg 0x57, 0x18 marker, name at 0x44, ActIndex 2032 and 1000 (variants B and C, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E long name at 0x44 without the 0x18 marker, look kind 1, SendFlg 0x57 (rules B and C, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E static id whose zone NPC-list record has an empty name, plain name 'Turner' at 0x34 (variant E0, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E rule D rename with a 16 or 22 byte name at 0x35 (variants D16 and D22, synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-ak76.1",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "s2c 0x00E residual: door-kind name and the full-length reference label for a 24 byte rule D name",
+   "basis": "Residual of 's2c 0x00E name variants residual' after survey-ak76-w48 scored B, C, empty DAT name and rule D length.",
+   "existing_row": null,
+   "residual_of": "nameplate: Injected s2c 0x00E rule D rename with a 16 or 22 byte name at 0x35 (variants D16 and D22, synthetic provider, not LSB-produced behaviour)",
+   "reachability": "synthetic-provider: w48 packets (render of turnclip-0x00e-spawn-2712 extended to 96 bytes)",
+   "reason": "Place the actor where its label is not under the self plate (the camera faces east; two tries to the north and south of the player went off screen) and capture the whole reference label for a 24 byte name. Door kind (look kind 2) drew no actor on either client in w21.",
+   "state": "open: split 2026-12-04 survey-ak76-w48; reference shows at least 15 characters (22 by label width), Kuluu 14; door-kind actor not drawn on either client.",
+   "needs": "kuluu-next-ak76"
+  }
+ ]
+}

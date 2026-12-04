@@ -1,0 +1,275 @@
+{
+ "gaps": [
+  {
+   "family": "map",
+   "scenario": "Map: floor change in multi-floor zones",
+   "basis": "docs/feature-census-navigation.json navigation.change-map (floors)",
+   "existing_row": "hud: Clock position label in Garlaige Citadel (multi-map dungeon)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "map: Map: floor change in multi-floor zones (automatic sub-map by position)"
+   ],
+   "evidence": "Paired map boundary and floor transitions: artifacts/map-568a/paired-boundary.png and ref-boundary frames; Kuluu artifacts/y646-c7a1/t1/{west,east,westmap,eastmap}.png. Current reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: same-party member position on full Map and minimap",
+   "basis": "Original census assertion about party-position markers; the pinned reference comparison is unresolved.",
+   "existing_row": null,
+   "reachability": "LSB trial/private; two characters in one party, in the same mapped zone.",
+   "owner_bead": "kuluu-next-rvly.26",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "reason": "Settle visibility and presentation for a remote same-party member on each map surface. Do not infer alliance behavior from this case.",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; off-map and zone-change cleanup not run",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: parties form on the trial server (row party: Invite by command and join matched)"
+   },
+   "scorecard_rows": [
+    "map: Compass radar shows a same-party member dot and recolours it after leaving",
+    "map: Plain Map shows no party member marker",
+    "map: Map Markers lists in-zone party members and draws their marker"
+   ]
+  },
+  {
+   "family": "map",
+   "scenario": "Map: allied-party member position on full Map and minimap",
+   "basis": "Original census assertion about alliance-position markers; the pinned reference comparison is unresolved.",
+   "existing_row": null,
+   "reachability": "LSB upstream (checked 2026-11-29): alliance via /acmd add and /join is matched on trial. Needs 3 leased characters in one mapped zone.",
+   "owner_bead": "kuluu-next-rvly.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-al1): allied markers present and apart from the own-party dot on both clients (matched), glyph and colour different (needs-fix, kuluu-next-ido5), Compass dots matched; positions against live positions, update timing and cleanup split into the residual gap | Earlier: partial: full-Map and Compass static rules recorded (docs/alliance-map-marker-research-20261202.md, zz42 29df6e49, 9f01d69e); paired alliance trial kuluu-next-rvly.5 open",
+   "reason": "Settle visibility and presentation for allied-party members on each map surface. Do not infer alliance behavior from same-party dots.",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json cases map-ally-markers and compass-ally-dots; artifacts/survey-al1 (m1_r, m6_r, m3_k, m6_k, c3_comp)",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "reachable_on_xi_trial": "yes: alliance formation by /acmd add and /join is matched on the trial server",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "map: Full Map draws a marker for each allied-party member and tells it from the own-party dot",
+    "map: Full Map allied-party marker glyph and colour",
+    "map: Compass radar draws allied-party member dots in the same tint as own-party dots"
+   ]
+  },
+  {
+   "family": "map",
+   "scenario": "Map: refusal with no map for the zone (“You do not possess a map”)",
+   "basis": "docs/feature-census-system-messages.json message.traversal (unavailable maps)",
+   "existing_row": "map: Map: refusal with no map for the zone (You do not possess a map)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "map: Map: refusal with no map for the zone (You do not possess a map)"
+   ],
+   "evidence": "Observed refusal text and map-present control: artifacts/map-568a/proposed-rows.json; artifacts/rvly.2-c7a1/t1/{b-nomap,c-hasmap}.png; artifacts/parity-survey-61fc/g4/pairs/{nomap_65010,hasmap_65045}.png. Kuluu binary/settings are recorded, but artifacts/rvly.2-c7a1/t1/identity.json has an empty source_commit; retain this as paired-build evidence, not source-specific proof."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: zoom in/out and pan",
+   "basis": "docs/feature-census-navigation.json unobserved navigation.change-map (pan, zoom)",
+   "existing_row": "map: Map: title, zone name, grid cell and side menu rows",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "map: Map: zoom in/out (PageUp/PageDown)",
+    "map: Map: pan with numpad 8/2/4/6 and W/A/S/D"
+   ],
+   "evidence": "Zoom pair: artifacts/parity-survey-61fc/g4/notes.md#e11 (ref1/mk_pageup.png, nat1/mk_pageup.png). Pan: artifacts/rvly.1-c7a1/r1 and n1/n3. The rvly.1 Kuluu identity receipt has an empty source_commit, so that portion is paired-build evidence, not source-specific proof."
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: select and track an actor, lose and reacquire it",
+   "basis": "docs/feature-census-navigation.json navigation.wide-scan",
+   "existing_row": "map: Wide Scan: creature list and map dots",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "menus-level-2: Map > Wide Scan list and dots",
+    "map: Wide Scan list in a town: rows and order",
+    "map: Wide Scan: field list, focus and chat visibility",
+    "map: Wide Scan: Track menu (Track / Remote Scan)",
+    "map: Wide Scan: tracking presentation (map closes, compass arrow, name beside clock)",
+    "map: Wide Scan: tracking a living actor out of local view and back, and clearing a true despawn"
+   ],
+   "evidence": "Exact classified coverage spans list/dots, field focus and chat, Track menu, tracking presentation, and actor loss/reacquisition. Evidence: docs/wide-scan-tracking-observations-20261120.json; artifacts/parity-survey-61fc/g4/notes.md#e12; artifacts/rvly.4-c7a1/t1; artifacts/rvly.8-c7a1/t3; artifacts/survey-f643-btl/tracking/ref-rescan.png. The lifecycle row remains different: retention past 151 yalms, about four-second versus three-second clearing, and return behavior need paired re-trial."
+  },
+  {
+   "family": "map",
+   "scenario": "Map markers: persistence across a zone transition and logout/login",
+   "basis": "docs/feature-census-navigation.json navigation.personal-marker",
+   "existing_row": "map: Markers: placement cursor, Enter fixes the marker, then name entry",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (o00-o04, p01-p05)",
+   "triage": {
+    "fixture_group": "map-markers",
+    "reachable_on_xi_trial": "yes: zone and relog on the trial server"
+   },
+   "scorecard_rows": [
+    "map: Manual map marker persists across a zone change and logout/login"
+   ]
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+   "basis": "Paired November trial in artifacts/city-map-markers-568a/trial.json. Southern San d’Oria zone messages 12312–12319.",
+   "existing_row": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+   "reachability": "Southern San d’Oria, NPC Rumoie. Area map ownership controls event 863 or 864.",
+   "owner_bead": "kuluu-next-f6s0.18.52",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names"
+   ],
+   "evidence": "Paired November event trial and marker readback: artifacts/city-map-markers-568a/trial.json and paired-marker-labels.json. Covers three saved names for one completed tour; it does not cover repeat-tour preservation or relog persistence."
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+   "basis": "Paired November trial in artifacts/city-map-markers-568a/trial.json. Southern San d’Oria zone messages 12312–12319.",
+   "existing_row": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+   "reachability": "Southern San d’Oria, NPC Rumoie. Area map ownership controls event 863 or 864.",
+   "owner_bead": "kuluu-next-f6s0.18.52",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue"
+   ],
+   "evidence": "Paired November event trial: artifacts/city-map-markers-568a/trial.json. Reference remains in tour dialogue; Kuluu opens manual name entry. This is a needs-fix difference."
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie refuses landmark annotation without the San d’Oria area map",
+   "basis": "Paired November trial in artifacts/city-map-markers-568a/trial.json. Southern San d’Oria zone messages 12312–12319.",
+   "existing_row": "map: Rumoie refuses landmark annotation without the San d’Oria area map",
+   "reachability": "Southern San d’Oria, NPC Rumoie. Area map ownership controls event 863 or 864.",
+   "owner_bead": "kuluu-next-f6s0.18.52",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "map: Rumoie refuses landmark annotation without the San d’Oria area map"
+   ],
+   "evidence": "Paired refusal trial: artifacts/city-map-markers-568a/trial.json, r-refusal.png and k-refusal.png. Exact wording and refusal flow are matched for the recorded fixture."
+  },
+  {
+   "family": "map",
+   "scenario": "City landmark annotation: repeat a tour, preserve manual markers and review marked city maps after relogging",
+   "basis": "Official March 2007 city marker NPC addition https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html. Southern San d’Oria and Port Bastok DAT dialogue invites repeat marking.",
+   "existing_row": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+   "reachability": "Isolated character marker storage, pre-existing manual slot, eligible city map and second login. Expand coverage to the other four documented city services.",
+   "owner_bead": "kuluu-next-f6s0.18.52",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (n00-n12, o10-o16, p01-p05)",
+   "triage": {
+    "fixture_group": "map-markers",
+    "reachable_on_xi_trial": "yes: Merry Map Marker NPC tour reached (row matched for San d'Oria)"
+   },
+   "scorecard_rows": [
+    "map: Rumoie's repeated landmark tour: landmarks stay out of the ten Markers slots and the manual marker keeps slot 1",
+    "map: Rumoie's tour farewell resolves the player-gender alternative (milord)",
+    "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names"
+   ]
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie’s missing-map refusal: key-item case and color",
+   "basis": "November paired refusal. See artifacts/city-map-markers-568a/trial.json and both refusal frames.",
+   "existing_row": "map: Rumoie’s missing-map refusal: key-item case and color",
+   "reachability": "Rumoie, both characters missing regional map KI 385.",
+   "owner_bead": "kuluu-next-0x8c.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "map: Rumoie’s missing-map refusal: key-item case and color"
+   ],
+   "evidence": "Paired November refusal trial: artifacts/city-map-markers-568a/trial.json and refusal frames; Kuluu re-trial artifacts/0x8c.10-c7a1. Verify the Bead owner against the classified scorecard row before handoff."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: empty marker slot menu default focus skips disabled Mark",
+   "basis": "Paired current-pin/current-source menu captures in West Ronfaure; see the classified scorecard row.",
+   "existing_row": "menus-level-2: Map > Markers list and slot menu",
+   "reachability": "LSB trial/private, mapped zone with an empty marker slot.",
+   "owner_bead": "kuluu-next-z9kp.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "map: Map: empty marker slot menu default focus skips disabled Mark"
+   ],
+   "evidence": "Reference and Kuluu captures use Surveyref and Surveynat in West Ronfaure, zone 100, at the same world position. Reference selects Markers while Kuluu selects disabled Mark. Confirm is inert in Kuluu. Frames: artifacts/parity-survey-ad08/ref-marker-slot-menu-repeat.png, kuluu-marker-slot-menu-repeat.png, and kuluu-empty-mark-action.png. Reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; game 30261102_0; FFXiMain SHA-256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb. Kuluu source 361bef1c3fa2d9d36cbe6109a06828c60a38b624; executable SHA-256 490e944410c585b244d1be68345b97b9bf45f84e200ebf86722befe0ca4ceefa."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: allied-party member marker position, update timing and cleanup on the full Map",
+   "basis": "Original census assertion about alliance-position markers; the pinned reference comparison is unresolved.",
+   "existing_row": null,
+   "reachability": "LSB upstream (checked 2026-11-29): alliance via /acmd add and /join is matched on trial. Needs 3 leased characters in one mapped zone.",
+   "owner_bead": "kuluu-next-rvly.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-19ec-al1): position matched; visibility on open and update while open different (needs-fix, kuluu-next-rvly.34); leave-alliance cleanup matched; zone-change cleanup split into a residual",
+   "reason": "Reference allied pins stayed at their first positions while the allied members were not moved. Reconcile pin positions with live positions after moving a member, reopen the Map, then leave the alliance and change zone, on both clients.",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging"
+   },
+   "residual_of": "map: Map: allied-party member position on full Map and minimap",
+   "scorecard_rows": [
+    "map: Full Map: allied-party marker position against the peer's live position at open",
+    "map: Full Map: allied-party marker visibility until the Markers list is entered",
+    "map: Full Map: allied-party marker update while the Map stays open",
+    "map: Full Map: allied-party marker after the peer leaves the alliance"
+   ],
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: allied-party marker cleanup when the peer changes zone",
+   "basis": "Split from the alliance-three-client Map gap (survey-19ec-al1); not run in the 2026-12-03 trial.",
+   "existing_row": null,
+   "reachability": "xi-trial: reuse the fixture in docs/alliance-map-party-icon-trial-20261203.json; peer zones out with !zone while allied.",
+   "owner_bead": "kuluu-next-rvly.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-5ef9-w65",
+   "reason": "Zone the allied peer to another zone, reopen the Map, enter Markers, on both clients. Static research (kuluu-next-rvly.32) says the zone filter applies.",
+   "residual_of": "map: Map: allied-party member marker position, update timing and cleanup on the full Map",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "map: Full Map: allied-party marker when the peer changes zone while the Map stays open"
+   ],
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-ally-zone-change"
+  }
+ ]
+}

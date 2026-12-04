@@ -1,0 +1,76 @@
+{
+ "gaps": [
+  {
+   "family": "zone",
+   "scenario": "Zone line refused while engaged or during an event",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB 0x05e_maprect.cpp: an event blocks the request silently, and being engaged is NOT refused. Real refusals: a rental chocobo into a no-mount zone (MsgStd 138) and CouldNotEnter (MsgStd 2) for cap, closed or distance. Each is followed by a 0x05B WPOS2 reset and a 128 (half-turn) rotation.",
+   "owner_bead": "kuluu-next-f6s0.31",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "world-zones",
+    "reachable_on_xi_trial": "unknown: zoning while engaged is normally allowed; refusal may exist only in specific areas",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "zone: Zone line crossed while engaged (not refused)",
+    "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
+   ]
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: other players and NPCs fade in",
+   "basis": "docs/feature-census-zone.json",
+   "reachability": "Two clients in a shared zone transition.",
+   "owner_bead": "kuluu-next-faa5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "zone: Zone arrival: other players and NPCs fade in"
+   ],
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line refusal response: system message, position snap back and half-turn (mounted into a no-mount zone, zone unavailable)",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.31",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private with GM setup",
+   "state": "scored 2026-12-01",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "LSB upstream 0x05e_maprect.cpp denyZone sends system message 138 or 2, then a 0x05B position reset with a half-turn. The reference fade and presentation on refusal are unobserved. | docs/world-zones-paired-observations-20261201c.json zone refusal (existing rows cover both branches); frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "triage": {
+    "fixture_group": "world-zones"
+   },
+   "scorecard_rows": [
+    "zone: Zone-line request refused by the server: 'You could not enter the next area.' then position reset (seen after a forced Bastok Mines event-1 cancel)",
+    "zone: Zone line refusal while mounted (msg 138): fade, position snap back, half-turn"
+   ]
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone string DAT resolver (zone + 6420 and + 85335)",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: reference event-file resolver sits 600 files lower; string resolver not paired",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-dwfc.5",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h79): static whole-data comparison against the November reference handlers; four bands found, not two; paired visual check named in the row | Earlier: open",
+   "triage": {
+    "fixture_group": "desk",
+    "provider": "none"
+   },
+   "scorecard_rows": [
+    "zone: Zone string and event DAT resolver: id bands below 256 (+6420), 256-999 (+85335), 1000-1999 (+56945), 2000+ (+66511) and EventNum2 id selection"
+   ]
+  }
+ ]
+}

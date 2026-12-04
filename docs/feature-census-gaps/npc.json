@@ -1,0 +1,1275 @@
+{
+ "gaps": [
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: camera paths, fades, actor choreography and HUD/music suppression",
+   "basis": "docs/feature-census-events.json unverified (Seekers cutscene)",
+   "existing_row": "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.25",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "npc: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
+    "npc: Story cutscene: music suppression or change"
+   ],
+   "scorecard_rows": [
+    "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+    "npc: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
+    "npc: Story cutscene: music suppression or change"
+   ],
+   "evidence": "docs/feature-census-events.json unverified (Seekers cutscene); exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene skip request and skip feedback",
+   "basis": "docs/feature-census-system-messages.json message.events (event skip feedback)",
+   "existing_row": "npc: Cutscene skip request: Escape during a waiting event line",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.25",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "npc: Cutscene skip feedback message (system message 117 candidate) (baseline events without an eventskip script command)"
+   ],
+   "scorecard_rows": [
+    "npc: Cutscene skip request: Escape during a waiting event line",
+    "npc: Cutscene skip feedback message (system message 117 candidate) (baseline events without an eventskip script command)"
+   ],
+   "evidence": "docs/feature-census-system-messages.json message.events (event skip feedback); exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue timed auto-advance versus player-paced text",
+   "basis": "docs/feature-census-events.json unverified",
+   "existing_row": "npc: One dialogue line shown at a time",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-yv5j",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice grid with many rows: paging and default persistence",
+   "basis": "docs/feature-census-events.json unverified (choice grid)",
+   "existing_row": "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-2okx",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "event-dialogue",
+    "reachable_on_xi_trial": "yes: many NPC events present long choice lists (e.g. Survival Guide chapter list, Home Point destination lists)."
+   },
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (k00-k08)",
+   "scorecard_rows": [
+    "npc: Home point region list: paging through many rows, wrap and default row on reopen"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Quest NPC trade: reward or item consumption and refusal",
+   "basis": "docs/feature-census-commerce.json unresolved.trade (NPC scripted reward)",
+   "existing_row": "npc: Quest NPC trade: scripted reward and item consumption (Starting a Flame, 4 flint stones to Legata)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.13.2",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "npc: Quest NPC trade: scripted reward and item consumption (Starting a Flame, 4 flint stones to Legata)",
+    "npc: Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: npc: Quest NPC trade: scripted reward and item consumption (Starting a Flame, 4 flint stones to Legata) [matched/no difference]; artifacts/parity-survey-61fc/g4/notes.md | npc: Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused) [matched/no difference]; artifacts/parity-survey-61fc/g4/notes.md"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow: interaction menu and dismissal",
+   "basis": "docs/feature-census-menu-data.json menu-data.fellow",
+   "existing_row": "content: Adventuring Fellow",
+   "reachability": "no-provider; no feasible route: pinned client has no path that opens the field fellow menu (static trace survey-e1c4-wi)",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "excluded 2026-12-01",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "reachable_on_xi_trial": "no for summoned fellow: scorecard content: Adventuring Fellow is excluded for provider reachability; no fellow summon scripts.",
+    "provider": "no-provider"
+   },
+   "evidence": "Pinned help ROM/165/75.DAT 626 \"Talk to fellow.\", 627 \"Disband with fellow.\"; 752 Fellow Points currency (NPC Ajahkeem).",
+   "reason": "Excluded 2026-12-01 (survey-e1c4, static trace survey-e1c4-wi, commit d44b9654, docs/synthetic-provider.md \"Static traces (survey-e1c4-wi)\"): the pinned client (reference 4cb22de, game 30261102_0) has no path that opens the field fellow menu or dismissal. The 6-row \"fellow\" layout (ROM/119/51.DAT offset 0x2904a8, help 626/360/359/26/38/627) has no ASCII or UTF-16 literal in the packed or unpacked DLL, no generated-C immediate and no event-DAT reference; Status item 12 fe_main (0x1014cb40) is Trust Ascension, not a fellow menu. With no reference counterpart, the menu is outside the baseline profile (AGENTS.md). Fellow talk text exists only in Rendezvous Point zone events (fixture rendezvous-point-talk-779-781); Fellow Points, summon and exchange stay open as gaps 488 and 489. Reopen if a later pinned build or a retail capture shows a client path."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted by combat, logout or zoning",
+   "basis": "docs/feature-census-events.json unverified",
+   "existing_row": null,
+   "reachability": "reachable: any NPC event with an aggro mob, /logout and a zone line",
+   "owner_bead": "kuluu-next-yxn4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-01",
+   "triage": {
+    "fixture_group": "event-dialogue",
+    "reachable_on_xi_trial": "yes: any NPC event; aggro mob near NPC, /logout and zone line.",
+    "staging": "Start an event then take damage, start logout and walk a zone line in separate trials.",
+    "kuluu_state": "partial: generic event path only",
+    "provider": "reachable",
+    "client_contract": "Unknown; needs a trial to see whether the dialog closes on damage, logout countdown or zone packet."
+   },
+   "evidence": "No row. | h7 2026-12-01: Rows cover zoning and damage only.",
+   "scorecard_rows": [
+    "npc: /logout and /attack typed during an open NPC event print message 67 and keep the event open",
+    "npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open",
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
+   ],
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: Logout and /attack during an event paired (kuluu-next-yxn4.64); combat damage and zoning already scored.",
+   "alias_sample": "npc: /logout and /attack typed during an open NPC event print message 67 and keep the event open"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event text entry (string input) in an event",
+   "basis": "docs/feature-census-events.json unverified (quantity/string entry); docs/feature-census-layout-data.json passinpu",
+   "existing_row": null,
+   "reachability": "reachable-with-staging: Chululu (Lower Jeuno) event 199 in quests/jeuno/Rubbish_Day.lua takes a typed name",
+   "owner_bead": "kuluu-next-yxn4",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "event-dialogue",
+    "reachable_on_xi_trial": "yes: /server/scripts/quests/jeuno/Rubbish_Day.lua — Chululu (Lower Jeuno) event 199 compatibility reading takes a typed partner name (type(option) == \"string\"); replies for empty, Chululu, Kurou-Morou and nearby player."
+   },
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (v00-v11)",
+   "scorecard_rows": [
+    "npc: Chululu compatibility reading: 'Password:' string input bar and typed-name reply",
+    "npc: Chululu: Collect Tarut Cards dialogue, Sure/Not today choice and card grant line"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Repeat greeting and disabled answer rows in NPC dialogue",
+   "basis": "docs/feature-census-events.json unverified",
+   "existing_row": null,
+   "reachability": "reachable: repeat text is server-chosen by char vars",
+   "owner_bead": "kuluu-next-yxn4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "event-dialogue",
+    "reachable_on_xi_trial": "yes: repeat-talk NPCs are common.",
+    "staging": "Talk twice to a quest NPC with different first/repeat text; menu with greyed rows.",
+    "kuluu_state": "partial: generic event path only",
+    "provider": "reachable",
+    "client_contract": "Inference: the greyed rows come from the event menu parameters."
+   },
+   "evidence": "No row.",
+   "scorecard_rows": [
+    "npc: Najjar: first talk story pages and shorter repeat talk",
+    "npc: Home Point: region list rows for a character with one crystal",
+    "npc: Home point region list: paging through many rows, wrap and default row on reopen"
+   ],
+   "resolution_reason": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): event query opcode 0x24 hide mask (helper 0x100b25f0) omits a masked row entirely; row ids keep their numbering; the default cursor is placed only when the default row is visible; no grey or cursor-skip state exists. Repeat greeting matches the Najjar row; row omission matches the Home Point list rows (event-map-query-observations.md R4).",
+   "alias_sample": "npc: Najjar: first talk story pages and shorter repeat talk"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC title selection: browse earned titles, select or cancel",
+   "basis": "Square Enix July 2005 update and docs/npc-title-selection-observations-20261122.json",
+   "existing_row": "status: Title changer NPC: title menu rows and opening line",
+   "reachability": "Paired browse, paid title 45 selection and Nothing cancellation are scored. The reference publishes title 45 in Profile. Kuluu saves it but does not display it.",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "status: Title changer NPC: title menu rows and opening line",
+    "npc: Title changer NPC: default None charge and paid 200-gil event completion",
+    "npc: Title changer NPC: choose Nothing at the fee prompt after a paid title change"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: status: Title changer NPC: title menu rows and opening line [different/needs-fix]; artifacts/parity-survey-61fc/w3/pairs/p90-t5.png and docs/npc-title-selection-observations-20261122.json | npc: Title changer NPC: default None charge and paid 200-gil event completion [matched/no difference]; docs/npc-title-selection-observations-20261122.json | npc: Title changer NPC: choose Nothing at the fee prompt after a paid title change [matched/no difference]; docs/npc-title-selection-observations-20261122.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC title selection: nearby announcement and daily random selection",
+   "basis": "Square Enix July 2005 update and docs/npc-title-selection-observations-20261122.json",
+   "existing_row": "npc: Title changer NPC: peer chat during an ordinary paid change on the local provider",
+   "reachability": "LSB scripts/globals/title_changer.lua (Norg Quntsu-Nointsu, Port Bastok Styi Palneh) implements paid change; I did not find the nearby announcement or daily random branch, and my search was not exhaustive. Needs a custom script or packet replay",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-4ce9-w12): nearby 0x027 announcement lines 8990/8994 paired on the synthetic provider (different, needs-fix kuluu-next-mdpy); the server-only daily random draw is the residual gap.",
+   "triage": {
+    "fixture_group": "event-dialogue",
+    "reachable_on_xi_trial": "unknown: local provider masks the random-title choice and emitted no bard announcement (docs/npc-title-selection-observations-20261122.json).",
+    "provider": "event-overlay"
+   },
+   "evidence": "Matched title-changer row covers peer chat during a paid change. | docs/lock-bundle-mixed-paired-observations-20261203.json title announce 0x027.",
+   "scorecard_rows": [
+    "npc: Moozo-Koozo title announce 0x027: message 8990 speaker prefix and 8994 title token (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC title selection: random-title menu row and event 674/675 pages on the provider overlay",
+   "basis": "Square Enix July 2005 update and docs/npc-title-selection-observations-20261122.json",
+   "existing_row": "npc: Title changer NPC: peer chat during an ordinary paid change on the local provider",
+   "reachability": "Provider overlay title-npc-talk-674-675 starts events 674 and 675 with one parameter bit 31 set; paired run on the local server (survey-ev2, docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc).",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "scorecard_rows": [
+    "npc: Moozo-Koozo event 674 poem and refusal pages",
+    "npc: Moozo-Koozo event 674 deeds line with the title slot empty",
+    "npc: Moozo-Koozo event 675 fee menu rows and Nothing",
+    "npc: Moozo-Koozo event 675 bard-decides row and reply pages"
+   ],
+   "evidence": "Paired: Moozo-Koozo event 674 poem and refusal pages [matched] | event 674 deeds line with the title slot empty [different/needs-fix, kuluu-next-mdpy] | event 675 fee menu rows and Nothing [matched] | event 675 bard-decides row and reply pages [matched]; docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc."
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Mileon’s three choices, rules and decline in Rabao",
+   "basis": "Paired 30261102_0 Rabao event 100, artifacts/dice-games-568a/trial.json.",
+   "existing_row": "npc: Lucky Roll: Mileon’s three choices, rules and decline in Rabao",
+   "reachability": "Local Rabao NPC, without entering a wager.",
+   "owner_bead": "kuluu-next-f6s0.27.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
+   "basis": "Paired 30261102_0 Rabao event 100, artifacts/dice-games-568a/trial.json.",
+   "existing_row": "npc: Lucky Roll: resolve Mileon’s gendered greeting",
+   "reachability": "Local Rabao NPC, without entering a wager.",
+   "owner_bead": "kuluu-next-yxn4.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon’s Gold World Pass price quote and purchase confirmation",
+   "basis": "November paired Ambleon event 710, Port San d’Oria. See artifacts/gold-recruit-568a/trial.json.",
+   "existing_row": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+   "reachability": "Solo trial character with sufficient gil and no outstanding invitation.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "triage": {}
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+   "basis": "November paired Ambleon event 710, Port San d’Oria. See artifacts/gold-recruit-568a/trial.json.",
+   "existing_row": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+   "reachability": "Solo trial character with sufficient gil and no outstanding invitation.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "triage": {}
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass issuance and outstanding-pass inspection",
+   "basis": "The official recruitment guide documents 1,000 gil, seven Earth days and a single use. https://www.playonline.com/ff11us/guide/recruitment01.html and https://www.playonline.com/ff11us/guide/recruitment02.html. November messages indexed in artifacts/gold-recruit-568a/pinned-text-index.json.",
+   "existing_row": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+   "reachability": "Ambleon.lua -> world_pass.lua. Dealer events are 710 (Port San d'Oria), 96 (Port Bastok) and 10000 (Heaven's Tower). Reply types differ before and after the Yes/No. The price is 1000 gil, validity 7 days, with a 10-digit code. Expiry and one-time use are SQL-stageable in char_world_passes. Lobby errors are 316, 317 and 339.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to issuance, quote and outstanding-pass inspection | Earlier: partial: outstanding-pass inspection, expired-row quote and issuance scored 2026-12-01 (survey-e1c4-xh); one-time use at character creation and Kuluu no-pass branch open",
+   "triage": {
+    "fixture_group": "gold-world-pass",
+    "reachable_on_xi_trial": "yes: Ambleon.lua (Port San d'Oria).",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Quote row missing/needs-fix. | h7 2026-12-01: Rows cover menu and quote only.",
+   "scorecard_rows": [
+    "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+    "npc: Gold World Pass purchase with an outstanding pass: pass code, uses left and hours remaining"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass rewards: inviter and invitee milestone choices, claim order, repeat refusal and inventory capacity",
+   "basis": "The official special-items table distinguishes the initial and 40-, 70-, 100- and 365-day benefits by player role. https://www.playonline.com/ff11us/guide/recruitment01.html and https://www.playonline.com/ff11us/guide/recruitment02.html. November messages indexed in artifacts/gold-recruit-568a/pinned-text-index.json.",
+   "existing_row": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+   "reachability": "world_pass.lua implements it fully. Milestones are 0, 40, 70, 100 and 365 days. Set char_world_passes.joined to now minus N days and the claim bits to stage them. The inviter/invitee pair must be the only two party members, in the same zone.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "gold-world-pass",
+    "reachable_on_xi_trial": "partial: Ambleon.lua; milestone dates need SQL-staged recruitment dates.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Matched two-person-party requirement row covers the refusal only.",
+   "scorecard_rows": [
+    "npc: Ambleon's Gold World Pass inviter must wait for the invitee to claim the milestone item first",
+    "npc: Ambleon's inviter 40th-day choice menu lists Let me think, Guide beret, mandragora beret and item list I",
+    "npc: Ambleon's invitee 40th-day choice menu lists Let me think, Sprout beret and item list I",
+    "npc: Ambleon refuses a Gold World Pass item when the inventory is full",
+    "npc: Ambleon's 70th-day item list shows the swimsuit pair names for the character's race",
+    "npc: Ambleon blocks the inviter's milestone choice until the invitee has claimed it",
+    "npc: Ambleon's Gold World Pass invitee receives the first-day item",
+    "npc: Ambleon's Gold World Pass inviter 40th-day grant and repeat refusal",
+    "npc: Ambleon's Gold World Pass all items received at 365 days (invitee and inviter wording)",
+    "npc: Ambleon's Gold World Pass 100th-day inviter menu",
+    "npc: Ambleon's Gold World Pass 100th-day invitee menu",
+    "npc: Ambleon's Gold World Pass invite limit refusal (15 people)",
+    "npc: Ambleon's Gold World Pass party makeup changed refusal",
+    "npc: Ambleon's Gold World Pass invitee 40th-day repeat refusal",
+    "npc: Ambleon's Gold World Pass received refusal reports remaining days (100th day, 265 days left)"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox refuses Gobbie Mystery Box access with the remaining character-age wait",
+   "basis": "November paired Habitox interaction in Port San d’Oria. See artifacts/gobbie-box-568a/trial.json.",
+   "existing_row": "npc: Habitox refuses Gobbie Mystery Box access with the remaining character-age wait",
+   "reachability": "Use identical underage characters, or two eligible characters with 50 tally for dial selection.",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox’s character-age refusal resolves plural days",
+   "basis": "November paired Habitox interaction in Port San d’Oria. See artifacts/gobbie-box-568a/trial.json.",
+   "existing_row": "npc: Habitox’s character-age refusal resolves plural days",
+   "reachability": "Use identical underage characters, or two eligible characters with 50 tally for dial selection.",
+   "owner_bead": "kuluu-next-yxn4.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+   "basis": "November paired Habitox interaction in Port San d’Oria. See artifacts/gobbie-box-568a/trial.json.",
+   "existing_row": "npc: Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+   "reachability": "Use identical underage characters, or two eligible characters with 50 tally for dial selection.",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox’s special dial label ends at its tally cost",
+   "basis": "November paired Habitox interaction in Port San d’Oria. See artifacts/gobbie-box-568a/trial.json.",
+   "existing_row": "npc: Habitox’s special dial label ends at its tally cost",
+   "reachability": "Use identical underage characters, or two eligible characters with 50 tally for dial selection.",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+   "basis": "Pinned zone text and Square Enix campaign guides. See artifacts/gobbie-box-568a/trial.json and https://www.playonline.com/pcd2/topics/ff11us/detail/40213/detail.html.",
+   "existing_row": null,
+   "reachability": "Key redemption is reachable via !additem of the key (KEY_TRADE event). Trade-for-tally is a TODO in LSB (no-provider for that half).",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 409): trade presets synT 1-6 paired matched; with the w38 talk presets this is the paired alias sample; preset 7 second line is a residual gap | partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 409): talk presets 1-6 and 8-10 paired matched; preset 7 second line ('You cannot obtain the / Come back after sorting your inventory.') unconfirmed in Kuluu (capture timing); trade presets not run (trade-window navigation diverged)",
+   "triage": {
+    "fixture_group": "npc-minigames",
+    "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "artifacts/gobbie-box-568a/trial.json. | h7 2026-12-01: Rows cover dial redemption, not the trade for tally.",
+   "scorecard_rows": [
+    "trade: NPC trade: menus closed after OK",
+    "npc: NPC Trade window: OK returns to the world with no menu open",
+    "npc: Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Gobbie Mystrix talk presets 1-6 and 8-10 (synS overlay): menus and dial lists (synthetic provider, not LSB-produced behaviour)",
+    "npc: Gobbie Mystrix trade presets synT 1-6: tally reply text (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Item-to-tally trade is a generic NPC trade (c2s 0x036) plus Habitox events 800-803 (dialog 6652 lines 11493-11498). No LSB provider; a synthetic overlay is tracked by kuluu-next-f6s0.27.14.2.",
+   "alias_sample": "npc: Gobbie Mystrix trade presets synT 1-6: tally reply text (synthetic provider, not LSB-produced behaviour)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystrix talk preset 7: inventory-full second line ('You cannot obtain the / Come back after sorting your inventory.')",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "npc: Gobbie Mystery Box: trade items for tally and redeem a dial key",
+   "state": "scored 2026-12-04 survey-a0a0-w72 (local slot 2, docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): different, needs-fix kuluu-next-0kt5; Kuluu prints 'the ..' and does not indent the second line. Earlier: open: w38 and w41 both saw the Kuluu second line differ or not appear; which text Kuluu prints was not recorded. Recapture both clients after the continue marker.",
+   "reachability": "lock server event overlay gobbie-mystrix-presets-4000-4014, synS 7, !pos 106 4 53.5 230; talk with agent action id/index (Tab does not select Mystrix)",
+   "triage": {
+    "fixture_group": "lock-event-overlay"
+   },
+   "scorecard_rows": [
+    "npc: Gobbie Mystrix talk preset 7 (event 4002): inventory-full second line"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+   "basis": "Pinned zone text and Square Enix campaign guides. See artifacts/gobbie-box-568a/trial.json and https://www.playonline.com/pcd2/topics/ff11us/detail/40213/detail.html.",
+   "existing_row": null,
+   "reachability": "gobbie_mystery_box.lua: update option 1 spins and sets the used bit; option 2 with a full bag exits and holds the item; a held item gives the HOLDING_ITEM event on the next Talk. Dial 1 spin already paired by uncharted95.",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "npc-minigames",
+    "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "npc: Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+    "npc: Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+    "npc: Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+    "npc: Gobbie Mystery Box: talking again with a free slot hands over the held prize"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: limited-time and daily dial availability",
+   "basis": "Pinned zone text and Square Enix campaign guides. See artifacts/gobbie-box-568a/trial.json and https://www.playonline.com/pcd2/topics/ff11us/detail/40213/detail.html.",
+   "existing_row": null,
+   "reachability": "Dial availability is char var gobbieBoxUsed bits 0-3 (special, Adoulin, Pictlogica, Wanted), once per bit rather than by date, plus the daily_tally rollover, which needs the server:lock lease on the lock server.",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "npc-minigames",
+    "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
+    "staging": "Character age >= 45 days (SQL), tally points, items/keys; full inventory; lock-server clock (lease server:lock) for daily rollover.",
+    "kuluu_state": "absent",
+    "provider": "reachable-with-staging",
+    "client_contract": "Used-bit flags are args 1-4 of the DEFAULT event, and the client greys used dials. Campaign dials such as the #FES festival dial have no key mapping in LSB keyToDial.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gobbie-mystery-box",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; log in at a box NPC.",
+      "406: trade items for tally, redeem a dial key.",
+      "407: confirm a spin, collect a prize, then hold a prize and reclaim it (gobbieBoxHoldingItem).",
+      "408: list dials with the date-limited and daily dials."
+     ],
+     "gm_commands": [
+      "Port San d'Oria: Habitox (-0.7,-8,-130.2); Bastok Mines: Bountibox (80.5,0,-83); Southern San d'Oria: Mystrix (106,4,56)",
+      "!additem 8973 (special dial key item trade)"
+     ],
+     "expect_observations": [
+      "Dial list and costs (dials 1-5: 10, dial 6: 50 in LSB)",
+      "Spin, prize and hold messages"
+     ],
+     "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
+   },
+   "evidence": "artifacts/gobbie-box-568a/trial.json. | h7 2026-12-01: Rows cover the daily Special dial.",
+   "scorecard_rows": [
+    "npc: Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
+    "npc: Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+    "npc: Habitox's used Special dial label reads already opened"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Used dials come from event args and grey through the normal event menu; daily rollover is server state. Campaign dials have no client date gate and no LSB provider.",
+   "alias_sample": "npc: Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line"
+  },
+  {
+   "family": "npc",
+   "scenario": "Luto Mewrilah stays visible while choosing a fellow name",
+   "basis": "November paired original and Kuluu page and name selection frames. See artifacts/fellow-rendezvous-568a/trial.json.",
+   "existing_row": "npc: Luto Mewrilah stays visible while choosing a fellow name",
+   "reachability": "Visit Upper Jeuno with an eligible unstarted quest and inspect race and name choices.",
+   "owner_bead": "kuluu-next-f6s0.27.43",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "evidence": ""
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: deposit an eligible classic armor set, inspect the claim and pay the retrieval fee",
+   "basis": "https://www.playonline.com/ff11us/topics/backnumber/topics200503.html. Northern San d’Oria original ROM/25/40.DAT 13490–13497.",
+   "existing_row": null,
+   "reachability": "Use the full eligible set and sufficient gil; compare set list, refusal, claim and retrieval charge.",
+   "owner_bead": "kuluu-next-f6s0.24.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "item-storage",
+    "reachable_on_xi_trial": "yes: Taulenne.lua (Northern San d'Oria), globals/event_storage.lua."
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case taulenne",
+   "scorecard_rows": [
+    "npc: Taulenne: armor-set deposit, claim slip, retrieval fee and returned pieces"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant retrieves a stored event furnishing for the quoted fee and shows its detail card",
+   "basis": "Square Enix introduced the service at 500 gil in October 2005. The November 2026 Southern San d’Oria ROM/25/39.DAT entry 10239 quotes 250 gil. See artifacts/event-storage-568a/trial.json.",
+   "existing_row": "npc: Poudoruchant retrieves a stored San d’Orian holiday tree for 250 gil",
+   "reachability": "Visit Poudoruchant in Southern San d’Oria with one accepted item and sufficient gil. Compare deposit, list, quote, confirmation and balance.",
+   "owner_bead": "kuluu-next-f6s0.24.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "npc: Poudoruchant retrieves a stored San d’Orian holiday tree for 250 gil",
+    "npc: Poudoruchant shows the stored furnishing’s item detail card during the fee quote",
+    "npc: Poudoruchant reports empty storage after the last event item is retrieved"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant shows the stored furnishing’s item detail card during the fee quote",
+   "basis": "November paired Poudoruchant event 779. See artifacts/event-storage-568a/trial.json.",
+   "existing_row": "npc: Poudoruchant shows the stored furnishing’s item detail card during the fee quote",
+   "reachability": "Use a stored San d’Orian holiday tree, inventory space and sufficient gil. Inspect the price prompt and repeat removal after retrieval.",
+   "owner_bead": "kuluu-next-yxn4.26",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant reports empty storage after the last event item is retrieved",
+   "basis": "November paired Poudoruchant event 779. See artifacts/event-storage-568a/trial.json.",
+   "existing_row": "npc: Poudoruchant reports empty storage after the last event item is retrieved",
+   "reachability": "Use a stored San d’Orian holiday tree, inventory space and sufficient gil. Inspect the price prompt and repeat removal after retrieval.",
+   "owner_bead": "kuluu-next-f6s0.24.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Nokkhi Jinjahl explains the carnation requirement and seven-set limit for identical ammunition",
+   "basis": "November paired reference and Kuluu on the isolated xi-survey server. See artifacts/nokkhi-bundling-568a/trial.json.",
+   "existing_row": "npc: Nokkhi Jinjahl explains the carnation requirement and seven-set limit for identical ammunition",
+   "reachability": "Use the published regional NPC beside both leased actors. Start with 99 beetle arrows, one carnation and one free bag slot.",
+   "owner_bead": "kuluu-next-f6s0.24.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "scenario": "Nokkhi Jinjahl refuses 99 beetle arrows without a carnation and preserves the stack",
+   "basis": "November paired reference and Kuluu on the isolated xi-survey server. See artifacts/nokkhi-bundling-568a/trial.json.",
+   "existing_row": "npc: Nokkhi Jinjahl refuses 99 beetle arrows without a carnation and preserves the stack",
+   "reachability": "Use the published regional NPC beside both leased actors. Start with 99 beetle arrows, one carnation and one free bag slot.",
+   "owner_bead": "kuluu-next-f6s0.24.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "npc",
+   "basis": "Square Enix introduced the service at 500 gil in October 2005. The November 2026 Southern San d’Oria ROM/25/39.DAT entry 10239 quotes 250 gil. See artifacts/event-storage-568a/trial.json.",
+   "owner_bead": "kuluu-next-f6s0.24.11",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Poudoruchant accepts individual event-item deposits and lists stored items",
+   "reachability": "Visit Poudoruchant in Southern San d’Oria with one accepted item and sufficient gil. Compare deposit, list, quote, confirmation and balance.",
+   "state": "scored 2026-11-28",
+   "reason": "The paired evidence begins with a seeded stored item. Compare initial item trade, eligibility/refusal, list state, deposit count, and retrieval quote.",
+   "residual_of": "Poudoruchant: deposit individual event items, list stored items and retrieve one for the quoted fee",
+   "related_rows": [
+    "npc: Poudoruchant retrieves a stored San d’Orian holiday tree for 250 gil",
+    "npc: Poudoruchant shows the stored furnishing’s item detail card during the fee quote",
+    "npc: Poudoruchant reports empty storage after the last event item is retrieved"
+   ],
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case poudoruchant",
+   "triage": {
+    "fixture_group": "item-storage",
+    "reachable_on_xi_trial": "yes: Poudoruchant.lua (Southern San d'Oria), globals/event_storage.lua."
+   },
+   "scorecard_rows": [
+    "npc: Poudoruchant: event-item deposit and storage list content",
+    "npc: Poudoruchant storage list: lower-left query window and green item name"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle: redeem red and ochre Mog Pells",
+   "basis": "Official update or campaign announcement; discovery lead, not pinned executable behavior",
+   "reachability": "festive_moogle.lua is ungated. Trading one pell starts event [zone][3] with (0, pellType, equipmentMask for owned Rare/Ex, 0, guild). Stage with !additem of the pell.",
+   "owner_bead": "kuluu-next-f6s0.27.28",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-02",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.28. Red Pell equipment query compared in docs/festive-moogle-pell-paired-observations-20261128.json; other branches remain open. Ochre Pell list and cancellation compared in docs/festive-moogle-ochre-pell-paired-observations-20261128.json; awards and refusals remain open. Paired ochre Pell Zeid cipher award and inventory readback match; Kuluu omits the selected item card. Full-bag and other awards remain open. See artifacts/pell94 and kuluu-next-f6s0.27.28. Paired full-bag Zeid cipher refusal matches and retains the Pell in both local-provider fixtures; other rewards and refusal conditions remain open. See artifacts/pellfull94.",
+   "scorecard_rows": [
+    "npc: Festive Moogle ochre Pell: Zeid cipher award",
+    "npc: Festive Moogle ochre Pell: full-bag Zeid cipher refusal",
+    "npc: Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)",
+    "npc: Festive Moogle: red Pell equipment list and selected-item card",
+    "chat: Obtain lines: item name form and plural"
+   ],
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "reachable-with-staging",
+    "kuluu_state": "absent beyond generic event path; Zeid cipher award and full-bag refusal already paired (docs/festive-moogle-*)",
+    "client_contract": "The pell type selects the reward table (red = type 1, ochre = type 3). Equipment category 1 and items category 2. A selected item delivers it; otherwise the pell is returned with ITEM_RETURNED."
+   },
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Normal trade event 807 in zone 232; no dedicated client path remains beyond the listed rows.",
+   "alias_sample": "npc: Festive Moogle ochre Pell: Zeid cipher award"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: reforge confirmation query (synthetic event 1059)",
+   "basis": "Square Enix campaign announcement and guide; discovery lead, not pinned executable behavior",
+   "reachability": "No Smithy_Moogle script on upstream (Ephemeral_Moogle_Smith is unrelated). Events 1057-1060 are injectable (presentation already paired); real trade and award need a custom handler.",
+   "owner_bead": "kuluu-next-f6s0.27.31",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the synthetic confirmation query | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "evidence": "Paired synthetic event 1058 reaches a weapon-preview query and detail card; list presentation and focus-updated card differences are scored separately. Ordinary actor interaction, eligibility, valid and invalid trades and settlement remain open. See kuluu-next-f6s0.27.31 and artifacts/ancestry-retrial94/smithy.",
+   "scorecard_rows": [
+    "npc: Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)"
+   ],
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "synthetic-provider (fixture smithy-moogle-talk-1057)"
+   },
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: 1059 with another p0 is generic item-name substitution; the award and Iris consumption are server-side with no provider."
+  },
+  {
+   "family": "npc",
+   "scenario": "Coordinator Moogle: claim Vana’Bout overall reward",
+   "basis": "Official Vana’Bout campaign description; discovery lead, not pinned executable behavior",
+   "reachability": "The Mhaura YAML names Coordinator_Moogle, but there is no script, so Talk dispatches nothing. That explains why the paired visit never reached normal interaction. Needs a custom handler and plaudits staging.",
+   "owner_bead": "kuluu-next-f6s0.27.32",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-02",
+   "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "synthetic-provider (overlay needed)",
+    "kuluu_state": "absent",
+    "client_contract": "Zone 249 event 404: 8405 round {p0 bits 0-7}, 8406/8407, query 8408 with Check/Receive wording from phase bits; overall query 8429, warning 8420, confirm 8422 (exemplar) / 8423 (EXP), result bits 0-5 kind (2/3) and bits 16-31 = 2; item 8425/8426. Event 405 is a debug menu.",
+    "staging": "Overlay Coordinator_Moogle (Mhaura 17797321, cutscene_only; setStatus(0)) event 404 with round and phase bits in p0."
+   },
+   "scorecard_rows": [
+    "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)",
+    "npc: Coordinator Moogle (synthetic event 404, round 5): distribution line and 'How can I help you?' menu",
+    "chat: Obtain lines: item name form and plural",
+    "combat: Hit, miss, skill-rise, defeat and EXP line text"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The claim uses normal event 404 text lines 8422/8423/8425/8426 plus the usual EXP and obtain lines.",
+   "alias_sample": "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle: inspect Mog Tablet progress and Super Kupowers",
+   "basis": "Official Mog Tablet guide and trial-server source leads; not pinned executable behavior",
+   "reachability": "RuLude Explorer_Moogle.lua delegates to xi.mogTablet.moogleOnTrigger/Update/Finish. It is inert unless ENABLE_MOG_TABLETS is set, and that setting is absent from main.lua. When enabled it starts event 10111 with (1,1,1). Update options 1/3/4 return a power mask, a count of 11 and 0xFFFFFFFF; options above 4 are unimplemented.",
+   "owner_bead": "kuluu-next-f6s0.27.37",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-02",
+   "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.37 for trial prerequisites. Paired actor visit produced no dialogue; server receipt unconfirmed. See kuluu-next-f6s0.27.37. The isolated Explorer provider trial did not run: a compose project-name collision briefly started the Explorer database copy under the stopped xi-nokkhi57 container name. The original container configuration was restored without copying or deleting volumes; Explorer-copy metadata requires comparison to a cold baseline before reuse. See kuluu-next-f6s0.27.37.",
+   "triage": {
+    "fixture_group": "mog-tablet-provider",
+    "provider": "reachable-with-staging",
+    "kuluu_state": "partial (generic event path; honorific gap is under yxn4.41)",
+    "client_contract": "Event tags 10108-10114 match the pinned block (earlier comment). The 1/3/4/>=5 update-option mapping is the server's expectation of the client (inference). Menu records are in ROM/25/52.DAT 14331-14333."
+   },
+   "scorecard_rows": [
+    "npc: Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider)",
+    "npc: Explorer Moogle finder greeting, signing choice and decline line (synthetic provider)",
+    "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 243 actor 17772773 events 10108-10112/10114, menus 14331-14333; Super Kupowers exist only as zone text, with no status effect, DLL string or layout.",
+   "alias_sample": "npc: Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle: claim a Mog Tablet finder reward",
+   "basis": "Official Mog Tablet guide and trial-server source leads; not pinned executable behavior",
+   "reachability": "Upstream onEventFinish for 10111 holds only reward TODO comments. There is no grant, eligibility or full-bag logic, so a real claim needs a private handler.",
+   "owner_bead": "kuluu-next-f6s0.27.38",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.38 for trial prerequisites. Synthetic event finder choice and honorific observed; actual eligibility and reward remain open. See kuluu-next-f6s0.27.37.",
+   "scorecard_rows": [
+    "npc: Explorer Moogle synthetic finder signing choice",
+    "npc: Explorer Moogle synthetic finder greeting resolves player-gender honorific"
+   ],
+   "triage": {
+    "fixture_group": "mog-tablet-provider",
+    "provider": "no-provider"
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: incomplete four-piece Iron Chainmail offer preserves its pieces",
+   "basis": "Paired actor-bound diagnostic-provider trial",
+   "reachability": "isolated provider; exact four-piece fixture",
+   "owner_bead": "kuluu-next-f6s0.24.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "scorecard_rows": [
+    "npc: Taulenne silently returns an incomplete four-piece Iron Chainmail offer"
+   ],
+   "evidence": "Both handler receipts and five-piece positive controls recorded in kuluu-next-f6s0.24.11; other incomplete combinations remain unobserved."
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: cancel a complete armor-set deposit without losing items",
+   "basis": "Remaining depository workflow branches, separate from successful deposit and retrieval",
+   "reachability": "LSB upstream 2026-11-29: globals/armorstorage.lua takes the items and grants the claim KI only in onEventFinish(772) and ignores the option. After the trade is submitted, no server cancel exists.",
+   "owner_bead": "kuluu-next-f6s0.24.11.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "evidence": "Complete-set cancellation remains unobserved; pair offer, cancel and authoritative inventory/gil/claim readback. See kuluu-next-f6s0.24.11.1. Pre-submission offer cancellation preserves pieces and gil; storage-event cancellation and claim state remain open. A paired isolated event 772 trial shows Escape leaves the claim dialogue open and Enter completes the submitted offer in both clients; provider item, gil and claim readbacks agree. Other cancellation mechanisms remain open. See kuluu-next-f6s0.24.11.1. | survey-d4e1 2026-12-01 reconcile: Pre-submission cancel preserves pieces and gil (matched). After submission LSB gives no cancel; Escape leaves event 772 open and Enter completes in both (matched). Residual: zone-out before event finish was not run.",
+   "scorecard_rows": [
+    "npc: Taulenne: cancel a filled five-piece trade offer",
+    "npc: Taulenne event 772: Escape leaves claim dialogue open; Enter completes the offer"
+   ],
+   "triage": {
+    "fixture_group": "item-storage",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: cancel or refuse event-item storage without losing escrow",
+   "basis": "Distinct remaining event-item storage transaction branches",
+   "reachability": "LSB upstream 2026-11-29: globals/event_storage.lua, Southern San d'Oria events 778/779, fee 250. Silent return if gil is under 250 or the bit is unset; ITEM_CANNOT_BE_OBTAINED when no free slot; other cancels do nothing.",
+   "owner_bead": "kuluu-next-f6s0.24.11.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "evidence": "Event-item cancellation and refusal remain unobserved; compare escrow and gil. See kuluu-next-f6s0.24.11.2. Declining a quoted withdrawal preserves escrow and gil; zero-gil refusal remains open. Paired zero-gil confirmation silently preserved escrow on the tested provider; other refusal conditions remain open.",
+   "scorecard_rows": [
+    "npc: Poudoruchant: event-item deposit and storage list content",
+    "npc: Poudoruchant: decline the quoted holiday-tree withdrawal",
+    "npc: Poudoruchant: confirm holiday-tree withdrawal with zero gil",
+    "npc: Poudoruchant: withdrawal with 249 gil ends silently, item kept",
+    "npc: Poudoruchant: withdrawal with a full bag refuses with the inventory line",
+    "npc: Poudoruchant: decline the fee leaves gil and storage unchanged",
+    "npc: Poudoruchant: Escape at the root, category, item and fee prompts leaves gil and storage unchanged"
+   ],
+   "triage": {
+    "fixture_group": "item-storage",
+    "provider": "reachable",
+    "kuluu_state": "absent beyond generic event path",
+    "client_contract": "Refusals are server-side and mostly silent. The paired zero-gil observation is consistent with this. Full-inventory refusal text is untested.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/event-storage-armor-items",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; pick slots 60-65 only when free in the before-dump; run SQL.",
+      "416: trade the five set pieces to Taulenne; capture the claim-slip text, then retrieve for the 500 gil fee.",
+      "543: trade the set and cancel; confirm all items remain.",
+      "573: trade the set and zone out before the event finishes; compare inventory.",
+      "483: trade item 86 to Poudoruchant; open the list. 544: cancel and refuse paths; check no escrow loss."
+     ],
+     "gm_commands": [
+      "!zone 230 (Southern San d'Oria), Poudoruchant events 778/779",
+      "!zone 231 (Northern San d'Oria), Taulenne events 772/773",
+      "!additem <id> if items are missing"
+     ],
+     "expect_observations": [
+      "Deposit, claim slip, retrieval fee text",
+      "Cancel and zone-out outcome for inventory and key items",
+      "Poudoruchant list and 250 gil withdrawal fee"
+     ],
+     "restore": "Restore char_inventory, char_vars, key items blob (chars.keyitems) and gil from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
+   },
+   "related_rows": [
+    "npc: Poudoruchant: decline the fee leaves gil and storage unchanged",
+    "npc: Poudoruchant: withdrawal with 249 gil ends silently, item kept",
+    "npc: Poudoruchant: withdrawal with a full bag refuses with the inventory line"
+   ],
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): generic event; refusals and escrow are decided by the server.",
+   "alias_sample": "npc: Poudoruchant: decline the quoted holiday-tree withdrawal"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle: inspect equipment affected by a gender change",
+   "basis": "Official September 2025 version update: https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update?p=669718",
+   "reachability": "Upstream has no inspection menu. Needs the pinned Sept 2025 Ancestry event and a synthetic handler.",
+   "owner_bead": "kuluu-next-f6s0.28.22",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): welcome, thanks, trade-offer lines and the inspection prompt with Yes and No paired; the item list 12258 to 12261 needs a provider with an update reply (kuluu-next-f6s0.28.22); race, face, size and camera rows need the event VM work (kuluu-next-f6s0.32.7.1) Fixture 2221007e (survey-4ce9-w18 2026-12-03): ancestry-moogle-talk-479-480 synI 1 to 3 or 99 answers the option-3 update with messages 14212 and 14213 per item and the count; use synS 6 or 7 first. Source-derived, unobserved.",
+   "evidence": "Official discovery lead only. Pinned executable and Kuluu outcomes remain unobserved.",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "kuluu_state": "absent",
+    "client_contract": "Only the retail lead https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update?p=669718."
+   },
+   "needs": "kuluu-next-9mxi",
+   "scorecard_rows": [
+    "npc: Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines",
+    "npc: Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle: exchange eligible gender-specific equipment",
+   "basis": "Official June 2025 version update: https://forum.square-enix.com/ffxi/archive/index.php/t-62862.html",
+   "reachability": "Ancestry_Moogle.lua in Port Bastok/San d'Oria delegates to globals/ancestry_moogle.lua. onTrade swaps eligible Dancer's/Maxixi pieces (id-1 for male, id+1 for female) with no startEvent, so the receipt is only the item-obtained line. The race change itself uses events 479/480 (Bastok), 832/833 (San d'Oria), 579/580 (Windurst) behind an eligibility charvar and a 14-day cooldown.",
+   "owner_bead": "kuluu-next-f6s0.28.22",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored",
+   "evidence": "Official discovery lead only. Qualify offers, refusal, cancellation and settlement separately; neither client has been observed. Staged pair exchanged female Dancer’s Tiara 16139 for male 16138 and displayed the receipt in both. Kuluu used direct actor-bound trade and its executable source is unqualified, so no parity verdict is assigned. Inspection, ineligible, cancel and full-bag paths remain open. See kuluu-next-f6s0.28.22.",
+   "triage": {
+    "fixture_group": "vendor-exchange",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "npc: Quest NPC trade: scripted reward and item consumption (Starting a Flame, 4 flint stones to Legata)",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "npc: Ancestry Moogle: talk without eligibility prints the welcome and website-hint lines"
+   ],
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): trade with no dedicated event path; text 12225/12244/12253 and the generic obtained line.",
+   "alias_sample": "npc: Ancestry Moogle trade: eligible exchange with a full bag"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobet counter closed: gendered address",
+   "basis": "Paired actor-bound local-provider closed-betting branch.",
+   "reachability": "Chocobo Circuit counter with betting closed; no wager.",
+   "owner_bead": "kuluu-next-yxn4.41",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "scorecard_rows": [
+    "npc: Chocobet counter closed: gendered address"
+   ],
+   "evidence": "Reference resolves sir and Kuluu shows the literal selector. See kuluu-next-f6s0.27.6 and artifacts/chocobet-retrial94; odds and transactions stay open separately."
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson: A.M.A.N. Trove orb and voucher exchange",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.27.22",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private with GM setup",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): refusal and 24-page explanation pages for events 20082 to 20085 with zero params paired through its scorecard row (matched; 9mxi bundle w44). Residual: voucher and orb exchange menu with non-zero event params. | Earlier: partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): refusal and 24-page explanation paired; the voucher and orb exchange menu needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2)",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "LSB upstream Lower Jeuno Greyson events 20082-20085 with a 45-day character age gate; needs upstream scripts on the trial image.",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "event-overlay"
+   },
+   "scorecard_rows": [
+    "npc: Greyson: events 20082 to 20085 with zero params print the Records of Eminence refusal and the A.M.A.N. voucher explanation pages"
+   ]
+  },
+  {
+   "family": "npc",
+   "owner_bead": "kuluu-next-f6s0.27.22",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Greyson: voucher and orb exchange menu with non-zero event params (fixture greyson-talk-20082-20085)",
+   "basis": "Residual of 'Greyson: A.M.A.N. Trove orb and voucher exchange' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "npc: Greyson: A.M.A.N. Trove orb and voucher exchange",
+   "reachability": "Reachable on the lock server through fixture greyson-talk-20082-20085 presets synS 1-6 (event 20084 p0 vouchers held, p1 vouchers bought this month, p2 gil; event 20085 p0 total). Param table: docs/aman-trove-research-20261202.md 'Greyson event parameters' (kuluu-next-f6s0.27.22.3). A lock hold in bundle kuluu-next-9mxi runs the pair.",
+   "state": "scored 2026-12-04 survey-a0a0-w72 (local slot 2, docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): synS 1-6 and buy-all paired; matched except the item-name span, needs-fix kuluu-next-ytaq. Earlier: partial: survey-a0a0-w67 2026-12-04 (docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): synS 1 menu, orb list, Mars confirm, Mars Yes and Purchasing Sure lines matched; synS 2 Venus short refusal text matched, item-name span differs (kuluu-next-ytaq). Unrun: synS 3 to 6 (month limit, gil short, carry limit, 20085 total) and buy-all. Earlier: open: needs lock bundle kuluu-next-9mxi 2026-12-03 (survey-5ef9-w29); params decoded and presets added, no paired observation yet. | open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "event-overlay",
+    "reachable_on_xi_trial": "no: the event overlay mounts on the lock server; presets synS 1-6 landed (kuluu-next-f6s0.27.22.3)"
+   },
+   "scorecard_rows": [
+    "npc: Greyson synS 3 (p0 3, p1 5): Mars orb refusal and both purchase rows give the month-limit text",
+    "npc: Greyson synS 4 (p0 0, p1 2, gil 50000): buy one and buy all give 'you don't have enough money'",
+    "npc: Greyson synS 5 (p0 9999): buy one and buy all give the carry-limit line",
+    "npc: Greyson synS 6 (event 20085 p0 12): total-vouchers line"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle: reward rows for Rare/Ex equipment already owned",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.27.28",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private with GM setup",
+   "state": "scored 2026-12-01",
+   "reason": "Duplicate of the gap \"npc: Festive Moogle: redeem red and ochre Mog Pells\", whose staging passes the owned Rare/Ex equipmentMask; the owned-item reward rows are a branch of that exchange under the same owner kuluu-next-f6s0.27.28. Record the owned-item branch as its own scorecard row when paired.",
+   "evidence": "LSB upstream sends an equipment mask for owned Rare/Ex items in the pell exchange event; the greyed or hidden row presentation is unobserved.",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "npc: Festive Moogle red Pell with an owned Echad ring (synthetic provider): the ring row stays listed and picking it says 'You can't carry any more echad rings, kupo.'"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: zone out before the armor-set deposit event finishes",
+   "owner_bead": "kuluu-next-f6s0.24.11.1",
+   "basis": "Residual of the scored gap \"Taulenne: cancel a complete armor-set deposit without losing items\" (survey-d4e1 2026-12-01)",
+   "reachability": "LSB trial, one character with a five-piece set",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04",
+   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run. | survey-5ef9-w78 2026-12-04: GM warp during open event 772 paired; five pieces, gil and key items unchanged in both, no claim. Disconnect before finish not run.",
+   "triage": {
+    "fixture_group": "item-storage",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "npc: GM forced warp during an open event closes the event and completes the zone change",
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue",
+    "npc: Taulenne: GM warp during open event 772 before it finishes keeps the five pieces and grants no claim slip"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The player is locked during event 772, so only a GM warp or disconnect can zone out; deposit retention is server state."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue timed prompts 7F 35 and 7F 36",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the 7F 35 and 7F 36 rows | Earlier: partial: 2026-12-02 survey-e1c4 (zz56): 7F 35 and 7F 36 paired (auto-close and timed append differ, confirm skip matched); 7F 34 Kuluu side, 7F 38, 7F 34 00, prompt-less line and chat-log segments open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "npc: Event message with 7F 35 NN then 7F 31: auto-close timer",
+    "npc: Event message with 7F 35 NN: confirm skips the timer",
+    "npc: Event message with 7F 36 NN mid-entry: segment split and timed append",
+    "npc: Enter during a 7F 36 timer"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: set home point bind effect appearance and timing",
+   "basis": "docs/event-homepoint-live-observations.json lists the bind effect appearance and timing as unverified; row 'Home Point: set home point' matched the menu flow only (E-C1 audit)",
+   "existing_row": "Home Point: set home point",
+   "reachability": "Solo: touch a Home Point crystal on a leased character, choose set home point; burst-capture both clients from the choice to the end of the effect",
+   "owner_bead": "kuluu-next-f6s0.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "npc: Home Point: set home point",
+    "npc: Home Point set: bind sound effect 16023 plays once at Yes, at the same level",
+    "npc: Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends",
+    "npc: Home Point set: bind sparkle stays at the cast point while the player walks away",
+    "npc: Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
+    "npc: Home Point set: bind sound effect volume and pan follow the player walking away"
+   ]
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "scored 2026-12-02 (survey-e1c4-zz73): 'Fellow Points.' row and preset 1/4 matched; {Num:6} zero yxn4.87, row cap yxn4.88, fade yxn4.89. Unreached: Fellow Points row position in the long submenu. | Earlier: open",
+   "scorecard_rows": [
+    "npc: Archanne default Talk (event 10007, all parameters 0): price text prints '0 gil' (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne memory recall preset 1: 'Nothing.' and 'Fellow Points.' rows, price 10 and 'You do not have enough gil.' reply (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne memory recall preset 4: refusal text and no menu (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne Other Quests submenu 12941 lists all 20-21 rows to Trust (Maat) (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne memory recall row choice with a nonzero update reply: screen fades to black, the event ends with no text and the screen stays black (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "family": "npc",
+   "scenario": "Ru'Lude Gardens memory recall menu: 'Fellow Points.' row (zone 243 dialog 12941)",
+   "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866)",
+   "reachability": "synthetic overlay on the memory-recall NPC; lock server",
+   "owner_bead": "kuluu-next-f6s0.27.51.1",
+   "triage": {
+    "fixture_group": "fellow-provider",
+    "provider": "synthetic-provider"
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: ordinary Talk, eligibility, valid and invalid trade and Moogle Iris settlement",
+   "basis": "Square Enix campaign announcement and guide; discovery lead, not pinned executable behavior",
+   "existing_row": null,
+   "reachability": "No Smithy_Moogle script on upstream (Ephemeral_Moogle_Smith is unrelated). Events 1057-1060 are injectable (presentation already paired); real trade and award need a custom handler.",
+   "owner_bead": "kuluu-next-f6s0.27.31",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-03 (survey-4ce9-w50, 50b078cb); step 2 query frame in Kuluu unrun, repair after f6s0.63",
+   "reason": "Reach the Smithy Moogle by ordinary Talk with an eligible weapon and Moogle Iris; record the preview list, refusals and item/Iris changes on both clients. Needs LSB handler support or a settlement overlay.",
+   "residual_of": "npc: Smithy Moogle: reforge confirmation query (synthetic event 1059)",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "synthetic-provider",
+    "route_w83": "survey-f8a8-w83 2026-12-03: settlement is producible as a synthetic route. Moogle Iris is item 9949 in the image. Overlay smithy-moogle-talk-1057 with synSettle 1 validates the traded weapon against a probe set (20663, 21540) and an Iris in the bag, starts 1059 (valid) or 1058 p0 0 (invalid), prints the option the client returns, and on the yes option (synYes, default 1) consumes the Trade and one Iris and gives synReward. Stage with !additem 9949 2 and !additem 20663. Retail eligibility and reward are unknown. Bundle kuluu-next-9mxi."
+   },
+   "needs": "kuluu-next-9mxi",
+   "alias_sample": "npc: Smithy Moogle: valid weapon plus Moogle Iris gives event 1059, any other trade gives event 1058, with identical settle lines",
+   "scorecard_rows": [
+    "npc: Smithy Moogle: valid weapon plus Moogle Iris gives event 1059, any other trade gives event 1058, with identical settle lines",
+    "npc: Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt 7F 34 timed prompt (Kuluu side)",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8-w17): pacing matched, presentation differs (needs-fix kuluu-next-f6s0.18.60)",
+   "reason": "Run a 7F 34 message on Kuluu and compare it with the stored reference timing and prompt.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "npc: Event message 7F 34 NN narration: lines auto-advance without input at the NN-second pace",
+    "npc: Event message 7F 34 NN narration: unboxed left subtitle presentation"
+   ],
+   "evidence": "docs/event-narration-7f34-paired-observations-20261202.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt 7F 38",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-scene2): paired; differs, needs-fix kuluu-next-f6s0.18.56",
+   "reason": "Run an event message with 7F 38 on both clients and record the prompt and advance behaviour.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "npc: Event message ending 7F 38 NN MM (crystal line): closes after its raw-tick timer and ignores Enter"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt 7F 34 00",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-scene2): paired; differs, needs-fix kuluu-next-f6s0.18.56",
+   "reason": "Run an event message with 7F 34 00 on both clients and record the prompt and advance behaviour.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "npc: Event message 7F 34 00 then bare 7F 31: the line ends without input"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 NN then bare 7F 31 (zone 230 event 75 'Hmm.', zone 236 event 70 'Incoming ship!')",
+   "basis": "E-C1 citation audit: bare 7F 31 after a timed 7F 34 NN adds no wait; the line ends after NN seconds",
+   "existing_row": null,
+   "reachability": "zone 230 !exec player:startEvent(75) then Enter through to the Hmm. line; zone 236 !exec player:startEvent(70)",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-scene3): paired on both events; differs, needs-fix kuluu-next-f6s0.18.56",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "npc: Event message 7F 34 01 then bare 7F 31: the line ends after one second without input"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt-less lines advance without input",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-scene2): paired; matched",
+   "reason": "Run a prompt-less line on both clients and record whether it advances without Enter and after how long.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "npc: Event line with no prompt code: passes to the next menu without input"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue chat-log segments",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-scene2): paired on events 6013, 8700 and 32761; segment log timing differs, needs-fix kuluu-next-f6s0.18.56",
+   "reason": "Compare how each prompt segment is written to the chat log on both clients.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "npc: Event dialogue chat log: each 7F 36 segment is logged when it appears"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass one-time use at character creation",
+   "basis": "The official recruitment guide documents 1,000 gil, seven Earth days and a single use. https://www.playonline.com/ff11us/guide/recruitment01.html and https://www.playonline.com/ff11us/guide/recruitment02.html. November messages indexed in artifacts/gold-recruit-568a/pinned-text-index.json.",
+   "existing_row": null,
+   "reachability": "Ambleon.lua -> world_pass.lua. Dealer events are 710 (Port San d'Oria), 96 (Port Bastok) and 10000 (Heaven's Tower). Reply types differ before and after the Yes/No. The price is 1000 gil, validity 7 days, with a 10-digit code. Expiry and one-time use are SQL-stageable in char_world_passes. Lobby errors are 316, 317 and 339.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-5ef9-w80): reference first use, used-code refusal (FFXI-3316) and expired refusal (FFXI-3317) observed on xi-trial; Kuluu has no pass field, so three missing needs-fix rows owned by kuluu-next-7m8.27.1.1. Observations: docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json",
+   "reason": "Create a character with an issued pass on both clients and record that a second use is refused.",
+   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection",
+   "triage": {
+    "fixture_group": "gold-world-pass",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "lobby: Create Character: a valid unused Gold World Pass is typed at the pass stage, accepted at registration and bound to the new character",
+    "lobby: Create Character: a used Gold World Pass is refused with FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
+    "lobby: Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass: Kuluu no-pass branch",
+   "basis": "The official recruitment guide documents 1,000 gil, seven Earth days and a single use. https://www.playonline.com/ff11us/guide/recruitment01.html and https://www.playonline.com/ff11us/guide/recruitment02.html. November messages indexed in artifacts/gold-recruit-568a/pinned-text-index.json.",
+   "existing_row": null,
+   "reachability": "Ambleon.lua -> world_pass.lua. Dealer events are 710 (Port San d'Oria), 96 (Port Bastok) and 10000 (Heaven's Tower). Reply types differ before and after the Yes/No. The price is 1000 gil, validity 7 days, with a 10-digit code. Expiry and one-time use are SQL-stageable in char_world_passes. Lobby errors are 316, 317 and 339.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8): no-pass branch paired in docs/gold-world-pass-remainder-paired-observations-20261202.json scenario no-pass-branch-ambleon (zz24); same party-guidance text in both clients. The price quote stays with the issuance row (missing, needs-fix).",
+   "reason": "Ask Ambleon on Kuluu without a pass and compare with the reference no-pass reply.",
+   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection",
+   "triage": {
+    "fixture_group": "gold-world-pass",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+    "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC title selection: daily random title draw across the JST rollover",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "excluded 2026-12-03 (survey-5ef9): server-only rule | open | 2026-12-03 survey-4ce9-w12: residual of the announcement gap; the draw is server state masked by the event overlay (static_pass_h39).",
+   "residual_of": "npc: NPC title selection: nearby announcement and daily random selection",
+   "reachability": "unknown: needs a real title_changer handler across the rollover or a rollover fixture; no known provider.",
+   "reason": "Server-only rule. The daily title draw is server state; no client packet carries the draw itself, and the client only renders the title list the server sends in events 674/675. Those pages, the title slot and announcement lines 8990/8994 are already paired on the overlay (parent gap). LSB has no daily draw branch. Reopen only with a retail capture spanning the JST rollover that shows a client-side difference.",
+   "triage": {
+    "fixture_group": "event-dialogue",
+    "provider": "server-only (excluded; no client surface)",
+    "reachable_on_xi_trial": "no: LSB has no daily draw branch, and the deployed overlay masks it (static_pass_h39 on the parent gap)."
+   }
+  },
+  {
+   "scenario": "Ancestry Moogle: inspection of equipment affected by a gender change (trade-flow paths)",
+   "basis": "Split from the exchange gap by survey-4ce9-w46",
+   "reachability": "Needs the lock event overlay; no inspection event in the upstream script.",
+   "owner_bead": "kuluu-next-f6s0.28.22",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-4ce9-w50, 50b078cb); rejection variants matched earlier by w46",
+   "residual_of": "Ancestry Moogle: exchange eligible gender-specific equipment",
+   "needs": "kuluu-next-9mxi",
+   "scorecard_rows": [
+    "npc: Ancestry Moogle inspection: eligible one-item and two-item trade lists \"I can take the following\" then \"That should cover it!\""
+   ],
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "family": "npc",
+   "alias_sample": "npc: Ancestry Moogle inspection: eligible one-item and two-item trade lists \"I can take the following\" then \"That should cover it!\""
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix: Celestite event 20071 (synS 2) in Kuluu",
+   "basis": "Split from the Stinknix gap by survey-4ce9-w52",
+   "reachability": "Long cutscene; end it with agent end_event in Kuluu and repeated !pos in the reference.",
+   "owner_bead": "kuluu-next-f6s0.28.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): both clients show the two lines and the event ends without a stall; Kuluu needed no end_event. Earlier: open",
+   "residual_of": "Stinknix: Celestite stock, purchase and refusal",
+   "scorecard_rows": [
+    "npc: Stinknix event 20071: two lines and event end"
+   ],
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   }
+  }
+ ]
+}

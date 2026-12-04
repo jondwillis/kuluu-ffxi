@@ -1,0 +1,328 @@
+{
+ "gaps": [
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: per-character local and server backup and restore",
+   "basis": "docs/lobby-roster-observations-20261122.json; Square Enix March 2008 update",
+   "existing_row": "lobby: Character list: Settings Management Load / Save affordances",
+   "reachability": "Local slot round trip is client-local (USER/<charid> files) and was observed in 8409-m. The Server slot against LSB fails at once with 'Unable to save settings file.' LSB has no storage handler that I could identify.",
+   "owner_bead": "kuluu-next-f6s0.32.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "reachable_on_xi_trial": "yes for local slot round-trip (client-local settings on disposable characters); server backup unknown — LSB lobby has no evident settings-storage handler.",
+    "provider": "client-local"
+   },
+   "evidence": "Covering candidate lobby: Character list: Settings Management Load / Save affordances is missing/needs-fix and records only the affordances, not backup/restore operations; not an alias. | survey-d4e1 2026-12-01 reconcile: Seven matched paired rows (docs/lobby-session-paired-observations-20261128.json case settings-management) cover local save, load, empty slot, reset and server-slot refusal. A real server round trip is unobserved in both clients (LSB has no storage handler); per-category portable data is the separate gap 'restore portable character data ...'.",
+   "scorecard_rows": [
+    "lobby: Settings Management: File Slot picker (Server, Slot A-D) with per-slot help",
+    "lobby: Settings Management: save to a local slot with the named Yes/No prompt and 'Settings file saved.'",
+    "lobby: Settings Management: load a local slot into another character ('Settings file read.')",
+    "lobby: Settings Management: load from an empty slot shows 'Unable to load settings file. File not found.'",
+    "lobby: Settings Management: reset chord Shift+Alt+Ctrl+D prompt (default No, Escape ignored) and 'Settings file deleted.'",
+    "lobby: Settings Management: Server slot save without server storage shows 'Unable to save settings file.'",
+    "lobby: Settings Management: Load restores Config option values and macro files on another character"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character creation on another race, other worlds and Gold World Pass",
+   "basis": "docs/feature-census-entry.json unverified",
+   "existing_row": "lobby: Create Character: first stage race and gender",
+   "reachability": "Races are reachable (Mithra already done in 8409-m). A valid pass is stageable via an Ambleon purchase or a char_world_passes insert. Other worlds are no-provider on LSB (a single world) and need a lobby shim.",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Hume, Elvaan, Tarutaru and Galka race entries and the Galka stage run to final confirm paired through its two scorecard_rows (zz31 84a96981; both different needs-fix). Residuals: creation world stage with two worlds and creation on a second world. A valid Gold World Pass entry is the existing residual 'Gold World Pass one-time use at character creation'. | Earlier: partial: other races (Hume/Elvaan/Tarutaru/Galka) and the Galka stage run to confirm paired 2026-12-02 (zz31 84a96981); creation world stage with two worlds not captured (name text lost on retry); creation on a second world not producible on single-world xi-trial; valid Gold World Pass entry needs char_world_passes staging",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "reachable_on_xi_trial": "partial: other races yes; other worlds need a multi-world lobby; Gold World Pass needs issued pass.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
+   "scorecard_rows": [
+    "lobby: Create Character on Hume, Elvaan, Tarutaru and Galka, both genders: each entry shows its model and the base-stat block",
+    "lobby: Create Character on another race (Galka): name, world, Gold World Pass, nation stages and final confirm"
+   ]
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Create Character world stage with two worlds listed",
+   "basis": "Residual of 'Character creation on another race, other worlds and Gold World Pass' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
+   "reachability": "lobby_provider.py two-worlds fixture lists two worlds; name text was lost on retry, so type the name before the world stage.",
+   "state": "scored 2026-12-04 (survey-a0a0-w48): reference world stage with two worlds captured; Kuluu has no world field. Row in docs/parity-scorecard/lobby.json (missing, needs-fix, kuluu-next-7m8.27.1).",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "yes (lobby provider)"
+   },
+   "scorecard_rows": [
+    "lobby: Create Character: world stage with two worlds lists both worlds, the cursor moves with Down and the header line shows the highlighted world"
+   ]
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Create Character on a second world",
+   "basis": "Residual of 'Character creation on another race, other worlds and Gold World Pass' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
+   "reachability": "xi-trial has one world; request 0x21 forwards to it. Needs a provider that answers 0x21 and 0x22 for a fake world (kuluu-next-q8gx).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not producible on the single-world xi-trial; waits for kuluu-next-q8gx. | survey-2xn8-w41 2026-12-04: reference reaches the world stage (both worlds) and the Gold World Pass stage on the two-worlds provider; Enter there shows FFXI-3322 with no 0x22 at the provider (and the same with no provider). Creation not completed; see kuluu-next-f6s0.32.15.",
+   "needs": "kuluu-next-q8gx",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "no until a synthetic lobby provider answers 0x21/0x22",
+    "staging": "Synthetic lobby provider with a second world accepting creation."
+   }
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with several characters: switch character and world",
+   "basis": "docs/feature-census-entry.json unverified",
+   "existing_row": "lobby: Character list: 16-slot grid and character count lines",
+   "reachability": "Character switch already observed (8409-m case roster-two). World switch is no-provider on LSB, which has one world, so it needs a second lobby world or a shim.",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): selection, camera pan and the two-world roster paired through its three scorecard_rows (zz31 84a96981; selection and pan matched; world name and registered count missing in Kuluu, different needs-fix). Residual: switching world from the roster. | Earlier: partial: selection and camera pan scored; two-world roster paired 2026-12-02 (zz31 84a96981, world name and registered count missing in Kuluu); switching world from the roster open",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "reachable_on_xi_trial": "yes for several characters; world switch needs a second world.",
+    "provider": "reachable"
+   },
+   "evidence": "16-slot grid row covers the grid only. | h7 2026-12-01: Rows cover character switching only.",
+   "scorecard_rows": [
+    "lobby: Character list with several characters: Down changes the selection and the preview follows the selected character",
+    "lobby: Character list with several characters: all models stand in the scene and the camera pans to the selected one",
+    "lobby: Character list with characters on two worlds: per-character world name and registered count"
+   ]
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Character list: switch world from the roster",
+   "basis": "Residual of 'Character list with several characters: switch character and world' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "lobby: Character list with several characters: switch character and world",
+   "reachability": "The reference has no world switch control on the roster (h28); a synthetic multi-world lobby provider is required to observe either client (kuluu-next-q8gx).",
+   "state": "scored 2026-12-04 (survey-2xn8-w41): paired on the two-world roster-states.json provider fixture (27caa2a5). Neither client has a world switch control on the roster (reference keys only move the cursor). Row lobby: Character list: world switch control on the roster (none in the reference), matched.",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "no until a synthetic lobby provider exists"
+   },
+   "scorecard_rows": [
+    "lobby: Character list: world switch control on the roster (none in the reference)"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Expansion entitlement and update notices in the lobby",
+   "basis": "docs/feature-census-system-messages.json message.character (expansion entitlement, update)",
+   "existing_row": null,
+   "reachability": "LSB shows the expansion banner mask (login_helpers.h EXPANSION_DISPLAY) but never enforces accounts.expansions. 8409-m confirmed a Whitegate entry with no refusal. login_errors.h has no code for table indexes 24/25, so a lobby shim is needed.",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-2xn8-w44): banner dim by mask (s3, s5 incl. RoZ gate), no 0xD7 box at 0x1FFF, lobby errors 3214 and 3215 at select and login, and the search comment 0x0E0 masks paired on the lobby provider (docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json). The reference has no in-process relogin (Back exits), so mask accumulation across a relogin is not observable from the title UI. Optional masks S4, S6, S8 and the feature-mask icons split to a residual gap.",
+   "triage": {
+    "fixture_group": "session-account-service",
+    "reachable_on_xi_trial": "unknown: LSB account expansion flags (accounts.expansions) and ENABLE_* settings; entitlement denial needs a disposable account with expansions cleared.",
+    "provider": "not-yet-producible (lobby part); alias (in-game texts)"
+   },
+   "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
+   "scorecard_rows": [
+    "lobby: Title banner lit or dim by expansion mask",
+    "lobby: Title banner RoZ gate (banners k=4..6)",
+    "lobby: Select Character at mask 0x1FFF (one uninstalled expansion bit): no notice box in either client",
+    "lobby: Lobby errors 3214 and 3215 at character select",
+    "lobby: Lobby errors 3214 and 3215 at login",
+    "lobby: Search comment 0x0E0 carries the account expansion mask under a staged mask"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: restore portable character data across macro books, equipment sets, map markers, tell history, Auction bid sort and Config",
+   "basis": "Square Enix March 2008 update lists portable categories and platform-specific exclusions; the Windows migration guide also names gear sets. https://www.playonline.com/ff11us/envi/win/winshift.html",
+   "existing_row": "lobby: Character list: Settings Management Load / Save affordances",
+   "reachability": "Local on disposable characters. Stage each category, Save, Load into another slot, then diff USER/<charid> per category.",
+   "owner_bead": "kuluu-next-f6s0.32.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "reachable_on_xi_trial": "yes for local data on disposable characters.",
+    "provider": "client-local"
+   },
+   "evidence": "Affordance row only. | h7 2026-12-01: Row covers two of the listed data kinds.",
+   "scorecard_rows": [
+    "lobby: Settings Management: Load restores Config option values and macro files on another character"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: cancel or confirm a reset of the selected character’s settings to defaults",
+   "basis": "Square Enix documents the distinct settings-deletion chord and its reset-to-defaults result. https://www.playonline.com/pcd/update/ff11us/20080311cPxl31/detail.html",
+   "existing_row": "lobby: Character list: Settings Management Load / Save affordances",
+   "reachability": "The November roster trial did not activate this chord. Compare with disposable staged settings and an unaffected second character.",
+   "owner_bead": "kuluu-next-f6s0.32.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "reachable_on_xi_trial": "yes: client-local."
+   },
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; cancel (Escape ignored, No) and confirm paired; second character unaffected.",
+   "scorecard_rows": [
+    "lobby: Settings Management: reset chord Shift+Alt+Ctrl+D prompt (default No, Escape ignored) and 'Settings file deleted.'"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "World Transfer: resolve a destination name collision from the yellow roster entry",
+   "basis": "https://www.playonline.com/ff11us/intro/optional/wd_transfer01.html",
+   "existing_row": null,
+   "reachability": "Uses the same char_flags.rename fixture as above. The roster state is identical to the forced-rename gap.",
+   "owner_bead": "kuluu-next-f6s0.32.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "reachable_on_xi_trial": "unknown: needs a roster entry flagged rename-required (LSB chars table state).",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
+   "duplicate_note": "Same owner (kuluu-next-f6s0.32.6). Its reachability says 'The roster state is identical to the forced-rename gap'; the forced-rename gap already stages the yellow roster entry, chfwin prompt, name entry and result.",
+   "scorecard_rows": [
+    "lobby: Character list: rename-required entry drawn in yellow",
+    "lobby: Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "PlayOnline handle association: link a character to a handle, create and name a handle",
+   "basis": "Layouts hnhead, hnnaming, hnyesno, hncansel, hnwarnin, hnbackwi, hn1/2/3exist and hn1/2/3blank. 10241200 and 102413f0 drive them with ROM/97/36.DAT XISTRING 63-81 ('Create a new handle.', '... is not linked to a handle', 'Handles:%d'). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "Not retail-only. The pinned reference takes its PlayOnline layer from the launcher: reference/xi-on-anything/docs/running.md:47 documents --pol-status stdio with FFXI_POL_HANDLES (64 x 0x28 bytes) and FFXI_POL_CONTENTS (64 x 0x68 bytes). A synthetic table can drive the handle screens. LSB has no handle data.",
+   "owner_bead": "kuluu-next-f6s0.32.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "partial: live POL-stub trial survey-a0a0-w56 2026-12-04 (docs/pol-stub-handle-paired-observations-w56-20261204.json): registered, unlinked and empty fixtures show no hn* screen in the reference (entry, FFXI-3113 host gap, POL-0001); Kuluu has none. Remaining: three-slots-blanks fixture and layout-DAT chaining (kuluu-next-f6s0.32.1.2).",
+   "triage": {
+    "fixture_group": "lobby-roster (a POL-stub variant of lobby-retail)",
+    "reachable_on_xi_trial": "no: the LSB lobby offers no PlayOnline handle data.",
+    "staging": "Retail service with a character not linked to a handle: log in and record the handle prompt, the handle list (1-3 slots, blank and existing), naming, Yes/No and Cancel. Needs explicit account authorization; record it as blocked until then.",
+    "kuluu_state": "absent (the sign-in panel is host-only)",
+    "provider": "reachable-with-staging",
+    "client_contract": "The strings are ROM/97/36.DAT XISTRING 63-81 and the hn* layouts. The record layouts are not decoded; that is the next static step."
+   },
+   "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Forced character rename at login (You need to change this character's name.)",
+   "basis": "Layout chfwin: 10244c00 uses ROM/97/36.DAT XISTRING 218 'You need to change this character's name.' and 142. Square Enix World Transfer guidance documents the rename-required roster state (kuluu-next-f6s0.32.6). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": "lobby: Login confirm 'Log in with \"Name\"?' Yes / No",
+   "reachability": "CORRECTS the earlier blocker. Upstream LSB does have a rename flag: char_flags.rename gives roster renamef, and lobby opcode 0x28 (charid at offset 28, name at 36; errors 313 and 314) clears it. Stage with UPDATE char_flags SET rename=1 WHERE charid=?. The local xi-trial image may predate it, so check the column first.",
+   "owner_bead": "kuluu-next-f6s0.32.6",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "reachable_on_xi_trial": "unknown: the LSB login source has no rename-required flag; qualify a lobby packet fixture first (kuluu-next-f6s0.32.6).",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "lobby: Character list: rename-required entry drawn in yellow",
+    "lobby: Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character race change: preview appearance and cancel the service flow",
+   "basis": "Official service page and issue notice: https://www.playonline.com/ff11us/envi/racechange/ and https://www.playonline.com/ff11us/polnews/news27721.shtml",
+   "reachability": "Ancestry Moogle (scripts/globals/ancestry_moogle.lua). Events: San d'Oria 833/832, Bastok 480/479, Windurst Walls 580/579. !racechange (permission 3) grants eligibility without a purchase. The server only receives the final option, and cancel is a non-destructive event cancel. Never confirm.",
+   "owner_bead": "kuluu-next-f6s0.32.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "evidence": "Official discovery lead only. Client entry, preview, old appearance display and cancellation need executable observation. Reference-only ineligible event 833 displayed a service welcome and directed the player to the official website; no preview or transaction was invoked. See kuluu-next-f6s0.32.7. The paired client flow remains open.",
+   "triage": {
+    "fixture_group": "lobby-roster / npc event",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "lobby: Ancestry Moogle event 832 entry: welcome, time-left and warning lines, then the race-change scene",
+    "lobby: Ancestry Moogle main menu 12233 rows, markers and cursor memory",
+    "lobby: Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
+    "lobby: Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
+    "lobby: Ancestry Moogle size rows rescale the preview model",
+    "lobby: Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
+    "lobby: Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
+    "lobby: Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
+    "lobby: Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes",
+    "lobby: Ancestry Moogle exit with no edits leaves without a confirm",
+    "lobby: Ancestry Moogle event 833 not eligible: lines 12222 and 12223, then the event ends",
+    "lobby: Ancestry Moogle event 833 cooldown: five lines then Yes/No query with cursor on Yes; No ends silently",
+    "lobby: Ancestry Moogle event 833 cooldown query: Escape ends the event silently",
+    "lobby: Ancestry Moogle event 833 cooldown Yes (option 3): business line then completion line",
+    "lobby: Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
+    "lobby: Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
+    "lobby: Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: race-change eligibility marker on a roster entry",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.32.7",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private with GM setup",
+   "state": "scored 2026-12-01",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
+   "triage": {
+    "fixture_group": "lobby-roster"
+   },
+   "scorecard_rows": [
+    "lobby: Character list: race-change eligible entry shows a gold star"
+   ]
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32.13",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Lobby expansion masks 0x07FF, 0x0FDF and 0x3FFF and feature-mask icons (Mog Wardrobe, feature bit0)",
+   "basis": "Residual of 'lobby: Expansion entitlement and update notices in the lobby' after the paired masks were scored (survey-2xn8-w44 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "lobby: Expansion entitlement and update notices in the lobby",
+   "reachability": "lobby provider fixtures with login expansions 0x07FF, 0x0FDF, 0x3FFF and features 0x00, 0x01, 0xFC (docs/lobby-expansion-notices-research-20261202.md S4, S6, S8, S9); reference words readable with xi.memory at 0x10457B44 and 0x10457B48.",
+   "state": "open: optional masks not run; banners differ for every mask run so far, so these add icon and box detail only.",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "staging": "Provider run per fixture, both clients, screenshot the title and Select Character."
+   }
+  }
+ ]
+}

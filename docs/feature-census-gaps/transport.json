@@ -1,0 +1,652 @@
+{
+ "gaps": [
+  {
+   "family": "transport",
+   "scenario": "Survival Guide: gil fare, one-short refusal and Bastok Mines to Zeruhn tab travel",
+   "basis": "docs/feature-census-navigation.json and Square Enix May 2015 update https://forum.square-enix.com/ffxi/threads/46976",
+   "existing_row": "npc: Survival Guide: Bastok Mines to Zeruhn using tabs",
+   "reachability": "The private pair compared 50-tab and 1,000-gil travel, cancellation and one-short refusals in both currencies. Discounted fares and effect timing need separate paired checks.",
+   "owner_bead": "kuluu-next-f6s0.20.11",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "npc: Survival Guide: Bastok Mines to Zeruhn using tabs",
+    "npc: Survival Guide: gil fare and one-short refusals",
+    "npc: Survival Guide: tab fare plural alternative"
+   ],
+   "evidence": "docs/survival-guide-gil-trial-20261123.json; artifacts/guide11-20261123/{ref-fare,kuluu-fare,ref-default-cancel,kuluu-default-cancel,ref-arrival,kuluu-arrival}.png. These rows cover the fare, one-short refusal, plural wording and tab travel. Story discount and travel-effect timing remain separate."
+  },
+  {
+   "family": "transport",
+   "scenario": "Survival Guide: story-mission discount and teleport effect timing",
+   "basis": "Official Survival Guide feature update; story-mission discount and travel-effect timing are outside the paired gil trial.",
+   "existing_row": null,
+   "reachability": "The private pair compared 50-tab and 1,000-gil travel, cancellation and one-short refusals in both currencies. Discounted fares and effect timing need separate paired checks.",
+   "owner_bead": "kuluu-next-f6s0.20.11",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "Rhapsody in White discount (fare rows, settlement both currencies, arrival) matched; departure effect and fade timing different (f6s0.20.14). docs/transport-paired-observations-20261128.json",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: Survival_Guide.lua NPC scripts exist (e.g. /server/scripts/zones/Rabao/npcs/Survival_Guide.lua); the Nov 23 gil/tab pair ran on the trial server. Story-mission discount depends on mission state."
+   },
+   "scorecard_rows": [
+    "npc: Survival Guide: Rhapsody in White fare rows (200 gil / 10 tabs) and settlement",
+    "transport: Survival Guide: discounted fare departure effect and fade timing"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship: scheduled boarding from the Port Jeuno berth to San d’Oria",
+   "basis": "docs/feature-census-airships.json; docs/feature-census-completeness.json rank 5",
+   "existing_row": "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.30.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-22",
+   "scorecard_rows": [
+    "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria"
+   ],
+   "evidence": "docs/port-jeuno-airship-crossing-observations-20261122.json; the paired current-schedule trial boarded from the berth and reached the same Port San d’Oria destination."
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper and Whitegate-Nashmau ferry routes",
+   "basis": "docs/feature-census-ferry.json",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.30.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "reachable_on_xi_trial": "yes: /server/scripts/globals/manaclipper.lua, globals/ferry.lua, zones Silver_Sea_route_to_Nashmau and Silver_Sea_route_to_Al_Zahbi."
+   },
+   "evidence": "Whitegate to Nashmau boarding, ride and arrival; Manaclipper Dhalmel Rock tour and Sunset Docks to Purgonorgo boarding, ride and arrival; ticket refusal. docs/transport-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "transport: Silver Sea ferry: Whitegate boarding area starts the departure into the ship zone",
+    "transport: Silver Sea ferry: Nashmau arrival announcements and transfer to Nashmau",
+    "transport: Silver Sea ferry: docked ship drawn at the Whitegate berth",
+    "transport: Silver Sea ferry cabin: lamp-lit interior lighting and shadow",
+    "transport: Silver Sea ferry departure cutscene from Whitegate",
+    "transport: Manaclipper Dhalmel Rock tour: ride lines and arrival at Sunset Docks",
+    "transport: Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
+    "transport: Manaclipper: on-deck HUD hides the compass",
+    "transport: Manaclipper Sunset Docks to Purgonorgo Isle: boarding, ride lines and arrival",
+    "transport: Manaclipper departure cutscene from Sunset Docks",
+    "transport: Manaclipper: refused passage without a ticket"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Missing the boat: player left on the dock after departure",
+   "basis": "docs/feature-census-world.json unverified (missed boarding)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "reachable_on_xi_trial": "yes: ferry schedule at Selbina/Mhaura."
+   },
+   "evidence": "Paired at the natural 16:00 Nashmau departure. docs/transport-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "transport: Missing the boat: player left on the Nashmau pier after departure"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Mounted zone crossing and mount refusal in towns",
+   "basis": "docs/mounted-zone-transition-observations-20261122.json; paired town mount refusal in kuluu-next-1yjl.11",
+   "existing_row": "transport: Raptor: remain mounted across the West Ronfaure to East Ronfaure zone line",
+   "reachability": "Mounted and walking controls crossed both tested zone lines. The separate town cast refusal is scored on its existing row.",
+   "owner_bead": "kuluu-next-f6s0.30.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-22",
+   "scorecard_rows": [
+    "transport: Raptor: remain mounted across the West Ronfaure to East Ronfaure zone line",
+    "transport: Raptor: dismount automatically when entering Southern San d’Oria from West Ronfaure",
+    "transport: /mount Raptor in town produces the area refusal"
+   ],
+   "evidence": "docs/mounted-zone-transition-observations-20261122.json; paired rows cover remaining mounted across the zone line, automatic dismount on town entry, and the Raptor town refusal."
+  },
+  {
+   "family": "transport",
+   "scenario": "Proto-Waypoints: menu, cost and teleport",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 has only Adoulin Waypoint scripts (globals/waypoint.lua, zones/*/npcs/Waypoint.lua); no Proto-Waypoint Lua although actors are published in data/zones/{mhaura,norg,rabao,rulude_gardens,selbina}/npcs.yaml. Needs a trial-only provider script starting the original event, with the event id read from the Selbina events DAT.",
+   "owner_bead": "kuluu-next-f6s0.20.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): synWarp matched | Earlier: partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12) | 2026-12-03 survey-4ce9: cost and teleport wait for the Kinetic Unit cost and warp overlay kuluu-next-0616. | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); the live run is in the kuluu-next-4y3c hold, so needs moved from kuluu-next-0616 to 4y3c.",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
+    "provider": "event-overlay (survey-f8a8-w21: proto-waypoint-selbina-10012)"
+   },
+   "evidence": "Adoulin Waypoints are a different device. The Selbina reference selected Proto-Waypoint actor 17793139 at 2.1 yalms; Enter produced no visible menu or chat in the tested provider. The zone handler is absent, but receipt was not traced. No original-client behavior inferred. See kuluu-next-f6s0.20.12.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "menu: Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
+    "menu: Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
+    "menu: Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')",
+    "transport: Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)",
+    "transport: Proto-Waypoint warp: Warp prompt defaults to No, 30-unit charge, arrival, and low-balance refusal (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Selbina actor 17793139, events 10012/10013, ROM/25/57.DAT 7834-7848; same event mechanism as Waypoints."
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal / Assault staging teleport",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "reachable-with-staging: Whitegate Runic_Portal.lua plus Assault orders; resolve published actor first",
+   "owner_bead": "kuluu-next-f6s0.20.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: Runic_Portal.lua in Aht_Urhgan_Whitegate and staging zones; globals/teleports.lua."
+   },
+   "evidence": "Permit holder travel to the Azouph Isle staging point paired end to end. The Assault-orders event (120) branch was not exercised and belongs to Assault entry. docs/transport-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "transport: Runic Portal: destination menu, cancel, Imperial Standing debit and arrival at the staging point",
+    "transport: Runic Portal: Imperial Standing prompt waits for advance before the choice menu",
+    "transport: Runic Portal: floor glyph and departure cutscene"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Unity Concord: accolade-funded travel to Wanted staging areas",
+   "basis": "Square Enix [dev1237] Unity Concord; trial scripts/globals/unity.lua",
+   "existing_row": null,
+   "reachability": "LSB handler present; paired travel unverified",
+   "owner_bead": "kuluu-next-f6s0.21.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: /server/scripts/globals/unity.lua header \"Unity Concord NPC Global\"."
+   },
+   "evidence": "Igsli (Bastok Markets) travel, cancel and refusal paired. docs/transport-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "transport: Unity Concord: Wanted area lists, cancel, 100-accolade warp and arrival",
+    "transport: Unity Concord: refusal with too few accolades",
+    "transport: Unity Concord: confirm closes the menu before the warp effect",
+    "transport: Unity Concord: warp departure light and fade",
+    "social: Unity: Igsli greeting resolves the player-gender alternative",
+    "npc: Event choice menus keep the chat log drawn while open"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Escape, Retrace and Recall: spell eligibility, departure and arrival",
+   "basis": "Square Enix March 2008 update and docs/travel-spell-observations-20261122.json",
+   "existing_row": "transport: Escape: leave Garlaige Citadel for Sauromugue Champaign",
+   "reachability": "Paired casts covered Garlaige Escape, all three national Retrace destinations and all three Recall destinations. The evidence also covers refusal cases.",
+   "owner_bead": "kuluu-next-yxn4.30",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-22",
+   "scorecard_rows": [
+    "transport: Escape: cannot use the learned spell outdoors in West Ronfaure",
+    "transport: Escape: leave Garlaige Citadel for Sauromugue Champaign",
+    "transport: Retrace: refuse an unaligned self target",
+    "transport: Retrace: San d’Oria allegiance arrives in Southern San d’Oria [S]",
+    "transport: Retrace: Bastok allegiance arrives in Bastok Markets [S]",
+    "transport: Retrace: Windurst allegiance arrives in Windurst Waters [S]",
+    "transport: Recall-Jugner: cast without the Jugner gate crystal",
+    "transport: Recall-Jugner: arrive at Jugner Forest [S] with its gate crystal",
+    "transport: Recall-Pashh: arrive at Pashhow Marshlands [S] with its gate crystal",
+    "transport: Recall-Meriph: arrive at Meriphataud Mountains [S] with its gate crystal",
+    "transport: Retrace: unaligned self-target five seconds after an area refusal for Escape"
+   ],
+   "evidence": "docs/travel-spell-observations-20261122.json; paired rows cover outdoor Escape refusal, Escape departure/arrival, unaligned Retrace refusal, all three allegiance destinations, Recall gate eligibility and each of the three Recall destinations."
+  },
+  {
+   "family": "transport",
+   "scenario": "Outpost teleport: eligible route, fee, confirmation and arrival",
+   "basis": "Square Enix regional teleport preview and docs/outpost-teleport-observations-20261122.json",
+   "existing_row": "transport: Regional teleport: Ronfaure destination, payment choices and Later",
+   "reachability": "Northern San d’Oria, Jeanvirgaud. Fixture staged no eligible route and Ronfaure unlock separately.",
+   "owner_bead": "kuluu-next-yxn4.31",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-22",
+   "scorecard_rows": [
+    "transport: Regional teleport: Jeanvirgaud with no unlocked outpost",
+    "transport: Regional teleport: pay gil and arrive at the West Ronfaure outpost",
+    "transport: Regional teleport: pay conquest points and arrive at the West Ronfaure outpost",
+    "transport: Regional teleport: Ronfaure destination, payment choices and Later",
+    "transport: Regional teleport: inflect the conquest-point unit in the price quote"
+   ],
+   "evidence": "docs/outpost-teleport-observations-20261122.json; exact rows cover no-route refusal, gil and conquest-point fees, Later cancellation, both arrivals, and the separate conquest-point unit wording difference."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno to San d’Oria airship: pass eligibility, scheduled crossing and shore hold",
+   "basis": "docs/feature-census-airships.json and docs/port-jeuno-airship-crossing-observations-20261122.json",
+   "existing_row": "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
+   "reachability": "Paired admission, corridor walk to Avijit, shore departure and staged-berth crossing are recorded. Walk from Avijit to berth 474 and sample both sides of the scheduled boarding boundary. Capture dock announcements separately from Avijit dialogue.",
+   "owner_bead": "kuluu-next-f6s0.30.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "transport: Port Jeuno departures: Airship Pass refusal and eligible 200-gil prompt",
+    "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
+    "transport: Port Jeuno San d’Oria route: walk from the inner corridor to Avijit",
+    "transport: Port Jeuno San d’Oria route: remain ashore while the airship departs"
+   ],
+   "evidence": "docs/port-jeuno-airship-admission-observations-20261122.json; docs/port-jeuno-airship-crossing-observations-20261122.json; docs/port-jeuno-airship-shore-observations-20261122.json. The paired rows cover pass eligibility, the scheduled ride, corridor access and remaining ashore after departure."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno to San d’Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements",
+   "basis": "docs/feature-census-airships.json and docs/port-jeuno-airship-crossing-observations-20261122.json",
+   "existing_row": null,
+   "reachability": "Avijit.lua event 10024. Port_Jeuno/Zone.lua has berth trigger areas 474-477 and onTransportEvent: no Airship Pass key item gives the ashore event (10014-10017), otherwise the boarding event (10010-10013). transport.lua defines the dock messages NEARING and DOCKING.",
+   "owner_bead": "kuluu-next-f6s0.30.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-vw15-w47): edge, missed boarding, announcements paired; on-foot walk split out",
+   "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these. | 2026-12-04 survey-vw15-w36: Avijit estimate matched at the natural clock. Boundary not isolated: '!pos' with a zone argument re-zones, so teleport into berth 474 with '!pos -81 11.4473 116' (no zone); the docked-window model (t 0 to 181 s) was not confirmed and needs an observed dock time before the edge samples. | w47: docs/lock-bundle-vw15-paired-observations-20261204-w47.json",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "reachable_on_xi_trial": "yes: Avijit.lua (Port Jeuno), prior admission/crossing pairs.",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "transport: Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass",
+    "transport: Port Jeuno walk from staged Avijit landing to quay edge on foot",
+    "transport: Port Jeuno San d’Oria route: walk from the inner corridor to Avijit",
+    "transport: Port Jeuno San d’Oria route: remain ashore while the airship departs",
+    "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
+    "transport: Port Jeuno Avijit: singular and plural minutes in the sailing estimates",
+    "transport: Port Jeuno berth 474: boarding eligibility at the departure edge",
+    "transport: Port Jeuno berth 474: missed boarding and ashore event 10014"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining legs are movement, berth trigger-area events 10010/10014 and Avijit event 10024 parameters; the schedule boundary is server clock.",
+   "alias_sample": "transport: Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno berth 474: walk on foot from the Avijit landing into the berth at the dock phase",
+   "basis": "w47 split",
+   "existing_row": null,
+   "reachability": "Walk from the landing to area 474 with the pass, 10 to 20 s before the edge (unix mod 864 = 614.5). Natural clock.",
+   "owner_bead": "kuluu-next-f6s0.30.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "Split w47",
+   "scorecard_rows": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
+   "basis": "Paired November Louis event 763, arrival interval. See artifacts/port-timetables-568a/trial.json and the identified original DAT blocks.",
+   "existing_row": "transport: Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
+   "reachability": "Port San d’Oria, Louis beside the landing.",
+   "owner_bead": "kuluu-next-f6s0.30.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "transport: Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time"
+   ],
+   "evidence": "Paired Port San d’Oria timetable trial: artifacts/port-timetables-568a/{trial.json,simultaneous-timing.json,r-simultaneous.png,k-simultaneous.png}. The arrival-direction row is matched; the plural Earth-minutes row is different / needs-fix. This evidence does not cover other terminals or docked/imminent phases."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d’Oria Louis: plural Earth minutes in the arrival forecast",
+   "basis": "Paired November Louis event 763, arrival interval. See artifacts/port-timetables-568a/trial.json and the identified original DAT blocks.",
+   "existing_row": "transport: Port San d’Oria Louis: plural Earth minutes in the arrival forecast",
+   "reachability": "Port San d’Oria, Louis beside the landing.",
+   "owner_bead": "kuluu-next-yxn4.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "transport: Port San d’Oria Louis: plural Earth minutes in the arrival forecast"
+   ],
+   "evidence": "Paired Port San d’Oria timetable trial: artifacts/port-timetables-568a/{trial.json,simultaneous-timing.json,r-simultaneous.png,k-simultaneous.png}. The arrival-direction row is matched; the plural Earth-minutes row is different / needs-fix. This evidence does not cover other terminals or docked/imminent phases."
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship timetable attendants: Port Bastok Bodaway and Port Windurst Kameel and Aigneis reports at each phase",
+   "basis": "Port San d’Oria, Port Bastok and Port Windurst texts and phase variants indexed in artifacts/port-timetables-568a/pinned-text-index.json. Square Enix March 8 2007: https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html.",
+   "existing_row": null,
+   "reachability": "Louis.lua (event 763) and Kameel.lua (event 193) pass only a seconds value as param 0, so the arrival, docked and imminent branching is client-side (inference). I did not find attendant NPCs for Port Bastok or Kazham in the LSB lists I scanned. Those two are unknown and need a live-image check.",
+   "owner_bead": "kuluu-next-f6s0.30.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-a0a0-w37)",
+   "related_rows": [
+    "transport: Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
+    "transport: Port San d’Oria Louis: plural Earth minutes in the arrival forecast"
+   ],
+   "evidence": "Paired 2026-12-04: docs/transport-paired-observations-survey-a0a0-w37-20261204.json (local lock server, natural clock). Bodaway and Kameel texts match at arrival soon, docked intervals, depart soon and wrap; Aigneis redirect matches.",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "reachable_on_xi_trial": "yes: port attendants scripted (Port San d'Oria Louis paired).",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "transport: Port Bastok Bodaway: arrival soon, docked departure (plural and singular minute), departure soon and wrap arrival reports",
+    "transport: Port Windurst Kameel: arrival, docked departure, soon and wrap reports",
+    "transport: Port Windurst Aigneis: fixed redirect to Kameel"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau",
+   "basis": "November text DATs 6470 and 6473; Nashmau 10494–10495 report interval or imminent phase. Square Enix March 8 2007: https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html.",
+   "existing_row": null,
+   "reachability": "LSB transport.lua dockTable: Baya_Hiramayuh event 232, Kuhn_Tsahnpri 236, Yohj_Dukonlhy 231, Dieh_Yamilsiah/Laughing_Bison 231/333, Humilitie 231. onDockTimekeeperTrigger sends (timeLeft seconds, ARRIVE or DEPART, target) from fixed Vana'diel schedules. The Silver Sea schedule has legs at 05:00, 08:00, 13:00, 16:00, 21:00 and 24:00.",
+   "owner_bead": "kuluu-next-f6s0.30.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "reachable_on_xi_trial": "yes: Whitegate/Nashmau attendants and globals/ferry.lua.",
+    "staging": "Same as 115 at Whitegate and Nashmau.",
+    "kuluu_state": "partial (same owners as above)",
+    "provider": "reachable",
+    "client_contract": "Text DATs 6470/6473 and Nashmau 10494-10495 are the client text (existing evidence). The ship-timekeeper variant uses messageSpecial with earthMins = ceil(diff/25) and the arriving wording when diff is under 30 Vana'diel minutes."
+   },
+   "evidence": "DATs 6470/6473; Nashmau 10494-10495. | h7 2026-12-01: Rows cover two attendants in three of the phases each.",
+   "scorecard_rows": [
+    "transport: Whitegate Kuhn Tsahnpri: Silver Sea arrival, imminent and docked reports",
+    "transport: Nashmau Yohj Dukonlhy: docked and departing reports",
+    "transport: Humilitie ferry estimate resolves the minutes plural alternative"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining reports are other parameter branches of the same events 231/236 with generic event text.",
+   "alias_sample": "transport: Whitegate Kuhn Tsahnpri: Silver Sea arrival, imminent and docked reports"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Ingress: registration, destination selection and paid relocation",
+   "basis": "Official Nov 10, 2015 and Dec 13, 2016 update notices; paired registration and paid-travel evidence.",
+   "reachability": "The isolated event 9100 fixture published the ingress actor in both clients. The paid route works with two registered portals and 200 silt. Extend the fixture to cancellation, the tenth destination gate and droplet acquisition.",
+   "existing_row": "transport: Reisenjima Ethereal Ingress #1 opens the registration line",
+   "owner_bead": "kuluu-next-f6s0.20.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "transport: Reisenjima Ethereal Ingress #1 opens the registration line",
+    "transport: Reisenjima Ingress #2 lists registered Ingress #1 and confirms 50-silt fare",
+    "transport: Reisenjima paid Ingress #2 to #1 arrival and 50-silt deduction"
+   ],
+   "evidence": "artifacts/portal-568a/{r2,k1}/event.png; artifacts/portal-568a/r3/{reopen-continued,selection}.png; artifacts/portal-568a/k4/{choices,confirm}.png; artifacts/portal-568a/{r3,k4}/settled.json and private fixture readback recorded in the Bead. Both clients cover registration, destination choice and the 50-silt paid trip."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Droplet: acquisition and use",
+   "basis": "Square Enix update notices: https://forum.square-enix.com/ffxi/threads/49065-Nov-10-2015-%28JST%29-Version-Update and https://forum.square-enix.com/ffxi/threads/51767-Dec.-13-2016-%28JST%29-Version-Update.",
+   "reachability": "LSB upstream 2026-11-29: Reisenjima/npcs/qm_ethereal_droplet.lua grants it; Ethereal_Ingress_#1-#10 use eschan_portals.lua (droplet in temp items gives lockValue +2; finish option 3 deletes it and says YOU_HAVE_USED).",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-f6s0.20.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: Ethereal_Ingress_#1-#10.lua (Reisenjima), qm_ethereal_droplet.lua; event 9100 fixture published the actor.",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "transport: Reisenjima Ethereal Droplet: pickup and repeat refusal",
+    "transport: Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+   "basis": "Square Enix Dec. 13, 2016 version update; paired tenth-destination gate trial not yet recorded.",
+   "reachability": "LSB upstream 2026-11-29: SCINTILLATING_RHAPSODY KI adds lockValue 4 and counts as one destination. Stage KI plus teleport bits 23-31 (nine Ingress registrations); Ingress #10 maps to value 32 which is never stored; Rhapsody travel is option 4 with no silt.",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-f6s0.20.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json",
+   "reason": "Square Enix documents a tenth Ethereal Ingress available with the final Rhapsody key item; it does not document refusal of a tenth registered destination. The current pair covers only two destinations, so compare the exact menu gate in both clients.",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: Ethereal_Ingress_#1-#10.lua (Reisenjima), qm_ethereal_droplet.lua; event 9100 fixture published the actor.",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "transport: Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Ingress: cancel registration or paid relocation",
+   "basis": "Square Enix update notices: https://forum.square-enix.com/ffxi/threads/49065-Nov-10-2015-%28JST%29-Version-Update and https://forum.square-enix.com/ffxi/threads/51767-Dec.-13-2016-%28JST%29-Version-Update.",
+   "reachability": "The isolated event 9100 fixture published the ingress actor in both clients. The paid route works with two registered portals and 200 silt. Extend the fixture to cancellation, the tenth destination gate and droplet acquisition.",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-f6s0.20.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "Both cancel branches paired. The destination rows themselves came from a server-corrupted registration mask (see tenth-destination blocker) and are identical in both clients. docs/transport-paired-observations-20261128.json",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: Ethereal_Ingress_#1-#10.lua (Reisenjima), qm_ethereal_droplet.lua; event 9100 fixture published the actor."
+   },
+   "scorecard_rows": [
+    "transport: Reisenjima Ingress: 'Nowhere for now.' closes the first registration",
+    "transport: Reisenjima Ingress: 'Do not go into the light!' returns to the list without charge",
+    "transport: Reisenjima Ingress: missing map warning on destination preview"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Eschan Portal registration and silt travel in Zi’Tah and Ru’Aun",
+   "basis": "Square Enix August 2015 update. Pinned game archives identify all 23 portal actors and the shared event ID in both zones.",
+   "reachability": "Isolated fixtures support ordinary #1 and #2 dispatch in zones 288 and 289. Registration, refusal and paid travel in both zones have paired receipts. Missing-map and owned-map preview work is tracked in f6s0.20.9.",
+   "owner_bead": "kuluu-next-f6s0.20.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-26",
+   "scorecard_rows": [
+    "transport: Eschan Portal #1 first registration in Zi’Tah and Ru’Aun",
+    "transport: Eschan Portals refuse a 50-silt trip at 49 silt in Zi’Tah and Ru’Aun",
+    "transport: Paid Eschan Portal #1 to #2 relocation in Zi’Tah and Ru’Aun"
+   ],
+   "evidence": "Paired Zi’Tah and Ru’Aun evidence: artifacts/portal-survey-portal/branches-zitah/{ref-first,kuluu-first,ref-first-continued,kuluu-first-continued}.png; branches-ruaun first-registration frames; branches-zitah and branches-ruaun low-silt refusals; artifacts/portal-survey-portal/{ref-zitah-settled,kuluu-zitah-settled}.json and ruaun/{ref-settled,kuluu-settled}.json with paid.tsv receipts. These rows cover first registration, a 49-silt refusal and paid relocation. Map-key preview and zero-registration first interaction remain separate scenarios.",
+   "existing_row": "transport: Eschan Portal #1 first registration in Zi’Tah and Ru’Aun"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+   "basis": "The paired November registration trial started with Portal #2 registered. The deployed portal handler has a distinct zero-registration branch, which is a fixture lead.",
+   "reachability": "LSB upstream 2026-11-29: with zero bits 8-22 and no droplet the portal only sends zone text BLINDING_LIGHT_OBSCURES_YOUR_VISION and returns. No event starts and nothing registers. A droplet or an existing registration falls through to event 9100.",
+   "owner_bead": "kuluu-next-f6s0.20.6",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: Eschan_Portal_#1-#15.lua (escha_ruaun).",
+    "provider": "reachable"
+   },
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "transport: Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru’Aun Eschan Droplet pickup, single-item limit and sequential portal travel",
+   "basis": "Square Enix August 2015 update https://forum.square-enix.com/ffxi/threads/47901 and pinned ROM/337/66.DAT actor 0x01121300.",
+   "reachability": "LSB upstream 2026-11-29: Escha_RuAun/npcs/qm_droplet.lua adds item 9148 to temp inventory (duplicate gives NOTHING_OUT_OF_ORDINARY); portal logic in globals/teleports/eschan_portals.lua (event 9100, droplet deleted on finish options 2 or 3, no silt). Menu, wrap #15 to #1 and the confirm prompt are all client event 9100.",
+   "owner_bead": "kuluu-next-f6s0.20.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "reachable_on_xi_trial": "yes: Eschan_Portal_#1-#15.lua (escha_ruaun).",
+    "staging": "Zero registration bits, empty temporary inventory; droplet ??? pickup.",
+    "kuluu_state": "partial: no Escha code, runs via ffxi-event VM and kuluu-session/src/session/event_transport.rs; temp inventory handled (ffxi-proto/src/map.rs LOC_TEMPITEMS, state.rs)",
+    "provider": "reachable",
+    "client_contract": "Event 9100 params are (0, bitmask, zone, portal no., lockValue, silt, cost 50, 0). lockValue +1 means registered, +2 means a droplet is held (eschan_portals.lua). The menu, wrap and confirmation are decided inside the zone events DAT (inference); the 2026-11-24 reference trace shows final 0x05B option 3 for droplet travel."
+   },
+   "evidence": "Deployed handler has a zero-registration branch (fixture lead). Staged #1 registration and normal pickup reached #2 in both clients and the provider showed the droplet consumed. Kuluu source, direct actor-bound input and packet/silt state remain unqualified; cancellation and #15 wrap stay open. See kuluu-next-f6s0.20.10. | h7 2026-12-01: Gap evidence lists the remainder.",
+   "related_rows": [
+    "transport: Escha - Ru'Aun NPC name display: '???' and 'Register of Deeds'",
+    "transport: Ru'Aun Eschan Droplet pickup and single-item limit",
+    "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed"
+   ],
+   "scorecard_rows": [
+    "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed",
+    "transport: Paid Eschan Portal #1 to #2 relocation in Zi’Tah and Ru’Aun"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Later hops use the same event 9100 in the zone-289 global actor with generic menus; finish option 2 or 3 consumes the droplet.",
+   "alias_sample": "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal: Assault orders entry and staging travel",
+   "basis": "Assault-orders event 120, separate from the scored permit-holder travel.",
+   "reachability": "reachable (LSB upstream 76de4fbc, checked 2026-11-29): Runic_Portal.lua sends CONFIRMING 4619 before startEvent(120); travel only when option == 1; missing route bit gives 4627..4632 refusal.",
+   "owner_bead": "kuluu-next-f6s0.20.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "evidence": "Both clients showed the staging notice and Yes / Not yet default in a staged pair. Confirming-order text appeared in different order, but Kuluu source and packet ordering remain unqualified; attempted Yes did not establish travel. See kuluu-next-f6s0.20.3.",
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "transport: Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
+    "transport: Runic Portal Assault orders: Not yet cancels and Yes travels to the Azouph Isle staging point"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Eschan Portal: missing-map destination preview in Zi’Tah and Ru’Aun",
+   "basis": "Separate missing-map preview branch of the Eschan Portal event.",
+   "reachability": "LSB upstream 2026-11-29 never checks a map key item and only sends event 9100 params, so the denial is client-side. Staging is map KI absent, Portal #2 registered (bit 1 Zi'Tah, bit 9 Ru'Aun) and 49 silt.",
+   "owner_bead": "kuluu-next-f6s0.20.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-11-30",
+   "evidence": "Both zones repeat the reference missing-map message with no sheet versus a map in historical Kuluu be28b1e6. Live reference FX and current Kuluu source remain unqualified. Existing correction is kuluu-next-f6s0.20.9; see .20.13 for fixture and next check. Existing scorecard row covers the historical difference; this gap remains open for the requested current-baseline re-trial.",
+   "scorecard_rows": [
+    "transport: Zi’Tah and Ru’Aun Eschan Portal preview without the zone map key item",
+    "transport: Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map"
+   ],
+   "triage": {
+    "fixture_group": "teleport-npcs",
+    "provider": "reachable",
+    "kuluu_state": "absent for portal code; map sheet comes from the generic map-query path (docs/event-map-query-observations.md); fix owner stays .20.9",
+    "client_contract": "Marker category 10 Eschan Portal (ROM/320/26.DAT record 0xF613) is documented in docs/event-map-query-observations.md. The map-ownership denial branch lives in client event 9100 plus the client's own key-item state (inference). Reference shows the missing-map message with no sheet."
+   },
+   "related_rows": [
+    "transport: Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map"
+   ],
+   "resolution_reason": "The gap says 'Existing scorecard row covers the historical difference; this gap remains open for the requested current-baseline re-trial.' Both zones have a needs-fix row, and Ru'Aun has a fresh 2026-11-30 needs-fix row. A current-baseline re-trial belongs to the scorecard re-trial queue (kuluu-next-f6s0.20.13 / .20.9), not the census register.",
+   "resolution_evidence": "docs/npc-service-paired-observations-20261130.json case escha-missing-map-line; artifacts/portal-survey-portal/branches-zitah; rows in docs/parity-scorecard.json (bead kuluu-next-f6s0.20.9).",
+   "alias_sample": "transport: Zi’Tah and Ru’Aun Eschan Portal preview without the zone map key item"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: kind 0x3E consumer not located",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-f6s0.30.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8-w72): Selbina dock window, boarding at departure inside cuboid 485 and ride to Mhaura paired and matched; remainder in the residual gap below",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "transport: Selbina ferry boarding inside area 485 departs at the end of the docked window and zones to Ship bound for Mhaura",
+    "transport: Selbina ferry ride from Ship bound for Mhaura (221) arrives in Mhaura (249) after about 900 s"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry and airship route spline playback (kind 0x3E): in-cutscene interpolation, airship routes and cabin rows",
+   "basis": "Residual of the Ferry and airship route spline playback gap after the paired Selbina boarding and ride (survey-f8a8-w72).",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-f6s0.30.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open: survey-f8a8-w72 2026-12-02: boarding and ride timeline paired; the 0x3E spline interpolation inside the departure and arrival cutscenes, airship routes and cabin and route-chart rows are not paired (needs: kuluu-next-f6s0.30.1) | survey-5ef9-w69 2026-12-04: second Selbina to Mhaura crossing; ship has no 0x00E entity in zone 221 (client-side path), no reference ride frame could be captured (capture_windows wrote no frames); needs a reference screenshot route, docs/ferry-paired-observations-survey-5ef9-w69-20261204.json (needs: kuluu-next-f6s0.30.1)",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial",
+    "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md.",
+    "staging": "Reference frames during the 900 s ride: scripts/pointer_window.py capture --pid <ref pid> --out f.png (screencapture -l, topmost-checked; capture_windows.py wrote zero frames for pid targets in w69); Kuluu: capture_keydrive.py at the same instants."
+   },
+   "scorecard_rows": [],
+   "residual_of": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura"
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship timetable attendants: San d'Oria and Kazham clock-driven terminals, Bastok Bruno, Windurst Martin and phase edges",
+   "basis": "Residual of the airship attendant gap after Bodaway, Kameel and Aigneis were paired (survey-a0a0-w37 2026-12-04).",
+   "existing_row": null,
+   "reachability": "Louis.lua (event 763) and Kameel.lua (event 193) pass only a seconds value as param 0, so the arrival, docked and imminent branching is client-side (inference). I did not find attendant NPCs for Port Bastok or Kazham in the LSB lists I scanned. Those two are unknown and need a live-image check.",
+   "owner_bead": "kuluu-next-f6s0.30.6.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-a0a0-w40); matched: Bruno, Martin, minute edges, Louis, Nazar, Majjih, Shey; different needs-fix: no-zone !addtime and exact edge second (kuluu-next-f6s0.30.6.2)",
+   "evidence": "Paired 2026-12-04: docs/transport-paired-observations-survey-a0a0-w40-20261204.json; drivers artifacts/airship-w40/keep/.",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "reachable_on_xi_trial": "yes: port attendants scripted (Port San d'Oria Louis paired).",
+    "provider": "reachable-with-staging"
+   },
+   "residual_of": "transport: Airship timetable attendants: Port Bastok Bodaway and Port Windurst Kameel and Aigneis reports at each phase",
+   "scorecard_rows": [
+    "transport: Port Bastok Bruno: arrival soon, docked, departure soon and wrap reports",
+    "transport: Port Windurst Martin: arrival, docked, soon and wrap reports",
+    "transport: Port Bastok Bruno and Port Windurst Martin: first docked and first departed minute edges",
+    "transport: Port San d'Oria Louis and Nazar: arrival, docked, soon and wrap reports after zone-in",
+    "transport: Kazham Majjih Bakrhamab and Shey Wayatih: arrival, docked, soon and wrap reports after zone-in",
+    "transport: Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change",
+    "transport: Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship timetable attendants: reference clock offset and exact edge second at the 0x83 terminals",
+   "basis": "Residual of the airship residual gap (survey-a0a0-w40 2026-12-04): edge samples show the reference ahead of the server phase by a few seconds, the exact offset is not isolated.",
+   "existing_row": null,
+   "reachability": "Port San d'Oria Louis and Kazham Majjih on a local lock server.",
+   "owner_bead": "kuluu-next-f6s0.30.6.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: needs a reference clock readback, then the exact edge second",
+   "scorecard_rows": [],
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json"
+  }
+ ]
+}

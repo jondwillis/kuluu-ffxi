@@ -1,0 +1,268 @@
+{
+ "gaps": [
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Receive: eight occupied slots queue incoming parcels until reopened after Take",
+   "basis": "docs/feature-census-system-messages.json message.delivery",
+   "existing_row": "delivery: Delivery Box Receive: eight occupied slots queue incoming parcels until reopened after Take",
+   "reachability": "The full box and queued parcel activation were compared. Separate backlog notice or queue exhaustion remains open.",
+   "owner_bead": "kuluu-next-f6s0.28.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "delivery: Delivery Box Receive: eight occupied slots queue incoming parcels until reopened after Take"
+   ],
+   "evidence": "docs/delivery-capacity-observations-20261122.json. Both clients displayed eight active Hatchets and kept incoming gil and Flour pending. Taking one parcel left its slot empty. Reopening exposed the older gil, then Flour after gil was taken. The separate hard-backlog/queue-exhaustion trial remains open under kuluu-next-f6s0.28.3."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box: hard backlog notice and queue exhaustion",
+   "basis": "docs/feature-census-system-messages.json message.delivery",
+   "existing_row": null,
+   "reachability": "The full box and queued parcel activation were compared. Separate backlog notice or queue exhaustion remains open.",
+   "owner_bead": "kuluu-next-f6s0.28.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case delivery-cap",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "reachable_on_xi_trial": "yes: 128-slot fixture recorded in kuluu-next-f6s0.28.3 with reference refusal."
+   },
+   "scorecard_rows": [
+    "delivery: Delivery Box Send at the backlog cap: server admission, wallet hold and reclaim",
+    "delivery: Delivery Box Send at the backlog cap: refusal line, canceled label and reclaim line"
+   ]
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery: send gil and the recipient's gil receipt",
+   "basis": "docs/delivery-capacity-observations-20261122.json",
+   "existing_row": "delivery: Delivery Box Send: stage and submit seven gil to a named player",
+   "reachability": "Both players sent and received seven gil. The presentation difference has its own scored row.",
+   "owner_bead": "kuluu-next-f6s0.28.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-22",
+   "scorecard_rows": [
+    "delivery: Delivery Box Send: stage and submit seven gil to a named player",
+    "delivery: Delivery Box Receive: claim player-sent gil and credit the exact amount"
+   ],
+   "evidence": "docs/delivery-capacity-observations-20261122.json. Both players sent seven gil, reserved it when staged, submitted without a second wallet deduction, and credited exactly seven to the recipient."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Mark items that can be delivered to another character on the same account",
+   "basis": "Square Enix June 2024 update and official retrospective: https://www.playonline.com/pcd/topics/ff11us/2406/development.html and https://www.playonline.com/pcd2/topics/ff11eu/detail/22232/detail.html. Retail lead only; verify the pinned build.",
+   "existing_row": null,
+   "reachability": "The icon is client-side, driven by item flags. Kuluu already draws it as Badge::Alt (item flag 0x0010, art 842). Official sources confirm the June 2024 icon is labelled Alt: https://forum.square-enix.com/ffxi/threads/61799. Needs two same-account characters and per-surface comparison.",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Items menu detail card badges paired through its three scorecard_rows (Alt-only matched; Alt/Rare/Ex order and augmented-item Alt gate different needs-fix kuluu-next-zdd.116). Residuals: the other cards and the delivery send list. | Earlier: partial: survey-5ef9-w4 2026-12-03: needs kuluu-next-558 removed: kuluu-next-558 is the observation Bead for these same surfaces (a verify task with no Kuluu change to wait for); the trial is the work, so it does not block it. Trial route: two same-account characters, Rare/Ex/Alt items, open each card in both clients. | Earlier: partial: 2026-12-02 (survey-f8a8-w58) Items-menu detail card paired: Alt-only matched; order (Alt, Rare, Ex) and augmented-item Alt gate different, needs-fix kuluu-next-zdd.116. Auction, Check, Delivery, Shop and Equipment cards and the delivery send list still unpaired (kuluu-next-558) | Earlier: partial: static rule and surface paths recorded (docs/item-badge-research-20261202.md, zz35 be97ac0f, zz38 424092c6); paired trial on kuluu-next-558 open",
+   "reason": "The update adds an icon for items deliverable to another character on the same account. Identify each reference surface, compare eligible and ineligible items, and inspect the item state after opening and cancelling delivery.",
+   "evidence": "Official retail feature lead only. No pinned reference observation or paired current-source Kuluu capture is recorded.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "reachable_on_xi_trial": "yes for the marker: client-side presentation driven by item flags; needs two characters on one account.",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "delivery: Items menu detail card: Alt badge alone on an Alt-only item ('A' egg)",
+    "delivery: Items menu detail card: Alt, Rare, Ex badge order on a Rare, Ex, Alt item (Jeunoan tree)",
+    "delivery: Items menu detail card: badges on an augmented Ex item (Regular Maze Monger ball)"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
+   "basis": "Residual of 'Mark items that can be delivered to another character on the same account' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "delivery: Mark items that can be delivered to another character on the same account",
+   "reachability": "Two same-account characters with Rare/Ex/Alt items; open each card in both clients (verify Bead kuluu-next-558).",
+   "state": "scored: partial, badge order different needs-fix (kuluu-next-zdd.116) 2026-12-03 (survey-5ef9-w16).",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "delivery: Equipment detail card badges (Alt, Ex)",
+    "delivery: Check detail card badges (Alt, Ex on Aspir Knife)",
+    "delivery: Shop, Auction and Delivery detail cards: single-badge and Alt+Ex presence",
+    "delivery: Shop detail card badge order on Rare plus Alt items (Seal of Genbu, Jeunoan tree)",
+    "delivery: Auction detail card badge order on a Rare plus Alt item (Seal of Genbu)",
+    "delivery: Delivery detail card badge order on Rare, Alt items (Seal of Genbu, Jeunoan tree)"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Aug and Tmp badges on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w16 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
+   "reachability": "xi-trial: stage an augmented item (exdata) and a temporary item on a leased character; open each card in both clients.",
+   "state": "scored: partial 2026-12-03 (survey-5ef9-w27): Aug badge different needs-fix (kuluu-next-zdd.116) on Equipment, Check, Shop and Delivery cards. Residual: Aug on the Auction card and Tmp on all five cards.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "delivery: Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w27 paired the Aug part 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Aug and Tmp badges on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "reachability": "Auction sell list with an augmented item (fixture of w27: extdata 02 03 01 50 in slots 8-11) in both clients. Tmp needs a temporary-container item; no durable staging route found (research says the five cards never pass container 3), so it needs a GM route such as addTempItem or stays static.",
+   "state": "scored: Aug on the Auction card different needs-fix (kuluu-next-zdd.116); Tmp split to a residual 2026-12-03 (survey-5ef9-w46).",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes for Aug; unknown for Tmp"
+   },
+   "scorecard_rows": [
+    "delivery: Auction sell list detail card: Aug badge on augmented Aspir Knife",
+    "delivery: Auction sell list: augmented non-Ex Bronze Cap greyed"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Tmp badge on the Auction detail card",
+   "basis": "Residual after survey-5ef9-w46 paired the Aug part on the Auction card 2026-12-03.",
+   "existing_row": null,
+   "reachability": "Paired: !addtempitem 5431 1 on both clients, Auction Sell list; the list never shows the temporary item.",
+   "state": "scored 2026-12-04 (survey-5ef9-w82)",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "unknown"
+   },
+   "reason": "Static research (docs/item-badge-research-20261202.md, 0x1013f600 section and delivery notes): the Tmp mode is set only when the detail window carries container 3. The five cards pass container byte 0 or an equipment slot, so Tmp never applies on them. The Tmp badge itself is paired on the Items card (scorecard row 'Temporary items listed first in the Items window with the Tmp badge'). Not live-observed on the five cards (survey-5ef9-w82 chose the static conclusion rather than a GM staging trial).",
+   "evidence": "docs/delivery-paired-observations-survey-5ef9-w82-20261204.json",
+   "scorecard_rows": [
+    "delivery: Auction sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge"
+   ],
+   "residual_of": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards"
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Equipment list: an Ex item above the character's level (Agni's Staff at level 21) is listed greyed in the reference and omitted in Kuluu",
+   "basis": "Residual after survey-5ef9-w16 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
+   "reachability": "xi-trial: level 21 character holding Agni's Staff; open Equipment > main slot list in both clients; confirm the level filter rule.",
+   "state": "scored: Agni's Staff plus Condemners and Mighty Cudgel listed greyed in the reference and omitted in Kuluu's entered list, different needs-fix (kuluu-next-da43) 2026-12-03 (survey-5ef9-w27).",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "delivery: Equipment main-slot list: above-level items (Condemners, Mighty Cudgel, Agni's Staff at level 21)"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Delivery send list marks items that can be delivered to another character",
+   "basis": "Residual of 'Mark items that can be delivered to another character on the same account' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "delivery: Mark items that can be delivered to another character on the same account",
+   "reachability": "Two same-account characters; open the delivery send list with Alt and non-Alt items in both clients.",
+   "state": "scored: partial, Seal of Genbu greying different needs-fix (kuluu-next-i0cp) 2026-12-03 (survey-5ef9-w16).",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "delivery: Delivery send list greying of Ex and unsendable rows",
+    "delivery: Delivery send list marks an Alt Rare item (Seal of Genbu)",
+    "delivery: Delivery send list marks an Alt item without Rare ('A' Egg) for a recipient on another account"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Delivery send list: Ex-only item (Wing Egg) stays white and NODELIVERY-only item (Bonbori) is grey",
+   "basis": "Residual: w24 static rule (kuluu-next-i0cp) predicts these untested branches; 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
+   "reachability": "xi-trial: !additem 117 and 180 on a leased character; open Delivery Send with a recipient on another account.",
+   "state": "scored: Wing Egg and Bonbori rows inverted in Kuluu, different needs-fix (kuluu-next-i0cp) 2026-12-03 (survey-5ef9-w27).",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "delivery: Delivery send list: Ex-only item (Wing Egg) white and NODELIVERY-only item (Bonbori) grey",
+    "delivery: Delivery send list: augmented non-Ex Bronze Cap greyed"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Delivery send of an Alt item to a character on another account, and Alt items on a second account",
+   "basis": "Residual after survey-5ef9-w16 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
+   "reachability": "xi-trial: two leased accounts; send an Alt item from one to the other in both clients and compare the refusal or acceptance text.",
+   "state": "scored: Alt send to another account refused silently in both, matched 2026-12-03 (survey-5ef9-w46).",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "delivery: Delivery send of an Alt item ('A' Egg) to a character on another account is refused silently"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Tmp badge on the Shop, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w82 paired the Auction part 2026-12-04.",
+   "existing_row": null,
+   "residual_of": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "reachability": "Staging works: !addtempitem 5431 1 (both clients print 'Obtained: Dusty potion.'). Needs, per card: Shop sell list at a shop NPC (a !gotoname target of a shop NPC in Southern San d'Oria); Delivery send list inside the Mog House (temporary rows may be listed there); Check needs a second logged-in character checking the staged one (equipment only); Equipment card never lists container 3 per static research. Static research (docs/item-badge-research-20261202.md) predicts no Tmp on any of them.",
+   "state": "partial: survey-solo-w3 2026-12-04: Mog House Delivery > Send reached in both clients with a temporary Dusty potion (!addtempitem 5431 1, 'Obtained: Dusty potion.' in both); the Recipient field takes no typed name through the control keys (Enter on it does nothing in the reference), so the send item list never opened and no card was seen. Stopped at the setup failure. Next: a reference text-entry driver for the recipient field (SDL text events through lua, as the 2026-12-03 w46 session used) or a recipient preset; then read the list for a Dusty potion row. Shop sell list not tried. | Earlier: open: residual split 2026-12-04 (survey-5ef9-w82); Auction part paired and matched.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!addtempitem 5431 1 on a leased pair, then open each list."
+   },
+   "needs": "kuluu-next-e4n2"
+  }
+ ]
+}

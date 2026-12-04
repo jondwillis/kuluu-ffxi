@@ -1,0 +1,241 @@
+{
+ "gaps": [
+  {
+   "family": "targeting",
+   "scenario": "Function keys F1-F6 select self/party; F7/F8/F10 no-target routes and F9/F11 two-party alliance selection",
+   "basis": "knowledge of the retail client; docs/feature-census-bindings.json",
+   "existing_row": "targeting: F7, F8 and F10 select a target from no target",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-m3lx",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "targeting: F1 selects self",
+    "targeting: F2-F6 select party members in list order",
+    "targeting: F7, F8 and F10 select a target from no target",
+    "targeting: Two-party alliance: F9 selects an own-party member and F11 selects the other leader"
+   ],
+   "evidence": "knowledge of the retail client; docs/feature-census-bindings.json; November paired rows document F1 self, F2-F6 party order, solo F7/F8/F10 selection, and two-party alliance F9/F11. The owner Bead kuluu-next-m3lx records the separate three-party and F10 limits."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/assist <name>: takes the player's target and the refusal when they have none",
+   "basis": "docs/feature-census-commands.json /assist",
+   "existing_row": "slash-commands: /assist with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "targeting: /assist <name>: takes the engaged player's battle target",
+    "targeting: /assist <name> when the player has no battle target"
+   ],
+   "evidence": "docs/feature-census-commands.json /assist; exact candidate branches are covered by linked paired scenarios and their recorded reason classes."
+  },
+  {
+   "family": "targeting",
+   "scenario": "<bt> battle target and <lastst> last sub-target in commands",
+   "basis": "knowledge of the retail client; docs/feature-census-commands.json uncovered placeholders",
+   "existing_row": "targeting: Sub-target cursors: <st>, <stpc>, <stnpc>, <stal>",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "reachable_on_xi_trial": "yes: <bt> needs an engaged mob, <lastst> needs a previous sub-target pick"
+   },
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst, l-i-bt",
+   "scorecard_rows": [
+    "targeting: <bt> in action commands (/check <bt>, /ma \"Dia\" <bt>) acts on the battle target",
+    "targeting: <lastst> in /check and <bt>/<lastst> expansion in /echo text"
+   ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Auto-target after the battle target dies (with Auto-target ON)",
+   "basis": "docs/feature-census-october-config-controls.json",
+   "existing_row": "targeting: Auto-target after the battle target dies (Auto-target default ON)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "targeting: Auto-target after the battle target dies (Auto-target default ON)"
+   ],
+   "evidence": "docs/feature-census-october-config-controls.json; paired scenario coverage and evidence are recorded in targeting: Auto-target after the battle target dies (Auto-target default ON) (artifacts/parity-survey-61fc/g2/pairs/a2.png, artifacts/parity-survey-61fc/g2/pairs/dt2.png, artifacts/parity-survey-61fc/g2/notes.md)."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target lost when the target leaves range or zone; target box closes",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Target/status stack (target-loss partial)",
+   "existing_row": "targeting: Target lost when the targeted player leaves range or the zone: Target box closes",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "targeting: Target lost when the targeted player leaves range or the zone: Target box closes"
+   ],
+   "evidence": "knowledge of the retail client; docs/ui-menu-inventory.md Target/status stack (target-loss partial); paired scenario coverage and evidence are recorded in targeting: Target lost when the targeted player leaves range or the zone: Target box closes (artifacts/parity-survey-61fc/g2/pairs/tl34.png, artifacts/parity-survey-61fc/g2/pairs/tl78.png)."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget: focus target set and its indicator",
+   "basis": "docs/feature-census-commands.json /focustarget; docs/feature-census-menu-data.json menu-data.party-applications (focus target)",
+   "existing_row": "slash-commands: /focustarget with no argument, outdoors",
+   "reachability": "client-local; the only open item is the reference indicator, which needs a live look",
+   "owner_bead": "kuluu-next-f6s0.57",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "reachable_on_xi_trial": "yes: client-local target state",
+    "provider": "client-local"
+   },
+   "evidence": "Existence settled: build/game-installs/30261102_0/FFXiMain.dll (SHA-256 d809ebe3...) offsets 0x2d991 ('focustarget') and token strings <focust>, <fthpp>, <ft> at 0x2f200-0x2f230. Row '/focustarget with no argument' covers readback only.",
+   "scorecard_rows": [
+    "targeting: /focustarget: focus target set and its indicator"
+   ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst: movement increment and its effect on an active ground target",
+   "basis": "docs/option-command-observations.json groundtargetst readback, setter and clamp",
+   "existing_row": "slash-commands: /groundtargetst with no argument, outdoors",
+   "reachability": "client-local; the setting is the sub-target/ground cursor step (default 10, clamp 1..100), so no GEO spell is required",
+   "owner_bead": "kuluu-next-f6s0.37",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): bare echo and alias, argument parse, tap, hold, Alt, Tab, range clamp, camera direction and cast offset paired through its nine scorecard_rows (one matched, eight different or missing needs-fix; gts-1..11 and gts-13 scored 2026-12-02). Residual: slope snap (gts-12). | Earlier: partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open | survey-f8a8-w61 2026-12-02: not attempted this session; gts-12 still open",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
+    "provider": "client-local"
+   },
+   "evidence": "Row '/groundtargetst with no argument' covers readback only.",
+   "scorecard_rows": [
+    "targeting: /groundtargetst bare echoes the increment (default 10) and /gtst is an alias",
+    "targeting: /groundtargetst argument parse: leading digits, 32-bit wrap, clamp 1..100",
+    "targeting: Ground-target point: one Ctrl+arrow tap moves the point by increment x 0.02 yalm along camera forward",
+    "targeting: Ground-target point: held Ctrl+arrow repeats (10, 24, 52 yalm at 0.5, 1, 2 s, increment 100, 30 FPS)",
+    "targeting: Ground-target point: Alt+arrows move the point like Ctrl+arrows; plain arrows change sub-target",
+    "targeting: Ground-target point: Tab retargets another entity and reseeds the point",
+    "targeting: Ground-target point: no client range clamp (74 yalm offset sent and accepted)",
+    "targeting: Ground-target point: movement direction follows the camera bearing",
+    "targeting: Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm"
+   ]
+  },
+  {
+   "family": "targeting",
+   "owner_bead": "kuluu-next-f6s0.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ground-target point snaps to sloped ground (gts-12)",
+   "basis": "Residual of '/groundtargetst: movement increment and its effect on an active ground target' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "targeting: /groundtargetst: movement increment and its effect on an active ground target",
+   "reachability": "Client-local: open the cursor with /ma \"Geo-Regen\" <st> on a sloped surface and move the point; earlier runs reached no slope and the marker read only as a large ring.",
+   "state": "scored 2026-12-03 (survey-5ef9-w35): reference Y offset terrain-snapped on La Theine slope, Kuluu has no ground cursor",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes (needs a zone with a visible slope)"
+   },
+   "scorecard_rows": [
+    "targeting: Ground-target point snaps to sloped ground (Y offset follows terrain)"
+   ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target <name> and /targetpc with a name argument",
+   "basis": "docs/feature-census-commands.json /target",
+   "existing_row": "slash-commands: /target with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "reachable_on_xi_trial": "yes: needs a named PC"
+   },
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
+   "scorecard_rows": [
+    "targeting: /target <name>: PC names select; NPC and mob names select nothing",
+    "targeting: /targetpc <name> selects the named PC"
+   ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Shift+Tab (or reverse key) cycles targets in reverse order",
+   "basis": "The official Square Enix Basic Actions guide lists Tab or numeric keypad 0 for target cycling, but does not establish reverse cycling (https://www.playonline.com/ff11newplayer/tips/en/list.html). Verify Shift+Tab in the pinned client.",
+   "existing_row": "targeting: Tab cycle set and order after the first press",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-nhp9",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "reachable_on_xi_trial": "yes: several mobs nearby"
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h18",
+   "scorecard_rows": [
+    "targeting: Shift+Tab cycles targets in reverse order"
+   ]
+  },
+  {
+   "family": "targeting",
+   "basis": "Official Square Enix FFXI PC Manual, Game Controls; docs/feature-census-bindings.json. Paired three-party trial remains absent.",
+   "owner_bead": "kuluu-next-m3lx",
+   "priority": 1,
+   "confidence": "exists",
+   "scenario": "Function-key alliance selection in a three-party alliance",
+   "reachability": "reachable: three-party alliance on LSB; owner in_progress, so comment only",
+   "state": "scored 2026-12-01 (survey-e1c4-wb): reference F11 and F12 select allied-party leaders, F10 selected an NPC, F9 nothing; Kuluu selects nothing. Owner kuluu-next-m3lx stays open.",
+   "reason": "The manual documents F9 as nearest PC, F10 as first local-party member, and F11/F12 as first members of the allied parties. The stored pair covers two parties only; a three-party pinned-reference/Kuluu pair is still required.",
+   "residual_of": "F1-F6 select self and party members; F9-F11 alliance members",
+   "related_rows": [
+    "targeting: F1 selects self",
+    "targeting: F2-F6 select party members in list order",
+    "targeting: F7, F8 and F10 select a target from no target",
+    "targeting: Two-party alliance: F9 selects an own-party member and F11 selects the other leader"
+   ],
+   "evidence": "Official manual: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf. Two-party evidence: docs/target-status-paired-observations-20261120.json and artifacts/parity-survey-e366p/b18/pairs/al-*.png. Current Kuluu key model: kuluu-render/src/keybinds/mod.rs:50-57 and kuluu-render/src/keybinds/presets.rs:73-79; this source evidence does not settle the paired row.",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "reachable_on_xi_trial": "yes: alliances form on LSB",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "targeting: Targeting: F9-F12 in a three-party alliance (own party, two allied parties)"
+   ]
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "scored 2026-12-02 (survey-e1c4-zz73): status 0 and Type 7 matched; status 7 gate needs-fix. Kuluu was selected by name; a /targetnpc selection re-trial will test the Type gate. | Earlier: open",
+   "scorecard_rows": [
+    "world-render: ??? marker models 2423, 52 and 1336 at status 0 (Type 2): drawn and selectable as '???' (synthetic provider, not LSB-produced behaviour)",
+    "world-render: ??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
+    "world-render: ??? marker with look kind 6 (reference Type 7): sparkle drawn, '???' selectable with an HP bar (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "family": "targeting",
+   "scenario": "Marker-class models hidden or untargetable at entity status 2 or 7",
+   "basis": "docs/temenos-qqq-marker-research-20261202.md (zz50 a703126e) static",
+   "reachability": "0x00E injection on the lock server",
+   "owner_bead": "kuluu-next-fk50.46.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "synthetic-provider"
+   }
+  }
+ ]
+}

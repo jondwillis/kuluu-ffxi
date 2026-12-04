@@ -1,0 +1,787 @@
+{
+ "gaps": [
+  {
+   "family": "communication",
+   "scenario": "/sea all and /sea <job> <level range> argument forms",
+   "basis": "docs/feature-census-commands.json /search /sea",
+   "existing_row": "slash-commands: /sea, outdoors, no party or linkshell",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.52",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "communication: /sea all and /sea <job> <level range>: result line and Search Results window"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-14); ref2/sa1rc.png, sa2rc.png, sa3rc.png; nat2/sa1nc.png."
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist: /blist add <name> hides say/tell; /blist opens the Blacklist window list",
+   "basis": "docs/feature-census-layout-data.json blklist, blkmain; docs/feature-census-system-messages.json message.friends-chat",
+   "existing_row": "slash-commands: /blacklist with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.7",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "communication: Blacklist: /blist add <name> hides that player's say and tell; Blacklist window list",
+    "slash-commands: /blacklist with no argument, outdoors"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-15); ref2/bl1c.png; nat2/bl3nc.png; docs/slash-command-november-retrial-observations.json."
+  },
+  {
+   "family": "communication",
+   "scenario": "Communication submenu: remaining rows beyond Emote List and Friend List",
+   "basis": "docs/ui-menu-inventory.md 2/10 'remaining reference branches unobserved'",
+   "existing_row": "root-menu: Root menu row Communication",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-gw6l",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "communication: Communication submenu: rows (the reference has only Friend List and Emote List)"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png; artifacts/communications-568a/kuluu-communication.png."
+  },
+  {
+   "family": "communication",
+   "scenario": "Paired own-view motions for /bow, /cheer, /doubt, /shocked, /huh and /hurray",
+   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'",
+   "existing_row": "communication: Emote /bow and /cheer: text lines and a visible motion, own and seen by another player",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "communication: Emote /bow and /cheer: text lines and a visible motion, own and seen by another player",
+    "communication: Emote body motions for /doubt, /shocked, /huh and /hurray"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-17); artifacts/parity-survey-e366/g17/{r1,n1}/e-*.png; sheets S1-S3.png T1-T6.png sheet-doubtb.png."
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
+   "basis": "docs/feature-census-menu-data.json menu-data.linkshell",
+   "existing_row": "communication: Linkshell naming form: name field, R G B sliders, OK, Cancel",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-mwmc.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "communication: Linkshell: create a linkshell from the NPC-bought item through to first equip"
+   ],
+   "evidence": "artifacts/rtcomm/21-ok.png, 22-named-list.png, 24-equipped.png, 31-pearl-added.png, 39-no2.png; reference pin 4cb22de, game 30261102_0; Kuluu 505a8fd2."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results: selecting the self result opens Options and Escape returns to results",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Player Search",
+   "existing_row": "menus-level-2: Search > Area results",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "communication: Search Results: selecting the self result opens the row Options menu"
+   ],
+   "evidence": "artifacts/survey-c79a/search/row-menu.png, row-return.png; artifacts/parity-survey-61fc/g1/sa1nc.png."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search criteria list and Name editor; /sea result line and Search Results window",
+   "basis": "docs/feature-census-menu-data.json; docs/ui-menu-inventory.md Player Search",
+   "existing_row": "menus-level-2: Search > Area results",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "communication: Search: criteria menu rows and the Name editor (field with OK and Cancel)",
+    "communication: /sea all and /sea <job> <level range>: result line and Search Results window"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-14, b1-20); ref2/se3c.png, sn1c.png, sa1rc.png, sa2rc.png, sa3rc.png; nat2/sk2c.png, sk4c.png, sa1nc.png."
+  },
+  {
+   "family": "communication",
+   "scenario": "Targeted emotes (/wave <t>): target-specific chat text and facing readback",
+   "basis": "knowledge of the retail client; docs/feature-census-emotes.json",
+   "existing_row": "communication: Targeted emotes (/wave <t>): text names the target and the character turns",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "communication: Targeted emotes (/wave <t>): text names the target and the character turns"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-21); ref2 chat_log mode 15; nat2/we1nc.png. Both clients printed the target-specific line; heading readbacks were unchanged."
+  },
+  {
+   "family": "communication",
+   "scenario": "/anon on: job hidden in search and Check, anon marker",
+   "basis": "docs/feature-census-commands.json /anonymous",
+   "existing_row": "commands: /anon toggle line 'Your character information is now shown.'",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.34",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)"
+   },
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case search",
+   "scorecard_rows": [
+    "communication: /anon changes another player's nameplate and Check information",
+    "communication: /anon on: Search Results list the player as '[ / ]' with a '?' icon, and job searches exclude the player"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "/away and /online presence: visible status for others",
+   "basis": "docs/feature-census-commands.json /away /online",
+   "existing_row": "slash-commands: /away with no argument, outdoors",
+   "reachability": "retail service only (PlayOnline)",
+   "owner_bead": "kuluu-next-1yjl.34",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "partly: /away and /online flags reach other clients on LSB (row unverified); PlayOnline presence is out of scope"
+   },
+   "evidence": "2026-11-28 survey-8409-a paired trial in both client roles (docs/displayhead-mount-doom-paired-observations-20261128.json away_observer): the observer's world marker changes on /away and restores on /online in both clients. Friend List and PlayOnline presence are separate gaps (kuluu-next-gw6l).",
+   "scorecard_rows": [
+    "communication: /away and /online change another player's world nameplate marker"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid on: outside aid from non-party players refused, mode query line",
+   "basis": "docs/feature-census-system-messages.json message.blockaid",
+   "existing_row": "slash-commands: /blockaid with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.34",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: xi_map contains /blockaid handling strings"
+   },
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case blockaid",
+   "scorecard_rows": [
+    "communication: /blockaid on: a non-party Cure is refused with caster and target lines; /blockaid off allows it again"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote <job> motion with the job prop",
+   "basis": "docs/feature-census-system-messages.json message.appearance (job-emote restrictions)",
+   "existing_row": "slash-commands: /jobemote with no argument, outdoors",
+   "reachability": "!changejob and Job Gesture KIs; server rejects locked jobs silently",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "reachable_on_xi_trial": "yes: emotes are server-relayed; job via !changejob",
+    "provider": "reachable"
+   },
+   "evidence": "Row '/jobemote with no argument' (matched) covers readback only. | docs/emote-chair-pointer-paired-observations-20261201.json gap 2; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "scorecard_rows": [
+    "communication: /jobemote war, thf, blm and rdm: text lines in both directions",
+    "communication: /jobemote war, thf, blm and rdm: pose and prop effect, own and observer view"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "/sitchair <n>: chair prop and seated pose, refusal without the chair",
+   "basis": "docs/feature-census-system-messages.json message.appearance (chair ownership)",
+   "existing_row": "slash-commands: /sitchair with no argument, outdoors",
+   "reachability": "!addkeyitem 2834 vs none; LSB falls back to chair 0, never refuses",
+   "owner_bead": "kuluu-next-1yjl.11.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "reachable_on_xi_trial": "yes: xi_map contains sitchair strings; chairs are key items/furnishings",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Reference on xi-trial sends chair ID 9 in both cases: without key item 2834 the provider yields ordinary chair status 63; with it, Leaf Bench status 72. Server controls fallback, so retail refusal remains unverified. Kuluu test binary source identity and fixture settings were not qualified for a parity decision. See kuluu-next-1yjl.11.1.1 for captures, cleanup and next paired check. Existing /sitchair no-argument row does not cover this branch. | docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9); the reference does not refuse without the key item",
+   "scorecard_rows": [
+    "communication: /sitchair 1-7, own view: actor seated on the chair prop with no chat line",
+    "communication: /sitchair, observer view: the other player is drawn seated on the chair prop"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "/upset, /yes and /farewell emotes: text and motion",
+   "basis": "docs/feature-census-commands.json (no scorecard row)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: emotes are server-relayed"
+   },
+   "evidence": "Paired own and observer trials cover /upset, /yes and /farewell and their canonical controls for sampled text and motion classes. Kuluu own /nod required a denser repeat. Timing, targets and other emotes remain open. See kuluu-next-1yjl.54 and artifacts/survey-alias94.",
+   "scorecard_rows": [
+    "communication: /upset and /disgusted: sampled alias motion and text",
+    "communication: /yes and /nod: sampled alias motion and text",
+    "communication: /farewell and /goodbye: sampled alias motion and text",
+    "communication: Emote text for /upset, /yes and /farewell on the sender and the observer",
+    "communication: Own-view motion for /amazed and /farewell in 4.5-6 s bursts"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Another player's search comment shown from the results",
+   "basis": "docs/feature-census-layout-data.json comment, comgenre",
+   "existing_row": "communication: Search > Edit Comment: genre list, subtype list, 3x40 comment box, Escape stores the comment",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "excluded 2026-11-28",
+   "evidence": "Gap text comparison in docs/feature-census-gaps.json; the surviving gap stays open and carries the fixture (xi_search reads seacom_message from accounts_sessions).",
+   "reason": "Duplicate of the gap \"communication: Search Results row actions send Tell, show another player's comment, and invite\", which names the same behavior (showing another player's comment from Search results) under the same owner kuluu-next-zdd.7."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote 'motion' argument (/bow motion) plays the motion without a log line",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.33",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "reachable_on_xi_trial": "yes: emotes are server-relayed"
+   },
+   "evidence": "Paired own and observer motion classes and line absence match in the sampled unengaged /bow motion trial. See kuluu-next-1yjl.53 and artifacts/survey-emote-mode94; other emotes, targets and precise timing remain open.",
+   "scorecard_rows": [
+    "communication: /bow motion plays a bow without a log line"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: reorder entries and persistence",
+   "basis": "docs/feature-census-menu-data.json menu-data.emote (reorder)",
+   "existing_row": "communication: Emote List window",
+   "reachability": "client-local; storage file identified by USER-dir hash diff",
+   "owner_bead": "kuluu-next-9c7g",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-30",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "Reference moved /aim from first to third and retained the order after a normal full relaunch with the same isolated USER. Both launches had live Advanced pages inspected. Kuluu exposed no Manual option, confirming the existing missing row; paired Kuluu relaunch persistence remains open. See kuluu-next-9c7g and artifacts/survey-emote94. Cross-character, other profiles, lobby logout and Settings Management remain unobserved.",
+   "scorecard_rows": [
+    "communication: Emote List: reorder entries and persistence"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List: add a friend, request prompt and online state display",
+   "basis": "docs/feature-census-menu-data.json menu-data.pol-social; docs/feature-census-layout-data.json flistmai, friend, olstat",
+   "existing_row": "communication: Communication submenu: rows (the reference has only Friend List and Emote List)",
+   "reachability": "no-provider (PlayOnline friend service; no LSB packet). No feasible route beyond offline views",
+   "owner_bead": "kuluu-next-gw6l",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "excluded 2026-12-01",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "partly: /server/sql/accounts_friends.sql and xi_map friend strings exist; retail friend requests may involve the account service",
+    "provider": "no-provider"
+   },
+   "evidence": "Friend List rows (To List empty state, Messages header, Online Stat. chooser) are missing/needs-fix; adding a friend is not covered. | docs/two-client-social-paired-observations-20261201.json case friend_list.",
+   "reason": "Split by survey-d4e1. Add a friend and the request prompt are PlayOnline services: the pinned reference Friend List menu has only To List, Messages and Online Stat., with no add control, and no local server provides the service. The online state part is scored as the separate gap 'Friend List: online state chooser and empty To List'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: Pearlsack and member rank display, and giving a pearl to another player",
+   "basis": "docs/feature-census-menu-data.json menu-data.linkshell (member rank, pearl creation)",
+   "existing_row": "communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl",
+   "reachability": "reachable: LSB 0x077 PearlToSack/SackToPearl (rank-checked) and 0x071 for pearlsack kicks",
+   "owner_bead": "kuluu-next-mwmc.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-01",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: linkshells (/server/sql/linkshells.sql) and pearls work; /l chat matched",
+    "staging": "Two leased characters; owner creates a shell and pearlsack; trade a pearl to the other; open Link List to compare rank display.",
+    "kuluu_state": "partial: text_input/linkshell.rs and hud/linkshell.rs",
+    "provider": "reachable",
+    "client_contract": "Rank changes run through the server (ipc LinkshellRankChange). Kuluu's linkshell slots read InitializedZero in the existing trial, so rank display is blocked until mwmc.6 is fixed."
+   },
+   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "communication: Linkshell: pearl row and pearlsack row menus, and Create Pearl from a Pearlsack",
+    "communication: Linkshell window row order with a linkshell or pearlsack and a linkpearl held",
+    "communication: Linkshell Link List with member rank badges for an equipped shell",
+    "communication: Linkshell: a linkpearl received by player trade is listed, equipped and shows Link List member rows",
+    "communication: Link List member menu rank matrix: owner sees Tell, To Sack, Kick on a pearl holder and Tell, To Pearl, Kick on a pearlsack holder; pearlsack holder sees Tell and dim Kick on owner and self",
+    "communication: To Sack and To Pearl by the owner: menu returns to the Linkshell item list, target's item becomes Pearlsack or Linkpearl and shows it in its own Linkshell window"
+   ],
+   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Menus, rank badges and To Sack/To Pearl/Create Pearl matched with Kuluu as owner and holder; row order differs (needs-fix); pearl hand-over by trade is its own missing row.",
+   "alias_sample": "communication: Linkshell: pearl row and pearlsack row menus, and Create Pearl from a Pearlsack"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: shell broken by its owner (/breaklinkshell) and the members' pearls",
+   "basis": "docs/feature-census-commands.json /breaklinkshell",
+   "existing_row": "slash-commands: /breaklinkshell, outdoors, no party or linkshell",
+   "reachability": "reachable: LSB breaks shell when the main-shell item is dropped (0x028) or GM !breaklinkshell",
+   "owner_bead": "kuluu-next-1yjl.23",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-01 (survey-485f-h20; covered by rows communication: Linkshell: member broken by the owner sees the kick line and Broken pearls; communication: Linkshell: members of a shell broken by the owner's Drop see 'That linkshell group no longer exists. This item is unusable.' and Broken pearl rows; slash-commands: /breaklinkshell by the shell owner: bare, unknown name and member name; slash-commands: /breaklinkshell, outdoors, no party or linkshell). Earlier: partial: not observed on the shared shell Surveyls by design; scored 2026-12-01 survey-485f-w24 with disposable shells in both directions: owner Drop breaks the shell, members see the error lines and Broken pearlsacks (matched); owner prompts and /breaklinkshell command differ (existing rows, survey-e1c4-wz); GM !breaklinkshell and loose Linkpearl members not run",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: xi_map has /breaklinkshell; GM breaklinkshell.lua also exists",
+    "staging": "Owner with a shell and a member with a pearl; owner '/breaklinkshell'; compare lines and pearl state on both.",
+    "kuluu_state": "unknown/absent (no breaklinkshell in rust)",
+    "provider": "reachable",
+    "client_contract": "Client command likely ends in item drop of shell (inference)."
+   },
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "communication: Linkshell: members of a shell broken by the owner's Drop see 'That linkshell group no longer exists. This item is unusable.' and Broken pearl rows",
+    "communication: Linkshell: owner Drop of the linkshell item: confirmation prompts",
+    "communication: Linkshell: owner Drop of the linkshell item: result line",
+    "slash-commands: /breaklinkshell by the shell owner: bare, unknown name and member name",
+    "communication: Linkshell: member broken by the owner sees the kick line and Broken pearls",
+    "slash-commands: /breaklinkshell, outdoors, no party or linkshell"
+   ],
+   "alias_sample": "communication: Linkshell: member broken by the owner sees the kick line and Broken pearls"
+  },
+  {
+   "family": "communication",
+   "scenario": "Mute list add/remove and effect",
+   "basis": "docs/feature-census-system-messages.json message.assist-moderation (mute-list)",
+   "existing_row": "slash-commands: /mutelist with no argument, outdoors",
+   "reachability": "LSB mute = Assist-channel moderation (mentor MR6+), not personal ignore",
+   "owner_bead": "kuluu-next-1yjl.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "unknown: xi_map has one mutelist string; blacklist table exists",
+    "staging": "Two leased characters; '/mutelist add <name>' if the reference accepts it; observe the muted player's lines; remove.",
+    "kuluu_state": "absent",
+    "provider": "reachable-with-staging",
+    "client_contract": "0x0B7 AddToMuteList; notices MsgStd 311/313 TODO on LSB."
+   },
+   "evidence": "Row '/mutelist with no argument' is missing/needs-fix, readback only. | h7 2026-12-01: Rows record the reference behaviour and the Kuluu gap. The Mute List name add and remove commands are not separately covered.",
+   "scorecard_rows": [
+    "communication: /mutelist add <name> opens Search Results and does not mute the player",
+    "communication: /mutelist opens the Mute List window and /mutelist add takes a name",
+    "chat: Mute list: blacklist add and remove, and suppression of the peer's Say and Tell"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: /mutelist (0x1007ca40) only opens a window and has no add path. Add, remove and suppression belong to /blacklist (0x1007c6c0, C2S 0x03C/0x03D), covered by the listed rows.",
+   "alias_sample": "chat: Mute list: blacklist add and remove, and suppression of the peer's Say and Tell"
+  },
+  {
+   "family": "communication",
+   "scenario": "Polls: /nominate with a question, /vote, tally and closing lines",
+   "basis": "docs/feature-census-system-messages.json message.poll",
+   "existing_row": "slash-commands: /nominate with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: xi_map contains /nominate and vote handling strings"
+   },
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case polls",
+   "scorecard_rows": [
+    "communication: Polls: /nominate question lines, /vote tally, closing results and the no-poll refusal"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Dream Bell pose on a reference listener: a Kuluu performer's /bell c4 seen by a reference observer, plus a /kneel control",
+   "basis": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.dream_bell",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: level 99 staged pair (tp8 used), Dream Bell by SQL on leased characters",
+   "state": "scored 2026-12-03 survey-19ec-em1: Dream Bell 18863 staged by SQL on tp8 (restored). A Kuluu performer's /bell c4 and /bell c5 draw a standing arm-swing on a reference listener, matched against the reference performer on a reference listener; /kneel control crouches. The Kuluu listener's crouch for the reference /bell is the kneel fallback, not the bell pose: different needs-fix, kuluu-next-1yjl.74. Evidence docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell.",
+   "reason": "Closed: no residual.",
+   "residual_of": "Dream Bell: nearby listeners hear the selected pitches only when bell sounds are enabled",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "slash-commands: Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
+    "slash-commands: Dream Bell: a Kuluu performer's /bell c4 and /bell c5 seen by a reference listener, with a /kneel control"
+   ]
+  },
+  {
+   "family": "communication",
+   "basis": "docs/feature-census-layout-data.json blklist, blkmain; docs/feature-census-system-messages.json message.friends-chat",
+   "owner_bead": "kuluu-next-1yjl.7",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Blacklist window removal removes the selected player and restores that player's chat",
+   "reachability": "LSB trial/private, two or more characters",
+   "state": "scored 2026-11-28",
+   "reason": "The evidence covers add/list and window opening only. No paired removal action or restored-chat result is recorded; compare the selected row, later say/tell, and removal feedback using two characters.",
+   "residual_of": "Blacklist: /blist add <name> hides that player's chat; Blacklist window list and removal",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case blacklist",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: /server/sql/char_blacklist.sql"
+   },
+   "scorecard_rows": [
+    "communication: Blacklist: /blist add <name> hides that player's say and tell; Blacklist window list"
+   ]
+  },
+  {
+   "family": "communication",
+   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
+   "reachability": "reachable: 0x05D",
+   "state": "alias 2026-12-02",
+   "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
+   "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
+   "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: emotes are server-relayed",
+    "staging": "Run the remaining 42 emotes on one client with frontal capture; /slap frontal replay.",
+    "kuluu_state": "partial",
+    "provider": "reachable",
+    "client_contract": "Same as above; bell emote needs Dream/Lady Bell weapon."
+   },
+   "scorecard_rows": [
+    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
+    "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
+    "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
+    "slash-commands: /jump with no argument, outdoors",
+    "communication: /jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
+    "communication: /jobemote whm: own-view job emote motion with the bandage prop"
+   ],
+   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: s2c 0x05A handler 0x100a06e0 picks motion from three tables (mounted, chair, normal); ids 15, 17, 23, 27, 28, 30, 69-72 have no motion. /jump is command 0x34, not an emote. Variants are table entries covered by the listed rows.",
+   "alias_sample": "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
+  },
+  {
+   "family": "communication",
+   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Observer view of emote motions beyond /bow and /cheer",
+   "reachability": "reachable: 0x05A relay",
+   "state": "scored 2026-12-03 survey-19ec-em1: the quiet emotes (doubt, shocked, sulk, huh, hurray, slap, jump, jobemote, doze, aim) paired for a reference Galka performer (reference observer and Kuluu observer, 17 to 24 fps reference) and for a Kuluu Galka performer seen by a reference observer; also closes the reference observer of a reference /jump. 3 rows matched (doze, jobemote, Kuluu performer), 5 different needs-fix (beads 1yjl.33, 1yjl.11.1, 1yjl.13). Evidence docs/observer-emotes-em1-paired-observations-20261203.json. Split: isolate the Kuluu observer arm motion seen during a reference no-argument /aim.",
+   "reason": "Closed except the split /aim residual.",
+   "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
+   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view. | survey-19ec-em1 2026-12-03: docs/observer-emotes-em1-paired-observations-20261203.json, artifacts/survey-19ec-em1/cap.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: emotes are server-relayed",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "communication: Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
+    "communication: Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
+    "communication: Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
+    "communication: Observer view of /doze by a reference Galka performer: no visible motion in either client",
+    "communication: Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
+    "communication: Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
+    "communication: Observer view of a no-argument /jobemote by a reference Galka NIN performer: no motion in either client",
+    "communication: Observer view in a reference client of /doubt, /shocked, /sulk, /huh and /hurray sent by a Kuluu Galka performer"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
+   "basis": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4 and tp7 pairs in Bastok Mines, performer in zone before the reference observer logs in",
+   "state": "scored: survey-19ec-am1 2026-12-03. The Kuluu arm motion is a received emote (entity_emoted id 96 starts it; two sends after 15 s idle repeat it; idle control and /doubt show none), not a leftover. The reference observer receives the same 0x05A packet, prints 'Failed to execute command.' and draws nothing. Two needs-fix rows under kuluu-next-1yjl.13. Open: with-bow case, and which side's empty ranged slot triggers the failure. Evidence docs/aim-observer-residual-am1-paired-observations-20261203.json",
+   "reason": "Send /aim from a reference Galka performer twice with 15 s of idle before each send, and log the Kuluu agent socket for received emote events. Compare with a Kuluu idle control.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "communication: Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
+    "communication: Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'"
+   ]
+  },
+  {
+   "family": "communication",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Player Search",
+   "owner_bead": "kuluu-next-zdd.7.3",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Search Results row actions send Tell, show another player's comment, and invite",
+   "reachability": "reachable: LSB xi_search plus 0x06E invite and the normal tell path",
+   "state": "alias 2026-11-30",
+   "reason": "The menu observation does not test Tell delivery, another player's comment display, or an invitation result. Use a valid second character and record each action's state and feedback.",
+   "residual_of": "Search Results row menu: send tell, view comment, invite",
+   "evidence": "The selected result comment branch has paired evidence and its own scorecard row and owner kuluu-next-zdd.7.4. Tell delivery and invitation outcomes remain open. See artifacts/survey-search94 and kuluu-next-zdd.7.3.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: xi_search handles SEARCH_COMMENT (seacom_message)",
+    "staging": "Two leased characters; search for the other; from results send Tell, view comment, invite.",
+    "kuluu_state": "absent: no search result list",
+    "provider": "reachable",
+    "client_contract": "Tell reuses the chat path and Invite sends c2s 0x06E (src/map/packets/c2s/0x06e_group_solicit_req.cpp)."
+   },
+   "scorecard_rows": [
+    "communication: Search result Options displays another player’s registered comment",
+    "communication: Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation"
+   ],
+   "resolution_reason": "Gap evidence ('Tell delivery and invitation outcomes remain open') is stale. The two-client case records Tell pre-fill and delivery ('>>Surveynat : from search') and Invite delivery in the reference; Kuluu lacks the window (missing/needs-fix). The comment branch has its own row. All three named actions are covered.",
+   "resolution_evidence": "docs/two-client-social-paired-observations-20261128.json case search (frames artifacts/survey-8409-e/cases/sea-r-row, sea-r-tellsend, sea-r-invite); rows in docs/parity-scorecard.json (beads kuluu-next-zdd.7.3, kuluu-next-zdd.7.4).",
+   "alias_sample": "communication: Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation"
+  },
+  {
+   "family": "communication",
+   "basis": "docs/feature-census-menu-data.json; docs/ui-menu-inventory.md Player Search",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Search Job and Level criteria editors submit filters and show matching results",
+   "reachability": "LSB trial/private",
+   "state": "scored 2026-11-28",
+   "reason": "Name and command-driven result flows do not exercise Job/Level menu editors or their submissions. Compare both editors, cancel, submit, and matching results.",
+   "residual_of": "Search criteria list and Name editor; /sea result line and Search Results window",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: xi_search filters by mjob and level"
+   },
+   "scorecard_rows": [
+    "communication: /sea <job> <level range> lists only matching non-anonymous players"
+   ],
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case search"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options displays another player’s registered comment",
+   "basis": "Split from Search Results row actions after the paired 2026-11-29 observation.",
+   "reachability": "LSB trial/private; two leased characters and a registered Search comment.",
+   "owner_bead": "kuluu-next-zdd.7.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "scorecard_rows": [
+    "communication: Search result Options displays another player’s registered comment"
+   ],
+   "evidence": "Reference displays the selected comment on each Options open; empty-comment control emits none. Kuluu Search is unsupported, so its downstream comment decoder was not tested. See artifacts/survey-search94 and kuluu-next-zdd.7.4."
+  },
+  {
+   "family": "communication",
+   "scenario": "/bow text emits a line without a bow motion",
+   "basis": "Paired /bow modifier audit, kuluu-next-1yjl.53.",
+   "reachability": "LSB trial/private, two characters",
+   "owner_bead": "kuluu-next-1yjl.53",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "scorecard_rows": [
+    "communication: /bow text emits a line without a bow motion"
+   ],
+   "evidence": "Paired own and observer line and motion class match for sampled unengaged characters. Other emotes and targets remain open; see artifacts/survey-emote-mode94."
+  },
+  {
+   "family": "communication",
+   "scenario": "/bow both emits a line and plays a bow",
+   "basis": "Paired /bow modifier audit, kuluu-next-1yjl.53.",
+   "reachability": "LSB trial/private, two characters",
+   "owner_bead": "kuluu-next-1yjl.53",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "scorecard_rows": [
+    "communication: /bow both emits a line and plays a bow"
+   ],
+   "evidence": "Paired own and observer line and motion class match for sampled unengaged characters. Other emotes and targets remain open; see artifacts/survey-emote-mode94."
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List: online state chooser and empty To List",
+   "basis": "Split from 'Friend List: add a friend, request prompt and online state display' (survey-d4e1 2026-12-01)",
+   "reachability": "LSB trial, one character",
+   "owner_bead": "kuluu-next-gw6l",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "communication: Friend List > Online Stat. chooser (Online, Away, Invisible)",
+    "communication: Friend List > To List empty state ('No friends registered.')"
+   ],
+   "evidence": "Matched rows from docs/two-client-social-paired-observations-20261201.json case friend_list."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions for a Galka performer (/bow /cheer /wave /clap /point /kneel) and the Galka and Tarutaru F local avatar",
+   "basis": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka",
+   "existing_row": null,
+   "reachability": "LSB trial: char_look.race fixture or the tp4 (Galka) and tp6 (Tarutaru) pairs in Bastok Mines",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "scorecard_rows": [
+    "communication: Observer view of /bow by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /cheer by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /wave by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /clap by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /point by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /kneel by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Local avatar race: a character whose server look race is Galka (8) or Tarutaru F (6) draws as that race on its own client"
+   ],
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json: Galka performer seen by reference and Kuluu observers at 20+ fps matches for six emotes; Kuluu local avatar draws race 6 and 8 correctly. survey-emote1."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions for a Tarutaru F performer (/bow /cheer /wave /clap /point /kneel)",
+   "basis": "docs/observer-emotes-paired-observations-20261202.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
+   "state": "scored 2026-12-02 survey-emote2: six Taru F observer emote rows matched in a clean reference setup; the earlier frozen Taru was a race-independent reference render latch (screen-edge clip), scored as an intentional reference-defect row",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "communication: Observer view of /bow by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /cheer by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /wave by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /clap by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /point by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Reference remote player stops redrawing (position and animation) after a setPos that leaves it partly clipped by the left screen edge; Kuluu keeps redrawing"
+   ],
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup and #cases.reference_remote_latch"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions still unobserved by race: /dance and /dance1-4 for Galka and Tarutaru F, Tarutaru M and Mithra remote in the reference, Kuluu performer seen by a reference observer for Galka and Tarutaru",
+   "basis": "docs/observer-emotes-paired-observations-20261202.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
+   "state": "scored 2026-12-02 survey-soc5: /dance and /dance1-4 paired for a Galka performer (reference and Kuluu observers), plain /dance idle in both, and Kuluu Galka and Tarutaru F performers seen by a reference observer; five rows matched. Split: Tarutaru M and Mithra remote seen by the reference need new trial pairs.",
+   "reason": "Provision a Tarutaru M and a Mithra trial pair, then repeat the observer capture for /dance1-4 and the six gesture emotes.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "communication: Observer view of /dance1 to /dance4 by a Galka performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of plain /dance by a Galka performer: no visible motion in either client",
+    "communication: Emote text for /dance, /dance1 to /dance4 on the observer: dances happily, passionate samba, elegant waltz, intricate jig, lively jig",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Galka performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Tarutaru F performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions for a Tarutaru M and a Mithra performer seen in the reference client (/dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel)",
+   "basis": "docs/observer-emotes-soc5-paired-observations-20261202.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: provision_trial_pair.py --race for Tarutaru M (5) and Mithra (7)",
+   "state": "scored 2026-12-03 survey-19ec-soc6: /dance1-4 and the six gesture emotes paired for a reference Tarutaru M performer (reference and Kuluu observers), a reference Mithra performer (reference and Kuluu observers), and Kuluu Tarutaru M and Mithra performers seen by a reference observer; four rows matched. Plain /dance is idle in both. A reference observer moved with setPos latched static until relogged (known render latch). Evidence docs/observer-emotes-soc6-paired-observations-20261203.json.",
+   "reason": "Closed: no residual for these two races.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "communication: Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Tarutaru M performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Tarutaru M performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+    "communication: Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Mithra performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Mithra performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
+   "basis": "docs/aim-observer-residual-am1-paired-observations-20261203.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4/tp7 pairs in Bastok Mines; equip a bow on the performer only, then on the observer only",
+   "state": "scored: 2026-12-03 survey-social-w1 (docs/aim-observer-reference-observer-w1-paired-observations-20261203.json): two reference clients on xi-trial. The reference observer's result follows the performer's bow and ammo only (no bow, bow without ammo, or an observer bow change nothing); with bow and ammo it prints 'readies his weapon.' and draws a bow-aim pose; reference /slap draws no observer arm motion. Kuluu half from w28: line matched with a bow, pose and the no-bow refusal different (three rows under kuluu-next-1yjl.13). Remaining branch split to gap 'Kuluu performer /aim and /slap seen by a reference observer' | earlier: open: split 2026-12-03 survey-19ec-am1 | 2026-12-03 survey-4ce9-w28 (docs/two-client-social-paired-observations-20261203-w28.json case a): reference performer to Kuluu observer only (one reference client at load 15-20). Reference /aim without bow and ammo fails locally (mode 121) yet the server relays emote 96; Kuluu observer plays emote 96 and prints the readies line in every combination (param = bow item id or 65535). Kuluu receives /slap as emote 17. Remaining: a reference observer (second reference client).",
+   "reason": "am1 scored the no-ranged-weapon /aim case only. Reference refusal may depend on the performer's or the observer's ranged slot; em1 /slap arm extension untested as a received emote.",
+   "residual_of": "Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "communication: Observer chat line for a received /aim from a performer with a bow and ammo: 'readies his weapon.' in both clients",
+    "communication: Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow-aim pose with the bow prop, Kuluu raises an arm without a drawn bow",
+    "communication: Observer /aim refusal depends only on the performer's ranged weapon and ammo, not the observer's: reference prints 'Failed to execute command.' and draws nothing with the observer wearing bow and ammo; Kuluu draws the aim pose and prints 'readies his weapon.'"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu performer /aim and /slap seen by a reference observer: what Kuluu sends with and without a bow, and the reference observer's line and pose",
+   "basis": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "xi-trial pair plus a reference observer account; Kuluu performer needs a bow staged by !additem",
+   "state": "scored: 2026-12-03 survey-aim-w7 (docs/aim-observer-kuluu-performer-w7-paired-observations-20261203.json): Kuluu performer, reference observer, xi-trial Bastok Mines. With bow and ammo the Kuluu /aim sends emote 96 param 17174 and the reference observer prints the readies line and draws the bow pose; with no ranged gear param 65535 and the observer prints Failed to execute command. with no motion; untargeted /slap is emote 17 and the observer prints the line with no motion. Three rows matched; the observer reaction to a Kuluu performer equals that to a reference performer. Performer-side difference stays on the existing /aim row | earlier: open: split 2026-12-03 survey-social-w1",
+   "reason": "The reference performer to reference observer matrix is scored. A Kuluu performer's /aim packet (emote id, param) and the reference observer's reaction are unobserved.",
+   "residual_of": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "communication: Kuluu performer /aim with bow and ammo seen by a reference observer: 'readies his weapon.' line and bow-aim pose",
+    "communication: Kuluu performer /aim with no ranged weapon seen by a reference observer: failure line, no motion",
+    "communication: Kuluu performer untargeted /slap seen by a reference observer: line and no motion"
+   ]
+  }
+ ]
+}

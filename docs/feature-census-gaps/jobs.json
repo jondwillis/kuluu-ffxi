@@ -1,0 +1,183 @@
+{
+ "gaps": [
+  {
+   "family": "jobs",
+   "scenario": "Bard: Songs list, song effects and song status icons on party",
+   "basis": "docs/feature-census-battle-messages.json battle-message.job-actions; docs/feature-census-commands.json /song",
+   "existing_row": "jobs: Bard: Songs list, song effects and song status icons on party",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.29.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
+   "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
+   "existing_row": "unsurveyed: Summon an avatar: cast lines, pet model and nameplate",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.22.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Beastmaster: Call Beast (jug pet) and Ready charges",
+   "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
+   "existing_row": "pets: BST Charm on a mob: uses and control lines",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.22.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: !changejob 9; jug pet items; Ready abilities in LSB."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h08",
+   "scorecard_rows": [
+    "jobs: Beastmaster: Call Beast jug pet line",
+    "jobs: Beastmaster: jug pet Ready readies/uses lines name the TP move",
+    "pets: BST jug pet: pet name and HP gauge"
+   ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: learning a spell from a monster ('learns X!')",
+   "basis": "docs/feature-census-battle-messages.json battle-message.learning",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.25.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: BLU learning is server-side in LSB."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h09",
+   "scorecard_rows": [
+    "jobs: Blue Mage: learning a spell from a monster ('learns X!' line)"
+   ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Corsair: Double-Up bust and Quick Draw shot lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.corsair",
+   "existing_row": "jobs: Phantom Roll: roll total, effect and Double-Up log lines",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: COR fixture recorded in artifacts/parity-survey-61fc/w4/notes.md."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h10",
+   "scorecard_rows": [
+    "jobs: Corsair: Quick Draw shot, Double-Up bust and no-roll refusal lines"
+   ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dancer: finishing move count icon and gated actions",
+   "basis": "docs/feature-census-battle-messages.json battle-message.dancer",
+   "existing_row": "jobs: Dancer steps on an engaged target",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: DNC fixture in artifacts/parity-survey-61fc/w8/notes.md."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h11",
+   "scorecard_rows": [
+    "jobs: Dancer: steps, finishing move count icon and gated flourishes",
+    "jobs: Dancer: finishing move icon remaining-time label"
+   ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dragoon: Jump abilities and wyvern breath lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.job-actions",
+   "existing_row": "pets: Call Wyvern: wyvern model appears",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: DRG jumps and wyvern breath in LSB."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h12",
+   "scorecard_rows": [
+    "jobs: Dragoon: Jump and High Jump lines",
+    "jobs: Dragoon: wyvern Healing Breath readies/uses lines"
+   ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancer: Geo spells place a luopan at a target and Full Circle",
+   "basis": "docs/feature-census-menu-data.json menu-data.job-commands",
+   "existing_row": "jobs: Geomancy: luopan model and effect",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: GEO fixture recorded in w4 notes."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h13",
+   "scorecard_rows": [
+    "jobs: Geomancer: Geo spell places a luopan at self or target and Full Circle removes it"
+   ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Job unlock and advanced job quest grants the job in Change Jobs",
+   "basis": "docs/feature-census-progression.json open_controls (job unlocks)",
+   "existing_row": "mog-house: Change Jobs: two-column job grid with levels and ??? cells",
+   "reachability": "reachable-with-staging: LSB job quests call player:unlockJob (e.g. jeuno/Path_of_the_Bard.lua); a GM unlock command may also exist but I did not verify it",
+   "owner_bead": "kuluu-next-v3fs",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "reachable_on_xi_trial": "yes: job unlock quests scripted in LSB; Change Jobs at Mog House.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "mog-house: Change Jobs grid row covers the grid, not the unlock transition. | survey-d4e1 2026-12-01 reconcile: Matched row from docs/events-quests-paired-observations-20261201.json case job-unlock. Quest-driven unlock uses the same server unlockJob update; grid presentation stays with the existing Change Jobs needs-fix rows (f6s0.24.2).",
+   "scorecard_rows": [
+    "mog-house: Change Jobs: a job unlocked by the server appears with its level on the next list open"
+   ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: automaton head/frame selection with elemental capacity",
+   "basis": "docs/feature-census-menu-data.json menu-data.automaton",
+   "existing_row": "jobs: Puppetmaster: Equipment > Automaton attachment screen",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "reachable_on_xi_trial": "yes: PUP and attachments in LSB."
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h14",
+   "scorecard_rows": [
+    "jobs: Puppetmaster: Master/Automaton choice and automaton head/frame elemental capacity"
+   ]
+  }
+ ]
+}
