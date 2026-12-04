@@ -12,8 +12,8 @@ use kuluu_render::hud::dialog::RawEventFrameDiagnosticsPlugin;
 
 use super::{
     camera_trace, debug_heights, dev_diagnostics, entity_list_hud,
-    frame_capture::FrameSequenceCapturePlugin, key_drive::KeyDrivePlugin, perf_hud, screenshot,
-    target_list_hud, AppPhase,
+    frame_capture::FrameSequenceCapturePlugin, key_drive::KeyDrivePlugin, particle_census,
+    perf_hud, screenshot, target_list_hud, AppPhase,
 };
 
 /// Every diagnostics plugin. Disable members to omit their instrumentation.
@@ -234,6 +234,9 @@ impl Plugin for CaptureFacilitiesPlugin {
                 .chain()
                 .run_if(in_state(AppPhase::InGame)),
         );
+        // Not gated on InGame: a census outside the game answers with no generators
+        // instead of leaving the socket waiting for its timeout.
+        app.add_systems(Update, particle_census::answer_particle_census_from_socket);
         app.init_resource::<screenshot::OccludedCapture>()
             .add_systems(
                 Update,

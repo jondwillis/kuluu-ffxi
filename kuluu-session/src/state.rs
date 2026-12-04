@@ -5322,6 +5322,16 @@ pub enum AgentCommand {
         path: Option<String>,
     },
 
+    /// Report the live particle generators with their element counts, as one
+    /// `{"type":"particle_census",...}` line. `id` keeps only generators whose
+    /// four-char id or directory equals it, for example `wata` or `wta4`.
+    /// Read-only harness query. Intercepted by the socket decoder and answered
+    /// by the window host (`crate::debug_control::ParticleCensusReply`).
+    ParticleCensus {
+        #[serde(default)]
+        id: Option<String>,
+    },
+
     /// Queue hex-encoded server-to-client map subpackets, headers included,
     /// for the next received datagram. Verification only: the session rejects
     /// it unless `KULUU_INBOUND_INJECTION=1` (see [`crate::inbound_injection`]).

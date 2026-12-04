@@ -302,6 +302,18 @@ On the Mac mini, `/Volumes/Kuluu/src/xi-ref-fog` holds that build. Lease `build:
 Create `<path>.go` to capture one frame. [The patch README](../../../scripts/reference-patches/README.md#fog-and-light-draw-log) gives the format.
 To read the scene light without a patch, use `xi.memory` at `[0x1065DCBC] + 0x14C`. `docs/scene-light-record-20261203.json` gives the layout.
 
+### Particle elements per generator
+
+Run `python3 scripts/reference_particle_census.py --port PORT --id wata` for live particle counts per generator id.
+It is one read-only `lua` action. It walks the resource handle table and keeps generator chunks (kind 5).
+For each generator it follows the live element list and counts its length.
+`--id` keeps rows whose generator id or parent directory id matches. Omit it for every generator.
+It refuses an unrecorded reference commit, game build, or code signature.
+Each row gives `nodes`, `clones`, `running`, `instances` (running or with elements), `live_particles`, and `first_particle_local`.
+`first_particle_local` is the first element's integrated position vector. Its frame is not yet established.
+The script's `PINS` table holds the offsets and their provenance. The Kuluu counterpart is the agent socket `particle_census` command.
+The census is not yet checked live (kuluu-next-dwfc.12).
+
 ### Chat line and picker input
 
 `keys` and `key` inject DirectInput state only. The chat line reads characters as WM_CHAR and Tab or Backspace as WM_KEYDOWN.

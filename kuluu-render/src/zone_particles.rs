@@ -157,6 +157,7 @@ fn sync_zone_particles(
             directory,
             camera_relative: def.camera_relative,
             dat_offset,
+            name: Some(name),
             ..Default::default()
         };
         let mesh = link_zone_mesh_at(&scopes, dat_offset, &def, &assets, global);
