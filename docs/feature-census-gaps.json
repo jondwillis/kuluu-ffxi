@@ -7077,15 +7077,14 @@
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
     "reachable_on_xi_trial": "yes",
-    "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1.",
+    "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1. reference: scripts/reference_packet_tap.py install --ids 0x00D --payload; Kuluu: KULUU_TRACE_IN_IDS=0x00D map_packet trace.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    },
    "scenario": "Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6",
    "basis": "Residual after survey-5ef9-w49 paired the visible nameplates 2026-12-03.",
    "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
    "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w49); visible plates already scored, packet bytes not captured.",
-   "needs": "kuluu-next-lg9.18.4"
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w49); visible plates already scored, packet bytes not captured."
   },
   {
    "family": "nameplate",
