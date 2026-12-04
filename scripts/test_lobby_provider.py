@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import io
 import json
 import os
 import struct
@@ -37,6 +38,11 @@ def c2s(command, size, fields=()):
         else:
             struct.pack_into(fmt, packet, offset, value)
     return bytes(packet)
+
+
+def view():
+    """A view connection that has sent one client packet, so it knows the session hash."""
+    return {"hash": SESSION}
 
 
 def fixture(**profile):
@@ -201,7 +207,7 @@ class Profiles(unittest.TestCase):
 class LocalAnswers(unittest.TestCase):
     def provider(self, **profile):
         provider = lp.Provider(fixture(**profile))
-        provider.profile(None).roster([lp.decode_entry(upstream_entry(10, 0x10, "Shadecheck"))])
+        provider.profile(None, view()).roster([lp.decode_entry(upstream_entry(10, 0x10, "Shadecheck"))])
         return provider
 
     def test_login_error(self):
@@ -223,7 +229,7 @@ class LocalAnswers(unittest.TestCase):
             "schema": lp.SCHEMA, "worlds": [{"id": 1, "name": "One"}, {"id": 2, "name": "Two"}],
             "accounts": {"*": {"replies": {"name_check": "ok", "register": "ok"},
                                "create": {"world_id": 1, "select_as": "Shadecheck"}}}}))
-        profile = provider.profile(None)
+        profile = provider.profile(None, view())
         profile.roster([lp.decode_entry(upstream_entry(10, 0x10, "Shadecheck")), lp.decode_entry(empty_entry(12))])
         # Reference shapes: 0x22 is 0x60 bytes with the world name at +0x40; 0x21 is 0x90 with the info block.
         check = c2s(0x22, 0x60, [(0x1C, "<I", 12), (0x20, "s", "Newborn"), (0x40, "s", "Two")])
@@ -237,7 +243,7 @@ class LocalAnswers(unittest.TestCase):
         self.assertIsNone(forward)
         self.assertEqual(lp.header(reply), (0x20, 0x03))
         out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster(
-            [upstream_entry(10, 0x10, "Shadecheck"), empty_entry(12)]), {}))
+            [upstream_entry(10, 0x10, "Shadecheck"), empty_entry(12)]), view()))
         self.assertEqual([(e["content_id"], e["name"], e["world_id"], e["world_name"]) for e in out],
                          [(10, "Shadecheck", 0, "Upstream"), (12, "Newborn", 2, "Two")])
         self.assertEqual(out[1]["raw"][0x2C:0x8C], info)  # the info block goes back where the client read it
@@ -252,11 +258,11 @@ class LocalAnswers(unittest.TestCase):
         provider = lp.Provider(lp.validate({
             "schema": lp.SCHEMA, "worlds": [{"id": 1, "name": "One"}, {"id": 2, "name": "Two"}],
             "accounts": {"*": {"replies": {"name_check": "ok", "register": "ok"}, "create": {"world_id": 2}}}}))
-        provider.profile(None).roster([lp.decode_entry(upstream_entry(10, 0x10, "Shadecheck"))])
+        provider.profile(None, view()).roster([lp.decode_entry(upstream_entry(10, 0x10, "Shadecheck"))])
         provider.answer_c2s(c2s(0x22, 0x40, [(0x20, "s", "Kuluuborn")]), {})
         _, reply = provider.answer_c2s(c2s(0x21, 0x40, [(0x30, "B", 7), (0x3C, "B", 4)]), {})
         self.assertEqual(lp.header(reply), (0x20, 0x03))
-        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), {}))
+        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), view()))
         created = out[1]
         self.assertEqual((created["content_id"], created["char_id"], created["name"], created["world_name"]),
                          (900901, 0xF00901, "Kuluuborn", "Two"))
@@ -318,7 +324,7 @@ class LocalAnswers(unittest.TestCase):
         forward, reply = provider.answer_c2s(packet, {})
         self.assertIsNone(forward)
         self.assertEqual(lp.header(reply), (0x20, 0x03))
-        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), {}))
+        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), view()))
         self.assertEqual([(e["name"], e["rename_required"]) for e in out],
                          [("Shadecheck", False), ("Newname", False)])
 
@@ -329,7 +335,7 @@ class LocalAnswers(unittest.TestCase):
         self.assertEqual(lp.header(reply), (0x20, 0x03))
         _, reply = provider.answer_c2s(c2s(0x14, 0x34, [(0x1C, "<I", 900)]), {})
         self.assertEqual(lp.header(reply), (0x20, 0x03))
-        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), {}))
+        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), view()))
         self.assertEqual([e["name"] for e in out], ["Shadecheck"])
 
     def test_account_profile_chosen_by_session(self):
@@ -357,6 +363,100 @@ class LocalAnswers(unittest.TestCase):
         second.roster([lp.decode_entry(upstream_entry(20, 0x10, "Bravo"))])
         self.assertEqual([e["name"] for e in first.upstream.values()], ["Alpha"])
         self.assertEqual([e["name"] for e in second.upstream.values()], ["Bravo"])
+
+
+def data_a1(account, ident):
+    request = bytearray(28)
+    request[0] = 0xA1
+    struct.pack_into("<I", request, 1, account)
+    request[12:28] = ident
+    return bytes(request)
+
+
+def with_hash(packet, ident):
+    packet = bytearray(packet)
+    packet[lp.IDENT] = ident
+    return bytes(packet)
+
+
+OTHERWORLD = 900101  # roster-states.json: added on world 2, select_as "@first"
+
+
+class LsbOrder(unittest.TestCase):
+    """LSB asks for the data 0xA1 only after the view 0x1F, so the account is unknown until the 0x20."""
+
+    def select_otherworld(self, provider, conn, ident):
+        packet = with_hash(c2s(0x07, 0x58, [(0x1C, "<I", OTHERWORLD), (0x24, "s", "Otherworld")]), ident)
+        forward, reply = provider.answer_c2s(packet, conn)
+        self.assertIsNone(reply)
+        return struct.unpack_from("<I", forward, 0x1C)[0], lp.text(forward[0x24:0x34])
+
+    def login_and_ask(self, provider, conn, ident):
+        """0x26, its 0x05, then the 0x1F: all before any data 0xA1 names the account."""
+        provider.answer_c2s(with_hash(c2s(0x26, 0x98), ident), conn)
+        provider.rewrite_s2c(lp.seal(lp.build(0x05, 0x28)), conn)
+        provider.answer_c2s(with_hash(c2s(0x1F, 0x2C), ident), conn)
+
+    def test_view_1f_before_hash_is_known(self):
+        provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"))
+        conn = {}
+        self.login_and_ask(provider, conn, SESSION)
+        self.assertIsNone(conn.get("account"))
+        provider.note_data_c2s(data_a1(1010, SESSION), {})
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(14, 0x0E, "Surveythrr"), empty_entry(15)]), conn)
+        self.assertEqual(conn.get("account"), 1010)  # resolved when the 0x20 passed, not at the 0x07
+        self.assertEqual(self.select_otherworld(provider, conn, SESSION), (14, "Surveythrr"))
+
+    def test_two_accounts_interleaved(self):
+        provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"))
+        ref_hash, kul_hash = bytes(range(0x40, 0x50)), bytes(range(0x60, 0x70))
+        ref, kul = {}, {}
+        self.login_and_ask(provider, ref, ref_hash)
+        self.login_and_ask(provider, kul, kul_hash)
+        provider.note_data_c2s(data_a1(1010, ref_hash), {})
+        provider.note_data_c2s(data_a1(1011, kul_hash), {})
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(14, 0x0E, "Surveythrr")]), ref)
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(24, 0x18, "Surveythrn")]), kul)
+        self.assertEqual(self.select_otherworld(provider, kul, kul_hash), (24, "Surveythrn"))
+        self.assertEqual(self.select_otherworld(provider, ref, ref_hash), (14, "Surveythrr"))
+
+    def test_roster_seen_before_account_is_adopted(self):
+        # A hash the data port names only after the 0x20: the roster moves to the account slot.
+        provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"))
+        conn = {}
+        self.login_and_ask(provider, conn, SESSION)
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(14, 0x0E, "Surveythrr")]), conn)
+        provider.note_data_c2s(data_a1(1010, SESSION), {})
+        self.assertEqual(self.select_otherworld(provider, conn, SESSION), (14, "Surveythrr"))
+        self.assertNotIn(f"hash:{SESSION.hex()}", provider.profiles)
+
+    def test_unresolved_sessions_do_not_share_a_roster(self):
+        # Hashes that never match a data 0xA1 keep one Profile per session, never one shared "*".
+        provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"))
+        one, two = bytes(range(0x40, 0x50)), bytes(range(0x60, 0x70))
+        first, second = {}, {}
+        self.login_and_ask(provider, first, one)
+        self.login_and_ask(provider, second, two)
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(14, 0x0E, "Surveythrr")]), first)
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(24, 0x18, "Surveythrn")]), second)
+        self.assertEqual(self.select_otherworld(provider, first, one), (14, "Surveythrr"))
+
+    def test_profile_calls_log_account_and_slot(self):
+        log = io.StringIO()
+        provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"), log=log)
+        conn = {}
+        self.login_and_ask(provider, conn, SESSION)
+        provider.note_data_c2s(data_a1(1010, SESSION), {})
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(14, 0x0E, "Surveythrr")]), conn)
+        self.select_otherworld(provider, conn, SESSION)
+        records = [json.loads(line) for line in log.getvalue().splitlines()]
+        slots = {r["via"]: (r["account"], r["slot"]) for r in records if r["ev"] == "profile"}
+        self.assertEqual(slots["c2s 0x1f"], (None, f"hash:{SESSION.hex()}"))
+        self.assertEqual(slots["s2c 0x20"], (1010, "1010"))
+        self.assertEqual(slots["c2s 0x07"], (1010, "1010"))
+        self.assertIn({"ev": "account", "via": "s2c 0x20", "account": 1010},
+                      [{k: r[k] for k in ("ev", "via", "account")} for r in records if r["ev"] == "account"])
+        self.assertTrue(any(r["ev"] == "rewrite" and r["cmd"] == "0x07" for r in records))
 
 
 class Fixtures(unittest.TestCase):
@@ -619,6 +719,134 @@ class Loopback(unittest.IsolatedAsyncioTestCase):
         commands = [struct.unpack_from("<I", p, 8)[0] for p in self.upstream.view_seen]
         self.assertEqual(commands, [0x26, 0x24, 0x1F, 0x24, 0x24, 0x24, 0x1F, 0x07])
         self.assertTrue(all(p[0x0C:0x1C] == SESSION for p in self.upstream.view_seen))
+
+
+class LsbOrderUpstream(FakeUpstream):
+    """Data and view in LSB order: a data 0xFE names the hash; the view 0x1F makes the data port send 0x01.
+
+    The client answers 0x01 with 0xA1. Only then does the server send the data 0x03 list and the view 0x20.
+    """
+
+    def __init__(self, rosters):
+        super().__init__()
+        self.rosters = rosters  # account -> upstream roster entries
+        self.data_writers = {}  # session hash -> data writer
+        self.accounts = {}  # session hash -> future account from the 0xA1
+
+    def account_for(self, ident):
+        return self.accounts.setdefault(ident, asyncio.get_running_loop().create_future())
+
+    async def data(self, reader, writer):
+        while data := await reader.read(4096):
+            ident = bytes(data[12:28])
+            if data[0] == 0xFE:
+                self.data_writers[ident] = writer
+            elif data[0] == 0xA1:
+                self.account_for(ident).set_result(struct.unpack_from("<I", data, 1)[0])
+        writer.close()
+
+    async def view(self, reader, writer):
+        try:
+            while True:
+                packet = await read_ixff(reader)
+                command = struct.unpack_from("<I", packet, 8)[0]
+                ident = bytes(packet[lp.IDENT])
+                self.view_seen.append(packet)
+                if command == 0x26:
+                    reply = lp.build(0x05, 0x28)
+                elif command == 0x1F:
+                    data_writer = self.data_writers[ident]
+                    data_writer.write(b"\x01" + bytes(4))
+                    await data_writer.drain()
+                    account = await asyncio.wait_for(self.account_for(ident), 5)
+                    entries = self.rosters[account]
+                    data_writer.write(lp.encode_data_list(
+                        [{"content_id": lp.decode_entry(e)["content_id"], "char_id": lp.decode_entry(e)["char_id"]}
+                         for e in entries]))
+                    await data_writer.drain()
+                    reply = bytes(lp.encode_roster(entries))
+                elif command == 0x07:
+                    reply = lp.build(0x0B, 0x48)
+                    struct.pack_into("<I", reply, 0x1C, struct.unpack_from("<I", packet, 0x1C)[0])
+                    reply[0x24:0x34] = packet[0x24:0x34]
+                else:
+                    continue
+                writer.write(bytes(lp.seal(reply)))
+                await writer.drain()
+        except (asyncio.IncompleteReadError, ConnectionError):
+            writer.close()
+
+
+class LsbOrderLoopback(unittest.IsolatedAsyncioTestCase):
+    """Two clients at once through the proxy, each selecting Otherworld after the LSB-ordered roster."""
+
+    async def asyncSetUp(self):
+        self.upstream = LsbOrderUpstream({1010: [upstream_entry(14, 0x0E, "Surveythrr"), empty_entry(16)],
+                                          1011: [upstream_entry(24, 0x18, "Surveythrn"), empty_entry(26)]})
+        ports = await self.upstream.start()
+        self.log = io.StringIO()
+        self.provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"), "127.0.0.1", ports, self.log)
+        await self.provider.start((0, 0, 0, 0))
+        self.ports = dict(zip(lp.PORT_NAMES, self.provider.ports()))
+        self.writers = []
+
+    async def asyncTearDown(self):
+        for writer in self.writers:
+            writer.close()
+        await self.provider.close()
+        await self.upstream.close()
+
+    async def connect(self, kind):
+        reader, writer = await asyncio.open_connection("127.0.0.1", self.ports[kind])
+        self.writers.append(writer)
+        return reader, writer
+
+    async def client(self, account, ident):
+        data_reader, data_writer = await self.connect("data")
+        view_reader, view_writer = await self.connect("view")
+        data_writer.write(b"\xfe" + bytes(11) + ident)  # as host/lsb_login.c opens the data connection
+        await data_writer.drain()
+        return {"account": account, "ident": ident, "data": (data_reader, data_writer),
+                "view": (view_reader, view_writer)}
+
+    async def send_view(self, client, packet):
+        reader, writer = client["view"]
+        writer.write(with_hash(packet, client["ident"]))
+        await writer.drain()
+        return reader
+
+    async def answer_01(self, client):
+        reader, writer = client["data"]
+        self.assertEqual((await asyncio.wait_for(reader.readexactly(5), 5))[0], 0x01)
+        writer.write(data_a1(client["account"], client["ident"]))
+        await writer.drain()
+        await asyncio.wait_for(reader.readexactly(lp.DATA_LIST_SIZE), 5)
+
+    async def test_two_clients_select_otherworld_in_lsb_order(self):
+        ref = await self.client(1010, bytes(range(0x40, 0x50)))
+        kul = await self.client(1011, bytes(range(0x60, 0x70)))
+        for client in (ref, kul):
+            reader = await self.send_view(client, c2s(0x26, 0x98))
+            self.assertEqual(lp.header(await asyncio.wait_for(read_ixff(reader), 5))[1], 0x05)
+        for client in (ref, kul):
+            await self.send_view(client, c2s(0x1F, 0x2C))
+        for client in (ref, kul):
+            await self.answer_01(client)
+        for client in (ref, kul):
+            roster = lp.decode_roster(await asyncio.wait_for(read_ixff(client["view"][0]), 5))
+            self.assertIn("Otherworld", [e["name"] for e in roster])
+        selected = {}
+        for client in (kul, ref):
+            reader = await self.send_view(client, c2s(0x07, 0x58, [(0x1C, "<I", OTHERWORLD),
+                                                                   (0x24, "s", "Otherworld")]))
+            handoff = await asyncio.wait_for(read_ixff(reader), 5)
+            self.assertEqual(lp.header(handoff)[1], 0x0B)
+            selected[client["account"]] = (struct.unpack_from("<I", handoff, 0x1C)[0],
+                                           lp.text(handoff[0x24:0x34]))
+        self.assertEqual(selected, {1010: (14, "Surveythrr"), 1011: (24, "Surveythrn")})
+        rewrites = [json.loads(line) for line in self.log.getvalue().splitlines()]
+        self.assertEqual(sorted(r["select_as"] for r in rewrites if r["ev"] == "rewrite" and r["cmd"] == "0x07"),
+                         ["Surveythrn", "Surveythrr"])
 
 
 if __name__ == "__main__":

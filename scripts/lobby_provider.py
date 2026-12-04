@@ -626,17 +626,66 @@ class Provider:
             self.log_file.flush()
         return record
 
-    def profile(self, account_id):
+    def slot(self, account_id, conn=None):
+        """Return (fixture key, profile slot) for an account, or (None, None) when no profile applies.
+
+        The "*" fixture is a template. Each account gets its own Profile, so one client's upstream
+        roster never answers another client's select. A view connection whose account is not known yet
+        gets a slot for its session hash. resolve_account moves that slot to the account.
+        """
         accounts = self.fixture["accounts"]
         key = str(account_id) if account_id is not None and str(account_id) in accounts else "*"
         if key not in accounts:
+            return None, None
+        if account_id is not None:
+            return key, str(account_id)
+        ident = (conn or {}).get("hash")
+        return key, f"hash:{ident.hex()}" if ident else "*"
+
+    def profile(self, account_id, conn=None, via=None):
+        key, slot = self.slot(account_id, conn)
+        ident = (conn or {}).get("hash")
+        if self.log_file:
+            self.log("profile", via=via, account=account_id, key=key, slot=slot,
+                     hash=ident.hex()[:8] if ident else None,
+                     upstream=len(self.profiles[slot].upstream) if slot in self.profiles else 0)
+        if slot is None:
             return None
-        # The "*" fixture is a template: each account seen in a session gets its own Profile,
-        # so one client's upstream roster never answers another client's select.
-        slot = str(account_id) if account_id is not None else key
         if slot not in self.profiles:
-            self.profiles[slot] = Profile(accounts[key], self.worlds)
+            self.profiles[slot] = Profile(self.fixture["accounts"][key], self.worlds)
         return self.profiles[slot]
+
+    def resolve_account(self, conn, via=None):
+        """Give a view connection the account of its session hash once the data port 0xA1 names it.
+
+        LSB sends the data 0x01 that asks for the 0xA1 only after the view 0x1F. So the 0x26, its 0x05
+        and the 0x1F pass before the account is known, and the 0x20 reply is the first packet after it.
+        """
+        if conn.get("account") is not None:
+            return conn["account"]
+        ident = conn.get("hash")
+        account = self.sessions.get(ident)
+        if account is None:
+            return None
+        conn["account"] = account
+        self.log("account", via=via, account=account, hash=ident.hex()[:8])
+        self.adopt(ident, account)
+        return account
+
+    def adopt(self, ident, account):
+        """Move the roster state kept under a session hash to the account slot, if that slot holds none."""
+        early = self.profiles.pop(f"hash:{ident.hex()}", None)
+        if early is None or not early.upstream:
+            return
+        _, slot = self.slot(account)
+        if slot is None:
+            return
+        current = self.profiles.get(slot)
+        if current is None or not (current.upstream or current.removed or current.overrides or current.created):
+            self.profiles[slot] = early
+            self.log("adopt", account=account, slot=slot, upstream=len(early.upstream))
+        else:
+            self.log("adopt", account=account, slot=slot, kept="account", dropped=len(early.upstream))
 
     # view stream -----------------------------------------------------------------------------------
     def rewrite_s2c(self, packet, conn):
@@ -647,7 +696,8 @@ class Provider:
         command = head[1]
         if command == S2C_LOGIN_GOOD:
             self.key_drift[conn.get("hash")] = 0
-        profile = self.profile(conn.get("account"))
+        via = f"s2c {command:#04x}"
+        profile = self.profile(self.resolve_account(conn, via), conn, via)
         if profile is None:
             return packet
         if command == S2C_LOGIN_GOOD and len(packet) >= 0x28:
@@ -687,9 +737,8 @@ class Provider:
         command = head[1]
         ident = bytes(packet[IDENT])
         conn["hash"] = ident
-        if conn.get("account") is None and ident in self.sessions:
-            conn["account"] = self.sessions[ident]
-        profile = self.profile(conn.get("account"))
+        via = f"c2s {command:#04x}"
+        profile = self.profile(self.resolve_account(conn, via), conn, via)
         if profile is None:
             return packet, None
         if command == C2S_LOGIN and profile.login.get("error") is not None:
@@ -741,6 +790,8 @@ class Provider:
             target = spec.get("select_as")
             source = profile.find_upstream(target) if target is not None else None
             if source is None:
+                self.log("select_unresolved", synthetic=spec["name"], select_as=target,
+                         account=conn.get("account"), upstream=len(profile.upstream))
                 return packet, None
             out = bytearray(packet)
             struct.pack_into("<I", out, REQ_CONTENT_ID, source["content_id"])
@@ -782,11 +833,12 @@ class Provider:
             ident = bytes(chunk[DATA_HASH])
             self.sessions[ident] = account
             conn["account"] = account
+            conn["hash"] = ident
             conn["expect_list"] = True
-            self.log("session", account=account)
+            self.log("session", account=account, hash=ident.hex()[:8])
 
     def rewrite_data_list(self, buf, conn):
-        profile = self.profile(conn.get("account"))
+        profile = self.profile(conn.get("account"), conn, "data 0x03")
         if profile is None or buf[0] != DATA_CHAR_LIST:
             return bytes(buf)
         upstream = decode_data_list(buf)

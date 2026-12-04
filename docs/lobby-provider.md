@@ -34,7 +34,29 @@ Both clients send it: Kuluu in `build_data_a1`, the reference host in `host/lsb_
 Client view packets hold the same hash at +0x0C on LSB.
 The reference gets it from `runtime/portable/ws2.c` `lobby_session`. Kuluu gets it from `LobbyWire`.
 The provider uses this hash to select the fixture profile for the account.
-Without a match, it uses the `"*"` profile.
+
+The account is not known when the view connection starts. The order on LSB is:
+1. The data connection opens. The reference sends 0xFE with the hash at +12, but no account (`host/lsb_login.c`).
+2. View 0x26 and its 0x05, then view 0x1F. The provider sees the hash, but not the account.
+3. LSB sends data 0x01. The client answers 0xA1 with the account (`host/lsb_login.c` `data_thread`).
+4. LSB sends the data 0x03 list and the view 0x20 roster.
+
+So the 0x20 is the first view packet after the account is known.
+Evidence for steps 3 and 4: the reference sends 0xA1 only as an answer to 0x01.
+In the w30 and w34 provider logs, each `session` line comes 16 to 122 ms before its 0x20.
+The data 0x03 and view 0x20 rewrites come within 1 ms of each other.
+The provider resolves the account from the hash when each server or client view packet passes (`Provider.resolve_account`).
+Before that, a view connection uses a slot for its session hash (`hash:<hex>`), from the `"*"` fixture.
+When the account resolves, roster state in that slot moves to the account slot.
+The `"*"` fixture is a template. Each account gets its own `Profile` copy.
+An explicit account key cannot apply to the first 0x26, 0x05 or 0x1F of a run. Those use the `"*"` fixture.
+A later view connection with the same hash knows the account from its first packet.
+
+Correction: before this, only client view packets resolved the account.
+The 0x20 passed with no account and stored the roster in the shared `"*"` slot.
+The next client packet resolved the account to an empty per-account slot.
+So the 0x07 of an added character found no `select_as` source and went to the server unchanged.
+That was the w34 P0 failure ("mismatched character name").
 
 ## Run
 
@@ -64,7 +86,14 @@ Point each client at the provider:
 `--log` appends JSON lines. Each line has `ev`, `mono` and `wall`, as in `docs/fault-proxy.md`.
 Events: `start`, `conn`, `session`, `rewrite`, `local`, `upstream_error` and `stop`.
 Key counter events: `key_pad`, `key_pad_timeout` and `key_drift`. See [Lobby key counter](#lobby-key-counter-lsb).
+Account events:
+- `session`: a data 0xA1, with `account` and the first 8 hex digits of the `hash`.
+- `account`: a view connection resolved its account. `via` names the packet, such as `s2c 0x20`.
+- `profile`: one line for each profile lookup, with `via`, `account`, fixture `key`, `slot`, `hash` and `upstream` count.
+- `adopt`: roster state moved from a hash slot to an account slot.
+- `select_unresolved`: a 0x07 for an added character found no `select_as` source and went to the server unchanged.
 A `rewrite` line for 0x20 lists the names that the client received.
+The `profile` lines for `s2c 0x20` and `c2s 0x07` of one client must name the same account `slot`.
 A `key_drift` line means the map key will not match. Treat the zone-in of that session as invalid.
 
 ## Layouts and provenance
@@ -217,7 +246,7 @@ Schema id: `kuluu-lobby-provider/1`.
 }
 ```
 
-- `accounts` keys are a decimal account id or `"*"`. The provider uses `"*"` for other accounts.
+- `accounts` keys are a decimal account id or `"*"`. The provider uses `"*"` for other accounts, one copy for each account.
 - `worlds` is optional. When set, it replaces 0x23 and fills `world_name` from `world_id`.
 - Entry fields: `content_id`, `char_id`, `world_id`, `status`, `flags`, `rename_required`, `race_change`, `name`, `world_name`, `race`, `face`, `equipment`, `zone`.
 - `edit.match` is a content id, a name or `"*"`. Set `"remove": true` to hide the entry.
@@ -348,8 +377,11 @@ Answer: 0x2B is a character world transfer. No input sets view +0x2C in this bui
 - 0x03 OK body: the game reads no field. The provider sends size 0x20 with zero body.
 - The 0x0B reply for an aliased select names the real character. Kuluu may show that name after hand-off.
 - Error code meanings come from live trials only. The provider does not interpret codes.
-- Per-account profiles need the data and view hashes to match. Confirm this live for each client.
-- Live status: no client has run through the provider yet. All live acceptance is open.
+- Per-account profiles need the data and view hashes to match. Evidence so far is indirect.
+  In the w34 run, each client's 0x07 resolved an account slot that differed from its 0x20 slot.
+  That needs a hash match (reference 1010, Kuluu 1011). Confirm it directly from the `account` lines.
+- Live status: the w30 and w34 P0 gates ran both clients through `roster-states.json`. Both failed at select.
+  The 0x07 fix above has loopback tests only. The P0 gate is open.
 - Does each client send 0x07 after a local 0x28 rename OK? LSB sets its selected character in 0x28; the provider does not.
 - After a local 0x21 OK, does the reference send 0x1F, or go to the roster with its own copy?
 - Does the reference world stage write the chosen world name into entry +0x1C before 0x22? The provider trusts 0x22 +0x40.
@@ -412,6 +444,8 @@ The scenario text is exact, from `docs/feature-census-gaps.json`.
 ### Checks for each run
 
 1. The log has a `session` line for each client and a 0x20 `rewrite` line with the fixture names.
+   Each client has an `account` line, and its `s2c 0x20` and `c2s 0x07` `profile` lines name one account slot.
+   A select of an added character has a 0x07 `rewrite` line and no `select_unresolved` line.
 2. The log has no `key_drift` and no `key_pad_timeout` line. Otherwise discard the zone-in result.
 3. A select of Otherworld, Renameme or Racechange enters the zone of the first upstream character.
 4. After creation, the log has `local` 0x22 and 0x21 `ok` lines, and the next 0x20 lists the new name.
