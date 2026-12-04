@@ -31325,8 +31325,8 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.27.22.2",
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
-   "reason_class": "undecided",
-   "reason": "Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win.",
+   "reason_class": "needs-fix",
+   "reason": "Decided needs-fix (survey-a0a0): the channel differs (reference modes 151/190, Kuluu say), whatever the duplicate count proves. Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win.",
    "identity": "november"
   },
   {
