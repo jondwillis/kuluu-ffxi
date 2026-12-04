@@ -5,12 +5,50 @@ These facts come from past trials. Each one costs a wasted run when you do not k
 
 ## Contents
 
+- [Shared paired driver](#shared-paired-driver)
+- [Shell on the Mac hosts](#shell-on-the-mac-hosts)
 - [Key-drive input](#key-drive-input)
 - [GM lines and chat](#gm-lines-and-chat)
 - [Capture and hover UI](#capture-and-hover-ui)
 - [Launch state and persistence](#launch-state-and-persistence)
 - [Timing and effects](#timing-and-effects)
 - [Harness limits](#harness-limits)
+
+## Shared paired driver
+
+Use `scripts/pair_drive.py` for both clients. Do not write a driver file per worker.
+It attaches to clients you launched. It never launches, stops, or leases one.
+`pair_drive.py --ref-port P --agent SOCK --key-drive K key down enter` taps keys on both sides.
+Other verbs: `chat`, `text`, `state`, `wait`, `capture`, `reset`, `norm`, and `script` (JSON-line steps). Run `--help` for the step fields.
+It also forwards `trade`, `burst`, `windows`, `keydrive`, and `motion` to the existing tools.
+Read the ports from `XI_CONTROL_PORT`, `FFXI_AGENT_LISTEN`, and `FFXI_KEY_DRIVE`. There is no default port.
+Put scratch files under `build/<actor>/`, never in the repository root.
+
+- One key name works on both sides. `ArrowDown`, `Return`, `subtract`, and `NumpadAdd` resolve per side.
+  The reference table has `minus`, `subtract`, and `numpad-`. It has no `numpad+`, because chords split on `+`. Use `add`.
+  The Kuluu driver has no `ArrowDown`, `minus`, or `Insert`, and drops them silently. `pair_drive.py norm KEY` shows both spellings.
+- Send GM lines to the reference with `chat_send` and the argument `line`. The control port has no `chat` or `text` argument for it.
+  `reference_text.py text '!inject x'` drops the line. `!` has no scancode, and the closed chat line needs key events.
+- A GM line over 115 bytes fails. The server rejected 129 bytes and took 115 (`survey-a0a0-w98`). `pair_drive.py` refuses longer lines.
+- Reference Trade route (`survey-a0a0-w33`, `kuluu-next-f6s0.27.22`):
+  target the NPC by control index, tap numpad minus for Commands, and pick row 8 (Trade).
+  Press Enter twice, Down to the item, Enter, then Right 4 times to OK with 0.4 s gaps, and Enter.
+  The menu cursor remembers its last row. Check a screenshot. `pair_drive.py trade` forwards to `reference_trade.py`.
+- Pass `--reference-root build/reference-november` to `run-reference.py` and `motion_trace.py reference` on the MacBook.
+  Several workers needed it for the November build (`survey-a0a0` bursts, `sv3` Bastok trial).
+  The mini lacks that root; see [Kuluu hosts](../../../../docs/hosts.md).
+- A capture within 0.3 s of a GM inject shows the previous fixture. `pair_drive.py capture` waits 0.6 s after its last send.
+- `capture_windows.py` can give dark Kuluu frames. `pair_drive.py capture` takes Kuluu frames from key-drive screenshots
+  and retries a dark, flat, or stale frame. A stale frame equals the previous capture when you expect a change.
+  Key-drive frames run at 12 to 15 fps, so they cannot resolve shorter transitions.
+
+## Shell on the Mac hosts
+
+- macOS has no `timeout` binary. Use `scripts/wait_for.py --timeout SECONDS` or a socket timeout in Python.
+- zsh stops with `no matches found` on an unquoted glob such as `--include=*.rs`. Quote every glob.
+- zsh does not word-split an unquoted variable. Use an array, a function, or `${=var}`. Two workers lost a step to this.
+- `numpy` can be missing, and the miniconda path can be absent. Check `python3 -c 'import numpy'` first.
+  Only `motion_pair.py` needs it. `pair_drive.py` and the capture scripts use the standard library.
 
 ## Key-drive input
 

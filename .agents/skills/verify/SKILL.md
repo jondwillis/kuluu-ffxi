@@ -172,6 +172,7 @@ Reuse a stored reference half when its reference pin, game, settings, and scenar
 Capture a new reference half when stored evidence does not apply, and for timing, motion, audio, and packet order.
 
 Replay the affected scenarios in Kuluu, and in the reference when a new half is needed, with matched prerequisites, inputs, and settings.
+Use `scripts/pair_drive.py` to drive and capture both clients. Do not write per-worker drivers; see [trial driving](references/trial-driving.md#shared-paired-driver).
 Coordinate account ownership before either login; sequential trials can reuse one released account.
 Record both build identities and compare resulting state, visible output, timing, and packets where relevant.
 For visible changes, inspect matched frames or crops at controlled viewport, DPI, UI scale, font, and skin settings.
