@@ -14106,14 +14106,21 @@
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
-   "state": "open: survey-5ef9-w56 2026-12-03 harness works on game windows (raise fix); world cases paired; menu row, unfocused and outside-window pointer not yet captured",
+   "state": "scored 2026-12-04 (survey-5ef9-w84): menu row focused (different, needs-fix lg9.18.5), help bar and ground with menu open, unfocused and outside-window OS icon matched; in-frame sprite differences stay under kuluu-next-lg9.18",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (screen capture with cursor)",
     "staging": "Pointer over a menu row, with the window unfocused, and just outside the window on both clients; use scripts/pointer_window.py (raise fixed 2026-12-03) and capture. Keyboard Size Full; reference main menu key is numpad- under Full.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "input: Mouse pointer: OS pointer icon over an open menu row in the focused game window",
+    "input: Mouse pointer: OS pointer icon over the help bar and open ground while the main menu is open",
+    "input: Mouse pointer: OS pointer icon over a menu row while the game window is unfocused",
+    "input: Mouse pointer: OS pointer icon when the pointer is outside the game window"
+   ],
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json"
   },
   {
    "family": "input",

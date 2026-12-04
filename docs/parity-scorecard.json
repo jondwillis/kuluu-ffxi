@@ -30629,6 +30629,40 @@
    "evidence": "docs/job-combat-paired-observations-survey-5ef9-w83-20261204.json; artifacts/survey-5ef9-w83/ (git-ignored)",
    "identity": "november",
    "reason": "Party row Solo and no Trust model after exit in both (survey-5ef9-w83)."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over an open menu row in the focused game window",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18.5",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case menu_row_focused; artifacts/mouse-pointer-w84/menu-crops.png (untracked). Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui built 2026-12-03; Bastok Mines main menu open; real OS pointer via scripts/pointer_window.py, screencapture -C, no occluders.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the OS arrow plus an in-frame ring sprite over the Items row. Kuluu shows the OS pointing hand and no in-frame sprite. The hand request comes from UI hover in kuluu-render/src/cursor.rs; the sprite is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over the help bar and open ground while the main menu is open",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case help_bar_and_ground_with_menu; artifacts/mouse-pointer-w84/menu-crops.png, ref-m1.png, kul-m1.png (untracked). Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui built 2026-12-03; Bastok Mines main menu open; real OS pointer via scripts/pointer_window.py, screencapture -C, no occluders. The reference's in-frame sprite is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over a menu row while the game window is unfocused",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case unfocused; artifacts/mouse-pointer-w84/unfocused.png (untracked). Finder frontmost, game window topmost. Both clients show the OS arrow; the in-frame sprite difference is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon when the pointer is outside the game window",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case outside_window; artifacts/mouse-pointer-w84/outside.png (untracked). The OS owns the pointer outside the window and shows its arrow over the other application on both clients.",
+   "identity": "november"
   }
  ]
 }

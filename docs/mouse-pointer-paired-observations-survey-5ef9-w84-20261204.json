@@ -1,0 +1,29 @@
+{
+ "worker": "survey-5ef9-w84",
+ "date": "2026-12-04",
+ "host": "MacBookPro.lan",
+ "beads": [
+  "kuluu-next-lg9.18",
+  "kuluu-next-lg9.18.5"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de, build/reference-november, baseline profile, game 30261102_0, Surveyfivr (account sv5ref1114), control port 54390, game PID 28632 (launcher helper 28843)",
+  "kuluu": "target/debug/kuluu built 2026-12-03 15:50 (two kuluu/src commits since; cursor code not among them as far as checked), minimal-ui profile, Surveyfivn (account sv5nat1114), key-drive 54391, PID 33359 (first launch PID 28634 ended on login-failed screen, exited through key-drive /shutdown)",
+  "server": "shared xi-trial, Bastok Mines, both characters at default placement, no GM changes, no fixture edits (no DB dump needed)",
+  "settings": "Main menu opened with key minus on the reference and key '-' on Kuluu; menu open in both, Items row under the pointer"
+ },
+ "harness": "scripts/pointer_window.py check had no occluders before every post; windows are 1280x752 with a 32 px title bar (--inset-top 32). pointer_window needs the game process PID, not the run-reference.py launcher PID (28843 is a helper and has no window).",
+ "cases": {
+  "menu_row_focused": "different: pointer at content (1210,109) on the Items row, window focused and topmost. Reference OS arrow plus in-frame ring sprite on the row; Kuluu OS pointing hand, no in-frame sprite. Both highlight Items under the pointer. artifacts/mouse-pointer-w84/ref-row.png, kul-row.png, menu-crops.png",
+  "help_bar_and_ground_with_menu": "matched for the OS icon: pointer at (576,32) on the help bar and (1000,200)->(1224,415 screen) over open ground with the menu open. Both OS arrow; reference adds a small in-frame sprite, Kuluu none (lg9.18). ref-help.png, kul-help.png, ref-m1.png, kul-m1.png",
+  "unfocused": "matched for the OS icon: pointer left on the Items row, Finder activated (frontmost process Finder, game window still topmost, check --no-raise no occluders). Both OS arrow; reference keeps the ring sprite, Kuluu keeps its highlight. Kuluu shows the hand when focused and the arrow when unfocused, the reference the arrow in both. ref-unfocused.png, kul-unfocused.png, unfocused.png",
+  "outside_window": "matched for the OS icon: pointer moved to 60 px left of the window (screen 164,515 and 164,449) over another application window; the OS arrow is drawn there on both. Reference leaves a small in-frame sprite at the window left edge; Kuluu draws none (lg9.18). ref-outside-win.png, kul-outside-win.png, outside.png",
+  "title_bar": "not separately captured: the title bar is OS window chrome (arrow) for both; no game cursor logic applies."
+ },
+ "cleanup": {
+  "reference": "/shutdown via control chat_send; PIDs 28632 and 28843 exited (kill -0 failed).",
+  "kuluu": "/shutdown typed through key-drive with Enter; PIDs 28634 and 33359 exited (wait_for --pid-exit). No kill was issued.",
+  "note": "Dolt server was briefly unreachable during one bd comment; retried successfully."
+ },
+ "artifacts": "artifacts/mouse-pointer-w84/ (untracked)"
+}
