@@ -17541,13 +17541,13 @@
    "confidence": "exists",
    "scenario": "Negative-life generator dis1 (North Gustaberg bonfire 1 heat haze, zone-load auto-run) ends on its first update",
    "residual_of": "world-render: Negative-life particle generators end on their first update",
-   "state": "open: 2026-12-03 survey-4ce9-w42 (docs/effects-particle-census-paired-observations-20261203-w42.json): reference census dis1 = 1 node, 0 particles, dis2 control 1 particle (matches static research); Kuluu census lists no dis1-dis5 rows (kuluu-next-dwfc.12.1). Stills inconclusive (character stood on the fire; quadav walked in) | survey-5ef9-w38 2026-12-03: dis1 bonfire 1 and dis2 control bonfire 2 on xi-trial (sv3 pair, chars 13/14, game 30261102_0, ref pin 4cb22de). Frames at 0/10/60 s in both clients. Reference shows no heat haze at either bonfire, so the control cannot show the expected dis2 haze and the route cannot separate dis1 from dis2. Kuluu 60 s frame at bonfire 1 shows no visible haze; at bonfire 2 the Kuluu camera was inside the character after !pos, no verdict. Unscored; needs an observation that makes dis2 haze visible in the reference (different camera angle, daylight, or a pixel diff of the dist mesh region). | Earlier: open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire)",
+   "state": "open: 2026-12-03 survey-4ce9-w43: Kuluu never creates dis1-dis5 (kind 0x22 is dropped by ParticleGeneratorDef::parse; zone 0x22 dispatch is kuluu-next-fk50.99; dis1's negative life 32788 is dwfc.5.3, order recorded on fk50.99) | open: 2026-12-03 survey-4ce9-w42 (docs/effects-particle-census-paired-observations-20261203-w42.json): reference census dis1 = 1 node, 0 particles, dis2 control 1 particle (matches static research); Kuluu census lists no dis1-dis5 rows (kuluu-next-dwfc.12.1). Stills inconclusive (character stood on the fire; quadav walked in) | survey-5ef9-w38 2026-12-03: dis1 bonfire 1 and dis2 control bonfire 2 on xi-trial (sv3 pair, chars 13/14, game 30261102_0, ref pin 4cb22de). Frames at 0/10/60 s in both clients. Reference shows no heat haze at either bonfire, so the control cannot show the expected dis2 haze and the route cannot separate dis1 from dis2. Kuluu 60 s frame at bonfire 1 shows no visible haze; at bonfire 2 the Kuluu camera was inside the character after !pos, no verdict. Unscored; needs an observation that makes dis2 haze visible in the reference (different camera angle, daylight, or a pixel diff of the dist mesh region). | Earlier: open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire)",
    "reachability": "xi-trial solo: !pos 500 -2 618 106, step back ~5 yalms, camera on bonfire 1 (500.05,0.06,618.28); frames at 0/10/60 s; control bonfire 2 at !pos 180 2 255 106 (dis2 haze expected)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-dwfc.12.1"
+   "needs": "kuluu-next-fk50.99"
   },
   {
    "family": "world-render",
