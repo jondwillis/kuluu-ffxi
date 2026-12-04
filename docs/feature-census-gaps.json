@@ -17384,8 +17384,10 @@
     "fixture_group": "party-two-client",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h67 (FX-C3)",
-    "route_w36": "Section 621. xi-trial, 2 accounts in one party, zone 93 Ruhotz Silvermines (field zones have no mob spawns on xi-trial; SELECT 2026-12-02). A engages Sapphirine_Quadav 17158192-17158197, B stands unengaged at 30 then 60 yalms. Read music from the reference .bgw open log (--silent-audio, FFXI_SOUND_LOG=1) and the Kuluu audio log. Expect slot 3 within 45 yalms, solo control slot 2. Full route: docs/open-gap-routes-20261202-w36.md."
+    "route_w36": "Section 621. xi-trial, 2 accounts in one party, zone 93 Ruhotz Silvermines (field zones have no mob spawns on xi-trial; SELECT 2026-12-02). A engages Sapphirine_Quadav 17158192-17158197, B stands unengaged at 30 then 60 yalms. Read music from the reference .bgw open log (--silent-audio, FFXI_SOUND_LOG=1) and the Kuluu audio log. Expect slot 3 within 45 yalms, solo control slot 2. Full route: docs/open-gap-routes-20261202-w36.md.",
+    "route_w36_failed": "2026-12-04 survey-party-w10: route w36 invalid. Zone 93 Ruhotz Silvermines is an instance zone: !zone 93 on xi-trial logs 'Failed to place ... in Ruhotz_Silvermines (93). Placing them in that zone's instance exit area'; both clients stay in zone 0 and no Sapphirine_Quadav is spawned. Use mobs spawned by the obdg.2 lock bundle (!spawnmob/!mobhere) in a field zone with a party claim, or the ak76 0x00E injection."
    },
+   "needs": "kuluu-next-obdg.2",
    "scorecard_rows": []
   },
   {
