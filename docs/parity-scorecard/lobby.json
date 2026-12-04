@@ -878,6 +878,26 @@
    "scenario": "Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'",
    "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
    "reason": "Reference shows 3317 for an expired unused row. Kuluu cannot enter a pass."
+  },
+  {
+   "family": "lobby",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.2",
+   "identity": "november",
+   "scenario": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+   "evidence": "docs/pol-stub-handle-paired-observations-w56-20261204.json ; artifacts/w56-pol/",
+   "reason": "Neither client shows a handle screen on these paths. Three-slots-blanks and layout-DAT chaining stay unobserved."
+  },
+  {
+   "family": "lobby",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1.2",
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "port-addition",
+   "scenario": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+   "evidence": "docs/pol-stub-handle-paired-observations-w56-20261204.json ; artifacts/w56-pol/",
+   "reason": "Reference shows 'Error code: POL-0001' after Yes. Kuluu is a direct LSB client with no PlayOnline content layer, so the state does not exist. Host-only boundary, as for the sign-in panel."
   }
  ]
 }

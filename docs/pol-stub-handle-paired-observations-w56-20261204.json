@@ -1,0 +1,25 @@
+{
+ "schema": "kuluu-paired-observations/1",
+ "bead": "kuluu-next-f6s0.32.1.2",
+ "gap": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
+ "worker": "survey-a0a0-w56",
+ "date": "2026-12-04",
+ "host": "JonathaMini8044 (Mac mini)",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 plus scripts/pol-stub/host64-pol-status-server.patch in build/reference-pol-stub (copy of build/reference-november, rebuilt with tools/build_posix.py app); game 30261102_0; baseline profile; muted 1280x720",
+  "kuluu": "target/debug/kuluu v0.8.0 debug, menu-profile baseline, game install 30261102_0",
+  "server": "local slot 1 (synthetic_provider local), behind scripts/lobby_provider.py two-worlds.json on 54310-54313; accounts xssv3ref1114 and xssv3nat1114 (leased pair sv3)",
+  "fixtures": "scripts/pol-stub one-slot, unlinked, no-handle, with content_id 13, char_id 13, world 1 (copies under scratchpad/survey-a0a0-w56, not committed)"
+ },
+ "reference": {
+  "one-slot (content record registered to handle 0)": "Title menu, Select Character roster (Surveythrr, Otherworld, counts 16 / 2 / 14 more), login confirm, then the world (Valkurm Dunes, login_status 2). No hn* screen. Stub log: status request handle 0 chr 0 mode 0 openstat -2 friendauth -1 class 1 at character select, after a lobby-entry status (handle -2, chr -1) and msglist cap 16. Frames: artifacts/w56-pol/one-slot-01..05.png; log artifacts/w56-pol/pol-one-slot.jsonl",
+  "unlinked (content record not registered)": "After Yes, the pre-world box ends in 'Error code: FFXI-3113 Protocol time out error.' No hn* screen, no naming, Yes/No or Cancel prompt, no status request at select. Expected host gap (the host does not apply link slots); not original behavior. Frames artifacts/w56-pol/unlinked-*.png; log pol-unlinked.jsonl",
+  "no-handle (empty content table)": "After Yes, 'Error code: POL-0001' with OK. No hn* screen. Frames artifacts/w56-pol/no-handle-*.png; log pol-no-handle.jsonl"
+ },
+ "kuluu": "Sign-in panel, then Select character panel with [1] Surveythrn (id 14) and [2] Otherworld (id 900101), Load/Save settings, no handle data, no POL request, no hn* screen, no POL error states. Frames artifacts/w56-pol/kuluu-01.png, kuluu-02.png. World entry not repeated here.",
+ "findings": [
+  "No hn* handle screen opens in the reference under registered, unlinked or empty POL fixtures; the static finding that the hn* UI is unreachable holds for these three. The three-slots-blanks fixture and a layout-DAT chain were not run, so reachability is not excluded for every path.",
+  "Reference shows POL-0001 when the PlayOnline content table has no record for the selected character. Kuluu has no PlayOnline layer."
+ ],
+ "not_done": ["three-slots-blanks fixture", "Kuluu world entry on this provider", "forced stop of the first reference (SIGTERM ignored in zone; kill -9 by owned PID; local server only)"]
+}
