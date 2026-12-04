@@ -1,0 +1,31 @@
+{
+  "worker": "survey-2xn8-w30",
+  "date": "2026-12-04",
+  "bundle": "kuluu-next-2xn8",
+  "label": "synthetic provider (not LSB-produced behaviour); local server slot 1 on the Mac mini (JonathaMini8044), image 3177d4f6; lobby provider fixture scripts/lobby-provider/roster-states.json",
+  "pins": {"reference": "4cb22de1 baseline profile, --reference-root reference/xi-on-anything", "game": "30261102_0", "kuluu_commit": "5d11a986", "kuluu_sha256": "7c1886cff6db0f9a3386a0d28d7beb1ea1926dbcc2c23a2496cc7c30b42db847"},
+  "result": "stopped at P0 gate: fixture failure (provider shares one profile across accounts); L1 select, L2, L3 to L6 not run",
+  "p0_gate": {
+    "status": "failed",
+    "passed": [
+      "one session line per client (accounts 1014 reference, 1015 Kuluu)",
+      "0x20 rewrite lists Surveyfivr/Surveyfivn, Otherworld, Renameme, Racechange for each client",
+      "both clients show the three added rows",
+      "the reference shows the world name Kuluutwo and area WindWoods for Otherworld"
+    ],
+    "failed": "Selecting Otherworld in the reference (account 1014) ended in FFXI-3101 'Transmission error with lobby server'. The 0x07 rewrite named select_as Surveyfivn, the character of Kuluu's account 1015. The connect server logged: Account ID 1014 tried to login as character not in their account.",
+    "root_cause": "scripts/lobby_provider.py profile(): a fixture with only the '*' account key gives every account the same Profile object, so its upstream roster is replaced by the last session. With both clients on one provider, '@first' resolves to the other client's character.",
+    "suggested_repair": "Key the Profile by account id even for the '*' fixture (copy the '*' spec per account), then add a two-account loopback test. Quick fixture-only route: a copy under build/lobby-provider with explicit account keys '1014' and '1015' (still unproven)."
+  },
+  "observations": {
+    "L1.1_list_rows": {"reference": "Surveyfivr, Otherworld, Renameme (yellow), Racechange (gold star); 'No. of characters registered: 4', '(12 more characters can be made.)'; Load/Save under Settings Management", "kuluu": "[1] Surveyfivn (id 18), [2] Otherworld (id 900101), [3] Renameme, [4] Racechange, New character, Load settings, Save settings; no yellow or star", "frames": ["artifacts/survey-2xn8-w30/ref-l1-list.png", "artifacts/survey-2xn8-w30/kul-p0-b.png"], "status": "different, already scored in the lobby list rows (rename-required yellow and race-change star needs-fix)"},
+    "L1.2_world_switch_control": {"reference": "no world switch control on the roster frame", "kuluu": "no world switch control", "status": "both none on one frame each; gap 284 stays open (needs the select leg)"},
+    "L1.3_world_name": {"reference": "Otherworld: World Kuluutwo, Area WindWoods; the other rows World Kuluuone, Area SSandOria", "kuluu": "no world name or area on any row", "frames": ["artifacts/survey-2xn8-w30/ref-l1-rows.png"], "status": "different, the open world name part of gap 283 rows"},
+    "L1.4_rename": {"reference": "Renameme: 'You need to change this character's name. Please enter a new name.' with OK, then a Name field with help text", "kuluu": "not driven", "frames": ["artifacts/survey-2xn8-w30/ref-l1-rename1.png", "artifacts/survey-2xn8-w30/ref-l1-rename2.png"], "status": "unpaired this run (rows 552 and 434 already scored)"},
+    "L1.5_select_Otherworld": {"reference": "'Log in with \"Otherworld\"?' Yes/No, then FFXI-3101 (provider fault)", "kuluu": "not run", "frames": ["artifacts/survey-2xn8-w30/ref-l1-enter.png", "artifacts/survey-2xn8-w30/ref-l1-enter2.png"], "status": "invalid, discard (fixture failure)"}
+  },
+  "gaps_scored": [],
+  "gaps_not_run": "281, 282, 284 (select leg), 285, 757, 551, 841",
+  "evidence_dir": "artifacts/survey-2xn8-w30 (ignored by Git; provider log lp-p0.jsonl)",
+  "cleanup": "reference PID 98835 ignored /shutdown for 25 s and the lobby had no Kuluu quit route, so both own PIDs (98835, 99878) got SIGTERM; both exited. Provider stopped. local 1 lock release done, then lease.py release --all. Possible stale lobby session for accounts 1014 and 1015 on a removed slot; no effect."
+}
