@@ -21970,9 +21970,10 @@
    "basis": "Residual of 'Vana’Bout: personal reward selection (Coordinator Moogle event 404)' after its zero-plaudit Limit path was scored (survey-a0a0-w52 2026-12-04).",
    "existing_row": null,
    "residual_of": "quests-roe: Vana’Bout: personal reward selection (Coordinator Moogle event 404)",
-   "reachability": "synthetic-provider (event overlay): the fixture sends zero parameters; amounts, tier thresholds, rcvd/unav marks and the Yes result need the undecoded p0 count, p2-p6 and parameter extension. LSB has no reward logic.",
-   "reason": "Decode the event 404 parameters, extend the overlay, then compare tiers, Yes and refusal on both clients.",
-   "state": "open: split survey-a0a0-w52 2026-12-04; zero-plaudit Limit path paired, nonzero branches not producible with the current overlay"
+   "reachability": "synthetic-provider (event overlay): fixture coordinator-moogle-talk-404 now has staged presets (synPreset 1 and 2) with the decoded p0 plaudit count, p1 received bits, p2 and p3 tier thresholds and p6 row flags. LSB has no reward logic; the Yes claim reply stays the stock empty update.",
+   "reason": "Run the paired trial in docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md: tiers, Gold and Silver lists, Yes claim and item rows on both clients.",
+   "state": "open: parameters decoded statically and overlay extended (survey-a0a0-w55 2026-12-04); paired trial pending in lock bundle kuluu-next-ak76",
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "content",
