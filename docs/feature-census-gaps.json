@@ -15690,15 +15690,21 @@
    "existing_row": null,
    "residual_of": "content: Limbus: inspect and open matter treasure chests under different tally states",
    "reachability": "Needs the server route for the battlefield coffer open request and reward events (kuluu-next-f6s0.27.41.1).",
-   "state": "fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | open: residual split 2026-12-03 (survey-5ef9-w5); waits for the server route kuluu-next-f6s0.27.41.1.",
-   "needs": "kuluu-next-4y3c",
+   "state": "scored 2026-12-04 (survey-a0a0-w8, docs/lock-bundle-4y3c-paired-observations-w8-20261204.json): Temenos #3 and #4 base, improved and no-data tallies paired: 4 matched rows, 1 different (7296 {Choice:1} unresolved, kuluu-next-yxn4.99). Residual: Apollyon Coffer #1 and open-motion timing. | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | open: residual split 2026-12-03 (survey-5ef9-w5); waits for the server route kuluu-next-f6s0.27.41.1.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "provider": "synthetic-provider",
     "reachable_on_xi_trial": "yes once f6s0.27.41.1 lands",
     "staging": "Temenos or Apollyon coffer with matter tallies at several states; open in both clients and compare feedback.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
+    "Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
+    "Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
+    "Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
+    "Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "communication",
@@ -15864,7 +15870,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
+   "state": "scored 2026-12-04 (survey-a0a0-w8, docs/lock-bundle-4y3c-paired-observations-w8-20261204.json): Horlais entry menu, entry lines (Mars, Venus, cracked) and exit prompt paired: 4 matched, 1 different (third '.' row, yxn4.97). Residual: time-up expulsion, win exit, Waughroon and Balga menu rows. | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -15881,10 +15887,12 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "content: A.M.A.N. Trove: spoils tier lines 7989-7992",
-    "content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001"
-   ],
-   "needs": "kuluu-next-4y3c"
+    "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
+    "A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
+    "A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
+    "A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
+    "A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -15894,7 +15902,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
+   "state": "blocked: fixture 2026-12-04 (survey-a0a0-w8): no chest mobs reach the clients (zone 139 has no mob_spawn_points or mob_groups rows in the image); seed task kuluu-next-wn9a. Timer box row scored different (ucg3.18). | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -15911,10 +15919,9 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "content: A.M.A.N. Trove: spoils tier lines 7989-7992",
-    "content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001"
+    "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-wn9a"
   },
   {
    "family": "chat",
@@ -20756,7 +20763,11 @@
     "provider": "reachable",
     "discovered": "2026-12-03 survey-social-w1 (split)"
    },
-   "scorecard_rows": ["communication: Kuluu performer /aim with bow and ammo seen by a reference observer: 'readies his weapon.' line and bow-aim pose", "communication: Kuluu performer /aim with no ranged weapon seen by a reference observer: failure line, no motion", "communication: Kuluu performer untargeted /slap seen by a reference observer: line and no motion"]
+   "scorecard_rows": [
+    "communication: Kuluu performer /aim with bow and ammo seen by a reference observer: 'readies his weapon.' line and bow-aim pose",
+    "communication: Kuluu performer /aim with no ranged weapon seen by a reference observer: failure line, no motion",
+    "communication: Kuluu performer untargeted /slap seen by a reference observer: line and no motion"
+   ]
   },
   {
    "family": "config",
@@ -22172,6 +22183,54 @@
    "reachability": "retail-only: the lock server drops c2s 0x01A actions 0x16/0x17 without a Conflict handler, so messages 7389/7390 are never sent; only a retail server or a custom handler supplies them.",
    "reason": "Observe the 7389/7390 lines after a server answer to Sprint/Scout with Petra 3 and 0; Kuluu must print the same text.",
    "state": "open: split survey-a0a0-w10 2026-12-04; the client sends the request in every Petra state and the server stays silent on the lock image (evidence docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json); needs a server handler or retail capture, so retail-only until one exists"
+  },
+  {
+   "family": "content",
+   "owner_bead": "kuluu-next-f6s0.27.41",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Limbus Apollyon Coffer #1 open path (7304 and 7333 lines, Murky matter) and coffer open-motion timing against the Obtained line",
+   "basis": "Residual of 'Limbus: inspect and open matter treasure chests under different tally states' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "residual_of": "content: Limbus matter coffer open path and reward feedback under different tally states",
+   "reachability": "Needs the server route for the battlefield coffer open request and reward events (kuluu-next-f6s0.27.41.1).",
+   "state": "open: residual split 2026-12-04 (survey-a0a0-w8). Block A5 (zone 38) and a 30 fps burst of the open motion were not run; a rerun needs a local slot and a pair.",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "yes once f6s0.27.41.1 lands",
+    "staging": "Temenos or Apollyon coffer with matter tallies at several states; open in both clients and compare feedback.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scorecard_rows": [],
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: time-up expulsion, win exit and Waughroon and Balga entry menu rows",
+   "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
+   "reachability": "LSB upstream implements the Trove: battlefields 24/25, 89/90, 120/121 (Horlais, Waughroon, Balga), Mars Orb 9275 and Venus Orb 9276 via !additem, entry BC_Entrance, exit Burning_Circle, 30 min, ENABLE_AMAN_TROVE=1, Greyson (Lower Jeuno) events 20082-20085. Needs upstream scripts deployed or overlaid.",
+   "owner_bead": "kuluu-next-f6s0.27.22",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-04 (survey-a0a0-w8). B9 (a fresh orb could not be re-added: Mars orb is Rare/Ex and delItem did not clear it), B8 win exit (needs chests and coffer) and B12/B13 not run.",
+   "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "kuluu_state": "partial: generic event and battlefield path; 0x075 countdown absent (ucg3.4)",
+    "client_contract": "Generic battlefield entry and exit events ('Leave the battlefield?'), countdown via s2c 0x075, delayToExit 4 s after the coffer opens (upstream aman_trove_mars.lua).",
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22.",
+    "survey_2026_12_01_h8": "not producible on the pinned image: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum, no Trove text ids; needs a derived image on a newer LSB tree. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; stock image has no Trove scripts, derived image needed for entry and exit. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "staging_recipe_w22": "aman-trove-lock (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
+   "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
+   "scorecard_rows": [],
+   "residual_of": "content: A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+   "needs": "kuluu-next-wn9a"
   }
  ]
 }

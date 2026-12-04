@@ -1,0 +1,80 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w8",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+  "characters": "reference Surveyref (charid 9), Kuluu Surveynat (charid 10) on local slot 1",
+  "evidence_dir": "artifacts/survey-a0a0-w8/ (git-ignored)",
+  "limits": "Single screenshots and event logs only, no 30 fps bursts. Chest blocks B4-B9 not run: no chest actors (kuluu-next-wn9a). Apollyon A5 not run. Inventories were purged of stackless items to make room. Effective enhancement settings not dumped."
+ },
+ "scenarios": [
+  {
+   "scenario": "Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Event starts in both clients (Kuluu event_start, reference chest rises), Obtained line text identical, no dialog. Reference chat_log appends a stray '1' to game-message lines; treated as a log-API artefact (all game messages carry it). Open-motion timing not measured (single frames only)."
+  },
+  {
+   "scenario": "Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Same text in both clients."
+  },
+  {
+   "scenario": "Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.99",
+   "reason": "Reference prints 'in 28 days (Earth time).' Kuluu prints 'in 28 {Choice:1} [days/hours/hour or less] (Earth time).' with the choice token and list unresolved. Seen on Coffer #3 and #4."
+  },
+  {
+   "scenario": "Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "One 7325 line, no event or animation in either client."
+  },
+  {
+   "scenario": "Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Same line in both clients (Kuluu shows the sender name, reference none; fixture text)."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.97",
+   "reason": "Reference lists None and A.M.A.N. Trove (Mars/Venus) only. Kuluu lists the same two rows plus a '.'-only row (choices array None, Trove, '.', '.'). Same defect as the Waughroon Burning Circle row."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "reason": "All four lines match in text in both clients; both enter an arena."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "reason": "All four lines match in both clients."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "reason": "Same line, no menu, in both clients."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.18",
+   "reason": "Reference shows the hourglass box (28:54 shortly after entry, 27:44 later). Kuluu shows only the battlefield status icon, no box. Fallback T14 not used: the reference box comes from the server clock without it."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "reason": "Prompt, two rows (Run away, Stay), default Stay and the outcome match; both land at the entry area."
+  }
+ ]
+}
