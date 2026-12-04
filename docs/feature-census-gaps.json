@@ -11664,7 +11664,7 @@
    "owner_bead": "kuluu-next-f6s0.27.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
+   "state": "partial 2026-12-04 survey-a0a0-w24 (9mxi leg I): Currencies 2 totals not run (no reference Status > Currencies key route found; a Bead is not needed beyond the existing residual). Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
@@ -11703,7 +11703,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w11 (9mxi leg H): Shiftrix zone 291 introduction and menu rows matched. vsScen 12 with vsStatus 1 produced no status effect and no glows line in either client (overlay status call unverified; unpaired). Residual: vsStatus 3 wanes line, vsScen 13 and 14 nazar rows, vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
+   "state": "partial 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): vsStatus glows and wanes lines with the status icon (effect staged by GM; overlay call missing, kuluu-next-wsf8), vsScen 13 nazar refusal and vsScen 14 nazar query and key item grant matched. Residual: vsScen 10 effect pages (Kuluu read only), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H): Shiftrix zone 291 introduction and menu rows matched. vsScen 12 with vsStatus 1 produced no status effect and no glows line in either client (overlay status call unverified; unpaired). Residual: vsStatus 3 wanes line, vsScen 13 and 14 nazar rows, vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
@@ -11730,7 +11730,9 @@
     "content: Register of Deeds: notorious monster star rows",
     "npc: Dremi vsScen 1 first-visit lines, query rows and explanations (synthetic provider)",
     "npc: Dremi vorseal purchase list: 3-row scrolling window, row order, Next page and page 2 (vsScen 8) (synthetic provider)",
-    "npc: Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)"
+    "npc: Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)",
+    "npc: Dremi vsStatus: glows 7835, status icon, wanes 7829",
+    "npc: Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant"
    ],
    "needs": "kuluu-next-9mxi"
   },
@@ -11812,13 +11814,14 @@
     "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
     "activities: Chocobo digging: item found",
     "activities: Chocobo digging: nothing found line",
-    "craft: Chocobo digging: 'You dig and you dig, but find nothing.'"
+    "craft: Chocobo digging: 'You dig and you dig, but find nothing.'",
+    "activities: Hot and Cold: event 901 marker and dig lines 8646 to 8657"
    ],
    "reachability": "Reachable through synthetic overlay hotcold-field-jugner-901 (Alexius, zone 104): it starts zone-block marker event 901 on the player and replays dig lines 8647-8657. LSB has no Hot and Cold logic; distance rules, crate spawn and cleanup stay server-side and unproducible.",
    "owner_bead": "kuluu-next-f6s0.27.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: field flow decoded statically (event 901 params, dig lines, attendant gates) in docs/chocobo-hot-and-cold-research-20261203.md; fixture hotcold-field-jugner-901 awaits a paired trial in lock bundle kuluu-next-9mxi. Earlier: alias rule 2026-12-02, alias 2026-12-01 | survey-4ce9-w50 2026-12-03: Keturah menu part paired and matched; field part still waits for leg I",
+   "state": "scored 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): event 901 marker, line 8646 and dig lines 8647 to 8657 with presets 0 to 5 matched in text and map markers. Distance thresholds and hunt state are server rules that the fixture does not model, so only the client reactions are scored. Earlier: partial: field flow decoded statically (event 901 params, dig lines, attendant gates) in docs/chocobo-hot-and-cold-research-20261203.md; fixture hotcold-field-jugner-901 awaits a paired trial in lock bundle kuluu-next-9mxi. Earlier: alias rule 2026-12-02, alias 2026-12-01 | survey-4ce9-w50 2026-12-03: Keturah menu part paired and matched; field part still waits for leg I",
    "evidence": "The paired November trials cover only the attendant introduction and three-map prerequisite refusal. They do not cover field marker placement, dig feedback, fatigue or hunt termination. Start with the existing eligible-field fixture request in kuluu-next-f6s0.27.4; include cancellation/disconnect cleanup if the field event starts. | h7 2026-12-01: Gap evidence already says so.",
    "triage": {
     "fixture_group": "chocobo-raising-synthetic",
@@ -11833,8 +11836,7 @@
     "route_f8a8_w23": "survey-f8a8-w23 2026-12-02: Zone text decoded from the pinned zone dialog DATs (game 30261102_0). Jugner Forest (zone 104) messages 8646 to 8657; eight zones carry the block. Fixtures zone-msg-hotcold-104-8646 to 8657 inject the lines (lock bundle kuluu-next-9mxi). Marker event 901 and distance logic stay unproducible on LSB. See docs/chocobo-dig-zone-text-research-20261202.md.",
     "route_5ef9_w32": "survey-5ef9-w32 2026-12-03: Marker is zone-block event 901 (ROM/20/41.DAT 0x8c72): p0/p1 east/north milli-yalms, p2 zone, p3 slot, p4=1 and p5=99 bonus lines 8658/8659; no SENDTAG. Dig lines 8647-8657 are server zone messages. Fixture hotcold-field-jugner-901 (lock bundle kuluu-next-9mxi). See docs/chocobo-hot-and-cold-research-20261203.md."
    },
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider.",
-   "needs": "kuluu-next-9mxi"
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider."
   },
   {
    "family": "content",
@@ -13461,7 +13463,7 @@
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
+   "state": "partial 2026-12-04 survey-a0a0-w24 (docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): Kuluu npc_trade of two cups 303 starts event 404 with the plain greeting and nums [303,304,305]; the reference could not open a Trade window (kuluu-next-17g0). Unpaired. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
    "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open.",
    "triage": {
@@ -20780,7 +20782,7 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "open (undecided): survey-a0a0-w23 2026-12-04 cast all four spells on a held mob in both clients (docs/lock-bundle-obdg2-paired-observations-20261204-w23.json); cast stages match, distortion not isolated at unequal camera and distance, no reference draw log | residual of the distortion gap, split 2026-12-03 survey-19ec-ds2; no rendered mob fixture on xi-trial, and four single-frame reference draw logs during Chakra caught no ring-class copy | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md)",
+   "state": "open (undecided): survey-a0a0-w23 2026-12-04 cast all four spells on a held mob in both clients (docs/lock-bundle-obdg2-paired-observations-20261204-w23.json); cast stages match, distortion not isolated at unequal camera and distance, no reference draw log | residual of the distortion gap, split 2026-12-03 survey-19ec-ds2; no rendered mob fixture on xi-trial, and four single-frame reference draw logs during Chakra caught no ring-class copy | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md) | survey-obdg2-w18 2026-12-04: Slow, Silence, Paralyze and Bind cast on a held Funguar; reference cast visuals captured (no draw log armed), Kuluu retake inconclusive (docs/lock-bundle-obdg2-paired-observations-20261204-w18.json w2_enemy_target_spells)",
    "residual_of": "world-render: Screen-space distortion drawn by visual effects",
    "basis": "Residual of the distortion gap; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json",
    "triage": {
@@ -22065,8 +22067,32 @@
   },
   {
    "family": "craft",
-   "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Galka, Mithra and Elvaan",
-   "basis": "split by survey-fish-w16 2026-12-04 from the Tarutaru M timeout gap",
+   "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Galka",
+   "basis": "survey-fish-w19 2026-12-04 split from the other-race gap",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-fish-w19)",
+   "reason": "Paired on Galka (sv7 pair, level 99): nobite, giveup, timeout matched; linebreak differs as on Tarutaru M (needs-fix, owner dwfc.2.5).",
+   "residual_of": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-04 survey-fish-w16",
+    "staging": "sv7 pair (chars 22/23, level 99); same staging as the open residual."
+   },
+   "scorecard_rows": [
+    "craft: Fishing: release delay after no-bite, give-up and timeout results (status 62), Galka",
+    "craft: Fishing: release delay after a line break (status 60), Galka"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Mithra and Elvaan",
+   "basis": "split by survey-fish-w19 2026-12-04 after Galka",
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-f6s0.29.4",
@@ -22079,7 +22105,7 @@
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-04 survey-fish-w16",
-    "staging": "sv3 pair, Selbina fixture; offline UPDATE char_look.race (3 Elvaan M, 7 Mithra, 8 Galka), rod equip row (inv slot 11 to equip slot 2), skill 48 row, bait 60; harness in artifacts/survey-fish-w16 (agent-socket timing on Kuluu, 40 ms state poll on the reference); about 20 casts per race for 3 of each result; restore by UPDATE from the before dump. A level 1 char (sv5 char 18) did not keep the rod equipped; use sv3."
+    "staging": "sv3 pair, Selbina fixture; offline UPDATE char_look.race (3 Elvaan M, 7 Mithra, 8 Galka), rod equip row (inv slot 11 to equip slot 2), skill 48 row, bait 60; harness in artifacts/survey-fish-w16 (agent-socket timing on Kuluu, 40 ms state poll on the reference); about 20 casts per race for 3 of each result; restore by UPDATE from the before dump. A level 1 char (sv5 char 18) did not keep the rod equipped; use sv3. survey-fish-w19: sv3 was leased elsewhere; sv7 pair (chars 22/23) works, staging script artifacts/survey-fish-w19/stage.py."
    }
   },
   {
@@ -22109,10 +22135,11 @@
    "owner_bead": "kuluu-next-f6s0.28.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): both clients show the two lines and the event ends without a stall; Kuluu needed no end_event. Earlier: open",
    "residual_of": "Stinknix: Celestite stock, purchase and refusal",
-   "needs": "kuluu-next-9mxi",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "npc: Stinknix event 20071: two lines and event end"
+   ],
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"

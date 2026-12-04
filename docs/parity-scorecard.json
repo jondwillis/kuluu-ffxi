@@ -30409,6 +30409,25 @@
    "identity": "november"
   },
   {
+   "family": "craft",
+   "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Galka",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json cases Galka-nobite, -giveup, -timeout; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference means no-bite 3.74, give-up 3.61, timeout 3.66 s; Kuluu 3.69, 3.82, 3.76 s; all within 0.25 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Galka",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Galka-linebreak; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference 5.03 s (n=3), Kuluu 3.80 s (n=3). Same as Tarutaru M: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
    "family": "chat",
    "bead": "kuluu-next-0v2r",
    "identity": "november",
@@ -30957,7 +30976,7 @@
    "scenario": "Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.5",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 421 to 428; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 421 to 428; identities in that file",
    "identity": "november"
   },
   {
@@ -30965,7 +30984,7 @@
    "scenario": "Chocobo race desk: Alangriche events 429 and 450 end silently and release the player (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.8.6",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 429 and 450; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 429 and 450; identities in that file",
    "identity": "november",
    "reason": "Reference ends both silent events and starts event 421 on the next Talk. Kuluu emits event_start and never ends the event; later Talks start nothing until a zone reload.",
    "reason_class": "needs-fix"
@@ -30975,7 +30994,7 @@
    "scenario": "Mog Cowboy event 72 trade: confirm query 'Trade 2 brands for a jug of miracle milk?', option 601 and exchange lines (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.18",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72; identities in that file",
    "identity": "november"
   },
   {
@@ -30983,7 +31002,7 @@
    "scenario": "Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)",
    "status": "different",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); identities in that file",
    "identity": "november",
    "reason": "Reference draws a bottom-left 3-row window with scroll bar and green item names for the prize list and the confirm prompt. Kuluu draws a centred untitled 10-row window at once with no item highlight, while the same build draws the Dremi vorseal list in the 3-row window. The item-row menu path is a residual of yxn4.82; the highlight belongs to yxn4.10 and yxn4.84.",
    "reason_class": "needs-fix"
@@ -30993,7 +31012,7 @@
    "scenario": "Dremi vorseal purchase list: 3-row scrolling window, row order, Next page and page 2 (vsScen 8) (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.2",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 8 (shots/d8m2.png, d8p2.png, d8p3.png, d8p4.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 8 (shots/d8m2.png, d8p2.png, d8p3.png, d8p4.png); identities in that file",
    "identity": "november"
   },
   {
@@ -31001,7 +31020,7 @@
    "scenario": "Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.2",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 10; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 10; identities in that file",
    "identity": "november"
   },
   {
@@ -31179,7 +31198,7 @@
    "scenario": "Geas Fete: sparse Proffer offer menu with gfMask 5 shows only None of these., Wepwawet's tooth. and Aglaophotis bud. (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.2",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete sparse offer menu; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete sparse offer menu; identities in that file",
    "identity": "november"
   },
   {
@@ -31187,7 +31206,7 @@
    "scenario": "Geas Fete: Return to Home Point? prompt after death keeps the cursor on No (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.2",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete death prompt; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete death prompt; identities in that file",
    "identity": "november"
   },
   {
@@ -31195,7 +31214,7 @@
    "scenario": "Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.18.4",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file",
    "identity": "november",
    "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11).",
    "reason_class": "needs-fix"
@@ -31205,7 +31224,7 @@
    "scenario": "Register of Deeds with rdS 1: 'What will you verify?' rows Nothing for now., Notorious monsters defeated., Victory tallies. (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.2",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Register of Deeds; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Register of Deeds; identities in that file",
    "identity": "november"
   },
   {
@@ -31213,7 +31232,7 @@
    "scenario": "Shiftrix (Reisenjima) vsScen 3: six introduction lines with 'Man' and the What would you like to do? menu rows (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.2",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; identities in that file",
    "identity": "november"
   },
   {
@@ -31453,6 +31472,38 @@
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Before a reopen the reference coffer rests closed; Kuluu shows the open pose with the pink interior until the next open event. Not checked on a fresh coffer or after a zone reload.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vsStatus: glows 7835, status icon, wanes 7829",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Dremi vsStatus",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Dremi vsScen 13 and vsScen 14",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix event 20071: two lines and event end",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.15",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Stinknix event 20071",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Hot and Cold: event 901 marker and dig lines 8646 to 8657",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Hot and Cold field",
    "identity": "november"
   }
  ]

@@ -1,0 +1,42 @@
+{
+ "title": "Fishing: release delay by result on Galka, Mithra and Elvaan, paired",
+ "date": "2026-12-04",
+ "actor": "survey-fish-w19",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline (reference/xi-on-anything), game 30261102_0; Kuluu target/debug/kuluu (binary built 2026-12-03 22:30, main 7b463852 checkout), run-client minimal-ui 30 FPS; xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396 qty 60; skill 48 row 20.0; sv7 pair (acc 1018/1019, chars 22 ref and 23 Kuluu, level 99; sv3 was leased by another worker); char_look.race set per race for both; survey-fish-w19",
+  "fixture": "before dump artifacts/survey-fish-w19/before.sql (all charid tables, chars 22 and 23); restore.sql by UPDATE, DELETE of the skill 48 row and equip rows, then INSERT of the original equip rows.",
+  "method": "Kuluu: agent-socket events (self_server_status 56/57/60/62/0), key-drive /fish and Escape or Enter 3.0 s after the status 57 event; delay = status 60 or 62 event to status 0 event on one monotonic clock. Reference: control port state poll every 40 ms, chat_send /fish, xi.input.inject Esc or Enter 150 ms hold 3.0 s after status 57. Timeout and no-bite casts are left alone. Same harness as survey-fish-w16 (copied to artifacts/survey-fish-w19; not committed).",
+  "host": "JonathaMini8044.lan (Mac mini)"
+ },
+ "races": {
+  "Galka": {
+   "race_code": 8,
+   "cases": [
+    {
+     "id": "Galka-nobite",
+     "reference": "4.01, 3.61, 3.61, 3.61, 3.72, 3.92, 3.71 s (mean 3.74, n=7)",
+     "kuluu": "3.62, 3.67, 3.76, 3.61, 3.57, 3.59, 3.54, 3.75, 3.94, 3.96, 3.52, 3.76, 3.71, 3.69 s (mean 3.69, n=14)",
+     "verdict": "matched: 0.05 s apart."
+    },
+    {
+     "id": "Galka-giveup",
+     "reference": "3.51, 3.71, 3.61 s (mean 3.61, n=3)",
+     "kuluu": "3.91, 4.03, 3.52 s (mean 3.82, n=3)",
+     "verdict": "matched: 0.21 s apart."
+    },
+    {
+     "id": "Galka-timeout",
+     "reference": "3.61, 3.73, 3.71, 3.61 s (mean 3.66, n=4)",
+     "kuluu": "3.68, 3.63, 4.06, 3.66 s (mean 3.76, n=4)",
+     "verdict": "matched: 0.09 s apart."
+    },
+    {
+     "id": "Galka-linebreak",
+     "reference": "5.05, 5.05, 4.98 s (mean 5.03, n=3)",
+     "kuluu": "3.88, 3.61, 3.92 s (mean 3.80, n=3)",
+     "verdict": "differs 1.23 s: the reference releases after the longer line-break motion, Kuluu uses the status 62 release time. Reason class needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table)."
+    }
+   ]
+  }
+ }
+}
