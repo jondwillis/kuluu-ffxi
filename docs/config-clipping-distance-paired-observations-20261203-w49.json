@@ -1,0 +1,79 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-4ce9-w49",
+ "date": "2026-12-03",
+ "beads": ["kuluu-next-vxne.15", "kuluu-next-vxne.9.4"],
+ "inputs": {
+  "host": "JonathaMini8044",
+  "server": "xi-trial (shared)",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_profile": "launcher baseline (--reference-root reference/xi-on-anything); second launch used --game artifacts/survey-f8a8/w101/pg/30261102_0 for the vulgar2.dic case",
+  "kuluu_binary": "target/debug/kuluu sha1 580a6095247397f393ad9db00b2c695bf9156c53, repo HEAD de3e81f9, graphics profile saved",
+  "characters": "reference Surveythrr (13, acc sv3ref1114), Kuluu Surveythrn (14, acc sv3nat1114)",
+  "frames": "artifacts/survey-4ce9-w49/ (git-ignored): ref/, kuluu/, sheets s_ref_er.png, s_kc.png, s_J.png",
+  "capture_note": "Single screenshots, no 30 fps capture (static scenes). Clocks and weather unmatched: East Ronfaure time of day changed from night to dawn during the run, so sky and fog tint differ between frames."
+ },
+ "scenarios": {
+  "clipping_reference": {
+   "scene": "East Ronfaure (101) at -200,-10,-100, camera pitch -0.05, look rot 0 (far mountains)",
+   "method": "/localsettings distance N (silent, no reply). Readback 0x3e = 2.5 x N: N 10 -> 25 (default), 6 -> 15, 4 -> 10, 2 -> 5, 1 -> 2, 0 -> 0. Model counter 2, limit 50 throughout.",
+   "result": "Far geometry is removed progressively. Mountain ridges at centre and right thin out from option 15 to 10 and are gone by 5. The near-left mountain survives even at 0. Frames ref_er_base, ref_er_d6, d4, d2, d1, d0 (sheet s_ref_er.png). Same Lower Jeuno wall view showed no change at 25/10/0 because no distant geometry is in view (ref_clip_d*)."
+  },
+  "clipping_kuluu": {
+   "scene": "Same zone, position and camera (camera_view.py, rot 0, pitch -0.05)",
+   "method": "Config > Misc. 2 > Clipping Plane: Enter grabs the slider, Left x5 per step. Menu path with key-drive: '-' opens the menu, Right = page 2, Down x6 = Config, Down x6 = Misc. 2.",
+   "result": "The slider moves, and the horizon thins progressively. Mountains near the horizon go first, then more of the ground and the left mountain. At Min the view is fog colour with only the near terrain (kc_000..kc_6, s_kc.png). Restored with Right x35 to Max (the value found at start). Direction and progressive removal match the reference. This reverses the zz74 report of no response (that run used another build).",
+   "uncertainty": "Slider scale was not mapped to reference option units, so stepwise visibility cannot be matched number for number. A one-off change appeared when the Misc. 2 page opened before any slider input (right-hand mountain vanished between k_m2 and k_m5). It is not explained; weather and time were also changing."
+  },
+  "models_displayed_reference": {
+   "scene": "Lower Jeuno -76.524,-113.286 (y as 0), camera look rot 0 pitch -0.2",
+   "method": "/localsettings charanum N, readback 0x3c and the model counter.",
+   "result": "Counter is view dependent: 24 at the zone-in view, 4 to 8 at rot 64/128/192, 29-30 at rot 0. With counter 29 the limit set to 25, 30, 37 and 50 gave the same counter (29) and visually identical frames: Surveythrr, Geuhbe, Chimh Dlesbah and a distant NPC stay drawn (ref_J_chara_*, s_J.png). With 29 candidates and limit 25 no visible omission appears. The counter is not changed by the limit, so it counts passed candidates, not submitted models. Foreground models stay; occluded shop-interior NPCs cannot witness an omission."
+  },
+  "models_displayed_kuluu": {
+   "result": "Config > Misc. > Character Models Displayed slider (Down x4 from the first row) moves from Max to Min; the same Lower Jeuno view is identical (km_max.png vs km_min.png). Source has a ConfigKey character_models and no scene consumer. Restored to Max."
+  },
+  "language_filter_9_4": {
+   "reference": "Config > Global shows Chat Language Filter ON (default). On the baseline reference root with the retail Viewer vulgar2.dic mounted, shouts from Kuluu with 'bitch', 'Bitch!', 'you bitch' and 'bitch from kuluu ON' all arrived unmasked (modes 10). Words damn and crap also unmasked. The reference's own /sh echo is unmasked. w101 saw ????? for 'bitch' in shout and yell; that run used the separate build /Volumes/Kuluu/src/xi-ref-w101. This worker could not reproduce the mask on the pinned reference-root, so the mask path is unconfirmed on the pin.",
+   "kuluu": "Kuluu received the reference's shout 'bitch test one' unmasked with the filter ON (default). The Config > Global page shows the same Chat Language Filter ON/OFF and Auto-Disconnect rows as the reference (kx2.png vs rm2.png). The filter OFF state was not exercised.",
+   "packets": "not captured",
+   "not_run": "Toggle OFF in either client, tell/party/say/yell channels, retroactivity, packet on change."
+  }
+ },
+ "differences": [
+  {
+   "id": "character-models-no-consumer",
+   "reference": "charanum sets the model-pass limit (readback 0x3c); no visible omission at 29 candidates, so effect is unobserved on the reference too.",
+   "kuluu": "Slider exists, no consumer, no scene change.",
+   "proposed_status": "unverified",
+   "proposed_reason_class": "undecided",
+   "reasoning": "The reference shows no visible effect in this scene, so the missing Kuluu consumer cannot be called needs-fix yet. Needs a per-model submission observer (see Bead notes) or a view with many more than 37 unobstructed candidates."
+  },
+  {
+   "id": "clipping-plane-scale",
+   "reference": "Progressive removal, option 0..25 default, distant ridges gone at about 5.",
+   "kuluu": "Progressive removal with a working slider.",
+   "proposed_status": "matched (direction and behaviour), scale unmapped",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Both show progressive removal. Number-for-number comparison needs a slider-to-distance readback in Kuluu and matched time of day."
+  },
+  {
+   "id": "language-filter-mask",
+   "reference": "Not reproduced on the pin with this setup (unmasked).",
+   "kuluu": "No mask applied.",
+   "proposed_status": "unverified",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Conflicts with w101. Question for the next trial: launch the pinned reference root with the same dictionary as w101 and find what makes the mask apply."
+  }
+ ],
+ "verdict": "Clipping Plane: paired, progressive removal in both clients (direction matches). Character Models Displayed: reference counter 29 and limit 25 show no visible omission and Kuluu has no consumer, still undecided. Language filter: unmasked on both here, w101 mask not reproduced on the pin.",
+ "restore": "Reference distance 25 and charanum 50 restored before shutdown. Kuluu Clipping Plane and Character Models returned to Max. Rows for chars 13 and 14 restored to zone 106 positions from before.sql after both clients exited (pos_prevzone restored to 102). Both own clients exited (control port 54300 and key-drive 9649 closed; another session's Surveytwon client PID 1164 untouched).",
+ "not_run": [
+  "per-model submission observer (needs instrumented reference root)",
+  ">37 unobstructed candidates view (37 vs 50)",
+  "Kuluu clipping at matched Config values with matched time of day",
+  "Language filter OFF toggle and per-channel matrix, packet on change",
+  "30 fps captures"
+ ]
+}
