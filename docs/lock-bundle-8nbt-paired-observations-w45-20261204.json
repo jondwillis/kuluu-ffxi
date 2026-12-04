@@ -592,6 +592,69 @@
      ]
     }
    ]
+  },
+  {
+   "id": "g13-weather-table-fog-draw-log",
+   "member_bead": "kuluu-next-7m8.22",
+   "result": "reference-only observation (Kuluu half open)",
+   "reference_and_kuluu": "Draw-log clone /Volumes/Kuluu/src/xi-ref-fog c99668e (pin 4cb22de1 plus scripts/reference-patches/fog-light-drawlog.patch), baseline profile, FFXI_DRAWLOG, one frame per .go file. La Theine Plateau (102) !pos 480 69 235 102, Vana 10:20-10:50 (T=11 lead 300), weather set from the Kuluu socket then !pos from both clients, 12 s settle then one captured frame (about 1.1 MB per weather). Kuluu was in the zone for pixels only; it has no fog draw log. Host load 6-8.",
+   "fog_end_by_weather": [
+    {
+     "weather": 1,
+     "name": "sunshine",
+     "fog_end_modal": 396.0,
+     "colour": "6d6b5d"
+    },
+    {
+     "weather": 2,
+     "name": "clouds",
+     "fog_end_modal": 302.0,
+     "colour": "605d57"
+    },
+    {
+     "weather": 3,
+     "name": "fog",
+     "fog_end_modal": 151.354,
+     "colour": "868681"
+    },
+    {
+     "weather": 6,
+     "name": "rain",
+     "fog_end_modal": 153.5,
+     "colour": "626262"
+    },
+    {
+     "weather": 10,
+     "name": "wind",
+     "fog_end_modal": 396.0,
+     "colour": "696a64"
+    },
+    {
+     "weather": 12,
+     "name": "snow",
+     "fog_end_modal": 396.0,
+     "colour": "686a65"
+    },
+    {
+     "weather": 14,
+     "name": "thunder",
+     "fog_end_modal": 396.0,
+     "colour": "676a67"
+    },
+    {
+     "weather": 18,
+     "name": "gloom",
+     "fog_end_modal": 396.0,
+     "colour": "666a68"
+    }
+   ],
+   "findings": [
+    "Weather 3 (fog) and 6 (rain) draw La Theine terrain from fog records distinct from the sunshine and clouds records (end 151 and 153.5, colours 868681 and 626262). The gap's 'second table' exists for these weathers.",
+    "Weathers 10, 12, 14 and 18 drew the sunshine range (396) with a colour that drifts a little with the clock (Vana 10:20-10:50 across the run), although the server printed Set weather to WIND, SNOW, THUNDER, GLOOM. Either the La Theine records map those ids to the sunshine record or the client ignores the id; not separated here.",
+    "Small-radius draws in each frame (7 rows, end 69-95) are non-landscape classes (fk50.95).",
+    "Kuluu pixels at weather 3, 6, 10 (artifacts/survey-8nbt-w45/g13px-w*): sky is pale grey, dark grey and blue with cloud respectively in both clients, same order; framing differs (Kuluu focal), so no fog-distance number was paired. Kuluu shows Rain and Wind weather icons, the reference none, as before."
+   ],
+   "caller_trace": "not done: table selection by weather id remains untraced in the reference code; this is an observation of the outputs only"
   }
  ],
  "limits": []

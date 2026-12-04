@@ -18425,7 +18425,7 @@
    "owner_bead": "kuluu-next-7m8.22",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: survey-a0a0-w18 2026-12-03 (draw log, synthetic provider (not LSB-produced behaviour)): La Theine weather 1 and 2 drew fog from the suny and clod records only (end 396 and 302); no second table seen | survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
+   "state": "partial: survey-8nbt-w45 2026-12-04 (draw log clone, synthetic provider (not LSB-produced behaviour)): La Theine fog end by weather id: 1 sunshine 396, 2 clouds 302, 3 fog 151.4, 6 rain 153.5, 10 wind, 12 snow, 14 thunder and 18 gloom all 396. Fog and rain use records other than suny and clod; the Kuluu fog distance for these weathers and the id-to-record caller stay open (no Kuluu fog log; pixels framed differently). | Earlier: partial: survey-a0a0-w18 2026-12-03 (draw log, synthetic provider (not LSB-produced behaviour)): La Theine weather 1 and 2 drew fog from the suny and clod records only (end 396 and 302); no second table seen | survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
