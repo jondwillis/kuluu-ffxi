@@ -1,0 +1,32 @@
+{
+ "beads": ["kuluu-next-fk50.15.3", "kuluu-next-w7r7"],
+ "actor": "survey-0a90-w6",
+ "recorded": "2026-12-04",
+ "label": "synthetic provider (local slot 1, seeded --from trial; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54460",
+  "kuluu": "target/debug/kuluu sha256 362d1e9b3601da55..., repo HEAD 5c0e7c79 (dirty tree), --graphics-profile saved, key-drive 55460, window 2560x1440 (reference 1280x720, same 16:9)",
+  "accounts": "private xs logins from synthetic_provider.py local 1 creds: xsjwref1102 (Shadecheck, charid 7) and xsjwnat1102 (Shadenative, charid 8); sign-in succeeded in both clients"
+ },
+ "pond": {
+  "staging": "!pos -30 17.7 105 102 on both, then (reference side only) !setweather fine, !addtime 1206, !exec SetTimeOffset(1206): Vana 10:29 daytime. Kuluu log: weat/suny DAT for zone 202 loaded. camera_view look-rot 0 pitch -0.35.",
+  "measurement": "6 paired screenshots about 1.2 s apart, basin crop mean RGB reference (39.1, 38.8, 42.6) against Kuluu (40.1, 39.5, 43.4); temporal range of R 38.9-39.3 and 39.9-40.4. Within 3 percent.",
+  "reading": "Both draw the same flat dark smooth pond surface in fine daytime; no scroll or ripple is readable on a surface this dark. Matches the rain result of survey-solo-w3.",
+  "rows": [{"scenario": "Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in daytime fine weather: colour and opacity", "status": "matched"}],
+  "limits": "Single frames, not a timed burst; framing differs slightly (Kuluu avatar is larger in frame). Weather confirmed by the DAT load line, not by a HUD icon."
+ },
+ "monster_locomotion": {
+  "family": "yagudo (West Sarutabaruta 115, id 17248409 Yagudo Initiate, model 580)",
+  "staging": "Both characters side by side at !pos -51 -9.4 92 / -49 -9.2 92 (zone 115), one mob in view of both. Mob placed 14 yalms ahead (NO_MOVE, NO_DESPAWN, setUnkillable, setPos, lookAt), then NO_MOVE 0 and updateEnmity(player) with capture_windows (reference, 12 fps) and capture_keydrive (Kuluu, 8 fps) running.",
+  "reading": "In both clients the Initiate stands in its idle pose, then runs at the player with the same hunched forward-leaning run cycle, arrives at melee range and swings (hit lines for 10 and 11 damage appear in both logs). Pose, path and arrival look the same in contact sheets of every 8th and 5th frame.",
+  "limits": "Run (chase) only; walk (roam) not captured; no frame-exact timing comparison; the mob engaged the Kuluu character, so the reference sees it from the side. Contact sheets under artifacts/survey-0a90-w6/yagu/loco (git-ignored).",
+  "rows": [{"scenario": "Monster families (yagudo): chase run locomotion", "status": "matched"}]
+ },
+ "findings": [
+  "pair_drive.py capture failed on the reference ('the frame capture failed') while MCP t_screenshot and capture_windows worked. Not diagnosed.",
+  "Kuluu ignored FFXI_WINDOW_SIZE=1280x720 and ran at 2560x1440 under run-client.py saved profile.",
+  "Kuluu printed 'Map markers: save failed' lines in the chat log again (shared HOME; kuluu-next-bx7b)."
+ ],
+ "cleanup": "Both clients ended with /shutdown (pids 89440, 89442 gone), local 1 lock release (server removed, DB discarded so chars rows need no UPDATE), all leases and the host reservation released."
+}

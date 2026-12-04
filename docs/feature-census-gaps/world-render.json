@@ -2240,13 +2240,17 @@
    "existing_row": null,
    "residual_of": "world-render: Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
    "reachability": "Client-local on xi-trial once the natural weather is fine: !pos -30 17.7 105 102, look-rot 0, pitch -0.35 (Kuluu +0.35 in its sign); capture 6 s at 30 fps in both clients.",
-   "state": "open: residual split 2026-12-04 (survey-solo-w3). Retried 2026-12-04 (survey-solo-w53): both clients at the rim pose showed Vana 5:47 (dawn) with Wind weather in the Kuluu HUD, not fine daytime; stopped without staging weather on xi-trial. Next: repeat the rim pose in both clients when La Theine weather is fine at Vana daytime (natural clear took about 40 min to arrive in survey-5ef9-w77, or !setweather on a local lock server) and compare surface colour, opacity and scroll.",
+   "state": "scored 2026-12-04 (survey-0a90-w6): paired in fine daytime (Vana 10:29), basin RGB within 3 percent; matched. See docs/world-zones-paired-observations-20261204-survey-0a90-w6.json",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "!pos 13.1 20.8 104.6 102; matched camera; compare surface colour, scroll and opacity."
-   }
+   },
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w6.json",
+   "scorecard_rows": [
+    "world-render: Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in daytime fine weather: colour and opacity"
+   ]
   },
   {
    "family": "world-render",
