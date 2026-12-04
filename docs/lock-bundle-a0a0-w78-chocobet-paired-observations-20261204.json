@@ -1,0 +1,19 @@
+{
+ "schema": "kuluu.chocobet-w78/1",
+ "actor": "survey-a0a0-w78",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro.lan, local server slot 2 (released)",
+ "pins": {
+  "reference": "4cb22de1 baseline, game 30261102_0",
+  "kuluu_sha256": "362d1e9b3601da55de698949b109545f0d58015fdf86c69f45682b348203f290"
+ },
+ "characters": "Surveysixr (20) and Surveysixn (21), saved zone 100 pos (-214.2,-29.781,2.5) / (-212.7,-29.594,2.5), gil 5000; server discarded at release",
+ "fixture": "inventory was full (40): !delitem 4413 and 705 freed slots. Race 147724 posted ahead; !exec for p=0,27 do AddChocoboRaceQuills(147724,p,1) end gave every pair a quill (the winner payout is NO_BET otherwise). Ticket: !exec local t=player:addItem({id=2479}) t:setExData({raceId=147724,raceGrade=15,racePairingL=0,racePairingR=1,quills=1}) gave byte-identical extra 0C413E10 01... on both. addItem needs a free slot and returns nil when full.",
+ "paired": {
+  "undecided_race_trade": "both: 'The outcome of that race is not yet decided. Please come back after the race is finished. Good luck!' with no event",
+  "item_help": "reference adds '<1-2(1):C4 Chocobo Race(147724)>' under the description; Kuluu omits (needs-fix f6s0.27.6.2)"
+ },
+ "not_run": "winner Collect and Keep: wrap-up 272 s before the race end (+555 s)",
+ "drivers": "reference trade via scripts/reference_trade.py (ticket is the last row of the list); Kuluu via agent npc_trade offer [[slot,1]]; Kuluu Items menu with key-drive numpadsubtract, Down"
+}
