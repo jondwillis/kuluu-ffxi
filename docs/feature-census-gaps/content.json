@@ -1883,7 +1883,7 @@
    "state": "open: residual of the 4y3c chunk 3 E1 trial (2026-12-03); needs an audio-enabled reference launch for the chamber music",
    "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture",
-   "needs": "unknown-blocker:kuluu-next-4y3c",
+   "needs": "kuluu-next-vw5n",
    "reason": "Remaining branches of the Einherjar residual after E1 paired the entry and teleport line channel.",
    "bundle": "kuluu-next-4y3c",
    "blocker_note": "chamber music needs an audio-enabled reference launch; no Bead tracks it"
