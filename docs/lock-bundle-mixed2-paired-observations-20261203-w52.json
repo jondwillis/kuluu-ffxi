@@ -1,0 +1,107 @@
+{
+  "bundle": "kuluu-next-9mxi",
+  "runsheet": "docs/lock-bundle-mixed2-runsheet-20261203.md",
+  "leg": "C",
+  "actor": "survey-4ce9-w52",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "host": "JonathaMini8044.lan",
+  "identities": "reference pin 4cb22de1 baseline profile, game 30261102_0, lock server image 3177d4f6; Kuluu debug build target/debug/kuluu sha256 b582b56758c32606ec1bd3fd6b8a6248af7a9d6d00cb1fddc349e0ba2c009053 at repo commit 95174482; both clients 1280x720, Kuluu menu-profile baseline with saved graphics. Reference char 9 Surveyref (account svref1111), Kuluu char 10 Surveynat (account svnat1111). Reference control port 54492 (PID 41711), Kuluu key-drive 54493 (PID 41713).",
+  "result": "all four members run in one lock hold (about 18:54 to 19:50 PST). 494 and 389 matched in text and flow with Kuluu-side differences recorded. 529 matched for the shop and refusal rows; Celestite events 20070/20071 only partly paired. 371 matched for the currency row and the 824 line.",
+  "frames": "artifacts/survey-4ce9-w52/ (local only; /artifacts/ is gitignored). Pair images pair-<name>.png (reference left, Kuluu right); single frames in ref/ and kuluu/; client logs in logs/. Drivers in drv/ (copies of the w50 drivers with own ports) plus talk.sh.",
+  "members": [
+    {
+      "id": "494 Fellow Points (zone 243 Ajahkeem, menu and text only)",
+      "verdict": "matched in dialogue text, menu order, refusal text and Currencies row; list window presentation differs",
+      "inputs": "SQL fellow_point=500 for both chars (offline); place on fixture; synS 1 and synU 1; Talk Ajahkeem id 17772771 (ref index 227), page through, Spend my fellow points, Items for myself, list, insufficient pick, balsam pick and Yes; then synS 2 (balance 0); then !inject currency-fellow-points-0x113 and Status > Currencies row 39.",
+      "reference": [
+        "Pages: 'Good day! Do you have any juicy morsels of information to offer me?', then 'Hmmm...I see...most interesting. Let me jot this down...', then 'Is there anything else I can do for you?'. Menu 'What would you like to do?' with Nothing / Spend my fellow points. Then 'Spend fellow points on what?' with Nothing / Items for myself / Items for my fellow. Then 'Which item? (Your points: 500).' list of None plus 7 items (balsam 30, perfume 30, 10 flasks 300 each, three Tactics manuals 30000). The list window shows 3 rows and scrolls; item names are green and an item help box (name and description) shows over the cursor row.",
+        "Picking a 30000 item: 'You do not have sufficient fellow points.'. Picking balsam (30): 'Is this really what you want?' then 'Are you sure?' Yes/No with cursor on No; Yes ends the event with no further line (no award, per fixture). With balance 0 (synS 2): list header 'Your points: 0' and the first pick gives the refusal at once.",
+        "Status > Currencies row Fellow Points 500 with help 'Currency earned from participating in the fellow system. Applicable NPC: \"Ajahkeem.\"'. An injected 0x113 (4321) while the page was open did not change the row (still 500 after 8 s)."
+      ],
+      "kuluu": [
+        "Same page text, same menu rows and order, same default cursor (Nothing, No), same refusal text, balance-0 behaviour and Currencies help text.",
+        "The item list shows all 8 rows at once in a wide window at top centre, names in white, cursor row in yellow, no item help box. Cursor movement matched in both (last row after 9 Down presses).",
+        "Currencies row shows 500, and shows 4321 immediately after the injected 0x113 while the page is open."
+      ],
+      "frames_list": ["pair-a1-t1", "pair-a1-p7..p18", "pair-b1-q", "pair-b1-s1..s4", "pair-c1-cur", "pair-c1-fp", "pair-c1-inj", "pair-c1-inj2"],
+      "differences": [
+        {"what": "Item list: reference shows a 3-row scrolling window with green item names and an item help box; Kuluu shows all rows in one tall window without help box.", "reason_class": "undecided", "question": "Is the 3-row scroll window and item help box part of the retail-parity menu (needs-fix) or an accepted layout change?", "note": "Information and order match; scroll behaviour and the help box differ. Leaning needs-fix for the missing item help box."},
+        {"what": "Unsolicited 0x113 while Currencies is open: Kuluu applies it at once, the reference ignores it (one-shot armed callback).", "reason_class": "undecided", "note": "Only reachable by injection; retail servers answer requests. Low value. The sheet's step 4 'inject, then open' would show 500 in both because the reply to the menu request overwrites it."},
+        {"what": "Chat window height and anchor differ (reference Window 2 small at bottom left, Kuluu wide).", "reason_class": "intentional", "intent": "remaster-presentation", "note": "Same lines and order."}
+      ]
+    },
+    {
+      "id": "389 Venture Roll vrScen 4 to 8 (zone 245 Game Table 17780925, ref index 189)",
+      "verdict": "matched in event flow, prompts, totals, bust, draw and abort lines; three Kuluu-side differences",
+      "inputs": "!pos -55 4.999 -69.3 245 (twice); vrScen N set after the second !pos; Talk table; Return through 'What would you like to do?' (Join table (300 gil) / Leave / Read manual); Join; wait for polls; Double up? (Currently: 5) Yes/No; second Double up? (Currently: 8); Hold fast (No); results pages. N = 4, 5, 6, 7, 8, one clean run each (a first vrScen 5 run was desynchronised by a lost Kuluu target and a lost reference chat line, and was redone).",
+      "reference": [
+        "vrScen 4: 'There are currently 2/4 players at the table. Please wait a moment until the remaining participants have arrived. (You may still leave the table at any time.)' stays until Escape; Escape ends the event with no line.",
+        "vrScen 5 to 8 full game: wait lines 2/4, then 'The final participant has arrived.', 'Your group is allowed 3 minutes at the table.', then 'Longnameone's primary roll is 5!', 'Seat Two's primary roll is 4!', 'Seat Three's ... 6!', 'Seat Four's ... 3!' (seat names from the 0x05D injection). 'Double up? (Currently: 5)'. Yes prints '<name> doubles up...' and 'Your venture roll total is now 8!'; a second Double up prints 'BUST!!!'. Hold fast prints per seat 'holds fast.' lines, 'Double up complete.', 'Results...', per-seat 'final total' lines (numbers in magenta, 'has gone BUST!'), then 'The winner is Longnameone!' and 'Obtained 1200 gil.' (own win, vrScen 5), 'The winner is Seat Two!' (vrScen 6), 'The game has ended in a draw!' (vrScen 7). vrScen 8: 'Someone has dropped the die!' after the roll lines.",
+        "A countdown box (0:30, 0:16, 0:09) shows at the top left during the game."
+      ],
+      "kuluu": [
+        "Same prompts, menus, defaults, wait lines, double-up and bust lines, 'Double up complete.', results order, 'The winner is ...', 'Obtained 1200 gil.' (vrScen 5), draw line (vrScen 7), 'Someone has dropped the die!' (vrScen 8) and the event ends after the last Return in both.",
+        "Seat names are empty everywhere: ' holds fast.', ''s final total is 8!', ' has gone BUST!', 'The winner is !'. The four 'primary roll' lines do not print at all. The countdown box was not seen in any Kuluu frame.",
+        "Kuluu runs about one page behind the reference per Return and needed Tab until the selected id matched before each Talk."
+      ],
+      "frames_list": ["pair-v4-t1", "pair-v4-p2", "pair-v4-p3b", "pair-v4-esc", "pair-v5-r", "pair-v6-q", "pair-v6-j3", "pair-v6-d2", "pair-v6-d4", "pair-v6-r3..r6", "pair-v7-q", "pair-v7-h2", "pair-v7-r", "kuluu/v7-d", "pair-v8-q", "pair-v8-b"],
+      "differences": [
+        {"what": "Seat names from the 0x05D PENDINGSTR packet (injected by the overlay) never appear in Kuluu results and hold-fast lines.", "reason_class": "needs-fix", "note": "Kuluu either does not handle s2c 0x05D or does not use it for these lines. Check with the packet trace before implementing (KULUU_TRACE_IN_IDS=0x05D)."},
+        {"what": "The four 'primary roll is N!' lines after 'Your group is allowed 3 minutes' do not print in Kuluu.", "reason_class": "needs-fix", "note": "The 0x05C start reply carries the rolls in p0 and the reference prints them per seat. May be tied to the missing names."},
+        {"what": "Reference shows a small countdown box at the top left during the game; Kuluu shows none.", "reason_class": "undecided", "note": "A neighbouring row (f6s0.27.73) paired time-limit countdown lines; confirm that the Venture Roll box is the same widget before filing needs-fix."},
+        {"what": "Magenta highlight on totals and on 'venture roll' in the reference; Kuluu prints plain white.", "reason_class": "undecided", "note": "Highlight emphasis is part of the 0.9 tolerance question; re-check once names are fixed."}
+      ]
+    },
+    {
+      "id": "529 Stinknix (zone 245, actor 17780841, ref index 105)",
+      "verdict": "matched for the shop (synS 0), the probe row, purchase and the unaffordable row; Celestite events 20070 and 20071 only partly paired",
+      "inputs": "!pos -51.072 5.149 -119.2 245; Talk (Kuluu through the agent 'action talk' with id and index, Tab picked another actor); Buy; synPrice 1000 and synC 4096 then Talk again; Down x7 to the probe row, Return, Return (Buy/Cancel prompt, Up, Return); Up Return on the 10000 G row; synS 1 and synS 2 Talk.",
+      "reference": [
+        "Talk gives 'Stinknix : Hey, how ya doin'? We got the best junk in town.' and a Buy / Sell menu. Buy opens 'Purchase merchandise.' with Poison Dust 320 G, Venom Dust 1,035 G, Paralysis Dust 2,000 G, Iron Arrow 8 G, Crossbow Bolt 6 G, Grenade 1,204 G, Ducky Waystone 10,000 G (grey). The probe settings add 'Fire Crystal 1,000 G'. Return opens a quantity picker, Return again a Buy/Cancel prompt with the cursor on Cancel, Buy prints 'You buy a fire crystal from the shop.' and the gil stays unchanged (overlay does not charge). Return on the grey 10,000 G row does nothing.",
+        "synS 1 starts event 20070: 'Stinknix : Hey, did Chacharoon send ya? Here fo' the usual?' then 'Susuroon : Oooya, Stinknix! Gobbie fix Susuroon's best sprinkle box yet?', a long Susuroon and Stinknix conversation with a cutscene camera (about 750 log lines over 500 Return presses and not finished). synS 2 (event 20071) opened 'Susuroon : ...' lines in the reference."
+      ],
+      "kuluu": [
+        "Same shop list, order, prices, grey row, probe row, quantity picker, Buy/Cancel prompt and unaffordable-row behaviour. Current Gil shows a different amount (8,309 vs 6,384): fixture difference, not a client one.",
+        "synS 1: the same first two lines ('Hey, did Chacharoon send ya?', 'You better take that big bag o' things ...', 'Oooya, Stinknix!...') in the same order, but no cutscene camera: Kuluu keeps a wide fixed view with both characters and the first frame was black at 6 s.",
+        "Kuluu's chat window stays hidden after the shop closes; the purchase line was not seen in Kuluu frames."
+      ],
+      "frames_list": ["pair-s1-t", "pair-s1-b", "pair-s2-b", "pair-s2-q", "pair-s2-buy", "pair-s2-done", "pair-s2-ref", "pair-s2-exit", "pair-s5-6", "pair-s5-n", "pair-s3-1", "pair-s3-2", "pair-s4-4", "pair-s4-6"],
+      "differences": [
+        {"what": "During event 20070 the reference uses a cutscene camera on the speakers; Kuluu keeps its ordinary camera and shows a black first frame.", "reason_class": "undecided", "note": "Camera work for event scenes is not scored by this row; confirm that a cutscene camera row exists in the census."},
+        {"what": "Purchase confirmation line 'You buy a fire crystal from the shop.' (mode 121) was not visible in Kuluu.", "reason_class": "undecided", "note": "Evidence gap: the Kuluu log window was hidden after the shop closed. Retest with the Kuluu chat log read from the agent socket."}
+      ]
+    },
+    {
+      "id": "371 Mog Segment award, currency half (any zone, run in 245)",
+      "verdict": "matched for the Currencies 2 row and the 824 message text; colour differs",
+      "inputs": "SQL mog_segments=6789; Status > Currencies 2, scrolled to row 92; Escape; !exec player:messageBasic(824, 0, 50).",
+      "reference": ["Currencies 2 row 'Moogle Segments 6789' with help 'Amount of moogle segments earned in Odyssey. Applicable NPC: \"Pilgrim Moogle.\"'. Message 824 prints 'Surveyref gains 50 moogle segments.' (mode 127)."],
+      "kuluu": ["Same row, value and help text. Kuluu prints 'Surveynat gains 50 moogle segments.' in yellow; its chat window shows lines only for a few seconds, so earlier frames missed it, and the 0x029 receive was in the client log."],
+      "frames_list": ["pair-m1-seg", "pair-m2-824", "pair-m2-824b", "kuluu/m2-probe", "kuluu/m2-824c"],
+      "differences": [
+        {"what": "Message colour: reference line is white, Kuluu line is yellow.", "reason_class": "undecided", "note": "Mode 127 colour mapping; confirm with a second mode 127 line before filing needs-fix."}
+      ],
+      "not_producible": "Sheol dialog 7249 (award line) is not producible (LSB has no Sheol zone), as the sheet says."
+    }
+  ],
+  "harness_notes": [
+    "Reference chat lines are dropped right after !pos: resend and verify in the reference chat log. vrScen was lost once this way.",
+    "Kuluu Tab can select another actor or clear the target; read selected_entity.id before Talk. For Stinknix the agent socket 'action talk' with id and index worked.",
+    "Zone change clears local variables (synS, vrScen); set them after the second in-zone !pos.",
+    "A long cutscene event (20070 or 20071) cannot be ended by Return or Escape. A repeated in-zone !pos ends it in the reference, and agent end_event ends it in Kuluu.",
+    "Kuluu /shutdown did not close the client within 15 s; killed by own PID 41713 after the reference exited cleanly on /shutdown."
+  ],
+  "timeline": [
+    "hub sync, host_capacity (3 slots), drivers copied, leases alone (pair svref1111/svnat1111, reference-port 54492, kuluu-port 54493), then lock acquire (33 s).",
+    "SQL staging (fellow_point 500, mog_segments 6789) and place for both chars while offline, creds, launch both clients (no capacity wait).",
+    "494, 389, 529, 371 in one hold; lock release gave 'database restored to baseline; checksum verified'."
+  ],
+  "fixtures_changed": "Private lock database only: char_points.fellow_point and mog_segments for chars 9 and 10; positions in zones 243 and 245; local vars synS, synU, vrScen, synPrice, synC. All reset by lock release.",
+  "leases_released": true,
+  "unrun": [
+    "529 Stinknix synS 2 (event 20071) not paired in Kuluu and 20070 not played to its end in either client",
+    "371 Sheol award line 7249 (not producible)",
+    "494 balance-0 purchase pick beyond the first refusal, fellow-race preset 3"
+  ],
+  "retry": "Re-pair 20070 and 20071 with a longer budget and the agent chat log for the Kuluu lines. Scorecard and census rows are not edited here."
+}
