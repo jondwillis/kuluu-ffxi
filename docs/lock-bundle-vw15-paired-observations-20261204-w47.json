@@ -1,0 +1,65 @@
+{
+ "schema": "kuluu.lock-bundle-vw15-paired-observations/1",
+ "date": "2026-12-04",
+ "actor": "survey-vw15-w47",
+ "bundle": "kuluu-next-vw15",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini); local server slot 0 (xi-local, LSB image as staged by synthetic_provider.py local any); client ports 57431/57430/57001/57002; released",
+  "game": "30261102_0",
+  "reference": {"root": "reference/xi-on-anything", "pin": "4cb22de", "profile": "baseline", "control_port": 54341, "character": "Surveyref (char 9, account svref1111)"},
+  "kuluu": {"binary": "target/debug/kuluu", "sha256": "a729bac74bd9cfc8e0bb843cec26aa7ba7985c54b3e09f8dac2df9e02a4dc81c", "repo_head": "83e94892", "menu_profile": "baseline", "graphics_profile": "saved", "character": "Surveynat (char 10, account svnat1111)"},
+  "load": "host load 9.5 to 11.5 on 8 CPUs for the whole run; the reference launch queued about 25 min at the capacity gate. The board and ashore events are 1 s timing samples with a 7 s bracket; no claim rests on sub-second timing."
+ },
+ "blocks": {
+  "B4_port_jeuno_berth": {
+   "status": "paired (B4.3, B4.4, B4.5); B4.1 and B4.2 from the earlier runs",
+   "method": "Natural server clock (no !addtime): the San d'Oria departure edge is at unix_time mod 864 = 614.5 s on this server, so C2 clock resets were not needed. !pos -81 11.4473 116 (no zone argument) teleports into berth area 474. Both clients send the same line from separate threads at the same offset to the edge. Kuluu typed commands go through the agent socket, reference through chat_send.",
+   "docked_time_measure": {
+    "source": "Reference Avijit event 10024 polled every 15 s over one natural cycle (artifacts/vw15-w47/avi-ref.jsonl, git-ignored)",
+    "text_phases_unix_mod_864": {
+     "now arriving": "last seen at 450.2, first sample at 405.2 (earlier at 89.5 'arrive in about 2 hours (6 minutes)')",
+     "will depart in less than an hour (2 minutes, then 1 minute)": "first at 465.2, last at 540.3",
+     "now departing": "first at 555.3, last at 600.3",
+     "will arrive in about 4 hours (11 minutes)": "first at 615.3 (after the edge)"
+    },
+    "boarding_edge": "Kuluu event 10010 started at mod 616.0 (event_start 665370, ended 25 s later, then zone 223) when the line was sent 4 s before the edge; transport edge 614.5 matches the stored value",
+    "limit": "The reference exposes no ship entity (entities list at radius 400 holds 15 actors, no airship), so the physical docking window was not timed from frames. The text phases are the client-side estimate only."
+   },
+   "B4.3_boundary": {
+    "samples": [
+     {"offset_to_edge_s": -4.0, "sent_at_mod": 610.18, "reference": "boarded: zone 223 'San d'Oria-Jeuno Airship' (chat area line)", "kuluu": "boarded: event 10010 at mod 616.0, then zone 223"},
+     {"offset_to_edge_s": 3.0, "sent_at_mod": 617.17, "reference": "no event, stayed in Port Jeuno inside area 474 (screenshot b-ref.png)", "kuluu": "no event, stayed in Port Jeuno (zone 246, input mode world)"}
+    ],
+    "result": "Both clients: a player inside area 474 at the departure edge gets the event; a player who enters 3 s later gets none. Matched. The bracket is 7 s; a finer edge was not sampled."
+   },
+   "B4.4_missed_boarding": {
+    "no_pass": "Airship Pass deleted (!delkeyitem 8), clients inside area 474 from the previous cycle: Kuluu got event 10014 at the edge (event_start 665374, ended at once). The reference showed no menu or chat change and its packet tap was not installed yet. A second cycle (E: stepped out with !pos -70 11 90, then back in 20 s before the edge, no pass) had the reference tap on ids 0x032, 0x033, 0x034, 0x052: s2c 0x032 (20 bytes) then five 0x052 (8 bytes) within 0.9 s, and Kuluu event_start 665374 (1.0 s, ended). Both clients receive the ashore event at the edge. Matched.",
+    "once_per_entry": "Cycle D (still inside, no pass, no re-entry): no 0x032 on the reference tap and no event on Kuluu. The server fires the berth event once per area entry for players inside at the edge. Both agree.",
+    "with_pass_after_departure": "Cycle B (+3 s, pass held): neither boards, no ashore event. Matched."
+   },
+   "B4.5_announcements": "Across five cycles (A to E, about 70 min) neither client logged any unsolicited chat line in zone 246 other than the '=== Area:' zone lines; Kuluu event stream and the reference chat log (40-line window plus tap) checked. Matches the stored matched row. The characters stood at the berth and the zone entry point, not the outdoor landing; announcements are zone-wide so the landing was not repeated.",
+   "evidence": "artifacts/vw15-w47/ (git-ignored): bound-A.log, bound-B.log, bound-E.log, tap-E.json, avi-ref.jsonl, ref/a-ref.png, kuluu/a-k.png, ref/b-ref.png, kuluu/b-k.png, kuluu/events.jsonl"
+  },
+  "B5_zone47_door": {
+   "status": "door entity located; not paired",
+   "static_dat": "ROM4/0/1.DAT (file 147) holds six door nodes _1b0 to _1b5 under s_gg/door. Each has routines open, clos, into, intc; _1b0 into has the negative delay. The ship model has its own _1b0 to _1b5 meshes.",
+   "entity": "Reference entities after !zone 47: 'Cargo Ship Door' index 40, id 16969768, position x 0.345, north -8.694, height -0.5, spawn_flags 34 (the _1b0 door). Other doors: indices 41, 42 (Cargo Ship Door), 43 to 45 (Door). The trial DB has no zone 47 npc_list rows; the actors come from the server zone setup.",
+   "samples": "Zone-in at Vana'diel 7:51 and 8:18 on both clients: spawn point inside the cargo hold, all double doors closed in both frames, same pose (b5-ref0.png, b5-k0.png). Holding forward blocks both at the same wall (north 3.85). Target Out of range at that distance.",
+   "placement": "!pos 0.345 -8.0 -0.5 reached the deck door on both clients this time (no zone argument). The reference door leaf was open after a target and Enter trigger (d3-ref.png, d4-ref.png: reference camera inside the hold); Kuluu stood outside facing the closed double door and a talk action on id 16969768 index 40 produced no event (d4-k-0.png). The two placements are not the same pose (reference north -7.16, Kuluu -8.0; known placement difference kuluu-next-dwfc.5.18), so the leaf state was not paired.",
+   "result": "The `into` stage was not isolated. The reference door opens on a Enter trigger from the threshold; Kuluu's door stays closed under the same action. Whether the difference comes from the signed delay or from the trigger path is open. Gap 684 stays open.",
+   "next": "Place both at the same pose (needs dwfc.5.18), trigger the door with the same action, and capture 6 s bursts of the fourth leaf. The ferry phase does not decide the state: the door started closed at every sample."
+  },
+  "B3_cs104_music": {
+   "status": "not run",
+   "cause": "The audio root /Volumes/Kuluu/src/xi-ref-audio exists, but the leg needs a second reference launch with the audio patches, the cs104 marks recreation and four clock resets. The session budget went to B4 and B5."
+  }
+ },
+ "stray_commands": "A Kuluu typed `!pos` with the zone argument was not used. The reference showed a 'Target out of range.' system line twice, from Enter on the door at a distance.",
+ "cleanup": {
+  "kuluu": "/shutdown typed in the client, exited",
+  "reference": "/shutdown through the control port, exited (run-reference exit 0)",
+  "server": "local 0 lock release (see the Bead comment for the result)",
+  "leases": "released in order: clients, local 0 lock release, lease.py release --all"
+ }
+}

@@ -9315,8 +9315,8 @@
    "owner_bead": "kuluu-next-f6s0.30.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "alias 2026-12-02",
-   "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these. | 2026-12-04 survey-vw15-w36: Avijit estimate matched at the natural clock. Boundary not isolated: '!pos' with a zone argument re-zones, so teleport into berth 474 with '!pos -81 11.4473 116' (no zone); the docked-window model (t 0 to 181 s) was not confirmed and needs an observed dock time before the edge samples.",
+   "state": "scored 2026-12-04 (survey-vw15-w47): edge, missed boarding, announcements paired; on-foot walk split out",
+   "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these. | 2026-12-04 survey-vw15-w36: Avijit estimate matched at the natural clock. Boundary not isolated: '!pos' with a zone argument re-zones, so teleport into berth 474 with '!pos -81 11.4473 116' (no zone); the docked-window model (t 0 to 181 s) was not confirmed and needs an observed dock time before the edge samples. | w47: docs/lock-bundle-vw15-paired-observations-20261204-w47.json",
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: Avijit.lua (Port Jeuno), prior admission/crossing pairs.",
@@ -9334,11 +9334,26 @@
     "transport: Port Jeuno San d’Oria route: walk from the inner corridor to Avijit",
     "transport: Port Jeuno San d’Oria route: remain ashore while the airship departs",
     "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
-    "transport: Port Jeuno Avijit: singular and plural minutes in the sailing estimates"
+    "transport: Port Jeuno Avijit: singular and plural minutes in the sailing estimates",
+    "transport: Port Jeuno berth 474: boarding eligibility at the departure edge",
+    "transport: Port Jeuno berth 474: missed boarding and ashore event 10014"
    ],
    "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining legs are movement, berth trigger-area events 10010/10014 and Avijit event 10024 parameters; the schedule boundary is server clock.",
    "alias_sample": "transport: Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass",
    "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: transport: Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass is a paired observation of this feature (docs/transport-paired-observations-20261128.json cases[id=port-jeuno-airship]: reference and kuluu both recorded (Avijit text, berth announcements, crossing).)"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno berth 474: walk on foot from the Avijit landing into the berth at the dock phase",
+   "basis": "w47 split",
+   "existing_row": null,
+   "reachability": "Walk from the landing to area 474 with the pass, 10 to 20 s before the edge (unix mod 864 = 614.5). Natural clock.",
+   "owner_bead": "kuluu-next-f6s0.30.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "Split w47",
+   "scorecard_rows": []
   },
   {
    "family": "movement",
@@ -18206,7 +18221,7 @@
    "owner_bead": "kuluu-next-dwfc.5.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "survey-a0a0-w83 2026-12-04: w81 !zone 47 on the shared server: same !pos 0.345 -8.0 -0.5 47 puts the reference inside the ship and Kuluu outdoors, door _1b0 not paired; placement Bead kuluu-next-dwfc.5.18 (white Kuluu window is the known stale capture surface, kuluu-next-9kr3). | Earlier: open: survey-fx2 did not reach it; door or ship trigger untraced | survey-f8a8-w102 2026-12-03: not attempted; the trial DB has no zone 47 npc_list rows and the door phase follows the ferry timetable (Zone.lua onTransportEvent 1028), which is server-clock work, not time-of-day lighting. needs moved from kuluu-next-8nbt to kuluu-next-vw15. | 2026-12-03 survey-4ce9-w22: the ship door phase follows the server clock; lock-server work under kuluu-next-vw15 (docs/effects-particle-paired-observations-20261203-survey-4ce9-w22.json). | 2026-12-04 survey-vw15-w36: !zone 47 works in both clients (local server); at Vana'diel 23:57 and 0:16 the visible interior doors are closed in both and door _1b0 was not located, so the signed-delay stage was not isolated. Next: find the _1b0 model position from the DAT, aim a Kuluu and reference burst at it across a ferry dock phase. Any local server serves; needs vw15 removed.",
+   "state": "w47 2026-12-04: door _1b0 not paired (dwfc.5.18). | survey-a0a0-w83 2026-12-04: w81 !zone 47 on the shared server: same !pos 0.345 -8.0 -0.5 47 puts the reference inside the ship and Kuluu outdoors, door _1b0 not paired; placement Bead kuluu-next-dwfc.5.18 (white Kuluu window is the known stale capture surface, kuluu-next-9kr3). | Earlier: open: survey-fx2 did not reach it; door or ship trigger untraced | survey-f8a8-w102 2026-12-03: not attempted; the trial DB has no zone 47 npc_list rows and the door phase follows the ferry timetable (Zone.lua onTransportEvent 1028), which is server-clock work, not time-of-day lighting. needs moved from kuluu-next-8nbt to kuluu-next-vw15. | 2026-12-03 survey-4ce9-w22: the ship door phase follows the server clock; lock-server work under kuluu-next-vw15 (docs/effects-particle-paired-observations-20261203-survey-4ce9-w22.json). | 2026-12-04 survey-vw15-w36: !zone 47 works in both clients (local server); at Vana'diel 23:57 and 0:16 the visible interior doors are closed in both and door _1b0 was not located, so the signed-delay stage was not isolated. Next: find the _1b0 model position from the DAT, aim a Kuluu and reference burst at it across a ferry dock phase. Any local server serves; needs vw15 removed.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
