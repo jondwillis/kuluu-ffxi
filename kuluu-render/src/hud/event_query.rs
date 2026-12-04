@@ -638,6 +638,13 @@ mod tests {
                 },
             ),
             (
+                "item selection",
+                DialogState {
+                    contains_item: true,
+                    ..selection("Choose which item?", &["Never mind", "Orvail box key"])
+                },
+            ),
+            (
                 "custom menu",
                 DialogState {
                     custom_menu: true,
@@ -726,6 +733,26 @@ mod tests {
         app.world_mut().resource_mut::<HudHidden>().cutscene = false;
         app.update();
         assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::Flex));
+        assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+    }
+
+    /// A 15-row item list (Dremi temporary items) takes the same three-row
+    /// window and scroll bar as any other selection, not the centred panel.
+    #[test]
+    fn long_item_selection_uses_three_rows_and_a_scroll_bar() {
+        let mut app = app(true);
+        let names: Vec<String> = (0..15).map(|i| format!("Item {i}")).collect();
+        let rows: Vec<&str> = names.iter().map(String::as_str).collect();
+        let list = DialogState {
+            contains_item: true,
+            ..selection("Choose which item?", &rows)
+        };
+        show(&mut app, Some(list), 0);
+        assert_eq!(drawn_rows(&mut app).len(), QUERY_VISIBLE_ROWS);
+        assert_eq!(
+            display::<EventQueryScrollTrack>(&mut app),
+            Some(Display::Flex)
+        );
         assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
     }
 
