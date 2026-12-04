@@ -1617,7 +1617,7 @@
    "bead": "kuluu-next-lg9.5",
    "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-f8a8-w28). Reference yaw on a full diagonal tilt equals the single-axis value (56.7 and 37.8 deg); Kuluu falls to 0.63-0.77 of its single-axis value because the stick is limited to the unit circle.",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w28). Reference yaw on a full diagonal tilt equals the single-axis value (56.7 and 37.8 deg); Kuluu falls to 0.63-0.77 of its single-axis value because the stick is limited to the unit circle. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
    "identity": "november-virtual-gamepad-34d136d"
   },
   {

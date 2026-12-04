@@ -1,0 +1,27 @@
+{
+  "actor": "survey-0a90-w14",
+  "date": "2026-12-04",
+  "bead": "kuluu-next-ijie",
+  "identity": {
+    "kuluu_head": "a31086b7 (working tree with unrelated uncommitted edits), target/debug/kuluu sha256 b871e58898cd80a3136a37a2c4293bd12aa7c39ae0f58825919e97a9dc891a5f",
+    "reference": "pin 4cb22de, game 30261102_0; reference half reused from docs/virtual-gamepad-paired-observations-20261202.json (no live reference launched)",
+    "server": "xi-trial, character Surveyfoun (account sv4nat1114), zone 106, minimal-ui 30 FPS, key-drive 9731",
+    "setup_note": "First login stalled: map ignored the first 0x00A (no pending session yet, 16 ms race) and Kuluu never retried; relaunch zoned in."
+  },
+  "lg9.5_gamepad_stick": {
+    "method": "Same tool as survey-485f-w64 (suite3.py, third-default, Kuluu half only), key-drive gamepad right stick, world_input chase_yaw/pitch; data build/survey-0a90-w14/data/third-default-kuluu.json (git-ignored)",
+    "kuluu_yaw_rate_deg_s": {"rx0.25": -1.7, "rx0.30": -11.9, "rx0.35": -17.8, "rx0.40": -23.8, "rx+1": -95.5, "rx-1": 94.8, "diag0.30": -18.9, "diag0.40": -31.3},
+    "reference_yaw_rate_deg_s": {"rx0.25": 0.0, "rx0.30": 0.0, "rx0.35": 32.2, "rx0.40": 36.6, "rx+1": 91.7, "rx-1": -93.8, "diag0.30": 0.0, "diag0.40": 36.8},
+    "keys_with_stick": {"kuluu": "rx+1 + Left: 0 deg/s (cancels); rx+1 + Right: -190.6; rx0.25 + Left: +90.8 (key direction, stick not summed only because it is below ref rate)", "reference": "key wins: about 93.7 deg/s in the key direction, no sum"},
+    "result": "Unchanged from 2026-12-02: Kuluu still turns below the reference dead zone (0.25, 0.30, diagonal 0.30), still renormalizes above it, and still sums keys with the stick. No commit since 2026-12-02 touches gamepad_input.rs or input.rs. All five rows stay different."
+  },
+  "lg9.18_pointer": {
+    "result": "No game pointer sprite code exists at HEAD (no anc_m2, kaipage, anc_scro or pointer sprite type in any Rust source). The 2026-12-04 internal screenshot (build/survey-0a90-w14/ptr-world.png, pointer posted at content 640,300) shows no in-frame pointer. pointer_window.py reported the window not topmost (occluder Fork) so the OS events were refused; the frame therefore only confirms the world HUD has no sprite and is not evidence about OS cursor icons. Rows stay different or missing, same difference as the cited observations."
+  },
+  "not_run": {
+    "kuluu-next-6fme.1": "Needs a physical pad for live rows and chat call tags; no code change since 2026-12-02. Not retried.",
+    "kuluu-next-dwfc.7.1": "Needs a locked-on NPC and left-stick sweeps; fix target not landed (no commit). Not retried.",
+    "kuluu-next-0cy.9": "Evidence says hold until a fix lands; no commit since. Not retried.",
+    "kuluu-next-9wsn": "Needs a local server; skipped as instructed."
+  }
+}

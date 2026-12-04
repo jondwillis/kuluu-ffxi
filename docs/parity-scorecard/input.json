@@ -180,7 +180,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case pointer",
    "reason_class": "needs-fix",
-   "reason": "Reference draws an arrow sprite (ring over actors) in the frame; Kuluu draws none in internal captures.",
+   "reason": "Reference draws an arrow sprite (ring over actors) in the frame; Kuluu draws none in internal captures. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -220,7 +220,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P3",
    "reason_class": "needs-fix",
-   "reason": "Reference hides the sprite on a key press and shows it on motion; Kuluu has no sprite.",
+   "reason": "Reference hides the sprite on a key press and shows it on motion; Kuluu has no sprite. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -230,7 +230,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4",
    "reason_class": "needs-fix",
-   "reason": "Reference sprite crosses the screen over several frames to the focused row; Kuluu has no pointer motion.",
+   "reason": "Reference sprite crosses the screen over several frames to the focused row; Kuluu has no pointer motion. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -240,7 +240,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P5",
    "reason_class": "needs-fix",
-   "reason": "Reference hides HUD and sprite; Kuluu side not driven (key-drive cannot name ScrollLock), code hides the HUD only.",
+   "reason": "Reference hides HUD and sprite; Kuluu side not driven (key-drive cannot name ScrollLock), code hides the HUD only. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -250,7 +250,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json cases P6 P7",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a blue rotated arrow; Kuluu shows none and walks on left drag.",
+   "reason": "Reference shows a blue rotated arrow; Kuluu shows none and walks on left drag. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -260,7 +260,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8",
    "reason_class": "needs-fix",
-   "reason": "Reference only; Kuluu has no pointer sprite.",
+   "reason": "Reference only; Kuluu has no pointer sprite. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -270,7 +270,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P11",
    "reason_class": "needs-fix",
-   "reason": "Reference draws sprite and ring at the lobby.",
+   "reason": "Reference draws sprite and ring at the lobby. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -307,7 +307,7 @@
    "bead": "kuluu-next-lg9.5",
    "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default dead zone)",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64). The reference does not move the camera at right_x 0.25 or 0.30 (axial dead zone about 0.33 of range). Kuluu turns at -6.0 deg/s at 0.25 and -12.1 deg/s at 0.30 (radial 0.20 dead zone, renormalized).",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). The reference does not move the camera at right_x 0.25 or 0.30 (axial dead zone about 0.33 of range). Kuluu turns at -6.0 deg/s at 0.25 and -12.1 deg/s at 0.30 (radial 0.20 dead zone, renormalized). Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -317,7 +317,7 @@
    "bead": "kuluu-next-lg9.5",
    "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case diag0.30)",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference: no yaw or pitch change with right_x 0.30 and right_y 0.30 held 1.0 s (each axis is below its own threshold). Kuluu: yaw -19.2 deg/s and pitch +8.3 deg in the hold. At 0.40 per axis the reference turns 36.8 deg/s and Kuluu 31.3 deg/s.",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference: no yaw or pitch change with right_x 0.30 and right_y 0.30 held 1.0 s (each axis is below its own threshold). Kuluu: yaw -19.2 deg/s and pitch +8.3 deg in the hold. At 0.40 per axis the reference turns 36.8 deg/s and Kuluu 31.3 deg/s. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -327,7 +327,7 @@
    "bead": "kuluu-next-lg9.5",
    "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default rates)",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference deg/s at 0.35, 0.40, 0.50: 32.2, 36.6, 46.1 (about 94 times deflection, starting at 0.33). Kuluu: 18.0, 23.8, 35.4 (renormalized from 0.20). First person at 0.40: reference 42 deg offset, Kuluu 27 deg; at 0.25 the reference stays 0 and Kuluu glances 6.7 deg.",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference deg/s at 0.35, 0.40, 0.50: 32.2, 36.6, 46.1 (about 94 times deflection, starting at 0.33). Kuluu: 18.0, 23.8, 35.4 (renormalized from 0.20). First person at 0.40: reference 42 deg offset, Kuluu 27 deg; at 0.25 the reference stays 0 and Kuluu glances 6.7 deg. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -337,7 +337,7 @@
    "bead": "kuluu-next-lg9.5",
    "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default keys with stick)",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64), third person. Reference: stick right_x +1 with Left key turns left at 93.7 deg/s (key wins, no sum); with Right key 93.7 deg/s (no doubling); stick 0.25 with Left key 93.7 deg/s. Kuluu sums: Left plus stick +1 gives 0, Right plus stick +1 gives 190 deg/s, Left plus 0.25 gives 91 deg/s.",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), third person. Reference: stick right_x +1 with Left key turns left at 93.7 deg/s (key wins, no sum); with Right key 93.7 deg/s (no doubling); stick 0.25 with Left key 93.7 deg/s. Kuluu sums: Left plus stick +1 gives 0, Right plus stick +1 gives 190 deg/s, Left plus 0.25 gives 91 deg/s. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -385,7 +385,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/client-local-paired-observations-20261202.json case pointer-focus-loss (survey-cl3)",
    "reason_class": "needs-fix",
-   "reason": "Reference arrow sprite stays drawn and keeps following motion through synthetic focus lost and gained events; Kuluu draws no sprite.",
+   "reason": "Reference arrow sprite stays drawn and keeps following motion through synthetic focus lost and gained events; Kuluu draws no sprite. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -395,7 +395,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag (survey-cl3)",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a plain arrow with no carried icon over the world; Kuluu draws no sprite. The drop-target carried icon is unobserved.",
+   "reason": "Reference shows a plain arrow with no carried icon over the world; Kuluu draws no sprite. The drop-target carried icon is unobserved. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
@@ -405,7 +405,7 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world",
    "reason_class": "needs-fix",
-   "reason": "Reference: plain arrow, no carried icon, release over world does nothing and the list stays open. Kuluu: pressing the row uses the item at once (sub_target arrow) and draws no pointer sprite. The carried-icon absence matches.",
+   "reason": "Reference: plain arrow, no carried icon, release over world does nothing and the list stays open. Kuluu: pressing the row uses the item at once (sub_target arrow) and draws no pointer sprite. The carried-icon absence matches. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
    "identity": "november"
   },
   {
