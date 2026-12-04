@@ -1,0 +1,59 @@
+{
+ "survey": "survey-5ef9-w55",
+ "date": "2026-12-03",
+ "fixture_group": "two-client-social",
+ "beads": ["kuluu-next-vxne.47", "kuluu-next-1yjl.35", "kuluu-next-1yjl.35.1"],
+ "identity": {
+  "host": "MacBookPro.lan, xi-trial server (shared)",
+  "reference": "xi-ref-chatwin commit 813fd32 (chat-line-windows patch) on pin 4cb22de, runtime baseline profile, game 30261102_0; 'Final Fantasy XI' executable sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified before launch; launched with run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-chatwin --reference-profile baseline --accept-agreement, control port 54330",
+  "kuluu": "target/debug/kuluu (not rebuilt, hash not recorded) via run-client.py --fps-cap 15, FFXI_KEY_DRIVE 54340, isolated HOME artifacts/survey-5ef9-w55/khome",
+  "characters": "Surveyref (9, account 1006, reference), Surveynat (10, account 1007, Kuluu); both gmlevel 5"
+ },
+ "gap1_log_window_system_rows": {
+  "gap": "Config > Log Window 1/2: System rows flipped between Window 1 and Window 2",
+  "setup": "Bastok Mines, Multi-window Vertical (split true in every chat_log line). Config route (reference): Minus, Right (page 2), cursor on Config, Return, Log (5th row), Return, Return, System (4th row), Return. Config keys are sent one at a time with 0.5 s gaps; cursor positions are remembered between opens.",
+  "line_sources": {
+   "122": "/help prints 'You cannot call for help at this time.' (mode 122)",
+   "121": "/random 'Dice roll! ...' and /lockstyle 'Style lock mode is enabled.' (mode 121)",
+   "157": "/ma \"Cure\" <me> on a job-0 character: '>> /ma ...' then '...A command error occurred.' (two lines)",
+   "123": "tell to an unknown name: 'Your tell was not received...'",
+   "200": "'!getid' server reply '----== SystemMessage ==----'",
+   "206": "/echo",
+   "1_and_4": "own /tell echo (mode 4) and the typed GM line (mode 1)"
+  },
+  "reference": {
+   "state_B_W1_all_System_OFF_W2_all_ON": {"122": [2], "121": [2], "157": [1], "123": [1], "200": [1], "206": [1], "4": [2], "1": [2]},
+   "state_A_W1_all_ON_W2_all_OFF_after_flip": {"122": [1], "121": [1], "157": [1], "123": [1], "200": [1], "206": [1], "4": [2], "1": [2]},
+   "state_E_W1_Battle_ON_Calls_OFF_Basic_ON_W2_Calls_ON_only": {"122": [1], "121": [1]},
+   "state_F_W1_Battle_ON_only_W2_Calls_ON_Basic_ON": {"122": [1], "121": [2]},
+   "default_after_Log_Default_Yes": {"122": [1], "121": [1]},
+   "reading": "Flipping the System rows moves modes 121 and 122 between windows. Battle Messages gates 122, Basic system messages gates 121, Calls for help gated neither sampled line. Modes 123, 157, 200 and 206 stay in Window 1 under every System setting; chat modes 1 and 4 follow the Chat rows (Window 2). Log > Default (Yes) restored W1 ON and W2 OFF for System; the first launch showed W1 ON and W2 OFF at default.",
+   "frames": "artifacts/survey-5ef9-w55/ (untracked): d3.png, h3.png, i2.png, j1.png; chat_log dumps stateA.json, stateE.json, stateF.json"
+  },
+  "kuluu": {
+   "config_page": "Config > Log > Window 1 > System lists Battle Messages, Calls for help, Basic system messages with ON/OFF chips; Right switches to Window 2 (key name Right; ArrowRight did nothing); the pages exist (k7.png, l3.png).",
+   "routing": "One log frame labelled Say. With Window 1 System rows OFF and Window 2 rows ON, '/random' (121) still drew in that frame ('Dice roll! Surveynat rolls 329!', m_B2.png). No second log window exists; the setting changes nothing visible.",
+   "help_line": "'/help' printed no 'You cannot call for help' line (m_B1.png shows the input only); covered by kuluu-next-f6s0.36.2 and kuluu-next-1yjl.2."
+  },
+  "result": "different (needs-fix kuluu-next-vxne.47): routing absent in Kuluu; gap fully paired and scored"
+ },
+ "gap2_assist_warnings": {
+  "gap": "Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318",
+  "staging": "Doc section F3. Before-state dump artifacts/survey-5ef9-w55/before.sql (chars, char_flags, char_vars, ... for charids 9 and 10). Char 9 and 10 pos_zone set to 235 offline; var [ASSIST]Eligible set by INSERT; '!completerecord 1448 <name>' online; '!zone 235' re-zones. Eligibility is not computed until RoE 1448 is complete: the 318 staging printed nothing at login before the record.",
+  "reference": {
+   "login_before_RoE_with_var_1000": "no notice",
+   "after_completerecord_and_zone_var_1000_318": "mode 121 [1]: 'You are no longer able to chat in the Assist channel. We recommend that you visit a linkshell concierge to find more friends to adventure with. Linkshell concierges can be found in the following areas:\\nNorthern San d'Oria, Bastok Mines, and Windurst Walls.' One line, once. The server deleted [ASSIST]Eligible afterwards.",
+   "317_var_playtime_plus_1800": "two mode 121 lines at zone-in: 'You will be able to use the Assist Channel until 12/3/2026 at 17:02 (JST).' and 'You will no longer be able to chat in this channel in 0 minutes.' (repeated with 17:03 on the muted re-zone)",
+   "muted_flag": "char_flags.muted=1 plus [ASSIST]Muted=1, re-zone (the server added [ASSIST][Evaluations]Eligible): '/assiste test-muted' and '/assistj test-muted-j' echoed locally as modes 221 and 219 'Surveyref(E) : test-muted' / '(J)', identical to the unmuted control '/assiste ctrl-before-mute' (221). The server sent no reply or refusal line. Receiver silence was not observed: no second eligible receiver.",
+   "316": "never sent by LSB (no MsgStd value); not observed"
+  },
+  "kuluu": {
+   "318": "After RoE and !zone 235, two copies of: 'You are no longer able to chat in the Assist channel. We recommend ... in the following areas:' followed by a separate line '÷, ÷, and ÷.' (area names unresolved), drawn twice on screen (o2.png, agent chat_line events log_mode 121).",
+   "317": "Per notice: 'You will no longer be able to chat in this channel in 0 [minute/hour]s.' twice (unresolved selector); the reference's first line 'You will be able to use the Assist Channel until <date> (JST).' is absent (o3.png). The Bastok Markets forecast line also shows literal {Weather:0} and {Weather:1} and is drawn twice (same screenshot).",
+   "muted": "not run for Kuluu: Kuluu cannot send /assiste (kuluu-next-1yjl.46)"
+  },
+  "result": "317 and 318 paired: different (needs-fix kuluu-next-1yjl.35.1). Residuals: muted-sender receiver silence and the Kuluu half, and reply 316 (provider kuluu-next-njac)."
+ },
+ "restore": "chars rows of 9 and 10 restored (pos_zone 234 with the old position and rotation, eminence blob) from before.sql; all [ASSIST] char_vars rows deleted; char_flags.muted=0; fresh dump after.sql differs from before.sql only in playtime, last_logout and lastupdate columns of chars, char_effects/char_recast/char_history timestamps and counters, and char_flags.disconnecting of char 10 (was 1 from an earlier killed client, now 0). accounts_sessions has no 1006 or 1007 row.",
+ "cleanup": "First reference (PID 74825, launcher 76127) and first Kuluu (PID 79113) hung after chat /shutdown for over 90 s and were ended by their own PIDs with SIGTERM (gone within 12 s). Second reference exited itself after /shutdown; second Kuluu (PID 27882) exited itself after the typed /shutdown. Leases released: account svref1111, account svnat1111, reference-port:54330, kuluu-keydrive-port:54340."
+}

@@ -29926,6 +29926,46 @@
    "reason_class": "needs-fix",
    "reason": "The reference shows the OS arrow at every point tried, including over the player model. Kuluu shows the OS pointing hand over open ground and over the player, and the arrow only over a distant hill. Cause not traced; the hand request comes from HoveredEntity or UI hover in kuluu-render/src/cursor.rs.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Log Multi-window Vertical: System Battle Messages and Basic system messages OFF in Window 1 and ON in Window 2 move the 'cannot call for help' line (122) and the option lines (121) to Window 2; echo, command errors and server notices stay in Window 1",
+   "status": "different",
+   "bead": "kuluu-next-vxne.47",
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: modes 122 and 121 go to Window 2 with the flipped rows and back to Window 1 after the flip back; modes 123, 157, 200 and 206 stay in Window 1 either way. Kuluu has the same Config > Log System pages but one log frame: the flipped rows change nothing and the 121 line still draws there.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Log System rows: Battle Messages gates mode 122, Basic system messages gates mode 121, Calls for help gates neither",
+   "status": "different",
+   "bead": "kuluu-next-vxne.47",
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows states E and F; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
+   "reason_class": "needs-fix",
+   "reason": "Reference with Window 1 Battle ON only and Window 2 Calls and Basic ON: 122 to Window 1, 121 to Window 2; with Calls ON alone in Window 2 both stay in Window 1. Kuluu has no row-to-mode mapping because it has no second window.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist notice 317: zone-in lines 'You will be able to use the Assist Channel until <JST date>.' and 'You will no longer be able to chat in this channel in N minutes.'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.35.1",
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints both lines once in mode 121. Kuluu prints only the second, as '...in 0 [minute/hour]s.' with the selector unresolved, and draws it twice; the expiry-date line is absent.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist notice 318: expired eligibility line with the concierge area list",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.35.1",
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints one wrapped mode 121 line ending 'Northern San d'Oria, Bastok Mines, and Windurst Walls.' Kuluu draws the text twice and the area list as '÷, ÷, and ÷.' (names unresolved).",
+   "identity": "november"
   }
  ]
 }
