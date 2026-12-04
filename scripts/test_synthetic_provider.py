@@ -2318,9 +2318,9 @@ class Forwarding(unittest.TestCase):
             self.assertFalse(provider.should_forward(['lock', 'status']))
 
 
-def load_local_provider():
+def load_local_provider(slot=0):
     """Load the module again as a local instance; its names are bound at import."""
-    with mock.patch.dict('os.environ', {'XI_SURVEY_LOCAL': '1'}):
+    with mock.patch.dict('os.environ', {'XI_SURVEY_LOCAL': '1', 'XI_LOCAL_SLOT': str(slot)}):
         os.environ.pop('XI_LOCAL_ROOT', None)
         local_spec = importlib.util.spec_from_file_location('synthetic_provider_local', ROOT / 'scripts/synthetic_provider.py')
         module = importlib.util.module_from_spec(local_spec)
@@ -2420,9 +2420,56 @@ class LocalServer(unittest.TestCase):
 
     def test_a_second_acquire_by_the_holder_is_refused(self):
         self.holder = 'me'
-        with self.assertRaises(self.local.LockError):
+        with self.assertRaises(SystemExit) as raised:
             self.local.local_acquire(self.args)
+        self.assertEqual(raised.exception.code, self.local.EXIT_SLOT_HELD)
         self.assertEqual(self.calls, [])
+
+    def test_slots_get_their_own_names_and_ports(self):
+        slots = [self.local] + [load_local_provider(n) for n in range(1, self.local.LOCAL_SLOTS)]
+        two = slots[2]
+        self.assertEqual((two.PROJECT, two.LOCK_RESOURCE, two.STAGE.name),
+                         ('xi-local-2', 'local-server:2', 'kuluu-local-server-2'))
+        self.assertEqual(two.PORTS['auth'], self.local.PORTS['auth'] + 20)
+        ports = [port for module in slots for port in module.PORTS.values()]
+        self.assertEqual(len(ports), len(set(ports)))
+        self.assertFalse(set(ports) & set(provider.PORTS.values()))
+        self.assertEqual(len({module.STAGE for module in slots}), len(slots))
+
+    def test_a_held_slot_lease_exits_as_held(self):
+        local = load_local_provider(1)
+        held = mock.Mock(returncode=local.EXIT_LEASE_HELD)
+        with mock.patch.object(local, 'lease_cli', return_value=held):
+            with self.assertRaises(SystemExit) as raised:
+                local.lease_acquire('me', '2h', '1m', '')
+        self.assertEqual(raised.exception.code, local.EXIT_SLOT_HELD)
+
+    def test_any_takes_the_first_free_slot(self):
+        codes = iter([provider.EXIT_SLOT_HELD, provider.EXIT_SLOT_HELD, 0])
+        seen = []
+
+        def run(argv, env):
+            seen.append((argv[2:], env['XI_LOCAL_SLOT']))
+            return mock.Mock(returncode=next(codes))
+
+        with mock.patch.object(provider.subprocess, 'run', run):
+            with self.assertRaises(SystemExit) as raised:
+                provider.local_dispatch(['any', 'lock', 'acquire', '--owner', 'me'])
+        self.assertEqual(raised.exception.code, 0)
+        self.assertEqual([slot for _, slot in seen], ['0', '1', '2'])
+        self.assertEqual(seen[0][0], ['lock', 'acquire', '--owner', 'me'])
+
+    def test_reap_without_a_slot_reaps_every_slot(self):
+        seen = []
+
+        def run(argv, env):
+            seen.append(env['XI_LOCAL_SLOT'])
+            return mock.Mock(returncode=0)
+
+        with mock.patch.object(provider.subprocess, 'run', run):
+            with self.assertRaises(SystemExit):
+                provider.local_dispatch(['lock', 'reap'])
+        self.assertEqual(seen, [str(n) for n in range(provider.LOCAL_SLOTS)])
 
     def test_release_needs_the_holder_and_removes_everything(self):
         self.stage.mkdir(parents=True)

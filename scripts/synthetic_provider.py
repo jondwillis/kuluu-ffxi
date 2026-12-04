@@ -29,6 +29,9 @@ A host that does not run the shared servers can start a short-lived copy of the 
     python3 scripts/synthetic_provider.py local lock reap                    # remove a stack whose lease is gone
 
 The word `local` selects Compose project `xi-local` on loopback ports 57xxx and the host lease `local-server`.
+Several local servers can run on one host, one per slot. `local 2 ...` selects slot 2: project `xi-local-2`,
+ports raised by 20 and lease `local-server:2`. `local any lock acquire` takes the first free slot.
+`local lock reap` without a slot reaps every slot.
 """
 
 import argparse
@@ -57,10 +60,19 @@ COMPOSE = PROVIDER / 'compose.yaml'
 # A local instance is a short-lived copy of the lock server on this host. `main` sets the variable
 # for the `local` command word, before these names are bound.
 LOCAL = os.environ.get('XI_SURVEY_LOCAL') == '1'
-PROJECT = 'xi-local' if LOCAL else 'xi-survey'
+# Slots let one host run several local servers. Slot 0 keeps the original names and ports.
+# The memory and disk guards, not this count, decide how many fit; the count bounds the port range.
+LOCAL_SLOTS = 8
+LOCAL_SLOT = int(os.environ.get('XI_LOCAL_SLOT', '0')) if LOCAL else 0
+if not 0 <= LOCAL_SLOT < LOCAL_SLOTS:
+    sys.exit(f'local slot {LOCAL_SLOT} is outside 0..{LOCAL_SLOTS - 1}')
+SLOT_SUFFIX = f'-{LOCAL_SLOT}' if LOCAL_SLOT else ''
+PORT_STEP = 10
+PROJECT = f'xi-local{SLOT_SUFFIX}' if LOCAL else 'xi-survey'
 # OrbStack mounts only internal-disk paths reliably, so staged files live under the home directory.
 # A local release deletes its whole staging root, so that root has its own variable.
-STAGE = (Path(os.environ.get('XI_LOCAL_ROOT', Path.home() / 'kuluu-local-server')) if LOCAL
+_LOCAL_BASE = Path(os.environ.get('XI_LOCAL_ROOT', Path.home() / 'kuluu-local-server'))
+STAGE = (_LOCAL_BASE.with_name(_LOCAL_BASE.name + SLOT_SUFFIX) if LOCAL
          else Path(os.environ.get('XI_SURVEY_ROOT', Path.home() / 'kuluu-synthetic-provider')))
 TRIAL_DB = 'xi-trial-database-1'
 CREDENTIALS_ROOT = ROOT / 'reference/xi-on-anything/build/milestone-evidence'
@@ -79,12 +91,17 @@ def _tailnet_host():
 TAILNET_HOST = _tailnet_host()
 # A local instance publishes only on loopback, so its clients need no relay.
 DEFAULT_HOST = '127.0.0.1' if LOCAL else TAILNET_HOST
-PORTS = ({'auth': 57431, 'data': 57430, 'view': 57001, 'search': 57002, 'db': 34509} if LOCAL
-         else {'auth': 59431, 'data': 59430, 'view': 59001, 'search': 59002, 'db': 34409})
+PORTS = ({name: port + PORT_STEP * LOCAL_SLOT
+          for name, port in {'auth': 57431, 'data': 57430, 'view': 57001, 'search': 57002, 'db': 34509}.items()}
+         if LOCAL else {'auth': 59431, 'data': 59430, 'view': 59001, 'search': 59002, 'db': 34409})
 AUTH_PORT = PORTS['auth']
 DATA_PORT = PORTS['data']
 # The local lease is kept on this host (lease.py is_local); `server:lock` is shared by every host.
-LOCK_RESOURCE = 'local-server' if LOCAL else 'server:lock'
+LOCK_RESOURCE = (f'local-server:{LOCAL_SLOT}' if LOCAL_SLOT else 'local-server') if LOCAL else 'server:lock'
+# lease.py exits with this status when an acquire without --wait meets a held lease.
+EXIT_LEASE_HELD = 3
+# A local acquire exits with this status when its slot lease is held, so `local any` tries the next slot.
+EXIT_SLOT_HELD = 75
 # Static mesh data, copied once from the shared host and kept as a cache on this host.
 LOCAL_MESHES = {'navmeshes': 'kuluu-local_navmeshes', 'ximeshes': 'kuluu-local_ximeshes'}
 SHARED_CONTEXT = 'xi-trial'
@@ -856,7 +873,11 @@ def lease_acquire(owner, ttl, wait_timeout, note):
         command += ['--wait', '--wait-timeout', wait_timeout]
     if note:
         command += ['--note', note]
-    if lease_cli(*command).returncode:
+    code = lease_cli(*command).returncode
+    if LOCAL and code == EXIT_LEASE_HELD:
+        print(f'{LOCK_RESOURCE} is held', file=sys.stderr)
+        raise SystemExit(EXIT_SLOT_HELD)
+    if code:
         raise LockError(f'could not acquire {LOCK_RESOURCE}')
 
 
@@ -1302,8 +1323,10 @@ def ensure_meshes():
 def local_acquire(args):
     owner = args.owner
     if lock_holder() == owner:
-        raise LockError(f'{owner} already holds {LOCK_RESOURCE}; extend it with '
-                        f'lease.py renew {LOCK_RESOURCE} --owner {owner}')
+        # Exit as a held slot, so `local any` moves on to the next slot.
+        print(f'{owner} already holds {LOCK_RESOURCE}; extend it with '
+              f'lease.py renew {LOCK_RESOURCE} --owner {owner}', file=sys.stderr)
+        raise SystemExit(EXIT_SLOT_HELD)
     if getattr(args, 'settings', ''):
         os.environ['XI_SURVEY_SETTINGS'] = args.settings
         selected_settings(load_registry())
@@ -1343,6 +1366,7 @@ def local_acquire(args):
     ports = f"{PORTS['auth']},{PORTS['data']},{PORTS['view']}"
     print(f'{LOCK_RESOURCE} held by {owner}; launch clients with --server-ports {ports} '
           f"(Kuluu: {ports},{PORTS['search']})")
+    print(f'local slot {LOCAL_SLOT}: run later commands as `synthetic_provider.py local {LOCAL_SLOT} ...`')
 
 
 def local_release(args):
@@ -1430,11 +1454,32 @@ def should_forward(argv):
         return True
 
 
+def local_dispatch(argv):
+    """Run a `local [SLOT|any] ...` command. The instance names are bound at import, so run again with them set."""
+    slot = None
+    if argv[:1] and (argv[0].isdigit() or argv[0] == 'any'):
+        slot, argv = argv[0], argv[1:]
+    script = [sys.executable, str(Path(__file__).resolve()), *argv]
+
+    def env(n):
+        return {**os.environ, 'XI_SURVEY_LOCAL': '1', 'XI_LOCAL_SLOT': str(n)}
+
+    if slot is None and argv[:2] == ['lock', 'reap']:
+        sys.exit(max(subprocess.run(script, env=env(n)).returncode for n in range(LOCAL_SLOTS)))
+    if slot == 'any':
+        if argv[:2] != ['lock', 'acquire']:
+            sys.exit('`local any` works only with `lock acquire`; name the slot for other commands')
+        for n in range(LOCAL_SLOTS):
+            code = subprocess.run(script, env=env(n)).returncode
+            if code != EXIT_SLOT_HELD:
+                sys.exit(code)
+        sys.exit(f'every local slot 0..{LOCAL_SLOTS - 1} is held on this host')
+    os.execve(sys.executable, script, env(slot or 0))
+
+
 def main():
     if sys.argv[1:2] == ['local']:
-        # The instance names are bound at import, so run again with the variable set.
-        os.execve(sys.executable, [sys.executable, str(Path(__file__).resolve()), *sys.argv[2:]],
-                  {**os.environ, 'XI_SURVEY_LOCAL': '1'})
+        local_dispatch(sys.argv[2:])
     if LOCAL and sys.argv[1:2] in (['seed'], ['up']):
         sys.exit('a local server starts only through `local lock acquire`')
     if should_forward(sys.argv[1:]):
