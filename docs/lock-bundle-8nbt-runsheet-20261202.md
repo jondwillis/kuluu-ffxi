@@ -35,9 +35,18 @@ G5 was not in the task list. It carries the same `needs` and the same weather ga
 O1 and O2 are the recipes in the 8nbt description. The census has no `needs` gap for them. Their reference halves
 were measured in survey-485f-w22. Only the Kuluu halves are open.
 
+Open census gaps with `needs` = kuluu-next-8nbt, scenario text copied verbatim from `docs/feature-census-gaps.json`:
+
+- Clock-controlled NPCs and props appear by Vana'diel time (owner kuluu-next-fk50.15.1)
+- Batched 0x56 ambient cloud with a sec3 0x2C factor (ROM9/0/7.DAT mos1) (owner kuluu-next-dwfc.5.7)
+- Weather table 2 selection (fin1..dar1) per zone (owner kuluu-next-7m8.22)
+- Cloud layer UV scroll rate, direction and layer identity (residual of cloud drift speed) (owner kuluu-next-dwfc.8.6)
+
+The Moon tint gap (G6) is the fifth. The LSB paths above live in the LSB tree `build/lsb-server` (commit 73e01519).
+
 ## Findings that shape the plan
 
-1. `!addtime <seconds>` is absolute. It resets the offset, then adds it to the earth clock (LSB `scripts/commands/addtime.lua`,
+1. `!addtime <seconds>` is absolute. It resets the offset, then adds it to the earth clock (LSB `build/lsb-server/scripts/commands/addtime.lua`,
    permission 5). Repeated calls do not accumulate. Stopping the map server clears the offset, so `lock release` restores it.
 2. Moon phase can be fixed. The moon depends only on the Vana day, and the cycle is 84 Vana days (290304 s).
    Add `K x 290304` s to an offset and the phase stays the same. The weekday then moves by 4 per cycle (84 mod 8).
@@ -339,8 +348,8 @@ state is `different`, reason class `needs-fix` for glass brightness (ycuz) and `
 ## 14. G9: Lower Jeuno streetlamps, lit at 01:00 and off at 05:00 (zone 245, fk50.15.1)
 
 Concrete instances (server image `3177d4f6`, LSB `73e01519`): the lamps are door-type NPCs `_l00` to `_l11`, ids 17780881 to 17780892
-(`scripts/zones/Lower_Jeuno/IDs.lua` `STREETLAMP_OFFSET = GetFirstID('_l00')`, `data/zones/lower_jeuno/npcs.yaml`, look type door, animation `close_door`).
-Schedule (`scripts/zones/Lower_Jeuno/Zone.lua`, `onGameHour`): at Vana 01:00, if zone variable `commServiceComp` is 0 (nobody has finished Community Service),
+(`build/lsb-server/scripts/zones/Lower_Jeuno/IDs.lua` `STREETLAMP_OFFSET = GetFirstID('_l00')`, `data/zones/lower_jeuno/npcs.yaml`, look type door, animation `close_door`).
+Schedule (`build/lsb-server/scripts/zones/Lower_Jeuno/Zone.lua`, `onGameHour`): at Vana 01:00, if zone variable `commServiceComp` is 0 (nobody has finished Community Service),
 `xi.quest.communityServiceStartVhana` is true and NPC Vhana Ehgaklywha (`ID.npc.VHANA_EHGAKLYWHA`) walks `lowerJeunoGlobal.lampPath`
 and sets `OPEN_DOOR` on lamp `STREETLAMP_OFFSET + (12 - path)`, so lamp `_l11` (17780892) first and `_l00` (17780881) last, with a 5 s wait at each lamp.
 At 05:00 `xi.quest.communityServiceCleanup` sets `CLOSE_DOOR` on `_l00` to `_l11`. At 18:00 the script only sends a message, so there is no lamp change at dusk.
@@ -374,7 +383,7 @@ Optional after run 2, if time allows and only in the reference: `!exec GetNPCByI
 
 ## 15. G10: Mhaura ferry sign flips on the hour (zone 249, fk50.15.1)
 
-Concrete instance (`scripts/zones/Mhaura/Zone.lua` `onGameHour`, `data/zones/mhaura/npcs.yaml`): NPC Laughing Bison, id 17797183, at (51.000, -8.000, 41.700, rot 128),
+Concrete instance (`build/lsb-server/scripts/zones/Mhaura/Zone.lua` `onGameHour`, `data/zones/mhaura/npcs.yaml`): NPC Laughing Bison, id 17797183, at (51.000, -8.000, 41.700, rot 128),
 model 1315, `animation_sub` 4 in the seed. At each Vana hour with `hour % 8 == 0` the script calls `setAnimationSub(1)` (next ferry is Al Zhabi).
 At `hour % 8 == 4` it calls `setAnimationSub(0)` (next ferry is Selbina). Other hours leave the sign alone.
 This is a clock-controlled prop whose look changes by sub-animation, not by presence. Nothing else in the local zone data has an hour gate on an NPC. Say so in the evidence file.
