@@ -10523,19 +10523,19 @@
   },
   {
    "family": "transport",
-   "scenario": "Airship timetable attendants: remaining terminals, docked departure and imminent reports",
+   "scenario": "Airship timetable attendants: Port Bastok Bodaway and Port Windurst Kameel and Aigneis reports at each phase",
    "basis": "Port San d’Oria, Port Bastok and Port Windurst texts and phase variants indexed in artifacts/port-timetables-568a/pinned-text-index.json. Square Enix March 8 2007: https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html.",
    "existing_row": null,
    "reachability": "Louis.lua (event 763) and Kameel.lua (event 193) pass only a seconds value as param 0, so the arrival, docked and imminent branching is client-side (inference). I did not find attendant NPCs for Port Bastok or Kazham in the LSB lists I scanned. Those two are unknown and need a live-image check.",
    "owner_bead": "kuluu-next-f6s0.30.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static branch rule, thresholds and messages for four ports recorded (docs/airship-attendant-research-20261202.md); lock trial queued on kuluu-next-f6s0.30.6.1 (bundle kuluu-next-vw15)",
+   "state": "scored 2026-12-04 (survey-a0a0-w37)",
    "related_rows": [
     "transport: Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
     "transport: Port San d’Oria Louis: plural Earth minutes in the arrival forecast"
    ],
-   "evidence": "artifacts/port-timetables-568a/{trial.json,simultaneous-timing.json,r-simultaneous.png,k-simultaneous.png}. The Louis arrival branch is scored separately. Bastok, Windurst, Kazham, docked and imminent reports remain open. Binary text lead: docs/feature-census-airships.json. Official March 8, 2007 update: https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html. A Port Windurst Kameel arrival-phase sample showed 5 Vana’diel hours / 12 Earth minutes in both clients. Kuluu source identity and reference live FX need qualification; other phases and ship movement remain open. See kuluu-next-f6s0.30.6.",
+   "evidence": "Paired 2026-12-04: docs/transport-paired-observations-survey-a0a0-w37-20261204.json (local lock server, natural clock). Bodaway and Kameel texts match at arrival soon, docked intervals, depart soon and wrap; Aigneis redirect matches.",
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: port attendants scripted (Port San d'Oria Louis paired).",
@@ -10553,7 +10553,9 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows.",
    "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0",
    "scorecard_rows": [
-    "transport: Port Bastok Bodaway: departure soon report"
+    "transport: Port Bastok Bodaway: arrival soon, docked departure (plural and singular minute), departure soon and wrap arrival reports",
+    "transport: Port Windurst Kameel: arrival, docked departure, soon and wrap reports",
+    "transport: Port Windurst Aigneis: fixed redirect to Kameel"
    ]
   },
   {
@@ -13490,7 +13492,7 @@
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w35 (9mxi leg J, docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json): reference Trade route works; single gold cup Trade 404 greeting and menu matched; second Trade 405 engraving text with the cup name differs (needs-fix kuluu-next-f6s0.27.19.1); same-type pair and mixed pair unpaired (reference trade window holds one item by this route). Earlier: partial 2026-12-04 survey-a0a0-w24 (docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): Kuluu npc_trade of two cups 303 starts event 404 with the plain greeting and nums [303,304,305]; the reference could not open a Trade window (kuluu-next-17g0). Unpaired. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
+   "state": "partial 2026-12-04 survey-a0a0-w39 (9mxi leg K, docs/lock-bundle-9mxi-legK-paired-observations-20261204.json): two-item Trade (two gold cups, gold plus mythril) paired, both start event 404 greeting and menu in the reference and Kuluu (matched); reference list rows identified by position only, mythril row not located, combine/engraving settlement unobserved. Earlier: partial 2026-12-04 survey-a0a0-w35 (9mxi leg J, docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json): reference Trade route works; single gold cup Trade 404 greeting and menu matched; second Trade 405 engraving text with the cup name differs (needs-fix kuluu-next-f6s0.27.19.1); same-type pair and mixed pair unpaired (reference trade window holds one item by this route). Earlier: partial 2026-12-04 survey-a0a0-w24 (docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): Kuluu npc_trade of two cups 303 starts event 404 with the plain greeting and nums [303,304,305]; the reference could not open a Trade window (kuluu-next-17g0). Unpaired. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
    "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open.",
    "triage": {
@@ -13508,7 +13510,8 @@
    "scorecard_rows": [
     "npc: Michaela synthetic event 404 greeting and main choices",
     "npc: Michaela synthetic event 405 engraving confirmation",
-    "activities: Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)"
+    "activities: Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)",
+    "activities: Chocobo Racing: two-item cup Trade to Michaela starts event 404 greeting and choice menu (synthetic provider)"
    ],
    "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
    "needs": "kuluu-next-9mxi"
@@ -22575,6 +22578,35 @@
     "fixture_group": "mog-garden-provider",
     "provider": "event-overlay"
    }
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship timetable attendants: San d'Oria and Kazham clock-driven terminals, Bastok Bruno, Windurst Martin and phase edges",
+   "basis": "Residual of the airship attendant gap after Bodaway, Kameel and Aigneis were paired (survey-a0a0-w37 2026-12-04).",
+   "existing_row": null,
+   "reachability": "Louis.lua (event 763) and Kameel.lua (event 193) pass only a seconds value as param 0, so the arrival, docked and imminent branching is client-side (inference). I did not find attendant NPCs for Port Bastok or Kazham in the LSB lists I scanned. Those two are unknown and need a live-image check.",
+   "owner_bead": "kuluu-next-f6s0.30.6.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-04; Louis, Nazar, Majjih, Shey use client clock opcode 0x83 (zone-in clock); Bruno and Martin share events with matched terminals; edge seconds unsampled",
+   "evidence": "Static spec docs/airship-attendant-research-20261202.md section 8; recipe: natural clock needs no !addtime for Bastok/Windurst, but San d'Oria and Kazham need zone-in plus !addtime diagnostic.",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "reachable_on_xi_trial": "yes: port attendants scripted (Port San d'Oria Louis paired).",
+    "staging": "Lock-server clock (lease server:lock); one terminal per phase in both clients.",
+    "kuluu_state": "partial: generic event text plus the transport owners (kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs)",
+    "provider": "reachable-with-staging",
+    "client_contract": "Texts are zone 232 strings 7928-7929, Port Bastok 7238-7239 and Port Windurst 3574-3576 (existing evidence). Whether the unit comes from the event param or the text is the open comparison.",
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
+    "survey_2026_12_01_h8": "lock-server (!addtime): fixture transport-timekeeper-clock, bundle kuluu-next-3uul; Bodaway 45, Bruno 364, Majjih 261, Shey 303, Kameel 193, Martin 628, Louis 763, Nazar 703 (Port Bastok and Kazham scripts exist in LSB 73e01519). Recipe: Bead comment on kuluu-next-f6s0.30.6 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 5]: Lock server: !addtime and transport-timekeeper-clock fixture; talk to the airship attendants at each Vana'diel time window (remaining terminals, docked, imminent). Evidence: Requires server:lock lease for clock.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: New static finding: attendant text is a pure function of event param 0 (Kuluu VM on the pinned DATs). Per-terminal phases differ, so the registry sample set 12/144/432/792/852 misses branches; spec lists per-terminal branch starts and sample params. Overlay with chosen param 0 needs no clock (ship movement does). Bead f6s0.30.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "survey_2026_12_04_w86": "Private local lock server run: Bastok Bodaway departure-soon paired and matched; arrival-soon Kuluu only (reference targeted the other PC); reference then dropped to the title screen, run stopped. Next: stage the two characters at different spots, any 6-Vana'diel-hour phase window (about 54 real min) via !addtime. docs/transport-paired-observations-survey-5ef9-w86-20261204.json"
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows.",
+   "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0",
+   "residual_of": "transport: Airship timetable attendants: Port Bastok Bodaway and Port Windurst Kameel and Aigneis reports at each phase"
   }
  ]
 }

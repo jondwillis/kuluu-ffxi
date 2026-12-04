@@ -1002,6 +1002,33 @@
    "evidence": "docs/transport-paired-observations-survey-5ef9-w86-20261204.json case bastok-bodaway-depart-soon",
    "identity": "november",
    "reason": "Both clients print 'The airship will depart soon.' at the same natural phase; Kuluu param 0 170 s. Executables: stale Kuluu build recorded in the observation file."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bodaway: arrival soon, docked departure (plural and singular minute), departure soon and wrap arrival reports",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w37-20261204.json; artifacts/airship-w37/keep/ (Port Bastok Bodaway: arrival s)",
+   "identity": "november",
+   "reason": "Same text in both clients at phase t 7, 24, 52, 96, 136, 201, 717 (strings 7238/7239)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Windurst Kameel: arrival, docked departure, soon and wrap reports",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w37-20261204.json; artifacts/airship-w37/keep/ (Port Windurst Kameel: arrival,)",
+   "identity": "november",
+   "reason": "Same text in both clients at t 67, 600, 640, 674, 705, 751, 799, 849 (strings 3575/3576, singular and plural minutes, soon variants)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Windurst Aigneis: fixed redirect to Kameel",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w37-20261204.json; artifacts/airship-w37/keep/ (Port Windurst Aigneis: fixed r)",
+   "identity": "november",
+   "reason": "Same fixed text (string 3574) in both clients."
   }
  ]
 }

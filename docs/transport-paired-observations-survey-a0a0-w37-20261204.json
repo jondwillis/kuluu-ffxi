@@ -1,0 +1,64 @@
+{
+ "date": "2026-12-04",
+ "worker": "survey-a0a0-w37",
+ "bead": "kuluu-next-f6s0.30.6",
+ "server": "private local lock server slot 1 (synthetic_provider local, natural clock, no !addtime), host MacBookPro",
+ "identities": {
+  "reference": "baseline profile, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, Surveyref (charid 9)",
+  "kuluu": "target/debug/kuluu (sha256 prefix 3207efd3b4186831, built Dec 4 00:04; checkout HEAD afe9c05a, build revision unqualified), baseline menu profile, Surveynat (charid 10)"
+ },
+ "fixture": "Both characters staged by SQL 2 yalms either side of the attendant (Bastok Bodaway event 45 actor 17743895 index 23; Windurst Kameel event 193 actor 17760328 index 72; Aigneis actor 17760327 index 71), so Enter targets the NPC. Phase derived from !time 'next Vana'diel day' in the Bastok run; Windurst phase equals the Bastok phase (param 0 matched t within 1 s).",
+ "method": "Both talks fired within ~0.6 s at chosen phase seconds; texts from reference chat_log and Kuluu event_dialog (nums[0] is the server param 0 phase seconds). Raw: artifacts/airship-w37/keep/{bastok1,bastok2,wind1,aig,wprobe}.json; drivers drv.py run1.py run2.py.",
+ "cases": [
+  {
+   "id": "bastok-arrival-soon",
+   "phase_t": [
+    7,
+    24
+   ],
+   "result": "both: The airship will arrive soon."
+  },
+  {
+   "id": "bastok-docked-plural",
+   "phase_t": 52,
+   "result": "both: depart in less than an hour (2 minutes in Earth time)."
+  },
+  {
+   "id": "bastok-docked-singular",
+   "phase_t": 96,
+   "result": "both: depart in less than an hour (1 minute in Earth time)."
+  },
+  {
+   "id": "bastok-depart-soon",
+   "phase_t": 136,
+   "result": "both: The airship will depart soon."
+  },
+  {
+   "id": "bastok-wrap-arrival",
+   "phase_t": [
+    201,
+    717
+   ],
+   "result": "both: arrive in about 4 hours (11 minutes) at 201; about 1 hour (2 minutes) at 717"
+  },
+  {
+   "id": "windurst-kameel",
+   "phase_t": [
+    67,
+    600,
+    640,
+    674,
+    705,
+    751,
+    799,
+    849
+   ],
+   "result": "both: arrival 4 hours 10 min (67); arrival less than an hour 1 minute (600); soon arrive (640, 674); departure 2 min (705); departure 1 min (751); soon depart (799); arrival about 4 hours 11 minutes (849)"
+  },
+  {
+   "id": "windurst-aigneis",
+   "result": "both: fixed redirect to Kameel (string 3574)"
+  }
+ ],
+ "not_covered": "San d'Oria Louis/Nazar and Kazham Majjih/Shey (client clock opcode 0x83), Bastok Bruno, Windurst Martin, exact A and D edge seconds, ship movement, no-zone-change !addtime diagnostic."
+}
