@@ -1,0 +1,470 @@
+import json
+import os
+import shutil
+import socket
+import struct
+import sys
+import tempfile
+import threading
+import unittest
+import zlib
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import pair_drive as pd
+
+
+def make_png(width=16, height=16, pixel=lambda x, y: (40 + x * 10, 120, 40 + y * 5, 255), filter_kind=0):
+    """Return a small RGBA PNG. filter_kind 1 stores each row with the Sub filter."""
+    rows = b""
+    for y in range(height):
+        line = bytearray()
+        for x in range(width):
+            line += bytes(pixel(x, y))
+        if filter_kind == 1:
+            enc = bytearray(line)
+            for i in range(len(line) - 1, 3, -1):
+                enc[i] = (line[i] - line[i - 4]) & 255
+            rows += b"\x01" + bytes(enc)
+        else:
+            rows += b"\x00" + bytes(line)
+
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+
+    return (pd.PNG_MAGIC + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+class FakeReference:
+    """Control-port server: one request per connection, like the real adapter."""
+
+    def __init__(self, state=None):
+        self.seen = []
+        self.state = state if state is not None else {"menu": "", "chat_input": ""}
+        self.png = make_png()
+        self.srv = socket.socket()
+        self.srv.bind(("127.0.0.1", 0))
+        self.srv.listen(8)
+        self.port = self.srv.getsockname()[1]
+        threading.Thread(target=self.serve, daemon=True).start()
+
+    def serve(self):
+        while True:
+            try:
+                conn, _ = self.srv.accept()
+            except OSError:
+                return
+            with conn:
+                buf = b""
+                while b"\n" not in buf:
+                    data = conn.recv(4096)
+                    if not data:
+                        break
+                    buf += data
+                if not buf:
+                    continue
+                msg = json.loads(buf.split(b"\n")[0])
+                self.seen.append(msg)
+                conn.sendall((json.dumps({"id": msg["id"], "ok": True, "result": self.result(msg)}) + "\n").encode())
+
+    def result(self, msg):
+        if msg["cmd"] == "state":
+            return self.state
+        if msg["cmd"] == "lua":
+            return {"ok": True, "pushed": 1}
+        if msg["cmd"] == "capture":
+            Path(msg["args"]["path"]).write_bytes(b"xif")
+            return {"path": msg["args"]["path"]}
+        return True
+
+    def close(self):
+        self.srv.close()
+
+
+class FakeKuluu:
+    """Key-drive TCP port plus an agent Unix socket; screenshots write `self.png`."""
+
+    def __init__(self, tmp):
+        self.drive_lines, self.agent_lines = [], []
+        self.png = make_png()
+        self.input_mode = "chat"
+        self.tcp = socket.socket()
+        self.tcp.bind(("127.0.0.1", 0))
+        self.tcp.listen(8)
+        self.key_port = self.tcp.getsockname()[1]
+        self.agent = os.path.join(tmp, "a.sock")
+        self.unix = socket.socket(socket.AF_UNIX)
+        self.unix.bind(self.agent)
+        self.unix.listen(8)
+        threading.Thread(target=self.serve_tcp, daemon=True).start()
+        threading.Thread(target=self.serve_unix, daemon=True).start()
+
+    def serve_tcp(self):
+        while True:
+            try:
+                conn, _ = self.tcp.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.handle_tcp, args=(conn,), daemon=True).start()
+
+    def handle_tcp(self, conn):
+        buf = b""
+        with conn:
+            while data := conn.recv(4096):
+                buf += data
+                while b"\n" in buf:
+                    line, buf = buf.split(b"\n", 1)
+                    msg = json.loads(line)
+                    self.drive_lines.append(msg)
+                    if msg.get("query") == "world_input":
+                        conn.sendall((json.dumps({"query": "world_input", "input_mode": self.input_mode}) + "\n").encode())
+                    if "screenshot" in msg:
+                        Path(msg["screenshot"]).write_bytes(self.png)
+
+    def serve_unix(self):
+        while True:
+            try:
+                conn, _ = self.unix.accept()
+            except OSError:
+                return
+            with conn:
+                for line in conn.makefile("rb"):
+                    self.agent_lines.append(json.loads(line))
+
+    def close(self):
+        self.tcp.close()
+        self.unix.close()
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 100.0
+        self.slept = []
+
+    def __call__(self):
+        return self.now
+
+    def sleep(self, s):
+        self.slept.append(s)
+        self.now += s
+
+
+class KeyNamesTest(unittest.TestCase):
+    def test_aliases_resolve_to_each_sides_spelling(self):
+        self.assertEqual(pd.ref_key("ArrowDown"), "down")
+        self.assertEqual(pd.kuluu_key("ArrowDown"), ("down", []))
+        self.assertEqual(pd.kuluu_key("subtract"), ("NumpadSubtract", []))
+        self.assertEqual(pd.ref_key("NumpadSubtract"), "numpad-")
+        self.assertEqual(pd.kuluu_key("minus"), ("-", []))
+        self.assertEqual(pd.ref_key("NumpadAdd"), "add")
+        self.assertEqual(pd.kuluu_key("numpad+"), ("NumpadAdd", []))
+        self.assertEqual(pd.kuluu_key("Return"), ("enter", []))
+
+    def test_chords_keep_modifiers(self):
+        self.assertEqual(pd.ref_key("Ctrl+A"), "ctrl+a")
+        self.assertEqual(pd.kuluu_key("ctrl+a"), ("a", ["ctrl"]))
+
+    def test_unknown_keys_raise_instead_of_dropping(self):
+        with self.assertRaises(pd.DriveError):
+            pd.kuluu_key("Insert")
+        with self.assertRaises(pd.DriveError):
+            pd.ref_key("!")
+        with self.assertRaises(pd.DriveError):
+            pd.parse_key("hyper+a")
+
+    def test_norm_reports_both_sides(self):
+        info = pd.normalise("insert")
+        self.assertEqual(info["ref"], "insert")
+        self.assertIsNone(info["kuluu"])
+
+
+class PredicateTest(unittest.TestCase):
+    state = {"menu": "handover", "player": {"zone": 230, "pos": [1.5, 2.5]}, "chat_input": "/p hi", "empty": ""}
+
+    def met(self, expr):
+        return pd.predicate(expr)(self.state)[0]
+
+    def test_operators(self):
+        self.assertTrue(self.met("menu==handover"))
+        self.assertFalse(self.met("menu!=handover"))
+        self.assertTrue(self.met("player.zone==230"))
+        self.assertTrue(self.met("player.zone>=100"))
+        self.assertFalse(self.met("player.zone<100"))
+        self.assertTrue(self.met("player.pos[1]>2"))
+        self.assertTrue(self.met("chat_input~=^/p"))
+        self.assertTrue(self.met("menu"))
+        self.assertTrue(self.met("!empty"))
+        self.assertTrue(self.met("!missing"))
+        self.assertFalse(self.met("missing==1"))
+        self.assertTrue(self.met("missing!=1"))
+
+    def test_bad_expression(self):
+        with self.assertRaises(pd.DriveError):
+            pd.predicate("==")
+
+    def test_wait_until_succeeds_after_state_changes(self):
+        clock = FakeClock()
+        states = iter([{"menu": ""}, {"menu": ""}, {"menu": "handover"}])
+        out = pd.wait_until(lambda: next(states), "menu==handover", 10, 1, clock=clock, sleep=clock.sleep)
+        self.assertEqual(out["value"], "handover")
+        self.assertEqual(out["elapsed_s"], 2)
+
+    def test_wait_until_times_out_with_last_value(self):
+        clock = FakeClock()
+        with self.assertRaises(pd.WaitTimeout) as ctx:
+            pd.wait_until(lambda: {"menu": "x"}, "menu==y", 3, 1, clock=clock, sleep=clock.sleep)
+        self.assertIn("'x'", str(ctx.exception))
+
+    def test_wait_until_reports_dead_producer(self):
+        clock = FakeClock()
+        with self.assertRaises(pd.ProducerDied):
+            pd.wait_until(lambda: {}, "menu", 10, 1, pids=[2 ** 22 + 12345], clock=clock, sleep=clock.sleep)
+
+    def test_wait_rejects_non_positive_timeout(self):
+        with self.assertRaises(pd.DriveError):
+            pd.wait_until(lambda: {}, "menu", 0)
+
+
+class PngTest(unittest.TestCase):
+    def test_solid_frame_stats(self):
+        info = pd.png_stats(make_png(pixel=lambda x, y: (255, 255, 255, 255)))
+        self.assertAlmostEqual(info["mean_luma"], 255, places=0)
+        self.assertEqual(info["spread"], 0)
+
+    def test_sub_filtered_rows_decode(self):
+        pix = lambda x, y: (x * 10, 0, 0, 255)
+        plain = pd.png_stats(make_png(pixel=pix), col_step=1, row_step=1)
+        sub = pd.png_stats(make_png(pixel=pix, filter_kind=1), col_step=1, row_step=1)
+        self.assertEqual(plain, sub)
+        self.assertGreater(plain["spread"], 0)
+
+    def test_truncated_png_is_an_error(self):
+        with self.assertRaises(pd.DriveError):
+            pd.png_stats(make_png()[:40])
+        with self.assertRaises(pd.DriveError):
+            pd.png_stats(b"nope")
+
+
+class Base(unittest.TestCase):
+    def settle(self, lines, count, timeout=2.0):
+        """Wait until the fake server thread has recorded `count` lines."""
+        for _ in range(int(timeout / 0.01)):
+            if len(lines) >= count:
+                return
+            threading.Event().wait(0.01)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(dir="/tmp")
+        self.ref = FakeReference()
+        self.kul = FakeKuluu(self.tmp)
+        self.clock = FakeClock()
+        self.pair = pd.Pair(pd.Reference(self.ref.port), pd.Kuluu(self.kul.agent, self.kul.key_port),
+                            clock=self.clock, sleep=self.clock.sleep)
+        pd.find_xi_mcp = lambda: type("M", (), {"frame_png": staticmethod(lambda path, width: (self.ref.png,))})
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.addCleanup(self.ref.close)
+        self.addCleanup(self.kul.close)
+
+
+class ClientTest(Base):
+    def test_key_sends_each_side_its_own_names(self):
+        self.pair.key(["ArrowDown", "subtract", "Enter"])
+        self.settle(self.kul.drive_lines, 3)
+        keys = [m for m in self.ref.seen if m["cmd"] == "keys"][0]["args"]
+        self.assertEqual(keys["keys"], ["down", "numpad-", "enter"])
+        self.assertEqual([m["key"] for m in self.kul.drive_lines if "key" in m], ["down", "NumpadSubtract", "enter"])
+
+    def test_key_validates_before_sending_anywhere(self):
+        with self.assertRaises(pd.DriveError):
+            self.pair.key(["down", "insert"])
+        self.assertEqual(self.ref.seen, [])
+        self.assertEqual(self.kul.drive_lines, [])
+
+    def test_held_key_uses_one_connection_down_then_up(self):
+        self.pair.key(["numpad8"], side="kuluu", hold=0.5)
+        self.settle(self.kul.drive_lines, 2)
+        self.assertEqual(self.kul.drive_lines, [{"key": "numpad8", "down": True}, {"key": "numpad8", "up": True}])
+        self.assertIn(0.5, self.clock.slept)
+
+    def test_gm_line_goes_to_reference_chat_send_and_kuluu_agent(self):
+        routes = self.pair.chat("!pos 1 2 3 230")
+        self.assertEqual(routes, {"ref": "send", "kuluu": "agent"})
+        send = [m for m in self.ref.seen if m["cmd"] == "chat_send"][0]
+        self.assertEqual(send["args"], {"line": "!pos 1 2 3 230"})
+        self.settle(self.kul.agent_lines, 1)
+        self.assertEqual(self.kul.agent_lines, [{"cmd": "chat", "kind": 0, "text": "!pos 1 2 3 230"}])
+
+    def test_per_side_lines(self):
+        self.pair.chat("!x", ref_line="!ref", kuluu_line="!kul")
+        self.assertEqual([m["args"]["line"] for m in self.ref.seen if m["cmd"] == "chat_send"], ["!ref"])
+        self.settle(self.kul.agent_lines, 1)
+        self.assertEqual(self.kul.agent_lines[0]["text"], "!kul")
+
+    def test_kuluu_slash_line_types_through_key_drive_then_enter(self):
+        self.pair.chat('/item "Flarelet" <me>', side="kuluu")
+        self.settle(self.kul.drive_lines, 4)
+        self.assertEqual(self.kul.drive_lines[0], {"text": '/item "Flarelet" <me>'})
+        self.assertEqual(self.kul.drive_lines[1], {"query": "world_input"})
+        self.assertEqual(self.kul.drive_lines[-1], {"key": "Enter"})
+        self.assertEqual(self.kul.agent_lines, [])
+
+    def test_kuluu_slash_line_stops_when_chat_did_not_open(self):
+        self.kul.input_mode = "menu"
+        with self.assertRaises(pd.DriveError):
+            self.pair.chat("/heal", side="kuluu")
+        self.assertNotIn({"key": "Enter"}, self.kul.drive_lines)
+
+    def test_long_line_is_refused(self):
+        with self.assertRaises(pd.DriveError):
+            self.pair.chat("!" + "x" * 130)
+        self.assertEqual(self.ref.seen, [])
+
+    def test_trade_command_uses_key_events_on_reference(self):
+        self.ref.state["chat_input"] = "/trade"
+        self.assertEqual(self.pair.chat("/trade", side="ref"), {"ref": "type"})
+        lua = [m["args"]["code"] for m in self.ref.seen if m["cmd"] == "lua"]
+        self.assertEqual(len(lua), 2)
+        self.assertIn("'text', true", lua[0])
+        self.assertIn("'keys', false", lua[1])
+        self.assertNotIn("chat_send", [m["cmd"] for m in self.ref.seen])
+
+    def test_typed_line_that_did_not_open_is_an_error(self):
+        self.ref.state["chat_input"] = ""
+        with self.assertRaises(pd.DriveError):
+            self.pair.chat("/trade", side="ref")
+        self.assertEqual(len([m for m in self.ref.seen if m["cmd"] == "lua"]), 1)
+
+    def test_state_and_wait_per_side(self):
+        self.ref.state["menu"] = "handover"
+        self.assertEqual(self.pair.state("ref")["ref"]["menu"], "handover")
+        self.assertEqual(self.pair.state("kuluu")["kuluu"]["input_mode"], "chat")
+        out = self.pair.wait("input_mode==chat", side="kuluu", timeout=5)
+        self.assertIn("kuluu", out)
+
+    def test_side_not_attached(self):
+        with self.assertRaises(pd.DriveError):
+            pd.Pair(pd.Reference(self.ref.port)).chat("!x", side="kuluu")
+
+    def test_agent_only_kuluu_blocks_before_reference_moves(self):
+        pair = pd.Pair(pd.Reference(self.ref.port), pd.Kuluu(self.kul.agent), sleep=lambda s: None)
+        before = len(self.ref.seen)
+        for call in (lambda: pair.key(["down"]), lambda: pair.text("a"), lambda: pair.reset(),
+                     lambda: pair.chat("/sit", route="type")):
+            with self.assertRaises(pd.DriveError):
+                call()
+        self.assertEqual(len(self.ref.seen), before)
+
+    def test_non_ascii_reference_text_is_a_drive_error(self):
+        with self.assertRaises(pd.DriveError):
+            pd.Reference(1).text("\u00e9")
+
+    def test_long_socket_path_is_refused(self):
+        with self.assertRaises(pd.DriveError):
+            pd.Kuluu("/tmp/" + "a" * 120 + ".sock")
+
+
+class CaptureTest(Base):
+    def capture(self, **kw):
+        return self.pair.capture(os.path.join(self.tmp, "cap"), "a1", **kw)
+
+    def test_fresh_pair_is_ok(self):
+        report = self.capture()
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(sorted(report["sides"]), ["kuluu", "ref"])
+        self.assertTrue(Path(report["sides"]["kuluu"]["path"]).is_file())
+
+    def test_capture_waits_after_a_send(self):
+        self.pair.chat("!x")
+        before = len(self.clock.slept)
+        self.capture()
+        self.assertGreaterEqual(self.clock.slept[before], pd.SETTLE_AFTER_SEND - 0.01)
+
+    def test_dark_kuluu_frame_fails_after_retries(self):
+        self.kul.png = make_png(pixel=lambda x, y: (0, 0, 0, 255))
+        report = self.capture(retries=1)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["attempts"], 2)
+        self.assertIn("kuluu frame is dark", report["problems"][0])
+
+    def test_identical_frame_is_stale_when_a_change_is_expected(self):
+        self.assertTrue(self.capture(expect_change=True)["ok"])
+        report = self.capture(expect_change=True, retries=0)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("stale" in p for p in report["problems"]))
+
+    def test_skew_between_sides_is_reported(self):
+        orig = self.pair.kuluu.screenshot
+
+        def slow(path, **kw):
+            self.clock.sleep(2.0)
+            return orig(path, **kw)
+
+        self.pair.kuluu.screenshot = slow
+        report = self.capture(retries=0)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("apart" in p for p in report["problems"]))
+
+
+class ScriptTest(Base):
+    def run_lines(self, lines):
+        out = []
+        code = pd.run_script(self.pair, lines, emit=out.append)
+        return code, [json.loads(x) for x in out]
+
+    def test_steps_run_in_order_and_print_results(self):
+        code, out = self.run_lines([
+            "# comment", "",
+            '{"do":"key","keys":["Down"]}',
+            '{"do":"state","side":"ref","path":"menu"}',
+            '{"do":"sleep","s":0.5}',
+        ])
+        self.assertEqual(code, 0)
+        self.assertEqual([o["do"] for o in out], ["key", "state", "sleep"])
+        self.assertEqual(out[1]["state"], {"ref": ""})
+
+    def test_failed_required_step_stops_with_its_code(self):
+        code, out = self.run_lines(['{"do":"wait","expr":"menu==nope","timeout":1,"side":"ref"}', '{"do":"note"}'])
+        self.assertEqual(code, pd.EXIT_TIMEOUT)
+        self.assertEqual(len(out), 1)
+        self.assertFalse(out[0]["ok"])
+
+    def test_optional_step_failure_continues(self):
+        code, out = self.run_lines(['{"do":"key","keys":["insert"],"optional":true}', '{"do":"note"}'])
+        self.assertEqual(code, 0)
+        self.assertEqual([o["ok"] for o in out], [False, True])
+
+    def test_bad_lines_are_usage_errors(self):
+        self.assertEqual(self.run_lines(["not json"])[0], pd.EXIT_USAGE)
+        self.assertEqual(self.run_lines(['{"do":"key"}'])[0], pd.EXIT_USAGE)
+        self.assertEqual(self.run_lines(['{"do":"fly"}'])[0], pd.EXIT_ERROR)
+
+    def test_capture_step_fails_with_stale_code(self):
+        self.kul.png = make_png(pixel=lambda x, y: (0, 0, 0, 255))
+        code, out = self.run_lines([json.dumps({"do": "capture", "name": "d", "out": os.path.join(self.tmp, "c")})])
+        self.assertEqual(code, pd.EXIT_STALE)
+
+
+class CliTest(unittest.TestCase):
+    def test_norm_needs_no_clients(self):
+        self.assertEqual(pd.main(["norm", "ArrowUp"]), 0)
+
+    def test_missing_attachment_is_an_error_not_a_default_port(self):
+        env = {k: os.environ.pop(k) for k in ("XI_CONTROL_PORT", "FFXI_AGENT_LISTEN", "FFXI_KEY_DRIVE") if k in os.environ}
+        try:
+            self.assertEqual(pd.main(["state"]), pd.EXIT_ERROR)
+        finally:
+            os.environ.update(env)
+
+    def test_connection_flags_work_before_or_after_the_verb(self):
+        parser = pd.build_parser()
+        self.assertEqual(parser.parse_args(["--side", "ref", "state"]).side, "ref")
+        self.assertEqual(parser.parse_args(["state", "--side", "kuluu"]).side, "kuluu")
+        self.assertEqual(parser.parse_args(["state", "--ref-port", "5"]).ref_port, 5)
+
+    def test_usage_error(self):
+        self.assertEqual(pd.main(["wait", "menu"]), pd.EXIT_USAGE)
+
+
+if __name__ == "__main__":
+    unittest.main()

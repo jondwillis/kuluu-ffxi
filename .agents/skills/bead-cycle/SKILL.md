@@ -180,6 +180,7 @@ Each worker rebuilds context and reports back. Brief it once, and do not redo it
 Group work that shares a build, account, fixture, or integration boundary.
 Give workers Bead IDs, evidence locators, acceptance checks, worktree and file boundaries, actor, and known resource exclusions.
 Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
+Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`.
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
 
@@ -189,6 +190,10 @@ Size client-launching workers from the host, not from the backlog. Extra workers
 - A paired worker holds one Kuluu and one reference client. Workers that only read, research, or edit files do not count.
 - When it reports 0 slots, dispatch non-client work. Wait only when no non-client work remains.
 - Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
+- Reserve before you dispatch a paired worker: `python3 scripts/host_capacity.py reserve --actor <actor> --pair`.
+  Exit 75 means no slot is free now. Dispatch non-client work instead.
+- Put the actor in the brief. The worker prefixes every launch, `check`, and `release` command with `BEADS_ACTOR=<actor>`. The worker releases the reservation at hand-back. See [Host reservations](references/environment.md#host-reservations).
+- A worker never stages a local server before its reservation or a successful `host_capacity.py check`.
 
 ### Keep the session busy
 

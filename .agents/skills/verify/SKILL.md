@@ -8,6 +8,8 @@ description: Verify this workspace's Kuluu client against the shared trial serve
 Use Beads for acceptance cases, session ownership, evidence, and unresolved checks.
 Keep the legacy checkout unchanged. Do not import its harness or account defaults.
 Read [trial driving notes](references/trial-driving.md) before you drive a client with key-drive or time effects in a trial.
+Do not wait over about 5 real minutes for game time or a timetable.
+Use a recipe in [time-gated content](references/time-gated.md) or ask the coordinator for a local server.
 
 ## Choose the state probe
 
@@ -172,6 +174,7 @@ Reuse a stored reference half when its reference pin, game, settings, and scenar
 Capture a new reference half when stored evidence does not apply, and for timing, motion, audio, and packet order.
 
 Replay the affected scenarios in Kuluu, and in the reference when a new half is needed, with matched prerequisites, inputs, and settings.
+Use `scripts/pair_drive.py` to drive and capture both clients. Do not write per-worker drivers; see [trial driving](references/trial-driving.md#shared-paired-driver).
 Coordinate account ownership before either login; sequential trials can reuse one released account.
 Record both build identities and compare resulting state, visible output, timing, and packets where relevant.
 For visible changes, inspect matched frames or crops at controlled viewport, DPI, UI scale, font, and skin settings.
