@@ -21955,7 +21955,7 @@
    "existing_row": null,
    "residual_of": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
    "reachability": "Staging works: !addtempitem 5431 1 (both clients print 'Obtained: Dusty potion.'). Needs, per card: Shop sell list at a shop NPC (a !gotoname target of a shop NPC in Southern San d'Oria); Delivery send list inside the Mog House (temporary rows may be listed there); Check needs a second logged-in character checking the staged one (equipment only); Equipment card never lists container 3 per static research. Static research (docs/item-badge-research-20261202.md) predicts no Tmp on any of them.",
-   "state": "open: residual split 2026-12-04 (survey-5ef9-w82); Auction part paired and matched.",
+   "state": "partial: survey-solo-w3 2026-12-04: Mog House Delivery > Send reached in both clients with a temporary Dusty potion (!addtempitem 5431 1, 'Obtained: Dusty potion.' in both); the Recipient field takes no typed name through the control keys (Enter on it does nothing in the reference), so the send item list never opened and no card was seen. Stopped at the setup failure. Next: a reference text-entry driver for the recipient field (SDL text events through lua, as the 2026-12-03 w46 session used) or a recipient preset; then read the list for a Dusty potion row. Shop sell list not tried. | Earlier: open: residual split 2026-12-04 (survey-5ef9-w82); Auction part paired and matched.",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
