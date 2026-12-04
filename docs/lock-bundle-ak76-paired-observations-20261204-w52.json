@@ -1,0 +1,26 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w52",
+  "bead": "kuluu-next-f6s0.21.4",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 1, MacBookPro",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, FFXiMain d809ebe3, control port 54352",
+  "kuluu_sha256": "362d1e9b3601da55de698949b109545f0d58015fdf86c69f45682b348203f290 (target/debug/kuluu)",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), placed with coordinator-moogle-talk-404, Mhaura (-22.7,-8.04,93.6); restored by lock release"
+ },
+ "fixture": "coordinator-moogle-talk-404 step 1 (p0 1029); NPC revealed with !exec GetNPCByID(17797321):setStatus(0)",
+ "results": {
+  "C0": "Round 5 line and 8408 menu rows Check personal rewards, Receive overall rewards, View plaudit rankings: same in both",
+  "C1": "Check personal rewards: 'Personal Rewards: (0 pl.)', rows Limit, Gold, Silver '0+ plaudits.': same in both",
+  "C3": "Limit: 'Limit rewards:' 0 EXP., Old case +1., Back. Choosing 0 EXP. prints 'The amount of experience points you earn from plaudits will change.' and 'Receiving this reward will render you unable to receive another reward from this category.', then 'Receive 0 EXP?' Yes./No. cursor on No; No returns to the Limit list. Same in both",
+  "C2": "not run: nonzero plaudit and amount parameters need the undecoded parameter extension; the fixture sends zeros"
+ },
+ "differences": [
+  "Kuluu draws event option lists as a centred panel titled with the NPC name; reference uses the bottom-left menu. Presentation, inside tolerance."
+ ],
+ "notes": [
+  "Reference needs within about 1.5 yalms (!exec player:setPos).",
+  "Kuluu nameplate overlapped Surveythrr after both joined, as in w46."
+ ]
+}
