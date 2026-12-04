@@ -841,8 +841,8 @@
    "scenario": "Fishing: release delay after a line break (status 60), Mithra",
    "status": "different",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Mithra-linebreak; identity in file, survey-fish-w19 2026-12-04",
-   "reason": "Reference 9.50 s (n=11), Kuluu 7.44 s (n=6). Same as Tarutaru M: Kuluu uses the status 62 release time. Host load 13-17 inflated later samples on both clients (no-bite controls 7.5-9 s against 3.6 s); the reference stayed above its control (5.04 and 5.36 s clean, n=2) and Kuluu stayed at its control. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w24-20261204.json case Mithra-linebreak (supersedes survey-fish-w19 load-inflated samples); ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-03 22:30, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu) Mithra, host load 1.95-4.91, survey-fish-w24 2026-12-04",
+   "reason": "Reference 5.05 s mean (4.85, 5.58, 5.15, 4.94, 5.05, 4.73; n=6), Kuluu 3.61 s (3.60, 3.62, 3.63, 3.57, 3.61, 3.61; n=6); 1.44 s apart at 0.04 s resolution, with a status 62 control of 3.75 s (reference) and 3.60 s (Kuluu) in the same run at host load under 5. Same difference as Tarutaru M, Galka and Elvaan: Kuluu releases after the status 62 time, the reference follows the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
    "identity": "november",
    "reason_class": "needs-fix"
   },

@@ -1,0 +1,27 @@
+{
+ "title": "Fishing: Mithra line break re-measure at low host load, paired",
+ "date": "2026-12-04",
+ "actor": "survey-fish-w24",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline (reference/xi-on-anything), game 30261102_0; Kuluu target/debug/kuluu (binary built 2026-12-03 22:30), run-client minimal-ui 30 FPS; xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396 qty 60; skill 48 row 20.0; sv7 pair (acc 1018/1019, chars 22 ref and 23 Kuluu, level 99); char_look.race 7 (Mithra) for both; survey-fish-w24",
+  "fixture": "before dump artifacts/survey-fish-w24/before.sql; staged by artifacts/survey-fish-w24/stage.sql; restored by UPDATE and DELETE/INSERT (restore.sql, restore2.sql). A second dump (after.sql) differs from before.sql only in chars bookkeeping (playtime, last_logout, lastupdate) and char_recast timestamps.",
+  "method": "Same harness as survey-fish-w19 (copied to artifacts/survey-fish-w24; not committed). Kuluu: agent-socket events self_server_status, key-drive /fish, Escape or Enter 3.0 s after status 57; delay = status 60 or 62 event to status 0 event. Reference: control port state poll every 40 ms, chat_send /fish, xi.input.inject Esc or Enter 150 ms hold 3.0 s after status 57. Both clients sampled in parallel.",
+  "host": "JonathaMini8044.lan (Mac mini). Sampling began at load average 5.25 after a 25 min wait (an earlier start at load 10-16 was aborted: controls read 7.4-8.7 s). Load average 1.95 to 4.91 over the 28 monitor samples during sampling (artifacts/survey-fish-w24/load.log).",
+  "clients": "Reference via scripts/run-reference.py (control port 54324), Kuluu via scripts/run-client.py (key-drive 9724, agent socket /tmp/kuluu-w24.sock); both ended by /shutdown, Kuluu PID 65623 confirmed exited, sockets closed. No kill used on a client."
+ },
+ "cases": [
+  {
+   "id": "Mithra-giveup-control",
+   "reference": "3.81, 3.61, 3.82 s (mean 3.75, n=3)",
+   "kuluu": "3.60, 3.59, 3.60 s (mean 3.60, n=3)",
+   "verdict": "matched: 0.15 s apart; status 62 control at low load reads 3.6-3.8 s on both clients."
+  },
+  {
+   "id": "Mithra-linebreak",
+   "reference": "4.85, 5.58, 5.15, 4.94, 5.05, 4.73 s (mean 5.05, n=6)",
+   "kuluu": "3.60, 3.62, 3.63, 3.57, 3.61, 3.61 s (mean 3.61, n=6)",
+   "verdict": "differs 1.44 s: the reference releases after the longer line-break motion, Kuluu uses the status 62 release time. Reason class needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table). The w19 bimodal reference readings (8.5-12.3 s) were host-load artefacts; at low load the Mithra reference is stable at 4.7-5.6 s, as for Galka, Tarutaru M and Elvaan."
+  }
+ ],
+ "not_run": "Rod break, monster and fsh7-9 results (need kuluu-next-f6s0.29.19)."
+}

@@ -22179,15 +22179,19 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
-   "reason": "Re-run 3 line breaks per client on Mithra at host load below 5. Galka, Tarutaru M and Elvaan at low load gave 5.0 s on the reference and 3.5-3.8 s on Kuluu; expect the same, which would make the Mithra row load-free.",
+   "state": "scored 2026-12-04 (survey-fish-w24)",
+   "reason": "Paired at host load 1.95-4.91 (sv7 pair, Mithra): line break reference 5.05 s (n=6) against Kuluu 3.61 s (n=6), status 62 controls 3.75 and 3.60 s. Differs as on Tarutaru M, Galka and Elvaan (needs-fix, owner dwfc.2.5); the w19 bimodal readings were load artefacts.",
    "residual_of": "Fishing release delay: no-bite, give-up, timeout and line break for Mithra",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-04 survey-fish-w16",
     "staging": "sv7 pair chars 22/23 set to race 7 (staging artifacts/survey-fish-w19/stage.py 7); run kkeys.py and refkeys.py plan eee when host_capacity.py shows load under 5."
-   }
+   },
+   "evidence": "docs/fishing-paired-observations-survey-fish-w24-20261204.json",
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a line break (status 60), Mithra"
+   ]
   },
   {
    "family": "craft",
