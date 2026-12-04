@@ -1,0 +1,77 @@
+{
+  "title": "Kuluu NPC talk diagnosis in Northern San d'Oria (survey-4ce9-w57)",
+  "date": "2026-12-03",
+  "actor": "survey-4ce9-w57",
+  "beads": [
+    "kuluu-next-f6s0.24.10"
+  ],
+  "question": "Why did Kuluu get no event when w54 talked to the Porter Moogle (zone 231, id 17723669, index 277) and other zone 231 NPCs? The reference opens event 872.",
+  "verdict": "Not reproduced. On the same Kuluu binary as w54, a walk-in talk to the Porter Moogle sent c2s 0x01A Talk and received s2c 0x034 event 872 by both agent action and Tab+Return. Zone 234 control opened its event too. No Kuluu defect found; no defect Bead created. w54's failure came from a session or fixture condition not reproduced here.",
+  "inputs": {
+    "host": "Mac mini JonathaMini8044",
+    "server": "shared xi-trial (map server container xi-trial-map-1), own leased characters only; no lock-server work",
+    "kuluu": "target/debug/kuluu sha256 b582b56758c32606ec1bd3fd6b8a6248af7a9d6d00cb1fddc349e0ba2c009053 (built Dec 3 17:48, not rebuilt; same binary as w54 and w52), repo HEAD 40f39e8c, baseline menu profile, minimal-ui 15 FPS, KULUU_WINDOW_HIDDEN=1, FFXI_AGENT_LISTEN=/tmp/k57.sock, key-drive 54571",
+    "trace_env": "RUST_LOG=info,map_packet=trace,c2s_action=debug KULUU_TRACE_IN_IDS=0x032,0x034,0x05B,0x052 KULUU_TRACE_OUT_IDS=0x05B,0x016",
+    "account": "sv4nat1114, character Surveyfoun (charid 16); paired reference account sv4ref1114 leased but not launched (reference behavior taken from w54: event 872)",
+    "leases": [
+      "account:sv4ref1114",
+      "account:sv4nat1114",
+      "reference-port:54570",
+      "kuluu-port:54571"
+    ],
+    "fixture": "before-dump artifacts/survey-4ce9-w57/fixture/before.sql (sha256 f0c4ee6f0db04e923ac52cafc8ea694a534d65dc834269823730df35dfe4407d): charid 15/16 in zone 106 at 180,1.898/1.895,255 rot 0. No inventory staging. GM during trial: !pos to zone 234 and to zone 231 at 52 0 46 (12 yalms south of the Porter); readback via !exec printToPlayer of isInEvent/status/position.",
+    "drivers": "artifacts/survey-4ce9-w57/drv (agentd.py holds one long-lived agent connection and logs events to agent/events.jsonl; kd.py key-drive; a.sh appends agent commands)",
+    "lsb_script_read": "/server/scripts/zones/Northern_San_dOria/npcs/Porter_Moogle.lua read only to identify the event: onTrigger starts event 872. Not copied."
+  },
+  "trials": [
+    {
+      "id": "control-zone234-azette",
+      "inputs": "Login in zone 106 (server readback 'EV false 0': not in event, status 0). !pos into zone 234, walk with agent path_to to 2.8 yalms from Azette (17735730, index 50), agent action talk.",
+      "c2s_0x01A": "1a0ed20032a00e013200000000000000000000000000000000000000 (Talk, unique 17735730, index 50); kuluu-1.log line 2860",
+      "s2c": "0x032 320a3f0032a00e013200ea0040000000ea000000 (event 0xEA) about 0.8 s later, line 2866; event_start and event_dialog on the agent socket; end_event then 0x052 release at line 2985",
+      "result": "event opened"
+    },
+    {
+      "id": "porter-walk-in-agent-talk",
+      "inputs": "!pos 52 0 46 231 (server places the character; not onto the NPC). Agent path_to walk to 52,55, 3 yalms south of the Porter at 52 0 58, facing it. Server readback 'EV false 0 52 55'. Agent action talk {cmd:action,target_id:17723669,target_index:277,kind:{kind:talk}}.",
+      "c2s_0x01A": "1a0ee30015710e011501000000000000000000000000000000000000 (Talk, unique 17723669, index 277); kuluu-1.log line 3587",
+      "s2c": "0x034 341a320015710e01ffff6f0001000000dd060000270000007e7c00001500000084110000e80300001501e70068030800e7000000 (event 0x368 = 872) about 1.3 s later, line 3599",
+      "agent_events": "event_start; chat_line say 'Porter Moogle : Welcome to the MHMU's porter service, kupo! Which of your burdensome belongings shall I take off your hands today?'; event_dialog event_para 872",
+      "frame": "artifacts/survey-4ce9-w57/kuluu/p1-walk-talk.png (greeting in chat log)",
+      "result": "event 872 opened; end_event then 0x052 at line 4047"
+    },
+    {
+      "id": "porter-walk-in-tab-return",
+      "inputs": "Same position. Key-drive Tab selected the Porter (world_input target id 17723669, index 277); Return.",
+      "c2s_0x01A": "Talk, unique 17723669, index 277; kuluu-1.log line 4196",
+      "s2c": "0x034 event 872 about 2.4 s later, line 4211; end_event then 0x052 at line 4374",
+      "result": "event 872 opened"
+    },
+    {
+      "id": "relog-into-zone231 (H2, not run)",
+      "inputs": "Planned: /shutdown (done, PID 79880 exited), relaunch so the character logs in directly at zone 231 52,55, read isInEvent, then talk by agent and Tab+Return.",
+      "result": "Not run. Two relaunches queued on the host capacity gate (first exited 75 after 908 s; second stopped by wrap-goal after about 10 min). Logs artifacts/survey-4ce9-w57/logs/kuluu-2-queued75.log and kuluu-2.log contain only gate lines."
+    }
+  ],
+  "w54_comparison": {
+    "source": "docs/porter-moogle-paired-observations-20261203-w54.json, artifacts/survey-4ce9-w54/logs/kul2.log",
+    "differences": [
+      "w54 moved onto the Porter's exact position with !gotoid 17723669; w57 walked in from 12 yalms away.",
+      "w54 staged an 80-slot inventory, 5000 gil and Ares' mask; w57 staged nothing.",
+      "w54 relogged directly into zone 231 (0x00A LOGIN zone 231 at 48.1,61.7,-0.2); w57 entered zone 231 by GM zone change from a live session.",
+      "w54 sent each agent command on a new short-lived connection (connect, send, sleep 0.5 s, close); w57 kept one connection. Chat lines sent the same way did apply in w54.",
+      "w54 ran at 30 FPS; w57 at 15 FPS.",
+      "w54 logs have no c2s_action debug, so it is unknown whether its 0x01A Talk left the client. Its inbound log shows no 0x032, 0x034 or 0x052 after any talk."
+    ]
+  },
+  "server_log": "xi-trial-map-1:/server/log/map-server.log has no invalid ACTION or event errors for w54's Surveyfivn or for Surveyfoun. Every Kuluu character logs 'Invalid GP_CLI_COMMAND_CAMP ... AbnormalStatus' at shutdown; unrelated.",
+  "cause": "No Kuluu-side cause found. Kuluu builds and sends a correct Talk (0x01A with unique 17723669, index 277), and the server answers with event 872 when the session enters zone 231 by a live zone change and the character walks within 3 yalms. The Kuluu agent socket forwards commands from short-lived connections (kuluu-session/src/agent_socket.rs, agent_codec.rs read_commands), so w54's connect-send-close pattern does not drop actions; it only hides the replies from the sender. w54's inbound log still shows no 0x032, 0x034 or 0x052 after any talk, so the server never answered.",
+  "remaining_unknowns": [
+    "H2: direct login into zone 231 (w54 relogged into 231). A zone-in event left open on the server would suppress both event and 0x052 release. Next check: relog test above, with server readback of isInEvent before talking.",
+    "H1: arrival by !gotoid onto the NPC position. It cannot be tested under the trial rules (moving onto the NPC's exact position is banned). It is distinct from H2 only if the server uses arrival position.",
+    "Whether w54's Kuluu sent 0x01A at all: its logs had no c2s_action=debug. Any repeat must use RUST_LOG=info,map_packet=trace,c2s_action=debug.",
+    "w54 fixture effects: an 80-slot inventory, 5000 gil and Ares' mask were staged by direct SQL on a live account. w54 also showed speed 75/base 100 against 50/50 here. Neither is explained."
+  ],
+  "cleanup": "Kuluu PID 79880 exited after key-drive /shutdown; queued launcher PID 89927 (own) stopped before any client started. charid 16 position restored by UPDATE to before-dump values (zone 106, prevzone 100, 180,1.895,255 rot 0); charid 15 never moved. After-dump artifacts/survey-4ce9-w57/fixture/after.sql differs from before only in session bookkeeping (playtime, last_logout, lastupdate, char_recast/char_effects timestamps, npc_interactions). Leases released: account:sv4ref1114, account:sv4nat1114, reference-port:54570, kuluu-port:54571.",
+  "server_evidence": "char_history.npc_interactions for charid 16 rose 206 -> 209 across the trial: three server-accepted triggers (Azette, Porter by agent, Porter by Tab+Return)."
+}
