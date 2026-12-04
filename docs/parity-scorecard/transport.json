@@ -1080,7 +1080,7 @@
    "scenario": "Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.6.2",
-   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/; reproduced 2026-12-04 survey-vw15-w36: docs/lock-bundle-vw15-paired-observations-20261204.json (Louis 2 hours (5 minutes) vs depart 1 minute; Majjih now arriving vs depart 1 minute)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "The reference keeps its zone-in clock; Kuluu follows server param 0. Louis at server phase 48: reference depart 2 minutes, Kuluu arrival 6 minutes. Majjih at 401: reference arrival 4 minutes, Kuluu arrival 12 minutes. Opcode 0x83 is not implemented in Kuluu."
@@ -1094,6 +1094,15 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "At server phase 455.5 and 605.5 (Louis) and 255.5, 258 and 386 (Majjih) the reference is already past the edge while Kuluu is still before it. Kuluu resolves to the Vana'diel minute; the reference clock runs a few seconds ahead after zone-in. Opcode 0x83 owns the fix; the exact reference second is not isolated."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bodaway: report after !addtime without a zone change (param 0 control)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "reason": "Both read param 0: at 00:35 'depart in less than an hour (1 minute)', after !addtime to 02:40 without a zone change 'arrive in about 3 hours (8 minutes)' in both. Kuluu nums phase 84 and 384. Control for the Louis and Majjih 0x83 rows."
   }
  ]
 }

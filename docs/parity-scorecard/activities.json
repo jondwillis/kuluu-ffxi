@@ -493,6 +493,53 @@
    "identity": "november",
    "scenario": "Mog Garden flotsam (update reply p0 zero, synU 2): Pick it up. ends the event with no Dispose query",
    "reason": "Both end the event after Pick it up. with no Dispose query. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w60)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet pair selection and odds quote lines (9457 to 9461)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "reason": "Same 6-row menu text, first list Entry No. 1 to 8, second list without the chosen entry, quote 'You have selected Entries No. 1 and No. 2. This pairing will pay back 50000 gil on each quill.' and the Proceed? Yes/No query in both. Reference drew the entrant card first (row f6s0.27.45)."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet quill entry limits (999 and zero cancel)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "reason": "The reference opens an 'Enter quill amount' box: 1000 gives the 999 limit line, 0 gives 'Are you having second thoughts?' and a Cancel your bet? query, 1 gives '1 quill brings your total to 100 gil'. Kuluu ends the event right after 'How many quills would you like to purchase?' because the number input (opcode 0x71) is not implemented.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet purchase result: Best of luck line and ticket",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "reason": "The reference sells the ticket (Best of luck! Thank you for your patronage., 100 gil, item 2479, grandstand pass). Kuluu cannot reach the purchase because the quill entry cancels the event. Staged ticket exdata read back byte-identical, so only the purchase leg is open.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet counter after the bet window closes (+47 s)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "reason": "Both print 'I'm sorry, sir, but we are currently not accepting chocobets.' (event 217) in the same slot after the bets closed at +47 s."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet ticket redeem: losing ticket results and processing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "reason": "After the race end (+555 s) both print the status inquiry line, 'The top two chocobos were No. 2 and No. 5', the losing-ticket line, the process prompt and a Yes, please / Not now, thank you query; answering Yes removes the ticket silently in both. Winner Collect path unpaired (the one staged pair lost)."
   }
  ]
 }

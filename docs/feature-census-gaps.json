@@ -2624,7 +2624,7 @@
    "basis": "Residual of 'Chocobet: view odds, purchase a ticket and redeem it' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "activities: Chocobet: view odds, purchase a ticket and redeem it",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); Kuluu stops at the quill numeric entry (kuluu-next-yxn4.7); reference purchase and redeem not yet paired",
+   "state": "scored 2026-12-04 (survey-vw15-w36, local server slot 1): pair selection, odds quote, closed counter and losing-ticket redeem matched; quill entry limits and the purchase result are different (needs-fix, kuluu-next-yxn4.7); winner Collect path and ticket help split to a residual | open: residual split 2026-12-03 (survey-5ef9-w21); Kuluu stops at the quill numeric entry (kuluu-next-yxn4.7); reference purchase and redeem not yet paired",
    "reachability": "betting.lua and toteboard.lua are implemented: 100 gil per quill, 28 quinella pairs, 75% payout, tickets valid 672 races, ticket options collect/keep/dispose.",
    "triage": {
     "fixture_group": "chocobo-racing",
@@ -2660,7 +2660,26 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: staging recipe chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json) plus synthetic s2c 0x073 toteboard fixture via scripts/synthetic_provider.py; walk view odds -> purchase -> redeem at the Chocobet counter. Evidence: LSB has 0x073 toteboard writer; scorecard aliases exist only for 'npc: Chocobet open counter: first three menu options' (matched) and toteboard/entrant rows (f6s0.27.45/.46 missing); ticket purchase/redeem have no row.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: Group C step 3: real 900 s race cycle needed for purchase and redeem; the odds screen alone can use the 0x073 fixture in 9mxi. Bead f6s0.27.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "needs": "kuluu-next-yxn4.7"
+   "scorecard_rows": [
+    "activities: Chocobet pair selection and odds quote lines (9457 to 9461)",
+    "activities: Chocobet quill entry limits (999 and zero cancel)",
+    "activities: Chocobet purchase result: Best of luck line and ticket",
+    "activities: Chocobet counter after the bet window closes (+47 s)",
+    "activities: Chocobet ticket redeem: losing ticket results and processing"
+   ]
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.6",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobet: winning ticket Collect path, Keep answer and ticket item help text",
+   "basis": "Residual of 'Chocobet: purchase a quill ticket and redeem it' after its paired part was scored (survey-vw15-w36 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobet: purchase a quill ticket and redeem it",
+   "state": "open: residual split 2026-12-04 (survey-vw15-w36); the one staged pair lost, so the winner Collect branch, the Not now (Keep) answer and ticket item help were not seen. Stage tickets for several pairs on both clients (reference buys 1-2, 1-3, 1-4, 2-3; Kuluu gets the identical exdata through !exec) in one natural-clock slot on a local server; the open window is 30 min then race end about 9 min after the bets close.",
+   "reachability": "Schedule follows GetSystemTime (Earth clock), so keep !addtime at 0. Ticket exdata staging proven byte-identical (docs/lock-bundle-vw15-paired-observations-20261204.json).",
+   "scorecard_rows": []
   },
   {
    "family": "activities",
@@ -3007,7 +3026,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 (survey-19ec-mu1): paired rerun at matched Enter pacing, cs 70 (twice), 22, 17, 33, 104; tracks, order, restore timing and last-dialog-to-restore match; event song fade shape differs (kuluu-next-zm81.30), 0x5D ramp differs (kuluu-next-4srj), Kuluu stuck hold not reproduced (kuluu-next-x9qz); cs 104 other time-of-day branch residual kuluu-next-zm81.31 (lock bundle kuluu-next-vw15); evidence docs/cutscene-music-paired-rerun-20261202.json",
+   "state": "scored 2026-12-02 (survey-19ec-mu1): paired rerun at matched Enter pacing, cs 70 (twice), 22, 17, 33, 104; tracks, order, restore timing and last-dialog-to-restore match; event song fade shape differs (kuluu-next-zm81.30), 0x5D ramp differs (kuluu-next-4srj), Kuluu stuck hold not reproduced (kuluu-next-x9qz); cs 104 other time-of-day branch residual kuluu-next-zm81.31 (lock bundle kuluu-next-vw15); evidence docs/cutscene-music-paired-rerun-20261202.json | 2026-12-04 survey-vw15-w36: cs 104 other time of day not run: the pinned reference exposes no music state; needs the audio-instrumented reference root (xi-ref-audio) and the cs104 marks file, neither in this checkout/run.",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: event scripts with music opcodes exist; !cs plays a cutscene",
@@ -9268,7 +9287,7 @@
    "priority": 2,
    "confidence": "exists",
    "state": "alias 2026-12-02",
-   "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these.",
+   "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these. | 2026-12-04 survey-vw15-w36: Avijit estimate matched at the natural clock. Boundary not isolated: '!pos' with a zone argument re-zones, so teleport into berth 474 with '!pos -81 11.4473 116' (no zone); the docked-window model (t 0 to 181 s) was not confirmed and needs an observed dock time before the edge samples.",
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: Avijit.lua (Port Jeuno), prior admission/crossing pairs.",
@@ -18116,7 +18135,7 @@
    "owner_bead": "kuluu-next-dwfc.5.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 did not reach it; door or ship trigger untraced | survey-f8a8-w102 2026-12-03: not attempted; the trial DB has no zone 47 npc_list rows and the door phase follows the ferry timetable (Zone.lua onTransportEvent 1028), which is server-clock work, not time-of-day lighting. needs moved from kuluu-next-8nbt to kuluu-next-vw15. | 2026-12-03 survey-4ce9-w22: the ship door phase follows the server clock; lock-server work under kuluu-next-vw15 (docs/effects-particle-paired-observations-20261203-survey-4ce9-w22.json).",
+   "state": "open: survey-fx2 did not reach it; door or ship trigger untraced | survey-f8a8-w102 2026-12-03: not attempted; the trial DB has no zone 47 npc_list rows and the door phase follows the ferry timetable (Zone.lua onTransportEvent 1028), which is server-clock work, not time-of-day lighting. needs moved from kuluu-next-8nbt to kuluu-next-vw15. | 2026-12-03 survey-4ce9-w22: the ship door phase follows the server clock; lock-server work under kuluu-next-vw15 (docs/effects-particle-paired-observations-20261203-survey-4ce9-w22.json). | 2026-12-04 survey-vw15-w36: !zone 47 works in both clients (local server); at Vana'diel 23:57 and 0:16 the visible interior doors are closed in both and door _1b0 was not located, so the signed-delay stage was not isolated. Next: find the _1b0 model position from the DAT, aim a Kuluu and reference burst at it across a ferry dock phase. Any local server serves; needs vw15 removed.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -18125,8 +18144,7 @@
     "route_w35": "survey-f8a8-w35 2026-12-02, static. Negative stage values (signed 16-bit delay or duration >= 0x8000) in 9 shipped routines: zone 47 Open sea route to Mhaura /s_gg/door/_1b0/into (file 147 ROM4/0/1.DAT sha a7ea8f68829e34550e63bd1848e235daa81e59b31bc3e67ecda4bfab734a4a12; ModelRotation delay -5400, Kuluu reads 60136 frames so the stage never fires); 9 Pso'Xja pne4/pkid (file 109 ROM3/0/8.DAT, dur -224 and 0x3F delay -234); 54 Arrapago Reef 1pba/llll (file 154 ROM4/0/7.DAT, 0x3F dur -820, 0x03 delay -1020); 79 Caedarva Mire 2pbb/s004 (file 179 ROM4/0/32.DAT, delay -1819); 133, 189, 275 Outer Ra'Kaznar door/m_up/d1s1 (same file ROM9/0/22.DAT sha de2548fdcf1148bb17449dbe0a865194df2210b85ceb7ae43670785919356caf, 0x03 d1kl delay -195); 267 Kamihr Drifts iced/e1cl (file 83902 ROM9/0/14.DAT, km25 delay -440). Only `into` has a traced trigger: Kuluu plays it when a door entity arrives with animation byte OpenDoor (kuluu-render/src/zone_doors.rs ROUTINE_OPEN_ON_ARRIVAL, an inference, not a citation); no other negative routine key is named in the zone event DATs. Route: `!zone 47`, stand at the Cargo Ship Door _1b0 (npc 16969768, at 0.345 -8.694 -0.5, door_id 811741535, starts close_door). The door must be open when it first comes into view, so zone in during the docked phase or relog while it is open; watch the fourth rotation leaf of _1b0 in both clients: expected reference open at once, Kuluu stuck closed. Record the routine key the reference starts. Needs the ship door phase, which follows the server clock, so it is on lock bundle 8nbt (the phase rule is unverified; ship.cpp is not vendored). Statically a unit test of the signed parse closes the format half without any trial.",
     "needs": "kuluu-next-vw15"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-vw15"
+   "scorecard_rows": []
   },
   {
    "family": "combat",
