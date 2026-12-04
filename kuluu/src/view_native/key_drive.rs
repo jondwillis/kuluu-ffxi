@@ -601,6 +601,15 @@ fn camera_json(camera: CameraReading) -> serde_json::Value {
     })
 }
 
+/// The lock-on state the camera and movement read: `locked` is false when the resource is absent,
+/// and `target_id` is the locked entity id. Harness diagnostic only.
+fn lock_on_json(lock_on: Option<&kuluu_render::lock_on::LockOn>) -> serde_json::Value {
+    serde_json::json!({
+        "locked": lock_on.map(|lock| lock.is_active()),
+        "target_id": lock_on.and_then(|lock| lock.target_id),
+    })
+}
+
 #[derive(Clone, Copy, Debug)]
 pub enum StateQuery {
     Rumble(bool),
@@ -790,6 +799,7 @@ pub struct HostControlRequests<'w> {
     closes: Option<ResMut<'w, Messages<bevy::window::WindowCloseRequested>>>,
     echoes: Option<ResMut<'w, Messages<kuluu_render::ToastEvent>>>,
     zone_lod: Option<Res<'w, kuluu_render::zone_lod_readout::ZoneLodReadout>>,
+    lock_on: Option<Res<'w, kuluu_render::lock_on::LockOn>>,
 }
 
 /// First: drain the queue into global `KeyboardInput` events so every
@@ -845,6 +855,7 @@ pub fn key_drive_system(
                     translation: view.translation,
                 }),
             );
+            reading["lock_on"] = lock_on_json(controls.lock_on.as_deref());
             reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
             let _ = reply.send(reading);
             continue;
@@ -1891,6 +1902,22 @@ mod host_control_tests {
             }
             assert_eq!(serde_json::to_value(&scene.snapshot).unwrap(), before);
         }
+    }
+
+    #[test]
+    fn lock_on_json_reports_locked_flag_and_target() {
+        use kuluu_render::lock_on::LockOn;
+        let unavailable = lock_on_json(None);
+        assert!(unavailable["locked"].is_null());
+        assert!(unavailable["target_id"].is_null());
+        let free = lock_on_json(Some(&LockOn::default()));
+        assert_eq!(free["locked"], false);
+        assert!(free["target_id"].is_null());
+        let locked = lock_on_json(Some(&LockOn {
+            target_id: Some(0x0100_0042),
+        }));
+        assert_eq!(locked["locked"], true);
+        assert_eq!(locked["target_id"], 0x0100_0042);
     }
 
     #[test]

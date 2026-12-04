@@ -50,6 +50,10 @@ The buffer retains the last 256 Bevy motor requests. Disconnecting or resetting 
 Send `{"query":"rumble","clear":true}` to read and clear the current buffer.
 The `world_input` response includes the current `rumble_count`.
 
+Read Kuluu lock-on from `{"query":"world_input"}` as `lock_on.locked` (bool) and `lock_on.target_id` (entity id, null when free). Do not count red "Locked" label pixels.
+Lock-on needs a target first (`target.id`). Only the Standard keybind preset binds `h` to `ToggleLockOn`. Compact 1 and Compact 2 (first-run default) bind `h` to Heal, so `h` there toggles resting. With a compact preset, lock with the virtual pad `LeftThumb` button (HealLock).
+With no target and no lock, the lock key toggles resting instead of locking. Tap it, wait a frame, then query `world_input`, and require `lock_on.locked` true before any locked-on stick check.
+
 ### Slash lines through key-drive
 
 Verified live 2026-12-03 (kuluu-next-vtd2, xi-trial, chars 9 and 10).
