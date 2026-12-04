@@ -30553,6 +30553,14 @@
    "scenario": "Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'",
    "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
    "reason": "Reference shows 3317 for an expired unused row. Kuluu cannot enter a pass."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired 2026-12-04 (survey-5ef9-w82), xi-trial chars 20 (reference) and 21 (Kuluu) on accounts sv6ref1114/sv6nat1114, reference pin 4cb22de baseline port 54582, Kuluu /tmp/w82/kuluu sha 2a6aab7e, game 30261102_0; !addtempitem 5431 1 on both (both printed 'Obtained: Dusty potion.', Kuluu inventory event container 3 slot 1); Auction counter 1 Sell list scrolled to the end in the reference, top and bottom in Kuluu: no Dusty potion row in either; docs/delivery-paired-observations-survey-5ef9-w82-20261204.json; frames artifacts/survey-5ef9-w82 ref-03..09, kul-03, kul-04 (git-ignored)",
+   "identity": "november"
   }
  ]
 }

@@ -3,11 +3,29 @@
  "date": "2026-12-04",
  "fixture_group": "delivery-fixture",
  "owner_bead": "kuluu-next-558",
- "result": "No client launched. The only gap, Tmp badge on Shop, Auction, Delivery, Check and Equipment cards, was concluded static: those cards cannot hold a temporary-container item.",
- "basis": [
-  "docs/item-badge-research-20261202.md lines 51, 160, 197: Tmp mode 3 only with container byte 3; delivery, bazaar and the other cards pass container 0.",
-  "docs/items-window-observations.md: !addtempitem works and the Tmp badge shows on the Items window (paired, zdd.58); temp rows are listed only there outside the Mog House."
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_launch": "scripts/run-reference.py --reference-profile baseline --accept-agreement, control port 54582",
+  "kuluu_executable": "/tmp/w82/kuluu (copy of stale target/debug/kuluu)",
+  "kuluu_sha256": "2a6aab7ef57de075ec51d0f44f9e545074536f4383ea84c30ee377e547d7ef73",
+  "kuluu_launch": "scripts/run-client.py --menu-profile baseline --graphics-profile minimal-ui --fps-cap 15, key-drive 55582, agent socket /tmp/kuluu-w82.sock",
+  "accounts": "sv6ref1114 (char 20 Surveysixr, reference) and sv6nat1114 (char 21 Surveysixn, Kuluu)",
+  "pids": "reference wrapper 4536, Kuluu 4517; both exited after /shutdown"
+ },
+ "fixture": {
+  "before_dump": "artifacts/survey-5ef9-w82/before_*.sql (git-ignored)",
+  "staging": "UPDATE chars pos_zone 230 pos 0,0,0 on 20 and 21, then !gotoname Auction_Counter 1 and !addtempitem 5431 1 on both",
+  "restore_check": "char_inventory 2 of 2 tables and char_equip identical to the dump; delivery_box rows identical; chars restored by UPDATE (pos, zone 100, prevzone 230, moghouse 0); only two playtime counters and last-login timestamps differ; accounts_sessions rows of both chars deleted. Temporary items do not persist."
+ },
+ "trials": [
+  {
+   "id": "T1-auction-sell-temp",
+   "result": "Both clients printed 'Obtained: Dusty potion.' after !addtempitem 5431 1 (Kuluu also reported inventory container 3 slot 1). At Auction counter 1, Sell list: the reference list (scrolled from the Willow Fishing Rod row to the last Apple Pie row, ref-03..ref-09) and the Kuluu list (top and bottom, kul-03, kul-04) hold no Dusty potion row, so no card with a Tmp badge can be opened. Matched (absent in both). Existing list differences (reference lists the Willow Fishing Rod and Little Worm first; Kuluu lists in slot order) are not new."
+  }
  ],
- "not_observed": "A live trial of !addtempitem followed by opening each of the five lists was not run. If a temp item ever appears in one of those lists, reopen the gap.",
- "fixture": "none staged; no DB changes; no leases taken"
+ "unresolved": [
+  "Tmp badge on the Shop sell list, Delivery send list (Mog House), Check and Equipment cards: not opened; split to a residual with needs in the census.",
+  "The Kuluu build is the stale target/debug/kuluu of 15:50 Dec 3."
+ ]
 }

@@ -13843,12 +13843,11 @@
    "owner_bead": "kuluu-next-558",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "scenario": "Tmp badge on the Auction detail card",
    "basis": "Residual after survey-5ef9-w46 paired the Aug part on the Auction card 2026-12-03.",
    "existing_row": null,
-   "residual_of": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
-   "reachability": "Not reachable by design on these surfaces. A GM route exists (!addtempitem, paired on the Items window by zdd.58), but the Shop sell, Auction sell, Delivery send, Check and Equipment lists read inventory, equipment or remote-equipment rows, not the temporary container.",
-   "state": "excluded 2026-12-04",
+   "reachability": "Paired: !addtempitem 5431 1 on both clients, Auction Sell list; the list never shows the temporary item.",
+   "state": "scored 2026-12-04 (survey-5ef9-w82)",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
@@ -13857,7 +13856,11 @@
     "triaged": "survey-5ef9-w27 2026-12-03"
    },
    "reason": "Static research (docs/item-badge-research-20261202.md, 0x1013f600 section and delivery notes): the Tmp mode is set only when the detail window carries container 3. The five cards pass container byte 0 or an equipment slot, so Tmp never applies on them. The Tmp badge itself is paired on the Items card (scorecard row 'Temporary items listed first in the Items window with the Tmp badge'). Not live-observed on the five cards (survey-5ef9-w82 chose the static conclusion rather than a GM staging trial).",
-   "evidence": "docs/delivery-paired-observations-survey-5ef9-w82-20261204.json"
+   "evidence": "docs/delivery-paired-observations-survey-5ef9-w82-20261204.json",
+   "scorecard_rows": [
+    "delivery: Auction sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge"
+   ],
+   "residual_of": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards"
   },
   {
    "family": "delivery",
@@ -21766,6 +21769,25 @@
     "triaged": "survey-5ef9 coordinator 2026-12-04"
    },
    "owner_bead": "kuluu-next-lg9.18.9"
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Tmp badge on the Shop, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w82 paired the Auction part 2026-12-04.",
+   "existing_row": null,
+   "residual_of": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "reachability": "Staging works: !addtempitem 5431 1 (both clients print 'Obtained: Dusty potion.'). Needs, per card: Shop sell list at a shop NPC (a !gotoname target of a shop NPC in Southern San d'Oria); Delivery send list inside the Mog House (temporary rows may be listed there); Check needs a second logged-in character checking the staged one (equipment only); Equipment card never lists container 3 per static research. Static research (docs/item-badge-research-20261202.md) predicts no Tmp on any of them.",
+   "state": "open: residual split 2026-12-04 (survey-5ef9-w82); Auction part paired and matched.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!addtempitem 5431 1 on a leased pair, then open each list.",
+    "triaged": "survey-5ef9-w82 2026-12-04"
+   }
   }
  ]
 }
