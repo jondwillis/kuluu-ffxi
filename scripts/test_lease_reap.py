@@ -79,7 +79,7 @@ class ReapTest(unittest.TestCase):
         self.assertNotIn("build:x", self.state())
 
     def test_dry_run_changes_nothing(self):
-        self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "30m")
         code, text = self.reap("--owner", "w1", "--dry-run")
         self.assertIn("would release build:x", text)
         self.assertIn("build:x", self.state())
@@ -111,15 +111,15 @@ class ReapTest(unittest.TestCase):
         self.assertNotIn("build:x", self.state())
 
     def test_servers_stop_through_synthetic_provider_with_the_owner(self):
-        self.lease("acquire", "local-server:3", "--owner", "w1", "--ttl", "10h")
-        self.lease("acquire", "local-server", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "local-server:3", "--owner", "w1", "--ttl", "30m")
+        self.lease("acquire", "local-server", "--owner", "w1", "--ttl", "30m")
         code, _ = self.reap("--owner", "w1")
         self.assertEqual(code, 0)
         self.assertIn(["local", "3", "lock", "release", "--owner", "w1"], self.ran)
         self.assertIn(["local", "0", "lock", "release", "--owner", "w1"], self.ran)
 
     def test_failed_server_stop_keeps_the_lease_and_exits_held(self):
-        self.lease("acquire", "local-server:3", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "local-server:3", "--owner", "w1", "--ttl", "30m")
 
         def failing(command, **_):
             return SimpleNamespace(returncode=1, stdout="", stderr="docker down")
@@ -130,8 +130,8 @@ class ReapTest(unittest.TestCase):
         self.assertIn("docker down", text)
 
     def test_account_lease_stays_while_its_client_runs(self):
-        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "10h")
-        self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "30m")
+        self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "30m")
         self.record_client(os.getpid(), "w1")
         code, text = self.reap("--owner", "w1", running={os.getpid(): "kuluu"}, alive=lambda pid: True)
         self.assertEqual(code, lease.EXIT_HELD)
@@ -140,7 +140,7 @@ class ReapTest(unittest.TestCase):
         self.assertEqual(sorted(self.state()), ["account:k1"])
 
     def test_terminate_clients_frees_the_account_after_exit(self):
-        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "30m")
         self.record_client(os.getpid(), "w1")
         sent = []
         code, _ = self.reap("--owner", "w1", "--terminate-clients", "--wait", "0",
@@ -151,7 +151,7 @@ class ReapTest(unittest.TestCase):
         self.assertEqual(self.state(), {})
 
     def test_unproven_clients_are_never_signalled(self):
-        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "30m")
         self.record_client(os.getpid(), "someone-else")  # another actor's client
         self.record_client(os.getppid(), "w1", kind="reference")  # the PID now runs something else
         sent = []
@@ -162,7 +162,7 @@ class ReapTest(unittest.TestCase):
         self.assertEqual(code, 0)
 
     def test_lease_from_another_host_is_only_reported(self):
-        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "account:k1", "--owner", "w1", "--ttl", "30m")
         with mock.patch.object(lease.socket, "gethostname", return_value="other-host"):
             code, text = self.reap("--owner", "w1")
         self.assertEqual(code, lease.EXIT_HELD)
@@ -170,7 +170,7 @@ class ReapTest(unittest.TestCase):
         self.assertIn("account:k1", self.state())
 
     def test_lease_main_dispatches_reap(self):
-        self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "10h")
+        self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "30m")
         code, out = self.lease("reap", "--owner", "w1", "--dry-run", "--grace", "0s")
         self.assertEqual(code, 0)
         self.assertIn("would release build:x", out)
