@@ -1,0 +1,1513 @@
+{
+ "rows": [
+  {
+   "family": "communication",
+   "scenario": "/anon changes another player's nameplate and Check information",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json anon_observer; artifacts/survey-8409-a/social/montage-A.png, montage-B.png",
+   "identity": "november",
+   "reason": "2026-11-28 paired trial in both client roles: the observer draws the anonymous name blue and Check shows '? ? ?'; /anon off restores white and the job. Search not covered."
+  },
+  {
+   "family": "communication",
+   "scenario": "/away and /online change another player's world nameplate marker",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json away_observer; artifacts/survey-8409-a/social/montage-A.png, montage-B.png, away-lines.png",
+   "identity": "november",
+   "reason": "2026-11-28 paired trial in both client roles: /away replaces the New Adventurer marker with the away marker, /anon off keeps it, /online restores the marker. Same sender lines."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List window",
+   "status": "different",
+   "bead": "kuluu-next-9c7g",
+   "evidence": "November comparison: artifacts/communications-568a/{emote-list,kuluu-emote-list,kuluu-emote-bow}.png. Reference controls: emote-{page,sort-applied,sort-escape,bow-activate,bow-confirm}.png. Identities and settings in kuluu-next-9c7g.",
+   "reason_class": "needs-fix",
+   "reason": "The reference uses a lower-left scrolling list with icons, per-emote help and Sort. Kuluu uses a right-side list with a different order and one help line. On Bow, the reference first selects self and confirms on a second press, keeping the list open. Kuluu plays Bow immediately and dismisses the list.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell with a pearl: /l chat delivered both ways between two members",
+   "status": "matched",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-ls05r.png",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message shown at zone-in ('[1]< Surveyls: Surveyref >' plus dated text)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.60",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/p00.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does not decode the linkshell message packet and prints nothing."
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.6",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/ls13.png and artifacts/rtcomm/{pair-sheet-b,26-linklist}.png. November comparison: artifacts/communications-568a/{linkshell-two,kuluu-linkshell-list}.png. Roster source and refresh evidence in kuluu-next-mwmc.3.5.; re-trial 2026-11-23 Kuluu 214aae46, two members (Surveyfivn zone 230, Surveythrn zone 101, shell 5): artifacts/mwmc.3.2-c7a1/d1/r2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now lists linked members with the observed badge, job/subjob, rank, italic name and zone fields. It omits the empty noninteractive member cells below populated rows; tint remains separately unqualified."
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell row enabled and window listing a held shell",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.6",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case linkshell_pearl_give; frames artifacts/survey-8409-e/k1/ls-k-lsrow.png, artifacts/survey-8409-e/k2/kls-1.png, artifacts/survey-8409-e/cases/ls-r-equip (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "reason": "2026-11-28 re-trial: Kuluu 2d765263 draws Commands > Linkshell grey with the Surveyls shell equipped and with a held linkpearl ('This command is not available yet.'), also after a rezone. The reference enables the row and lists the held item. The 2026-11-17 match on 505a8fd2 no longer holds.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell item side menu: Name Link. and Drop",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/rtcomm/pair-sheet-a.png (row 2), artifacts/rtcomm/04-side-unnamed.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Enter on the unnamed shell opens the Linkshell side menu with Name Link. then Drop and help 'Give a name to your linkshell group.'; same rows, order and placement.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell naming form: name field, R G B sliders, OK, Cancel",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/rtcomm/pair-sheet-a.png (row 3), artifacts/rtcomm/05-form.png, artifacts/rtcomm/07-entered.png, artifacts/rtcomm/09-ok.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Within tolerance: the naming form shows name field, R G B sliders, OK and Cancel in the window head with the observed help per focus stop; Enter starts and ends edit and OK names the shell (server row 'kprobe', item 513). Widgets are smaller and there is no pointer input (kuluu-next-mwmc.3.4).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: naming form with text field, colour sliders, OK and Cancel",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.2",
+   "evidence": "artifacts/rtcomm/05-form.png, artifacts/rtcomm/07-entered.png, artifacts/rtcomm/10-named-list.png, artifacts/rtcomm/22-named-list.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Within tolerance: naming form with text field, colour sliders, OK and Cancel; after OK the list returns with the row 'Linkshell  kprobe' and the head name. Pointer input and widget size remain with kuluu-next-mwmc.3.4.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: Set as No.1, Set as No.2 and Drop side menu",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 4), artifacts/rtcomm/23-side-named.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Named, unequipped shell: side menu Set as No.1, Set as No.2, Drop with help 'Activate Linkshell item and participate in its chat channel.'. The Drop confirmation question is a separate gap (kuluu-next-mwmc.5), not part of this row.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: equipped row menu with Link List, Unequip and Create Pearl",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 2), artifacts/rtcomm/25-side-equipped.png, artifacts/rtcomm/40-side-no2.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Equipped shell side menu: Link List, Unequip, Create Pearl with help 'Display members currently linked to this group.'. Same rows, order and placement for the shell in No.1 and No.2.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List > Tell overlay and return focus",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.6",
+   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 3), artifacts/rtcomm/26-linklist.png; re-trial 2026-11-23 Kuluu 214aae46, two members (Surveyfivn zone 230, Surveythrn zone 101, shell 5): artifacts/mwmc.3.2-c7a1/d1/r2.png",
+   "reason_class": "needs-fix",
+   "reason": "Member Enter opens a prefilled Tell draft in Kuluu, but the draft replaces the list. The reference retains the roster behind it; compare Cancel and member focus in a fresh pair. Own-row Enter is unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell chat line with an equipped shell (/l)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.60",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, w6/pairs/c-ls01.png, c-ls05r.png and c-ls06n.png; docs/linkshell-observations.md",
+   "reason_class": "needs-fix",
+   "reason": "Equipped slot-one chat was delivered in both directions. The reference included [1] before the sender and Kuluu omitted it.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Equipped linkshell: read the stored message with /lsmes",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17); artifacts/parity-survey-61fc/w6/notes.md and pairs/c-ls06n.png; docs/linkshell-observations.md",
+   "reason_class": "needs-fix",
+   "reason": "With the shell equipped, the reference displayed its stored message. Kuluu reported that the message command was unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "New-player '?' icon before own and other players' names",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/np01.png",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Another player's seek-party flag: green seek icon and pale name on the nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md (ref1/nat1), ref1/sk02.png and nat1/sk02n.png",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Edit Comment: genre list, subtype list, 3x40 comment box, Escape stores the comment",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.62",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/sc05.png; November reference editor and commit trace in artifacts/communications-568a/search-editor-lines.png and search-packets-{before,after}-escape.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Edit Comment — not implemented'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Mentor icon after the mentor flag is unlocked",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.63",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md, pairs/mt01.png, mt02.png, c-mt03r.png (reference); artifacts/zdd.63-c7a1/t2/mentor-on.png, mentor-off.png (own plate) and artifacts/zdd.63-retrial-c7a1/A/a-sees-b-on2.png, a-sees-b-off.png (observer), Kuluu b4482bd8",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-23 after b4482bd8/c6f55196: after /mentor, Kuluu draws the blue M globe before the name on the player's own plate and on another player's plate, replacing the '?', and restores the '?' when toggled off, as in the reference."
+  },
+  {
+   "family": "communication",
+   "scenario": "Remote New Adventurer marker after reference-driven status cancellation",
+   "status": "matched",
+   "bead": "kuluu-next-p67v",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/np02.png, artifacts/parity-survey-61fc/w11/ref1/m07.png",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List > To List empty state ('No friends registered.')",
+   "status": "matched",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
+   "reason": "The reference Handle window showed the FFXI ID header and “No friends registered.” Kuluu’s Communication menu omitted the Friend List entry.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List > Messages list header",
+   "status": "matched",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
+   "reason": "The reference Messages window showed From, To, Type and Date above the empty list. Kuluu’s Communication menu omitted the Friend List entry.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
+   "status": "matched",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
+   "reason": "The reference showed Online, Away and Invisible with a star under the current choice. Kuluu’s Communication menu omitted the Friend List entry.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea all and /sea <job> <level range>: result line and Search Results window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.52",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
+   "identity": "november",
+   "reason": "'/sea all', '/sea whm 40-60', '/sea sch 90-99', '/sea smn 90-99' and '/sea 99' agree on window, count and log line in both clients (pair-*.png)."
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist: /blist add <name> hides that player's say and tell; Blacklist window list",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-15); docs/two-client-social-paired-observations-20261128.json case blacklist; frames artifacts/survey-8409-e/cases/blist-r-add, blist-r-window, blist-r-enter, blist-r-delete, blist-k-say2, blist-k-add (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference '/blist add Surveynat' prints 'Added to blacklist.' and hides that player's say and tell. '/blacklist' opens the Blacklist window listing the name; Enter opens a side menu whose first row removes the entry, and the player's say and tell are shown again. Kuluu prints '/blacklist: not supported yet'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Communication submenu: rows (the reference has only Friend List and Emote List)",
+   "status": "matched",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png; November Kuluu recheck artifacts/communications-568a/kuluu-communication.png; earlier October trial kuluu-next-27cp; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
+   "identity": "november",
+   "reason": "Reference Communication lists Friend List and Emote List only (no other rows exist); Kuluu lists only Emote List."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote /bow and /cheer: text lines and a visible motion, own and seen by another player",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-17); ref2 chat_log mode 7; nat2 events; bw-sheet.png",
+   "identity": "november",
+   "reason": "Text 'Surveysixr bows.' and 'Surveysixr cheers!' identical in Kuluu; a bent bow pose is drawn in both clients (bw-sheet.png)."
+  },
+  {
+   "scenario": "Emote body motions for /doubt, /shocked, /huh and /hurray",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "reason": "Paired 9-12 frame bursts for 38 emotes with each client on its own character (own-view rear camera). About 33 show the same body motion class (salute point sigh think joy panic no yes psych kneel poke laugh cry nod wave goodbye welcome clap praise smile stagger comfort surprised amazed stare blush angry disgusted muted grin fume sulk toss). Differences: /doubt reference raises a hand to the head, Kuluu stays still; /shocked reference arm-out turn, Kuluu no motion (Kuluu table says no body routine); /huh reference open arm, Kuluu crouches; /hurray reference arm raise, Kuluu crouches (weapon-keyed variant falls back to em00); /slap is ambiguous from behind and needs a frontal replay; it is not classified by this row. Not covered: doze, dance, dance1-4, aim, jobemote.",
+   "evidence": "artifacts/parity-survey-e366/g17/{r1,n1}/e-*.png; sheets S1-S3.png T1-T6.png sheet-doubtb.png",
+   "family": "communication",
+   "reason_class": "needs-fix",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Flow: Name Link. form with 'kprobe' then OK (server linkshells row and item 512 -> 513), Set as No.1 (row turns green), Create Pearl (dim same-group Linkpearl row), Unequip and Set as No.2 (2 badge on the row icon; char_equip slot moved 16 to 17). Rows, help, colour and order agree with the stored reference record; Link List members are tracked separately (mwmc.3.2).",
+   "evidence": "artifacts/rtcomm/21-ok.png, artifacts/rtcomm/22-named-list.png, artifacts/rtcomm/24-equipped.png, artifacts/rtcomm/31-pearl-added.png, artifacts/rtcomm/39-no2.png",
+   "identity": "november",
+   "family": "communication"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results: selecting the self result opens the row Options menu",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.3",
+   "evidence": "artifacts/survey-c79a/search/row-menu.png and row-return.png; artifacts/parity-survey-61fc/g1/sa1nc.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The November reference opens Tell, Request, Cancel Request, Send Message, and Invite on the self result. Tell starts focused, Send Message is dim, and Escape returns to results. The retained Kuluu comparison has no result list for /sea all. Action outcomes and comment display remain outside this observation."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: criteria menu rows and the Name editor (field with OK and Cancel)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-20); ref2/se3c.png sn1c.png; nat2/sk2c.png sk4c.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Search lists Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity, Comment, Edit Comment; Name opens a Name field with OK/Cancel. Kuluu lists the same rows but Name prints '[menu] Name - not implemented'; Friend, Linkshell, Linkshell 2 and Ballista are dim."
+  },
+  {
+   "family": "communication",
+   "scenario": "Targeted emotes (/wave <t>): text names the target and the character turns",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4",
+   "identity": "november",
+   "reason": "2026-12-02 w46 from a perpendicular heading: the reference performer turns toward the target in its own view (server rotation unchanged); Kuluu's performer does not turn. Supersedes 'no turn observed in either'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: New Linkshell activation while another shell occupies No.1",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.3",
+   "evidence": "artifacts/linkshell-568a/ (r-focus-new-with-shell.png, r-focus-no-shell-new.png, k-new-actions.png); re-trial 2026-11-23 Kuluu 3c9029ed: artifacts/mwmc.3.3-c7a1/t1 h0.png, n1.png: Enter on the unopened shell stays in the list while No.1 is occupied; after unequip its side menu opens",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell naming: Left from OK selects the last colour slider",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.3",
+   "evidence": "artifacts/linkshell-568a/ (r-form-left-ok.png, k-left-ok.png, reference-focus.png); re-trial 2026-11-23 Kuluu 3c9029ed: artifacts/mwmc.3.3-c7a1/t1 n5.png, n6.png: Left from OK selects Blue with colour help",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell naming: confirm an empty name and move Left from Cancel",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.3",
+   "evidence": "artifacts/linkshell-568a/ (r-form-ok.png, r-form-empty-after.png, r-form-left-cancel.png, k-empty-ok-after.png, k-left-cancel.png, packets-form-observed-wire.json)",
+   "identity": "november",
+   "reason": "Both clients keep focus on OK when confirming an empty name. Left from Cancel returns to OK. The reference emitted no non-movement map request during these focus checks."
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: Unequip help for a Linkpearl equipped in No.2",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.7",
+   "evidence": "artifacts/linkshell-568a/ (r-real-pearl-help.png, k-pearl-equipped-help.png)",
+   "identity": "november",
+   "reason": "The reference describes activating the item and participating in its chat. Kuluu describes deactivating it and leaving its chat. Both focus the Unequip action on the equipped pearl. Re-trial 2026-11-23 (No.2 Unequip help now uses the Activate text in unit tests; live frame not captured; kuluu-next-mwmc.3.7).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: discard a disposable New Linkshell and return to the list",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.7",
+   "evidence": "artifacts/linkshell-568a/ (r-house-drop-question.png, r-house-drop-focus.png, r-house-drop-completed.png, packets-house-drop-wire.json, k-drop-question.png, k-drop-left.png, k-drop-yes.png, k-dropped.png)",
+   "identity": "november",
+   "reason": "Both default to No and remove the discarded row after Yes. The reference shows blank help and horizontal choices, with Left selecting Yes. Kuluu repeats the question in help and stacks the choices vertically. Left keeps No and Up selects Yes. The reference sends one 0x028 for one item. Re-trial 2026-11-23 (the question now opens in the shared bottom-left Yes | No window with blank help, No default and Left selecting Yes, matching the reference layout; Kuluu packet order on Yes not yet traced; kuluu-next-mwmc.3.7).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: replace an occupied No.2 slot with a different group",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.7",
+   "evidence": "artifacts/linkshell-568a/ (r-house-secondary-question.png, packets-second-no-wire.json, packets-second-yes-wire.json, r-second-yes.png, k-second-question.png, k-secondary-left.png, k-secondary-yes.png)",
+   "identity": "november",
+   "reason": "No preserves the old group and Yes replaces it in both clients. The reference shows blank help and Left selects Yes across horizontal choices. Kuluu repeats the question in help and needs Up. Reference No sent no non-movement map packet. Yes sent 0x0C4 followed by 0x0E1. Re-trial 2026-11-23 (the question now opens in the shared bottom-left Yes | No window with blank help, No default and Left selecting Yes, matching the reference layout; Kuluu packet order on Yes not yet traced; kuluu-next-mwmc.3.7).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: an unopened shell in Mog Safe is excluded from the held-item list",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.3",
+   "evidence": "artifacts/linkshell-568a/ (r-house-stored-list.png, r-house-reopen.png, k-second-list.png)",
+   "identity": "november",
+   "reason": "In the same character’s own Mog House both lists omit the New Linkshell in Mog Safe. The reference displays one additional row when a second copy is added to Inventory. The named shell and pearl in Inventory remain visible."
+  },
+  {
+   "family": "communication",
+   "scenario": "Check window on another player: lower panel contents",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json anon_observer; artifacts/survey-8409-a/social/montage-A.png, montage-B.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "2026-11-28 paired trial: the reference Check window on a player leaves its lower panel empty; Kuluu fills it with Linkshell, Bazaar message and 'Main: -' rows."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: Manual reorder moves an emote and keeps the order after reopening",
+   "status": "missing",
+   "bead": "kuluu-next-9c7g",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case emote-reorder; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference Manual moves /aim to row 3 and keeps it after close and reopen. Kuluu has no manual reorder (numpad Add does nothing). Relog persistence not tested.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/anon on: Search Results list the player as '[ / ]' with a '?' icon, and job searches exclude the player",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.52",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
+   "identity": "november",
+   "reason": "The anonymous row form matches, and job and level searches exclude anonymous players in both clients (pair-whm.png: 0 people found in both)."
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid on: a non-party Cure is refused with caster and target lines; /blockaid off allows it again",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case blockaid; frames artifacts/survey-8409-e/cases/ba-k-cure, ba-k-cure2, ba-r-cure (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "identity": "november",
+   "reason": "Both roles: caster 'Target is currently blocking outside magical assistance, trades, and party invites.', target 'Interaction from a non-party character was blocked by /blockaid.', off lines 'Blockaid canceled.' plus the allowed line, then Cure lands. The '/blockaid' query answers 'Blockaid is currently active.' on both clients even after off (server state). Activation lines were not compared from equal states; party-member control not run. Re-trial 2026-12-01 (survey-e1c4-xr) repeated both roles with the same lines and HP unchanged."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote text for /upset, /yes and /farewell on the sender and the observer",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-upset, emo-k-upset, emo-r-yes, emo-k-yes, emo-r-farewell, emo-k-farewell (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "'looks disgusted.', 'nods.' and 'waves goodbye.' are identical on both clients in both roles."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote text variants: /point direction, /aim without a ranged weapon, /jobemote with no argument",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-point, emo-k-point, emo-r-aim, emo-k-aim, emo-r-jobemote, emo-k-jobemote (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference '/point' prints 'points east.' or 'points south.' by facing; Kuluu 'points.'. Reference '/aim' with no ranged weapon prints 'Failed to execute command.' on sender and observer; Kuluu 'X readies his weapon.'. Reference bare '/jobemote' prints '...A command error occurred.'; Kuluu prints nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of emote motions in both client roles: gestures listed in the reason",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-<emote>, emo-k-<emote> (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Same motion class seen by the other client at 1.2 s for point, bow, salute, kneel, laugh, cry, no, wave, goodbye, welcome, joy, cheer, clap, praise, poke, stagger, sigh, comfort, amazed, blush, angry, disgusted, think, fume, sulk, psych, toss, upset, yes, farewell and dance1-4."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /slap, /huh, /hurray and /shocked motions",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/burst-slap, emo-r-huh, emo-k-huh, emo-r-hurray, emo-k-hurray, emo-r-shocked, emo-k-shocked (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Seen from the front, the reference /slap shows no body motion across 0.8-2.7 s while Kuluu extends the arm 1.2-2.6 s. /huh and /hurray: reference hand gestures, Kuluu crouches. /shocked: reference stance shift, Kuluu stands.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: a linkpearl received by player trade is listed, equipped and shows Link List member rows",
+   "status": "missing",
+   "bead": "kuluu-next-mwmc.6",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case linkshell_pearl_give; frames artifacts/survey-8409-e/cases/ls-r-ok, ls-k-ok, ls-r-equip, ls-r-linklist (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Trade completes on both. The reference receiver lists 'Linkpearl Surveyls', Set as No.1 prints '[1]< Surveyls: Surveyref >', and Link List rows show shell or pearl icon, '[JOB/SUB]Race', rank badge, name and zone. Kuluu cannot open the Linkshell row.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Check window on a linkshell member shows the linkshell name",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.7",
+   "evidence": "docs/linkshell-name-encoding-20261202.md Paired Check re-trial: live Surveytwor Check on the November baseline and Kuluu 80e58823; production Check plugin offscreen at d5ad3ea5 confirms final crest tint from the same item, name and colour.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/mutelist add <name> opens Search Results and does not mute the player",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case mutelist; frames artifacts/survey-8409-e/cases/mute-r, mute-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference opens Search Results with 'Search result: 0 people found in all known areas.' and the named player's say is still shown. Kuluu prints '/mutelist: not supported yet'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Polls: /nominate question lines, /vote tally, closing results and the no-poll refusal",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case polls; frames artifacts/survey-8409-e/cases/poll-r-nominate, poll-k-vote, poll-r-vote1, poll-r-nominate2 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference prints '[Ready?]', rows '1:'..'8:' and the proposal line in party chat; '/vote 1' prints the tally and 'Current poll results:'; a second /nominate prints 'Final poll results:'; '/vote' with no poll prints 'X has not proposed anything.'. Kuluu shows no proposal line and prints '/vote: not supported yet'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.3",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-row, sea-r-tellsend, sea-r-invite (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference Options menu offers Tell, Request, Cancel Request, Send Message, Invite. Tell pre-fills '/tell Surveynat ' and delivers; Invite gives Kuluu 'Surveyref invites you to join a party.'. Kuluu has no Search Results window.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea <job> <level range> lists only matching non-anonymous players",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28) Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json. | docs/focustarget-search-paired-observations-20261201.json row_b_search; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Both non-anonymous: /sea, /sea smn 90-99, /sea smn 1-50 and /sea whm 95-99 list the same rows, order and job/level text in both clients once the population settled. Row colour and the flag marker are scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Own-view motion for /amazed and /farewell in 4.5-6 s bursts",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/multi-client-followup-paired-observations-20261128.json case emote-own-view-bursts; sheets artifacts/survey-8409-p/cases/sheets/amazed.png, farewell.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "From the rear camera both senders raise and open the arms for /amazed and wave the raised right arm for /farewell; onset 1.5-2.3 s (reference) and 1.9-2.9 s after the typed Enter (Kuluu)."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options displays another player’s registered comment",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.4",
+   "evidence": "artifacts/survey-search94/b-chat.json seq 7–14, a-chat.json seq 1–9, options-settled.png and k-search.png; baseline reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Full fixture, settings and cleanup: kuluu-next-zdd.7.4.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference displays the selected player’s comment in the log on Options open, and repeats it on reopening; the empty-comment control emits no comment. Kuluu /sea reports unsupported, so the result and comment path is unreachable. Its downstream comment decoder was not directly tested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/bow text emits a line without a bow motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.53",
+   "evidence": "artifacts/survey-emote-mode94 paired five-frame bursts, pose sheets and chat traces; pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from clean 2d765263. Full settings, fixture and limits: kuluu-next-1yjl.53.",
+   "identity": "november",
+   "reason": "Both clients showed a chat line and no visible bow in own and observer views. This covers sampled unengaged actors only, not timing, packet bytes or targeted emotes."
+  },
+  {
+   "family": "communication",
+   "scenario": "/bow motion plays a bow without a log line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.53",
+   "evidence": "artifacts/survey-emote-mode94 paired five-frame bursts, pose sheets and chat traces; pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from clean 2d765263. Full settings, fixture and limits: kuluu-next-1yjl.53.",
+   "identity": "november",
+   "reason": "Both clients showed a visible bow and no new chat line in own and observer views. This covers sampled unengaged actors only, not timing, packet bytes or targeted emotes."
+  },
+  {
+   "family": "communication",
+   "scenario": "/bow both emits a line and plays a bow",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.53",
+   "evidence": "artifacts/survey-emote-mode94 paired five-frame bursts, pose sheets and chat traces; pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from clean 2d765263. Full settings, fixture and limits: kuluu-next-1yjl.53.",
+   "identity": "november",
+   "reason": "Both clients showed a chat line and visible bow in own and observer views. This covers sampled unengaged actors only, not timing, packet bytes or targeted emotes."
+  },
+  {
+   "family": "communication",
+   "scenario": "/upset and /disgusted: sampled alias motion and text",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.54",
+   "evidence": "artifacts/survey-alias94 frame bursts, pose sheets, chat and event traces; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from clean 2d765263. Identity, settings and exact view limits: kuluu-next-1yjl.54.",
+   "identity": "november",
+   "reason": "Both aliases show a hand-to-hip gesture and a disgusted line. Sampled unengaged own and observer views match; precise timing, target variants and outbound bytes remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/yes and /nod: sampled alias motion and text",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.54",
+   "evidence": "artifacts/survey-alias94 frame bursts, pose sheets, chat and event traces; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from clean 2d765263. Identity, settings and exact view limits: kuluu-next-1yjl.54.",
+   "identity": "november",
+   "reason": "Both aliases show a head dip and a nods line; a denser Kuluu own-view repeat captured the subtle /nod. Sampled unengaged own and observer views match; precise timing, target variants and outbound bytes remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/farewell and /goodbye: sampled alias motion and text",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.54",
+   "evidence": "artifacts/survey-alias94 frame bursts, pose sheets, chat and event traces; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from clean 2d765263. Identity, settings and exact view limits: kuluu-next-1yjl.54.",
+   "identity": "november",
+   "reason": "Both aliases show a wave and a goodbye line. Sampled unengaged own and observer views match; precise timing, target variants and outbound bytes remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/angry: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture94/pose-ref-sheet.png, pose-kul-sheet.png, observer-crop.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/blush: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture94/pose-ref-sheet.png, pose-kul-sheet.png, observer-crop.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/clap: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture94/pose-ref-sheet.png, pose-kul-sheet.png, observer-crop.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/comfort: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture94/pose-ref-sheet.png, pose-kul-sheet.png, observer-crop.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/cry: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture94/pose-ref-sheet.png, pose-kul-sheet.png, observer-crop.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/fume: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture94/pose-ref-sheet.png, pose-kul-sheet.png, observer-crop.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/dance1: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture95/{ref-own,kul-own,ref-observer,kul-observer}.png and individual captures; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture, live settings and view limits: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. The Kuluu actor was partly beside a tree; timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/dance2: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture95/{ref-own,kul-own,ref-observer,kul-observer}.png and individual captures; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture, live settings and view limits: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. The Kuluu actor was partly beside a tree; timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/dance3: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture95/{ref-own,kul-own,ref-observer,kul-observer}.png and individual captures; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture, live settings and view limits: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. The Kuluu actor was partly beside a tree; timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/dance4: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture95/{ref-own,kul-own,ref-observer,kul-observer}.png and individual captures; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture, live settings and view limits: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. The Kuluu actor was partly beside a tree; timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/kneel: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture95/{ref-own,kul-own,ref-observer,kul-observer}.png and individual captures; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture, live settings and view limits: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding recognizable motion classes. The Kuluu actor was partly beside a tree; timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/poke: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture96/{ref-own,kul-own,ref-observer,kul-observer}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/praise: sampled own and observer motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture96/{ref-own,kul-own,ref-observer,kul-observer}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume own and observer views show corresponding motion classes. Timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/laugh: sampled frontal own-view motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture97/{ref-own,kul-own}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume frontal own views show corresponding recognizable pose. Observer view, timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/psych: sampled frontal own-view motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture97/{ref-own,kul-own}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume frontal own views show corresponding recognizable pose. Observer view, timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/salute: sampled frontal own-view motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture97/{ref-own,kul-own}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume frontal own views show corresponding recognizable pose. Observer view, timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/stagger: sampled frontal own-view motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture100/{ref-own,kul-own}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume frontal own views show corresponding recognizable pose. Observer view, timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/surprised: sampled frontal own-view motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture100/{ref-own,kul-own}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume frontal own views show corresponding recognizable pose. Observer view, timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/think: sampled frontal own-view motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture100/{ref-own,kul-own}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume frontal own views show corresponding recognizable pose. Observer view, timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "/toss: sampled frontal own-view motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/survey-gesture100/{ref-own,kul-own}.png and individual frames; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 with source receipt artifacts/survey-root-43/u68/identity.json. Fixture and live settings: kuluu-next-1yjl.13.",
+   "identity": "november",
+   "reason": "Sampled untargeted Hume frontal own views show corresponding recognizable pose. Observer view, timing, other races and targets remain untested."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: reorder entries and persistence",
+   "status": "missing",
+   "bead": "kuluu-next-9c7g",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case emote-manual-sort; reference half in kuluu-next-9c7g notes",
+   "identity": "november",
+   "reason": "Reference offers Manual and keeps the moved order after reopen and relaunch; Kuluu current main has no sort box or Manual option.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: equipped Linkshell 1 and 2 rows with pearl icon, tint and name",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference draws a tinted pearl icon (slot 1 beige, slot 2 magenta, from the item extdata colour), the label Linkshell or Linkshell2 and the shell name. Kuluu prints 'Linkshell 1 Surveyls' as plain text with no icon.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Unity row affiliation name and preference dimming",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference shows the Unity leader name 'Pieuje' bright when Unity chat is Active and dimmed when Inactive; the row stays focusable and Enter opens the composer either way. Kuluu shows no name and has no preference state.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Chat composer label for Linkshell 1/2 and Unity",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference composer has a label tab with the pearl and shell name, or the Unity name. Kuluu shows 'Linkshell 1>', 'Linkshell 2>' and 'Unity>'. Both open empty and Escape returns to Commands on Chat.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Tell row recipient name (self target)",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference Tell row shows the current target's name (self here). Kuluu shows none.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Linkshell rows while the chat bypass is on (nation text or hyphens instead of pearl and name)",
+   "status": "missing",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json#bypass_variants_reference (reference-only client-local injection of copied 0x0B4/0x037; artifacts/survey-c8a2/wa/w2)",
+   "reason": "Reference: with the 0x0B4 bypass word nonzero, both Linkshell rows read San d'Oria, Bastok or Windurst for self variant 2, 3 or 4 (0x037 u32@0x34 >> 21) and twelve hyphens otherwise, with no pearl or name even with pearls equipped; bypass 0 restores them. Kuluu has no label-variant source and always draws the plain shell names.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell row is available when the shell was equipped before login",
+   "status": "different",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case linkshell_link_list; artifacts/survey-c8a2/wg ref/l4, kuluu/q4 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg)",
+   "reason": "Reference Commands > Linkshell offers Link List, Unequip and Create Pearl with member ranks. Kuluu greys the Linkshell row and chat_sources reports source_unavailable although char_equip slot 16 holds the shell.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-mwmc.6"
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote whm: own-view job emote motion with the bandage prop",
+   "status": "different",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case jobemote-whm",
+   "reason": "Reference raises an arm and shows a bandage prop with sparkles about two seconds after the command. Kuluu prints 'Surveysixn applies a bandage.' but shows no prop and no pose change over 14 frames.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.59"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Link List with member rank badges for an equipped shell",
+   "status": "matched",
+   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json case A1 and A2; kuluu k4 k5 k6 s16, ref r5 s9; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 93eb7a8c (repo 43899303) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w19/",
+   "reason": "Kuluu Linkshell row is enabled with an equipped shell or pearl and Link List shows item icon, [JOB/SUB]Race, rank badge, name and short zone, in the same order as the reference. Prior grey row did not reproduce on this build. Held-but-unequipped pearl by trade not tested (row 'a linkpearl received by player trade' stays open).",
+   "identity": "november",
+   "bead": "kuluu-next-mwmc.6"
+  },
+  {
+   "family": "communication",
+   "scenario": "/mutelist opens the Mute List window and /mutelist add takes a name",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case mute_list (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref/mu2, mu3, kuluu/mk1",
+   "reason": "Reference opens an empty Mute List window; Kuluu prints \"not supported yet\".",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.7"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea result rows: party and self name colour and flag marker",
+   "status": "different",
+   "bead": "kuluu-next-zdd.113",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref s03-sea-plain-refnonanon.png, e03-sea-all.png; kul k04-sea.png, e03-sea-all.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference draws the self row yellow, party rows cyan, and an 'E' marker for two anonymous characters; Kuluu draws all names white with no marker. Name truncation in the reference is a layout difference inside tolerance.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea all with equal population: rows, order and region column",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref e03-sea-all.png, kul e03-sea-all.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Both list 9 rows in the same order with the same region column, including the blank region for the two survey characters."
+  },
+  {
+   "family": "communication",
+   "scenario": "Escape closes the Search Results window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref/kul e01-after-one-escape.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "One Escape closes the results window in both clients."
+  },
+  {
+   "family": "communication",
+   "scenario": "/sitchair 1-7, own view: actor seated on the chair prop with no chat line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "The reference seats the actor on a chair prop with no chat line, with or without key item 2834 (absence inferred from the keyitems blob), and ignores chairs 0 and 99; Kuluu prints '/sitchair: not supported yet'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sitchair, observer view: the other player is drawn seated on the chair prop",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "Kuluu draws the reference's seated actor standing with no chair.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote war, thf, blm and rdm: text lines in both directions",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 2; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "Text matches in both clients and both directions; the reference accepts these jobs regardless of current job."
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.59",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "identity": "november",
+   "reason": "2026-12-02 w46: reference draws the rdm pose and rose particles for Elvaan, Mithra and Kuluu performers; Kuluu observer draws nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote body motion for /sulk, own and observer view",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 3; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "The reference shows a gesture; Kuluu shows none in either view (crude crop difference, single run).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote gesture class for /panic, /joy, /wave, /welcome, /amazed, /huh, /hurray, /point, /no and /slap, own and observer view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 3-4; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "Both clients play the same gesture class in both views; timing and exact pose were not compared and stay with the motion Beads."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; ; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason": "Each emote shows a corresponding recognisable gesture class in all four views (reference own, Kuluu rendering the reference character, Kuluu own, reference rendering the Kuluu character). Examples: bow bends, cheer raises an arm, clap brings hands together, amazed opens the arms, dance1-4 move and jump, kneel kneels. Exact pose and timing were not compared; faint motions (no, nod, laugh, cry) are low-confidence. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets smile stare doze grin muted dance; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason": "Neither client shows a visible body motion in any of the four views for these six within the sampled windows (targeted text: 'smiles warmly at', 'stares at ...', 'falls asleep in front of', 'grins roguishly at', 'falls silent in front of', 'happily dance together'). Untargeted forms were not run, so a motion that only the untargeted form plays stays unobserved. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-02 w46 dense 0.1 s bursts with controlled facing: Kuluu draws no motion for Elvaan and Mithra reference performers; the reference draws the gestures for Kuluu's sends.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-02 w46: /huh reference arms-out shrug (own view, and observer of Kuluu's send); Kuluu observer plays a crouch for Elvaan and Mithra performers.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets slap; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason_class": "needs-fix",
+   "reason": "The reference character shows no arm motion for targeted /slap in own view across 3.2 s and the reference client shows none on the Kuluu character; Kuluu extends an arm at 0.4-1.2 s in own view and as observer. The reference may need a further condition (range or an engaged target); question for the user: match the reference no-motion result, or keep the Kuluu arm as an addition? Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference). Decision (survey-485f, 2026-12-01): needs-fix. The baseline profile follows the observed reference, and no reference evidence supports the arm motion. Retrial at contact range and in untargeted form before implementation; if the reference then gestures, update this row.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu rank matrix: owner sees Tell, To Sack, Kick on a pearl holder and Tell, To Pearl, Kick on a pearlsack holder; pearlsack holder sees Tell and dim Kick on owner and self",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.1",
+   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json case A1 A2; kuluu k7 k9 s16 s17, ref r6 s10; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 93eb7a8c (repo 43899303) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w19/",
+   "reason": "Both clients show the same rows and order. Kuluu draws the unavailable Kick grey italic. Reference dim Kick colour not re-measured; reference matrix from docs/linkshell-rank-change-observations-20261123.json.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "To Sack and To Pearl by the owner: menu returns to the Linkshell item list, target's item becomes Pearlsack or Linkpearl and shows it in its own Linkshell window",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.1",
+   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json case A1 A2; kuluu k8 s14 plus DB item 514/515, ref r3; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 93eb7a8c (repo 43899303) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w19/",
+   "reason": "Kuluu owner To Sack changed the reference target to item 514 (Pearlsack Surveyls in its window) and To Pearl restored 515; reference owner To Sack changed the Kuluu target and its window read Pearlsack Surveyls in green with a pearlsack icon. Packets not captured this session.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: pearl row and pearlsack row menus, and Create Pearl from a Pearlsack",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.6",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; ref/r2-ls2.png, kul/k-ls2.png",
+   "reason_class": null,
+   "reason": "Equipped shell: Link List, Unequip, Create Pearl; pearl: Link List, Unequip; pearlsack: Link List, Unequip, Create Pearl in both clients. Create Pearl from a sack is accepted for a Kuluu holder (new pearl created).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell window row order with a linkshell or pearlsack and a linkpearl held",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.6",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; ref/r-cp1.png, ref/r2-cp1.png, kul/k-cp3.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference lists the shell or sack above the pearl; Kuluu lists the Linkpearl (slot 5) above the Linkshell (slot 9), apparently in inventory-slot order. Baseline must order shell or sack before pearl; the exact reference sort key (item type or equipped-first) is open on the Bead.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: member broken by the owner sees the kick line and Broken pearls",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k2-kick1.png, kul/k2-kick4.png",
+   "reason_class": null,
+   "reason": "The Kuluu target prints 'You have been kicked out of the linkshell group.' and its pearls show Broken, as in the reference; server data shows the pearl unequipped.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: owner Drop of the linkshell item: confirmation prompts",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-dr6.png; reference frame rd5.png from survey-e1c4-wu",
+   "reason_class": "needs-fix",
+   "reason": "The reference asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?', both default No. Kuluu asks one generic 'Dispose of this item?' prompt.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: owner Drop of the linkshell item: result line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-dr7.png",
+   "reason_class": null,
+   "reason": "'You throw away a linkshell.' in both clients; the server marks the shell broken.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: members of a shell broken by the owner's Drop see 'That linkshell group no longer exists. This item is unusable.' and Broken pearl rows",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json B1 B2, ref rd2 rp10, kuluu kp4 kd6; disposable shells Wlsr and Wlsn; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 minimal-ui 30 FPS baseline menus; chars Surveyref/Surveynat, Southern San d'Oria, xi-trial, 2026-12-01, survey-485f-w24; frames under artifacts/survey-485f/w24/",
+   "reason": "In both directions the member client prints the same two-line error without input and lists the pearlsack as Broken; the pearlsack item stays in the bag. Owner windows lose the dropped shell row and print 'You throw away a linkshell.'",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid on and off reply lines and log modes from equal starting states",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "Both clients: off prints mode 121 'Blockaid canceled.' plus the allowed line; on from off prints mode 123 'Blockaid activated.', the blocked line and 'This effect will continue until changing areas, or executing the \"/blockaid off\" command.'; on while on prints nothing.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid query and bare /blockaid replies alternate between active and inactive",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "Both clients alternate on every call between 'Blockaid is currently active.' plus '(\"/blockaid off\" to cancel.)' and 'Blockaid is currently inactive.' (mode 121). The replies do not track the real state; this is server behaviour that both clients display the same way.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid holder refuses a non-party /pcmd add invite",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "Holder side on both clients: mode 121 'Interaction from a non-party character was blocked by /blockaid.'. The reference inviter also sees 'Target is currently blocking...' then mode 123 'You cannot invite that person at this time.'. A Kuluu inviter to a reference holder was not run.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid on does not block Cure between party members",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "In a party with blockaid on, Cure lands both ways with no block lines; casting and 'recovers 30 HP' lines match on both clients, and HP rose by 30 each time.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "identity": "november",
+   "scenario": "Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "reason_class": "needs-fix",
+   "reason": "Both clients show a body or arm motion for each untargeted emote on the actor, in both roles, and print the same actor and observer lines. Contact sheets reviewed by the coordinator. Gesture-class detail for doubt, shocked, sulk, huh, hurray and slap stays with the targeted-form rows. | 2026-12-02 coordinator re-score after w46 (docs/emote-yell-chat-filters-paired-observations-20261202.json, 0.1 s bursts with controlled facing): the Kuluu observer shows no motion for doubt, shocked and sulk, a crouch for huh, and a hand raise for slap, where the reference shows gestures and no slap motion. The earlier 5-frame bursts missed this. Bow, cheer, wave, clap, laugh and bell stay matched per the earlier contact sheets.",
+   "evidence": "survey-e1c4-ye 2026-12-01, pin 4cb22de, game 30261102_0, xi-trial zone 230; artifacts/survey-e1c4-ye/sheets/*.png, s1/ frames and timing.jsonl; Kuluu 4ddfe821 Minimum 30 FPS"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer frontal view of /hurray from a reference performer: reference arm gesture, Kuluu observer shows a seated performer",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case B1 (Ba_hurray_ref frames)",
+   "reason_class": "needs-fix",
+   "reason": "Same class split as the existing own/observer /huh /hurray row, now seen in the reference-performer, Kuluu-observer direction.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of untargeted /slap: reference no motion, Kuluu raises a hand",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-02 w46: reference shows no motion for untargeted /slap in own and observer views (Elvaan, Mithra); Kuluu observer raises a hand and points. Contradicts the slap entry of the matched untargeted-emote row.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a targeted emote from a perpendicular heading: performer heading",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer keeps the remote performer at its server heading for /point <t> and /wave <t>; Kuluu observer turns the remote performer toward the target and keeps it turned.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Local avatar race: a character whose server look race is Tarutaru (5) draws as that race on its own client",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the local avatar Hume-sized with server race 5; the reference tracks the same character as a distinct entity. Reference own-view of a race-5 character was not captured; fixture pairs tp4 (Galka) and tp6 (Tarutaru) can supply it. survey-emote1 2026-12-02: race 6 and 8 characters draw correctly in Kuluu (see the matched row for those races), so the defect may be specific to race 5; the reference race 5 own view is still uncaptured.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /bow by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show torso lean with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /cheer by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show both arms raised with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /wave by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show arm raised and swung with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /clap by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show hands together with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /point by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show arm out with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /kneel by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show crouch from 1.3 to 4.8 s with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /bow by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
+   "identity": "november",
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /bow (torso lean), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /cheer by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
+   "identity": "november",
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /cheer (both arms raised), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /wave by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
+   "identity": "november",
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /wave (arm raised and swung), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /clap by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
+   "identity": "november",
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /clap (hands together), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /point by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
+   "identity": "november",
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /point (arm out), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
+   "identity": "november",
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /kneel (crouch), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
+  },
+  {
+   "family": "communication",
+   "scenario": "Local avatar race: a character whose server look race is Galka (8) or Tarutaru F (6) draws as that race on its own client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.local_avatar_race (artifacts/survey-emote1/kuluu/k0.png, k2.png; ref/r0.png, r2.png)",
+   "identity": "november",
+   "reason": "Both clients draw a Galka and a Tarutaru F as their own avatar. The race 5 (Tarutaru M) row stays needs-fix."
+  },
+  {
+   "family": "communication",
+   "scenario": "Reference remote player stops redrawing (position and animation) after a setPos that leaves it partly clipped by the left screen edge; Kuluu keeps redrawing",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.reference_remote_latch (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Galka and Tarutaru F performers; Kuluu side not trialed at the clipped position)",
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "reference-defect",
+   "reason": "Observed 2026-12-02 survey-emote2. A reference observer that sees a remote player moved by GM setPos so the model is partly cut off by the left screen edge keeps drawing that model at the clipped position and pose through later setPos moves and emotes, until the observer relogs. Reproduced twice with a Tarutaru F performer and twice with a Galka performer (not race specific); the same coordinates fully on screen, a far-left spot fully on screen, and a right-edge spot do not latch. The observer's entity list reports the new position and the emote chat line prints, and a fresh login draws the correct position, so the data reached the client and the render state is wrong. Retail animates other players' emotes, so a permanent latch is not a feature; Kuluu redrawing each frame is the correct behaviour and must not copy it. Whether the original code or the translation causes it is unresolved (no function-level read done); kuluu-next-ovc4 keeps that as an optional upstream note. Kuluu was not paired at the clipped position; its remote entities follow server positions each frame."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /dance1 to /dance4 by a Galka performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "Both observers show a different full-body dance for each of the four numbers, starting about 0.5 s after the send, peaking at 1.5 to 3 s and ending by about 5 s (frame-difference peaks 11-14 in the reference and 6-8 in Kuluu, whose crop is larger). Same timeline and gesture class.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of plain /dance by a Galka performer: no visible motion in either client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer and the Kuluu observer both see the performer stay in the idle pose for 10 s (frame difference 2 to 3, the same as the pre-send level). The earlier small sway was lighting drift.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote text for /dance, /dance1 to /dance4 on the observer: dances happily, passionate samba, elegant waltz, intricate jig, lively jig",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "Both observers print the same five lines, in chat mode 7 in the reference and as emote channel lines in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Galka performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws each emote from the Kuluu performer as it does for a reference performer: the same dance, crouch and arm gesture classes on the same timelines (dance1 peak 19 at 3 to 5 s, kneel crouch for about 3 s, bow, cheer, wave, clap and point smaller arm motions). Plain /dance stays idle, as in the reference. The Kuluu client sends the same relay.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Tarutaru F performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer animates each emote from the Kuluu Tarutaru F performer (dance1 peak 11, dance2-4 peaks 7 to 9, kneel crouch for about 3 s, bow, cheer, wave, clap and point smaller). Plain /dance stays idle. Crop is small, so the gesture class is judged, not limb detail.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Tarutaru M performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.taru_m_reference_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Both observers animate /dance1-4 on the same timeline (about 1 to 5 s) and draw the same gesture classes; kneel crouch for about 3 s. Plain /dance stays idle in both. Gestures at a small crop are judged by class.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Tarutaru M performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.kuluu_taru_m_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer animates /dance1-4 and each gesture class from the Kuluu performer as it does for a reference performer; plain /dance idle.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Mithra performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.mithra_reference_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Both observers animate /dance1-4 and the six gestures with kneel crouch; plain /dance idle. A reference observer moved with setPos while the performer was in view showed it static for every emote (the known render latch); a relogged observer animated it, and that run is scored.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Mithra performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.kuluu_mithra_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer animates /dance1-4 and each gesture class from the Kuluu Mithra performer; plain /dance idle.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws a gesture in 1 to 3 s (motion 8.6 to 15.7); the Kuluu observer shows only noise. Same difference as the Hume, Elvaan and Mithra rows.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Reference draws an arm gesture; Kuluu draws a crouch (motion 31 and 35).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer shows no motion over 10 s; the Kuluu observer shows an arm extension at 1 to 3 s.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doze by a reference Galka performer: no visible motion in either client",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Both observers show only noise; the text line 'dozes off quietly.' appears in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Reference observer motion peaks at 23.7 at about 2 s after the send; the Kuluu observer shows noise only. Kuluu cannot send /jump (kuluu-next-1yjl.11.1).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference performer's /aim prints 'Failed to execute command.' and the reference observer shows no motion. The Kuluu observer shows arm motion at 1 to 4 s in that window; its cause is not isolated (the previous emote was a no-motion /jobemote). Treated as a difference until a re-trial isolates it.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a no-argument /jobemote by a reference Galka NIN performer: no motion in either client",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference prints a command error on the performer and relays nothing; neither observer shows motion. The text variant stays on its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of /doubt, /shocked, /sulk, /huh and /hurray sent by a Kuluu Galka performer",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.kuluu_galka_performer (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws the same gesture class and strength as for a reference performer; slap and doze draw nothing, as for a reference performer.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
+   "reason": "The Kuluu arm motion is a received emote: entity_emoted id 96 starts it, two sends 15 s apart each repeat it for about 4 s, and the idle control and /doubt show none. The reference observer gets the same 0x05A packet and draws no motion. Kuluu should refuse the aim emote when the reference refuses it.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
+   "reason": "Three sends: the reference observer prints 'Failed to execute command.' (mode 121) each time and no emote line; the Kuluu observer prints 'Trialdr readies his weapon.' each time.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer chat line for a received /aim from a performer with a bow and ammo: 'readies his weapon.' in both clients",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
+   "reason": "Same text; reference observer prints it in mode 15, Kuluu prints the emote line.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow-aim pose with the bow prop, Kuluu raises an arm without a drawn bow",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
+   "reason": "Reference observer shows a drawn bow held out for about 2 s (cap_c2, cap_c4b obs frames). The Kuluu observer plays emote 96 with the bow item id as param and shows a raised, extended arm without a visible drawn bow (w28 m_a1c.png).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer /aim refusal depends only on the performer's ranged weapon and ammo, not the observer's: reference prints 'Failed to execute command.' and draws nothing with the observer wearing bow and ammo; Kuluu draws the aim pose and prints 'readies his weapon.'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
+   "reason": "Reference c1, c3 and c5 give the failure line and no motion for a performer without bow or without ammo, with or without an observer bow. Kuluu observer plays emote 96 in every combination (w28 a0-a2).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu performer /aim with bow and ammo seen by a reference observer: 'readies his weapon.' line and bow-aim pose",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-kuluu-performer-w7-paired-observations-20261203.json (survey-aim-w7, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines, Kuluu performer to reference observer)",
+   "reason": "Reference observer prints the mode 15 readies line and draws the drawn-bow pose, as for a reference performer. Kuluu sends emote 96 with the bow item id.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu performer /aim with no ranged weapon seen by a reference observer: failure line, no motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-kuluu-performer-w7-paired-observations-20261203.json (survey-aim-w7, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines, Kuluu performer to reference observer)",
+   "reason": "Reference observer prints 'Failed to execute command.' (mode 121) and draws nothing, as for a reference performer. The relayed param is 65535.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu performer untargeted /slap seen by a reference observer: line and no motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-kuluu-performer-w7-paired-observations-20261203.json (survey-aim-w7, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines, Kuluu performer to reference observer)",
+   "reason": "Reference observer prints 'slaps his own face.' (mode 15) and draws no arm motion, as for a reference performer.",
+   "identity": "november"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "rows": [
+  {
+   "family": "crafting",
+   "scenario": "Synthesis > History window (recipe list, grid, Favorite / Unfavorite options)",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5.4",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/synthesis-cf72/kul2/hist_01_r1.png, hist_02_r0.png, hist_pair.png (binary fe0bcae7, Surveynat) vs reference artifacts/kuluu-synthesis-3cb8/retrial/ref/r47.png, r51.png (Shadecheck). Owning Bead kuluu-next-zdd.23.5.4.",
+   "reason": "Layout, Options box (Synthesis Options, Favorite, Unfavorite), red X, Mangled Mess failure rows, detail line and one row per recipe that changes to the product after a success now match. Differences inside tolerance: blank Mangled Mess icon and unobserved detail element icons. Favorite and Unfavorite effects and interrupted results remain unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "crafting",
+   "scenario": "Synthesis > History: repeat a past synthesis",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r48-r50, kul k49-k51; red X from stored w10 ref2/h3",
+   "identity": "november"
+  }
+ ]
+}

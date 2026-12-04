@@ -1,0 +1,566 @@
+{
+ "rows": [
+  {
+   "family": "party",
+   "scenario": "Level Sync restriction and wear-off line colors",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/wr01.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same text; reference draws the restriction lines yellow and the wear-off line white, Kuluu the reverse. The deactivation warning remains yellow in both."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync status icon in the own status row",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/lv23.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync marker replaces the new-player icon on synced members' nameplates",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/lv23.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the '?' marker."
+  },
+  {
+   "family": "party",
+   "scenario": "Equipment status block of a synced member shows the restricted level in blue ('Lv50 Scholar')",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv24n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'SCH50 / WHM25' in white."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync off: 30-second warning lines (text and colour) and the wear-off line text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv17n.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync restricted equipment (gear above the cap adjusted)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: Equipment detail card name colour and Rare/All/Ex badge order for an equipped item (reference green name, All-Rare-Ex; Kuluu white name, Rare-All-Ex)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.8",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Detail card shows the equipped item name in white and the badges in a different order; information order must match the reference."
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance formation by '/acmd add' and '/join' between two two-member parties",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al11.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance party list window: untitled six-row window, same rows as the party window",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al11n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu titles it 'Party B', adds 'New' labels, green bars and a red leader tint, and stacks it above the party window."
+  },
+  {
+   "family": "party",
+   "scenario": "Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al15n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu greys the row."
+  },
+  {
+   "family": "party",
+   "scenario": "'/acmd breakup' dissolves the alliance and removes the list",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al12.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance invite prompt text shown to the invited leader",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Surveytwor invites you to form an alliance with their party.; Kuluu prints the party text Surveytwor invites you to join a party. (0x0DC Kind ignored)."
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance invite: green invite icon on the invited leader party box",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Invite by command and join: party forms in both clients",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "party",
+   "scenario": "Party panel rows: name text, leader mark, row height",
+   "status": "different",
+   "bead": "kuluu-next-8nu9",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json party_panel; ref/10_party_crop.png, ref/12_refB_panel_crop.png against kuluu/10_party_crop.png (reference pin 4cb22de, game 30261102_0, baseline; Kuluu c1cb93a1 binary, Minimum 30 FPS; 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Name truncation (seven letters plus ellipsis, solo and party), row order and leader marker placement now match. Row pitch (about 4.9% against 2.95% of window height) and panel height (about 10.1% against 7.5%) still differ: Kuluu rows are about 1.65x the reference's.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Pending invitation icon and inviter feedback line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
+   "identity": "october"
+  },
+  {
+   "family": "party",
+   "scenario": "Leader disbands the party: both panels return to Solo",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation line colour",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
+   "reason_class": "needs-fix",
+   "reason": "The party invitation line colour differs: Kuluu draws it in its single yellow log colour, not the reference colour for that message class.",
+   "identity": "october"
+  },
+  {
+   "family": "party",
+   "scenario": "GM job change line and party panel after job change",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: trust row shows its name",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.1",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
+   "reason": "Party box shows Party title and \"Shantot...\" row with HP 1047 MP 808, same as reference; returns to Solo after /refa all.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member HP and MP values",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/hp1-crop.png, artifacts/parity-survey-61fc/g2/pairs/hp2-crop.png",
+   "identity": "november",
+   "reason": "Same HP and MP numbers and gauge fill for both members; neither shows member TP."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: HP numeral colour thresholds",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/th-sheet.png, artifacts/parity-survey-61fc/g2/pairs/hp1-crop.png, artifacts/ucg311/sheet.png",
+   "identity": "november",
+   "reason": "Both: white from 75%, yellow from 50%, orange from 25%, red below. Kuluu captured at 75/74/50/49/25/24% on the Solo row (commit 565591f0), which shares the party rows' numeral colour call; compared with the stored reference party-list frames (same pin, game and baseline profile)."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: other member name colour",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.10",
+   "evidence": "artifacts/ucg3.10-c7a1/p1; artifacts/parity-survey-61fc/g2/pairs/pt1-crop.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-ucg3.10, e51ed676): two-client Kuluu party draws both member names white, as the reference pt1-crop.png."
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation decline (/decline): inviter and invitee lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json (wz); artifacts/parity-survey-61fc/g2/pairs/dc1-crop.png, artifacts/parity-survey-61fc/g2/pairs/dc2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "Both directions: invitee sees '<name> invites you to join a party.', decliner prints nothing, inviter gets 'Your invitation was declined.'"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation timeout lines",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png",
+   "reason": "This LSB server never expires an invitation: after 100 s neither client got a line and both still showed the pending invite.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Leader kicks a member (/pcmd kick): lists update",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.27",
+   "evidence": "artifacts/1yjl27/sheet-ref-kick.png, artifacts/1yjl27/sheet-kuluu-leader.png",
+   "identity": "november",
+   "reason": "Live paired trial with Kuluu c5fd1e17: each leader's kick returns the other client to Solo and the kicker keeps a one-member Party. Kuluu sends the 0x071 bytes captured from the reference."
+  },
+  {
+   "family": "party",
+   "scenario": "Leader passes leadership (/pcmd leader): leader mark moves",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.27",
+   "evidence": "artifacts/1yjl27/sheet-ref-leader.png, artifacts/1yjl27/sheet-kuluu-leader.png",
+   "identity": "november",
+   "reason": "Live paired trial with Kuluu c5fd1e17: the leader mark moves in both lists whichever client passes leadership. Kuluu sends the 0x077 bytes captured from the reference."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: leader opens the member selection window from Party > Level Sync",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ls1.png, artifacts/parity-survey-61fc/g2/pairs/ls2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens 'Level Sync' member list with help text; Kuluu logs '[menu] Level Sync — not implemented'."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: member window opened from Party Leader menu",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "evidence": "artifacts/parity-survey-61fc/g6/r6/ls2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference leader (Lv99) with a Lv30 party member: Party menu last row Level Sync opens a member list with help \"Please select the player to whom you would like to synchronize your level.\" (r6/ls2.png). Kuluu prints [menu] Level Sync not implemented (g2 ls2.png) and has no window. Note 2026-11-17: the dim rows with blank brackets seen in later retries come from anonymous members, not member level; run /anon on the member first (kuluu-next-f6s0.26.1 comment)."
+  },
+  {
+   "scenario": "Level Sync: designate and remove with confirmation prompts",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "reason": "Reference designate and remove work with confirmation prompts once members are not /anon ('Synchronize your level with that of <name>?' Yes/No; 'Remove your level synchronization with <name>?'; row 'Lvl. Sync Off'). The earlier dim '[ / ]' rows came from anonymous members (server omits job and level in group packets for anonymous characters), not from level or a missing server feature. Kuluu has no Level Sync window or prompts: Enter prints '[menu] Level Sync - not implemented'.",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md (ref1/lv09.png, lv15.png, lv16.png, lv07.png); artifacts/parity-survey-61fc/g2 (pairs/ls2.png, Kuluu not implemented)",
+   "family": "party",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Member leaves the party (/pcmd leave) and both lists update",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lv1-crop.png",
+   "identity": "november",
+   "reason": "Kuluu member leaves: Kuluu shows Solo, reference keeps a one-member Party list; no log line in either."
+  },
+  {
+   "family": "party",
+   "scenario": "Party submenu rows (not leader / solo): Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/p2-crop.png, artifacts/parity-survey-61fc/g2/pairs/p8-crop.png",
+   "identity": "november",
+   "reason": "Same seven rows in the same order."
+  },
+  {
+   "family": "party",
+   "scenario": "Party Leader submenu rows",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/pl2-crop.png, artifacts/parity-survey-61fc/g2/pairs/pl7-crop.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same twelve rows and order; Kuluu dims Alliance, the reference enables it."
+  },
+  {
+   "family": "party",
+   "scenario": "Invite from the menu with a player targeted",
+   "status": "excluded",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/p3.png, artifacts/parity-survey-61fc/g2/pairs/p2-crop.png",
+   "reason": "The reference has no Invite row: neither the player action menu (Chat..Check) nor Commands > Party offers it; invites go through /pcmd add.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member in another zone drawn dim with zone",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.10",
+   "evidence": "artifacts/ucg3.10-c7a1/oz1-pair.png, artifacts/ucg3.10-c7a1/back1-pair.png; artifacts/parity-survey-61fc/g2/pairs/oz1-crop.png, oz2-crop.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-ucg3.10, e51ed676): the away member shows a dimmed name with (SSandOria)/(WRonfaure) and no numbers or gauges, held through cross-zone HP updates, and restores on return — as the reference oz1/oz2. Kuluu grey slightly darker, within tolerance."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member far away in the same zone",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/or1-crop.png",
+   "identity": "november",
+   "reason": "At about 115 yalms in West Ronfaure neither client dims the member row; both keep live values."
+  },
+  {
+   "family": "party",
+   "scenario": "/random result line reaches the other PC in and out of party",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case random; artifacts/survey-8409-k/cases/rand-r, rand-k, rand-np-r, rand-np-k",
+   "identity": "november",
+   "reason": "Both clients print 'Dice roll! <name> rolls N!' for their own and the other player's roll, in and out of party."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list arrow cursor on the targeted member's row",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-cursor-marker; artifacts/survey-8409-k/cases/tgt-r, tgt-k, pi3-tgt-r, pi3-tgt-k",
+   "identity": "november",
+   "reason": "F2 on the member puts the arrow left of that member's party row and the member in the Target window in both clients."
+  },
+  {
+   "family": "party",
+   "scenario": "Member List row Options window rows, help and Tell prefill",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.2.5",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case member-list-options; artifacts/survey-8409-k/cases/ml-r, artifacts/survey-8409-k/k1/km5.png",
+   "identity": "november",
+   "reason": "Reference Enter opens Options (Tell, Request, Cancel Request, Send Message, Invite) and Tell prefills '/tell <name> '; Kuluu Enter does nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "party",
+   "scenario": "Leader left alone after a member leaves keeps the Party header",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-leave; artifacts/survey-8409-k/cases/leave-r, leave-r2, leave2-k",
+   "identity": "november",
+   "reason": "In both roles the leaver shows Solo and the remaining leader keeps 'Party' with itself only."
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync message 324 (synthetic 0x009)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; ref-09-ms324.png, ref-21-ms324.png, nat-14-ms324.png",
+   "reason": "Both print 'The party's master level has been restricted to 10.' and the Level Sync line.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Request enters request acceptance mode and /partyrequestcmd add sends a request",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case party_request; artifacts/survey-c8a2/wg ref/p4, ref/q2r, kuluu/q1, kuluu/q5 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg)",
+   "reason": "Reference toggles the row to Stop Request ('Enter request acceptance mode.'), shows the request icon by the nameplate and prints 'You have made a request to join X's party.' Kuluu's row is inert and the command reports not supported. Kuluu does draw another player's request icon.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.12"
+  },
+  {
+   "family": "party",
+   "scenario": "GROUP_SOLICIT_NO (0x0DE) reasons 0, 1, 2 and 4 keep the pending invite (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-101/121/141, nat-111/121/141; server log shows /join succeeds; reason 0 from artifacts/synthetic-provider-wd",
+   "reason": "Both clients keep the pending-invite icon and a later /join joins (Kuluu reason 2 join only partly confirmed). Reason 3 untested.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request receiver: received line, View Request list, Invite and Delete Request",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case party_request_receiver (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref2/pr1b, m3, m4, m5, kuluu/kpr1, kpr4 under artifacts/survey-c8a2/wz/",
+   "reason": "Reference prints the received line, lists the requester in Search Results with Invite and Delete Request. Kuluu prints no line and View Request does nothing.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.12.1"
+  },
+  {
+   "family": "party",
+   "scenario": "Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server",
+   "status": "matched",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case invitation_timeout_and_decline (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames kuluu/t_k3, to_k90, to_k270, ref/t_a3, to_a90",
+   "reason": "Reference and Kuluu receivers print the invite line, keep the icon and print no expiry line; the retail 90 s expiry needs a provider and is not claimed.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync system messages 235-238 (synthetic 0x009)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-msg235-238.png, nat-msg235-238.png, ref-msg235-crop.png, nat-msg235-crop.png",
+   "reason": "Both clients print the same text and line breaks for MesNo 235 (join warning), 236 (cannot invite), 237 (cannot join) and 238 (level restricted to 10 with the designee and equipment lines). Packets are arbitrary parameters on the 0x009 layout; no Level Sync state exists on the server.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-inv-pending.png, nat-inv-r3.png, ref-inv-r3.png, ref-inv2-r3.png, nat-inv2-r3.png; map log: /join created the party after the injection in both directions",
+   "reason": "Invitee keeps the marker and /join joins in both clients; the inviter prints nothing. Retail expiry text remains unprovided.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leader' hands the alliance leader mark to another party leader",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.26.3",
+   "identity": "november",
+   "evidence": "docs/alliance-three-client-paired-observations-20261201.json case ref-acmd-leader; accounts_parties partyflag 12 to 14 on the new leader; frames artifacts/survey-e1c4/wb/ref2/ld.png kick.png (reference pin 4cb22de baseline; Kuluu source has no acmd handler; 2026-12-01 survey-e1c4-wb)",
+   "reason": "Reference: /acmd leader moved the alliance leader to another party leader, and the allied list drew a second white mark on that leader row. Kuluu has no /acmd command. /acmd kick was not run: the new leader was a headless client."
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation",
+   "status": "missing",
+   "bead": "kuluu-next-8s0",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; reference run from instrumented root /Volumes/Kuluu/src/xi-ref-audio (pin + silent-sound-diagnostics.patch + silent-sound-volume-log.patch), --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, manifest /Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json, 1280x720; Kuluu target/debug/kuluu sha256 a626c1082e2b6448.. built by another session, main d123e891, menu-profile baseline, minimal-ui 30 FPS, 2560x1440 capture; host MacBookPro; server xi-trial; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16), Southern San d'Oria 230 near (160,159); evidence docs/survey-485f-w6-party-paired-observations-20261201.json case party_invite_sound",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays se000027 (Type 1) and se000031 (Type 2) on invitation; Kuluu has no consumer for the invitation event (source inspection).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation left unanswered for 95 s: invitee keeps the invite icon and no expiry line appears, Kuluu and reference invitees (local LSB server)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case invitation_timeout_both_invitee_roles; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu exe a626c108 (repo 85ac7e66) minimal-ui 30 FPS; chars Surveythrr/Surveythrn, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w16/; kuluu i1/i2, ref j1/j3/j4",
+   "reason": "Both clients show the invitation line and icon and keep them at about 95 to 100 s with no expiry line. This is the server behaviour, so it does not settle the retail 90 s expiry text; row 'party: Invitation timeout lines' stays excluded.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request sender line, View Request options (Tell, Send Message, Clear History) and /recruitlist",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/b1-b11.png, kul/k7-k12.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: '/partyrequestcmd add X' prints 'You have made a request to join X's party.' (mode 135). View Request > Enter opens Options: Tell, Clear History, Delete Request, Send Message, Invite. Tell prefills '/tell X '. Send Message asks 'Friend's Name:X', then prints red 'Failed to send. (19)' on this server. Clear History asks 'Really reset request history?' (default No); Yes prints 'All requests to join have been deleted.' /recruitlist then shows 'Search Results [0]', '0 people found in all known areas.' Kuluu prints 'not supported yet' for /partyrequestcmd and /recruitlist and has no options menu. Needs-fix: reference feature absent.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound: Alarm Types 4, 5, 6 and 7 each play their own sound on a party invitation",
+   "status": "different",
+   "bead": "kuluu-next-8s0",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case A",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference plays se000034/38/29/22 for Types 4-7 once ~1 s after the invitation, same buffer as the Config preview; Kuluu requests no sound (no alarm consumer). Missing reference feedback, so needs-fix."
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound: Alarm Type Off plays no sound on a party invitation",
+   "status": "matched",
+   "bead": "kuluu-next-8s0",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case A",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Alarm Type: Enter opens a list OFF, 1 to 7 with the default OFF selected",
+   "status": "different",
+   "bead": "kuluu-next-8s0",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_invite_sound_kuluu_half (a6, a7, r2); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 99a9334a (repo 943662a0, executable built by another session) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w33/",
+   "reason_class": "needs-fix",
+   "reason": "Reference Enter on Alarm Type opens a list OFF, 1 to 7 with help 'Turn off audio alerts for party invitations (default).'. Kuluu accepts Enter and opens nothing, so no selection and no invite sound is possible.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd kick' of the other party leader removes the allied list on both sides with no chat line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: new alliance leader row gains a white mark beside the yellow one; old leader own-party row loses its white mark. Kuluu: Party B window drops one of two yellow dots, own party-leader row gets no alliance mark, and the alliance mark is a second yellow dot instead of white. Session state has is_alliance_leader, so this is presentation."
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leave' by a non-leader party leader removes the allied list on both clients with no chat line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite to a player who has an alter ego out or a leftover one-member party: 'You cannot invite that person at this time.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.51",
+   "evidence": "docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0) gap 672; frames artifacts/zz81/",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sent by a leader with an alter ego out: reference refuses with 'You are not authorized to perform that action.'",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.51.1",
+   "evidence": "docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0) gap 672; frames artifacts/zz81/",
+   "identity": "november",
+   "reason": "The reference prints the refusal and sends no invite; Kuluu sends the invite and the target receives it. Packet order not captured yet. The Kuluu 'While inviting a party member, you must wait...' line on a following trust cast versus reference 'Unable to cast spells at this time.' is unconfirmed (key-injection artefact suspected) and not scored."
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync: master-level-unlocked-0x061 with std message 324, party of two (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario Master Level sync (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "identity": "november",
+   "reason": "Both clients print the same two lines in mode 121 (\"The party's master level has been restricted to 10.\" and the \"Straying too far...\" line). The Status master-level panel was not captured."
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance list: peer status-effect icons",
+   "status": "matched",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case alliance-peer-effect-icons; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-5ef9-w58)",
+   "reason": "Alliance peers with Protect, Shell and Regen show no effect icons in the alliance rows on either client.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
+   "status": "matched",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case party-own-member-effect-icons; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
+   "reason": "A same-party member with Protect and Shell shows no icons in the Party rows on either client with Party Icon Display ON (default on both) and OFF.",
+   "identity": "november"
+  }
+ ]
+}

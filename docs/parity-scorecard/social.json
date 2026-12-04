@@ -1,0 +1,96 @@
+{
+ "rows": [
+  {
+   "family": "social",
+   "scenario": "Unity: NPC greeting below 10 records (Urbiolaine event 3528)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/un4.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 23-unity-adv.png (event 3528 started by GM exec)",
+   "identity": "november",
+   "reason": "Re-trial: the three greeting lines with 'objectives' match the reference wording and order."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: directly replayed join dialogue and confirmation menu",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.54",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj2.png uj16.png uj19.png uj21.png uj37.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "In the directly invoked join event, menus, rows and line order match; Kuluu drops the highlighted names 'All for One', 'a concordoll', 'Concordolls'. Ordinary affiliation mutation was not tested."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: leader speech in the join cutscene (Pieuje : ...)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.13",
+   "evidence": "artifacts/yxn4.13-c7a1/k1, artifacts/yxn4.13-c7a1/k1-say.txt vs u1-say.txt; artifacts/parity-survey-61fc/w13/pairs/uj30.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-yxn4.13, 29b2233a): Kuluu prints every Pieuje line as 'Pieuje : ...' word for word as the reference uj30 lines; Urbiolaine and speakerless lines unchanged."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: member menu (Any actions to take? rows)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um1.png um-menus.png",
+   "identity": "november"
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: accolade reward list presentation and advance before purchase confirmation",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients list the same rewards in the same order. Kuluu uses a centered panel, title-case names without item emphasis, and skips the advance before confirmation."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: item preview before accolade purchase confirmation",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.26",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md and pairs/um7.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference displays the selected item preview before purchase confirmation. Kuluu omits the card."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: accolade purchase confirmation plural alternative",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md and pairs/um7.png, um8-crop.png (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 83.png",
+   "identity": "november",
+   "reason": "Re-trial: '...it'll cost you 10 accolades.' resolves the plural, as the reference."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity chat line format and colour",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.6",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png, artifacts/parity-survey-61fc/w8/pairs/un1.png; re-trial 2026-11-23 Kuluu 4e037efa, two clients (Shadenative, Surveyfoun), Southern San d'Oria, '/unity test from both': artifacts/yxn4.12-retrial-c7a1/unity-0x8c6f/v2.png, unity-0x8c6e/v1.png — '{name} text' for own and other lines in one Unity yellow (255,255,136 vs reference 255,255,137)",
+   "identity": "november"
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: Igsli greeting resolves the player-gender alternative",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/ | corroborated by docs/yxn4-41-gender-retrial-observations-20261202.json (survey-e1c4-zz68, Kuluu f07cd481, artifacts/zz68/)",
+   "identity": "november",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
+  },
+  {
+   "family": "social",
+   "scenario": "Status > Unity > Unity Info: Unity chat Active/Inactive setting",
+   "status": "different",
+   "evidence": "docs/unity-info-observations-20261201.json (reference frame artifacts/implement-98d4-wa/m7c.png) vs Kuluu aae54b5a artifacts/implement-0d68-zdd32/m4-info.png, strip.png, c2-chat-inactive.png, c4-chat-active.png",
+   "reason": "Paired 2026-12-01 against the stored reference trace. Matched: submenu rows and help, page rows and order, cursor bounded to Active/Inactive and opening on the stored setting, c2s 0x118 values (server unitychat 0/1), mark moves on the s2c 0x061 receipt, Enter keeps the page open, Inactive dims the Unity name (ratio 0.50 vs 0.52) and Enter still opens the composer. Different: Kuluu draws the page in the right command column with help title 'Unity Information' and a plain dot; the reference uses a left information window titled 'Information' with an inner heading, a values column and a green orb.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.37"
+  }
+ ]
+}

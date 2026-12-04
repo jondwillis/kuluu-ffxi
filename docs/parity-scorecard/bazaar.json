@@ -1,0 +1,197 @@
+{
+ "rows": [
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: Set Prices list, price control and Sell confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-rutj",
+   "evidence": "artifacts/rtbaz/b2-set-prices-list.png, b3-price-control.png, b4-sell-cancel.png, b7-after-sell.png, ref-sheet-w9.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/parity-survey-61fc/w9/ref1 bz4-bz13, kuluu-next-rutj). Within tolerance: Set Prices lists the inventory at the upper left with equipped gear dim, the Current Gil box and item card below, the Bazaar side menu at the upper right, the price control in place of the card (All < 0 G > 0, /99,999,999 G), a Sell / Cancel menu at the lower left with the cursor on Cancel, and '3 G' on the row after Sell; server row bazaar=3 for slot 5. Widget sizes and fonts are owned art.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: Edit Comment",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.9",
+   "evidence": "artifacts/parity-survey-e366/g12/n1/u8.png vs artifacts/parity-survey-20261111/ref-sh21/x5r.png",
+   "reason": "Kuluu 2e58a82a (saved graphics, baseline menu, Surveynat seller) Edit Comment: help line, three-line box with bar caret at lower left, and the Bazaar side menu drawn at upper right with the cursor colour on Edit Comment while the box is open; same as stored reference frame x5r (pin 4cb22de, game 30261102_0, baseline). Fix a2ca6f8f confirmed live.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Own bazaar: Set Prices price entry from Commands > Bazaar",
+   "status": "matched",
+   "bead": "kuluu-next-rutj",
+   "evidence": "artifacts/rtbaz/b3-price-control.png, b4-sell-cancel.png, b7-after-sell.png, ref-sheet-w9.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/parity-survey-61fc/w9/ref1 bz10-bz12). Commands page 2 > Bazaar is bright and opens the Bazaar side menu; Set Prices > Onion Sword shows the price control, Up x3 gives 3 G, Enter shows Sell / Cancel, Sell leaves '3 G' on the row; same order and placement as the reference frames.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Browse another player's Bazaar via Check > View Wares",
+   "status": "matched",
+   "bead": "kuluu-next-rutj",
+   "evidence": "artifacts/rtbaz/a1-action-menu.png, a2-check.png, a3-wares.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (ref-sh3/nat-sh3 rows for the action menu and Check window, scored matched on this register). The action menu of a seller with a price set is Chat, Magic, Abilities, Trust, Items, Trade, Check in both clients; the route to the wares is Check > View Wares, which Kuluu follows and which opens the wares list with 'Onion Sword 3 G' and the Bazaar help line. The earlier premise of a separate Bazaar row in the action menu had no reference frame behind it. Wares list placement, purchase menu and result lines stay different on the kuluu-next-3bnz rows.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Seller log line when a player starts to browse",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.10",
+   "evidence": "artifacts/parity-survey-e366/g12/n1/s3.png, n1/events.jsonl",
+   "reason": "Reference browser (Check > View Wares) on a Kuluu seller: seller log shows 'Surveyref examines you.' then 'Surveyref begins to browse the merchandise in your bazaar.' (mode 121), same wording and order as the reference seller trial. Exit/end lines unobserved in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Player action menu rows: Chat, Magic, Abilities, Trust, Items, Trade, Check",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Check window: rows and View Wares",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Check window: placement and cursor start row",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz); docs/bazaar-movement-paired-20261202.json and paired frames under artifacts/implement-d353-bazaar/",
+   "reason_class": "needs-fix",
+   "reason": "Both clients start on View Wares for a listed player. The reference places Check at the upper left. Kuluu centers the grid.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar browse: wares list drawn without the Check grid behind it",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's bazaar wares list shows the Check grid slot labels faintly through it; the reference draws the list alone.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar browse: purchase confirmation menu",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Buy / Cancel with Cancel focused, hides Current Gil and highlights the selected ware. Kuluu writes 'Purchase 1 Onion Sword for 3 gil?' to the chat line, changes Current Gil to '3 G?' and buys on a second Enter. The captured items and prices differ.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar purchase: item and gil result on the server",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar purchase: buyer and seller chat lines",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
+   "reason_class": "needs-fix",
+   "reason": "In the earlier trial the reference buyer saw 'You made a purchase from <name>’s bazaar.' while Kuluu showed 'Purchased.' The earlier seller capture omitted the sale notification. Browse-start notification was matched in a later independent trial; recheck sale with the same item and price.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Being checked: examines you line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar browse: wares list placement",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
+   "reason_class": "needs-fix",
+   "reason": "The reference buyer view places the wares list at the upper left; Kuluu centres it. The purchase prompt and result lines are tracked separately.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.10",
+   "evidence": "artifacts/rtbaz/plate-pair.png, artifacts/rtbaz/plate-kuluu-crop.png, artifacts/fk50-10-bzplate/B4-crop.png, docs/nameplate-bazaar-star-observations.json",
+   "identity": "november",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/fk50-10-bzplate, kuluu-next-fk50.10). Observer view of a seller with the bazaar open and no new-adventurer marker: one brown sack with a green tie left of the white name, no stars, as the reference B4 crop. A second player's plate overlapped the name in the frame, so the name text itself is not cleanly legible; icon choice, art and position match. The ? versus sack priority and the job-master stars were not re-run and rest on the fk50.10 close evidence."
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Movement input during and after browsing another player's Bazaar",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.1.1",
+   "evidence": "docs/bazaar-movement-paired-20261202.json and paired frames under artifacts/implement-d353-bazaar/",
+   "reason": "Both players walked in World, Commands, Check and Bazaar with held movement keys. Manual and seller-driven closure returned to Check, Commands and World. Arrow navigation moved focus while the player stood still.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar purchase with insufficient gil",
+   "status": "different",
+   "bead": "kuluu-next-tbel.14",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar; frames artifacts/survey-8409-e/cases/baz-k-buy2, baz2-r-buy1, baz2-r-buy-rich (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference Enter on an unaffordable row does nothing; with enough gil it opens the quantity control. Kuluu sends a purchase that the server refuses, with no line on either side.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Seller opens Set Prices while the buyer is inside: buyer line and return to Check",
+   "status": "different",
+   "bead": "kuluu-next-tbel.14",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar; frames artifacts/survey-8409-e/cases/baz-stale-sellerwin, baz2-k-repricing (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference buyer prints \"Surveyref's bazaar was closed midway through your transaction.\" and returns to Check. Kuluu buyer returns to Check silently.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar re-price: a fresh View Wares shows the new price; seller distance does not close the bazaar",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.14",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar; frames artifacts/survey-8409-e/cases/baz2-k-repricing, baz-k-wares2, baz-k-buy-away2 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Both show the new 50 G price on a fresh View Wares; the seller sees the leave and browse lines. A seller about 48 yalms away keeps the bazaar open and the purchase succeeds."
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar removal: a fresh View Wares omits an item set to price 0",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.14",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case bazaar-removal-and-seller-zone; artifacts/survey-8409-k/cases/baz-rm-wares, baz-rm-r-wares2",
+   "identity": "november",
+   "reason": "Both buyers see only the remaining item."
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Seller zoning out closes the buyer's open bazaar window silently",
+   "status": "different",
+   "bead": "kuluu-next-tbel.15",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case bazaar-removal-and-seller-zone; artifacts/survey-8409-k/cases/baz-zone-k, baz-zone-r, baz-zone-kbuy, baz-zone-kbuy2",
+   "identity": "november",
+   "reason": "Reference buyer's window closes without a line; Kuluu keeps the wares open and the purchase confirm does nothing.",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

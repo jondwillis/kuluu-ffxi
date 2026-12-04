@@ -1,0 +1,273 @@
+{
+ "rows": [
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Status",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason": "Both clients open Status and Profile. Profile content remains a separate difference.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Equipment: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Magic: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Items: first-level window",
+   "status": "matched",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Synthesis",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r01-r03, kul k03",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Abilities: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Party",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/p2-crop.png, p8-crop.png",
+   "reason": "Both clients open Party. Seek Party activation remains a separate difference.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Trade: first-level window",
+   "status": "different",
+   "bead": "kuluu-next-1fs",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "reason_class": "needs-fix",
+   "reason": "In the October trial Kuluu lacked the Trust row and printed unknown command for /trade <name>. Later typed-command trials distinguish the bare selected-target route from argument forms.",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Search: first-level window",
+   "status": "matched",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Linkshell: window with no linkshell item",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.2",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ls1.png; artifacts/ww3q-eq53/empty2/empty-menu.png",
+   "identity": "october",
+   "reason": "Linkshell row opens the no-item window (No linkshell items equipped / in inventory, help Select a linkshell item) as the reference empty-state frame."
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Region Info: four-row list",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ri1.png; docs/conquest-region-november-observations.json",
+   "identity": "october",
+   "reason": "Region Info opens the four-row list Conquest, Besieged, Campaign, Colonization with help View the balance of power for each region."
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Map: first-level window",
+   "status": "matched",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Missions",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
+   "identity": "october",
+   "reason_class": "needs-fix",
+   "reason": "Missions opens the reference category and progress journal. Kuluu displays the root row dimmed and cannot enter the journal."
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Quests",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
+   "identity": "october",
+   "reason_class": "needs-fix",
+   "reason": "Quests opens the reference Current, Completed and Records of Eminence sections. Kuluu displays the root row dimmed."
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Key Items: first-level window",
+   "status": "matched",
+   "bead": "kuluu-next-dzav",
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-e.png, 2026-11-14 re-score; same eight category rows and window place",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row View House: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Bazaar",
+   "status": "matched",
+   "bead": "kuluu-next-rutj",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/p2.png bz1.png; docs/bazaar-observations.md",
+   "identity": "october",
+   "reason": "Root page 2 Bazaar row is enabled and opens the Bazaar side menu Set Prices / Edit Comment with the observed help text."
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Macros",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Config",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "Config family rows of 2026-11-16: category list (matched earlier) and every category page paired against artifacts/vxne2-spec and artifacts/vxne3-log-research (pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/vxne21-nat, vxne2-lists, vxne23-subm, vxne24-kuluu, vxne5-kuluu",
+   "reason": "The Config row opens the category list and every reference category opens its page or submenu in Kuluu. Differences inside single pages are scored on their own config rows.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Help Desk: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Current Time",
+   "status": "different",
+   "bead": "kuluu-next-y4cz",
+   "evidence": "November paired run: artifacts/survey-f643-menu/trial.json, reference-profile.json, effective-settings.json; frames ref-current-refrow.png, ref-time1.png, ref-time2.png, retry-current-row.png, retry-time1.png, retry-time2.png. Reference pin 4cb22de, game 30261102_0, baseline, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; Kuluu source 52e19405, binary sha256 506b4bb50c415a8f0fea020a04392a9b492f02841c0a39e455de7a683ba5e6a2, baseline menus, Minimum 30 FPS, 1280x720.",
+   "reason_class": "needs-fix",
+   "reason": "November paired frames confirm the reference adds a moon line, uses `Vana'diel:` and `Earth:` labels, and gives longer help. Kuluu uses another date format and omits the moon. The earlier 52m46s Earth-time offset did not recur.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Communication: opens submenu",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md and ref2/cq2r.png, nat2/cq2n.png",
+   "reason": "Both clients open Communication from Commands page 2. The missing Friend List row remains a separate submenu difference.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Shut Down",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
+   "reason_class": "needs-fix",
+   "reason": "November re-trial: reference help 'Log out from FINAL FANTASY XI and PlayOnline.'; 'Shut down?' Yes/No lower left, default No; Escape and No return to Commands page 2 with Shut Down highlighted. Kuluu Commands rows match but Shut Down sends 0x0E7 at once with no prompt.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Log Out: confirm prompt",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Log Out opens a 'Log out?' Yes/No window with the cursor on No; Kuluu starts the logout at once and prints '[menu] Log Out requested ...'.",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Commands cursor memory across close, reopen and page change",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+E, Ctrl+I and Ctrl+M open Equipment, Items and Magic",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
+   "reason_class": "needs-fix",
+   "reason": "Ctrl+E/I/M open Equipment, Items and Magic respectively in the November reference. All three Kuluu captures stayed in world with no menu.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+B, Ctrl+J and Ctrl+W open ability lists",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
+   "reason_class": "needs-fix",
+   "reason": "Ctrl+B/J/W each open an Abilities menu in the November reference. J showed job abilities on this fixture. Kuluu remained in world for all three.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+L, P, Q, R, S, T, U, X open the chat line in a chat mode",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
+   "reason_class": "needs-fix",
+   "reason": "The November reference opened /linkshell, /party, /assiste, /tell, /say, /tell, /unity and /linkshell2 drafts respectively. Kuluu opened no chat input for any chord.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+F, Ctrl+H and Ctrl+V: log window, heal and first person",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
+   "reason_class": "needs-fix",
+   "reason": "The November reference opened Log Window, entered healing status 33 and switched to first person respectively. Kuluu stayed in world, standing in third person.",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Alt+letter shortcuts open the same menus and chat modes as Ctrl+letter",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/survey-f643-menu/keys/*-alt-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
+   "reason_class": "needs-fix",
+   "reason": "All 17 tested Alt chords reached the same reference menu, draft, healing or camera state as the corresponding Ctrl chord. Kuluu showed none of those destinations.",
+   "identity": "november"
+  }
+ ]
+}

@@ -1,0 +1,2892 @@
+{
+ "rows": [
+  {
+   "family": "npc",
+   "scenario": "NPC dialogue line text and continue marker",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-dialogue-pacing-observations.json observations (cspace-c9e1, 2026-11-17, pin 4cb22de, game 30261102_0); earlier: kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "november",
+   "reason": "CoP csid 758, 27 lines ending 7F 31: both clients show the line text with its continue marker; one Enter removes the marker and the script runs to the next line. Re-pointed 2026-12-02 (survey-485f) after the E-C1 audit found the earlier evidence had no capture identity."
+  },
+  {
+   "family": "npc",
+   "scenario": "HUD elements hidden during dialogue",
+   "status": "different",
+   "bead": "kuluu-next-yv5j",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "reason_class": "needs-fix",
+   "reason": "During NPC dialogue the reference hides the target arrow, Target panel and ground mark; Kuluu keeps all three.",
+   "identity": "october"
+  },
+  {
+   "family": "npc",
+   "scenario": "One dialogue line shown at a time",
+   "status": "different",
+   "bead": "kuluu-next-yv5j",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows one dialogue line at a time, the second replacing the first; Kuluu grows the bar to two lines and keeps the first.",
+   "identity": "october"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: registration lines, help paragraph and the four root options",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: region list rows for a character with one crystal",
+   "status": "matched",
+   "bead": "kuluu-next-vmkd",
+   "evidence": "artifacts/nameplate-size-20261110/reference-v103-hp1/h03.png and native-v239-hp1/d-menu.png, corresponding database-staged, database-after-trial and identity JSON",
+   "reason": "Both one-crystal fixtures showed “On second thought, none.”, “Select from favorites.” and “Next page.” in that order. The reference and Kuluu registration receipts each showed one unlock.",
+   "identity": "october"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: set home point",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json cases.H1_set_home_point_bind_effect",
+   "identity": "november",
+   "reason": "Re-trial: same menu rows, No default on the confirm, and 'Home point set!' in both clients."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point crystal drawn see-through with a glow",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh92/nat-sh92 pairs/wp-after.png: both draw a translucent blue crystal with a glowing base effect; Kuluu sparkles slightly brighter",
+   "identity": "november",
+   "reason": " Recheck on a current build: the particle-mesh exclusion it relied on was removed in 81736803 (A-C2 audit, 2026-12-02)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point favorites: row names",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-h",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point favorites: destination map preview on favorite rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-h",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point second visit: help paragraph and root options without registration lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone-in prompt: Start Rhapsodies of Vana'diel? and Maybe later",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC nameplate icon (A.M.A.N. Liaison)",
+   "status": "missing",
+   "bead": "kuluu-next-kege",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
+   "reason_class": "needs-fix",
+   "reason": "At the Port San d’Oria home point, the reference drew a leading icon beside A.M.A.N. Liaison. The Kuluu nameplate had no icon.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: registration lines, root menu and region menu",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: Other settings rows and viewport",
+   "status": "matched",
+   "evidence": "Survey trials ref-sh17 and nat-sh17, 2026-11-13, November build (kuluu-next-vmkd)",
+   "reason": "Within tolerance: rows, question and log line match; Kuluu shows all three rows where the reference scrolls a two-row viewport (user decision 2026-11-15, Bead kuluu-next-vmkd).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: teleport menus and map preview",
+   "status": "different",
+   "bead": "kuluu-next-zdd.70",
+   "evidence": "Reference trial ref-sh19 (sheets hr4_6, hs1_7) and artifacts/nameplate-size-20261110/reference-v103-hp1/h18.png (pin 4cb22de / feca21f0, baseline); Kuluu artifacts/zdd68-kuluu/p1_preview.png (main with the marker commit, baseline menu profile, Surveynat, Home Point #2, 2026-11-16)",
+   "reason_class": "needs-fix",
+   "reason": "Now equal: zone rows, the title 'Teleport where? (Southern San d'Oria)', the row 'Home Point #1 (E).', the crystal in use not listed, the map framing with the area name in the top bar, the crystal marker with its bold oblique name, the menu keeping the keys. Still different: no fade in or out, an arrow glyph near Eastgate that the reference does not draw, and no green player dots (Bead kuluu-next-zdd.68). Re-trial 2026-11-23: title and rows confirmed equal (artifacts/zdd.68-c7a1/frames/h-points.png); preview fade, green player dots and pointer remain under kuluu-next-zdd.70.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: teleport effect and arrival",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.68",
+   "evidence": "docs/home-point-teleport-observations-20261120.json; Kuluu 8f7ce31d artifacts/zdd.68-c7a1/kuluu_bt_after4.png vs ref_sheet.png",
+   "reason": "Within tolerance: re-trial 2026-11-23 after 8f7ce31d. The avatar fades inside the departure effect while the crystal stays visible, the scene fades, and the avatar returns inside the arrival effect, as in the reference. Fade timing is approximate (departure 0.8 s after the cue, existing 0.5 s arrival ramp).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: registration and introduction text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pairs g1-g6",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: Bastok Mines to Zeruhn using tabs",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.11",
+   "evidence": "artifacts/guide11-20261123/{ref-fare,kuluu-fare,ref-default-cancel,kuluu-default-cancel,ref-arrival,kuluu-arrival}.png and {after-default-cancel,paid}.tsv",
+   "identity": "november",
+   "reason": "Both offer 1,000 gil or 50 tabs with cancellation selected. Default cancellation retains the balances. Both accepted tab travel, deducted 50 from 100, preserved gil and arrived at the same Zeruhn position. Fare wording and effect timing have separate scope."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: gil fare and one-short refusals",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.11",
+   "evidence": "docs/survival-guide-gil-trial-20261123.json",
+   "identity": "november",
+   "reason": "Both refused 50 tabs at 49, accepted 1,000 gil from 1,999 and arrived at the same destination, then refused a 1,000-gil return at 999. Refusals retained balances and position. Discount and effect timing remain separate."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: tab fare plural alternative",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-undiscounted-fare; artifacts/survey-8409-f/cases/sg/07-fare-noki, sg/25-z-fare",
+   "identity": "november",
+   "reason": "Paired 2026-11-28 (Kuluu be28b1e6): both show 'Travel using 50 tabs. (100 total)' and, with Rhapsody in White, 'Travel using 10 tabs.'; no unresolved alternative."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: chapter list rows and default cursor",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.1",
+   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-first-touch-and-chapters; artifacts/survey-8409-f/cases/sg/02-menu, sg/02b-menu-ref, sg/03-chapter",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-11-28 (Kuluu be28b1e6): both now list 'None.', 'Teleportation Assistance.', 'Other mysteries.' with the cursor on 'None.'. The cursor return after leaving a chapter was not re-tested, so the row stays open.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice menu placement above the chat log; log kept; no target box or marker",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-b, hf-e, hf-h",
+   "reason_class": "needs-fix",
+   "reason": "Reference puts the event choice box above the chat log, keeps the log and hides the target box and marker; Kuluu puts the box in the log's place, shrinks or hides the log and keeps the target box and marker.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lever: 'Pull lever?' Yes / No prompt text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-e, nat-sh56/pl-f.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Palborough lever: direct prompt and Target box suppression",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.6",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-e",
+   "reason_class": "needs-fix",
+   "reason": "Reference Enter on a lever opens 'Pull lever?' at once with no target box; Kuluu first opens a one-row 'Open' action menu and shows the lever with an HP bar.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Field Manual page menu, regime accept and repeat prompts",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p116-rep-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Field Manual regime page text and reward lines",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p112-fm5-crop.png, p113-sheet.png, p117-regmsg-crop.png (reference); Kuluu f5b2017e artifacts/landed-3cb8/w10/40-*.png, 43-s.png (East Ronfaure Field Manual) and Kuluu 334ddc38 artifacts/56mk-3cb8/kuluu-f3/c7 (reward colour)",
+   "reason": "Re-trial: '6 members of the pugil family.', 'Target level range: 1~5.', two-line paging, the player as reward actor, and reward lines in the mode 131 cream (255,255,218) match the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Field Manual real-kill regime progress and completion lines (text)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/r3-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Regime reward lines colour (gil, tabs, EXP)",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/r1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference mode 131 reward lines cream/white; Kuluu yellow.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Grounds Tome opening line and page menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/gt4.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Grounds regime real-kill progress, completion and prowess lines (text)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure chest without a key: locked line",
+   "status": "matched",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p122-chestnokey.png (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'This chest is locked. It can be opened with a Ranperre chest key.' with one space and the article, as the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure chest with a key: trade flow and result lines",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.3",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p131-open.png; artifacts/survey-chest84/ref-result.png; artifacts/survey-chest84/kul-result.png; kuluu-next-0x8c.11",
+   "reason_class": "needs-fix",
+   "reason": "Same-gil November isolated-provider trial: reference displays unlock before gil award; Kuluu displays gil award before unlock. Amounts differ because provider rewards are random. Kuluu used typed trade in this trial, so its trade-menu behavior and packet order were not re-established; prior trade-flow evidence remains separate.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure coffer without a key: locked line",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.9",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf6-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the locked line with the Garlaige coffer key name; Kuluu Enter on the targeted coffer prints nothing.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure coffer with a key: trade and result lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png + notes.md",
+   "identity": "november",
+   "reason": "Same UI route (Commands > Trade, key, OK) in both; both print 'You unlock the chest!' then the obtain line (reference item, Kuluu gil: server random). Kuluu 16:42 build 27a2f450806fcb38."
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC Trade window: item list keeps its position after placing an item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.40.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/ref1/tr7.png, pairs/ke6.png; docs/logging-trade-observations-20261122.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the list at the placed key and marks it red; Kuluu scrolls the list back to the top."
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC Trade window: OK returns to the world with no menu open",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.40.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes all menus after the trade; Kuluu returns to the Commands menu with Trade focused."
+  },
+  {
+   "family": "npc",
+   "scenario": "Add-on scenario prompt on zone-in: placement and log line",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "ref-sh103/nat-sh102 pairs/lj-c.png, lj-d.jpg",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu hides the log and puts the prompt at the bottom; tracked as a defect in kuluu-next-2okx.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Quest NPC trade: scripted reward and item consumption (Starting a Flame, 4 flint stones to Legata)",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md",
+   "identity": "november-instrumented-audio",
+   "reason": "Event 36 text, 'Obtained 100 gil.' and stack 6 -> 2 match; Kuluu offer sent by agent npc_trade because its UI cannot set a quantity (tbel.1)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Trade window: quantity selector 'Set the number of items' for a stacked item",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.1",
+   "evidence": "artifacts/tbel.1-c7a1/t1 (qty-4.png, r2-qty.png, r2-placed.png, r2-ok.png, events.jsonl); artifacts/parity-survey-61fc/g4/notes.md, pairs/tr17_68818.png, tr18_68877.png, tr19_68898.png",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-22 (kuluu-next-tbel.1, fb8ab4dd), same Starting a Flame scenario: Kuluu shows 'Set the number of items.' and an All / 1 of 6 / 1 selector under the slot grid; Up x3 then Enter places 4; OK gives 'Thank you so much! Here's something in return.', 'Obtained 100 gil.' and stack 6 -> 2, as the reference tr17-tr23. The reference also tints the used list row red; Kuluu's list returns to the top (minor)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1 (pairs/cs10_69173.png, cs13, cs20-cs35)",
+   "identity": "november-instrumented-audio",
+   "reason": "Shots, pans, actor placement, gestures, text, choice and fade to black match Stills and notes only; timing not compared. E-C3 static findings (dwfc.3.5 0xA2 hold, dwfc.3.7 0x5B no-yield, f6s0.18.11.8.2 0x1F early start) may change shot timing; re-trial csid 758 timing when they land. E-C4 adds missing yields (dwfc.3.10), actor-state holds (dwfc.3.11) and the 0x51 zone stop (dwfc.3.8)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.15",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/cs1.png, cse-sheet0.png, cse-sheet1.png; reference artifacts/parity-survey-61fc/g4/notes.md#e1",
+   "identity": "november-instrumented-audio",
+   "reason": "CoP csid 758 in Southern San d'Oria: no friar nameplate, compass and clock hidden at +1.2 s, dissolve double exposure between shots, choice menu, log kept after the choice, HUD returns. Matches the reference frames and notes."
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: music suppression or change",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.1",
+   "evidence": "artifacts/parity-survey-61fc/g4/ref1/client.log + g4/nat1 log; bd comment kuluu-next-zm81.1 (survey-e366)",
+   "identity": "november-instrumented-audio",
+   "reason": "CoP 8-4 Dawn csid 758: the reference keeps the zone track music107 for the whole event; Kuluu logs no bgm transition and keeps 107. Other music-changing events not covered."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue timed auto-advance versus player-paced text",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.16",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/cse-sheet1.png; docs/event-dialogue-pacing-observations.json",
+   "identity": "november-instrumented-audio",
+   "reason": "Player-paced branch only: CoP csid 758 has no timed prompts (all 27 lines are 7F 31 + MESWAIT, docs/event-dialogue-pacing-observations.json). Lines that seem timed follow a MESWAIT with no script delay; input-to-next-line 4.20 s reference vs 4.18 s Kuluu (yxn4.16 frame-timed traces). Timed prompts 7F 34/35/36 and prompt-less lines were never compared: census gap owned by kuluu-next-f6s0.18.54 (E-C1 audit, 2026-12-02)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene skip request: Escape during a waiting event line",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e14 (pairs/cs26_69359.png)",
+   "identity": "november-instrumented-audio",
+   "reason": "No effect in either client"
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene skip feedback message (system message 117 candidate) (baseline events without an eventskip script command)",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-e366/g19 (r1/op1..op8.png, r1/talk10.png, r1/esc1.png, r1/v1.png, r1/v2.png, n1/k4.png, n1/events.jsonl)",
+   "reason": "Message 117 reads 'Event skipped.' Reference baseline (pin 4cb22de, game 30261102_0, null-audio patch, effective settings match): on canSkip events no input skipped anything and no 'Event skipped.' line appeared. Tested: Makarim event 121 (canSkip dialogue; Escape ends the waiting line exactly like plain Vorzill dialogue), Bastok Mines opening event startEvent(1,{canSkip=true}) (a ~2 min camera cutscene; Escape tap/rapid/3 s hold, Enter, Space, Backspace, Tab, ctrl/shift/alt+Escape all ignored, the scene ran to its end). Kuluu (HEAD 655aebd2) on the same event: Escape tap/hold, Enter, Space, Backspace, Tab ignored, scene runs on, no message. The client binary carries an event-script command named 'eventskip', so skip is script-defined; no tested event triggered it. Limit: skip route for scripted-eventskip events not observed in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Weather forecaster NPC: forecast line names the weather and the chance weather",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.18",
+   "evidence": "bd kuluu-next-yxn4.18 comments; artifacts/weather-forecast-20261117/",
+   "reason": "Fixed in 4efee077; paired trial (Valkurm Dunes, same Vana'diel day) printed identical three forecast lines in dialog panel and chat log. Other weather ids covered by unit tests only.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Server release() mid-event: message 117 prints and the event is cancelled",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-e366t/b21 (ref1, nat1, mon logs); ref 4cb22de baseline match=true, game 30261102_0; Kuluu HEAD 52e19405 target/idx-survey-e366t",
+   "reason": "Bastok Mines, startEvent(1,{canSkip=true}) and startEvent(121) with a server timer calling release() 12 s and 8 s in. Both clients print system message 117 'Event skipped.' in the system log mode, end the event, restore the HUD and chat, and accept input again (chat and numpad8 movement worked after release). Kuluu session log: cutscene session closed exit=Cancelled in the same packet as 0x053 then 0x052 x2 (sysmes before CancelEvent). Chat colour not compared. Extra line on event 1 only: see next row.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Title changer NPC: default None charge and paid 200-gil event completion",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "identity": "november",
+   "evidence": "docs/npc-title-selection-observations-20261122.json",
+   "reason": "The original None branch left both balances unchanged. In a separate trial, each selected the third row with a different earned title, paid 200 gil and saved title 45 after logout. See docs/npc-title-selection-observations-20261122.json and the new paid-logout capture."
+  },
+  {
+   "family": "npc",
+   "scenario": "Title changer NPC: show the newly selected earned title in Status > Profile",
+   "status": "different",
+   "bead": "kuluu-next-6cdn",
+   "evidence": "docs/npc-title-selection-observations-20261122.json",
+   "reason": "Both earned and saved title 45 for 200 gil. The reference Profile changed from New Adventurer to Bean Cuisine Salter. Kuluu omitted the title before and after the same selection.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Title changer NPC: peer chat during an ordinary paid change on the local provider",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/npc-title-selection-observations-20261122.json",
+   "reason": "Both colocated, uninvolved peers received the positive-control Say lines before and after the other selection. Neither peer received a bard line. A fixture that delivers an actual nearby title announcement remains in yxn4.29.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Title changer NPC: choose Nothing at the fee prompt after a paid title change",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/npc-title-selection-observations-20261122.json",
+   "reason": "Both returned directly to world, kept title 45, and retained their sampled balances. The separate random-title row is masked by normal local event inputs.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Mileon’s three choices, rules and decline in Rabao",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13",
+   "evidence": "artifacts/dice-games-568a/trial.json and paired choices, rules and decline-final captures.",
+   "reason": "Both show the same ordered choices with decline selected. The rules agree, return to the choice menu and allow decline back to the world. Wager outcomes were outside this comparison.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. ",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon’s Gold World Pass price quote and purchase confirmation",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.65",
+   "evidence": "artifacts/gold-recruit-568a/trial.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference quotes 1,000 gil, opens Yes/No and accepts No. Kuluu cancels event 710 at opcode 0x87 before showing the quote. 2026-12-01 survey-e1c4-xh: Kuluu stalls at event opcode 0x87 (offset 60) after 'Purchase'; owner kuluu-next-yxn4.65 under f6s0.32.5."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "artifacts/gold-recruit-568a/trial.json",
+   "identity": "november",
+   "reason": "Both clients direct the solo character to form the required two-person party. Eligible rewards were outside the paired trial."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon opens the Gold World Pass vendor menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "artifacts/gold-recruit-568a/trial.json and paired r-menu.png/k-menu.png.",
+   "identity": "november",
+   "reason": "Both clients show the introductory service menu with entry points for purchase, information and benefits, plus exit. Submenu outcomes have separate comparisons."
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox refuses Gobbie Mystery Box access with the remaining character-age wait",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.14",
+   "evidence": "artifacts/gobbie-box-568a/trial.json and r-age-final.png/k-age.png.",
+   "identity": "november",
+   "reason": "The same-age characters both receive the refusal with 20 days remaining. Neither can enter the dial menu. The plural word is scored independently."
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox’s character-age refusal resolves plural days",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/gobbie-box-568a/trial.json and r-age-final.png/k-age.png. (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 02.png, c02.png",
+   "identity": "november",
+   "reason": "Re-trial: 'You must wait another 14 days to perform that action.' resolves the plural as the reference form; the count follows character age."
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.14",
+   "evidence": "artifacts/gobbie-box-568a/trial.json and paired dial-top, dial-middle, dial-bottom, dial-cancel and cancel-result captures.",
+   "identity": "november",
+   "reason": "Both show ordinary dials at 10 tally and the special dial at 50. Both return to the world on cancellation and retain 50 tally. The special label formatting is scored separately."
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox’s special dial label ends at its tally cost",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.14",
+   "evidence": "artifacts/gobbie-box-568a/trial.json and paired dial-top, dial-middle, dial-bottom, dial-cancel and cancel-result captures.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference ends the label at Special dial: 50 tally. Kuluu appends the literal {Choice:0} marker and trailing branch text."
+  },
+  {
+   "family": "npc",
+   "scenario": "Luto Mewrilah offers Unlisted Qualities and opens the Hume male name list",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "artifacts/fellow-rendezvous-568a/trial.json and paired offer-final, pages and names captures.",
+   "identity": "november",
+   "reason": "Both present Sure and Not right now. Accepting Sure in each opens the race and gender pages. Hume males displays the same opening names in both clients."
+  },
+  {
+   "family": "npc",
+   "scenario": "Luto Mewrilah stays visible while choosing a fellow name",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.43",
+   "evidence": "artifacts/fellow-rendezvous-568a/trial.json and paired offer-final, pages and names captures.; female-page repetition artifacts/fellow-retrial94/{ref,kuluu}/female.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps Luto visible in front of the building during race and name choices. Kuluu frames the building without her at those stages; exact centering was not measured. The Hume female page repeats the same visibility difference."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant retrieves a stored San d’Orian holiday tree for 250 gil",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11",
+   "evidence": "artifacts/event-storage-568a/trial.json and paired quote, confirmation and result captures.",
+   "identity": "november",
+   "reason": "Both select the stored tree under Furnishings 1, confirm the 250-gil fee and receive item 86. Each balance falls by 250 and the stored-item bit clears."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant shows the stored furnishing’s item detail card during the fee quote",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.26",
+   "evidence": "artifacts/event-storage-568a/trial.json and paired quote, confirmation and result captures.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference presents the tree icon, name, furnishing type, description and storage value. Kuluu shows the fee quote without the item detail card."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant reports empty storage after the last event item is retrieved",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11",
+   "evidence": "artifacts/event-storage-568a/trial.json and paired r-empty-result.png/k-empty-result.png.",
+   "identity": "november",
+   "reason": "Both report empty storage when Remove is selected again after the last item. The retry produces no charge or item."
+  },
+  {
+   "family": "npc",
+   "scenario": "Nokkhi Jinjahl explains the carnation requirement and seven-set limit for identical ammunition",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "evidence": "artifacts/nokkhi-bundling-568a/trial.json and isolated/instructions.json and paired instructions-end captures.",
+   "identity": "november",
+   "reason": "Both explain the flower requirement per 99 ammunition and a limit of seven same-ammunition sets. The larger trade itself was outside this comparison."
+  },
+  {
+   "family": "npc",
+   "scenario": "Nokkhi Jinjahl trades 99 beetle arrows and one carnation for a beetle quiver",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "evidence": "artifacts/nokkhi-bundling-568a/trial.json and isolated/trade-result.txt and paired flower, confirmed-first and outcome captures.",
+   "identity": "november",
+   "reason": "Both display 99 arrows and one carnation in the offer, accept OK, report success and grant one Beetle Quiver (4221). The staged inputs are consumed in each client."
+  },
+  {
+   "family": "npc",
+   "scenario": "Nokkhi Jinjahl refuses 99 beetle arrows without a carnation and preserves the stack",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "evidence": "artifacts/nokkhi-bundling-568a/trial.json and isolated no-flower, refusal and inventory captures.",
+   "identity": "november",
+   "reason": "Both refuse the 99-arrow offer without its carnation and show the reminder about complete sets and flowers. Both retain all 99 arrows and award nothing."
+  },
+  {
+   "family": "npc",
+   "scenario": "Reisenjima Ingress and Zi’Tah Portal destination and fare panel placement",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/portal-568a/r3/{reopen-continued,selection}.png and k4/{choices,confirm}.png; artifacts/portal-survey-portal/branches-zitah/{ref-choices,kuluu-choices,ref-low-silt,kuluu-low-silt}.png",
+   "identity": "november",
+   "reason": "The reference anchors portal choice panels above the log at left. Kuluu centers them over the character and adds an actor title.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zurim busy response before the Domain Points vendor opens",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.1",
+   "evidence": "artifacts/zurim-568a/r1/opposite.png and k1/event.png; k1/client.log identifies event 9510.",
+   "identity": "november",
+   "reason": "Both show the same busy response at Zurim on the isolated fixture and do not open a vendor. This compares the response text and branch only."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: Rhapsody in White fare rows (200 gil / 10 tabs) and settlement",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.11",
+   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-rhapsody; artifacts/survey-8409-f/cases/sg/16-ki-fare, sg/17-ki-tabs-accept, sg/25-z-fare, sg/27-ki-tabs-accept",
+   "identity": "november",
+   "reason": "Both list 'Travel using 200 gil.' and 'Travel using 10 tabs.' with Rhapsody in White; 4984 to 4784 gil and 100 to 90 tabs; same Zeruhn and Bastok Mines arrival poses."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice menus keep the chat log drawn while open",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/03-menu-bottom/crop.png, un/10-cancel",
+   "identity": "november",
+   "reason": "Reference keeps the log under every open menu; Kuluu hides it about 5 s after a menu opens.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: armor-set deposit, claim slip, retrieval fee and returned pieces",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case taulenne; artifacts/survey-8409-j/cases/taul-*; artifacts/survey-8409-j/k1/taul-k-*.png",
+   "identity": "november",
+   "reason": "Same lists, 150-gil fee, 'Obtained key item: Iron chainmail claim slip.', retrieval menu and five 'Obtained:' lines; gil 4970 to 4820 in both."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: event-item deposit and storage list content",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case poudoruchant; artifacts/survey-8409-j/cases/poud-*, poud2-*",
+   "identity": "november",
+   "reason": "Same service menu, empty-storage line, deposit line and category and item rows for the Kadomatsu."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant storage list: lower-left query window and green item name",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case poudoruchant; artifacts/survey-8409-j/cases/poud2-list",
+   "identity": "november",
+   "reason": "Reference uses the lower-left query window with a green item name; Kuluu uses a centered titled panel and white text.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home point region list: paging through many rows, wrap and default row on reopen",
+   "status": "matched",
+   "bead": "kuluu-next-2okx",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'npc: Event choice grid with many rows'; frames artifacts/survey-8409-n/{ref,kul}/k00-hp.png..k08-wrap.png",
+   "identity": "november",
+   "reason": "Same rows, order, visible window, scroll and wrap; reopening starts on the same row in both. Placement over the log is the separate 2okx row.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo title changer: deeds line and 'Which title do you return to?' rows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.52",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Fame level ... title changes'; frames artifacts/survey-8409-n/{ref,kul}/q10-title.png, q12.png",
+   "identity": "november",
+   "reason": "Same deeds line (empty title slot in both), prompt and rows None. / New Adventurer. with the cursor on None. Log visibility under the menu is the 2okx row.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "GM forced warp during an open event closes the event and completes the zone change",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'npc: Dialogue interrupted'; frames artifacts/survey-8409-n/{ref,kul}/l00-ev.png, l01-z1..z6.png",
+   "identity": "november",
+   "reason": "Both clients drop the event frame and finish the zone change with no stale dialogue.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Space opens the chat line while an NPC dialogue line waits",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.49",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'npc: Dialogue interrupted'; frames artifacts/survey-8409-n/ref/s01-ref-dialog-chat.png, kul/s00-space.png",
+   "identity": "november",
+   "reason": "Reference opens the chat line under Namonutice's waiting line and shows '/wave'; Kuluu opens nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chululu compatibility reading: 'Password:' string input bar and typed-name reply",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.48",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'npc: Event text entry'; frames artifacts/survey-8409-n/{ref,kul}/v08-compat-next.png, ref/v09-ref-typed.png, ref/v10-ref-partner.png",
+   "identity": "november",
+   "reason": "Reference opens the 'Password:' bar and replies 'Well, not bad. Just don't expectaru too much.'; Kuluu cancels event 199 at opcode 0x71 (offset 294) with a Cutscene error line.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chululu: Collect Tarut Cards dialogue, Sure/Not today choice and card grant line",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'npc: Event text entry'; frames artifacts/survey-8409-n/{ref,kul}/v01-chululu-adv.png..v04-chululu-end.png, v05..v07",
+   "identity": "november",
+   "reason": "Same lines, two-row menu with cursor on 'Not today.', card instructions and 'You obtain 5 Tarut cards: ...' (card type random); compatibility prompt 'Have your compatibility tested?' with cursor on 'No, thanks.' also matches.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle: red Pell equipment list and selected-item card",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.5",
+   "evidence": "docs/festive-moogle-pell-paired-observations-20261128.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the equipment query in the lower-left with green item names and a selected Echad ring card; Kuluu centers the query, shows white names and omits the card. Existing event-query owner was notified without expanding its closure scope."
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle: ochre Pell cipher list presentation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.5",
+   "evidence": "docs/festive-moogle-ochre-pell-paired-observations-20261128.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference presents a lower-left scrolling three-row query with green cipher names; Kuluu uses a centered long white list. The shared event-query owner is notified without expanding its closure scope."
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle: cancel an ochre Pell exchange",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "docs/festive-moogle-ochre-pell-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Within tolerance: both return from None to the category menu and show the Pell-return message after Nothing; server inventory retains one ochre Pell for each character."
+  },
+  {
+   "family": "npc",
+   "scenario": "Shami: gender-specific greeting",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "identity": "november",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
+  },
+  {
+   "family": "npc",
+   "scenario": "Green Thumb Moogle: inspect zero GPS star count",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "identity": "november",
+   "evidence": "artifacts/survey-u60/ref/menu.png; artifacts/survey-u60/ref/stars.png; artifacts/survey-u60/ref/star-count.png; artifacts/survey-root-43/garden60/moogle-menu.png; artifacts/survey-root-43/garden60/stars.png; artifacts/survey-root-43/garden60/star-count.png; kuluu-next-f6s0.24.15",
+   "reason": "Paired November GM-warped Mog Garden trial, reference pin 4cb22de and Kuluu 2d765263 binary be28b1e6; fixture, inputs, settings and cleanup are recorded in kuluu-next-f6s0.24.15. Menu order, star submenu and zero-star count match; speaker name is separately scored. Normal entry and exchange were not tested."
+  },
+  {
+   "family": "npc",
+   "scenario": "Green Thumb Moogle: resolve full NPC speaker name in Mog Garden",
+   "status": "different",
+   "bead": "kuluu-next-n2df.15",
+   "identity": "november",
+   "evidence": "artifacts/survey-u60/ref/star-count.png; artifacts/survey-root-43/garden60/star-count.png; kuluu-next-f6s0.24.15",
+   "reason_class": "needs-fix",
+   "reason": "Paired November GM-warped Mog Garden trial, reference pin 4cb22de and Kuluu 2d765263 binary be28b1e6; fixture, inputs, settings and cleanup are recorded in kuluu-next-f6s0.24.15. Reference displays Green Thumb Moogle while Kuluu displays Green Thumb Moog."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ruth without Pioneer quest gives registration guidance and no Ionis",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.11",
+   "identity": "november",
+   "evidence": "artifacts/survey-u62b/ref-ineligible2.png; artifacts/survey-u62b/ionis/ineligible-end.png; kuluu-next-f6s0.35.11",
+   "reason": "Paired November actor-bound Ruth fixture; exact identities, prerequisites and inputs are recorded in kuluu-next-f6s0.35.11. After removing quest and effect both show generic registration guidance; server status-effect 512 check is false for both. Speaker name is separately scored. This is not a general guard refusal."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ruth speaker name during staged Ionis quest",
+   "status": "different",
+   "bead": "kuluu-next-n2df.15",
+   "identity": "november",
+   "evidence": "artifacts/survey-u62b/ref-ruth7.png; artifacts/survey-u62b/ionis/ruth-final.png; kuluu-next-f6s0.35.11",
+   "reason_class": "needs-fix",
+   "reason": "Paired November actor-bound Ruth fixture; exact identities, prerequisites and inputs are recorded in kuluu-next-f6s0.35.11. Reference displays Ruth while Kuluu displays ??? in zone 256."
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle synthetic finder signing choice",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.38",
+   "identity": "november",
+   "evidence": "artifacts/survey-explorer83/recheck-ref/choice2.png; artifacts/survey-explorer83/kul/advance.png; kuluu-next-f6s0.27.37",
+   "reason": "Paired November Explorer Moogle event 10111 using a separately identified synthetic provider and parameters [1,1,1]; this does not establish actual finder eligibility or reward. Both show Sign for the moogle? with Sure and I do not think so, default Sure."
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle synthetic finder greeting resolves player-gender honorific",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "identity": "november",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Reference and Kuluu both print 'Oh, thank you, Mister...' for the male character and 'Miss...' for the female character (w30 frames ref/ and kuluu/ in artifacts/survey-f8a8-w30)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne silently returns an incomplete four-piece Iron Chainmail offer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11",
+   "identity": "november",
+   "evidence": "artifacts/survey-u92/ref/offer4.png; artifacts/survey-u92/ref/incomplete.png; artifacts/survey-u92/kuluu/incomplete.png; artifacts/survey-u92/receipt.log; kuluu-next-f6s0.24.11",
+   "reason": "Paired November trial on a separately identified diagnostic provider: both four-piece offers reached the Taulenne handler and produced no storage dialogue. The same pieces remained available in subsequent five-piece positive controls. This does not establish all incomplete combinations or complete-set settlement."
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: cancel a filled five-piece trade offer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.1",
+   "identity": "november",
+   "evidence": "artifacts/survey-u92-depository/ref/filled.png; artifacts/survey-u92-depository/ref/cancelled.png; artifacts/survey-u92-depository/kuluu/filled.png; artifacts/survey-u92-depository/kuluu/cancelled.png; artifacts/survey-u92-depository/after-cancel.tsv; kuluu-next-f6s0.24.11.1",
+   "reason": "Paired November trial on isolated xi-nokkhi57; identity, settings, fixture and cleanup are in the linked survey child. Both cancel the filled offer and return to Commands; server readback preserves all five pieces and respective gil. Claim state and packet submission were not independently checked; this is pre-submission trade cancellation."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: decline the quoted holiday-tree withdrawal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "identity": "november",
+   "evidence": "artifacts/survey-u92-depository/ref/poud-confirm.png; artifacts/survey-u92-depository/ref/poud-cancel.png; artifacts/survey-u92-depository/kuluu/poud-confirm.png; artifacts/survey-u92-depository/kuluu/poud-cancel.png; artifacts/survey-u92-depository/poud-cancel-state.tsv; kuluu-next-f6s0.24.11.2",
+   "reason": "Paired November trial on isolated xi-nokkhi57; identity, settings, fixture and cleanup are in the linked survey child. Both choose default Not at this time at the 250-gil quote; server retains stored item and original gil. Preview card and list presentation are separately tracked; insufficient-gil refusal remains unqualified."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: confirm holiday-tree withdrawal with zero gil",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "identity": "november",
+   "evidence": "artifacts/survey-u92-refusal/ref/yes-focused.png; artifacts/survey-u92-refusal/ref/result.png; artifacts/survey-u92-refusal/kuluu/yes-focused.png; artifacts/survey-u92-refusal/kuluu/result.png; artifacts/survey-u92-refusal/receipt.log; artifacts/survey-u92-refusal/after.tsv; kuluu-next-f6s0.24.11.2",
+   "reason": "Paired November isolated-provider trial: both confirm Yes with zero gil, the provider receives event 779 option 0, and both close without a new refusal line. Server readback retains the stored tree and zero gil. This is the tested provider outcome, not all insufficient-funds cases or retail server policy; preview and list differences are separately tracked."
+  },
+  {
+   "family": "npc",
+   "scenario": "Michaela synthetic event 404 greeting and main choices",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.19",
+   "identity": "november",
+   "evidence": "artifacts/survey-michaela93/full404-menu.png; artifacts/survey-michaela93/kuluu/e404-menu.png; kuluu-next-f6s0.27.19",
+   "reason": "Paired November synthetic Michaela event injection on an isolated provider; supplied parameters are fixture data and do not establish trophy eligibility or settlement. Kuluu world pose after event 404 is excluded. Both show the same greeting, three ordered choices and default Hear the details. Stand submenu remains unpaired."
+  },
+  {
+   "family": "npc",
+   "scenario": "Michaela synthetic event 405 engraving confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.19",
+   "identity": "november",
+   "evidence": "artifacts/survey-michaela93/full405-choice.png; artifacts/survey-michaela93/kuluu/e405-choice.png; kuluu-next-f6s0.27.19",
+   "reason": "Paired November synthetic Michaela event injection on an isolated provider; supplied parameters are fixture data and do not establish trophy eligibility or settlement. Kuluu world pose after event 404 is excluded. Both show the gold cup and stand text, warning and Yes/No with default No. Engraving persistence remains unobserved."
+  },
+  {
+   "family": "npc",
+   "scenario": "Michaela synthetic stand submenu presentation",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "identity": "november",
+   "evidence": "artifacts/survey-michaela94/ref-stand.png; artifacts/survey-michaela94/kuluu/stand-menu.png; kuluu-next-f6s0.27.19",
+   "reason_class": "needs-fix",
+   "reason": "Paired November synthetic Michaela event 404 on a separately identified isolated provider; injected inputs do not establish actual eligibility or settlement. Reference shows a lower-left scrolling query with green item names; Kuluu shows a centered titled panel with white item names and all rows visible. World pose after the event is excluded."
+  },
+  {
+   "family": "npc",
+   "scenario": "Michaela synthetic stand choice Never mind closes without an item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.19",
+   "identity": "november",
+   "evidence": "artifacts/survey-michaela94/ref-nevermind.png; artifacts/survey-michaela94/ref-never-result.png; artifacts/survey-michaela94/kuluu/never-focus.png; artifacts/survey-michaela94/kuluu/never-result.png; kuluu-next-f6s0.27.19",
+   "reason": "Paired November synthetic Michaela event 404 on a separately identified isolated provider; injected inputs do not establish actual eligibility or settlement. Both select Never mind and close the choice; neither cloned inventory contains stand IDs 375–377. No event packet trace was captured."
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle synthetic reforge preview: scrolling query and item name presentation",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/ancestry-retrial94/smithy/1058-preview.png and 1058-preview-down.png; smithy-k/preview.png and preview-down2.png. Reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.31.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a lower-left three-row scrolling green item list; Kuluu shows a centred titled list with 16 white rows. This uses synthetic event 1058 with zero parameters; it does not establish ordinary eligibility or trade."
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle synthetic reforge preview: item detail follows selection",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/ancestry-retrial94/smithy/1058-preview.png and 1058-preview-down.png; smithy-k/preview.png and preview-down2.png. Reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.31.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows an item detail card above the list and updates it when selection moves; Kuluu shows no card. This uses synthetic event 1058 with zero parameters; it does not establish ordinary eligibility or trade."
+  },
+  {
+   "family": "npc",
+   "scenario": "Curator Moogle synthetic item selector: query layout and item names",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/curator-retrial94/{ref,kuluu}/; synthetic event 1061, zero arguments; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and limits: kuluu-next-f6s0.28.19.",
+   "identity": "november",
+   "reason": "Reference shows three lower-left green rows; Kuluu shows a centered white list. The forced event does not establish ordinary eligibility, trade or rewards.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Curator Moogle synthetic item selector: focused item detail",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/curator-retrial94/{ref,kuluu}/; synthetic event 1061, zero arguments; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and limits: kuluu-next-f6s0.28.19.",
+   "identity": "november",
+   "reason": "Reference shows the focused item detail card; Kuluu shows no card. The forced event does not establish ordinary eligibility, trade or rewards.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Curator Moogle synthetic first item: requirements and return",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.19",
+   "evidence": "artifacts/curator-retrial94/{ref,kuluu}/; synthetic event 1061, zero arguments; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and limits: kuluu-next-f6s0.28.19.",
+   "identity": "november",
+   "reason": "Both show one Tukuku whiteshell and one scorpion claw, return to the list on Enter, and close on Escape. The forced event does not establish ordinary eligibility, trade or rewards."
+  },
+  {
+   "family": "npc",
+   "scenario": "Luto Fellow Hume female name page: first names and Escape",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "artifacts/fellow-retrial94/{ref,kuluu}/{female,back}.png; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from 2d765263. Fixture and effective settings: kuluu-next-f6s0.27.15.",
+   "identity": "november",
+   "reason": "Both show Amerita, Beatrice, Henrietta in order; Escape leaves the page visible. No name selection or confirmation was tested. Camera framing is classified separately."
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow: Akta height menu and average confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "artifacts/fellow-height94/{ref,kuluu}/; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.15.",
+   "identity": "november",
+   "reason": "Both show the three height choices in order, default confirmation to No, wait, and produce the same follow-up and packed-state change after confirming Around average. The accepted quest and Fellow state were staged; other sizes and final appearance remain open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Fellow face choice: selected 1A character preview",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.44",
+   "evidence": "artifacts/fellow-face94/{ref,kuluu}/face1a.png and selection captures; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and identities: kuluu-next-f6s0.27.15.",
+   "identity": "november",
+   "reason": "The reference shows a close-up face after selecting 1A; Kuluu shows only the background. Accepted quest and Fellow state were staged; other faces, rejection and final appearance remain untested.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Fellow face choice: 1A menu and confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "artifacts/fellow-face94/{ref,kuluu}/face1a.png and selection captures; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and identities: kuluu-next-f6s0.27.15.",
+   "identity": "november",
+   "reason": "Both show Nothing, 1A and 1B, default confirmation to Maybe not, and give the same follow-up after Yes. The staged provider quest-data row was absent afterward in both. Accepted quest and Fellow state were staged; other faces, rejection and final appearance remain untested."
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow: Red Ghost personality menu and Passionate confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "artifacts/fellow-personality94/{ref,kuluu}/; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.15.",
+   "identity": "november",
+   "reason": "Both show Sullen, Passionate and Calm and collected, default the Passionate confirmation to No, and produce the same follow-up and provider state after Yes. Accepted quest and Fellow state were staged; other personalities, paired rejection and final appearance remain open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobet counter closed: gendered address",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "identity": "november",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobet open counter: first three menu options",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6",
+   "evidence": "artifacts/chocobet-open94/{ref,kuluu}/list.png and kuluu/list-ack.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and effective settings: kuluu-next-f6s0.27.6.",
+   "identity": "november",
+   "reason": "Both show Visit the paddock, See a list of the chocobos, and Check the toteboard in order. Direct staging omitted the interior geometry; no wager or race settlement was tested."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobet open counter: entrant list card",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.45",
+   "evidence": "artifacts/chocobet-open94/{ref,kuluu}/list.png and kuluu/list-ack.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and effective settings: kuluu-next-f6s0.27.6.",
+   "identity": "november",
+   "reason": "The reference displays an eight-row entrant card with names, sex and stat icons; Kuluu omits it and advances to weather after the introduction. Direct staging omitted the interior geometry; no wager or race settlement was tested.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobet open counter: toteboard odds and countdowns",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.46",
+   "evidence": "artifacts/chocobet-tote94/{ref,kuluu}/tote.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.6.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference displays a colored pair-odds matrix with betting and refresh countdowns during the introduction; Kuluu displays the dialogue without the board. Direct staging omitted interior geometry; no wager or race settlement was tested."
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne event 772: Escape leaves claim dialogue open; Enter completes the offer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.1",
+   "evidence": "artifacts/taulenne94/{paired-reference,paired-kuluu}/{escape,finish}.png; artifacts/taulenne94/receipt.log and readback.tsv. Reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.24.11.1.",
+   "identity": "november",
+   "reason": "Both keep the claim dialogue open on Escape and complete the submitted five-piece Iron Chainmail offer on Enter. The isolated provider logged option 0, removed the items, left gil unchanged and added the claim bit in both fixtures. This does not establish all cancellation paths or retail server policy."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo Circuit Ilsoire: grandstand quote and decline",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.5",
+   "evidence": "artifacts/grandstand94/{ref,kuluu}/{menu,decline}.png and gil-after.tsv; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.5.",
+   "identity": "november",
+   "reason": "Both quote a grandstand pass or 50 gil, default Yes/No to No, and close on decline with gil unchanged. The UI was tested in a directly staged interior; no admission or spectator result was tested."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo Circuit Ilsoire: paid grandstand admission",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.5",
+   "evidence": "artifacts/grandstand-paid94/{ref,kuluu}/{menu,paid,arrive}.png and arrival/gil receipts; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.5.",
+   "identity": "november",
+   "reason": "Both display the re-entry warning, deduct 50 gil and arrive at the same zone-70 position and heading. The gendered arrival token is classified separately; pass, insufficient funds and spectator result remain open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo Circuit grandstand arrival: gendered address",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "identity": "november",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo Circuit Ilsoire: zero-gil admission refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.5",
+   "evidence": "artifacts/grandstand-poor94/{ref,kuluu}/refusal.png and gil-after.tsv; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.5.",
+   "identity": "november",
+   "reason": "With no pass and zero gil, both show the insufficient-gil line, remain at the entrance, and preserve zero gil. Staged interior geometry is outside this UI comparison."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dangueubert: staged Mog Garden menu and entry",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "artifacts/garden-entry94/{ref3,kuluu2}/; reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.24.15.",
+   "identity": "november",
+   "reason": "Both show the same three visible choices and default; Nothing stays in Western Adoulin and Send enters zone 280. Mission completion and badge were staged; eligibility and remaining scrolled choices are untested."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dangueubert: Mog Garden event speaker name",
+   "status": "different",
+   "bead": "kuluu-next-n2df.15",
+   "evidence": "artifacts/garden-entry94/{ref3,kuluu2}/; reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.24.15.",
+   "identity": "november",
+   "reason": "The reference identifies Dangueubert as the speaker; Kuluu shows ???. Mission completion and badge were staged; eligibility and remaining scrolled choices are untested.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: actor-bound introduction and current rules",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "artifacts/chenon94/ref/{chenon,advance0,advance1,advance2,advance3}.png and kuluu/chenon.png, events.jsonl; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.29.11.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the actor-bound contest introduction and current rules; Kuluu cancels event 10006 at unsupported opcode 0xB3. The local zero-entry negative points result is not a validated contest contract; submissions and ranking contents remain open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle ochre Pell: Zeid cipher award",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "artifacts/pell94/{ref,kuluu}/{zeid,award}.png; reference pin 4cb22de, game 30261102_0, live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.28.",
+   "identity": "november",
+   "reason": "Both confirm the Zeid cipher, display the obtained line, consume the staged Pell and add one item 10112. Full-bag refusal and other awards remain untested."
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle ochre Pell: selected Zeid cipher detail",
+   "status": "missing",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/pell94/{ref,kuluu}/{zeid,award}.png; reference pin 4cb22de, game 30261102_0, live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.28.",
+   "identity": "november",
+   "reason": "Reference shows the selected cipher detail card; Kuluu does not. Full-bag refusal and other awards remain untested.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle ochre Pell: full-bag Zeid cipher refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "artifacts/pellfull94/{ref,kuluu}/{confirm,result}.png and server readback; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and live settings: kuluu-next-f6s0.27.28.",
+   "identity": "november",
+   "reason": "Both show the inventory-full refusal after confirming Zeid’s cipher; the isolated provider retains the ochre Pell and adds no cipher in both fixtures. Other rewards and refusal conditions remain open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: withdrawal with 249 gil ends silently, item kept",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#poudoruchant-249-gil",
+   "identity": "november",
+   "reason": "Identical menus, fee prompts and silent end; gil and var unchanged."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: withdrawal with a full bag refuses with the inventory line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#poudoruchant-250-full-bag",
+   "identity": "november",
+   "reason": "Same refusal line; gil and var unchanged."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: decline the fee leaves gil and storage unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#poudoruchant-decline",
+   "identity": "november",
+   "reason": "Dialogue ends with no change in both."
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; ref-07-talk.png, ref-20-talk.png, nat-12-talk.png",
+   "reason": "Both print the single guild line with an advance arrow; Enter closes it. Trade, eligibility and award remain unprovided.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle finder greeting, signing choice and decline line (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-61..64 vs nat-61..64",
+   "reason": "Greeting, 'Sign for the moogle?' with default 'Sure.' and the decline line are identical. Accept branch untested.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: Trade starts event 1058 (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-10..15 vs nat-07..10",
+   "reason": "Both print 'Smithy Moogle : Hmmm...wait, you aren't a moogle!' with an advance arrow; trade window layout matches.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Curator Moogle event 1061 choice list presentation (synthetic provider)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-21/22/24 vs nat-22/23/24",
+   "reason": "Same text in both. The reference draws a lower-left three-row query list with a focused item card; Kuluu draws a centred white 14-row list with no card.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.10"
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: Escape at the root, category, item and fee prompts leaves gil and storage unchanged",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wr/ref/y03.png; artifacts/survey-c8a2/wr/ref/y09.png; artifacts/survey-c8a2/wr/ref/y11.png; artifacts/survey-c8a2/wr/ref/y14.png; artifacts/survey-c8a2/wr/kuluu/b02.png; artifacts/survey-c8a2/wr/kuluu/b04.png; artifacts/survey-c8a2/wr/kuluu/b06.png",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "reason": "Paired 2026-12-01; same lines, order and outcome in both clients."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted: a zone change ends an open NPC event dialogue",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case dialogue-interrupts",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case dialogue-interrupts",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Najjar: first talk story pages and shorter repeat talk",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case repeat-greeting-najjar",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case chocobo-trainer-greeting",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.7"
+  },
+  {
+   "family": "npc",
+   "scenario": "Porter Moogle: buy Moogle storage slip 01 for 1000 gil",
+   "status": "matched",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/q06.png; artifacts/survey-c8a2/wy/kuluu/p10-bought.png",
+   "reason": "Same quote, same Obtained line, gil 30000 to 29000 and slip in the bag in both. The missing Buy item card is tracked separately.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Porter Moogle: retrieve a stored Ares' mask with a free slot",
+   "status": "different",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/v03-list.png; artifacts/survey-c8a2/wy/ref/v04-ret.png; artifacts/survey-c8a2/wy/kuluu/w03-list.png; artifacts/survey-c8a2/wy/kuluu/w04-ret.png",
+   "reason": "Success line and storage state match. Reference lists 'An Ares' mask.' with the item card; Kuluu lists 'a ..' with no card.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.45"
+  },
+  {
+   "family": "npc",
+   "scenario": "Porter Moogle: Confirm storable items lists the slip's items by page",
+   "status": "different",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/v05.png; artifacts/survey-c8a2/wy/kuluu/w01-confirm.png",
+   "reason": "Reference shows 'Moogle storage slip 01 (p. 1/11)' with item rows and the card; Kuluu shows only 'Next page.' and 'Cancel.'.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.45"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: deposit five Iron Chainmail pieces and receive the claim slip",
+   "status": "matched",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/y03-done.png; artifacts/survey-c8a2/wy/kuluu/y03-done.png",
+   "reason": "Same text, five items removed and key item bit 432 set in both; only the gender token differs (kuluu-next-yxn4.41).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: retrieve a stored armor set with 100 gil is refused and keeps the claim",
+   "status": "matched",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/w07.png; artifacts/survey-c8a2/wy/kuluu/w07.png",
+   "reason": "Both print the 150 gil required line; claim, items and gil unchanged.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: decline the 150 gil fee prompt keeps the claim and gil",
+   "status": "matched",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/w11-declined.png; artifacts/survey-c8a2/wy/kuluu/w11-declined.png",
+   "reason": "Prompt 'Do you wish to pay the fee?' defaults to Not at this time; choosing it leaves claim, items and 29000 gil unchanged in both.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: pay the fee and retrieve the armor set",
+   "status": "matched",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/w13-result.png; artifacts/survey-c8a2/wy/kuluu/w13-result.png",
+   "reason": "Five Obtained lines, gil 29000 to 28850 and claim bit clear in both.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play with under 100 gil is refused with the fee line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr3-next.png; artifacts/survey-c8a2/xb/kuluu/lr3-next.png",
+   "reason": "With 99 gil both show 'One play is 100 gil, but as long as you keep paying, you can keep playing.', end the event and charge nothing. Rabao Mileon only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play states the roll and the shared running total",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-next.png; artifacts/survey-c8a2/xb/kuluu/lr1-next.png",
+   "reason": "Both show the get-rolling line, then 'You rolled a...N!' and 'The running total is now T!' in the same order and format. Rolls and totals are random draws on a total shared by every player.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
+   "status": "different",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end2.png",
+   "reason": "The reference shows the last line without a wait marker and ends the event at once: 100 gil charged and the daily flag set. Kuluu shows the last line with the wait marker and sends the event end after a second Enter, so the charge lands one key press later.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr4a-6.png; artifacts/survey-c8a2/xb/kuluu/lr4a-6.png",
+   "reason": "Both show 'Congratulations! Lady Luck has smiled on you today! Here's your 10000 gil!' and 'Obtained 10000 gil.' for a winning total (reference 403, Kuluu 402).",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 401 or 402 adds a cluster prize with its own line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr5a-8.png; artifacts/survey-c8a2/xb/kuluu/lr4a-8.png",
+   "reason": "Both show 'And for bringing the total so close to 400, here is your extra prize!' and an 'Obtained: ... cluster.' line. The cluster is a random draw.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of exactly 400 announces the bonus prize",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr6r3-8.png; artifacts/survey-c8a2/xb/kuluu/lr7k-exact-b.png",
+   "reason": "Both show 'And because your roll put the running total at exactly 400, you receive a bonus prize!'. The reference then shows 'Obtained: Translucent rock.'. Kuluu shows the full-bag line because its bag was full, so item receipt for this branch is covered by the cluster row only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total under 400 ends with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr5c-8.png; artifacts/survey-c8a2/xb/kuluu/lr6k1-6.png",
+   "reason": "Both show the same 'I'm sorry, but that's it for today's game of Lucky Roll...' line after a losing roll. The wait marker difference is scored in the event-end row.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a second visit on the same day gets the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr2-repeat.png; artifacts/survey-c8a2/xb/kuluu/lr2-repeat.png",
+   "reason": "Both show the same line with no menu after a play today. The next Vanadiel day was not reached.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gb7-spin2.png; artifacts/survey-c8a2/xb/kuluu/gb7-spin2.png",
+   "reason": "Both show the same spin lines, an 'Obtained:' line and the list again with 40 tally. Prizes are random. Chest and Habitox motion was not sampled.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gd8-after.png; artifacts/survey-c8a2/xb/kuluu/gd8-after.png",
+   "reason": "Both show 'You cannot obtain the item. Come back after sorting your inventory.' after the spin and end the event; the server holds the prize.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/ge2.png; artifacts/survey-c8a2/xb/kuluu/ge2.png; artifacts/survey-c8a2/xb/ref/ge3.png; artifacts/survey-c8a2/xb/kuluu/ge3.png",
+   "reason": "Both show 'Ya thought I threw yer prize away?! ...' and the cannot-obtain lines and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a free slot hands over the held prize",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gg3.png; artifacts/survey-c8a2/xb/kuluu/gg3.png",
+   "reason": "Both give the held item with an 'Obtained:' line and clear the hold.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox's used Special dial label reads already opened",
+   "status": "different",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc6-down6.png; artifacts/survey-c8a2/xb/kuluu/gc6-down6.png",
+   "reason": "The reference ends the label 'Special dial: 50 tally (already opened).'. Kuluu shows the literal {Choice:0} marker and both alternatives.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc7-pick.png; artifacts/survey-c8a2/xb/kuluu/gc7-pick.png",
+   "reason": "Both show the same refusal text and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle (Metalworks 237) event 1057 start line, params all 1 (reforge menu not reached) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mw-1057-p1c.png; kuluu nat-mw-1057_1_1.png",
+   "reason": "Both clients print 'The blacksmiths' guild here is huge, kupo! There's so much to learn!' for event 1057 with every parameter tried (0, 1 at each of five positions, 100). The reference never showed a reforge menu with startEvent alone, so the reforge branch is still unobserved and stays open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-59jn",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref rl-10111-111.png, rl-10111-s1..s6.png; kuluu nat-rl-s3.png, nat-rl-s6.png",
+   "reason": "Line order and text match (discovery, signing, thanks, reward), but Kuluu prints '[Mister/Miss]...Surveysevn' where the reference prints 'Mister...Surveysevr' for the same male Hume. The reward item is server-side and was not observed. needs-fix: resolve the gender choice markup.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell with an owned Echad ring (synthetic provider): the ring row stays listed and picking it says 'You can't carry any more echad rings, kupo.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_c6.png (list after refusal), p_c3.png (category menu); equipment list and refusal frames p_c4/p_c5 were overwritten by a later Coordinator capture and were inspected in session only; Kuluu events artifacts/survey-485f/w12/events.jsonl; fixture festive-moogle-owned-rare-ex-mask run B",
+   "reason": "With one red Mog Pell and the Echad ring (Rare/Ex) in the bag, both clients show the same equipment rows (Never mind., Echad ring., Trizek ring.), neither marks the owned ring, and picking Echad ring prints 'You can't carry any more echad rings, kupo. Please pick another provision.' then returns to the list with the cursor on Echad ring. Kuluu event_dialog nums were [8714,1,1,...]. List styling and the item card are scored by the existing Sparks/Pell list rows (kuluu-next-f6s0.28.5).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.5",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_d1.png, p_d2.png, p_d3.png, p_d4.png",
+   "reason_class": "needs-fix",
+   "reason": "Confirmation text 'You sure you're perfectly pleased with a trizek ring, kupo?', menu 'Well, are you?' (You know it, poet. / No, I'm not, tot., default No) and the receipt 'Obtained: Trizek ring.' match. The reference shows the Trizek ring item card above the query (Capacity point bonus +150%); Kuluu shows no card.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.34",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_f1.png, p_m7.png, p_m7c.png, p_p7a.png, p_p8a.png",
+   "reason": "Intro text, the three-row 'Lend a hand?' query (<Skedaddle away.>, A stampede, you say?, I reckon I will.), and the four tale pages are identical in both clients for fixture steps 1, 7 (p2=3) and 8 (p0=1). Probe parameters are arbitrary, not retail values.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle trade, 1058 p0=0: 'Hmmm...wait, you aren't a moogle!' then 'You show the moogle your moogle iris.' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_t3.png, p_t3b.png",
+   "reason": "Both clients print the two lines with the green item name; Kuluu key timing needed an in-range position (see kuluu-next-f6s0.63).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: Dragon Fangs reforge question and both exits (synthetic trade event 1059, p0=21540)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "Both clients named dragon fangs, opened Proceed with the reforging? with No selected, and returned to the world after either choice. Reference showed the Dragon fangs item card above chat. Kuluu omitted it. Separate item-card evidence is linked to kuluu-next-2okx. See docs/seasonal-moogle-paired-observations-20261202.md.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell: full-bag Echad ring refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "Reference and Kuluu accepted the Equipment and Echad ring choice. Both rendered the same inventory-sorting refusal with the ring name highlighted. Both retained one red Pell, all 40 occupied slots and zero Echad rings. See docs/seasonal-moogle-paired-observations-20261202.md.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_t7.png, p_t8.png, p_t9.png",
+   "reason": "Same text, same Yes./No. rows with default No in both clients; choosing Yes fades to black and returns to the world in both. Reforge result and Iris consumption are not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Coordinator Moogle (synthetic event 404, round 5): distribution line and 'How can I help you?' menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.32",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_c1.png, p_c2.png; ref rc3.png",
+   "reason": "Line 'We're currently in the process of distributing items to those who participated in Vana'Bout round 5, kupo!' and the menu rows (Check personal rewards., Receive overall rewards., View plaudit rankings.; Kuluu event options list five rows) match in the visible rows. The reference needed the character within about 1.5 yalms of the Moogle ('Target out of range.' at 2.9 yalms); Kuluu talked at 2.9.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.32",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_c4.png, p_c5.png",
+   "reason": "Same title, rows and selection behaviour in both clients; selecting 10000 EXP. shows the list again in both. The claim award is not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json cases port_san_doria_cs22, port_san_doria_cs17, lower_jeuno_cs33, northern_san_doria_cs70; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason": "Same tracks in the same order in both clients: 107, 126, 107 (cs 22, cs 70 first run); 107, 126, 159, 107 (cs 17); 239, 127, 110 (cs 33, both restore 110 not the zone-start 239). Restore lands at event end: reference 0.3-0.5 s after status returns to 0, Kuluu 0.02-0.03 s before the session closes. Rerun 2026-12-02 with matched Enter pacing: cs 70 (twice), cs 22, cs 17, cs 33 all finish in both clients with the same track lists, and cs 70 now has a complete reference half.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
+   "status": "different",
+   "bead": "kuluu-next-4srj",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case music_volume_fade_0x5d; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference ramps song 126 from -652 to -10000 (hundredths dB) over 1.73 s, holds silence 1.26 s, then song 159 starts at full 4.26 s after the fade began. Kuluu logs the 0x5D (volume 0, fade_frames 100) then the 159 change 2.11 s later with no ramp event; source applies the slot gain at once. Needs a faithful ramp (fade_frames 60 per second) and the song start after the fade. Kuluu audible ramp not measured (no volume log). Rerun 2026-12-02 cs 17: Kuluu logs 0x5D volume 0 fade_frames 100 at 39.29 s and song 159 at 42.23 s (2.9 s later); the reference script gap before the 0x5C fade is also 3.0 s (0x5D ramp start 36.84, 0x5C fade start 39.82), so only the ramp is missing.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
+   "status": "different",
+   "bead": "kuluu-next-x9qz",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case kuluu_cutscene_stuck_move_hold; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason_class": "needs-fix",
+   "reason": "In 3 of 8 Kuluu runs the event stayed open 60 to 100+ s with no dialog and the event song stuck (cs 70 log: MOVE hold 179.82 s); the reference finished the same events in 25 to 65 s. The other five Kuluu runs completed in 21 to 66 s. Related: the SMOVE arrival-budget bug kuluu-next-f6s0.18.11.8.4 can cause the same stuck-event symptom (E-C2 audit, 2026-12-02). Also related: the 0x1F early-start bug kuluu-next-f6s0.18.11.8.2 (E-C3 audit). Also possible: 0x51 zone-routine stop modeled as an actor stop, so a later 0x54 keeps waiting (kuluu-next-dwfc.3.8, E-C4). Rerun 2026-12-02 at matched pacing: no Kuluu run stayed open (0 of 7), so the stuck hold did not reproduce; completed events end 0.6 to 3.2 s earlier than the reference measured from the 0x5C onset to the restore fade start (cs 70 -1.3 and -2.6, cs 22 -0.6, cs 17 +0.7, cs 33 -3.2, cs 104 +1.0 s over 19 to 63 s). The row stays different until the stuck hold is explained.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event song onset and restore timing at matched dialog pacing: restore starts at the same point after the last dialog and the onset-to-restore span agrees (cs 70, cs 22, cs 17, cs 33)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason": "The Kuluu 0x5C restore lands within 0.1 s of the reference fade start in cs 70 (22.84 vs 22.8 s) and cs 22 (27.42 vs 27.34 s); last dialog close to restore fade start is 4.0 vs 3.9 s (cs 70) and 3.0 vs 2.9 s (cs 22). The onset-to-restore span differs by -3.2 to +1.0 s (at most 8 percent) with no fixed sign. The event song starts 1.5 s before the first dialog in the reference and 1.7 to 2.0 s before it in Kuluu (0.5 s poll). Within the 0.9 tolerance.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
+   "status": "different",
+   "bead": "kuluu-next-zm81.30",
+   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason_class": "needs-fix",
+   "reason": "On every event song change the reference ramps the old track down over about 1.03 s (-621 to -4595 hundredths dB), stops it, and starts the new track 0.19 s later at full level with no fade-in. Kuluu code fades out over 1.5 s and fades in 1.5 s (AudioFade, not measured audibly). Same shape gap as the zone change row kuluu-next-zm81.20.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason": "Both clients play 110, 127, 110, restore 110 at the end of the event, and neither runs the 0x5D 180-frame fade on this path; the onset-to-restore span is 30.0 s in the reference and 31.0 s in Kuluu. Time of day was not recorded. The other time-of-day branch is open in kuluu-next-zm81.31 (lock bundle kuluu-next-vw15).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "/logout and /attack typed during an open NPC event print message 67 and keep the event open",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.64",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the chat line over event 17 and prints 'You cannot use that command at this time.' for each; Kuluu cannot open the chat line in Dialog mode (Enter advances the event) and agent-socket commands print nothing.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass purchase with an outstanding pass: pass code, uses left and hours remaining",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.65",
+   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/g1-g33.png, kul/n5-n7.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference (Ambleon, event 710): with an outstanding pass, Purchase prints 'Your World Pass is: \"3000001103\"', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)'. An expired pass row is ignored and the 1000 gil quote and Yes/No follow; Yes issues a 10-digit code, uses left 1, 167 hours. Kuluu renders the dialog and menu, then prints 'Cutscene error: event 710 in zone 232 stalled at 0x87 (offset 60, unsupported opcode); cancelled.' Needs-fix: event interpreter gap.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow creation: name confirm, list-again loop, final dialog and quest begin",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Luto Mewrilah (Windurst). ref/r-luto1..24.png, kuluu/k-luto1..23.png",
+   "reason_class": null,
+   "reason": "Both show the name confirmation, 'Let me see the list again' loop, final dialog and quest begin with the same text; char_vars Quest[3][77]Data is 15728640 for both. Camera framing is tracked by kuluu-next-f6s0.27.43.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Tablet field entity model and name label in West Ronfaure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.36.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the Mog Tablet NPC model with a name label; Kuluu draws a yellow placeholder disc with no label. Not an intended difference."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass inviter must wait for the invitee to claim the milestone item first",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inviter-friend-first-40",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's inviter 40th-day choice menu lists Let me think, Guide beret, mandragora beret and item list I",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inviter-40-choice-pick-and-intro",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's invitee 40th-day choice menu lists Let me think, Sprout beret and item list I",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario invitee-40-choice-pick",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon refuses a Gold World Pass item when the inventory is full",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inventory-full-refusal",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's 70th-day item list shows the swimsuit pair names for the character's race",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.67",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario day-70-menu",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'a ..' for both race-specific swimsuit rows (items 14450, 15408); reference shows Hume gilet and pair of Hume trunks. Other rows match in order."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon blocks the inviter's milestone choice until the invitee has claimed it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inviter-70-gate",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Affi (Escha Zi'Tah) event 9700 introduction lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario affi-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Affi event 9701 main menu rows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario affi-9701-menu (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi (Escha Ru'Aun) event 9700 introduction lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario dremi-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi eligible main menu rows and greeting (vsScen 3)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario dremi-eligible-menu-scen3 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
+   "identity": "november",
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Both clients print 'Man' for the male character and 'Man-lady' for the female character in the 'If Man-lady want buy' line."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: Game Table talk lines, menu and manual (Lower Jeuno)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13.6",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-talk-menu-manual (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: primary roll, double up, hold fast and results lines name each seat",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-results-winner (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc) | survey-4ce9-w52 2026-12-03 (9a1e2f18): reproduced for vrScen 5 to 8; Kuluu prints empty seat names and omits the four primary-roll lines; countdown box 0:30/0:16/0:09 absent.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints empty seat names (\"'s final total is 8!\", 'The winner is !', ' holds fast.') where the reference prints Longnameone, Seat Two etc.; the 0x05D string slots and 0xB4 sub 04 are not implemented (f6s0.27.13.2). Also covers venture-double-up and venture-join-wait-start."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: join refusals (table full, not enough gil)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13.6",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-refusals (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.15.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-top-talk (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc); docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414 (Kuluu top-centre list, reference bottom-left scroller) (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: standard bottom-left event menu with 3 visible rows, scroll bar and the signal-pearl row in green. Kuluu: titled top-right window with all 6 rows, no scroll bar, no row colour. Placement, visible rows and emphasis differ, so this is outside the presentation tolerance."
+  },
+  {
+   "family": "npc",
+   "scenario": "Rendezvous Point: Call for Feliz prompt and battle level report returns to the top menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-battle-level-report (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass invitee receives the first-day item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario invitee-first-day-grant (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass inviter 40th-day grant and repeat refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario inviter-40-grant-and-repeat-refusal (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass all items received at 365 days (invitee and inviter wording)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario 365-all-received (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass 100th-day inviter menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario day-100-menu-inviter (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile); rows and order match; the reference docks the list bottom-left and Kuluu centres it, scored inside tolerance as for the 40th-day menus",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass 100th-day invitee menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario day-100-menu-invitee (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass invite limit refusal (15 people)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario invite-limit-refusal (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass party makeup changed refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario party-changed-refusal (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass invitee 40th-day repeat refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "Kuluu docs/gold-world-pass-leftover-paired-observations-20261202.json scenario invitee-40-grant-and-repeat-refusal (survey-e1c4-zz32, 3649049a) against reference text in docs/gold-world-pass-remainder-paired-observations-20261202.json (zz24, 16543735); same fixture recipe, xi-trial, pin 4cb22de1, baseline profile; lines identical",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass received refusal reports remaining days (100th day, 265 days left)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "Kuluu docs/gold-world-pass-leftover-paired-observations-20261202.json scenario 100-received-days-left (survey-e1c4-zz32, 3649049a) against reference text in docs/gold-world-pass-remainder-paired-observations-20261202.json (zz24, 16543735); same fixture recipe, xi-trial, pin 4cb22de1, baseline profile; lines identical",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: egg trade to Hantileon dialog text (trade sent by agent command)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.1",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-egg-trade-dialog (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: egg-stage Hantileon menu rows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.2",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-egg-menu-rows (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: chick-stage Hantileon menu, nine rows (10585)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.2",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-chick-menu-rows (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: hatch intro and report",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.6",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-hatch-intro-and-report (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows a different intro line and the 11189 menu, then stalls in event 823; the reference fades to black and moves to the chick stage."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: egg and chick scene model",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.7",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-egg-chick-scene-model (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu frames an adult chocobo at leg height instead of the egg or chick."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: naming flow word lists and completion",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.8",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-naming-flow (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu word list is empty, so naming cannot finish; the reference completes."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-gm-debug-route-0x9D-07 (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference debug NPC menu works; Kuluu has no 0x9D 07 route."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: set home point bind effect appearance and coarse timing (Minimum graphics, 30 FPS)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json cases.H1_set_home_point_bind_effect",
+   "reason": "Both show blue rising streaks then white orbs drifting up and out, starting about 0.5-0.8 s after confirm and ending by about 1.6-2.0 s. Kuluu orbs spread less and end sooner, inside tolerance. Saved-profile timing, sound and packets stay with kuluu-next-f6s0.20.18.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi ineligible gratuity prompt and two-row menu (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi ineligible",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi refusal line resolves the gender alternative '[big guy/Sweetie]' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
+   "identity": "november",
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Both clients print 'Whoa there, big guy!' for the male character and 'Whoa there, Sweetie!' for the female character."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi paid gratuity and 'Ask about what?' menu (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi gratuity paid",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi eligible query menu row visibility (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.17.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi eligible",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same overlay for both clients: reference shows 8 rows without the area-blessing row because gate X27 persisted from earlier 9700 runs in the session-global extension work table; Kuluu zeroes work per event and shows 9 rows (docs/dremi-query-menu-mask-research-20261202.md). The persistence is original executable behaviour, so Kuluu should match it."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sound effect 16023 plays once at Yes, at the same level",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi key item purchase: prompt, receipt and item hidden after purchase (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi purchase thanks line resolves the gender alternative \"good [sir/lady]\" (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
+   "identity": "november",
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Both clients print 'good sir' for the male character and 'good lady' for the female character."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi key item and temporary item lists: menu window placement, visible rows and scroll bar (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses the bottom-left menu window with 3 visible rows and a scroll bar; Kuluu opens a centred window titled \"Dremi\" with 11 or 15 rows."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi Ru'Aun Vorseal purchase: rows, quantities, lines, silt and reopen count (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi Vorseal return: menu, two confirmation lines and prompt (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message with 7F 35 NN then 7F 31: auto-close timer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes after NN seconds without input; Kuluu waits for Enter indefinitely."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message with 7F 35 NN: confirm skips the timer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message with 7F 36 NN mid-entry: segment split and timed append",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows part A, appends part B after NN seconds; Kuluu shows both parts at once."
+  },
+  {
+   "family": "npc",
+   "scenario": "Enter during a 7F 36 timer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.57",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores confirm during the timer; Kuluu has no timer, so confirm dismisses the whole entry (observed 0.03 s dismiss on stale dialog)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sparkle stays at the cast point while the player walks away",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.19",
+   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends the event end 0.02-0.67 s after SE 16023 starts; Kuluu ends the event before it requests the SE in all three trials."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sound effect volume and pan follow the player walking away",
+   "status": "different",
+   "bead": "kuluu-next-zm81.29",
+   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference updates volume and pan every frame during the walk; Kuluu mixes the SE once at request time."
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key offer: menu rows, order and default (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key purchase: success lines and gil debit (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the offer menu in the bottom-left menu window; Kuluu draws a centred window titled 'Shabi'."
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi offer menu: item-description pane beside the rows (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.71",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows an item-description pane with the offer menu; Kuluu shows none."
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.46",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference capitalises the article at line start; Kuluu prints 'an Orvail box key'."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle: 'Ask about which? (100 pt.)' question with 4 choices and default on the first row (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e4-r, kuluu/e3-k",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (reconfirms: Kuluu draws a 12-row centred panel headed 'blank'; reference a 3-row scroller) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the prize list and the confirm menu in a centred titled window with the title 'blank'; the reference uses the bottom-left menu window with no title."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.71",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (reconfirms: Kuluu has no item help pane) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the item description pane for the hovered prize row; Kuluu has none (menu row descriptors not modelled)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle confirm line 'Purchase 12 pinches of pungent powder for 10 points?': item name highlighted (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.84",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e6-k",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference highlights the item name in the chat line; Kuluu prints plain text."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.56",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e7-r, kuluu/e6-k",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both show quantity 0 (fixture or reference quirk), but Kuluu reads 'Purchase 0 .?': the empty item placeholder renders '.' instead of nothing."
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne default Talk (event 10007, all parameters 0): price text prints '0 gil' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.87",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne default Talk' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'For a mere 0 gil'. Kuluu prints the literal '{Num:6}'. Rows, order and title match."
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne memory recall preset 1: 'Nothing.' and 'Fellow Points.' rows, price 10 and 'You do not have enough gil.' reply (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne overlay preset 1' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne memory recall preset 4: refusal text and no menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne preset 4' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne Other Quests submenu 12941 lists all 20-21 rows to Trust (Maat) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.88",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne preset 2 and 3' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists 21 rows (masks 0) or 20 (mask 32), ending Trust (Maat). Kuluu's cursor stops near row 16, hiding the last rows."
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne memory recall row choice with a nonzero update reply: screen fades to black, the event ends with no text and the screen stays black (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.89",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne update preset 2' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs fade scheduler fdo1 (1 s to black), opcode 0x30 and EXECEND; the screen stays black. Kuluu ends the event with no black screen: it skips 0x30 and plays the end fade-in. Static detail: docs/archanne-event-10007-static-research-20261202.md (zz76, dcec933b); the trial's 'p0=0' label was swapped."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 NN narration: lines auto-advance without input at the NN-second pace",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.54",
+   "evidence": "docs/event-narration-7f34-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "n/a",
+   "reason": "Zone 234 event 1, nine 7F 34 NN lines, no input: Kuluu advances every line unprompted. Line intervals 5.60 7.60 7.60 5.60 8.44 7.59 7.90 5.60 s against reference 5.82 7.76 7.89 5.73 8.63 7.74 8.50 5.78 s (each within 0.6 s, total 55.9 s against 57.9 s, 3 percent). Same 1.6 to 2 s cumulative lead as kuluu-next-f6s0.18.47."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 NN narration: unboxed left subtitle presentation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.60",
+   "evidence": "docs/event-narration-7f34-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the nine lines as unboxed white text at the left with no prompt glyph. Kuluu draws each in the blue boxed centred window (artifacts/w17/kuluu/K7f34d-l1.png, l3, l6) with the HUD visually hidden."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 00 then bare 7F 31: the line ends without input",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Zone 234 event 32761 home point line: the reference ends the line and event with no input; Kuluu keeps the dialog open for the whole 14 s watch (auto_advance null)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 01 then bare 7F 31: the line ends after one second without input",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json#trials 7F34-NN-bare31",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Zone 236 event 70 'Incoming ship!': the reference closes the line about 0.9 s after it opens with no input; Kuluu keeps the dialog about 3.0 s until the scene ends. Zone 230 event 75 'Hmm.': the reference closes it after about 1 s; Kuluu keeps 'Enter to continue' open for over 50 s with no input."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message ending 7F 38 NN MM (crystal line): closes after its raw-tick timer and ignores Enter",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Event 30035 crystal line: the reference closes it about 3.5 to 3.7 s after it opens, with or without Enter at 1.4 to 2.6 s. Kuluu holds the dialog open for 22 s with no input (auto_advance null). Kuluu Enter handling on this line was not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event line with no prompt code: passes to the next menu without input",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.54",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "n/a",
+   "reason": "Zone 234 event 8700 help line: the reference shows the line and the home point menu 0.17 s apart (poll step); Kuluu shows the line and the menu 0.03 s apart (auto_advance 0). Neither waits for Enter."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue chat log: each 7F 36 segment is logged when it appears",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Event 6013: the reference logs part A at 0.95 s and appends part B at 2.99 s as its own segment; Kuluu logs both parts in one chat line at 1.27 s."
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 674 poem and refusal pages",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Same two pages and wording in both clients with the random flag clear and the gil flag set; no menu.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 674 deeds line with the title slot empty",
+   "status": "different",
+   "bead": "kuluu-next-mdpy",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Kuluu prints the raw token {Title:6}; the reference prints N/A, then both print an empty name after 'The deeds of'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 675 fee menu rows and Nothing",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Same pages, prompt, seven rows, default Nothing., three-row scrolling window and silent end on Nothing.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 675 bard-decides row and reply pages",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Eighth row 'Let the bard decide your title.' and the three reply pages are equal; choice index is zero-based in Kuluu.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle prize list keeps 12 rows with raw row ids ({Num:7}) and Back returns to the question",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.70",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case erudite-prize-list-num7; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/e1-e8; kuluu/e1-e8",
+   "identity": "november",
+   "reason": "Both clients list 12 prize rows ending with Back. Row 5 reads 'Purchase 12 pinches of pungent powder III for 10 points?' in both. Back returns to the 'Ask about which? (100 pt.)' question with the cursor on row 2."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case ancestry-zero-params; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/a1-a6; kuluu/a1-a6",
+   "identity": "november",
+   "reason": "Both clients print 'Welcome to the Race Change service, kupo!' then 'Please check the official website for more details regarding our service.' and end the event."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case ancestry-inspection; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/b1-b8,c1-c3; kuluu/b1-b8,c1-c3",
+   "identity": "november",
+   "reason": "With 480 on cooldown (p0 236, p5 5, p6 1) both clients print the thanks and trade-offer lines, 'Let me see if you have any.' and the ineligible-items line, then ask 'Have the moogle check?' with Yes, please and No, thank you. Yes prints 'Let's get down to business, kupo.' then 'That should cover it!'. No ends the event. The synthetic server sends no item list, so 12258 to 12261 are not compared."
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson: events 20082 to 20085 with zero params print the Records of Eminence refusal and the A.M.A.N. voucher explanation pages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.1",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case greyson-zero-params; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/g1-g4,h1-h23; kuluu/g1-g4,h1-h23",
+   "identity": "november",
+   "reason": "Three Talks print the refusal line 'Hm? Forgive me, but you'll need to come back...'. The fourth Talk starts the 'Hello, it is a pleasure to meet you' explanation of 24 pages ending 'I'm also more than happy to explain...'. Both clients print the same pages in the same order. No voucher menu appears with zero params."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: die lost at the join prints 'Someone has dropped the die down the drain!'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13.6",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-die-lost; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/v1-v4; kuluu/v1-v4",
+   "identity": "november",
+   "reason": "With vrScen 3 both clients print the talk lines, show Join table (300 gil), Leave, Read manual, and after Join print 'Someone has dropped the die down the drain! You can no longer continue playing.'."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: draw ending prints seat totals and 'The game has ended in a draw!'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-draw; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/w1-w5,x1-x9; kuluu/w1-w5,x1-x9",
+   "reason_class": "needs-fix",
+   "reason": "With vrScen 7 both clients print 'The game has ended in a draw!' and the same totals and BUST line, but Kuluu leaves the seat names empty (\"'s final total is 8!\", ' has gone BUST!') where the reference prints Longnameone and Seat Two to Four. Same defect as the winner row: 0x05D name strings and 0xB4 sub 04 are absent (f6s0.27.13.2).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: game countdown clock shown top-left from the start reply",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-countdown-clock; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/w4; kuluu/w4,w5 | survey-4ce9-w52 2026-12-03 (9a1e2f18): reproduced for vrScen 5 to 8; Kuluu prints empty seat names and omits the four primary-roll lines; countdown box 0:30/0:16/0:09 absent.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows a boxed countdown clock (0:57) at the top-left of the screen while the primary roll and Double up? query are open. Kuluu shows none. This is the 0xB4 sub 0A/0B/0C event timer window tracked in f6s0.27.13.4. Kuluu also did not show the 'primary roll is N!' lines in the visible log in this run (same missing seat-name path).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Escha - Zi'Tah Grimslight event 900 with zero params prints 'You are unable to procure anything.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case grimslight-900; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/gm1,gm2; kuluu/gm1,gm2",
+   "identity": "november",
+   "reason": "Both clients print the single line 'You are unable to procure anything.' for each Talk. No menu opens with zero params. Other parameter branches (item procurement) were not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event text: highlighted keyword runs ('new', 'original') draw in the reference highlight colour",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.84",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case keturah-keyword-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/kt1f-r; kuluu/kt1f-k",
+   "reason_class": "needs-fix",
+   "reason": "In Keturah's line 'the all new, completely original Chocobo Hot and Cold Game' the reference draws 'new' and 'original' in magenta. Kuluu draws the whole line in the base colour. Same missing text-colour run handling as the item-name highlight in yxn4.84.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: ranking board list in the PRESENTING stage (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w1r_*.png (reference), kul_events.jsonl (Kuluu event 10006 cancel).",
+   "reason_class": "needs-fix",
+   "reason": "With contest status 4 the reference Chenon menu offers View ranking board and shows a two-row list ('176 Amateur', '156 Amateur'). Kuluu auto-skips event 10006 at unsupported opcode 0xB3 and shows no board. Owner yxn4.50 covers opcode 0xB3 and the 0x04D ranking fragments.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: award history and Receive award lines (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w1r_*.png (reference), kul_events.jsonl.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows 'Number of awards won thus far' with rank counts, the contest rules line, and award lines 'Obtained: Pelican ring.' and 'Obtained 10000 gil.'. Kuluu stalls at 0xB3 and cancels event 10006, so none of these appear. Owner yxn4.50.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: trade of a qualifying fish opens event 10007 with its points and the examination lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.11",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-examination; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason": "Same event params [0,0,0,0,0,80,0,0] and the same four opening lines.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: entry registration after the examination: overwrite query, register choice, 500 gil fee and registration lines (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-registration; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the overwrite query, register and fee choices and the registration line; Kuluu cancels event 10007 at opcode 0xB3 offset 1874.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: Confirm an entry and Withdraw an entry branches (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-confirm-withdraw; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows both menu branches and their lines; Kuluu cancels event 10006 at opcode 0xB3 offset 0 before the menu.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: trade of an already ranked fish prints the refusal lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.11",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-ranked-refusal; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason": "Same event params [0,0,0,0,1,0,0,0] and the same three lines.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo title announce 0x027: message 8990 speaker prefix and 8994 title token (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-mdpy",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario title announce 0x027 (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 8990 in mode 142 with the \"Moozo-Koozo : \" speaker prefix and resolves the title in 8994 (\"Bean Cuisine Salter, a hero of our time!...\"), plus the hidden variant without a name prefix. Kuluu prints 8990 without the prefix and prints the raw {Title:0} token in 8994. Missing speaker prefix and title substitution on the 0x027 path."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: Game Table zone 245 menu rows and join refusals, vrScen 1-3 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario Venture Roll vrScen 1-3 (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "identity": "november",
+   "reason": "Talk menu rows (Join table (300 gil), Leave, Read manual) match. vrScen 1 \"The final place at the table has already been taken.\", vrScen 2 \"You do not have enough gil.\" and vrScen 3 \"Someone has dropped the die down the drain!...\" print the same text in both. vrScen 4-8 not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Beaucedine Glacier event 151 dialogue advances without input",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.93",
+   "evidence": "docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference auto-advances each line of cutscene 151; Kuluu waits for Enter on each line, so the scene runs about 3 min instead of about 65 s.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle synS 6, 8 and 10 chat lines and the 3-row main query (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 536 synS 6/8/9/10; artifacts/mixed2-w1/b536-s10-ref.png, b536-s10-nat.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle synS 9 prize list: rows and order (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 536 synS 9; artifacts/mixed2-w1/b536-s9-prizes-ref.png, b536-s9-prizes-nat.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Burning Circle entry menu rows (Beyond Infinity)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.97",
+   "evidence": "docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json; artifacts/survey-5ef9-w17/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds a third '.' row after None and Beyond Infinity (survey-5ef9-w17)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle synS 11 point total (16383 pt.), synS 6 first-visit lines and the list row 0, 1 and 8 replies and system lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystrix talk presets 1-6 and 8-10 (synS overlay): menus and dial lists (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.14",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 409 (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystrix trade presets synT 1-6: tally reply text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.14",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 409 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Rendezvous Point: fellow reply lines show the fellow name as speaker (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.98",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
+   "reason_class": "needs-fix",
+   "reason": "Reference labels the fellow's level/style reply lines 'Beatrice'; Kuluu prints the same text with speaker '???'. Speaker identity is missing information, not presentation.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle: talk without eligibility prints the welcome and website-hint lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: cancel in the picker returns to the Commands menu with no change",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: ineligible item is returned",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: eligible exchange with a full bag",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: mixed eligible and ineligible items",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Trade picker item detail race line shows gender marker",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.25",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "reason_class": "needs-fix",
+   "reason": "Reference '[Head]All ♀'; Kuluu enumerates 'Hume/Elvaan/Tarutaru/Mithra', dropping the gender restriction.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Trade picker scroll position after selecting an item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.26",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the list at the chosen item; Kuluu resets to the top. No remaster rationale.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle inspection: eligible one-item and two-item trade lists \"I can take the following\" then \"That should cover it!\"",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Same lines and item highlighting in the same order (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: valid weapon plus Moogle Iris gives event 1059, any other trade gives event 1058, with identical settle lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text and flow match (synthetic provider); Kuluu floor fall after event end is the existing movement row.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: GM warp during open event 772 before it finishes keeps the five pieces and grants no claim slip",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.1",
+   "identity": "november",
+   "evidence": "docs/item-storage-paired-observations-survey-5ef9-w78-20261204.json; artifacts/survey-5ef9-w78/{v4.png,v5.png,before.sql,after.sql}",
+   "reason": "Paired on xi-trial: after the GM warp both keep all five Fighter's pieces, 5000 gil and the key item blob unchanged, set no claim and offer no retrieval on the next talk. Disconnect before finish was not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow Points: Ajahkeem pages, menu rows, insufficient-points refusal and Are you sure prompt",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow Points: balance 0 refuses the first pick and the Currencies row shows 500 with its help text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow Points: item list shows 3 rows with a scroll bar, green names and an item help box",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference scrolls 3 rows with an item help box; Kuluu shows all 8 rows in one tall window, white names, no help box. Information (help box) is missing; same mechanism as yxn4.82.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: table wait line, double up, bust, hold fast and abort flow for vrScen 4 to 8",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: own win pays 1200 gil with the winner line; die dropped line after the roll",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: totals and the words venture roll are highlighted magenta",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference highlights totals magenta; Kuluu prints plain white. Emphasis carries information; fix with the seat-name text work.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix: shop rows, prices, grey unaffordable row, quantity picker and Buy/Cancel prompt",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.15",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Matched on the shop (synS 0); gil differs by fixture only.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix event 20070 uses a cutscene camera on the speakers",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.15.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference frames the speakers; Kuluu keeps the ordinary camera and shows a black first frame. See kuluu-next-f6s0.28.15.1.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Segment currency row (6789), its help text and the 824 award line text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.10",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text matches; colour is a separate row.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Segment award line colour (mode 127)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.10.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference white, Kuluu yellow. See kuluu-next-f6s0.27.10.2.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle (Rabao 247): talk, query rows, item list header and Gaol and Atonement sub-menu text",
+   "status": "matched",
+   "bead": "kuluu-next-jo28",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text and order match (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle exchange row asks for a quantity with the Enter number prompt",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens 'Enter number:' and returns to the item list; Kuluu prints 'Cutscene error: event 2001 in zone 247 stalled at 0x71 (offset 6407, unsupported opcode); cancelled.'",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle Gaol line names the item (Moglophones II)",
+   "status": "different",
+   "bead": "kuluu-next-jo28.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the item name; Kuluu prints ' are designed...' with the name missing.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key trade query, Purchase it and No thanks, purchase line and come-back-tomorrow line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text and flow match (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key trade query shows an item header with icon and description",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.71",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference header shows the item icon and 'A box key made by the original leader of the Order of Orvail.'; Kuluu shows only 'Shabi' as the title. Same item-description mechanism as yxn4.71.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.9",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json members 364 and 365 (pair-e364s1-*, pair-e365s3-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vsScen 1 first-visit lines, query rows and explanations (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 445 (pair-d445r-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november",
+   "reason": "Reference draws a bottom-left 3-row window with scroll bar and green item names for the prize list and the confirm prompt. Kuluu draws a centred untitled 10-row window at once with no item highlight, while the same build draws the Dremi vorseal list in the 3-row window. The item-row menu path is a residual of yxn4.82; the highlight belongs to yxn4.10 and yxn4.84.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vorseal purchase list: 3-row scrolling window, row order, Next page and page 2 (vsScen 8) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 8 (shots/d8m2.png, d8p2.png, d8p3.png, d8p4.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 10; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shiftrix (Reisenjima) vsScen 3: six introduction lines with 'Man' and the What would you like to do? menu rows (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: combat style lead-in, 'Which do you recommend?' list and acknowledgement 'Hmm. I'll try it.' (rpScen 1)",
+   "reason": "Both print the lead-in 'I'm not that interested in jobs. Give me a style of combat and I'll stick to that.', then 'Which do you recommend?' (Kuluu rows Shield style./Attacker style./Healer style.), and after the first row the acknowledgement 'Hmm. I'll try it.'; both return to 'What do you say?' with the cursor on Never mind. The reference rows of the recommend list were not read individually. Speaker label and menu placement differ and are scored in their own rows. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: headwear query 'You don't like my headwear?', 'What should I wear?' list rows and 'I'll change it, then.'",
+   "reason": "Both print the query line, then a list that starts 'Your current headwear is fine.', 'An iron mask.', 'A bone mask.' and ends 'A darksteel armet.', 'A demon helm.', 'No headwear at all.' (Kuluu lists 11 rows; reference first and last three rows read). Row 1 gives 'I'll change it, then.' and returns to 'What do you ask about?'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: fashionable equipment 'So, what do you think would suit me?', 'What equipment looks best?' rows and 'Any other suggestions?'",
+   "reason": "Both print the line, then 'What equipment looks best?' with the cursor on 'I'm not really sure.' (Kuluu rows I'm not really sure./Body./Hands./Legs./Feet./None.); Body gives 'Any other suggestions?' with the cursor on None. in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Ajahkeem event 10104 unlock scene (synS 4): 'It...it's you!' and event 10106 writer line (synS 5)",
+   "reason": "Both clients print Ajahkeem : \"It...it's you!\" for event 10104 and the same writer line 'The market is saturated with biographies...' for the 10106 path. Presets 1 to 3 (event 10105) also showed the writer line in both clients in this hold, so the exchange menu was not reached here (the w52 hold reached it). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  }
+ ]
+}

@@ -1,0 +1,667 @@
+{
+ "rows": [
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: action rows for an equipment piece",
+   "status": "different",
+   "bead": "kuluu-next-ziwc",
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-ziwc)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Item menu for an equipment piece is a styled menu with Use and Drop; Kuluu shows a plain list with Use only, so the item cannot be dropped from the menu.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: list, detail card and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Traits list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abilities list and recast box",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skills list, empty and with Combo",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Map > Wide Scan list and dots",
+   "status": "different",
+   "bead": "kuluu-next-8nzq.1",
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs",
+   "reason_class": "needs-fix",
+   "reason": "In the West Ronfaure fixture the reference lists the sampled creatures without level text and omits Planar Rift. Kuluu puts Planar Rift first and adds level suffixes. The general field admission rule still needs a reply trace.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Search > Area results",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.52",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
+   "reason": "Both list Current Area, Current Region, All Areas, then the 49 regions with visited counts in the same order, scroll five rows, open a region's zone list and return to it on Escape; Current Region sends the region's zones. Kuluu draws counts in its note slot rather than a bracket column (presentation).",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Map title text",
+   "status": "matched",
+   "bead": "kuluu-next-z9kp",
+   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp) ; Kuluu re-trial 2026-11-24 artifacts/maptitle-c7a1/map-nsdo.png at 4f1f3119 (Surveynat, zone 231, minimal-ui): help bar reads 'Northern San d'Oria' with the apostrophe, as the reference (kuluu-next-z9kp, fix from kuluu-next-ne5l)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Map > Markers list and slot menu",
+   "status": "matched",
+   "bead": "kuluu-next-z9kp",
+   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp) ; Paired trial 2026-11-24 artifacts/z9kp-c7a1/pairs (ref1 vs k1, West Ronfaure, reference 4cb22de, Kuluu 34cf56af): ten pill slots, page arrows, Mark/Markers/Change Name and Check/Delete/Change Name slot menus, inline naming, help-bar titles match; marker dot and placement cursor art in kuluu-next-rvly.21 (kuluu-next-z9kp)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: slot grid, stats column, Attack and Defense",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: slot item list for an equipped slot",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: detail card and scrolling help on hover",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: unequip and re-equip a body piece",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: Storage Options list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: items the job cannot equip shown dim",
+   "status": "different",
+   "bead": "kuluu-next-sh9s",
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists items the job cannot equip as dim rows (Onion Sword for a Monk); Kuluu leaves the Main slot list empty and draws the overview row white.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Chat log visible with the Equipment window open",
+   "status": "different",
+   "bead": "kuluu-next-smjg.6.1",
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps a shortened chat log with the Equipment window open; Kuluu hides the log.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: menu rows and help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: book list and book Options rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: set Options and editor structure",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: default macro names and bodies",
+   "status": "missing",
+   "bead": "kuluu-next-w53c",
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
+   "reason_class": "needs-fix",
+   "reason": "With no saved macro file the reference fills both rows of Book01, including Find with '/party <t> sighted!'. Kuluu opens twenty empty buttons.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: help title shows the hovered macro name",
+   "status": "different",
+   "bead": "kuluu-next-w53c",
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
+   "reason_class": "needs-fix",
+   "reason": "Reference help title shows the hovered macro name ('Find | Macro Set Book01 (#1)'); Kuluu shows 'Edit Macros'.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: book list stays drawn beside Options",
+   "status": "different",
+   "bead": "kuluu-next-w53c",
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the book list drawn beside the book Options box; Kuluu replaces the list with the Options box.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: Edit Equip. Set > Edit slot editor",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Edit opens a 16-slot equipment grid and a slot-specific item list in the reference. Kuluu prints an unimplemented Edit message.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: school menu rows, dim state and help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: spell list, help line, MP Cost and Next boxes, Options",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: spell refused inside the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-8hwe",
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october",
+   "reason_class": "needs-fix",
+   "reason": "In the Mog House the reference refuses Cure with 'You cannot use that command here.' and stays in the spell list; Kuluu opens target selection."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: Casting Time gauge during a self-cast",
+   "status": "matched",
+   "evidence": "docs/unverified-retrial-20261112.json and docs/casting-time-geometry-observations.json (reference); Kuluu 40d40721 capture artifacts/casting-time-20261130 (Lobbykone WHM99 Cure, 30 FPS, 2026-11-30)",
+   "reason": "Both show a small titled 'Casting Time' pane at the upper left during the self-cast, with a filling track and a whole percent, and remove it at resolution. Kuluu steps 2 units per 30 FPS frame against the 160-unit Cure budget (48% at about 1.4 s), the documented original rate. Kuluu draws it in owned chrome.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Conquest map and points box",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.9",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref1/rm-b.png vs nat1/rm-b.png; ref3/bas.png vs nat2/bas.png). Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-w36/n2/gust.png and artifacts/landed-cf72/s1/rm1.png against artifacts/w35-pair/ref3/bas.png and ref1/rm-b.png. Help, panel rows, panel side, crests, log under map and parchment opacity match. Regional Influence still draws empty tracks where the reference draws bar fills.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Parchment opacity (0.0587 reference vs 0.033-0.038 Kuluu), panel side, crests and help now match. Still different: Regional Influence bars (kuluu-next-zdd.23.9)."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Besieged map and status panel",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; historical menu: ref-z1/nat-z1, 2026-11-12",
+   "identity": "october",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens the titled Besieged page. Markers and status values remain unqualified or absent; the retained menu-route reference is October and needs a current same-route comparison."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Left on an expanded action-menu submenu goes back one level",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v85 and native-v216 (kuluu-next-zdd.32.27 close record, commit 24053c4); not re-run by the survey",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Compass and clock hidden while the action menu is open",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.32.28",
+   "evidence": "artifacts/zdd3228/sheet-after.png, artifacts/zdd3228/crop-log.png",
+   "identity": "november",
+   "reason": "Live paired trial with Kuluu 44781003, Port San d'Oria: with the action menu open and with Chat expanded neither client draws the compass or clock, and both return on close. Both keep a fresh log line under the menu."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Action menu Items opens the usable-items list",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.32.29",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/am2.png; docs/unverified-retrial-20261112.json",
+   "reason": "Action menu Items opens the usable list with counter (0/8 for a character with no usable items), no Options panel, as the stored reference observation.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: Edit Equip. Set list, titles and Options rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment sidebar: job, level and item level lines",
+   "status": "different",
+   "bead": "kuluu-next-xfej",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference Equipment sidebar reads 'Lv99 White Mage' and 'ILv ---/ Su 0'; Kuluu reads 'Lv 0 None' and 'ILv —'.",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment at level 99: grid, Attack, Defense, resist rows, gil",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities: six rows and the Job Traits list with help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abil. list and recast box",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: White Magic list with learned spells and help line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: target step and cast, result lines for Cure on self",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Options side box: frame, button rows and key hint",
+   "status": "matched",
+   "bead": "kuluu-next-5wwh",
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Both draw the framed box with the title on its border, the hint '+ :Sort' and the same rows. The reference draws the rows as raised pill buttons; Kuluu draws flat shared rows, the shared-Kuluu-styling decision recorded on kuluu-next-zdd.32 (presentation inside tolerance). Controller admission: kuluu-next-zdd.99.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items Options box: focus, title and help per row",
+   "status": "matched",
+   "bead": "kuluu-next-5wwh",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Framed titled box with Auto, Manual, Recycle Bin. Focus on Auto shows the help title 'Auto-sort' and 'Automatically rearrange items.' as the reference does (docs/items-auto-sort-observations.md). Focus is the shared hand cursor and orange band.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Options box: frame and rows",
+   "status": "matched",
+   "bead": "kuluu-next-5wwh",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Framed titled box with Auto and Manual and the '+ :Sort' hint in both; Auto help 'Automatically rearrange spells and songs by type.'. Row skin difference as decided on kuluu-next-zdd.32.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items Manual Sort: pick and drop a row",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Item menu rows for a field item",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.37",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.37) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
+   "reason": "Both show Use and Drop for an unequipped field item; an equipped item shows Use (w25-a1.png against ref-sh11).",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "List cursor memory on reopen",
+   "status": "different",
+   "bead": "kuluu-next-zdd.38",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.38)",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens the Items list scrolled with the cursor on the last used row; Kuluu opens at the first row each time.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Target menu Items: displayed rows and count",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.41",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json items_target_menu; frames artifacts/survey-485f/w1/ref/02_self_items.png, 04_mob_items.png against kuluu/02_self_items.png, 04_mob_items.png (reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; staged identical 16-item inventory). Self and hostile: Items 10/16 with the same ten rows and order on both; party member from the w3 reference observation.",
+   "reason": "The reference displayed three rows and Items 3/16. Kuluu displayed its larger list and Items 15/30 on a different inventory fixture. A same-inventory comparison still needs to establish the exact target filter and denominator.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abil. Asylum row icon",
+   "status": "different",
+   "bead": "kuluu-next-98ra",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-98ra)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the Asylum row icon; Kuluu does not. The shared Options hint and Manual button presentation belong to kuluu-next-5wwh.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Traits with no traits",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Horizontal Yes/No confirm ignores Up and Down",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheets ko2 and k6c (kuluu-next-ewrr.1)",
+   "reason_class": "needs-fix",
+   "reason": "In the horizontal Yes/No confirm the reference ignores Up and Down; Kuluu moves the cursor from No to Yes on Up.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Use Current: overwrite confirm with default No, then stored",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-f; Kuluu prints a 'not implemented' line",
+   "reason_class": "needs-fix",
+   "reason": "Use Current in the reference asks to overwrite, focuses No and saves the set on Yes. Kuluu prints an unimplemented Use Current message.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Options keeps the set list visible",
+   "status": "different",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-e; docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the set list visible beside Equip. Set Options; Kuluu's Options replaces the list.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Edit after Use Current: icons for stored items, X for removed slots",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; ref-sh57/es-i.png",
+   "reason_class": "needs-fix",
+   "reason": "After Use Current the reference editor shows stored item icons and red X marks for empty slots. Kuluu cannot store or open that set through the menu.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "/equipset 1 with a stored set: no error line",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-k; Kuluu prints the command error",
+   "reason_class": "needs-fix",
+   "reason": "After Use Current the reference accepts /equipset 1 silently. Kuluu cannot save the set through Use Current, and its command reports an error.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Copy and Paste with overwrite confirm",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-g, eo-i; Kuluu prints a 'not implemented' line",
+   "reason_class": "needs-fix",
+   "reason": "Copy enables Paste on another reference set, where Paste asks to overwrite with No focused. Kuluu reports Copy unimplemented, so the copied-set flow cannot start.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Delete confirm 'Truly delete this set?'",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/survey-f643-menu/keys/*-delete-{focus,request}.png, matching state files and effective-settings.json; kuluu-next-kdo9",
+   "reason_class": "needs-fix",
+   "reason": "On Set006, Delete opened 'Truly delete this set?' with No focused in the November reference. Kuluu stayed on the Delete row without a question.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Mount list is empty with the text No mounts available. when no mount is owned",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.50",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mt11.png, nat3/mt10n.png (equivalent Kuluu frame in mt1n.png)",
+   "identity": "november",
+   "reason": "Both show the empty list text and the Option box (Manual); !addkeyitem 138 (then deleted) did not populate the list in either."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Mount list with an owned mount and summoning it",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference after !addallmounts: Commands > Abilities lists Job Traits, Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command; Mount lists Chocobo, Raptor, Tiger, Crab, Red Crab, Bomb, Sheep, Morbol, Crawler, Fenrir, Beetle, Moogle with Option Sort Manual; Enter on Chocobo mounts (r5/mt2.png, mt3.png). Kuluu has the Abilities row dim, so no Mount list or summon from the menu (n2/mn2.png); remote mounted rider drawn correctly."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic > Trust list: rows, help text and target prompt",
+   "status": "matched",
+   "bead": "kuluu-next-1fs",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/u4.png, ts7.png; nat3/tn1.png",
+   "identity": "november",
+   "reason": "Both list Shantotto and Kupipi, help line Calls an alter ego of <name>., MP cost 0, and Enter shows the title Shantotto with Select target of spell. (not cast). Reference cursor opened on the second row, Kuluu on the first; summoning outcome not observed."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Options box: Auto and Manual sort choices and their help text",
+   "status": "matched",
+   "bead": "kuluu-next-98ra",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw2.png; nat3 frames ng3/ng4",
+   "identity": "november",
+   "reason": "Same two choices, help Automatically rearrange spells and songs by type., and Manual then reads Select a spell or song to move. in both; no filter choices exist in either."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic and Items Options chrome: Sort hint and button rows",
+   "status": "matched",
+   "bead": "kuluu-next-5wwh",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw1.png; pairs/ng4_*.png Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "identity": "november",
+   "reason": "Kuluu now prints the keypad plus as '+ :Sort' like the reference, with the same framed rows; pill versus flat row skin is the zdd.32 shared-styling decision."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Auto sort opens Sort list? with No focused, and Yes applies the sort",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.69",
+   "identity": "november",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/menus-cf72-w17/t2/b03-confirm.png, b05-after-yes.png, c01-confirm2.png, c02-no.png (binary 7541a733, cf72-w17 46f284ff, WHM99/BLM49, Shadenative) vs reference artifacts/survey-8409-h/ref/m17-auto-applied.png, m20-sorted.png, m22-ref-sorted-p2.png (docs/job-solo-gm-paired-observations-20261128.json case h03-magic-auto-sort). Owning Bead kuluu-next-zdd.29.69.",
+   "reason": "Auto-sort opens 'Sort list?' with No focused; Yes closes the confirm and returns to the Magic List re-sorted by type (Cure, Cure II, Cure III ... Curaga); No returns unchanged. Not covered by this row: where rank-0 spells (Paralyga, Slowga, Hastega, Silencega) sort is unobserved in the reference and tracked by kuluu-next-zdd.29.72; Kuluu shows the placeholder help 'Magic Help Message.' on Paralyga."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Manual sort places the selected spell directly and follows its identity",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28.1",
+   "identity": "november",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h02-magic-manual-sort",
+   "reason": "White Magic Options > Manual: Raise moved to the top in both."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Untargeted Commands pointer: Items hover, inventory and Chat return routes",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.32.3",
+   "evidence": "artifacts/zdd32-3-foreground-20261123/{hover-items,y590-click,click-chat,escape-world}.png and artifacts/zdd32-3-kuluu-20261123/{hover-items,click-items,items-return,click-chat,chat-return}.png",
+   "identity": "november",
+   "reason": "Both focus Items on hover and show its help. A completed activation opens inventory and Escape returns to Items. Chat opens Say and Escape returns to World. Click hit geometry and empty-world click transitions remain open in the Bead."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Self target (F1) then Enter opens the Commands menu: Chat, Magic, Abilities, Trust, Items, Trade, Check in that order",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.1",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q3_62009.png",
+   "identity": "november",
+   "reason": "Both clients list the same seven rows in the same order with Chat focused and Magic marked as a submenu; the scenario text listed Macros, which neither shows."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands menu rows show their help sentence in the title bar (for example Chat: Chat in \"tell\" mode. Press right directional button to change chat modes.)",
+   "status": "matched",
+   "evidence": "reference artifacts/parity-survey-61fc/g3/pairs/q3_62009.png; Kuluu artifacts/helpbar-fix-kuluu-20261130/01-commands.png, 02-magic-row.png, 04-commands-scale15.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-30 (kuluu-next-7m8.9.28): Kuluu draws the title and the same help sentence legibly in the bar at UI scale 1.0 and 1.5, and the sentence follows the cursor row."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Enter with no target selects a nearer player ahead and Fulchia when the nearer player is behind",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.1",
+   "evidence": "docs/nearest-target-paired-20261202.json (enter)",
+   "identity": "november",
+   "reason": "Both clients selected the nearer player ahead. Both selected Fulchia when the nearer player stood behind the character."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Enter on a target out of range prints Target out of range. and opens no menu",
+   "status": "matched",
+   "evidence": "reference artifacts/parity-survey-61fc/u1/notes.md; Kuluu artifacts/cmdmenu-retrial-kuluu-20261130/05-out-of-range-fixed.png (Trail Markings, about 30 yalms)",
+   "reason": "Both print 'Target out of range.' and open no menu when Enter confirms a distant NPC.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skills with ten learned sword skills",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.1",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "After !addallweaponskills both list Fast Blade .. Chant du Cygne in the same order with the Option/Sort/Manual box.",
+   "reason_class": null
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic > Trust list: cast the selected alter ego and display its party row",
+   "status": "matched",
+   "bead": "kuluu-next-1fs",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h01-trust-cast",
+   "identity": "november",
+   "reason": "Magic > Trust > Shantotto II: both print the cast line and her arrival speech, draw the model and nameplate, and add the party row (Shantot… 1047/808). The list returns to Magic Spells with Trust highlighted.",
+   "reason_class": null
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities Options: Sort box with Auto/Manual and Manual move of a job ability",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.70",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/live-cf72-w13/t1/h02-opt.png, i03-picked.png, i05-moved.png (binary 43f6d172, WAR99/MNK49) vs reference artifacts/survey-8409-h/ref/m05-sortopen.png, m07-boost-picked.png, m08-boost-moved.png (docs/job-solo-gm-paired-observations-20261128.json h04-ability-sort). Owning Bead kuluu-next-zdd.29.70.",
+   "identity": "november",
+   "reason": "Num+ opens the Option box with Manual Sort (help Manually rearrange abilities.), Manual then pick then destination moves the ability to the top with help Select an ability to move. The reference Job Abil. Option box has no Auto row, so Auto is moot. Default list content differs by job fixture and is tracked by kuluu-next-zdd.29.71. Persistence across relog is unobserved."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items Options header shows + :Sort at Compact 2",
+   "status": "different",
+   "bead": "kuluu-next-vyzg",
+   "evidence": "artifacts/survey-503c-t1/m-sort-header.png; observation note on case compact-previews-key-assignment",
+   "identity": "november",
+   "reason": "Reference '+ :Sort', Kuluu 'F :Sort' with Keyboard Size Compact 2 in both.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Usable-items list: item name form",
+   "status": "different",
+   "bead": "kuluu-next-zdd.114",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json items_target_menu; ref/02_self_items.png against kuluu/02_self_items.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints short log names (Hare Meat, Lethe Water, Salmon Eggs, Meat Jerky); Kuluu prints long names (Slice of Hare Meat, Bottle of Lethe Water, Serving of Salmon Eggs, Strip of Meat Jerky) and clips two of them.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Target menu: usable-item filter",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.41",
+   "evidence": "Same as the rows-and-count row; the list does not vary with self or hostile target (reference), and Kuluu agrees.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: Casting Time gauge fill rate and close at server finish (Cure self-cast, light capture)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case e/d_cast_gauge_rate; artifacts/survey-485f/w63/ref/c2_r_solo, kuluu/c2_k_solo",
+   "reason": "Both fill about 36%/s (byte 8 x 20 ticks, full 2.7 s) and close near full at the server finish.",
+   "identity": "november"
+  }
+ ]
+}

@@ -1,0 +1,544 @@
+{
+ "rows": [
+  {
+   "family": "targeting",
+   "scenario": "Target highlight on selection",
+   "status": "matched",
+   "evidence": "docs/target-highlight-retrial-20261130.json",
+   "reason": "Baseline shows the arrow with ordinary shading and no ring, as the reference does; ring and pulse stay in the enhanced profile.",
+   "identity": "october"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Escape from action menu keeps target",
+   "status": "matched",
+   "bead": "kuluu-next-pso6",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason": "For self and another player, the first Escape closed Commands and retained the selected target. A second Escape cleared it in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/check <t> on a player",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.16",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case check_player; artifacts/survey-8409-e/cases/chk-r-player; artifacts/survey-8409-e/cases/chk-k-player; kuluu-next-1yjl.43",
+   "reason": "Paired November player-target trial in both roles opens the Check window and delivers the examines-you line. The linkshell name defect is separately owned by kuluu-next-mwmc.7.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "World nameplates during another player's Commands menu",
+   "status": "matched",
+   "bead": "kuluu-next-079e",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason": "Both clients show self, peer and nearby NPC nameplates in the sampled before, open and after frames. Transitions shorter than the sampling interval remain unmeasured.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "World nameplates during Emote List and after Current Time",
+   "status": "matched",
+   "bead": "kuluu-next-079e",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case n2df_nameplates; frames artifacts/survey-8409-e/cases/n2df/, artifacts/survey-8409-e/k1/n2df-*.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "reason": "2026-11-28 paired trial: both keep own, peer and NPC nameplates with Emote List open and after Current Time at 0.4-0.55 s sampling. Kuluu's Emote List opens top right and covers one NPC label; window placement is tracked on kuluu-next-9c7g. A 100 ms transition burst is unmeasured (kuluu-next-n2df.12).",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Mouse hover over an actor shows no card on the baseline",
+   "status": "matched",
+   "evidence": "docs/pointer-hover-observations.md 'Actor hover' (reference, frames artifacts/ref-3cb8/pointer/B-20..B-27) ; Kuluu baseline build 2026-11-30 at 43f3b6d4 (card plugin absent, kuluu-render hud::presentation test the_card_joins_the_presentation_group_only_when_enhanced) ; enhanced-only card frame scratchpad hover/cap-10.png",
+   "identity": "november",
+   "reason": "Paired re-trial 2026-11-30 by mini-implement-6c30. Reference (pin 4cb22de, game 30261102_0, launcher baseline): pointer hover over NPCs, another player and the own character shows no card, name change, outline or target change. Kuluu baseline profile and build (native-window, no enhanced-entity-hover-card): the hover card plugin is not in the composition, so hover draws no card; click targeting is unchanged. The card exists only in the enhanced build (Rumoie [npc] / HP 100%, frame-sequence capture). Mob hover is unobserved on both sides."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Nameplate lettering drawn from owned scalable art at about 0.9:1",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.1",
+   "evidence": "artifacts/nameplate-c9e1/paired.json and docs/nameplate-owned-font-observations.json (reference 4cb22de baseline ref6/ref8, game 30261102_0; Kuluu eee4e693, --menu-profile baseline); kuluu-next-zqlo.1 close reason",
+   "reason": "Presentation difference inside tolerance, so matched (AGENTS.md). At 1280 Ken/Voidwatch Officer/Atmacite Refiner widths differ +2%/-7%/-0.8%, head gaps 6/7/5 vs 7/8/4 px, centres within 1 px, sharp edges at 1280 and 2560; at 2560 Ken width +5%, gap inside measurement uncertainty. Lettering comes from the owned vector face. Rescored by survey-485f 2026-12-02 after UI-C8 audit. Earlier (intentional, remaster-presentation): Kuluu draws nameplate lettering from an owned vector face instead of the reference letter cells. User direction 2026-11-12 (bd memory presentation-parity-owned-art, Bead kuluu-next-zqlo.1, AGENTS.md owned-asset rule). The Bead's paired geometry acceptance is still open.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Nameplate pass stability while standing still (Kuluu-only contract)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Kuluu nat-uv1, 2026-11-12, four 10-second clips after 2b13917; kuluu-next-qpfa comments and artifacts/parity-survey-20261111/sheets/fix-sheet.jpg",
+   "identity": "kuluu-only",
+   "reason": "No whole-layer dropout appeared in the four sampled clips. This verifies the Kuluu render-pass correction within that capture scope."
+  },
+  {
+   "family": "targeting",
+   "scenario": "F7, F8 and F10 select a target from no target",
+   "status": "missing",
+   "bead": "kuluu-next-m3lx",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "With no target, reference F7 selected self. F8 and F10 selected the nearby NPC. None of the three keys selected a target in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Tab cycle set and order after the first press",
+   "status": "different",
+   "bead": "kuluu-next-nhp9",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "From no target the reference Tab cycle visits seven different actors in seven presses; Kuluu returns to the first actor on the third press, so the set and order differ.",
+   "identity": "october"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetnpc selects the same NPC",
+   "status": "different",
+   "bead": "kuluu-next-nhp9",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference /targetnpc selected Trisvain; Kuluu selected Home Point #2 from the same spot.",
+   "identity": "october"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetnpc selects a nearby gathering point",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheet p13; Kuluu target box shows Mining Point",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Door: Enter in range opens it with no menu and releases the target",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; sheet door2 (kuluu-next-f6s0.31.2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Enter on a door in range opens it at once with no menu and releases the target; Kuluu opens a one-row 'Open' Commands menu and keeps the menu and target.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Door: Enter out of range prints a chat line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)",
+   "reason_class": "needs-fix",
+   "reason": "Out of range the reference prints 'Target out of range.' in the chat log and opens nothing; Kuluu opens the Commands menu and shows the text inside the 'Open' row with no chat line.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target box for a door: no HP bar, name wrapped at spaces",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference door target box shows 'Door: / Blacksmiths' / Guild' wrapped at spaces and no HP bar; Kuluu wraps inside a word ('Door:Blacksmi / ths' Guild') and draws an HP bar.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Server-side cursor target cleared when the HUD shows no target (Kuluu-only contract)",
+   "status": "matched",
+   "bead": "kuluu-next-dl34",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/t2.png, t3.png; kuluu-next-dl34 close note",
+   "reason": "Kuluu-only contract: with a hare selected a name-targeted Cure keeps the hare selected; after Escape clears the HUD target, a name-targeted Cure and then '!hp 0' hit the caster, the hare survived. No stale cursor target. Pinned reference confirmation is in the owning Bead.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter selects an initial target with an overlapping player and NPC",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "ref-sh103/nat-sh102 pairs/lj-e.png: Enter with no target picks the NPC in the reference and the player in Kuluu",
+   "reason_class": "needs-fix",
+   "reason": "From no target, Enter selects the NPC in the reference and the player in Kuluu. Tab ordering was not established by this capture.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Tab skips mobs claimed by a non-party player",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w6/nat2/tb11.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's first Tab selected the worm claimed by Surveytwor; the reference skips such mobs (w2 trial).",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> initial creature selection",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven",
+   "reason_class": "needs-fix",
+   "reason": "<stpc> matches; for <stnpc> the reference cursor starts on the Forest Hare and Kuluu on the Wild Sheep, so the start or order rule differs.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Lock-on with H: Target box shows 'Locked'; forward run while locked",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tl-03.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stpc> sub-target: cursor starts on self, Tab moves to the next player, Enter confirms",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh84/nat-sh84 pairs/st-sheet.png, st3.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Escape cancels a sub-target pick and leaves no target",
+   "status": "matched",
+   "bead": "",
+   "evidence": "artifacts/parity-survey-20261111/pairs/sn-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetnpc first choice",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "ref-sh80, ref-sh99 scenes",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu picks the nearest creature; the reference picked a farther one near the view centre in two scenes.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "F1 selects self",
+   "status": "matched",
+   "bead": "kuluu-next-m3lx",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/f13.png",
+   "identity": "november",
+   "reason": "Both target self with the arrow on the own party row."
+  },
+  {
+   "family": "targeting",
+   "scenario": "F2-F6 select party members in list order",
+   "status": "matched",
+   "bead": "kuluu-next-n2df.1",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/f2-crop.png; artifacts/n2df1/sheet.png; artifacts/n2df1/sheet3.png",
+   "identity": "november",
+   "reason": "Kuluu 5274a038 against the stored reference frames: with the other member as leader, F1 targets self, F2 the other member and F3 nothing, with the arrow only on the row. Kuluu also follows the drawn rows as leader and in a three-member party (F4 nothing); the reference was not run with three members."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Two-party alliance: F9 selects an own-party member and F11 selects the other leader",
+   "status": "missing",
+   "bead": "kuluu-next-m3lx",
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/al-f9.png, al-f10.png, al-f11.png, al-f11x2.png, al-f9x2.png, al-f12.png; ref2/al-*.png, nat2/al-*.png; pin 4cb22de, game 30261102_0, baseline, Kuluu ec1cc7c5",
+   "reason": "Alliance scene (party Surveyref+Surveynat, party 2 Surveyfivr+Surveyfivn via two headless Kuluu helpers, /acmd add). Reference from no target: F9 selects own party member Surveynat, F11 selects alliance party-2 leader Surveyfivr (alliance box row 1), repeated presses keep the selection; F10 and F12 select nothing in this scene. Kuluu: F9, F10 and F11 select nothing. Unobserved: three-party alliance, F11 to other alliance members.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/assist <name>: takes the engaged player's battle target",
+   "status": "matched",
+   "bead": "kuluu-next-n2df.2",
+   "evidence": "artifacts/n2df.2-c7a1/b3/b-assist-engaged3.png, artifacts/n2df.2-c7a1/b3/b-assist-notarget.png; reference per kuluu-next-n2df.2 (pin 4cb22de, baseline)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-n2df.2, fea08238): two Kuluu clients; /assist on an engaged assistee locks on (red Locked tag, orange frame) to the assistee's mob without engaging; /assist with no assistee target selects nothing and prints nothing — as the reference g2 observation. Different mob (Huge Hornet, South Gustaberg) than the reference trial."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/assist <name> when the player has no battle target",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/as1.png, artifacts/parity-survey-61fc/g2/pairs/as2.png",
+   "identity": "november",
+   "reason": "Neither client changes target or prints a line."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Auto-target after the battle target dies (Auto-target default ON)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/a2.png, artifacts/parity-survey-61fc/g2/pairs/dt2.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "With a second mob attacking, killing the battle target moved the Target box and lock to the attacker in both and auto-attack continued. Auto-target OFF not tested."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target lost when the targeted player leaves range or the zone: Target box closes",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/tl34.png, artifacts/parity-survey-61fc/g2/pairs/tl78.png",
+   "identity": "november",
+   "reason": "Each client targeting the other's character; the target is moved about 106 yalms away by '!pos' (which re-zones the mover). Both Target boxes close with no log line."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Shift+Tab cycles targets in reverse order",
+   "status": "different",
+   "bead": "kuluu-next-n2df.16",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h18-shift-tab",
+   "identity": "november",
+   "reason": "Reference Shift+Tab walks the Tab cycle backwards; Kuluu Shift+Tab keeps the target and Tab alternated two candidates.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<bt> in action commands (/check <bt>, /ma \"Dia\" <bt>) acts on the battle target",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-i-bt",
+   "identity": "november",
+   "reason": "Both act on the engaged Forest Hare.",
+   "reason_class": null
+  },
+  {
+   "family": "targeting",
+   "scenario": "<lastst> in /check and <bt>/<lastst> expansion in /echo text",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.50",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst, l-i-bt",
+   "identity": "november",
+   "reason": "Reference: /check <lastst> examines the last sub-target; /echo <bt> zz prints 'Forest Hare zz' and /echo <lastst> x prints 'Surveyref x'. Kuluu: /check <lastst> does nothing and /echo prints the tokens literally.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget outside and inside a party: lines and command errors",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget | docs/focustarget-search-paired-observations-20261201.json row_a_focustarget; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Solo refusal, party enable line and focus-off command errors match. With focus on, the reference resolves /check <ft>, keeps focus on bare /focustarget without a target (command error), and disables focus on /focustarget <name>; Kuluu errors on /check <ft>, toggles off, and re-enables respectively.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target <name>: PC names select; NPC and mob names select nothing",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.49",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
+   "identity": "november",
+   "reason": "Reference ignores Aaveleon, Signpost and Forest Hare names and selects PCs. Kuluu selects the NPC Aaveleon by name.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetpc <name> selects the named PC",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
+   "identity": "november",
+   "reason": "Reference /targetpc Surveynat selects Surveynat. Kuluu selects nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Talking to an NPC drops the target; the next confirm reselects that NPC without talking, the one after talks",
+   "status": "matched",
+   "evidence": "reference artifacts/target-talkend-mini-20261130/ (frames 10-28) and artifacts/waypoint-retrial-mini-20261130/ref/03-talk1.png ; Kuluu artifacts/target-talkend-kuluu-20261130/01-f8.png .. 05-talk2.png",
+   "reason": "Reference (pin 4cb22de, game 30261102_0, baseline; Shadecheck, Bastok Mines; Waypoint attune in Western Adoulin): talk-only, shop, choice-menu and message-only talks all drop the Target panel at the talk, keep it clear after the event, and the next Enter reselects the NPC without talking. Kuluu re-trial 2026-11-30 by mini-implement-6c30 (main b81287d2, baseline, 15 FPS, Lobbymithk with Rumoie in Southern San d'Oria, a dialogue and choice event): target id cleared at the talk and after the event, Enter reselected Rumoie with no talk, the next Enter talked. Unobserved in both: events ended by walking away or zoning, trade and key-item events.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget: focus target set and its indicator",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c02-focustarget (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "reason": "Re-trial 2026-12-01 (implement-cf72): lines and <focust> expansion now match (artifacts/w39/kul/f2-focus-on.png vs artifacts/w39/ref/rft-on.png). The <Name> label differs: Kuluu draws it at the far left edge on top of the chat log, partly hidden; the reference draws it right of the clock line, above the chat log. The reference also shows the plain target name when focus is off; Kuluu draws nothing. Follow-up kuluu-next-f6s0.59.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.59"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/check <ft> with focus on resolves the focus target and opens the check window",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c02-check-ft.png, kul e02-check-ft.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference opens the check window and prints the title line; Kuluu prints '...A command error occurred.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Bare /focustarget with no target while focus is on prints a command error and keeps focus",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c04-bare-focus.png, kul e03-bare-on.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference prints the command error and focus stays on; Kuluu prints 'Focus targeting is disabled.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget <name> while focus is on disables focus",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c05-focus-again.png, kul j0-j4; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference prints 'Focus targeting is disabled.'; Kuluu prints 'Focus targeting is enabled.' again.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Targeting: F9-F12 in a three-party alliance (own party, two allied parties)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-m3lx",
+   "identity": "november",
+   "evidence": "docs/alliance-three-client-paired-observations-20261201.json cases ref-f-keys and kuluu-f-keys; frames artifacts/survey-e1c4/wb/ref2/tF9.png tF10.png f11.png tF12.png and kuluu/nf9-nf12.png (reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha d52e6bdc, Minimum 30 FPS; 6 characters in zone 230, 2026-12-01 survey-e1c4-wb)",
+   "reason": "Reference: F11 selects the first allied-party leader, F12 the third-party leader (Target window), F10 selected the NPC A.M.A.N. Liaison, F9 selected nothing visible. Kuluu selects nothing on F9-F12; the client has no handler outside the test key driver. Kuluu could not join the alliance (no /acmd), so its keys ran solo with the allies in range."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
+   "status": "different",
+   "bead": "kuluu-next-vxne.23.1",
+   "evidence": "docs/config-targeting-paired-observations-20261202.json case A_target_expressions; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
+   "reason_class": "needs-fix",
+   "reason": "Needs-fix. Reference model brightness oscillates with period about 0.72 s and about 7 percent amplitude (hare crop 81.6 to 87.8; self 92.2 to 107.9) while an <stnpc> or <stpc> cursor is up with the option ON, and is flat OFF (80.2 +/- 0.2) and on a Tab hard target. Bit 7 of option 0x99 is set OFF. The target name label alternates in both states, so the earlier 'OFF still pulses' report was the label. Kuluu draws the arrow and Target box but no model pulse in either state.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst ground cursor for /ma \"Geo-Regen\" <st>",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/config-targeting-paired-observations-20261202.json case B_groundtargetst; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
+   "reason_class": "needs-fix",
+   "reason": "Needs-fix: reference feature absent. Reference cursor moves with the Up and Down arrows along the view axis; Left and Right rotate the camera; Escape cancels. The movement did not depend on /groundtargetst (1, 10, 50 and 100 gave identical trajectories). Kuluu prints '...A command error occurred.' for /ma \"Geo-Regen\" <st>, shows no cursor, and Up pitches the camera.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/attack <t> while engaged and bare /attack: 0x01A categories",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19.3",
+   "evidence": "docs/typed-attack-verification-20261202.json, Beaucedine Glacier case, target and self packet categories. Original November baseline and Kuluu 1e1d88bf.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst bare echoes the increment (default 10) and /gtst is an alias",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-1 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Both clients echo 10 and accept /gtst.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst argument parse: leading digits, 32-bit wrap, clamp 1..100",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.7",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-2 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference 5abc->5, 3.9->3, 4294967306->10; Kuluu gives 1 for these. Other inputs agree.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: one Ctrl+arrow tap moves the point by increment x 0.02 yalm along camera forward",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference moves 0.02/0.2/2.0 yalm at increments 1/10/100. Kuluu has no ground cursor; it shows a sub-target arrow.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: held Ctrl+arrow repeats (10, 24, 52 yalm at 0.5, 1, 2 s, increment 100, 30 FPS)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-4 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Kuluu has no ground cursor.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: Alt+arrows move the point like Ctrl+arrows; plain arrows change sub-target",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-5, gts-6 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference Alt+Up moves the point; Kuluu does not move.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: Tab retargets another entity and reseeds the point",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-8 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Kuluu Tab keeps self as the target.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: no client range clamp (74 yalm offset sent and accepted)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-10 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Kuluu cannot reach a far point without a cursor.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: movement direction follows the camera bearing",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-11 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference move angle follows an 88 degree camera turn; Kuluu has no cursor.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point snaps to sloped ground (Y offset follows terrain)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/solo-gm-targeting-paired-observations-survey-5ef9-w35-20261203.json gts-12; pin 4cb22de, game 30261102_0, baseline, Kuluu debug build, La Theine Plateau xi-trial 2026-12-03; frames under artifacts/survey-5ef9/w35/",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference 0x01A offset Y varies with distance on the hillside (+0.61, -1.56, -3.49 at 10, 20, 40 yalm) and stays -0.269 on flat ground. Kuluu has no ground cursor and refuses the cast."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.8",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3, gts-5, gts-8, gts-9 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference sends (0,0,0) unmoved and 0.2 after one tap. Kuluu sends the absolute caster position in the offset field.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst increment persists across a clean logout and relaunch",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.10",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case gts-13",
+   "reason_class": "needs-fix",
+   "reason": "Reference kept 37 in cnf.dat 0x2BC and after relaunch; Kuluu printed 10. Kuluu was closed by window close, not a menu Log Out; re-check with a menu logout when implementing kuluu-next-f6s0.37.10.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst typed while the sub-target cursor is open",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case gts-7",
+   "reason_class": "needs-fix",
+   "reason": "Reference rejects with text 123 and keeps the cursor; Kuluu opens a command menu, no message, cursor dismissed. Increment unchanged in both.",
+   "identity": "november"
+  }
+ ]
+}

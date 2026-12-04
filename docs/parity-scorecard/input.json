@@ -1,0 +1,456 @@
+{
+ "rows": [
+  {
+   "family": "input",
+   "scenario": "Mouse click targeting of an NPC",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (rb2/p02.png, nb2/p02.png, pair-p02.png: both show Target Fulchia; highlight art differs, covered by target highlight rows)",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Right-drag camera rotation",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (rb2/p03.png, nb2/p03.png, pair-p0304.png)",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Long right drag: Target bar and highlight after the drag",
+   "status": "different",
+   "bead": "kuluu-next-lg9.11",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (p03 pair; one observation)",
+   "reason_class": "needs-fix",
+   "reason": "After a 160-logical-pixel right drag, the reference no longer shows the Target bar or highlight; Kuluu retains both. The capture does not establish when they disappeared or whether the target identifier was cleared.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Scroll-wheel zoom: each notch moves the camera in or out",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz*.png, n1/wz*.png, wheel-crops.png",
+   "identity": "november",
+   "reason": "Wheel up zooms in and wheel down zooms out gradually in both clients, notch by notch, delivered by SDL wheel events (reference) and {\"wheel\":[0,y]} (Kuluu, kuluu-next-lg9.12 harness)."
+  },
+  {
+   "family": "input",
+   "scenario": "Scroll-wheel zoom: step size and far limit",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.14",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/zfar.png, znear.png; docs/camera-wheel-zoom-observations.json",
+   "identity": "november",
+   "reason": "Wheel steps 24 focal per notch with near and far clamps measured numerically on the reference (docs/camera-wheel-zoom-observations.json); Kuluu 30-notch far clamp shows the character at about 0.69 of start height, matching focal 242 of 350, and 40 notches the near clamp. The older on-screen pixel comparison is superseded by the numeric one."
+  },
+  {
+   "family": "input",
+   "scenario": "Config > Gamepad page",
+   "status": "excluded",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (g7j8.8 design: the page replaces FFXiPadConfig.exe; port addition, no original UI)",
+   "reason": "Host-only settings page, optional plugin outside the baseline.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad mapping and confirm/cancel swap with the documented controller seed",
+   "status": "different",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json; docs/reference-input-pad-consumption.json",
+   "identity": "november-virtual-gamepad",
+   "reason_class": "needs-fix",
+   "reason": "All 17 buttons and eight stick directions were delivered in both clients. Recorded differences include trigger palettes, active-window focus, logout, and autorun from rest. Reference swapping was observed; Kuluu swapping remains unverified. The seed does not establish retail defaults."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: left stick moves the actor (four directions)",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases left_x/left_y +-0.65); docs/reference-input-pad-consumption.json; not re-run by g7",
+   "identity": "november-virtual-gamepad",
+   "reason": "Scored from the implement session paired Nat11/Nat12 record (Beads lg9.13 closure; reference patched host d18fd7a2 with explicit padsin000 seed, Kuluu synthetic pad): all four left-stick directions moved the actor in both clients. Direction and speed were compared only coarsely; the seed is not a retail default (g7j8.8)."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: right stick turns the camera without moving the actor (four directions)",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases right_x/right_y +-0.65); not re-run by g7",
+   "identity": "november-virtual-gamepad",
+   "reason": "Scored from the implement session record: all four right-stick directions changed the view while the actor position stayed fixed in both clients. Axis inversion/direction not compared (lg9.5)."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: D-pad and confirm/cancel buttons navigate the main menu",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (button_cases west, south, east, dpad_*); not re-run by g7",
+   "identity": "november-virtual-gamepad",
+   "reason": "Scored from the implement session record: West opens the menu, D-pad up/down moves between rows and left/right switches pages, South opens Status, East returns, with the same outcomes in both clients under the documented controller seed. Remaining button differences (north, start, shoulders, triggers) are in the existing row Gamepad mapping and confirm/cancel swap."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse: left click on a Commands root row opens that menu",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/ms2.png, nat3/ms2n.png",
+   "identity": "november",
+   "reason": "Click on the Equipment row opened Equipment in both clients (same title, help, grid and list); clicks on buttons and the Commands list in sub-pages were not tried."
+  },
+  {
+   "scenario": "Mouse: left click on menu buttons and list rows",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc1.png mc2.png)",
+   "identity": "november",
+   "family": "input"
+  },
+  {
+   "scenario": "Mouse: right click cancels one menu level",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.15",
+   "reason": "Items > item side menu: right click (after a pointer move) cancels to the item list like the reference. Separate Equipment-list anomaly filed (right click skipped the slot grid); reference not yet observed.",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ic1.png ic3.png; artifacts/parity-survey-61fc/g9/notes.md",
+   "identity": "november",
+   "family": "input"
+  },
+  {
+   "family": "input",
+   "scenario": "Hide Windows action hides and restores the idle HUD while keeping the world visible",
+   "status": "matched",
+   "bead": "kuluu-next-n2df.10",
+   "identity": "november",
+   "evidence": "docs/hud-visibility-observations-20261122.md",
+   "reason": "Both clients suppressed chat, compass and clock, vitals, and the connection indicator on the first action and restored them on the second. A world nameplate remained. The reference used Scroll Lock and Kuluu used the controller binding, so the Kuluu keyboard path remains untested."
+  },
+  {
+   "family": "input",
+   "scenario": "Escape in the world clears the target; Escape in an open chat line clears text, then closes the line",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case escape-world; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Both clients clear the target on Escape with no menu. In an open chat line the first Escape clears the text, the second closes the line, and the target is kept."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Numpad 9 and Numpad 3 zoom the camera in and out",
+   "status": "different",
+   "bead": "kuluu-next-n2df.14",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case keyboard-zoom; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference: PageUp, Numpad 9 and Period zoom in; PageDown, Numpad 3 and Comma zoom out. Kuluu: Numpad 9 and Numpad 3 do nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: H locks on when a target is set and heals only without a target",
+   "status": "different",
+   "bead": "kuluu-next-n2df.14",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case compact2-h; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference: H with a target toggles lock-on; H without a target heals. Kuluu: H with a target heals.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "status": "different",
+   "bead": "kuluu-next-n2df.9",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case compact-keyboard-keys",
+   "identity": "november",
+   "reason": "Numpad 8/4/2/6 movement and Numpad 5 first-person toggle work at both compact sizes in the reference and do nothing in Kuluu. W/A/S/D, Q/E, I/J/K/L, arrows, zoom, V, F and - match.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 1 and Compact 2: W/A/S/D camera-relative moves, Q/E turn at Compact 2 only, I/J/K/L and arrows camera, , and . zoom, V view, F log window, - main menu",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case compact-keyboard-keys",
+   "identity": "november",
+   "reason": "Kuluu live results equal the stored reference key table (same pin and game)."
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer sprite over world and actors",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case pointer",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws an arrow sprite (ring over actors) in the frame; Kuluu draws none in internal captures.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "controller vibration output scale and summing",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
+   "reason_class": "needs-fix",
+   "reason": "Reference sums all effect sources, doubles, zeroes below 10, caps at 256, peaks at 61% motor speed and applies channel gain; Kuluu peaks at 100%, caps before distance, uses a 0.01 dead zone, ignores gain and lets the last source win. Strength and feel differ beyond tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "chat call tags pulse the controller",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json (survey-f8a8-w14, 2026-12-02, pin 4cb22de, patched xi-ref-vpad, Kuluu 3892f7add010). Reference live-observed: party <call>/<callN> and near <ncallN> give a 2 s two-burst pulse at motor 18748; <scallN> and far <ncallN> silent. Kuluu has no source or readback.",
+   "reason_class": "needs-fix",
+   "reason": "Reference pulses the pad for call tags; Kuluu does not. Needs rumble readback (kuluu-next-wuti) before a re-trial.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Config > Effects Screen shaking filter also stops controller vibration",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
+   "reason_class": "needs-fix",
+   "reason": "Reference skips effect vibration when Screen shaking is filtered; Kuluu rumble ignores the filter.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer hidden after keyboard input until the next pointer motion",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P3",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the sprite on a key press and shows it on motion; Kuluu has no sprite.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer glides to the focused menu row after a menu closes",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4",
+   "reason_class": "needs-fix",
+   "reason": "Reference sprite crosses the screen over several frames to the focused row; Kuluu has no pointer motion.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer hidden by Hide Windows (Scroll Lock) even while moving",
+   "status": "missing",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P5",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides HUD and sprite; Kuluu side not driven (key-drive cannot name ScrollLock), code hides the HUD only.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer during camera and left drags: tinted rotated arrow along the drag",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json cases P6 P7",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a blue rotated arrow; Kuluu shows none and walks on left drag.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer over a scroll-bar grip: up/down double arrow",
+   "status": "missing",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8",
+   "reason_class": "needs-fix",
+   "reason": "Reference only; Kuluu has no pointer sprite.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer drawn on the character lobby screens",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P11",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws sprite and ring at the lobby.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick direction follows the third-person X/Y Normal and Inverted setting",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (cases third-default, third-normal)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), virtual pad both clients. Third-person X and Y both Inverted (default) and both Normal. Stick right_x +1 turns the view the same way as the Right key and opposite to the Left key; right_y +1 tilts the view the same way as the Down key. Every sign flips with the setting in both clients. Mixed X/Y combinations were not run.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick direction follows the first-person X/Y Normal and Inverted setting",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (cases first-normal, first-inverted)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). First-person X and Y both Normal (default) and both Inverted, full deflection held 1.6 s. Stick direction is opposite to the Left and Up key look in both clients under both settings, and flips with the setting. Mixed X/Y combinations were not run.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick full-deflection orbit rate in third person",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default rates)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Full right_x held 0.5 s at the default chase view. Reference 91.7 and -93.8 deg/s, Kuluu -95.5 and 94.8 deg/s (keys: reference 94.6, Kuluu 95.3). Within 3 percent. Chase distance differs (reference unknown, Kuluu 4.0 at a 60 degree pitch), so the 6/distance scaling was not separated.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick small deflection (0.25 and 0.30) does not turn the third-person camera",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default dead zone)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). The reference does not move the camera at right_x 0.25 or 0.30 (axial dead zone about 0.33 of range). Kuluu turns at -6.0 deg/s at 0.25 and -12.1 deg/s at 0.30 (radial 0.20 dead zone, renormalized).",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick diagonal 0.30 per axis does not move the third-person camera",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case diag0.30)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference: no yaw or pitch change with right_x 0.30 and right_y 0.30 held 1.0 s (each axis is below its own threshold). Kuluu: yaw -19.2 deg/s and pitch +8.3 deg in the hold. At 0.40 per axis the reference turns 36.8 deg/s and Kuluu 31.3 deg/s.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick turn rate above the dead zone is linear in deflection without renormalization",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default rates)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference deg/s at 0.35, 0.40, 0.50: 32.2, 36.6, 46.1 (about 94 times deflection, starting at 0.33). Kuluu: 18.0, 23.8, 35.4 (renormalized from 0.20). First person at 0.40: reference 42 deg offset, Kuluu 27 deg; at 0.25 the reference stays 0 and Kuluu glances 6.7 deg.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Camera keys held together with the right stick",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default keys with stick)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), third person. Reference: stick right_x +1 with Left key turns left at 93.7 deg/s (key wins, no sum); with Right key 93.7 deg/s (no doubling); stick 0.25 with Left key 93.7 deg/s. Kuluu sums: Left plus stick +1 gives 0, Right plus stick +1 gives 190 deg/s, Left plus 0.25 gives 91 deg/s.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad first-person glance limit and return when the right stick is released",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (cases first-normal, first-inverted)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Full right_x reaches 106-108 deg of yaw and full right_y 80-81 deg of pitch in both clients, and the view returns to within 0.2 deg within 1.6 s of release. Kuluu 107.9/108.0 and 80.9/81.0; reference 106.3/107.3 and 79.8/79.8. Partial deflection differs (see the dead zone rows).",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Controller motors stay still during melee hits given and taken and a kill on a field mob",
+   "status": "matched",
+   "bead": "kuluu-next-6fme",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case vibration-melee)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), South Gustaberg Huge Hornets. Reference patched build 1651a8a with FFXI_RUMBLELOG: 15500 host rumble calls over a session including auto-attack hits, a critical hit, a hit taken for 1 damage and kills, all 0 0. Kuluu {query:rumble} stayed empty through the same melee. Scope is melee only; weapon skills and spells were not reached.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "pad R1 opens the Software Keyboard when Config > Misc. 4 is Full",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.9",
+   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens keypadus and takes pad text entry; Kuluu has no software keyboard.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "force feedback off stops all controller rumble calls",
+   "status": "missing",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference makes no XInputSetState calls with force feedback off (rumble log empty under the call-tag trial). Kuluu must gate every rumble request on the vibration setting (kuluu-next-6fme.1 setting gate); Kuluu output is not yet readable (kuluu-next-wuti).",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer unchanged by window focus loss and return",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-focus-loss (survey-cl3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference arrow sprite stays drawn and keeps following motion through synthetic focus lost and gained events; Kuluu draws no sprite.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer while dragging an Items row over empty world",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag (survey-cl3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a plain arrow with no carried icon over the world; Kuluu draws no sprite. The drop-target carried icon is unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Items row press-drag released over open world: press behavior and carried icon",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world",
+   "reason_class": "needs-fix",
+   "reason": "Reference: plain arrow, no carried icon, release over world does nothing and the list stays open. Kuluu: pressing the row uses the item at once (sub_target arrow) and draws no pointer sprite. The carried-icon absence matches.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over open ground and the player in the game window",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18.5",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w56-20261203.json cases os_arrow_world_empty and os_arrow_over_actor; artifacts/mouse-pointer-w56/os-crops.png and os-crops2.png (untracked). Real OS pointer via scripts/pointer_window.py, screencapture -C, both windows topmost with no occluders. Reference pin 4cb22de baseline, Kuluu target/debug/kuluu, North Gustaberg, Keyboard Size Full.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the OS arrow at every point tried, including over the player model. Kuluu shows the OS pointing hand over open ground and over the player, and the arrow only over a distant hill. Cause not traced; the hand request comes from HoveredEntity or UI hover in kuluu-render/src/cursor.rs.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over an open menu row in the focused game window",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18.5",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case menu_row_focused; artifacts/mouse-pointer-w84/menu-crops.png (untracked). Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui built 2026-12-03; Bastok Mines main menu open; real OS pointer via scripts/pointer_window.py, screencapture -C, no occluders.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the OS arrow plus an in-frame ring sprite over the Items row. Kuluu shows the OS pointing hand and no in-frame sprite. The hand request comes from UI hover in kuluu-render/src/cursor.rs; the sprite is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over the help bar and open ground while the main menu is open",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case help_bar_and_ground_with_menu; artifacts/mouse-pointer-w84/menu-crops.png, ref-m1.png, kul-m1.png (untracked). Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui built 2026-12-03; Bastok Mines main menu open; real OS pointer via scripts/pointer_window.py, screencapture -C, no occluders. The reference's in-frame sprite is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over a menu row while the game window is unfocused",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case unfocused; artifacts/mouse-pointer-w84/unfocused.png (untracked). Finder frontmost, game window topmost. Both clients show the OS arrow; the in-frame sprite difference is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon when the pointer is outside the game window",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case outside_window; artifacts/mouse-pointer-w84/outside.png (untracked). The OS owns the pointer outside the window and shows its arrow over the other application on both clients.",
+   "identity": "november"
+  }
+ ]
+}

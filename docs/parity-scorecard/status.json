@@ -1,0 +1,1124 @@
+{
+ "rows": [
+  {
+   "family": "status",
+   "scenario": "Compact 2 body turns with GM-applied effect 19",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.6",
+   "evidence": "docs/status-movement-lock-observations.md; artifacts/status-input-c79a/qe.json and kuluu-compact2.json",
+   "identity": "november",
+   "reason": "With fresh publication of GM-applied effect 19, Q and E changed body heading in both clients while horizontal position remained fixed. This covers the staged effect and Compact 2 turn admission only, not natural Sleep II, translation or rendered timing."
+  },
+  {
+   "family": "status",
+   "scenario": "Status: 13 row labels, dim state and help lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar while the menu is open",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Escape from a Status page returns to the Status list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Levels page",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Combat Skills page labels",
+   "status": "different",
+   "bead": "kuluu-next-0a68",
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68); artifacts/survey-uncharted81/ref-recheck.png; artifacts/survey-uncharted81/k-combat.png; kuluu-next-0a68.1",
+   "reason_class": "needs-fix",
+   "reason": "Current pinned reference shows Guarding 0 while Kuluu shows Guard 0 for the same Monk fixture; neighboring labels and values match in the observed frames. Relevant live Advanced pages and launch provenance were inspected; 36 numeric FX getters were not established.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Craft Skills page",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies page and row help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies 2 page and row help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity submenu and points box",
+   "status": "missing",
+   "bead": "kuluu-next-0a68",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "Unity opens a three-row submenu and a Unity Points box in the reference. Kuluu stays on the highlighted Unity row.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Play Time line",
+   "status": "different",
+   "bead": "kuluu-next-0a68",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference reported days, hours, minutes and seconds in a full sentence. Kuluu reported “Play time: 0m”. Different characters leave numerical accuracy unresolved.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Profile page",
+   "status": "different",
+   "bead": "kuluu-next-6cdn",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference Profile includes title, nation, race, home point, rank points, mastery, mentor and Monstrosity fields. Kuluu opens a panel containing only Nation and Rank.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Magic Skills page",
+   "status": "missing",
+   "bead": "kuluu-next-2mo6",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "Enter on Magic Skl. opens the reference skill grid. Kuluu keeps the enabled row selected without opening a panel.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Dim Merit Points row at level 99 without unlocks: Enter does nothing",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "status",
+   "scenario": "Status list last row label on game 30261102_0 ('Trust Ascension')",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "Paired trial 2026-11-14: reference pin 4cb22de game 30261102_0 (jwref1102/Shadecheck, Bibiki Bay) vs Kuluu 340fe6d6 on 30261102_0 (sv2nat1114/Surveytwon, Southern San d'Oria); docs/november-game-data-diff.json status_list",
+   "reason": "Both clients draw 'Trust Ascension' dim as the last Status row, reached by Up from Profile, with help 'View Faith Points and change Celestite for each alter ego type.' Kuluu reads the name and help from the install.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Solo and Target gauges: bar art, caps and MP colour",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6.1",
+   "evidence": "artifacts/zqlo7/k1-solo-target.png (from k1/c1-tp500.png) + artifacts/7m8.9.6.1/pair2.png, rg_mp495.png",
+   "reason": "Re-trial 2026-11-16: HP gauges salmon pink with two-tone rounded caps and blue-grey lost part; MP gauge pale yellow-green with pale left cap, in both (reference MP 495 of 991, Kuluu MP 120 of 229). Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline. The MP gauge sits about 2 px higher in Kuluu (kuluu-next-7m8.9.6.2), inside tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Player HP gauge aligned with the Target HP gauge",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6.1",
+   "evidence": "artifacts/zqlo7/k1-solo-target.png, artifacts/zqlo7/k3-f1.png + artifacts/7m8.9.6.1/pair2.png",
+   "reason": "Re-trial 2026-11-16: Solo and Target HP gauges share left and right edges in both; the MP gauge starts right of the HP gauge start and ends about a cap past its right end in both. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: title, text colour, size and S/R values",
+   "status": "different",
+   "bead": "kuluu-next-xgt2",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build; user report the same day (kuluu-next-xgt2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the title 'Network' on the box border while the Help bar shows and reads about S 160-190 / R 110-140 idle; Kuluu draws no title, larger arrows and text, bright green '100%' and about three times the S/R values.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status job and level after a synthetic same-zone job change",
+   "status": "different",
+   "bead": "kuluu-next-xfej",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfej)",
+   "reason_class": "needs-fix",
+   "reason": "After GM !changejob 16 99 in the same zone, reference showed BLU99; Kuluu showed Lv 0 None while HP and MP updated. This is not the Mog House Change Jobs route.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Weakness icon: remaining time under the icon",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j vs rs-p; Kuluu artifacts/status-timers-kuluu-20261130/02-effects.png (GM-staged on Lobbykone, 2026-11-30)",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 4m under Weakness at the start of a 300 s effect, as the reference's post-Raise frame. Staged with !addeffect, not by Raise; the label depends only on the published expiry.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status rows: Merit Points and Job Points enabled with the unlock key items",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d; artifacts/parity-survey-61fc/w15/pairs/st1.png and mp2.png confirm row states and Merit Points entry",
+   "reason_class": "needs-fix",
+   "reason": "With the unlock key items the reference lists Merit Points and Job Points as active rows that open their menus; Kuluu keeps both rows dim.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: Categories / Mode Switch menu and sidebar readouts",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-e.png",
+   "reason_class": "needs-fix",
+   "reason": "With the unlock and points present, the reference opened Categories and Mode Switch and showed Limit and Merit Points. Kuluu kept Merit Points dim.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: category list, points panel and descriptions",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-f, mq-g",
+   "reason_class": "needs-fix",
+   "reason": "The reference Categories view listed skill and job groups, available points, the combined cap and per-row descriptions. Kuluu could not open Categories.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: refusal outside the Mog House",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-h.png",
+   "reason_class": "needs-fix",
+   "reason": "Selecting a merit increase outdoors produced the reference Mog House refusal. Kuluu could not reach that action because its Merit Points row stayed dim.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Points: job list with dim state, capacity and job point panel",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-p.png; ref-sh90/nat-sh90 pairs/mj-a.png and mj-bc.png with the job mastery fixture",
+   "reason_class": "needs-fix",
+   "reason": "The reference listed jobs by eligibility with Capacity Points and Job Points. Kuluu kept the unlocked Job Points row dim.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status last row label 'Trust Ascension'",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "Paired trial 2026-11-14: reference pin 4cb22de game 30261102_0 (jwref1102/Shadecheck, Bibiki Bay) vs Kuluu 340fe6d6 on 30261102_0 (sv2nat1114/Surveytwon, Southern San d'Oria); docs/november-game-data-diff.json status_list",
+   "reason": "Both clients draw 'Trust Ascension' dim as the last Status row, reached by Up from Profile, with help 'View Faith Points and change Celestite for each alter ego type.' Kuluu reads the name and help from the install.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: main and support job lines and level",
+   "status": "matched",
+   "bead": "kuluu-next-u0c9",
+   "evidence": "artifacts/parity-survey-61fc/w15/notes.md (pairs/st1.png, st1-crops.png)",
+   "identity": "november",
+   "reason": "Both clients show name, 'Lv99 Scholar', 'Lv49 White Mage', ILv ---/ Su 0, same HP/MP/attributes and 'Level 99' (SCH99/WHM49). Kuluu binary kuluu-1642."
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: main job line and Level number are blue",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.9",
+   "evidence": "artifacts/parity-survey-61fc/w15/pairs/st1-crops.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws 'Lv99 Scholar' and 'Level 99' blue; Kuluu draws them white."
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: each job line fits on one line",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.5",
+   "evidence": "artifacts/ucg3.5/ (implement session, Kuluu 1be93bf1 on game 30261102_0, against the reference one-line frame of 2026-11-14; kuluu-next-ucg3.5 close reason). Not re-run by the survey: its binary kuluu-1642 predates the fix (artifacts/parity-survey-61fc/w15/notes.md).",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Mode Switch menu: EXP and Limit Points rows",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99",
+   "reason_class": "needs-fix",
+   "reason": "Mode Switch offered EXP and Limit Points in the reference. The dim Merit Points row in Kuluu prevented reaching either option.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Master Levels row dim state without the unlock",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension row without the unlock: Enter opens nothing",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png, pairs/tb5.png + notes.md",
+   "identity": "november",
+   "reason": "Enter on the dim last Status row opens no page in either client (Kuluu 16:42 build 27a2f450806fcb38)."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension row help line",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "Paired trial 2026-11-14: reference pin 4cb22de game 30261102_0 (jwref1102/Shadecheck, Bibiki Bay) vs Kuluu 340fe6d6 on 30261102_0 (sv2nat1114/Surveytwon, Southern San d'Oria); docs/november-game-data-diff.json status_list",
+   "reason": "Both clients draw 'Trust Ascension' dim as the last Status row, reached by Up from Profile, with help 'View Faith Points and change Celestite for each alter ego type.' Kuluu reads the name and help from the install.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status list: Magic Skl. enabled for a WAR main with a magic support job",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.23.2",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "WAR99/WHM49: reference draws Magic Skl. enabled, Kuluu dims it (main-job-only rule)."
+  },
+  {
+   "family": "status",
+   "scenario": "Master Levels and Trust Ascension pages with the unlocks",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w10/notes.md + artifacts/parity-survey-61fc/w7/notes.md",
+   "reason": "The trial server has no master level data or Trust Ascension unlock (no storage, no command); tracked by kuluu-next-f6s0.27.2 until an observable source exists.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icons with countdown appear for ailments and enhancements",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Ailment end lines: is no longer poisoned, paralyzed, silenced, bound, weighed down, blinded, asleep, petrified",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27 (pin 4cb22de, game 30261102_0, baseline both): poisoned, paralyzed, silenced, bound, weighed down, blinded, asleep and petrified end lines match in text, order, mode 191 and white colour for the player. Doom moved to its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Doom ending line: is no longer doomed",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.12",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json doom_end; artifacts/survey-8409-a/status/doom-ended-log.png, status/ref-chat.json, status/kuluu-events-slice.jsonl",
+   "reason": "2026-11-28 paired trial: doom removed early with !deleffect (delStatusEffect, the shared non-silent removal path; poison control matched the natural-expiry line). Both clients print 'X is no longer doomed.' mode 191, white, for self and GM issuer. Natural expiry before the KO not run.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Enhancement wears-off lines: colour and name case",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27: slow, Regen, Protect, Invisible, Sneak, Costume, Shell and Food wear-off lines match in text and case, mode 191, white glyphs.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Cast while silenced: unable to cast spells line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Doom counter lines for self and another player",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Costume: creature model for self and other players",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.35.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; re-trialled docs/survey-485f-w25-harvest-festival-observations-20261201.json case A ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason_class": "needs-fix",
+   "reason": "Costume power 31 changed both players to mandragora models in the reference. Kuluu retained both normal player models despite showing the status icon. Re-trial 2026-12-01 survey-485f-w25 with the Harvest Festival treat costume (random server-chosen model): reference draws a creature model, Kuluu draws the normal race model while showing the icon; same on the current Kuluu build.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Invisible: own character translucent, own nameplate hidden",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
+   "reason_class": "needs-fix",
+   "reason": "With Invisible the reference draws the own character translucent and hides the own nameplate; Kuluu draws the character opaque with its nameplate.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Invisible: other invisible player not drawn",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Move while bound or petrified: position held",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.4",
+   "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + notes.md",
+   "identity": "november",
+   "reason": "Both 0.00 yalms in three runs each (Kuluu 16:42 build 27a2f450806fcb38, contains 061216be plus implement WIP)."
+  },
+  {
+   "family": "status",
+   "scenario": "Move while asleep: position held",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.7",
+   "evidence": "docs/status-movement-retrial-20261116.json",
+   "identity": "november",
+   "reason": "Fresh paired trial: sleep I held position over three forward inputs in both clients. The effect was published before input."
+  },
+  {
+   "family": "status",
+   "scenario": "Turn in place while bound (body turns; no turn under sleep, petrification, stun or terror)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.7",
+   "evidence": "docs/status-movement-retrial-20261116.json",
+   "identity": "november",
+   "reason": "Fresh paired trial: A and D turned the body under bind, while sleep I, petrification, stun and terror held heading and position."
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance, food: status icons and their order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance, food: 'gains the effect of' line case and colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27: gain lines use the status table noun ('stun', 'terror', 'amnesia', 'weakness', 'encumbrance' for 177 and 259, 'Food'), mode 101 self and 111 other, white glyphs, matching the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance: 'is no longer <ailment>' wear-off lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27: 'is no longer stunned / terrorized / amnesic / weakened / encumbered' print in Kuluu and match the reference text and mode 191.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Amnesia: job ability refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-amn-ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Weakness: HP maximum reduction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Manual cancel of an enhancement: F, F to the status icons and Enter cancels without confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc2-cancel.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Manual cancel: help bar, icon cursor and focus exit after the last cancel",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.5",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc-cancel.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'Status 1/2 | Protect' without the description, hides timers, and stays focused on an empty box",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Level up and limit break: lines, effect and capped EXP",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh92/nat-sh92 pairs/lv-sheet.jpg, lw-sheet.jpg: 'Level Up !!' effect and 'attains level' line match; limit break and capped EXP not driven",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Fame and title change via GM commands: reply lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p79-titlefame-crop.png; re-trial artifacts/survey-e1c4-xr/ (kuluu/k-gm.png, ref GM frames, ref-*-log.json), ref 4cb22de game 30261102_0 baseline, Kuluu main bf04cfbf, 2026-12-01",
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-01 (survey-e1c4-xr): !addtitle 5 and !setfamelevel 0 3 each print a purple '----== SystemMessage ==----' header then 'Surveyfivr was given title 5.' / 'Set <Name>'s fame for fame area 0 (SANDORIA) to 125 (Level 3).' in mode 200 on both clients; no player line in either. Landed by a48f6432 (kuluu-next-3khw).",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Title changer NPC: title menu rows and opening line",
+   "status": "matched",
+   "evidence": "docs/title-changer-retrial-20261130.json",
+   "reason": "Both start the title menu on 'None.', label row 2 'New Adventurer.' and print the empty name slot without a marker.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Levels: rows and level columns",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Levels: job name spelling and support-job colour",
+   "status": "different",
+   "bead": "kuluu-next-gv06",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference row reads 'Puppetmaster' and the support job row is blue; Kuluu reads 'Puppermaster' and does not colour the support job row.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status rows Master Levels dim when not unlocked",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Points > job: category rows with n/20 and description",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png",
+   "reason_class": "needs-fix",
+   "reason": "Selecting an eligible job opened the reference category rows with n/20 values and descriptions. Kuluu could not reach a job category.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Master Levels screen with data",
+   "status": "excluded",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (server check: char tables hold only chars.job_master and char_stats.mlvl; no master level or exemplar storage; scripts have no master level API; locked/dim state is row Master Levels row dim state without the unlock, matched)",
+   "reason": "Trial server cannot send master level data and retail-service verification is not available.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Limit point gain line at level 99",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p102-xp-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Same text; reference cream (mode 131), Kuluu yellow; order vs GM reply reversed (kuluu-next-0x8c.3).",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Capped EXP at the level cap without Limit Breaker",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/x2.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar EXP and NEXT Level thousands comma",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/x3.png; Kuluu artifacts/triage-50cf-fin/zdd61/status.png (kuluu-next-zdd.61, 2026-11-30)",
+   "reason": "Re-trial 2026-11-30 (stored reference frame w5/ref1/x2.png, same Level 50 values): both show EXP 7,799 and NEXT Level 7,800 with HP and MP ungrouped.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Move while stunned or terrorised: position held",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.4",
+   "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + notes.md",
+   "identity": "november",
+   "reason": "Both 0.00 yalms in three runs each; free running 7.5-7.6 in both (Kuluu 16:42 build 27a2f450806fcb38)."
+  },
+  {
+   "family": "status",
+   "scenario": "Icon presence for bind, petrification, stun and terror",
+   "status": "matched",
+   "bead": "",
+   "evidence": "artifacts/parity-survey-20261111/pairs/sg-sheet.png; ref-sh107 and nat-sh106 source frames sg-7, sg-10, sg-11 and sg-28",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Gain-line effect-name case for bind, petrification, stun and terror",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "identity": "november",
+   "reason": "Paired 2026-11-27: bind, petrification, stun and terror gain lines are lowercase in both clients, mode 101/111, rendered white in a visible Kuluu chat frame."
+  },
+  {
+   "family": "status",
+   "scenario": "Signet: guard NPC (Arpevion, T.K.) grants the effect and icon",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon remaining-time label for long effects (Signet 6h)",
+   "status": "different",
+   "bead": "kuluu-next-6iaa",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (b5-20), ref1/effective-settings.json and pairs/c12d.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Signet status icon: reference draws the remaining time '6h' under the icon; Kuluu draws the icon without any time label"
+  },
+  {
+   "family": "status",
+   "scenario": "Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Sanction, Sigil and Ionis icons carry a minutes countdown under the icon",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png; Kuluu artifacts/status-timers-kuluu-20261130/02-effects.png (GM-staged on Lobbykone, 2026-11-30)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 59m under each of the three icons for 3600 s effects, as the reference."
+  },
+  {
+   "family": "status",
+   "scenario": "Asrahd’s Sanction bonus menu resolves the credit unit",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-e366m/b15 (r1/e4.png,e6.png vs n2/e4.png,e6.png); reference pin 4cb22de game 30261102_0 baseline; Kuluu HEAD 48f29599 (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 54-asr3.png (event 630 started by GM exec)",
+   "reason": "Re-trial: 'Choose a bonus for 100 credits?' with Not now./Regen./Refresh. and the preceding lines match r1/e4.png.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Points: spend a point in a category and refusal",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Status > Job Points > Warrior > category: outside the Mog House Enter prints 'That command cannot be used outside of your Mog House.' (mode 123); inside the Mog House Enter asks 'Use 1 job point to raise your \"Mighty Strikes Effect\" by one level?' Yes/No, Yes prints 'Your Mighty Strikes Effect modification has risen to level 1.' (mode 132) and the row reads 1/20 NEXT 2 P with Job Points 29/500. Kuluu Job Points row is dim in and out of the Mog House"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: inside-house Raise/Lower menu and Raise confirmation",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference opened Raise/Lower and the one-point Raise confirmation inside the Mog House. Kuluu's Merit Points row stayed dim. The attempted reference Raise returned with 12 points and no result line. Committed Raise, Lower, and insufficient points remain unpaired."
+  },
+  {
+   "family": "status",
+   "scenario": "Bind in chase view: Compact 2 Q/E turns the body in place",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.8",
+   "identity": "november",
+   "evidence": "artifacts/bind-qe-c7a1/{kuluu-qe.json,bind-vs-sleep-qe.jpg}; artifacts/status-input-c79a/qe.json",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-f6s0.35.8): Kuluu b7acf046 source (sha 27d96530...), West Ronfaure, Compact 2 chase view: Bind heading 63->250->62 bytes at fixed position (reference 1.5527->-0.186->1.551 rad), Sleep I/petrify/stun/terror hold heading in both, camera orbits in all cases."
+  },
+  {
+   "family": "status",
+   "scenario": "Compact 2 Q/E orbits the chase camera while hard locks hold body heading",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.6",
+   "identity": "november",
+   "evidence": "docs/status-movement-lock-observations.md; artifacts/status-input-c79a/{qe.json,kuluu-compact2.json,paired-compact2-qe.jpg}",
+   "reason": "Both clients orbited the camera and held position and body heading under fresh Sleep I, petrification, stun and terror publications. Unrestricted controls turned the body. Reference 4cb22de, game 30261102_0, baseline. Kuluu 10e78103, binary dc37993b, baseline menu with Compact 2 bindings."
+  },
+  {
+   "family": "status",
+   "scenario": "Raptor: show remaining minutes below the mount icon before and after a field zone line",
+   "status": "matched",
+   "reason": "Re-trial 2026-11-30: after /mount Raptor in West Ronfaure Kuluu shows 29m, as the reference; in East Ronfaure about three minutes later it shows 27m, so the remaining time carries across the zone change. Kuluu crossed by GM !pos, not the walked zone line: key-drive movement did not move the mounted character in this hidden-window run.",
+   "identity": "november",
+   "evidence": "docs/mounted-zone-transition-observations-20261122.json; Kuluu artifacts/raptor-timer-kuluu-20261130 (02-mounted, 05-east-ronfaure; b251f819, Lobbykone with the Raptor key item)"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: confirm Raise and spend one point on Max HP",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "docs/merit-spend-observations-20261122.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference accepts both confirmations, spends one point and raises Max HP to level one. Kuluu’s dim Merit Points entry prevents the action."
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: zero balance leaves the unraised Max MP category unchanged",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "docs/merit-spend-observations-20261122.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "At zero points the reference keeps the category list visible without a log line or balance change. Kuluu cannot open Categories."
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: confirm Lower without a refund",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "docs/merit-spend-observations-20261122.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference lowers Max HP from level one to zero and leaves the balance at zero. Kuluu’s category action is unavailable."
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon flashes before expiry and hides the final seconds",
+   "status": "missing",
+   "bead": "kuluu-next-ucg3.15",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference pulses the Protect icon from about 11.7 s after a 25 s add until removal and hides the label after 6 s remain. Kuluu has no pulse and counts 5..1.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icons overflow: 32-icon cap and order",
+   "status": "matched",
+   "bead": "kuluu-next-6iaa",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "With 32 GM-added effects both clients show 32 icons in the same order.",
+   "reason_class": null
+  },
+  {
+   "family": "status",
+   "scenario": "Status icons overflow: icons per row before wrapping",
+   "status": "different",
+   "bead": "kuluu-next-6iaa",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference wraps 9 icons per row; Kuluu wraps 16.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon label for effects without a server expiry (Blink '99h', Regen/Refresh '19m')",
+   "status": "different",
+   "bead": "kuluu-next-6iaa",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference labels expiry-0 effects ('99h' under Blink, '19m' under Regen and Refresh); Kuluu shows no label.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Combat Skills values after GM skill changes",
+   "status": "matched",
+   "bead": "kuluu-next-2mo6",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Same skill values on the Combat Skills page in both clients after !capallskills and !setskill.",
+   "reason_class": null
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Combat Skills capped values drawn blue",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.16",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference draws capped values (334/265/300) blue; Kuluu draws all values white.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "status",
+   "scenario": "Charm on the player blocks walking",
+   "status": "different",
+   "bead": "kuluu-next-n2df.13",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Charmed reference stays in place for 1.2 s holds in four directions; Kuluu moves 5.9-6.8 yalms per hold. Menu opens and no cast in both.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "status",
+   "scenario": "Sleep on the player: menus open and /ma is refused without a line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Both hold position in four directions, open the main and action menus, and refuse /ma Cure silently.",
+   "reason_class": null
+  },
+  {
+   "family": "status",
+   "scenario": "GM-applied petrification and stun: no grey model or stun stars",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "With !addeffect 7 or 10 neither client greys the model or draws stun stars; both hold position and open the menu.",
+   "reason_class": null
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Profile: title, rank and allegiance details with rank 6 and an earned title",
+   "status": "different",
+   "bead": "kuluu-next-6cdn",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h16-profile",
+   "identity": "november",
+   "reason": "Rank 6, title 120, Bastok: reference Profile shows title help, Nation flag, Race, Home Point, Rank 6 with Rank Points gauge, Mastery Rank, Mentor and Monstrosity group; Kuluu shows Nation Bastok and Rank 6 only.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "status",
+   "scenario": "Network percentage during settled no-input baseline",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.19",
+   "identity": "november",
+   "evidence": "artifacts/survey-network59/contact2.png; artifacts/survey-network59/samples.json; kuluu-next-ucg3.19",
+   "reason": "Paired November trial at the same staged location after 30 seconds settling: both HUDs showed 100% in 20 captures over 26.23 seconds. Separate flows and differing rates limit this to settled idle; startup, loss, delay and recovery sensitivity remain unobserved."
+  },
+  {
+   "family": "status",
+   "scenario": "Network percentage at first visible zone-loading frame",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.1",
+   "identity": "november",
+   "evidence": "artifacts/survey-network60/ref-000.png; artifacts/survey-network60/kuluu-000.png; kuluu-next-ucg3.19; docs/survey-aabd-w2-paired-observations-20261201.json",
+   "reason_class": "needs-fix",
+   "reason": "One paired November startup trial at the same staged location: first sampled in-zone loading frame shows 94% in reference and 0% in Kuluu; the next sample shows 100% in both. Zone-entry wall times differ by about 13.4 seconds and samples are 1.2–2.2 seconds apart, so exact first-paint timing and transport cause remain unqualified. Repeat the startup trial before choosing an initialization policy. Survey-aabd-w2 found net_stats 100/100 at first event; startup repeat blocked by host load, so the row stays different."
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: zero balance disables Raise on an already raised Max HP",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "identity": "november",
+   "evidence": "artifacts/survey-merit59/category.png; artifacts/survey-merit59/zero-enter.png; artifacts/survey-merit59/zero-raise.png; artifacts/survey-root-43/merit59/merit-disabled.png; kuluu-next-f6s0.23.1.1",
+   "reason_class": "needs-fix",
+   "reason": "Paired November trial with Max HP upgrade 1 and zero merits: reference opens Raise/Lower with Raise dim; activating it leaves the menu and chat unchanged. Kuluu Merit Points remains dim and cannot reach the branch. Server readback retained zero merits and one upgrade for both. Exact fixture and inputs are in kuluu-next-f6s0.23.1.1."
+  },
+  {
+   "family": "status",
+   "scenario": "Network percentage response to 18-second downstream silence",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.2",
+   "identity": "november",
+   "evidence": "artifacts/survey-network61/reference-contact.png; artifacts/survey-network61/kuluu-contact.png; artifacts/survey-network61/ref-series.json; artifacts/survey-network61/kuluu-series.json; artifacts/survey-network61/proxy-events.jsonl; artifacts/survey-network61/kuluu-proxy-events.jsonl; kuluu-next-ucg3.19; docs/survey-aabd-w2-paired-observations-20261201.json",
+   "reason_class": "needs-fix",
+   "reason": "Sequential paired November trials at the same location used the same isolated server and separate 18-second downstream UDP silence schedules. Reference stayed at 100% through +9.5 s, stepped down to 76% by +19.1 s and recovered to 100% by +25.5 s. Kuluu showed 17% at +1.9 s and 0% at +2.9 s through +18.8 s, then fluctuated. Kuluu was already variable before silence and packet counts differed, so this establishes only a bounded silence-response difference, not packet-for-packet equivalence. Survey-aabd-w2 saw send_health 0 in 91 of 200 steady samples (HUD min shows 0) against a steady 100 reference; silence trial still open."
+  },
+  {
+   "family": "status",
+   "scenario": "Miliart grants basic Allied Sigil with Bronze Ribbon",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.11",
+   "identity": "november",
+   "evidence": "artifacts/survey-u62/ref-sigil2.png; artifacts/survey-u62/ref-sigil3.png; artifacts/survey-u62/ref-sigil5.png; artifacts/survey-u62/sigil/sigil2.png; artifacts/survey-u62/sigil/sigil3.png; artifacts/survey-u62/sigil/sigil6.png; kuluu-next-f6s0.35.11",
+   "reason": "Paired November actor-bound trial with Bronze Ribbon: both show Allied Sigil and bonus-choice menus, preparation and receipt lines, and the Sigil icon after choosing No bonus. This does not cover alternate bonuses, cancellation, repeat, ineligible conditions or Ionis. Fixture and inputs are on kuluu-next-f6s0.35.11."
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: open from Status outdoors near Nomad Moogle",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "identity": "november",
+   "evidence": "artifacts/survey-uncharted61b/ref-merit-focus.png; artifacts/survey-uncharted61b/ref-merit-enter.png; artifacts/survey-uncharted61b/nomad/merit-enter.png; kuluu-next-f6s0.24.17",
+   "reason_class": "needs-fix",
+   "reason": "Paired November Mhaura trial: reference opens Categories and Mode Switch from Merit Points in Commands > Status; Kuluu stays on the focused dim Merit Points row. This is the ordinary outdoor Status route, not a Nomad root-menu service. Fixture and ordered inputs are on kuluu-next-f6s0.24.17."
+  },
+  {
+   "family": "status",
+   "scenario": "Ruth quest grants Ionis after staged Pioneer quest",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.11",
+   "identity": "november",
+   "evidence": "artifacts/survey-u62b/ref-ruth7.png; artifacts/survey-u62b/ref-ruth8.png; artifacts/survey-u62b/ionis/ruth-final.png; artifacts/survey-u62b/ionis/ruth-icon.png; kuluu-next-f6s0.35.11",
+   "reason": "Paired November actor-bound Ruth fixture; exact identities, prerequisites and inputs are recorded in kuluu-next-f6s0.35.11. Both display Ionis dialogue and icon after staged quest event; Kuluu reports effect 512. Speaker name is separately scored. The fixture does not establish normal progression or general guard eligibility."
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Mode Switch: change EXP and Limit Points modes",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "identity": "november",
+   "evidence": "artifacts/survey-u69/mode.png; artifacts/survey-u69/exp.png; artifacts/survey-u69/limit.png; artifacts/survey-u69/log-after.json; artifacts/survey-root-43/merit69/merit2.png; kuluu-next-f6s0.23.1.2",
+   "reason_class": "needs-fix",
+   "reason": "November reference trial changed server mode 1 to 0 to 1 via EXP and Limit Points, with the underline following and no new chat line. Kuluu Merit Points remained dim so Mode Switch was unreachable. Starting jobs and modes differed; Kuluu switching is not inferred."
+  },
+  {
+   "family": "status",
+   "scenario": "Miliart refuses Sigil to a character without Campaign medals",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.11",
+   "identity": "november",
+   "evidence": "artifacts/survey-u88c/ref-greeting.png; artifacts/survey-u88c/ref-refusal.png; artifacts/survey-u88c/sigil/greeting.png; artifacts/survey-u88c/sigil/refusal.png; kuluu-next-f6s0.35.11",
+   "reason": "Paired November actor-bound trial with Campaign medal key items 924–943 removed: both show Miliart’s greeting followed by the same civilian refusal. Relevant live reference settings were inspected. Bonus, repeat, cancellation and general Ionis eligibility remain separate."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+   "status": "missing",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case unity-ranking",
+   "reason": "Reference opens Ranking Information with two paged lists of rank, Unity name and points; Kuluu opens no Unity submenu, so no ranking page exists.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.21.6"
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 02, 03, 06 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither); docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference draws up to six named progress bars; a later packet replaces the earlier rows; a negative row shows its name without a bar; Mode 0xFFFE draws the bar only when Progress >= 0. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility scoreboard (0x075 Mode 0x1000): score line and two named bars",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 07, 08 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference draws two emblems around 'MScore - SScore', then 'Marchland' and 'Stronghold' bars; with SOverride the second reads 'Balamor's Adumbration' (DAT source of these strings still to find). Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective help in the top Help strip (0x075 help ids)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 09, 10, 11, 18 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither); docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference shows 'title | description' (description id + 19) once in the shared top Help strip; it stays shown until a help packet with both ids 0. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 12, 13, 15, 16 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference draws a ring of red or blue light pillars from the fence fields of every packet, whatever the flags; radius 0 removes it. Near-arc visibility and FenceRender/GateId effects not isolated. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility clear packet closes countdown and rows but keeps help",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 19 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: an all-zero 0x075 (Mode 0) closes the countdown and rows; help and gate stay because their flags (0x04/0x08) are absent. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility state clears on zone change",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 20, 21 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: after a zone change no countdown, rows, help or fence remain and the objective state reads all zero. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): reference Tank shows slots 'Lv1 Celestite (Acc.)' and '(Defense)', six-item list with Acc./Defense green and help 'Improves accuracy and magic accuracy.'; Melee Fighter six items, none green; no key item 3375 = type rows inert. Kuluu opens no window.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Trust Ascension window (category list, Tank Celestite pane) under the 0x08F fixture. Kuluu has only the Status row text; no Trust Ascension window exists in Kuluu code. Missing feature."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.70.4",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 791 (reconfirms: reference opens Alter Ego Points and the Tank page; Kuluu opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens HP/MP, Attributes, Skills; Max HP row 3/60 NEXT 4 P, header 50/1000; spend dialog defaults to No; Yes refreshes from the server 0x08E; maxed row ignores Enter. Kuluu: the enabled row opens nothing."
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json network-loss-delay (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference stays 100 % except one dip at loss 0.9 (94 to 64 in -6 steps every 3 s, then +12 to 100). Kuluu send_health swings 0-100 % at loss 0.6 and 0.9 and reads 0-67 % at 1000 ms delay."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension > Alter Ego Points outside the Mog House and the c2s 0x0C1 spend request (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.70.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json trust-ascension-aep (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Yes sends c2s 0x0C1 category 8 and the 0x08E echo refreshes the view; outside, rows are grey and Enter prints the Mog House refusal. Kuluu opens no Trust Ascension window."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension type editor from s2c 0x08F zero, probe and slots fixtures, inside and outside the Mog House (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json trust-ascension-0x08f (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference fills the type editor and Celestite list from each fixture and refuses changes outside the Mog House without a c2s 0x0C5. Kuluu opens no window."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility countdown from 0x075 shows h:mm:ss (677:52:44) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-countdown-hms (g231_count, g231_count2) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synLimbus: Limbus 0x075 time-limit box absent in Kuluu)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a top-left countdown box reading 677:52:44 (hours, white). Kuluu draws no countdown box after two injections, with and without a prior tell. Kuluu has no 0x075 decoder or HUD; the presenter must also print hours above 59:59."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility phase help strip and Phase Gauge row from 0x075 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-phase-help-rows (g231_phase) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the help strip \"Phase 1 | Perform the requisite number of skillchains!\" and a \"Phase Gauge\" progress row. Kuluu draws neither because it has no 0x075 objective HUD."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels with 0x061 unlocked: Master Levels window and left-panel M.Level, Exemplar Points and Next M.Level lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.64",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-unlocked-ref.png, m796-unlocked-nat.png, m796-unlocked-panel-nat.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 796 (reconfirms: reference opens the window, Kuluu opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens a Master Levels window on Enter and adds M.Level 10 / Exemplar Points 1,234 / Next M.Level 5,000 to the left panel; Kuluu enables the row but opens nothing and keeps Level/EXP/NEXT only.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels with 0x061 locked: row focus and help text, no window (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.64",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-locked-ref.png, m796-locked-nat.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.5",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_status_ref.png b1_status_kul.png b1_ta2_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference enables the Trust Ascension row and opens fe_main (Alter Ego Points, Tank to Support). Kuluu keeps the row dim with the same key items and level and opens no window."
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.5",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_trust-ascension-equipment-0x08f-slots_ref.png b1_fp0_ref.png b1_fp1_ref.png b1_trust-ascension-equipment-0x08f-slots_kul.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference fe_equip shows slot rows plus six Celestite rows (owned ones green); the after-register inject relabels slot 0 to Celestite (Evasion) live; the slots inject shows Support Lv1-Lv6 with locked rows dim; fp_cat shows HP/MP, Attributes and Skills with 46/1000 after the spend inject. Kuluu shows no fe_main, fe_equip or fp_cat window and the injects change nothing visible."
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference HUD stays 100% (S/R about 50 to 200). Kuluu NetStats send_health fluctuates 59 to 100 and send_bps stays about 450 B/s. Kuluu publishes two health values where the reference shows one percentage; the Kuluu HUD was not read, so the comparison is the published values."
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference falls 100 to 88, 76, then 82 in the c2s blackhole (S 50, R 0) and 94, 82, 70 in the s2c blackhole, then recovers to 100. Kuluu send_health drops to 0 in both blackholes and recv_health 95 then 74; recv_bps falls to 0."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension Celestite registration pick sends c2s 0x0C5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t1 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Mog House, fixture trust-ascension-celestite-0x08f, Tank slot 1, pick Celestite (Defense) sends one 16-byte c2s 0x0C5 (c5084001 01040000 ...); after-register inject relabels the slot. Kuluu keeps the Trust Ascension row dim, Enter does nothing, no 0x0C5. Needs the window and the request."
+  }
+ ]
+}

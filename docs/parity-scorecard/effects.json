@@ -1,0 +1,13 @@
+{
+ "rows": [
+  {
+   "family": "effects",
+   "scenario": "Little Comet releases a brief burst of sparks above the user",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.4",
+   "evidence": "artifacts/little-comet-568a/trial.json and reference-fire-frames.json/current-fire-frames.json.",
+   "identity": "november",
+   "reason": "Both clients show a bright cluster above the user that spreads and fades on the same successful item use. The verdict covers the visible burst, with audio and exact frame timing outside the trial."
+  }
+ ]
+}

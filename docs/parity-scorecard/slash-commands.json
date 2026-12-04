@@ -1,0 +1,2435 @@
+{
+ "rows": [
+  {
+   "family": "slash-commands",
+   "scenario": "/ver with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints 'version 30261102_0' in mode 191. Kuluu prints '/ver: not supported yet'.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assistj with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assiste with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/chatmode with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.58",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference reports the active Say mode as '(chatmode : /say )'. Kuluu prints '/chatmode: not supported yet'.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nominate with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "From idle, the bare command opened an empty proposal through 0x0A0 and displayed the /vote instruction. Kuluu reported that the command was unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/vote with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "The reference submitted one 0x0A1. With no poll it reported no proposal. During an empty poll it refused the choice. Kuluu reported that the command was unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/volunteer with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/random with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.3",
+   "evidence": "docs/slash-command-november-retrial-observations.json (reference r20.png); artifacts/random-e0d9/after-random.png",
+   "reason": "Re-trial 2026-11-27 (kuluu-next-1yjl.3): Kuluu 2c178b9d, minimal-ui, Bastok Mines, printed 'Dice roll! Shadenative rolls 701!' as the last log line in near-white mode 121. Reference r20.png (pin 4cb22de, game 30261102_0, baseline) shows 'Dice roll! Surveyref rolls 652!' in the same form, colour and placement.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/translate with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/macro with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/befriend with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/attack with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason": "Standing without a target in South Gustaberg, both clients stayed in the world without adding a target or chat line.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/attackoff with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/target with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetpc with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "In the solo outdoor trial, the reference returns silently with selection unchanged. Kuluu prints an unsupported warning.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetnpc with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetbnpc with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason": "With no eligible target in the staged scene, both clients retained no target and added no log line.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetopp with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "In this untargeted outdoor trial, the reference returns silently with selection unchanged. Kuluu prints an unsupported warning.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assist with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/item with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/itemsearch with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/magic with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/weaponskill with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/monsterskill with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mount with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ninjutsu with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/song with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jobability with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/pet with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bstpet with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recast with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-command-november-retrial-observations.json (November paired re-trial). Earlier October evidence: docs/slash-retrial-b-20261112.json",
+   "identity": "november",
+   "reason": "November paired outdoor trial reproduced the two command-error lines with no argument."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/returnfaith with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/returntrust with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.38",
+   "evidence": "artifacts/implement-c7a2/session/cmderr1/01-lines.png; docs/slash-command-november-retrial-observations.json",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.38): Kuluu 06ec88e2 build, artifacts/implement-c7a2/session/cmderr1/01-lines.png shows '>> /returntrust' and '...A command error occurred.' in white, as the reference in docs/slash-command-november-retrial-observations.json (pin 4cb22de, game 30261102_0, baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/heal with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sit with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sitchair with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/slash-command-november-followup-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "Standing, the reference entered the chair pose and a second command returned it to standing. While healing it printed the refusal without sending a chair request. Kuluu reported the command as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jump with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-02 w46: reference jumps in own view (Elvaan, Mithra). Kuluu prints '/jump: not supported yet' and shows no motion for a jumping reference performer.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fish with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "On dry ground both displayed “You cannot fish here.” The reference displayed it in pink and Kuluu in yellow.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dig with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/help with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.2",
+   "evidence": "docs/slash-command-november-retrial-observations.json; kuluu-next-f6s0.36.2, November passive packet trial",
+   "reason_class": "needs-fix",
+   "reason": "Outside battle the reference sent the self-directed Call for Help request and displayed the server refusal. Kuluu listed its own slash commands.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dismount with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shoot with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/check with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/checkname with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/checkparam with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/search with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.52",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "reason": "Same 8 rows, order and result line in both (r-20 vs k-20).",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/friendlist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the in-game Friend List window without adding a chat line. Kuluu stays in the world and reports the command as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blacklist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the Blacklist window without adding a chat line. Kuluu stays in the world and reports the command as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mutelist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /mutelist as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/playtime with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints elapsed character playtime in days, hours, minutes and seconds in mode 139. Kuluu reports /playtime as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/clock with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.2",
+   "evidence": "docs/slash-command-november-retrial-observations.json, paired outdoor /clock; earlier October comparison in docs/command-sweep-20261111.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference /clock prints the Vana'diel date, moon phase and Earth time lines and changes no HUD; Kuluu toggles its clock widget and prints '/clock: hidden'.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/keyitem with no argument, outdoors",
+   "status": "matched",
+   "evidence": "docs/slash-command-november-retrial-observations.json row /keyitem (reference r25.png: menu evitem, empty log) ; Kuluu re-trial 2026-11-30 scratchpad kicmd/01-keyitem.png and 04-back-root.png at 63301945",
+   "reason": "Paired re-trial 2026-11-30 by mini-implement-6c30: reference half reused (pin 4cb22de, game 30261102_0, launcher baseline; same as the current pin). Kuluu main 63301945, target/debug, baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk standing outdoors in Southern San d'Oria (reference fixture: South Gustaberg; the command does not depend on the zone). /keyitem opens the Key Items window on Temporary Key Items with no chat line, as the reference evitem with an empty log; one Escape returns to the world (October trial result). Opening from Commands keeps its caller stack.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/quest with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the Quests window (quest00) without adding a chat line. Kuluu opens no window and reports /quest as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mission with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the Missions window (miss00) without adding a chat line. Kuluu opens no window and reports /mission as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/map with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/regionmap with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-zdd.109",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png). Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-w36/n2/gust.png and artifacts/landed-cf72/s1/rm1.png against artifacts/w35-pair/ref3/bas.png and ref1/rm-b.png. Parchment through-fraction 0.0587 reference vs 0.033-0.038 Kuluu (artifacts/landed-w36/alpha.py); Bastok, San d'Oria, beastmen, Jeuno crest classes, log under map, panel side agree. Still different: the reference opens on Balance of Power at the first sample (docs/slash-command-empty-fixture-observations.json), Kuluu on Regional Control.",
+   "reason_class": "needs-fix",
+   "reason": "Parchment, crests, log under the map and panel side now match. Still different: the reference opens the panel on Balance of Power at the first sample and Kuluu opens Regional Control (kuluu-next-zdd.109). Windurst crest unpaired.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/besiegemap with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens the Besieged page with status headings. Reference markers and populated status content remain absent or unqualified in the current Kuluu capture.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/campaignmap with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens Campaign and shows pending help. The reference front and stronghold markers are absent from the Kuluu capture.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/colonizationmap with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens Colonization but omits marker labels and shows a blank Bayld value where the reference fixture shows 0. The outdoor zones differ, so exact framing remains unqualified.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/supportdesk with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partycmd with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason": "The bare command in a solo party left both clients in the world without a new log line.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/alliancecmd with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference executes the bare command silently in the solo outdoor fixture. Kuluu reports /alliancecmd as unsupported. Argument-bearing alliance actions need their own fixture.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/join with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/decline with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/automove with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/slash-command-november-followup-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference stayed stationary and silent from rest. When started while walking, movement continued after W was released and an opposing S tap stopped it. Kuluu reported the command as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/follow with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lockon with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-rpig",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "Without a target the reference stays silent. Kuluu reports that the command is unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/invite with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json",
+   "reason_class": "needs-fix",
+   "reason": "Bare /invite in the solo outdoor fixture returns silently in the reference. Kuluu reports /invite as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/autogroup with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json",
+   "reason_class": "needs-fix",
+   "reason": "Bare /autogroup in the solo outdoor fixture returns silently in the reference. Kuluu reports /autogroup as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recruit with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json",
+   "reason_class": "needs-fix",
+   "reason": "Bare /recruit in the solo outdoor fixture returns silently in the reference. Kuluu reports /recruit as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recruitlist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /recruitlist as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyrequestcmd with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json",
+   "reason_class": "needs-fix",
+   "reason": "Bare /partyrequestcmd in the solo outdoor fixture returns silently in the reference. Kuluu reports /partyrequestcmd as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/anonymous with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/displayhead with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hidefaith with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hidetrust with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/emotefaith with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/emotetrust with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/autotarget with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/online with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/away with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hide with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/names with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ignorepet with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ignorefaith with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ignoretrust with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/areaeffect with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/itemsearch-multicontainer-observations-20261122.json",
+   "reason": "Both clients returned silently on the outdoor Solo fixture. A Kuluu dispatch control confirmed that showtp on and off changed and restored the Solo numeral. Two-member visibility, high-TP color and relaunch persistence have their own sampled rows.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/slash-command-november-retrial-observations.json; docs/storage-retrial-20261112.json (October)",
+   "reason": "Both clients opened Mog Safe directly and showed item details without adding a chat line. Item contents reflected the individual characters.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/locker with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/storage with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/satchel with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sack with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/case with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe2 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe3 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe4 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe5 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe6 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe7 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe8 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recycle with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank2 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mailbox with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/remodel with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/garden with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/furcc with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layoutctrl with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/statusparty with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/focustarget with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-command-november-retrial-observations.json (November paired re-trial). Earlier October evidence: docs/slash-retrial-b-20261112.json",
+   "identity": "november",
+   "reason": "November paired outdoor trial reproduced the two command-error lines with no argument."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/statustimer with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/groundtargetst with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetcharaeffect with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jobmasterdisp with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/quarry with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.24",
+   "evidence": "docs/slash-command-november-retrial-observations.json, /quarry; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "reason_class": "needs-fix",
+   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/scout with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.24",
+   "evidence": "docs/slash-command-november-retrial-observations.json, /scout; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "reason_class": "needs-fix",
+   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sprint with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.24",
+   "evidence": "docs/slash-command-november-retrial-observations.json, /sprint; artifacts/parity-survey-f643-commands/scope-check/observations.private.json. October resting sweep: docs/command-sweep-20261111.json.",
+   "reason_class": "needs-fix",
+   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/seacom with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/seacomup with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/yellsw with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assistjsw with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assistesw with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mentor with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blockaid with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blockhelp with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/battlebgm with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bellsw with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mutebgm with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mutese with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lockstyle with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.38",
+   "evidence": "artifacts/implement-c7a1-lock/{ref1,nat1}/10-sequence.png; docs/slash-command-november-retrial-observations.json followup_trials[0]",
+   "reason": "Paired re-trial 2026-11-21 (kuluu-next-1yjl.38): reference ref1 (pin 4cb22de, game 30261102_0, launcher baseline) and Kuluu nat1 (9dd44446 source, minimal-ui) both print 'Style lock mode is disabled.' in pale-yellow mode 121; Kuluu flat (255,255,218) vs reference vertical gradient judged within tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lockstyleset with no argument, outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.38",
+   "evidence": "artifacts/implement-c7a1-lock/ref1/10-sequence.png and nat1/{10-sequence,11-refusals,12-after-wait}.png; docs/slash-command-november-retrial-observations.json followup_trials[0]",
+   "reason": "The November outdoor trial shows the enabled line and cooldown refusal in both clients. The reference trace also records the mode-4 request and no request on refusal. Kuluu packet behavior is outside this comparison.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lastsynth with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "With no synthesis history, the reference prints 'You cannot perform this action because no synthesis history exists.' Kuluu reports /lastsynth as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/timestamp with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/guide with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.9",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /guide as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/primer with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.9",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /primer as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bell with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/point with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bow with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/salute with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/kneel with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/laugh with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cry with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/no with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nod with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wave with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/goodbye with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/welcome with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/joy with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cheer with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/clap with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/praise with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/smile with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/poke with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/slap with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/stagger with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sigh with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/comfort with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/surprised with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/amazed with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/stare with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blush with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/angry with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/disgusted with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/muted with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/doze with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/panic with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/grin with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance1 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance2 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance3 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance4 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/think with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fume with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/doubt with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sulk with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/psych with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/huh with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shocked with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hurray with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/toss with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/aim with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/slash-command-november-retrial-observations.json, /aim; October MNK1 sweep in docs/command-sweep-20261111.json.",
+   "reason_class": "needs-fix",
+   "reason": "In the November standing solo trial, the reference prints 'Failed to execute command.' and Kuluu prints 'readies his weapon.'. The October MNK1 trial separately recorded the same wording without a ranged weapon.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jobemote with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/acmd with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The bare alliance alias is silent in the solo outdoor reference fixture. Kuluu reports /alliancecmd as unsupported. The positive add and breakup observations use two led parties.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ae, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ag with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The bare autogroup alias is silent in the solo outdoor reference fixture. Kuluu reports /autogroup as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/aj, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/aoe, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blist with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference alias opens Blacklist without a new chat line. Kuluu opens no window and reports /blacklist as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bmap, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens the Besieged page with status headings. Reference markers and populated status content remain absent or unqualified in the current Kuluu capture.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breakli, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breaklinkshell, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cm with no argument, solo outdoors with /say selected",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference chat-mode alias reports '(chatmode : /say )'. Kuluu reports /chatmode as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cmap, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens Campaign and shows pending help. The reference front and stronghold markers are absent from the Kuluu capture.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/colmap, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens Colonization but omits marker labels and shows a blank Bayld value where the reference fixture shows 0. The outdoor zones differ, so exact framing remains unqualified.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/deliverybox, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/echo survey line, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/em tests the list., outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/emote tests the list., outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/flist with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference alias opens the in-game Friend List without a new chat line. Kuluu opens no window and reports /friendlist as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/helpdesk, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/inv, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The bare invite alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/invisible, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/l2 hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
+   "reason_class": "needs-fix",
+   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshell hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
+   "reason_class": "needs-fix",
+   "reason": "The November reference echoed the slot 1 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshell2 hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
+   "reason_class": "needs-fix",
+   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshell2mes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshellmes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/localsettings, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ls2mes with no argument and slot 2 empty",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With slot 2 empty, the reference reported that no linkshell item was equipped. Kuluu displayed an unsupported-command line. Packet behavior is outside this paired observation.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lsmes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makeli, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makeli2, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkpearl, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkshell, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the bare command produced a two-line command error in the reference and sent no command packet. Kuluu reported the command as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkshell2, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/me tests the list., outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/message, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mlist with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /mutelist as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/party hello, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/pcmd, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/playlog with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference playtime alias reports days, hours, minutes and seconds in mode 139. Kuluu reports /playtime as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/prcmd, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The bare party-request alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/propose, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "reason_class": "needs-fix",
+   "reason": "The bare alias shares the proposal request. From idle it opens a poll. During the empty poll it closed voting and reported eight zero counts. Kuluu reported that /nominate was unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/rec, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The bare recruiting alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/rlist with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /recruitlist as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/rmap, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/f1.png; docs/conquest-region-november-observations.json",
+   "reason": "/rmap outdoors in West Ronfaure opens the Conquest map: help line 'This region is under the control of the beastmen.', Regional Control and Influence boxes, Conquest Points box, Ronfaure highlighted; matches docs/conquest-region-november-observations.json. Escape return and refresh not re-driven.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/say hello, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sc, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/scu, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sea with no argument, solo outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.52",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "reason": "Same 5 rows and result line; Escape returns to the world in both (r-14, r-18 vs k-14, k-18).",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sendpost, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/servmes with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sh hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shout hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/smes with no argument, solo outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference server-message alias replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/unity hello, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/slash-retrial-b-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/vol, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/yell hello, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.19",
+   "evidence": "docs/command-sweep-20261111-b.json",
+   "reason_class": "needs-fix",
+   "reason": "The October reference shows the local area-qualified line 'Surveyref[NSandOria]: hello'. Kuluu reports /yell as unsupported. The November South Gustaberg run reproduced the local echo and added an area refusal, so it does not establish delivery.",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/yl hello, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Compass and clock hidden while a storage command window is open",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.27.16",
+   "evidence": "artifacts/zdd2716/sheet-sack.png",
+   "reason": "Live paired trial 2026-11-16, Port San d'Oria, baseline: with /sack open neither client draws the compass or the clock, and both return after Escape.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip <slot> \"item\" with the item held",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "evidence": "Reference ref-sh5 (artifacts/parity-survey-20261111/pairs/f5.png); Kuluu artifacts/implement-c7a2/session/equip2/02-range-log-name.png, 03-main-sub.png",
+   "reason": "Kuluu 8f2675d6: range with Willow Fishing Rod and ammo with Little Worm both equip and print the same notice as the reference. Main, sub, head, ring1 and body were also checked. This supersedes the generic missing-notice row from the Troll Gun and Bronze Bullet trial in artifacts/parity-survey-61fc/w2/notes.md.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/item on an unusable item: refusal line",
+   "status": "matched",
+   "evidence": "docs/item-named-command-retrial-20261130.json",
+   "reason": "Both print Unable to use item. for an owned item that cannot be used on self.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip with an item that is already equipped prints nothing",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "evidence": "Reference ref-sh25 (sheet q24); Kuluu artifacts/implement-c7a2/session/equip2/01-range.png and events.jsonl",
+   "reason": "Kuluu 8f2675d6: /equip range \"Willow Fishing Rod\" with the rod already worn printed nothing, as in ref-sh25.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset 1 with no set stored: echo and command error line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; pairs/eq-a",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recast \"<ability>\" with an argument: remaining time line",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference '/recast Berserk' after Berserk prints '[Berserk] 4:37' (mode 121); Kuluu prints '/recast: not supported yet'"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo showtp in a two-member party at 999, 1000, 1999, 2000, 2999 and 3000 TP",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6.5",
+   "evidence": "artifacts/partyinfo-568a/r-member-*.png (reference); artifacts/7m8.9.6.6-c7a1/relaunch3/l-t999.png, k-member-{1000,1999,2000,2999,3000}.png, k-members-sheet.png (Kuluu b3ad4d7a)",
+   "reason": "Re-trial 2026-11-22 after b3ad4d7a: two Kuluu clients, leader at 3000 TP with showtp on, member at 999/1000/1999/2000/2999/3000. Member numeral grey at 999 and blue from 1000 through 3000; leader row blue at 3000; same row order and layout as the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo showtp on, solo logout and same-character relaunch",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6.6",
+   "evidence": "artifacts/partyinfo-568a/r-pre-logout.png, r-relaunch.png (reference); artifacts/7m8.9.6.6-c7a1/relaunch1/pre-logout-on.png, relaunch2-crop.png, relaunch3-crop.png (Kuluu e4a10ed9)",
+   "reason": "Re-trial 2026-11-22 after e4a10ed9: same character and settings directory; showtp on, clean shutdown, relaunch shows the numeral before any command, as in the reference; after showtp off and relaunch it stays hidden. Cross-character scope remains unmeasured on both sides.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo showtp off/on visibility on both rows in a two-member party",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6.4",
+   "evidence": "artifacts/partyinfo-568a/{r,k}-{enabled,disabled}.png",
+   "reason": "Both hid both numerals with off and restored current values with on. See the disabled and enabled frame pairs.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo witness with the solo numeral disabled",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6.4",
+   "evidence": "artifacts/partyinfo-568a/{r,k}-{initial,invalid}.png",
+   "reason": "Neither client displayed a reply or enabled the numeral for the unrecognized word. See initial and invalid frame pairs.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Typed /macro book and set change the held palette and wrap sampled positive numbers",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.6",
+   "identity": "november",
+   "evidence": "artifacts/macro-command-568a/matrix.json and kuluu-next-1yjl.11.6",
+   "reason_class": "needs-fix",
+   "reason": "The reference changes books and sets independently and wraps positive inputs at 40 books or 10 sets. Kuluu kept Book01 set 1 in the sampled cases. Both reject zero without changing the selection."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell C4 delivers the same performance note to a nearby listener",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "artifacts/dream-bell-568a/trial.json, paired ref/k packet captures and ref-c6-chat.json.",
+   "identity": "november",
+   "reason": "Both deliver motion 73 with listener parameter 0. The comparison covers action delivery, outside of waveform or acoustic timing."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell with no pitch defaults to C4",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "artifacts/dream-bell-568a/trial.json, paired ref/k packet captures and ref-c6-chat.json.",
+   "identity": "november",
+   "reason": "The reference issues its default note request and the listener receives the C4 event. The paired Kuluu command sends no observable note to the listener.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell C6 rejects an out-of-range pitch",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "artifacts/dream-bell-568a/trial.json, paired ref/k packet captures and ref-c6-chat.json.",
+   "identity": "november",
+   "reason": "The reference prints a command error and sends no note request. Kuluu sends the note and the listener receives parameter 24.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell 1 and /bell 8 preserve their legacy note assignments",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "artifacts/dream-bell-568a/trial.json and paired legacy1, legacy8 and a3plus captures.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference listener receives parameters 0 and 7 for 1 and 8. On the same fixture Kuluu produces no note for 1 and delivers parameter 2 for 8."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Equipped Dream Bell: /bell A3+ performs the official sharp-note spelling",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "artifacts/dream-bell-568a/trial.json and paired legacy1, legacy8 and a3plus captures.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference emits a note request and the listener receives parameter 24. Kuluu produces no performance for this spelling."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell sound switch: /bellsw on and /bellsw off announce the new setting",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "artifacts/dream-bell-568a/trial.json and r-ref-sw-off.png/k-k-sw-off.png.",
+   "identity": "november",
+   "reason": "Both display the enabled and disabled notices in order. Sound audibility after the change was outside the comparison."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/check <t> on a selected player: title line, examines line and Check window",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.43",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case check_player; frames artifacts/survey-8409-e/cases/chk-r-player, chk-k-player (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Both print \"X's title: New Adventurer\", the target sees 'Y examines you.', and the Check window opens, in both roles. Linkshell name text differs (kuluu-next-mwmc.7)."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/item \"Scroll of Cure IV\" <me> uses the scroll by name",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.47",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h23-item-name",
+   "identity": "november",
+   "reason": "/item \"Scroll of Cure IV\" <me>: reference uses the scroll; Kuluu prints '...A command error occurred.' Numeric /item works.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Abbreviations /a, /as, /c, /cn, /mo, /ms, /ta, /ws and /u behave as their primary commands",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-e-abbreviations, l-b-target-name",
+   "identity": "november",
+   "reason": "/a engages; /c examines; /cn and /as are silent; /mo and /ms print the command error; /ws prints 'You can only use that command during battle.'; /u prints the line and 'You are not participating in Unity chat.'; /ta <PC> targets.",
+   "reason_class": null
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin, /so and /ma with a spell the job cannot cast: command error",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.51",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-e-abbreviations",
+   "identity": "november",
+   "reason": "Reference: '...A command error occurred.' Kuluu: 'Surveynat cannot cast Utsusemi: Ichi.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/h outdoors: Call for Help refusal",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.2",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-e-abbreviations",
+   "identity": "november",
+   "reason": "Reference: 'You cannot call for help at this time.' Kuluu prints its help listing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/? with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.52",
+   "identity": "november",
+   "evidence": "docs/slash-question-observation-20261129.json; artifacts/survey-uncharted77/ref-after.png; artifacts/survey-uncharted77/kul-after.png; kuluu-next-1yjl.52",
+   "reason_class": "needs-fix",
+   "reason": "Paired November West Ronfaure trial: reference prints 277 individual command spellings in table order and chat mode 157; Kuluu prints grouped descriptions and extension guidance. Kuluu executable SHA256 05d7b5255a5cc3f7976f2f39ba6d24b67ae975ffc8b5f19e7d48fce39ceb6502 has unestablished source provenance; recapture from a verified build before implementation closure."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breaklinkshell by the shell owner: bare, unknown name and member name",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-bl1.png; reference chat log",
+   "reason_class": "needs-fix",
+   "reason": "The reference is silent for bare and unknown names and sends c2s 0x071 for a member name, printing no kicker line. Kuluu prints '/breaklinkshell: not supported yet' for all three.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset with a stored set that has a missing item: plain is silent, echo prints the not-found line then 'Set #1 equipped.'",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; ref es-noecho-missing.txt, ref/r-uc1.png, kul/k-es-echo.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference plain /equipset 1 prints nothing; with echo it prints \"Unable to find the Judge's bow.\" (mode 123) then 'Set #1 equipped.' (mode 202); an empty set with echo prints only 'Set #2 equipped.'. Kuluu has no set storage and prints '...A command error occurred.' for every case.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
+   "status": "different",
+   "bead": "kuluu-next-i828",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference listener plays the note sound for each pitch and nothing with /bellsw off; a Kuluu listener requests no sound. Missing feature, so needs-fix."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: performer's own bell sound follows the note and /bellsw off silences it",
+   "status": "different",
+   "bead": "kuluu-next-jcwm",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference performer sound follows the note (C4 se006142, C5 se006149) and /bellsw off silences it; Kuluu plays fixed se 101005 for every pitch, also after /bellsw off. Wrong mapping, so needs-fix."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.61",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json (survey-485f-w26 reference listener of Kuluu C5 vs reference performer C5); static note table survey-485f-h22 (pin 4cb22de1, game 30261102_0, artifacts/survey-485f/h22/spec.txt)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu counts semitones from c4=6, so c5 sends 18, which the reference note table decodes as A4+. Reference c5 sends 13. Wrong wire value, so needs-fix.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.74",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell and artifacts/survey-soc6/cap/DBR_bell (survey-19ec-em1 and survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022)",
+   "reason_class": "needs-fix",
+   "reason": "The reference listener of a reference /bell draws a standing arm-swing of about 2.5 s. A Kuluu listener of the reference /bell c4 draws a 3 s crouch, the same pose as its /kneel. The Kuluu performer seen by a reference listener matches (separate row).",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/localsettings distance <n> sets the draw distance (option 0x3e) with no chat reply",
+   "status": "different",
+   "bead": "kuluu-next-vxne.41",
+   "evidence": "docs/config-clipping-models-paired-observations-zz74-20261202.json check draw-distance slash command (survey-e1c4-zz74, 2980723d; xi-trial, pin 4cb22de1 baseline, game 30261102_0, Kuluu f07cd481 at 7a078a82, graphics profile saved; frames artifacts/zz74/); docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference applies the value silently and the East Ronfaure horizon thins to fog near 0. Kuluu treats /localsettings as an unsupported bare command and the horizon does not change. | Other subcommands (docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252), check localsettings-subcommand-replies): reference charanum 24-99 is silent; shadows and footeffect are silent for 'off' and print an error line for 'on', 0-3 and 'banana' (frames artifacts/zz74/r_61-r_64); hidearmor and blureffect toggle on a bare call. Kuluu answers 'not supported yet' (BARE_COMMAND_ERRORS in slash_commands.rs) for every subcommand."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a Kuluu performer's /bell c4 and /bell c5 seen by a reference listener, with a /kneel control",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference listener draws a standing arm-swing of about 2.5 s for both, the same pose the reference draws for its own performer's /bell; /kneel draws a crouch.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/target <me> selects self",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.75",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T10a deviation note (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference '/target <me>' selects self; Kuluu does not retarget (targeting by own name works).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

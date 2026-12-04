@@ -1,0 +1,542 @@
+{
+ "rows": [
+  {
+   "family": "movement",
+   "scenario": "Walk toggle",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p17-walkpose.png",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "/sit pose seen by another player",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; pair t1",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "/heal pose seen by another player",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "/sit and /heal own pose",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Server placement on an upper floor keeps its height",
+   "status": "matched",
+   "bead": "kuluu-next-z1u5",
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-h.png, 2026-11-14 re-score at depth 15.5",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Camera pitch with arrow keys: rate and limits",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Compact keyboard: R at rest leaves auto-run off",
+   "status": "matched",
+   "bead": "kuluu-next-47h0",
+   "evidence": "November West Ronfaure trials ref-sh94/ref-sh95 (reference); artifacts/autorun-c7e2/positions-compact.json (Kuluu)",
+   "reason": "Re-trial 2026-11-27 (kuluu-next-47h0): Kuluu 6e39690e build, Compact 2 layout, minimal-ui, Bastok Mines. R at rest moved 0.0 yalms; W held plus R kept running after W was released (2.7 yalms in 1.5 s, partly along a wall); a second R stopped it. This matches ref-sh94/ref-sh95. Other cancellation inputs use separate scenarios.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "S key: turn and run toward the camera to the same wall position",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; state positions y -7.78 vs -7.91",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "W: run forward distance in 1 s and 1.5 s",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; state positions 2.56 vs 2.42; outdoors 7.3 both",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "A and D: camera-relative arc run",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; D 1 s (4.48,-2.29) vs (4.35,-1.93); A 0.3 s symmetric",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Q and E: turn in place rate",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; 192.7 deg in 2 s in both",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Placed furniture blocks movement in the Mog House",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; A 1 s: x -3.05 reference vs -4.36 Kuluu",
+   "reason_class": "needs-fix",
+   "reason": "The placed bed stopped the reference character. The same one-second movement in Kuluu continued through its position (x −4.36 versus −3.05).",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Sliding along a closed gate while pushing",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; side coordinate drifts in the reference only",
+   "reason_class": "needs-fix",
+   "reason": "Pushing against the closed lift gate, the reference character slides along it; Kuluu's character does not move.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on D strafe: sampled displacement and heading",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.3",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Re-trial 2026-12-02 (survey-485f-w48) with Kuluu fe313e89: locked D/Numpad6 for 1.0 s. Reference 3.75 y/s, travel 91.6 deg off facing, facing +34.7 deg; Kuluu 3.71 y/s, 91.4 deg, +35.2 deg. The earlier 65 percent shortfall is not present.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "/follow <name>: follow and trailing distance while the leader runs",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Follow cancels when the leader warps away and prints 'Follow canceled.'",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps following across 15-yalm warps with no line.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Follow: boosted leader leaves the local entity list",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "In this boosted-leader scene the reference printed Follow canceled when the leader left its published entity list at about 31.6 yalms; Kuluu stopped silently around 65–70. The independent causes of distance and entity removal remain unqualified."
+  },
+  {
+   "family": "movement",
+   "scenario": "Follow: continued movement after boosted leader leaves local view",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/fo03.png, notes.md, fdist2.py and fdist4.py",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu stops in place."
+  },
+  {
+   "family": "movement",
+   "scenario": "Mog House flat wall: head-on contact in ref-sh79 and nat-sh77",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "ref-sh79/nat-sh77 rot 192; per-frame reference and Kuluu wall observations in kuluu-next-0cy.9",
+   "reason_class": "needs-fix",
+   "reason": "In the Mog House pair, the reference position stays near the contact boundary. Kuluu alternates positions in run one and settles at a different offset in run two. Rendered facing was not sampled in this pair. The corrected Port San d’Oria scene is separate.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Port San d’Oria flat wall: sustained head-on contact and rendered facing",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.9",
+   "evidence": "artifacts/0cy9-wall-c9e1/{comparison,headon-five-runs}.json and {ref4,nat-after}/headon.png; identities in kuluu-next-0cy.9",
+   "reason": "Both alternate through comparable head-on contact positions and hold the body toward the wall. The corrected Kuluu build held facing across five runs. Release-phase turns, the Mog House corner and the long-wall and fountain fixtures remain outside this verdict.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run obliquely into a wall: slide and turn",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "ref-sh79/nat-sh77 rot 215 traces; user recording 06:28",
+   "reason_class": "needs-fix",
+   "reason": "Reference slides along the wall and turns its heading during the slide; Kuluu stalls about 0.4 s, then slides with the published heading unchanged.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run into a concave corner",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "ref-sh79/nat-sh77 rot 165/215; both jitter, Kuluu amplitude larger, heading constant",
+   "reason_class": "needs-fix",
+   "reason": "Both clients jitter in the indoor corner. Kuluu has a wider position range and its published heading stays fixed while the reference heading changes. Rendered Kuluu facing was not sampled.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "/autorun typed command has no effect",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh94/nat-sh94 position traces: neither client moved",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "R while moving engages auto-run; second R stops it",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh95/nat-sh95 position traces",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Numpad movement and menu keys on the Full keyboard layout",
+   "status": "matched",
+   "bead": "kuluu-next-n2df.3",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/menu1.png; artifacts/parity-survey-61fc/g4/notes.md#e13",
+   "identity": "november-instrumented-audio",
+   "reason": "Default Full layout: numpad minus opens the Commands menu, numpad 8 moves, numpad 4/6/2 turn and back up, as in g4 reference notes."
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through another player",
+   "status": "matched",
+   "bead": "kuluu-next-qsxo",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-a2.json mv-a3.json mv-a4.json mv-a5.json mv-b1.json mv-b2.json)",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through a town NPC",
+   "status": "matched",
+   "bead": "kuluu-next-qsxo",
+   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops at Aaveleon and holds across repeated short holds, as the reference does; it stops 0.91 yd short against the reference 0.61-0.66 yd (contact size refinement in kuluu-next-f6s0.45). The paired result is a stop with short holds (300 ms), not a pass-through. The sustained-hold case after the 30-tick contact budget is a separate open census gap (f6s0.45).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu); Kuluu a6040406 artifacts/qsxo-c7a1/after/a1-end.png and position traces",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through an idle monster",
+   "status": "matched",
+   "bead": "kuluu-next-qsxo",
+   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops 0.92 yd short of the idle hare (reference 0.75 yd) and holds across further steps, as the reference does (contact size refinement in kuluu-next-f6s0.45). The paired result is a stop with short holds (300 ms), not a pass-through. The sustained-hold case after the 30-tick contact budget is a separate open census gap (f6s0.45).",
+   "evidence": "artifacts/parity-survey-e366/g1/notes.md, walk-idle5.json, walk-idle3.json, nwalk-idle1.json, nwalk-idle2.json; reference pin 4cb22de game 30261102_0 baseline; Kuluu target/survey-61fc/kuluu-1642; Kuluu a6040406 artifacts/qsxo-c7a1/after/m1-end.png and position traces",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through the engaged monster",
+   "status": "matched",
+   "bead": "kuluu-next-qsxo",
+   "reason": "Engaged unkillable NO_MOVE Scarab Beetle: reference stops 0.92 yd short and stays (2 runs); Kuluu stops 0.83 yd short and stays (2 runs). Within 0.1 yd. The paired result is a stop with short holds (300 ms), not a pass-through. The sustained-hold case after the 30-tick contact budget is a separate open census gap (f6s0.45).",
+   "evidence": "artifacts/parity-survey-e366/g5/walk-ref-eng.json (reference, transcribed), walk-nat-eng2.json and walk-nat-eng3.json (Kuluu, numpad8); r1/eng2end.png, r1/eng2end-state.json, n1/eng3end.png; ref pin 4cb22de baseline game 30261102_0; Kuluu fb8477ec sha256 ef934db5133b5609",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run animation stride rate follows movement speed changes (Flee, slow effects)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.11",
+   "evidence": "artifacts/fk50.11-c7a1/t2/stride.json, marks.jsonl; reference per bd comment survey-e366b (pin 4cb22de, game 30261102_0, baseline)",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-fk50.11, ff8e5cac), same scenario and skeleton-joint method: Kuluu local-player stride 1.505 Hz at base (4.98 u/s), 2.25 Hz run at !speed 75 (7.42 u/s), 1.245 Hz walk clip at !speed 25 (2.51 u/s) vs reference 1.5, 2.2-2.6 and 1.0-1.2 Hz (walk-like). Slow case slightly above the reference screenshot range; within tolerance given the method difference. Other players' stride is tracked separately.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it",
+   "status": "matched",
+   "bead": "kuluu-next-3clu",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-h-autorun",
+   "identity": "november",
+   "reason": "Same result for each trigger in both.",
+   "reason_class": null
+  },
+  {
+   "family": "movement",
+   "scenario": "Standing on a floor edge stays grounded after an NPC event ends (Metalworks beside Smithy Moogle)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; comment on kuluu-next-f6s0.33",
+   "reason": "Reference stays at height 2 through and after the event. Kuluu's height grows without limit after the last line and it sends those positions (server saved pos_y 1908). Reproduced twice.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.63",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case ledge-drop-west-ronfaure; artifacts/survey-c8a2/xa/ref/ledge2.txt, ref/ledge-landed.png vs artifacts/survey-c8a2/xa/kuluu/ledge2.txt, kuluu/ledge-landed.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "Both fall about 7.2 yalms over 0.55 to 0.6 s with the horizontal carry and land at x about -228.7 within 0.2 yalm in height. Camera pitch after landing differs slightly and is not scored.",
+   "identity": "november",
+   "bead": "kuluu-next-0cy.1"
+  },
+  {
+   "family": "movement",
+   "scenario": "Lever pulled again while the lift waits: no prompt, no refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "Neither client shows a query menu or a chat line; the server emits no refusal."
+  },
+  {
+   "family": "movement",
+   "scenario": "Lever Enter opens the Pull lever prompt directly",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.6",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator lever-menu-k.png; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "The reference opens the 'Pull lever?' prompt directly (about 1.5 s, single run); Kuluu first opens a Commands > Open menu and shows the prompt several seconds later.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run continues when target lock engages and the heading turns to the target",
+   "status": "matched",
+   "bead": "kuluu-next-3clu",
+   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case autorun_target_lock",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the zone 232 concave pocket at (58.4, -108.8): deflection, settle point and jitter",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/convex-wall-paired-observations-20261202.json cases.plain_hold_W (685a28c2, survey-e1c4-zx)",
+   "reason_class": "needs-fix",
+   "reason": "Both clients deflect about +1 rad and settle within 0.1 u of the same corner with similar heading jitter (sd 0.27-0.31 vs 0.29-0.40). Kuluu position jitter in the pocket is 0.28-0.49 u against 0.11-0.15 u in the reference, the same wider-range difference as the indoor concave corner row.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald: walking into the bush-tree blocker at site P (yok_bs_tr08) is blocked",
+   "status": "different",
+   "bead": "kuluu-next-0cy.14",
+   "evidence": "docs/yorcia-removed-bush-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference stops at (-505.8,-33.25); Kuluu walks through about 30 units to (-487,-40); two repeats each; same zone DAT."
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald: walking into the bush-tree cluster at site A slides along it",
+   "status": "different",
+   "bead": "kuluu-next-0cy.15",
+   "evidence": "docs/yorcia-removed-bush-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slides to (-479.3,-46.7); Kuluu stops near (-488.0,-38.6), about 9 units apart."
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald: walking into the bush tree at site Q blocks and slides",
+   "status": "different",
+   "bead": "kuluu-next-0cy.15",
+   "evidence": "docs/yorcia-removed-bush-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both block near x=-466.5, but the slide end differs by 3.5 units in y and arrival by 1.3 s, outside tolerance; same slide mechanism as site A."
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald: rock corridor control (yok_rock03) end point",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.45",
+   "evidence": "docs/yorcia-removed-bush-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on keyboard eight directions: forward run, diagonal run, side step, back-diagonal step and back step speeds, travel angles and arc heading",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.1",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48), 1.0 s holds locked on Tami. Reference 5.0/5.0/3.75/3.7/1.67 y/s at 0/46-48/91.6/135.7/180 deg off facing; Kuluu 4.96/4.95/3.71/3.7/1.65 y/s at 0/45.5-49/91.4/135.7-136/180 deg. Facing after 1 s within 6 deg. Diagonal gaits look the same by eye.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Sustained 2 s hold into a town NPC (Tami): stop, about 0.55 s wait, then pass through",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.45",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Both stop, stay still about 0.55 s (reference 0.546 s) and pass through at 5.0 y/s. Stop distance 0.39 yalm in the reference against 1.0 in Kuluu; that refinement stays with f6s0.45.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Sustained 2.5 s hold into an idle field monster (West Ronfaure Tunnel Worm): stop, about 0.55 s wait, then pass through",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.45",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference stops 0.60 yalm short, waits 0.547 s, passes through; Kuluu stops 1.0 yalm short, waits about 0.55-0.64 s, passes through. Stop distance refinement stays with f6s0.45.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "First person: A and D turn the player at about 120 deg/s",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.6",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48), Compact 2, 1.0 s holds: reference +106.8/-118.8 deg, Kuluu +119.5/-116.7 deg, both left for A and right for D.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "First person: Compact 2 Q and E do not turn the player",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.6",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w48): the reference heading stays still for 1 s Q and E holds in first person; Kuluu turns +119.5/-116.7 deg. Q turns the player in third person in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run: holding A or D steers the run smoothly at up to about 120 deg/s and keeps the new heading after release",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.6",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference eases in to about 120 deg/s, turns 105-111 deg in a 1 s hold and keeps the heading. Kuluu offsets travel 45 deg at once, the camera follows at about 27 deg/s, and travel snaps back on release.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement key held through an NPC dialog: no movement while it is open; running starts when it closes without a new press",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.8",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48), W held through a Tami dialog in both clients. Stick input not driven.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Port San d’Oria flat wall: oblique contact (rot 215) slide heading held after the slide",
+   "status": "different",
+   "bead": "kuluu-next-0cy.9",
+   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both slide to the same side with similar peak (ref -63.5, Kuluu -66.8 in 1/256 turn); the reference rests holding the slid heading (-49.5) while Kuluu relaxes to its free heading (-38.8). One run per client."
+  },
+  {
+   "family": "movement",
+   "scenario": "Left stick held through an NPC dialog: no movement while it is open; running starts when it closes without a new push",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.8",
+   "evidence": "docs/stick-held-through-event-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w13), Bastok Mines Tami dialog, virtual pad (reference, patched xi-ref-vpad with controller trial seed) and key-drive synthetic pad (Kuluu). Two repeats each: 0.000 yalm displacement while the dialog is open (4.1 s held in the reference, 3.35 s in Kuluu), running starts after the last closing Enter with the stick still held, 5.0 y/s in both. Sampling 13 Hz reference, 28 Hz Kuluu; onset lag is not compared numerically.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json (survey-f8a8-w31; JonathaMini8044, reference 4cb22de baseline launch baseline-2x5q090t, game 30261102_0, Kuluu c784921b Minimum 30 FPS; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference slides the same path in 3 of 3 runs to (134.1,74.8). Kuluu follows it to about (120,81.8) then sticks near (121.7,81.3) in 2 of 3 runs and wanders to (127.4,86.1) in 1 of 3.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json (survey-f8a8-w31; JonathaMini8044, reference 4cb22de baseline launch baseline-2x5q090t, game 30261102_0, Kuluu c784921b Minimum 30 FPS; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference heading rises to 0.8 and settles at 0.44-0.45 rad along the slide tangent in 3 of 3 runs. Kuluu published heading stays 0.0 in 3 of 3 runs; rendered facing was not sampled.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.1",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w28), 1.0 s stick holds locked on Tami in Bastok Mines. Reference travel angle follows the stick (32, 60, 113 deg for 30, 60, 120) and the speed drops with the sector (4.63, 3.58, 3.43 y/s); Kuluu snaps travel to 41.5 deg for 30 and 60 and 133 deg for 120 and 150, and runs the 60 deg stick at 4.47 y/s. Heading stays on Tami in both. 150 deg is wall-limited in the reference and stays a residual gap.",
+   "identity": "november-virtual-gamepad-34d136d"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): Kuluu rendered facing follows the slide tangent",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/movement-wall-paired-observations-survey-5ef9-w75-20261204.json (survey-5ef9-w75; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS self_facing trace; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference heading peaks 0.80 and settles 0.45-0.46 rad while sliding on in 3 of 3 runs. Kuluu rendered yaw peaks 0.8-0.98 with it, then falls to about -0.1 and, stuck at (121.7,81.4), ends at 1.59, -0.72 and -0.53 rad in the three runs. No reversal over 1 rad in either client. The facing difference follows from the slide path sticking, tracked under 0cy.11; the 90-degree, request-yaw and seam cases were not run.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84, view rotation 64): slide path and end position",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "End positions of the two clients differ by 0.4-0.7 yalm in 3 of 3 runs (reference 57.8-57.9, -117.1 to -117.4; Kuluu 57.5, -116.8 to -117.0); both stop at the step-down.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84) at view rotations 80 and 48: slide path and end position",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "One run each: end positions differ by 2.0 yalm at rotation 80 and 0.2 yalm at rotation 48.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W along the Port San d'Oria second rim (zone 232, from -4.67, 22.36, view rotation 118): slide path and end position",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "End positions differ by 0.4 yalm in 2 of 2 runs (reference -12.9, 18.1; Kuluu -12.7, 17.8).",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rims (zone 232): camera yaw turns with the slide",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "note": "Reference camera turns 0.34 rad (rotation 48) and 0.2 rad (rotation 118) during the slide; Kuluu chase yaw turns 0.25-0.37 rad. Both re-aim a held W with the camera.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
+   "reason_class": "needs-fix",
+   "reason": "Reference heading ends -0.48 (rotation 48) and -2.36/-2.37 (rotation 118, 2 of 2) rad. Kuluu rendered yaw ends 2.60, 1.46 and 1.99 rad: 3.08, 2.46 and 1.92 rad away, and 0.5 rad apart between its own runs. Read after key release, so release-turn variance is part of it; the cause is the facing filter tracked on 0cy.11.",
+   "identity": "november"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "rows": [
+  {
+   "family": "roe",
+   "scenario": "Quests window Records of Eminence branch (Current n/30, Objective List, Vana'Bout, Sparks, Deeds, Unity Accolades, Number Completed)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 792 (Kuluu Quests prints 'This command is not available yet.'; Missions opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Commands page 2 shows Quests dimmed.",
+   "identity": "november"
+  },
+  {
+   "family": "roe",
+   "scenario": "Undertake an objective from Objective List ('You have undertaken First Step Forward.')",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro12.png, artifacts/parity-survey-61fc/w4/pairs/ro13.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed; Kuluu has no Objective List.",
+   "identity": "november"
+  },
+  {
+   "family": "roe",
+   "scenario": "Progress lines ('Records of Eminence: <name>.' / 'Progress: n/m.')",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Records of Eminence: <record>.' with an unresolved record name.",
+   "identity": "november"
+  },
+  {
+   "family": "roe",
+   "scenario": "Completion line ('You have completed the following Records of Eminence objective: <name>.')",
+   "status": "missing",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, artifacts/parity-survey-61fc/w4/pairs/ro16.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drops the line.",
+   "identity": "november"
+  },
+  {
+   "family": "roe",
+   "scenario": "Synthetic First Step Forward completion reward lines",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, artifacts/parity-survey-61fc/w4/pairs/ro16.png",
+   "reason_class": "needs-fix",
+   "reason": "The staged completion produced Sparks, limit points, Meat Jerky and Memorandoll lines. Text matched; the recorded item lacked reference color. Qualify the individual item and key-item spans separately.",
+   "identity": "november"
+  }
+ ]
+}
