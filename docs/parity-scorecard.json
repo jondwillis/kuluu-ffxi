@@ -29371,6 +29371,26 @@
    "reason": "Reference crystal stays above the head and lands with a white flash; Kuluu's falls to knees/feet, half under the floor, with no flash (key 0 replaces the spawn offset instead of adding it)."
   },
   {
+   "family": "world-render",
+   "scenario": "Crackler self-use: rocket, number glyph and Congratulations text height above the avatar",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json; artifacts/survey-5ef9/w71/sh2.png, sh7.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference text sits about one avatar height above the head; Kuluu's lands at floor level (position track replaces the spawn offset). Camera distance unmatched; heights compared in avatar units."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Popper self-use: burst and Congratulations text height above the avatar",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json; artifacts/survey-5ef9/w71/sp1.png, sp2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference burst and text at about head height; Kuluu shows a star burst far above and the text at floor level (same position-track mechanism). Camera distance unmatched."
+  },
+  {
    "family": "nameplate",
    "scenario": "GM flag against team colour on a remote PC (allegiance 2..6, visible GM level 7 and 3)",
    "status": "different",

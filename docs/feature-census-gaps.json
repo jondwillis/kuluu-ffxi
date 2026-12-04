@@ -17657,7 +17657,7 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2 (15-21 fps; curve not fitted)",
+   "state": "open: 2026-12-04 survey-5ef9-w71 retried: reference 33 fps via burst_capture; Kuluu only 17.6 fps via capture_keydrive (window capture returns stale frames); hexagram masks not comparable, unscored. Needs Kuluu at 30 fps or more and matched camera distance. | Earlier: open: residual of survey-5ef9-w2 (15-21 fps; curve not fitted)",
    "residual_of": "Eased keyframe tracks (track flags & 0xF nonzero) on effect fades, for example ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da",
    "triage": {
     "fixture_group": "effects-particle",
@@ -17692,7 +17692,7 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2 (not run); reachable on xi-trial with GM spell/item staging",
+   "state": "partial: 2026-12-04 survey-5ef9-w71 (docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json): Crackler and Popper paired, different/needs-fix on dwfc.5.13 (text at floor level in Kuluu, head height in the reference; camera distance unmatched, no Kuluu zoom control). Holy II, Quake and Phantom Roll still open. | Earlier: open: residual of survey-5ef9-w2 (not run); reachable on xi-trial with GM spell/item staging",
    "residual_of": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
    "triage": {
     "fixture_group": "effects-particle",
@@ -19409,7 +19409,7 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2 (12-26 fps under load could not separate scroll from shape differences); crop one element",
+   "state": "open: 2026-12-04 survey-5ef9-w71 not run: Kuluu frames limited to 15 to 18 fps (capture_keydrive) with load 14 to 19; needs a quiet host. | Earlier: open: residual of survey-5ef9-w2 (12-26 fps under load could not separate scroll from shape differences); crop one element",
    "residual_of": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
    "triage": {
     "fixture_group": "effects-particle",
