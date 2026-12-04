@@ -212,7 +212,7 @@ Scan of `docs/feature-census-gaps.json` (open and partial rows). xi-trial has no
 | 214 | Weapon Effect ON/OFF during a weapon skill (Fast Blade with a glowing weapon) | vxne.6.5 | Add `needs kuluu-next-obdg.2`. A weapon skill needs an engaged target in reach; w97 could not target a Forest Hare in the reference. A held, placed mob fixes it. Needs the relic weapon recipe in the Bead. |
 | 760 | Breakga (spell 365) cast by a monster | dwfc.4.7 | Add as an alternative to `ak76`: `!exec GetMobByID(ID):castSpell(365,player)` on a spawned mob replaces the injected 0x028. The binding exists; the call has not been run, so a failed cast sends the row back to `ak76`. |
 | 591 | Self knockback from a mob move | dwfc.7.7 | No. It is already linked to `kuluu-next-yzry`, which takes a spawned mob with a knockback skill. |
-| 630 | Party battle music for a party-claimed monster inside and beyond 45 yalms | zm81 | No. Route w36 uses Sapphirine Quadav ids 17158192 to 17158197 in Ruhotz Silvermines 93, which have database rows. |
+| 630 | Party battle music for a party-claimed monster inside and beyond 45 yalms | zm81 | Yes (2026-12-04, survey-party-w10). Route w36 failed: zone 93 is an instance zone, `!zone 93` places both characters in zone 0 and spawns no quadav. Two characters in one party, spawned mob held in a field zone, A engages, B stands at 30 and 60 yalms. Gap now has `needs` obdg.2. |
 | 784, 786 | Chat filter foes rows with a readied skill; log routing of resist rows | 1yjl.20 | No. Both say reachable with the w99 fixture (South Gustaberg natural mobs). A held mob would help only if that fixture is gone. |
 | 625, 645, 623, 725 | Particle and generator gaps | dwfc.5.x | No. None needs a mob. |
 
