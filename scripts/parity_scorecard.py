@@ -233,9 +233,10 @@ def census_errors(gaps, rows, states):
 
 
 def open_breakdown(unresolved, records):
-    """Count open gaps by what they wait for: (reachable, lock hold, other Bead, residual branches).
+    """Count open gaps by what they wait for: (reachable, lock bundle, other Bead, residual branches).
 
-    A gap waits while its `needs` names a Bead that is not closed. A `lock-bundle` Bead needs a `server:lock` hold.
+    A gap waits while its `needs` names a Bead that is not closed. A `lock-bundle` Bead needs an isolated server.
+    An ephemeral local server can run one at once, so lock-bundle gaps are dispatchable work, not blocked work.
     """
     reachable = lock = other = 0
     for gap in unresolved:
@@ -346,7 +347,7 @@ def main(argv):
               + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}')
         if unresolved:
             reachable, lock, other, residual = open_breakdown(unresolved, records)
-            print(f'  open by wait: reachable {reachable}, lock hold {lock}, other Bead {other}; '
+            print(f'  open by wait: reachable {reachable}, lock bundle {lock}, other Bead {other}; '
                   f'residual branches {residual}')
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
     incomplete = len(unresolved) if check_census else 0

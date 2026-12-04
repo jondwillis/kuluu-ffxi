@@ -53,7 +53,7 @@ Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `l
 
 ## Local server
 
-A host that does not run the shared servers can start ephemeral copies of the lock server, one per slot.
+Any host with Docker can start ephemeral copies of the lock server, one per slot. The Mac mini can too, beside `xi-trial`.
 They are the default place for lock-server work, because they remove the wait for `server:lock`.
 Use the Mac mini's `lock acquire` only when no host with a free paired slot can start a local server.
 Hold each local server for one worker or bundle, and release it.
@@ -71,7 +71,9 @@ An acquire on a held slot exits 75 at once and does not queue. `local lock reap`
 
 | Command | Effect |
 | --- | --- |
-| `local lock acquire [--ttl 2h] [--note <bead>] [--settings <id>]` | Take the host lease. Start OrbStack when it is stopped. Copy the lock server's baseline and TLS pair from the mini, restore the baseline, start the stack, and probe login. A failed start removes everything and frees the lease. |
+| `local lock acquire [--ttl 2h] [--note <bead>] [--settings <id>] [--from <source>]` | Take the host lease. Start OrbStack when it is stopped. Copy the lock server's baseline and TLS pair from the mini, load the starting database, start the stack, and probe login. A failed start removes everything and frees the lease. |
+| `local N snapshot save <name> [--force]` | Save slot N's database as a snapshot on this host. Log clients out first: the game services stop and restart. |
+| `local snapshot list`, `local snapshot delete <name>` | List or delete this host's snapshots in `~/kuluu-local-snapshots`. |
 | `local lock release [--force]` | Remove the containers, the network, the database volume and the staging root, then free the lease. Stop OrbStack when acquire started it and no other container runs. |
 | `local lock reap` | Remove a stack whose lease is gone, because its holder died or its time ended. `scripts/goal` runs it at launch. |
 | `local lock status` | Show the leases, the stack state and whether staged files exist. |
@@ -80,19 +82,26 @@ An acquire on a held slot exits 75 at once and does not queue. `local lock reap`
 - Ports are on loopback only, so no relay is needed: auth 57431, data and map UDP 57430, view 57001, search 57002, database 34509.
   Launch with `--server-ports 57431,57430,57001` for the reference and `--server-ports 57431,57430,57001,57002` for Kuluu.
   Slot N adds 10 × N to each port. The acquire prints the exact `--server-ports` values.
-- Every slot starts from the same lock baseline. Change the state after acquire with `local N place`, `local N sql`,
-  or `--settings` overlays. Slots do not share databases, so one slot's changes never reach another.
-- How many slots fit depends on the host. Each acquire runs the memory guard (4.5 GiB free in the Docker VM) and the disk guard.
+- `--from` picks the starting database. Slots do not share databases, so one slot's changes never reach another.
+  - `baseline` (the default) restores the lock baseline and checks its table checksum.
+  - A snapshot name restores that snapshot and checks the checksum recorded when it was saved.
+  - `trial` streams a read-only, consistent dump of `xi-trial` through Docker context `xi-trial`, then makes the private `xs` accounts.
+    Use it when a trial needs the current state of the shared characters. `xi-trial` is never written.
+- Change the state after acquire with `local N place`, `local N sql`, or `--settings` overlays.
+  Save a prepared state with `local N snapshot save`, so later holds and other workers on this host start from it.
+  Snapshots stay on their host and out of Git. The zone address is set for each slot after the restore.
+- How many slots fit depends on the host. Each acquire runs three guards and refuses when one fails:
+  memory (4.5 GiB free in the Docker VM), disk (5 GiB free), and CPU.
+  The CPU guard counts every running map server, `xi-trial` and `xi-survey` included, at 0.5 core each, against the Docker VM CPUs.
   Clients still need paired slots from `scripts/host_capacity.py`; a server alone does not make room for clients.
-  The memory guard does not see Docker VM CPUs. The MacBook VM has 1 CPU, and an idle map server uses up to 62% of it.
-  So run at most two slots there for timing trials, or raise the VM CPU count first.
 - A release stops Docker only when that slot's acquire started it and no other container runs. Otherwise Docker keeps running.
 - The baseline is the mini's lock baseline, so the accounts are the same private `xs` copies. A shared account lease is not needed.
   The mini needs a recorded baseline (`lock baseline`) before a local acquire can copy it.
 - The image digests equal the lock server's. Record `local server` and the host with the evidence, beside the synthetic label when it applies.
-- Acquire refuses to start on the host that runs `xi-trial`, with less than 5 GiB of free disk, or under the memory floor of the Docker VM.
+- On the host that runs `xi-trial`, acquire copies the baseline and TLS pair from its home directory, not over ssh.
+  The slot mounts the `xi-trial` mesh volumes read-only. Its ports stay on loopback, so its clients run on that host.
 - Two things stay on the host as a cache: the images and the mesh volumes `kuluu-local_navmeshes` and `kuluu-local_ximeshes` (768 MB).
-  The first acquire on a host copies the meshes through Docker context `xi-trial`. Remove them with `docker volume rm` when the host retires.
+  On other hosts, the first acquire copies the meshes through Docker context `xi-trial`. Remove them with `docker volume rm` when the host retires.
 - Renew a long hold with `python3 scripts/lease.py renew local-server` (slot N: `local-server:N`). After the lease ends, any `local lock reap` removes the stack.
 - The host capacity gate reads load and memory, so it sees the stack's map server without a separate count.
 
@@ -107,6 +116,14 @@ Measured on the MacBook (M1 Max, OrbStack with 1 CPU and 16 GiB), 2026-12-02, im
 Two slots on the MacBook, 2026-12-03: slot 0 held a bundle while `local any lock acquire` skipped it and started slot 1.
 Slot 1 started in 31 s with 12.8 GiB free before start. Its login probe passed on ports 57441, 57440 and 57011.
 Its release removed only the `xi-local-1` stack and left slot 0 running. No client was run against slot 1.
+
+Snapshots and sources on the MacBook (OrbStack with 3 CPUs), 2026-12-03: `--from trial` seeded slot 0 in 38 s with 46 `xs` accounts.
+A marker `char_vars` row survived `local 0 snapshot save` and `local any lock acquire --from <snapshot>` into slot 1 (25 s).
+Slot 1's zones pointed at its own port 57440 after the restore. No client was run against either slot.
+
+On the Mac mini (Docker VM with 4 CPUs and 11.7 GiB), 2026-12-03: `local any lock acquire` started slot 0 beside `xi-trial` in 43 s.
+It reported 8.7 GiB free and 1.0 of 4 cores needed. It mounted `xi-trial_navmeshes` and `xi-trial_ximeshes` read-only.
+Release removed the slot. Every `xi-trial` container kept running, and both mesh volumes remained.
 
 ## Settings overlays
 

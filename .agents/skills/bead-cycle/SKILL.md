@@ -76,7 +76,7 @@ Run it on an isolated server: an ephemeral local server, or the shared lock serv
 
 - Start a local server first. Each worker or bundle takes its own slot, so sessions do not wait for each other.
 - Use the shared lock server only when no host with a free paired slot can start a local server.
-- Do not queue for `server:lock` while a local server can start. A gap that waits for a lock hold is reachable.
+- Do not queue for `server:lock` while a local server can start. A gap that waits for a lock bundle is dispatchable now.
 - Host memory and disk decide how many local servers run. The acquire guards refuse when a host is full.
 - Group trials that share one starting state into lock bundles, and attach a new lock trial to a matching bundle.
 - Prepare each bundle as a checked runsheet with non-client workers before you acquire. Then run every ready member in one hold.
@@ -131,7 +131,7 @@ A gap is reachable when no open Bead in its `needs` blocks it and no other sessi
 - [The census completion audit](../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
 
 Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
-Its `open by wait` line splits open gaps into reachable, lock hold, and other Bead. Splits keep the open count flat, so report scored gaps too.
+Its `open by wait` line splits open gaps into reachable, lock bundle, and other Bead. Splits keep the open count flat, so report scored gaps too.
 
 ## Implement mode
 

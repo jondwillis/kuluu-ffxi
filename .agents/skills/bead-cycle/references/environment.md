@@ -58,8 +58,10 @@ python3 scripts/lease.py release --all                                # every le
   A `tracks` link keeps the member's parent and does not block. `scripts/next_batch.py` lists bundles and tags them `[lock]`.
 - Local servers: `python3 scripts/synthetic_provider.py local any lock acquire` starts an ephemeral lock-server copy in the first free slot.
   It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
-  A host runs up to 8 slots. Each stack needs about 3 GiB of Docker VM memory. The memory and disk guards refuse when a host is full.
-  It refuses on the host that serves the shared servers. [The synthetic provider](../../../../docs/synthetic-provider.md#local-server) gives ports and limits.
+  A host runs up to 8 slots, the Mac mini included. Each stack needs about 3 GiB of Docker VM memory and half a VM core.
+  The memory, disk, and CPU guards refuse when a host is full.
+  `--from <snapshot>` or `--from trial` picks the starting state. `local N snapshot save <name>` saves a prepared state for later holds.
+  [The synthetic provider](../../../../docs/synthetic-provider.md#local-server) gives ports, sources, and limits.
 - Reference control port: no owner check. Leasing `reference-port:<port>` also tests the real port.
   A port stays busy for about 60 s after its reference exits. Wait, or take another port.
   `lease.py clear reference-port:<port>` shows a stale reference you own; `--yes` ends it. It never ends one under another owner's live lease.

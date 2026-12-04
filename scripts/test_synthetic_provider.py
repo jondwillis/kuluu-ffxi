@@ -2346,7 +2346,7 @@ class LocalServer(unittest.TestCase):
                 return result
             return fake
 
-        def fetch():
+        def fetch(shared=False):
             self.calls.append('fetch')
             self.stage.mkdir(parents=True)
 
@@ -2357,7 +2357,9 @@ class LocalServer(unittest.TestCase):
             'lease_release': rec('lease_release', True),
             'docker_up': lambda: self.docker,
             'ensure_docker': rec('ensure_docker', False),
-            'refuse_on_shared_host': rec('shared_host'),
+            'on_shared_host': rec('shared_host', False),
+            'cpu_guard': rec('cpu'),
+            'seed_from_trial': rec('seed_trial'),
             'other_containers_running': lambda: False,
             'disk_guard': rec('disk'),
             'fetch_private': fetch,
@@ -2391,7 +2393,7 @@ class LocalServer(unittest.TestCase):
     def test_acquire_copies_the_baseline_then_starts_and_probes(self):
         self.local.local_acquire(self.args)
         self.assertEqual(self.calls, ['lease_acquire', 'ensure_docker', 'shared_host', 'disk', 'fetch', 'meshes',
-                                      'memory', 'stage', 'restore', 'zone', 'compose up', 'wait_map', 'login'])
+                                      'memory', 'cpu', 'stage', 'restore', 'zone', 'compose up', 'wait_map', 'login'])
         self.assertFalse(self.local.docker_marker().exists())
 
     def test_acquire_marks_a_docker_daemon_it_started(self):
@@ -2424,6 +2426,69 @@ class LocalServer(unittest.TestCase):
             self.local.local_acquire(self.args)
         self.assertEqual(raised.exception.code, self.local.EXIT_SLOT_HELD)
         self.assertEqual(self.calls, [])
+
+    def test_from_trial_seeds_instead_of_restoring(self):
+        self.args.source = 'trial'
+        self.local.local_acquire(self.args)
+        self.assertIn('seed_trial', self.calls)
+        self.assertNotIn('restore', self.calls)
+
+    def test_from_snapshot_restores_that_snapshot(self):
+        root = Path(self.tmp.name) / 'snapshots'
+        (root / 'fellow-ready').mkdir(parents=True)
+        (root / 'fellow-ready' / 'xidb.sql').write_text('')
+        restored = []
+        self.args.source = 'fellow-ready'
+        with mock.patch.object(self.local, 'SNAPSHOT_ROOT', root), \
+                mock.patch.object(self.local, 'restore_baseline', lambda d=None: restored.append(d)):
+            self.local.local_acquire(self.args)
+        self.assertEqual(restored, [root / 'fellow-ready'])
+
+    def test_a_missing_or_bad_snapshot_fails_before_the_lease(self):
+        with mock.patch.object(self.local, 'SNAPSHOT_ROOT', Path(self.tmp.name) / 'none'):
+            for name in ('absent', 'Bad/Name', 'trial'):
+                self.args.source = name
+                if name == 'trial':
+                    self.assertRaises(self.local.LockError, self.local.snapshot_dir, name)
+                    continue
+                with self.assertRaises(self.local.LockError):
+                    self.local.local_acquire(self.args)
+        self.assertEqual(self.calls, [])
+
+    def test_shared_host_copies_locally_and_mounts_its_meshes(self):
+        home = Path(self.tmp.name) / 'home'
+        for path in ('kuluu-synthetic-provider/baseline/xidb.sql', 'kuluu-synthetic-provider/baseline/baseline.sha256',
+                     'kuluu-synthetic-provider/baseline/baseline.tables.json', 'kuluu-trial/login.cert',
+                     'kuluu-trial/login.key'):
+            (home / path).parent.mkdir(parents=True, exist_ok=True)
+            (home / path).write_text(path)
+        local = load_local_provider()
+        stage = Path(self.tmp.name) / 'shared-stage'
+        with mock.patch.object(local, 'STAGE', stage), \
+                mock.patch.object(local, 'BASELINE_DIR', stage / 'baseline'), \
+                mock.patch.object(local.Path, 'home', lambda: home), \
+                mock.patch.object(local, 'ROOT', Path(self.tmp.name) / 'clone'), \
+                mock.patch.object(local.shutil, 'copy2', wraps=local.shutil.copy2) as copy, \
+                mock.patch.object(local, 'run_cmd') as run:
+            with self.assertRaises(OSError):
+                # map.lua comes from the clone, which this test leaves out.
+                local.fetch_private(shared=True)
+            run.assert_not_called()
+            self.assertEqual(len(copy.call_args_list), 6)
+            self.assertEqual((stage / 'private' / 'login.key').read_text(), 'kuluu-trial/login.key')
+            self.assertEqual(local.mesh_volumes(), local.LOCAL_MESHES)
+            local.ensure_meshes(shared=True)
+            self.assertEqual(local.mesh_volumes(), local.SHARED_MESHES)
+            self.assertEqual(local.local_compose_env()['XI_SURVEY_NAVMESHES'], 'xi-trial_navmeshes')
+
+    def test_cpu_guard_counts_running_map_servers(self):
+        local = load_local_provider()
+        ncpu = mock.Mock(returncode=0, stdout='1\n')
+        with mock.patch.object(local, 'run_cmd', return_value=ncpu):
+            with mock.patch.object(local, 'running_map_servers', return_value=1):
+                local.cpu_guard()
+            with mock.patch.object(local, 'running_map_servers', return_value=2):
+                self.assertRaises(local.LockError, local.cpu_guard)
 
     def test_slots_get_their_own_names_and_ports(self):
         slots = [self.local] + [load_local_provider(n) for n in range(1, self.local.LOCAL_SLOTS)]

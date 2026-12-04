@@ -8,8 +8,10 @@ Implement mode lists two things:
   batches  ready Beads grouped by parent, so one session works one group on one build and fixture.
            Epics and `survey-request` Beads are left out.
 Survey mode lists the ready `survey-request` Beads in the same groups.
-It also lists ready `lock-bundle` Beads. A bundle needs the exclusive `server:lock` lease, for server time,
-zone interaction, or a world with no other players. One lock hold serves a bundle and its ready scenario children.
+It also lists ready `lock-bundle` Beads. A bundle needs an isolated server, for server time,
+zone interaction, or a world with no other players. One hold serves a bundle and its ready scenario children.
+Run each bundle on its own ephemeral local server (`synthetic_provider.py local any lock acquire`),
+so bundles do not wait for each other. The shared `server:lock` is the fallback.
 Bundle Beads and their children are left out of the other groups.
 It then lists the resources that open census gaps wait for: each open Bead that a gap names in `needs`, most gaps first.
 Build these with non-client workers. A gap leaves the list when its `needs` Bead closes.
@@ -298,9 +300,10 @@ def main(argv=None):
     if args.mode == 'survey':
         bundles = lock_bundles(ready, actor, args.parent)
         holder = lock_text(lock_state()) if bundles else 'not checked'
-        print(f'Lock bundles: {len(bundles)} ready; each needs the exclusive {LOCK_RESOURCE} lease ({holder})')
+        print(f'Lock bundles: {len(bundles)} ready; run each on its own local server '
+              f'(synthetic_provider.py local any lock acquire); fallback {LOCK_RESOURCE} ({holder})')
         for bundle, scenarios in bundles[:args.batches]:
-            print(f"Bundle {bundle['id']}: {len(scenarios)} ready scenarios, one {LOCK_RESOURCE} hold")
+            print(f"Bundle {bundle['id']}: {len(scenarios)} ready scenarios, one hold")
             print(f"  P{bundle.get('priority', '?')} {bundle['title'][:80]}")
             for bead in scenarios[:args.limit]:
                 print(f"    P{bead.get('priority', '?')} {bead['id']:24} {bead['title'][:70]}")
@@ -313,7 +316,7 @@ def main(argv=None):
         states = {name: record.get('status') for name, record in records.items()}
         resources = needed_resources(gaps, args.parent, states)
         print(f'Resources that open gaps wait for: {len(resources)} open Beads. '
-              'Build tools and fixtures with non-client workers; run [lock] Beads in one server:lock hold.')
+              'Build tools and fixtures with non-client workers; run each [lock] Bead on its own local server.')
         for name, members in resources[:args.limit]:
             record = records.get(name) or {}
             tag = '[lock] ' if is_bundle(record) else ''
@@ -322,8 +325,11 @@ def main(argv=None):
             print(f'  ... {len(resources) - args.limit} more: next_batch.py --mode survey --limit {len(resources)}')
         reachable, blocked, held = split_gaps(gaps, args.parent, records, actor)
         grouped = gap_batches(reachable)
+        bundled = sum(1 for gap in blocked if is_bundle(records.get(waiting(gap, states)) or {}))
         print(f'Reachable open census gaps: {len(reachable)} in {len(grouped)} fixture groups; '
-              f'{len(blocked)} wait for a Bead above, {len(held)} have an owning Bead that another session holds')
+              f'{bundled} wait for a lock bundle (dispatch it on a local server now), '
+              f'{len(blocked) - bundled} wait for another Bead above, '
+              f'{len(held)} have an owning Bead that another session holds')
         print('  Give each paired worker one group on a proven fixture. '
               '(totals: python3 scripts/parity_scorecard.py --check-census --summary)')
         for name, members in grouped[:args.batches]:

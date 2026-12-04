@@ -32,6 +32,8 @@ The word `local` selects Compose project `xi-local` on loopback ports 57xxx and 
 Several local servers can run on one host, one per slot. `local 2 ...` selects slot 2: project `xi-local-2`,
 ports raised by 20 and lease `local-server:2`. `local any lock acquire` takes the first free slot.
 `local lock reap` without a slot reaps every slot.
+`local any lock acquire --from NAME` starts from a saved snapshot, and `--from trial` from a read-only
+copy of xi-trial. `local N snapshot save NAME` saves a slot's database for later holds on this host.
 """
 
 import argparse
@@ -110,6 +112,16 @@ SHARED_CONTEXT = 'xi-trial'
 DATABASE_IMAGE = 'mariadb@sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf'
 LOCAL_DISK_FLOOR_GIB = 5.0
 SHARED_MAP = 'xi-trial-map-1'
+# On the host that runs xi-trial, local slots mount its mesh volumes read-only instead of a copy.
+SHARED_MESHES = {'navmeshes': 'xi-trial_navmeshes', 'ximeshes': 'xi-trial_ximeshes'}
+# The memory guard cannot see Docker VM CPUs. An idle map server uses 36% to 62% of one core,
+# so a local acquire refuses when the running map servers would need more than the VM has.
+MAP_SERVER_CORES = 0.5
+# Saved slot databases live on this host, outside Git. Each holds the same three files as a baseline.
+SNAPSHOT_ROOT = Path(os.environ.get('XI_LOCAL_SNAPSHOTS', Path.home() / 'kuluu-local-snapshots'))
+SNAPSHOT_NAME = re.compile(r'[a-z0-9][a-z0-9._-]{0,39}')
+# `--from` values that name a source rather than a snapshot.
+FROM_SOURCES = ('baseline', 'trial')
 # A second map server holds about 2.8 GiB. The floor adds the other services and headroom for the VM.
 MEMORY_FLOOR_GIB = 4.5
 FORWARDED_COMMANDS = {'lock', 'stage', 'seed', 'up', 'stop', 'down', 'status', 'sql', 'place', 'shim', 'render', 'crowd'}
@@ -174,12 +186,20 @@ def injection_file(packet):
     return packet + bytes(4)
 
 
+def mesh_volumes():
+    """Mesh volume names of this local stack. Acquire records the shared host's volumes in the staging root."""
+    try:
+        return json.loads((STAGE / 'meshes.json').read_text())
+    except (OSError, ValueError):
+        return LOCAL_MESHES
+
+
 def local_compose_env():
     """Compose variables of a local instance: its ports, its private files, and the mesh cache volumes."""
     return {'XI_SURVEY_AUTH_PORT': str(PORTS['auth']), 'XI_SURVEY_DATA_PORT': str(PORTS['data']),
             'XI_SURVEY_VIEW_PORT': str(PORTS['view']), 'XI_SURVEY_SEARCH_PORT': str(PORTS['search']),
             'XI_SURVEY_DB_PORT': str(PORTS['db']), 'XI_SURVEY_PRIVATE': str(STAGE / 'private'),
-            'XI_SURVEY_NAVMESHES': LOCAL_MESHES['navmeshes'], 'XI_SURVEY_XIMESHES': LOCAL_MESHES['ximeshes'],
+            'XI_SURVEY_NAVMESHES': mesh_volumes()['navmeshes'], 'XI_SURVEY_XIMESHES': mesh_volumes()['ximeshes'],
             # A stack that outlives its holder must not come back when Docker restarts.
             'XI_SURVEY_RESTART': 'no'}
 
@@ -351,13 +371,39 @@ def seed(force=False):
     with dump.open() as source:
         subprocess.run(PRIVATE_MARIADB, stdin=source, check=True)
     dump.unlink()
+    privatize_trial_copy()
+    print('seeded private database from a read-only xi-trial dump')
+
+
+def privatize_trial_copy():
+    """Turn a fresh copy of the xi-trial database into private accounts that cannot collide with leased ones."""
     private_sql(
         f"UPDATE zone_settings SET zoneip='{survey_host()}', zoneport={DATA_PORT};"
         f"UPDATE accounts SET login=CONCAT('{ACCOUNT_PREFIX}', login) WHERE CHAR_LENGTH(login) <= 14;"
         "DELETE FROM accounts_sessions;"
         # !inject and !cs need GM level 1. These are private copies of trial characters.
         "UPDATE chars SET gmlevel=GREATEST(gmlevel, 1);")
-    print('seeded private database from a read-only xi-trial dump')
+
+
+def seed_from_trial():
+    """Replace xidb with a read-only, consistent dump of xi-trial, streamed through Docker context xi-trial.
+
+    xi-trial is never written. Its accounts become the private `xs` copies, as in the lock baseline.
+    """
+    compose('stop', *GAME_SERVICES, check=False)
+    compose('up', '-d', 'database')
+    wait_healthy(f'{PROJECT}-database-1')
+    root = PRIVATE_MARIADB[:-1] + [PRIVATE_MARIADB[-1].removesuffix(' xidb')]
+    run_cmd(root, input='DROP DATABASE IF EXISTS xidb; CREATE DATABASE xidb;', check=True)
+    source = subprocess.Popen(['docker', '--context', SHARED_CONTEXT, 'exec', TRIAL_DB, 'sh', '-c',
+                               'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction xidb'],
+                              stdout=subprocess.PIPE)
+    load = subprocess.run(PRIVATE_MARIADB, stdin=source.stdout)
+    source.stdout.close()
+    if source.wait() or load.returncode:
+        raise LockError('could not copy the xi-trial database through Docker context xi-trial')
+    privatize_trial_copy()
+    print(f'database seeded from a read-only xi-trial dump; table checksum {table_checksum()}')
 
 
 def utc_now():
@@ -1092,20 +1138,23 @@ def write_private(path, text):
     os.chmod(path, 0o600)
 
 
-def baseline_files():
-    return BASELINE_DIR / 'xidb.sql', BASELINE_DIR / 'baseline.sha256', BASELINE_DIR / 'baseline.tables.json'
+def baseline_files(directory=None):
+    directory = directory or BASELINE_DIR
+    return directory / 'xidb.sql', directory / 'baseline.sha256', directory / 'baseline.tables.json'
 
 
-def write_baseline():
-    """Dump the private database and record its checksums. The game services must be stopped.
+def write_baseline(directory=None):
+    """Dump the private database and record its checksums. This stops the game services.
 
     Files go to temporary names and are renamed together, so a failed dump keeps the old baseline.
+    A snapshot uses the same files in its own directory.
     """
+    directory = directory or BASELINE_DIR
     if not database_present():
         raise LockError(f'private database volume {PROJECT}_database is missing; seed it first')
-    dump, sha_file, tables_file = baseline_files()
-    BASELINE_DIR.mkdir(parents=True, exist_ok=True)
-    BASELINE_DIR.chmod(0o700)
+    dump, sha_file, tables_file = baseline_files(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    directory.chmod(0o700)
     compose('stop', *GAME_SERVICES, check=False)
     ensure_zone_address()
     checksum = table_checksum()
@@ -1127,7 +1176,7 @@ def write_baseline():
     temp.replace(dump)
     sha_temp.replace(sha_file)
     tables_temp.replace(tables_file)
-    print(f'baseline written to {BASELINE_DIR}')
+    print(f'database saved to {directory}')
 
 
 def lock_baseline(args):
@@ -1144,11 +1193,12 @@ def database_present():
                    capture_output=True).returncode == 0
 
 
-def restore_baseline():
-    """Replace xidb with the baseline dump and verify the table checksum against the recorded value."""
-    dump, sha_file, tables_file = baseline_files()
+def restore_baseline(directory=None):
+    """Replace xidb with a baseline or snapshot dump and verify the table checksum against the recorded value."""
+    directory = directory or BASELINE_DIR
+    dump, sha_file, tables_file = baseline_files(directory)
     if not (dump.exists() and sha_file.exists() and tables_file.exists()):
-        raise LockError(f'no baseline in {BASELINE_DIR}; run `lock baseline` first')
+        raise LockError(f'no saved database in {directory}; run `lock baseline` or `snapshot save` first')
     if sha_file.read_text().split()[0] != file_sha256(dump):
         raise LockError('baseline dump sha256 does not match baseline.sha256')
     # Writers must be down: the map server flushes character data on shutdown and on a timer.
@@ -1163,7 +1213,7 @@ def restore_baseline():
     actual = table_checksum()
     if actual != expected:
         raise LockError(f'baseline checksum mismatch after restore: {actual} != {expected}')
-    print('database restored to baseline; checksum verified')
+    print(f'database restored from {directory}; checksum verified')
 
 
 def clear_overlays():
@@ -1262,10 +1312,24 @@ def local_leftover():
     return STAGE.exists()
 
 
-def refuse_on_shared_host():
+def on_shared_host():
+    """True on the host whose Docker runs xi-trial. Local slots there share its meshes and its memory."""
     out = run_cmd(['docker', 'inspect', '-f', '{{.State.Running}}', TRIAL_DB], capture_output=True)
-    if out.returncode == 0 and out.stdout.strip() == 'true':
-        raise LockError('this host runs the shared servers; use `lock acquire` without `local`')
+    return out.returncode == 0 and out.stdout.strip() == 'true'
+
+
+def running_map_servers():
+    out = run_cmd(['docker', 'ps', '-q', '--filter', 'name=-map-1'], capture_output=True)
+    return len(out.stdout.split()) if out.returncode == 0 else 0
+
+
+def cpu_guard():
+    """Refuse to start when the running map servers and this one would need more cores than the Docker VM has."""
+    cpus = float(run_cmd(['docker', 'info', '-f', '{{.NCPU}}'], capture_output=True, check=True).stdout.strip())
+    need = (running_map_servers() + 1) * MAP_SERVER_CORES
+    if need > cpus:
+        raise LockError(f'refusing to start: map servers would need {need:.1f} of {cpus:.0f} Docker VM cores')
+    print(f'cpu guard ok: map servers need {need:.1f} of {cpus:.0f} Docker VM cores')
 
 
 def disk_guard():
@@ -1278,21 +1342,29 @@ def shared_ssh():
     return os.environ.get('KULUU_LOCK_SSH') or DEFAULT_SSH
 
 
-def fetch_private():
+def fetch_private(shared=False):
     """Copy the lock server's baseline and TLS pair from the shared host, and map.lua from this clone.
 
     The baseline already holds the private `xs` accounts, so a local hold never uses a shared account.
+    On the shared host itself the files are copied from its home directory instead of over ssh.
     """
     private = STAGE / 'private'
     for directory in (STAGE, private, BASELINE_DIR):
         directory.mkdir(parents=True, exist_ok=True)
         directory.chmod(0o700)
-    host = shared_ssh()
-    copies = [([f'{host}:kuluu-synthetic-provider/baseline/{path.name}' for path in baseline_files()], BASELINE_DIR),
-              ([f'{host}:kuluu-trial/login.cert', f'{host}:kuluu-trial/login.key'], private)]
-    for sources, target in copies:
-        if run_cmd(['scp', '-q', '-o', 'BatchMode=yes', *sources, str(target)]).returncode:
-            raise LockError(f'could not copy {", ".join(sources)}; the shared host needs a lock baseline')
+    sources = {BASELINE_DIR: [f'kuluu-synthetic-provider/baseline/{path.name}' for path in baseline_files()],
+               private: ['kuluu-trial/login.cert', 'kuluu-trial/login.key']}
+    for target, paths in sources.items():
+        if shared:
+            try:
+                for path in paths:
+                    shutil.copy2(Path.home() / path, target)
+            except OSError as error:
+                raise LockError(f'could not copy {error.filename}; this host needs a lock baseline') from None
+            continue
+        remote = [f'{shared_ssh()}:{path}' for path in paths]
+        if run_cmd(['scp', '-q', '-o', 'BatchMode=yes', *remote, str(target)]).returncode:
+            raise LockError(f'could not copy {", ".join(remote)}; the shared host needs a lock baseline')
     for path in (*baseline_files(), private / 'login.cert', private / 'login.key'):
         path.chmod(0o600)
     shutil.copy2(ROOT / 'scripts/trial-server/map.lua', private / 'map.lua')
@@ -1301,8 +1373,14 @@ def fetch_private():
         raise LockError(f'{pin} differs from the shared host certificate; Kuluu would refuse the local server')
 
 
-def ensure_meshes():
-    """Fill the mesh cache volumes from the shared map container when this host has none yet."""
+def ensure_meshes(shared=False):
+    """Fill the mesh cache volumes from the shared map container when this host has none yet.
+
+    On the shared host, record its own mesh volumes instead. The stack mounts them read-only.
+    """
+    if shared:
+        (STAGE / 'meshes.json').write_text(json.dumps(SHARED_MESHES) + '\n')
+        return
     for kind, volume in LOCAL_MESHES.items():
         if run_cmd(['docker', 'volume', 'inspect', volume], capture_output=True).returncode == 0:
             continue
@@ -1330,10 +1408,14 @@ def local_acquire(args):
     if getattr(args, 'settings', ''):
         os.environ['XI_SURVEY_SETTINGS'] = args.settings
         selected_settings(load_registry())
+    source = getattr(args, 'source', 'baseline')
+    snapshot = None if source in FROM_SOURCES else snapshot_dir(source)
+    if snapshot and not baseline_files(snapshot)[0].exists():
+        raise LockError(f'no snapshot {source!r} on this host; see `local snapshot list`')
     lease_acquire(owner, args.ttl, args.wait_timeout, args.note)
     try:
         started = ensure_docker()
-        refuse_on_shared_host()
+        shared = on_shared_host()
         # A holder that died can leave a stack behind. Keep its marker, so this hold still stops Docker.
         started = started or docker_marker().exists()
         if local_leftover():
@@ -1341,14 +1423,18 @@ def local_acquire(args):
             compose('down', '-v', '--remove-orphans', check=False)
             shutil.rmtree(STAGE, ignore_errors=True)
         disk_guard()
-        fetch_private()
+        fetch_private(shared)
         if started:
             docker_marker().write_text('started by synthetic_provider.py\n')
-        ensure_meshes()
+        ensure_meshes(shared)
         memory_guard()
+        cpu_guard()
         began = time.time()
         stage(load_registry())
-        restore_baseline()
+        if source == 'trial':
+            seed_from_trial()
+        else:
+            restore_baseline(snapshot)
         ensure_zone_address()
         since = utc_now()
         compose('up', '-d')
@@ -1393,6 +1479,60 @@ def local_reap(args):
     local_remove()
 
 
+def snapshot_dir(name):
+    if not SNAPSHOT_NAME.fullmatch(name) or name in FROM_SOURCES:
+        raise LockError(f'bad snapshot name {name!r}: use 1 to 40 of a-z 0-9 . _ -, not {" or ".join(FROM_SOURCES)}')
+    return SNAPSHOT_ROOT / name
+
+
+def snapshot_save(args):
+    """Save this slot's database as a named snapshot. Clients must log out first: the game services restart."""
+    target = snapshot_dir(args.name)
+    if baseline_files(target)[0].exists() and not args.force:
+        raise LockError(f'snapshot {args.name!r} exists; use --force to replace it')
+    require_holder(args.owner, False, 'save a snapshot')
+    SNAPSHOT_ROOT.mkdir(parents=True, exist_ok=True)
+    SNAPSHOT_ROOT.chmod(0o700)
+    write_baseline(target)
+    since = utc_now()
+    compose('up', '-d')
+    if not wait_map(since=since):
+        raise LockError('map server did not become ready after the snapshot')
+    print(f'snapshot {args.name!r} saved; start a slot from it with `local any lock acquire --from {args.name}`')
+
+
+def snapshot_list(args):
+    names = sorted(path.name for path in SNAPSHOT_ROOT.glob('*') if baseline_files(path)[0].exists())
+    for name in names:
+        dump = baseline_files(SNAPSHOT_ROOT / name)[0]
+        saved = datetime.datetime.fromtimestamp(dump.stat().st_mtime).strftime('%Y-%m-%d %H:%M')
+        print(f'{name:40} {dump.stat().st_size / 2**20:7.1f} MiB  {saved}')
+    print(f'{len(names)} snapshots in {SNAPSHOT_ROOT}')
+
+
+def snapshot_delete(args):
+    target = snapshot_dir(args.name)
+    if not target.exists():
+        raise LockError(f'no snapshot {args.name!r}')
+    shutil.rmtree(target)
+    print(f'snapshot {args.name!r} deleted')
+
+
+def add_snapshot_parser(sub):
+    snapshot = sub.add_parser('snapshot', help="save, list or delete this host's local slot snapshots")
+    group = snapshot.add_subparsers(dest='snapshot_command', required=True)
+    owner = os.environ.get('BEADS_ACTOR')
+    save = group.add_parser('save', help="dump this slot's database; the game services restart")
+    save.add_argument('name')
+    save.add_argument('--owner', default=owner, required=owner is None)
+    save.add_argument('--force', action='store_true', help='replace an existing snapshot')
+    save.set_defaults(func=snapshot_save)
+    group.add_parser('list').set_defaults(func=snapshot_list)
+    delete = group.add_parser('delete')
+    delete.add_argument('name')
+    delete.set_defaults(func=snapshot_delete)
+
+
 def local_status(args):
     lease_cli('list')
     if docker_up():
@@ -1415,6 +1555,10 @@ def add_lock_parser(sub):
     acquire.add_argument('--note', default='')
     acquire.add_argument('--settings', default='',
                          help='comma-separated settings fixture ids to stage for this hold (registry kind settings-overlay)')
+    if LOCAL:
+        acquire.add_argument('--from', dest='source', default='baseline',
+                             help='start from the lock baseline (default), a snapshot name, or `trial`: '
+                                  'a read-only copy of xi-trial')
     acquire.set_defaults(func=local_acquire if LOCAL else lock_acquire)
     release = group.add_parser('release', help='reset the database to baseline, stop, release')
     owned(release)
@@ -1553,6 +1697,8 @@ def main():
     build.add_argument('tag', help='image tag, for example xi-survey-shim:73e01519')
     build.set_defaults(func=build_image)
     add_lock_parser(sub)
+    if LOCAL:
+        add_snapshot_parser(sub)
     args = parser.parse_args()
     # Turn SIGTERM and SIGHUP into SystemExit, so a killed lock acquire still stops its stack and releases.
     for sig in (signal.SIGTERM, signal.SIGHUP):

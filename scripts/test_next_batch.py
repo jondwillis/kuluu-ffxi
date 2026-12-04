@@ -163,7 +163,7 @@ class NextBatch(unittest.TestCase):
             next_batch.main(['--mode', 'survey'])
         text = out.getvalue()
         self.assertIn('Lock bundles: 1 ready', text)
-        self.assertIn('server:lock lease (held by w1, 1 waiting)', text)
+        self.assertIn('fallback server:lock (held by w1, 1 waiting)', text)
         self.assertIn('Bundle k-b: 1 ready scenarios', text)
         self.assertIn('k-b.1', text)
         self.assertIn('Reachable open census gaps:', text)
