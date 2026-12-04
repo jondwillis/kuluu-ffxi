@@ -17381,10 +17381,11 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. Unreached: anim/sub effects, 30-yalm walk-away, one game hour wait, efon/efof/pop0/dead replay. | Earlier: open | survey-a0a0-w29 2026-12-04: in-place 2423 to 2424 and 2422 paired; Kuluu keeps the old amber generator at 3 s and 8 s (row world-render: Temenos ??? marker in-place model change ...).",
+   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. Unreached: anim/sub effects, 30-yalm walk-away, one game hour wait, efon/efof/pop0/dead replay. | Earlier: open | survey-a0a0-w29 2026-12-04: in-place 2423 to 2424 and 2422 paired; Kuluu keeps the old amber generator at 3 s and 8 s (row world-render: Temenos ??? marker in-place model change ...). | survey-a0a0-w54 2026-12-04: status 7 hides and status 0 restores (reference only), sub1 matches; remaining: 30-yalm walk-away, one game hour.",
    "scorecard_rows": [
     "world-render: Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
-    "world-render: Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)"
+    "world-render: Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Gathering sparkle 2423 hidden at status 7 and restored at status 0; sub-effect byte 1 (synthetic provider, not LSB-produced behaviour)"
    ],
    "family": "world-render",
    "scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
@@ -17591,13 +17592,17 @@
    "owner_bead": "kuluu-next-f6s0.27.70.5",
    "confidence": "exists",
    "priority": 3,
-   "state": "partial: static rule recorded (docs/sysmes-7f-b7-research-20261202.md, zz53 bf3a82e7) with test vectors; paired trial kuluu-next-f6s0.27.70.6",
-   "scorecard_rows": [],
+   "state": "partial 2026-12-04 (survey-a0a0-w54): closed-menu 828 paired (Kuluu prints literal <category>; reference crashes); fp_cat-open spend text needs the Trust Ascension trial",
+   "scorecard_rows": [
+    "chat: Basic message 828 rendered text with the fp_cat menu closed (messageBasic(828, 8, 4); synthetic provider, not LSB-produced behaviour)",
+    "chat: Basic message 828 with the fp_cat menu closed: reference process crash (synthetic provider, not LSB-produced behaviour)"
+   ],
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz51"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.70.6"
   },
   {
    "confidence": "exists",

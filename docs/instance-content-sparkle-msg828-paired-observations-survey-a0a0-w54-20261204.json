@@ -1,0 +1,24 @@
+{
+ "worker": "survey-a0a0-w54",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "server": "local lock server slot 2 on MacBookPro, released",
+  "reference": "pin 4cb22de1 baseline, port 54420, game 30261102_0, Surveyref",
+  "kuluu": "target/debug/kuluu, key-drive 54421, agent socket build/synthetic-provider/w54/k.sock, Surveynat",
+  "runsheet": "docs/instance-content-sparkle-msg828-runsheet-survey-a0a0-w54-20261204.md",
+  "frames": "artifacts/w54/ (git-ignored): seqA.png, s0a.png"
+ },
+ "msg828": {
+  "inputs": "!exec player:messageBasic(824, 0, 50) control, then !exec player:messageBasic(828, 8, 4), fp_cat closed",
+  "reference": "824 prints 'Surveyref gains 50 moogle segments.'. 828 kills the reference process (EXC_BAD_ACCESS SIGBUS at the d_msg getter reading a null table, 2 of 2 runs; crash reports in ~/Library/Logs/DiagnosticReports).",
+  "kuluu": "824 prints the segments line. 828 prints '<category> attribute increased to 8.' (literal placeholder; value is the first parameter).",
+  "verdict": "needs-fix for Kuluu text (decode 0x7F 0xB7); reference crash is a reference-defect precondition (menu closed). fp_cat-open text still unobserved: needs kuluu-next-f6s0.27.70.6."
+ },
+ "sparkle": {
+  "scenario": "zone 37, both at (590,57), camera turned to marker index 501; injections marker-gate-0x00e-std-2423-s0, sparkle-0x00e-2423-sub1, -s3, -s0, -s7, -s0, sparkle-0x00e-despawn; shots 3 s and 8 s after each",
+  "reference": "sub1: sparkle stays. s3: hidden. s0: back. s7: hidden. s0: back. despawn: gone.",
+  "kuluu": "visible after every step except despawn (s3 and s7 do not hide it).",
+  "verdict": "status 3 (known) and status 7 differ, needs-fix kuluu-next-fk50.46.3; sub1 and despawn match. Reference-launch note: first 828 crash left a stale session; relaunch after 3 min worked."
+ }
+}
