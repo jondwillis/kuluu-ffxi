@@ -1,0 +1,601 @@
+{
+ "bead": "kuluu-next-4kep",
+ "session": "survey-a0a0-w22",
+ "date": "2026-12-04",
+ "setup": "local lock server slot 2 (synthetic provider, MacBookPro), ref pin 4cb22de1 baseline game 30261102_0 port 54322, Kuluu target/debug/kuluu HEAD 6ca51eb2 agent socket; Bastok Markets; actor 17740776 (model 2712, turnclip fixtures plus rendered dir128 and dir0 packets); accounts sv3ref1114/sv3nat1114",
+ "node_layout": "confirmed live: install signatures matched the pin; the player (id 0) and the injected actor read plausible clip names (idl0, eye3, wlk0), frames, extents, loop counts, loop limits. Walk/idle/eye clips resolve through node_clip.",
+ "reference_findings": [
+  "idl0 loop_limit null (no limit), clip_mode whole, loops_completed increments about every 1.95 s; extent 24 frames (player idl0 extent 14).",
+  "eye3 (slot 3) loop_limit 1, whole, starts about every 3 to 4 s, finishes after 1 loop, then end.",
+  "wlk0 (slot 0, depth 1, blending) loop_limit 1, clip_mode second_half, speed 30, extent 14, started on each 0x00E dir change of the injected actor, finish about 0.45 s after start.",
+  "Half-clip mode inference (+0x1F top nibble) is reproduced: second_half appears on a real playing node. first_half not seen. The turn directory clips tl0/tr0 never started on either client; no ROM/192/98.DAT main trigger found."
+ ],
+ "kuluu_findings": [
+  "idl0 only: loop_limit null, whole, extent 60 frames, loops_completed increments every 2.0 s.",
+  "No wlk0 and no eye3 layer on the injected actor in 2278+684 samples."
+ ],
+ "samples": {
+  "reference": 680,
+  "kuluu": 684
+ },
+ "not_scored": "loop count >1 and first_half/ROM/192/98.DAT main: no trigger fired (fixture dir change plays wlk0 second_half, not tl0). Gap stays open for those parts.",
+ "pids_released": "reference 90069/90299, Kuluu 90453 exited",
+ "transitions_reference_actor": [
+  {
+   "t_mono": 22607.167954395503,
+   "frame": 2772,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": null
+  },
+  {
+   "t_mono": 22607.167954395503,
+   "frame": 2772,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22607.993098395502,
+   "frame": 2797,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22608.679965395502,
+   "frame": 2817,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "second_half",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22608.7479763955,
+   "frame": 2819,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22608.7479763955,
+   "frame": 2819,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22608.7814083955,
+   "frame": 2820,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22608.9193883955,
+   "frame": 2824,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22609.125637395504,
+   "frame": 2830,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22609.125637395504,
+   "frame": 2830,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22609.193211395504,
+   "frame": 2832,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22609.4318323955,
+   "frame": 2839,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22610.868588395504,
+   "frame": 2881,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22611.208689395502,
+   "frame": 2891,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22611.208689395502,
+   "frame": 2891,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 0,
+   "event": "end"
+  },
+  {
+   "t_mono": 22611.519957395503,
+   "frame": 2900,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22611.519957395503,
+   "frame": 2900,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22611.553517395503,
+   "frame": 2901,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": null
+  },
+  {
+   "t_mono": 22612.0304513955,
+   "frame": 2915,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22613.2661263955,
+   "frame": 2951,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22613.2661263955,
+   "frame": 2951,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22613.301272395503,
+   "frame": 2952,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22613.610363395503,
+   "frame": 2961,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22614.431189395502,
+   "frame": 2985,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "second_half",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22614.6705163955,
+   "frame": 2992,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22614.875476395504,
+   "frame": 2998,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22614.875476395504,
+   "frame": 2998,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22614.944314395503,
+   "frame": 3000,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22615.184953395503,
+   "frame": 3007,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22617.268474395503,
+   "frame": 3068,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22617.268474395503,
+   "frame": 3068,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22617.3034913955,
+   "frame": 3069,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 2,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": null
+  },
+  {
+   "t_mono": 22617.784106395502,
+   "frame": 3083,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22618.602277395505,
+   "frame": 3107,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22619.355875395504,
+   "frame": 3129,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 3,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22619.973793395504,
+   "frame": 3147,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "second_half",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22620.213753395503,
+   "frame": 3154,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22620.419456395502,
+   "frame": 3160,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22620.419456395502,
+   "frame": 3160,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22620.4874123955,
+   "frame": 3162,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 3,
+   "event": "end"
+  },
+  {
+   "t_mono": 22620.656921395504,
+   "frame": 3167,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22620.656921395504,
+   "frame": 3167,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22620.690789395503,
+   "frame": 3168,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22620.7241943955,
+   "frame": 3169,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22622.810740395504,
+   "frame": 3230,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22622.810740395504,
+   "frame": 3230,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22622.810740395504,
+   "frame": 3230,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22622.844308395503,
+   "frame": 3231,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": null
+  },
+  {
+   "t_mono": 22623.323228395504,
+   "frame": 3245,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22624.8620143955,
+   "frame": 3290,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22624.8620143955,
+   "frame": 3290,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22624.895426395502,
+   "frame": 3291,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22624.895426395502,
+   "frame": 3291,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22625.8528903955,
+   "frame": 3319,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "second_half",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22626.094807395504,
+   "frame": 3326,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22626.3003843955,
+   "frame": 3332,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "loop"
+  },
+  {
+   "t_mono": 22626.3003843955,
+   "frame": 3332,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "finish"
+  },
+  {
+   "t_mono": 22626.368834395504,
+   "frame": 3334,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "idl0",
+   "loops_completed": 1,
+   "event": "end"
+  },
+  {
+   "t_mono": 22626.471511395503,
+   "frame": 3337,
+   "id": 17740776,
+   "slot": 3,
+   "clip": "eye3",
+   "loops_completed": 0,
+   "event": "start",
+   "clip_mode": "whole",
+   "loop_limit": 1
+  },
+  {
+   "t_mono": 22626.609386395503,
+   "frame": 3341,
+   "id": 17740776,
+   "slot": 0,
+   "clip": "wlk0",
+   "loops_completed": 1,
+   "event": "end"
+  }
+ ]
+}
