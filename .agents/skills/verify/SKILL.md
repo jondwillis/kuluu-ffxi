@@ -132,6 +132,10 @@ Inbound packet payload bytes, for example the 0x00D flag bytes:
 - Reference: `scripts/reference_packet_tap.py --port <port> install --ids 0x00D --payload`, then `read --out <file>`. Each record has `hex`. `--payload` needs `--ids` and keeps 512 records.
 - Kuluu: the `map_packet` TRACE target logs inbound subpackets as hex (`docs/npc-packet-trace.md`). By default it covers 0x037 and one selected NPC 0x00E. Set `KULUU_TRACE_IN_IDS=0x00D` (comma list of hex ids; login and chat ids are refused) to add selected inbound ids.
 
+Outbound (c2s) packet bytes, for example 0x0C5, 0x10D, 0x01A, or /check 0x0DD (kuluu-next-8nus):
+- Reference: `scripts/reference_packet_tap.py --port <port> install --direction c2s --ids 0x0C5 --payload`, then do the trial action, then `read --out <file>`, then `remove`. It listens to the addon host `packet_out` event, the plain buffer the game sends before encryption. Records carry `dir`, `id`, `size`, `frame`, `t_mono`, and `hex`. The tap holds one direction; install again to switch. Live check pending: the first paired worker captures /check 0x0DD on both clients.
+- Kuluu: the `map_packet` TRACE target logs outbound subpackets as hex, but only 0x015 and 0x01A. Other outbound ids have no Kuluu trace yet, so a paired capture of them needs a selector like `KULUU_TRACE_IN_IDS` for outbound ids first.
+
 Use server inspection for server-owned facts, such as unloaded-zone configuration, navigation services, or fixture lifecycle.
 GM `!exec` executes server Lua; it does not inspect the client's decoded or rendered state.
 Prefer existing server APIs for server facts; reserve GM commands for a necessary, explicitly scoped server operation.
@@ -341,6 +345,14 @@ After each capture the script samples the frames and prints `WARNING ... blank` 
 If the check fires, confirm the client is in zone and the screen is unlocked, then retry.
 Fallback when window capture stays blank: `python3 scripts/capture_keydrive.py --port <FFXI_KEY_DRIVE port> --out DIR --fps 30 --seconds 10`. It sends key-drive `{"screenshot":...}` on a fixed grid and writes `fNNNNNN.png` and `timestamps.json`. `t_mono` is the request time on the same uptime clock as the SCK helper; `t_file_mono` is when the file appeared, so the frame was rendered between the two. It reads the GPU render target, so it ignores occlusion and locks. Its rate is bounded by the client: 12 to 15 fps on a host at load 19, with missing frames counted in `summary`. Do not use it for 33 ms effect offsets unless `summary.max_gap_s` and `latency_s` are small enough for the claim.
 `capture_windows.py` takes a host-wide lock (`~/.cache/kuluu-capture/helper.lock`), so a second helper waits (`--lock-timeout`, default 60 s) instead of stalling the first. The kernel drops the lock when its holder exits.
+### Burst capture around a synthetic injection
+
+For transient effects (an injected s2c 0x00D/0x00E that the server overwrites within about 1 s, turn clips) use `scripts/burst_capture.py`. It arms one `capture_windows.py` helper on both windows, waits for a first frame in each, then sends the GM line to the reference (`chat_send`) and to Kuluu (agent `chat`), and stamps each send with `time.monotonic()`.
+`python3 scripts/burst_capture.py --out DIR --seconds 6 --lead 1 --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject synthetic/x.bin'`
+`DIR/burst.json` holds the send stamps and, per window, the frames from 0.5 s before to `--window` (3 s) after the send, each with `offset_s`. It also gives frames after, fps after, and the largest gap. Read those before you compare frames.
+To keep injected state alive, add `--resend-every 0.5 --resend-count 6`. This repeats the line on both sides.
+Use ports and sockets you own. The helper lock allows one capture at a time. The helper is stopped on error. The first live run is tracked on kuluu-next-ohhb.
+
 Quartz and pyobjc are not needed. When `import Quartz` fails, `--list` and window lookup use the Swift helper (`capture_windows_sck --list`, CoreGraphics). It compiles on first use into `~/.cache/kuluu-capture`. The Mac mini has no pyobjc.
 Screen Recording permission is a user grant. If the helper reports TCC `-3801`, the script exits with that cause. Grant the app that runs the script (Terminal, iTerm, or the agent host) in System Settings > Privacy & Security > Screen Recording, then restart it. A session over SSH, including one inside `screen`, needs the grant on `/usr/libexec/sshd-keygen-wrapper`, not Terminal. The mini has that grant since 2026-12-02 (kuluu-next-zq0p). Four windows then captured at 25-28 fps at load 10. Do not change TCC without the user.
 

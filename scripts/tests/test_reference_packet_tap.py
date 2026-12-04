@@ -31,6 +31,30 @@ class InstallTemplateTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             tap.main(["--port", "1", "install", "--payload"])
 
+    def test_default_direction_is_inbound(self):
+        code = tap.install_code([0x00D])
+        self.assertIn("xi.events.on('packet_in'", code)
+        self.assertIn("xi.events.off, 'packet_in'", code)
+        self.assertIn("dir = 's2c'", code)
+
+    def test_c2s_listens_to_packet_out_and_cleans_up(self):
+        code = tap.install_code([0x0C5, 0x01A], payload=True, direction="c2s")
+        self.assertNotIn("@", code)
+        self.assertIn("xi.events.on('packet_out'", code)
+        self.assertIn("xi.events.off, 'packet_out'", code)
+        self.assertNotIn("packet_in", code)
+        self.assertIn("dir = 'c2s'", code)
+        self.assertIn("[197]=true", code)
+        self.assertIn("r.hex", code)
+
+    def test_unknown_direction_is_refused(self):
+        with self.assertRaises(ValueError):
+            tap.install_code([1], direction="both")
+
+    def test_cli_accepts_c2s(self):
+        with self.assertRaises(SystemExit):
+            tap.main(["--port", "1", "install", "--direction", "c2s", "--payload"])
+
 
 if __name__ == "__main__":
     unittest.main()
