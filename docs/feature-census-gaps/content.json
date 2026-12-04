@@ -103,9 +103,9 @@
     "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-f6s0.27.2.21",
+   "needs": "kuluu-next-f6s0.27.2.20",
    "bundle": "kuluu-next-ak76",
-   "blocker_note": "the carrier of system messages 219 and 227 is unidentified; kuluu-next-f6s0.27.2.21 finds it"
+   "blocker_note": "carriers identified (219: s2c 0x0C9 Params, paired; 227: s2c 0x009 string2, fixture ballista-sysmes227-0x009-checks-data); the paired 227 line runs in kuluu-next-f6s0.27.2.20"
   },
   {
    "family": "content",

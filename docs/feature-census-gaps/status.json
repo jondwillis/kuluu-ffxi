@@ -512,10 +512,9 @@
    "basis": "Residual of 'Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "status: Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
-   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-sysmes227-0x009-checks-data (s2c 0x009 MesNo 227, Data 'string2 <name> ')",
    "reason": "Inject the identified carrier of message 227 with full parameters and compare the line on both clients.",
-   "state": "open: split survey-5ef9-w60 2026-12-03; line 227 not run in the w54 hold; carrier unidentified (kuluu-next-f6s0.27.2.21)",
-   "needs": "kuluu-next-f6s0.27.2.21"
+   "state": "open: carrier identified survey-0a90-w5 2026-12-04 (s2c 0x009 text key string2 fills the name slot; kuluu-next-f6s0.27.2.21 closed); paired line 227 trial runs in kuluu-next-f6s0.27.2.20 | Earlier: open: split survey-5ef9-w60 2026-12-03; line 227 not run in the w54 hold"
   }
  ]
 }

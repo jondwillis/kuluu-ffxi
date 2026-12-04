@@ -17495,6 +17495,63 @@
       "lock_bundle": "kuluu-next-ak76"
     },
     {
+      "id": "ballista-sysmes227-0x009-checks-data",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Check window: Ballista system message 227 (checks your Ballista data) with a full carrier"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE (keyed text parameters)",
+        "size": 36,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (read only when Attr bit 4 is set: blacklist check)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex (unused by the handler)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo (system table ROM/27/76.DAT)",
+            "value": 227
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr (bit 4 = drop if UniqueNo is blacklisted)",
+            "value": 0
+          },
+          {
+            "offset": 13,
+            "type": "cstr",
+            "name": "Data: keyed text, 'string2 <name> ' fills text slot 2",
+            "value": "string2 Synthchecker "
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), static read by survey-0a90-w5 2026-12-04 (kuluu-next-f6s0.27.2.21). s2c 0x009 handler 0x100fbd40 zeroes a 0x54-byte record, sets MesNo from u16@0x0A, then finds keys in the text at 0x0D (key, then spaces or tabs, then value): CasUniqueNo/TarUniqueNo -> +0x00, Para0..Para3 -> +0x0C..+0x18 (decimal), Mode -> +0x50, string2 -> +0x20 and string3 -> +0x38 (max 0x18 bytes, ends at space, tab or NUL). Printer 0x100a1ab0 maps +0x20 to text slot 2. ROM/27/76.DAT 227 is log mode 0xD0, 7F FC, slot 0x1C 02, 7F FB, ' checks your Ballista data.'",
+      "values_note": "Synthchecker is a trial name; use the checking character's name for a realistic line. Attr 0 skips the blacklist check. No numeric tokens in 227.",
+      "staging": {
+        "note": "Any zone. Inject on the character whose data is checked (B). Optional realism: A /checks B first, but the line does not depend on a check window.",
+        "restore": "None."
+      },
+      "limits": "Only the chat line. Whether retail sends 227 through 0x009 is not observed; 0x009 is the only s2c path found that fills text slot 2 with free text for a packet-chosen MesNo (0x070 result 0 can index 227 as 200+27 but is the synthesis path).",
+      "expected_reference": "One chat line in log mode 0xD0 colour: 'Synthchecker checks your Ballista data.'",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
       "id": "ballista-0x0e6-mode2-nolabel",
       "kind": "packet-injection",
       "census_gaps": [
@@ -28193,7 +28250,8 @@
       "fixture": "ballista-0x0c9-general-chevrons",
       "fixtures": [
         "ballista-0x0c9-general-chevrons",
-        "ballista-0x0c9-general-chevrons-flags0"
+        "ballista-0x0c9-general-chevrons-flags0",
+        "ballista-sysmes227-0x009-checks-data"
       ],
       "route": "Fixtures listed in census_gaps of each registry entry; see the lock bundle named in each fixture."
     },
