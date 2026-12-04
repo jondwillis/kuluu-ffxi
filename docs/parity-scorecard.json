@@ -30323,6 +30323,44 @@
    "reason_class": null,
    "reason": "Text and flow match (synthetic provider); Kuluu floor fall after event end is the existing movement row.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: client killed in the release phase (status 62) arrives idle after relogin and casts again",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case D2; reference side docs/fishing-paired-observations-20261202.json D1",
+   "reason": "Kuluu killed 1.2 s after status 62, relogin after the 15 min block: idle in Selbina, no gauge, /fish reaches status 56; the reference did the same.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a no-bite result (status 62), Tarutaru M",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case R2",
+   "reason": "Reference 3.94 s mean (n=18), Kuluu 4.16 s mean (n=7).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case R2",
+   "reason": "Reference 3.48 s (n=3), Kuluu 4.22 s (n=2); about 0.74 s apart, small samples. Re-measure with more samples before a fix.",
+   "identity": "november",
+   "reason_class": "undecided"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Tarutaru M",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case R2",
+   "reason": "Reference 5.15 s (n=3), Kuluu 4.25 s (n=2). Kuluu delay changes with race (3.5 s Hume M) while the reference stays near 5.2-5.3 s.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

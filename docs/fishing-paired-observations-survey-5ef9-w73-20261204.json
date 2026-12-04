@@ -1,0 +1,27 @@
+{
+ "title": "Fishing: release-phase disconnect on Kuluu and release delay for Tarutaru M",
+ "date": "2026-12-04",
+ "actor": "survey-5ef9-w73",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline profile, game 30261102_0; Kuluu target/debug/kuluu (main 6c3966f9 base, built 2026-12-03 15:50), run-client minimal-ui 30 FPS; xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396 qty 60; skill row 20.0; pair sv3 (acc 1010/1011, chars 13 ref and 14 Kuluu)",
+  "fixture": "before dump artifacts/survey-5ef9-w73/before.sql, restore.sql, after.sql identical to before.sql (verified with diff); char_look race set to 5 (Tarutaru M, same enum as char_look.race) for 13 and 14 during 11b only, restored to 1",
+  "clients": "Kuluu PIDs 45306 (killed with SIGKILL by own PID at status 62 + 1.217 s), 89226 (/shutdown, exited), 95343 (/shutdown, exited after about 40 s, no kill); reference PID 52354 (/shutdown, exited)",
+  "method": "Kuluu: agent socket events plus key-drive /fish and Esc/Enter. Reference: control port state poll about 25 Hz plus key presses (artifacts/survey-5ef9-w73/act.py plan sf@3 give-up, ef@3 line break, nf@0 timeout). Times are poll-resolution (about 0.05-0.1 s) status transitions, not packet taps."
+ },
+ "cases": [
+  {
+   "id": "D2",
+   "gap": "Disconnect during the release phase on Kuluu",
+   "reference": "Done in survey-fish1: client killed in status 62 then relogin and recast works (docs/fishing-paired-observations-20261202.json D1/L1).",
+   "kuluu": "Fight timeout ('You lost your catch.', status 62 at 02:41:03 UTC); SIGKILL of PID 45306 1.217 s after the status 62 event. Relogin at 02:56:56 UTC (15 min block elapsed) arrived in Selbina (zone 248) idle: no gauge, no rod panel (artifacts/survey-5ef9-w73/kuluu/relog_idle.png); /fish reached status 56 (relog_events.jsonl).",
+   "verdict": "matched: both clients arrive idle after a release-phase kill and can cast again. The relogin-block message difference (reference FFXI-3201 dialog, Kuluu silent) was not re-run and stays with its existing Bead."
+  },
+  {
+   "id": "R2",
+   "gap": "Release delay by result, Tarutaru M",
+   "reference": "status 62 to idle: no bite 3.94 s mean (3.49-4.51, n=18), give-up (Esc 3 s into fight) 3.48 s (3.38-3.59, n=3), timeout 4.51 s (4.19, 4.82, n=2); status 60 (Enter 3 s into fight) 5.15 s (5.22, 4.51, 5.73, n=3)",
+   "kuluu": "status 62 to idle: no bite 4.16 s mean (3.88-4.51, n=7), give-up 4.22 s (4.17, 4.27, n=2), timeout not run; status 60 4.25 s (4.13, 4.36, n=2)",
+   "verdict": "62 no-bite matched (0.2 s). 62 give-up differs 0.74 s (n=3 vs 2; Hume M earlier 3.17 vs 3.56-3.98). 60 differs 0.9 s: reference 5.15 s against Kuluu 4.25 s. Kuluu 60 grew from 3.5 s (Hume M) to 4.25 s (Tarutaru M) while the reference stayed near 5.2-5.3 s on both races."
+  }
+ ]
+}

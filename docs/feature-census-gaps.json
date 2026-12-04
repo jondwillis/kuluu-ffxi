@@ -20103,7 +20103,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-5ef9-w10: rod break and other-race part runnable on xi-trial now (runsheet docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md); monster and fsh7-9 need provider kuluu-next-f6s0.29.19 — split on the next pair",
+   "state": "partial 2026-12-04 (survey-5ef9-w73): Tarutaru M paired: no-bite 62 matched, give-up 62 differs (undecided), rod break 60 differs (needs-fix dwfc.2.5); timeout on Kuluu, other races, monster and fsh7-9 residual | Earlier: open | 2026-12-03 survey-5ef9-w10: rod break and other-race part runnable on xi-trial now (runsheet docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md); monster and fsh7-9 need provider kuluu-next-f6s0.29.19 — split on the next pair",
    "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
@@ -20111,7 +20111,13 @@
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-fish1",
     "staging": "xi-trial: more fights with a leased non-Hume character; rare results need a provider to force them."
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a no-bite result (status 62), Tarutaru M",
+    "craft: Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
+    "craft: Fishing: release delay after a line break (status 60), Tarutaru M"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json"
   },
   {
    "family": "craft",
@@ -20122,7 +20128,7 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-04 (survey-5ef9-w73): matched, Kuluu killed at status 62 + 1.2 s arrives idle after relogin and casts | Earlier: open",
    "reason": "Kill the Kuluu client in status 62, wait out the relogin block (12-15 min), relog and recast; reference done.",
    "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
    "triage": {
@@ -20130,7 +20136,11 @@
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-fish1",
     "staging": "One leased Kuluu char; kill own pid at status 62 plus 1.2 s; relogin after the server block ends; fixture as survey-fish1."
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing cleanup: client killed in the release phase (status 62) arrives idle after relogin and casts again"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json"
   },
   {
    "family": "status",
@@ -21668,6 +21678,25 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable",
     "discovered": "2026-12-04 survey-5ef9-w65 (split)"
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing release delay: timeout result on Kuluu for Tarutaru M and other races (Galka, Mithra, Elvaan)",
+   "basis": "survey-5ef9-w73 fishing pair 2026-12-04, docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Run fight timeouts on Kuluu for Tarutaru M (reference 4.51 s, n=2), and the same three results on Galka, Mithra and Elvaan; more give-up samples for the 0.74 s difference.",
+   "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-04 survey-5ef9-w73",
+    "staging": "Same sv3 pair and Selbina fixture; set char_look.race for both chars offline (5 Tarutaru M done), restore from the before dump; kill-free runs, about 1.5 h per race."
    }
   }
  ]
