@@ -1,0 +1,96 @@
+//! The harness census groups live generators by chunk id and counts their live elements.
+
+use super::*;
+
+/// The La Theine spray emitter (`effe/wata`), as a FFXI-frame position.
+const SPRAY: Vec3 = Vec3::new(369.794, 51.375, 296.825);
+
+fn zone_generator(directory: &[u8; 4], name: &[u8; 4], frames: usize) -> LiveGenerator {
+    let mut g = live(def(400.0, 50.0, 1), 1.0e9);
+    g.origin = Vec3::new(SPRAY.x, -SPRAY.y, -SPRAY.z);
+    g.chunk_label = Some(ChunkLabel {
+        directory: *directory,
+        name: *name,
+    });
+    for _ in 0..frames {
+        advance(&mut g, 1.0);
+    }
+    g
+}
+
+/// A fixture zone: two copies of one `wata` generator, a second `wata` generator, and a
+/// routine generator that shares an id with the first.
+fn fixture_zone() -> ParticleSimulator {
+    let mut routine = live(def(400.0, 50.0, 1), 1.0e9);
+    routine.origin_routine = Some(RoutineOrigin {
+        owner: Entity::PLACEHOLDER,
+        gen_id: *b"wta4",
+        routine: *b"sp00",
+    });
+    for _ in 0..60 {
+        advance(&mut routine, 1.0);
+    }
+    ParticleSimulator {
+        generators: vec![
+            zone_generator(b"wata", b"wta4", 120),
+            zone_generator(b"wata", b"wta2", 120),
+            zone_generator(b"wata", b"wta4", 60),
+            routine,
+        ],
+        ..Default::default()
+    }
+}
+
+#[test]
+fn census_groups_by_directory_and_id_and_counts_live_elements() {
+    let sim = fixture_zone();
+    let expected: Vec<usize> = sim.generators.iter().map(|g| g.particles.len()).collect();
+    assert!(
+        expected.iter().all(|&n| n > 0),
+        "every fixture generator emitted"
+    );
+
+    let rows = sim.generator_census(None);
+    let keys: Vec<_> = rows.iter().map(|r| (r.kind, r.directory, r.id)).collect();
+    assert_eq!(
+        keys,
+        [
+            (GeneratorKind::Zone, *b"wata", *b"wta4"),
+            (GeneratorKind::Zone, *b"wata", *b"wta2"),
+            (GeneratorKind::Routine, [0; 4], *b"wta4"),
+        ]
+    );
+    assert_eq!(rows[0].instances, 2);
+    assert_eq!(rows[0].emitting, 2);
+    assert_eq!(rows[0].live_particles, expected[0] + expected[2]);
+    assert_eq!(rows[1].live_particles, expected[1]);
+    assert_eq!(rows[2].live_particles, expected[3]);
+}
+
+#[test]
+fn census_reports_positions_in_the_ffxi_frame() {
+    let sim = fixture_zone();
+    let row = &sim.generator_census(Some(*b"wta2"))[0];
+    assert!(row.first_origin.distance(SPRAY) < 1e-3);
+    let world = row.first_particle_world.expect("a live particle");
+    let local = row.first_particle_local.expect("a live particle");
+    assert!((world - SPRAY - local).length() < 1e-3);
+    let g = &sim.generators[1];
+    let bevy = particle_world(g, &g.particles[0]);
+    assert!(world.distance(Vec3::new(bevy.x, -bevy.y, -bevy.z)) < 1e-3);
+}
+
+#[test]
+fn census_filter_selects_a_directory_or_one_id() {
+    let mut sim = fixture_zone();
+    sim.generators[2].stopped = true;
+    let by_dir = sim.generator_census(Some(*b"wata"));
+    assert_eq!(by_dir.len(), 2);
+    assert_eq!(
+        by_dir[0].emitting, 1,
+        "a stopped instance still counts but does not emit"
+    );
+    let by_id = sim.generator_census(Some(*b"wta4"));
+    assert_eq!(by_id.len(), 2, "the zone and routine wta4 rows");
+    assert!(sim.generator_census(Some(*b"none")).is_empty());
+}

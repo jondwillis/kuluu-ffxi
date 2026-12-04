@@ -10,6 +10,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use serde::Serialize;
+
 pub type SharedDebugControl = Arc<Mutex<DebugControl>>;
 
 #[derive(Default)]
@@ -18,6 +20,41 @@ pub struct DebugControl {
     heights_seq: u64,
     screenshot: Option<PathBuf>,
     screenshot_seq: u64,
+    census_seq: u64,
+    census_filter: Option<[u8; 4]>,
+    census_reply: Option<ParticleCensusReply>,
+}
+
+/// The window host's answer to one `particle_census` socket command.
+///
+/// It serializes as `{"type":"particle_census",...}`. Positions are in the FFXI
+/// frame, so they compare directly with `!pos` values and the reference census.
+#[derive(Clone, Debug, Default, Serialize)]
+#[serde(tag = "type", rename = "particle_census")]
+pub struct ParticleCensusReply {
+    /// The request sequence number this reply answers.
+    pub seq: u64,
+    /// The Bevy frame count when the window host read the simulator.
+    pub frame: u32,
+    pub generators: Vec<ParticleCensusRow>,
+}
+
+/// Live generators that share one kind, directory and four-char id.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct ParticleCensusRow {
+    pub id: String,
+    /// The parent directory id, or `None` when the spawn site records none.
+    pub directory: Option<String>,
+    /// `zone`, `routine`, `actor` or `unlabelled`.
+    pub kind: String,
+    pub instances: usize,
+    /// Instances that are neither stopped nor culled by camera distance.
+    pub emitting: usize,
+    pub live_particles: usize,
+    pub first_particle_world: Option<[f32; 3]>,
+    /// The first particle relative to its generator origin.
+    pub first_particle_local: Option<[f32; 3]>,
+    pub origin: [f32; 3],
 }
 
 #[derive(Clone, Copy)]
@@ -73,5 +110,36 @@ impl DebugControl {
 
     pub fn screenshot_path(&self) -> Option<PathBuf> {
         self.screenshot.clone()
+    }
+
+    /// Ask the window host for a particle census. Returns the sequence number
+    /// that [`Self::take_particle_census`] matches. A newer request replaces an
+    /// unanswered one.
+    pub fn request_particle_census(&mut self, filter: Option<[u8; 4]>) -> u64 {
+        self.census_seq = self.census_seq.wrapping_add(1);
+        self.census_filter = filter;
+        self.census_reply = None;
+        self.census_seq
+    }
+
+    /// The latest census request: its sequence number and its id filter.
+    pub fn particle_census_request(&self) -> (u64, Option<[u8; 4]>) {
+        (self.census_seq, self.census_filter)
+    }
+
+    /// Store the window host's answer. A reply for a superseded request is dropped.
+    pub fn post_particle_census(&mut self, reply: ParticleCensusReply) {
+        if reply.seq == self.census_seq {
+            self.census_reply = Some(reply);
+        }
+    }
+
+    /// Take the answer to request `seq`, once the window host has posted it.
+    pub fn take_particle_census(&mut self, seq: u64) -> Option<ParticleCensusReply> {
+        if self.census_reply.as_ref().is_some_and(|r| r.seq == seq) {
+            self.census_reply.take()
+        } else {
+            None
+        }
     }
 }
