@@ -271,7 +271,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
+   "scenario": "activities: Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
    "reason": "Both print the rank line and the harvest-time line (31 minutes, 1 hour and 1 minute), then the query Inspect the garden / Uproot everything / Absolutely nothing and the planted-in-it line. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -280,7 +280,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
+   "scenario": "activities: Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
    "reason": "Both print the matured line (synS 5 adds the sprout-count line), the three-row query with Harvest crops, and 'Harvest this crop?' Yes./No. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -289,7 +289,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
+   "scenario": "activities: Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
    "reason": "synS 7 gives a two-row query and the 'Nothing has been planted in this furrow' line in both; synS 8 gives the devoid-of-seeds line and a query whose first three rows match (reference fourth row hidden under the chat log). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -298,7 +298,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
+   "scenario": "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
    "reason": "Both print the same lines, the same harvest-time or excavations-left text and the same query rows; the vein first row gives the performed-1-time line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -307,7 +307,7 @@
    "bead": "kuluu-next-f6s0.24.8",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'",
+   "scenario": "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'",
    "reason": "Both print the refusal line for the traded item (reference through the Trade window, Kuluu through npc_trade). The accepted-bait lines and the catch were not reached. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -336,6 +336,42 @@
    "evidence": "synthetic provider (not LSB-produced behaviour), local slot 2 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w39; docs/lock-bundle-9mxi-legK-paired-observations-20261204.json",
    "identity": "november",
    "reason": "Reference two-slot Trade (reference_trade.py rows 32+33 and 33+34, frames unavailable on a locked screen so row identity is by position only) and Kuluu npc_trade [[13,1],[16,1]] and [[13,1],[20,1]] all start event 404: greeting, 'Furthermore, by handing in both...', Receive/Hear/Quit menu. Combine and engraving settlement and the mythril row in the reference list not located."
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/lock-bundle-43ya-legE-paired-observations-survey-a0a0-w38-20261204.json; artifacts/survey-a0a0-w38/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden coastal fishing net accepted-bait Trade 1004 (little worm, synT 1 and 2) and Raise the net (synS 1)",
+   "reason": "With synT 1 both print 'You baited the net with a little worm.' With synT 2 both print 'You have already baited the net with a spicy cracker. Use a little worm instead?', the query 'Use a little worm?' Yes./No., then the baited line. Talk synS 1 prints 'This net is rank 2.', the query 'Raise the net?' and Yes ends with no result line in both (the overlay awards no catch). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w38)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legE-paired-observations-survey-a0a0-w38-20261204.json; artifacts/survey-a0a0-w38/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden pond dredger bait Trade 1002 (little worm, synT 1 and 2)",
+   "reason": "Both print the same net-worded baited line, the already-baited line with spicy cracker, the Use a little worm? query and the baited line after Yes. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w38)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legE-paired-observations-survey-a0a0-w38-20261204.json; artifacts/survey-a0a0-w38/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden furrow seed and fertilizer Trade (little worm, synT 1 and 3)",
+   "reason": "synT 1: both print 'Plant a little worm in your garden?' with the uprooted-later warning, the query 'Plant the little worm?' and 'You have planted a little worm.' synT 3: both print 'Fertilize the furrow with the little worm?' with the fertilizer warning, 'Use the little worm?' and 'You have fertilized the furrow with a little worm.' (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w38)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legE-paired-observations-survey-a0a0-w38-20261204.json; artifacts/survey-a0a0-w38/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden first and second arboreal grove and first mineral vein Trade (little worm, synT 1)",
+   "reason": "Both groves (17924132, 17924133) print 'You fertilized this spot with a little worm.' in both clients; the vein (17924139) prints 'You poured a little worm on the vein.' in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w38)"
   },
   {
    "family": "activities",

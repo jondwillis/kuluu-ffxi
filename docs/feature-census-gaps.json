@@ -9450,7 +9450,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of survey-a0a0-w34 2026-12-04. Trade a real bait item (event 1004 lines 7402, 7403, 7404 per the contract) in both clients; the catch award needs a server path the overlay lacks.",
+   "state": "scored 2026-12-04 survey-a0a0-w38: accepted-bait Trade (little worm 17396, synT 1 and 2) and Raise the net paired matched (synthetic provider). The overlay needs p0 = a real bait item and synT set after the last rezone; the catch award is absent from the overlay and not observable.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9462,7 +9462,9 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-coastal-net-1005 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1005 (rank, bait) and Trade 1004 on actor 17924149; reveal with !exec. No catch is awarded. Live paired trial pending."
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "activities: Mog Garden coastal fishing net accepted-bait Trade 1004 (little worm, synT 1 and 2) and Raise the net (synS 1)"
+   ],
    "needs": "kuluu-next-43ya",
    "residual_of": "Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result"
   },
@@ -22580,8 +22582,30 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-43ya-w27 2026-12-04 paired the second grove (17924133 and later) and the pond (synS 2) Talk; what remains is the Trade presets only. Reference Trade route works (kuluu-next-17g0 comment): run synT on furrow 17924128, grove, vein and pond with a real seed or fertilizer item. Earlier: open: residual of survey-a0a0-w34 2026-12-04. Reference Trade route now works (kuluu-next-17g0 comment): run synT on furrow 17924128, grove, vein and pond with a real seed or fertilizer item, and one talk on the second grove 17924132 and the pond.",
+   "state": "scored 2026-12-04 survey-43ya-w27 (docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json): the second grove (17924133) and the pond (synS 2) Talk paired matched; item-bearing Trade presets were paired by survey-a0a0-w38. The p0-zero refusal presets stay in the residual gap 'Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets'. Earlier: partial 2026-12-04 survey-a0a0-w38: item-bearing Trade presets (little worm, synT 1 and 3 on the furrow, synT 1 and 2 on the pond, synT 1 on both groves and the vein) paired matched. Residual split to gap 'Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets'. The published data has no second pond actor (17924148 does not exist).",
    "residual_of": "Mog Garden: furrow presets 2-8, grove, vein and pond Trade presets, and the second and later furrows, groves and veins",
+   "needs": "kuluu-next-43ya",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "provider": "event-overlay"
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden pond dredger bait Trade 1002 (little worm, synT 1 and 2)",
+    "activities: Mog Garden furrow seed and fertilizer Trade (little worm, synT 1 and 3)",
+    "activities: Mog Garden first and second arboreal grove and first mineral vein Trade (little worm, synT 1)",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of survey-a0a0-w38 2026-12-04. Run the refusal presets (furrow synT 2 and 4, grove, vein synT 2, pond synT 3, p0 0) in both clients. Item-bearing presets are paired.",
+   "residual_of": "Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond",
    "needs": "kuluu-next-43ya",
    "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
    "triage": {

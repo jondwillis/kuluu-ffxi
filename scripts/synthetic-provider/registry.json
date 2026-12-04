@@ -6354,7 +6354,7 @@
           233.347,
           193
         ],
-        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Run !exec GetNPCByID(17187573):setStatus(0) once per server start first: the actor is disabled by default and does not spawn without it. Target the actor and Talk."
       },
       "limits": "No brand count or reward. No cow or calf entities: herding and the Cattlepult are not producible by an overlay. With synAward 1 (kuluu-next-f6s0.28.18) Talk starts 72 with p0 = the Bovine Brand Card count (item 2677) and a 72 end with option >= 100 removes synCost cards (default 1) and gives synPrize (default 4096); the printed option is the prize result the first hold reads. Cost and prize are probes, not retail rules.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
