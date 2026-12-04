@@ -1,0 +1,52 @@
+{
+ "worker": "survey-2xn8-w34",
+ "date": "2026-12-04",
+ "bundle": "kuluu-next-2xn8",
+ "label": "synthetic provider (not LSB-produced behaviour); local server slot 0 on the Mac mini (JonathaMini8044), image 3177d4f6; lobby provider fixture scripts/lobby-provider/roster-states.json (provider at 53a98ab0 per-account '*' Profile fix)",
+ "pins": {
+  "reference": "4cb22de1 baseline profile, --reference-root reference/xi-on-anything",
+  "game": "30261102_0",
+  "kuluu_commit": "d50e63ad",
+  "kuluu_sha256": "e2724020286f513478ed2be6808d98b7adfddb467e17051749db5e773fe06073"
+ },
+ "result": "stopped at P0 gate: fixture failure persists after 53a98ab0 (select of Otherworld not rewritten for either client); L1 select, L2 to L6 not run",
+ "p0_gate": {
+  "status": "failed",
+  "accounts": "reference 1010 (xssv3ref1114), Kuluu 1011 (xssv3nat1114)",
+  "passed": [
+   "one session line per client (1010 reference, 1011 Kuluu)",
+   "0x20 rewrite lists Surveythrr/Surveythrn, Otherworld, Renameme, Racechange for each client",
+   "each client shows the three added rows (reference also shows world Kuluutwo, area WindWoods for Otherworld)",
+   "FFXI-3101 no longer appears at select because of a wrong-account character"
+  ],
+  "failed": "Selecting Otherworld failed in BOTH clients. The provider log has no 0x07 'rewrite' line for either. The connect server logged 'Account ID 1010 tried to select a character id with a mismatched character name.' (reference, 11:57:08) and the same for 1011 (Kuluu, 11:58:02). The reference showed FFXI-3101; Kuluu stayed on 'Selecting Otherworld... Lobby select + map handoff in progress.' So the unchanged 0x07 (content id 900101, name Otherworld) reached the server.",
+  "suspected_cause_unverified": "answer_view returns the packet unchanged when find_upstream('@first') finds nothing, i.e. the Profile that handles 0x07 holds no upstream roster. rewrite_s2c (0x20) and answer_view (0x07) both call profile(conn.get('account')). If conn['account'] is still None when the 0x20 passes (view hash not yet in Provider.sessions) the roster is stored in the '*' slot, and 0x07 later resolves the account and reads the empty per-account slot. docs/lobby-provider.md line 351 says the per-account match needs the data and view hashes to match and was never confirmed live. Repair: log conn account and slot on each profile() call, resolve the account from the hash in rewrite_s2c as well, add a loopback test with a view 0x1F before the hash is known.",
+  "first_attempt_note": "The first reference launch (cold start, provider just started) showed FFXI-3101 before any session line (connect server: 'Session requested without valid sessionHash'); a relaunch of the same command reached the list. Treated as a cold-start race, not a fixture result."
+ },
+ "observations": {
+  "L1.1_list_rows": {
+   "reference": "Surveythrr, Otherworld, Renameme (yellow), Racechange (gold star); 'No. of characters registered: 4', '(12 more characters can be made.)'; Load/Save under Settings Management; Otherworld detail World Kuluutwo, Area WindWoods, others Kuluuone/Valkurm",
+   "kuluu": "[1] Surveythrn (id 14), [2] Otherworld (id 900101), [3] Renameme, [4] Racechange, New character, Load settings, Save settings; no yellow or star; no world name",
+   "frames": [
+    "artifacts/survey-2xn8-w34/ref-l1-list.png",
+    "artifacts/survey-2xn8-w34/ref-l1-row2.png",
+    "artifacts/survey-2xn8-w34/kul-p0-list.png"
+   ],
+   "status": "different, same as w30: already scored rows (rename-required yellow, race-change star needs-fix; world name part of gap 283)"
+  },
+  "L1.5_select_Otherworld": {
+   "reference": "'Log in with \"Otherworld\"?' Yes/No, then FFXI-3101",
+   "kuluu": "'Selecting Otherworld...' hang",
+   "frames": [
+    "artifacts/survey-2xn8-w34/ref-l1-enter.png",
+    "artifacts/survey-2xn8-w34/ref-l1-enter2.png",
+    "artifacts/survey-2xn8-w34/kul-l1-enter.png"
+   ],
+   "status": "invalid, discard (fixture failure)"
+  }
+ },
+ "gaps_scored": [],
+ "gaps_not_run": "281, 282, 284 (select leg), 285, 757, 551, 841",
+ "evidence_dir": "artifacts/survey-2xn8-w34 (ignored by Git; provider log lp-p0.jsonl)",
+ "cleanup": "Both clients stopped by SIGTERM to own PIDs 6245 (Kuluu) and 8985, 8997 (reference): the lobby has no quit route. Provider stopped by PID. local 0 lock release done, lease.py release --all done."
+}

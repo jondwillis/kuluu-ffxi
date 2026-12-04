@@ -9882,7 +9882,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-04 (survey-jo28-w35); different needs-fix: Kuluu ignores the 0x00A ZoneSubNo overlay table, so the 7259 qualification line prints zone 129 text (kuluu-next-jo28.2). Three-battle counter and enhanced item id split to a retail-only residual",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -9905,17 +9905,18 @@
      "remaining": "Same as the amplifier gap: no Sheol provider."
     }
    },
-   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
+   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.; Paired 2026-12-04 (synthetic provider, not LSB-produced behaviour): docs/lock-bundle-jo28-paired-observations-survey-jo28-w35-20261204.json",
    "scorecard_rows": [
     "npc: NPC dialogue line text and continue marker",
     "npc: One dialogue line shown at a time",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "status: Status icons with countdown appear for ailments and enhancements"
+    "status: Status icons with countdown appear for ailments and enhancements",
+    "content: Gaol 7259 amplifier line text selected by ZoneSubNo overlay in instance 12900"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Sheol zone text 7259 and Rabao event menus 12208/12239.",
    "observation_2026_12_02": "zz79 static (docs/retail-only-candidates-research-zz79-20261202.md (zz79, 86463b06)): not retail-only. Text is Gaol overlay 68536 id 7259 with Choice1 and Item0 (6608 Moogle Amp.); same instance route with overlay_id 1025 (bundle kuluu-next-4y3c). Retail-only part after the text trial: the three-battle counter and the enhanced item id.",
-   "needs": "kuluu-next-jo28"
+   "paired_sample_2026_12_04": "survey-jo28-w35 local slot 2: messageSpecial(7259, 6608, 0/1) in instance 12900 (overlay_id 1025). Reference prints the Gaol RP lines; Kuluu prints zone 129 table text. Row different, needs-fix."
   },
   {
    "family": "craft",
@@ -22758,6 +22759,18 @@
    "state": "open: needs a reference clock readback, then the exact edge second",
    "scorecard_rows": [],
    "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Odyssey: three-battle reinforcement-point counter and the enhanced amplifier item id",
+   "basis": "Residual of the Odyssey enhanced amplifier gap after the 7259 line text was paired (survey-jo28-w35 2026-12-04).",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-f6s0.27.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles",
+   "reason": "The server keeps the three-battle counter and picks the enhanced amplifier item id; LSB has no Gaol or reinforcement-point logic, and a synthetic packet would guess the item id and the counter trigger. Needs a retail capture of the 0x02A message and the Moogle Amplifier item change after three consecutive reinforcement-point battles (research docs/retail-only-candidates-research-zz79-20261202.md)."
   }
  ]
 }
