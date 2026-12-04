@@ -1119,6 +1119,14 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: Mog House, fixture trust-ascension-celestite-0x08f, Tank slot 1, pick Celestite (Defense) sends one 16-byte c2s 0x0C5 (c5084001 01040000 ...); after-register inject relabels the slot. Kuluu keeps the Trust Ascension row dim, Enter does nothing, no 0x0C5. Needs the window and the request."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies 2: Escha Silt row and total after a GM currency grant",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 0 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w35; docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json",
+   "identity": "november"
   }
  ]
 }
