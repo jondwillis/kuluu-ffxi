@@ -346,6 +346,19 @@ class ClientTest(Base):
         with self.assertRaises(pd.DriveError):
             pd.Pair(pd.Reference(self.ref.port)).chat("!x", side="kuluu")
 
+    def test_agent_only_kuluu_blocks_before_reference_moves(self):
+        pair = pd.Pair(pd.Reference(self.ref.port), pd.Kuluu(self.kul.agent), sleep=lambda s: None)
+        before = len(self.ref.seen)
+        for call in (lambda: pair.key(["down"]), lambda: pair.text("a"), lambda: pair.reset(),
+                     lambda: pair.chat("/sit", route="type")):
+            with self.assertRaises(pd.DriveError):
+                call()
+        self.assertEqual(len(self.ref.seen), before)
+
+    def test_non_ascii_reference_text_is_a_drive_error(self):
+        with self.assertRaises(pd.DriveError):
+            pd.Reference(1).text("\u00e9")
+
     def test_long_socket_path_is_refused(self):
         with self.assertRaises(pd.DriveError):
             pd.Kuluu("/tmp/" + "a" * 120 + ".sock")

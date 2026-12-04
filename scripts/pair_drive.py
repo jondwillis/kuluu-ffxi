@@ -418,22 +418,23 @@ class Reference:
             self.call("chat_input", {"text": line})
             self.keys(["enter"])
         elif route == "type":
-            self._push("text", reference_text.text_items(line), True)
+            self._push("text", line, True)
             shown = (self.state() or {}).get("chat_input") or ""
             if line.strip() not in shown:
                 raise DriveError(f"chat line did not open with the typed text; chat_input is {shown!r}")
-            self._push("keys", reference_text.key_items(["enter"]))
+            self._push("keys", ["enter"])
         else:
             raise DriveError(f"unknown reference chat route {route!r}")
         return route
 
     def text(self, text):
         for i in range(0, len(text), reference_text.MAX_TEXT):
-            self._push("text", reference_text.text_items(text[i:i + reference_text.MAX_TEXT]))
+            self._push("text", text[i:i + reference_text.MAX_TEXT])
 
-    def _push(self, mode, items, with_keys=False):
+    def _push(self, mode, payload, with_keys=False):
         """Push SDL text or key events through reference_text, which owns the Lua template."""
         try:
+            items = (reference_text.text_items if mode == "text" else reference_text.key_items)(payload)
             reference_text.run(self.port, mode, items, with_keys)
         except (reference_text.TextError, RuntimeError, OSError) as err:
             raise DriveError(f"reference {mode} push: {err}")
@@ -520,6 +521,17 @@ class Kuluu:
                 return ev
         raise DriveError("no snapshot event from the agent socket")
 
+    def require(self, op, line="", route="auto"):
+        """Raise before any send when this side lacks the connection `op` needs."""
+        if op == "chat":
+            typed = route == "type" or (route == "auto" and line.startswith("/") and self.key_port)
+            if typed and not self.key_port:
+                raise DriveError("no Kuluu key-drive port (--key-drive or FFXI_KEY_DRIVE)")
+            if not typed and not self.agent:
+                raise DriveError("no Kuluu agent socket (--agent or FFXI_AGENT_LISTEN)")
+        elif not self.key_port:
+            raise DriveError("no Kuluu key-drive port (--key-drive or FFXI_KEY_DRIVE)")
+
     def keys(self, names, hold=0.0, gap=0.12, sleep=time.sleep):
         msgs = []
         for n in names:
@@ -602,6 +614,7 @@ class Pair:
         for n in names:  # validate every name on every side first, so one side never moves alone
             for name, _ in self.sides(side):
                 (ref_key if name == "ref" else kuluu_key)(n)
+        self._require(side, "key")
         for name, client in self.sides(side):
             if name == "ref":
                 client.keys(names, hold or 0.08, gap)
@@ -609,7 +622,12 @@ class Pair:
                 client.keys(names, hold, gap, sleep=self.sleep)
         self.last_send = self.clock()
 
+    def _require(self, side, op, line="", route="auto"):
+        if self.kuluu and side in ("both", "kuluu"):
+            self.kuluu.require(op, line, route)
+
     def chat(self, line, side="both", ref_line=None, kuluu_line=None, route="auto"):
+        self._require(side, "chat", kuluu_line or line, route)
         used = {}
         for name, client in self.sides(side):
             used[name] = client.chat((ref_line if name == "ref" else kuluu_line) or line, route, sleep=self.sleep)
@@ -617,11 +635,15 @@ class Pair:
         return used
 
     def text(self, text, side="both"):
+        self.sides(side)
+        self._require(side, "text")
         for _, client in self.sides(side):
             client.text(text)
         self.last_send = self.clock()
 
     def reset(self, side="both"):
+        self.sides(side)
+        self._require(side, "reset")
         for _, client in self.sides(side):
             client.reset()
 
