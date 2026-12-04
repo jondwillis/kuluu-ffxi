@@ -22393,13 +22393,19 @@
    "owner_bead": "kuluu-next-0cy.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-04 (survey-solo-w3). Next: run the zone 230 fountain start with the request more than 90 degrees from the tangent, and sample both clients above 30 Hz (a Lua frame observer) to isolate the facet-seam kick.",
+   "state": "scored 2026-12-04 (survey-a0a0-w64): zone 230 fountain head-on and 0.9 yalm offset paired; 90-degree request case scored; isolated seam kick split to a residual gap",
    "triage": {
     "fixture_group": "movement-wall",
     "provider": "client-local",
     "discovered": "2026-12-03 survey-f8a8-w31 (split)"
    },
-   "residual_of": "movement: Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims"
+   "residual_of": "movement: Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json",
+   "scorecard_rows": [
+    "movement: Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): stop position",
+    "movement: Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): rendered facing after release",
+    "movement: Convex wall contact: 0.9 yalm off centre at the zone 230 fountain (109.2, 87.0): slide path and facing swing"
+   ]
   },
   {
    "family": "config",
@@ -22846,6 +22852,23 @@
    "scorecard_rows": [
     "quests-roe: Vana'Bout Limit-available job point and Old case +1 Yes claim finish c2s 0x5B (synthetic provider (not LSB-produced behaviour))"
    ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: isolated facet-seam kick at a sharp convex corner above 30 Hz",
+   "basis": "Residual of the zone 230 fountain gap after survey-a0a0-w64: the circular basin showed no kick beyond the 0.17 zigzag in either client.",
+   "existing_row": null,
+   "reachability": "Client-local. Needs a sharp facet seam (square pillar or stepped rim corner), for example the zone 232 stepped rims; per-frame position from the reference Lua frame hook.",
+   "owner_bead": "kuluu-next-0cy.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-04 (survey-a0a0-w64)",
+   "triage": {
+    "fixture_group": "movement-wall",
+    "provider": "client-local",
+    "discovered": "2026-12-04 survey-a0a0-w64 (split)"
+   },
+   "residual_of": "movement: Convex wall contact: 90-degree tangent request at the zone 230 fountain and an isolated seam kick"
   }
  ]
 }
