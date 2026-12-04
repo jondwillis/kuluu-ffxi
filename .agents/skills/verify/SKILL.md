@@ -30,6 +30,12 @@ See [the agent socket reference](../../../docs/kuluu-agent-socket.md) for the la
 The recipes cover talking to an NPC by id and index, GM chat, menu choices, and frame capture.
 The chat command needs `kind`: `{"cmd":"chat","kind":0,"text":"!pos 0 0 0 230"}`.
 
+For per-generator particle counts, send `{"cmd":"particle_census","id":"wata"}` on the agent socket.
+The window host replies with one `particle_census` line: instances, live elements, and the first element position per generator id.
+Run `python3 scripts/reference_particle_census.py --port PORT --id wata` for the same counts in the reference.
+Both are read-only. Compare `live_particles` per id, and expect the reference to count each duplicated DAT copy.
+Not yet checked live in either client (kuluu-next-dwfc.12).
+
 For controller output, send `{"query":"rumble"}` on the persistent key-drive connection.
 Each event contains monotonic `time_ms`, `gamepad`, `kind`, `strong`, `weak`, and `duration_ms`.
 The buffer retains the last 256 Bevy motor requests. Disconnecting or resetting clears it.

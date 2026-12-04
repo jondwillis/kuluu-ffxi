@@ -5608,7 +5608,8 @@ async fn keepalive_loop(
                     }
                     Some(AgentCommand::DebugDrive { .. })
                     | Some(AgentCommand::DebugHeights)
-                    | Some(AgentCommand::Screenshot { .. }) => {
+                    | Some(AgentCommand::Screenshot { .. })
+                    | Some(AgentCommand::ParticleCensus { .. }) => {
                         // GUI-only debug driving: consumed by the native input
                         // path via DebugControlHandle (the agent-socket decoder),
                         // never the network session. No-op here (headless/mcp).

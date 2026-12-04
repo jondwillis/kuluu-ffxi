@@ -76,6 +76,7 @@ Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
 | `npc_trade` | `target_id`,`target_index`,`offer` (list of `[slot,count]`) | see source |
 | `emote` | `emote_id`,`mode`,`param`,`target_id`,`target_index` (last two may be null) | see source |
 | `screenshot` | `path` (default null) | `{"cmd":"screenshot","path":"/tmp/f.png"}` |
+| `particle_census` | `id` (default null) | `{"cmd":"particle_census","id":"wata"}` |
 | `disconnect` | none | `{"cmd":"disconnect"}` |
 
 Other commands exist for shops, auction house, bazaar, linkshell, fishing, delivery box, mog house, config flags and search.
@@ -86,6 +87,29 @@ The test `action_kind_talk_decodes` in `kuluu-session/src/state/tests.rs` pins t
 Chat `kind` values (`ffxi_proto::map::chat_kind`): say 0, shout 1, tell 3, party 4, linkshell 5, yell 26, unity 33.
 A GM command is plain say text with kind 0.
 `debug_drive`, `debug_heights` and `screenshot` need the window host. A headless session ignores them.
+
+### Particle census
+
+`particle_census` reads the live particle generators. It changes nothing.
+`id` is a four-character generator id or directory id, for example `wta4` or `wata`.
+The window host answers on its next frame with one line:
+
+```json
+{"type":"particle_census","seq":1,"frame":5120,"generators":[
+ {"id":"wta4","directory":"wata","kind":"zone","instances":1,"emitting":1,"live_particles":8,
+  "first_particle_world":[369.8,51.2,296.9],"first_particle_local":[0.0,-0.2,0.1],
+  "origin":[369.794,51.375,296.825]}]}
+```
+
+- One row groups every live generator with the same `kind`, `directory` and `id`.
+- `kind` is `zone` (a static zone DAT chunk), `routine`, `actor`, or `unlabelled`.
+- `directory` is set for `zone` rows only.
+- `instances` counts live generators. `emitting` omits stopped and camera-culled ones.
+- `live_particles` counts live elements over all instances.
+- Positions use the FFXI frame, so they compare with `!pos`. `first_particle_local` is relative to `origin`.
+- Kuluu loads one copy of a zone generator that the DAT holds twice. The reference runs both.
+- Without the window host, or with no answer in 3 s, the reply is an `error` event.
+- The reference counterpart is `scripts/reference_particle_census.py`. See the reference-client skill.
 
 ## Key-drive commands
 
@@ -166,5 +190,5 @@ Use Minimum graphics at 30 FPS for UI checks. See the verify skill.
 ## Known limits
 
 - Tab target cycling picks the nearest entity, often another player. Use `action` with an id.
-- Agent `screenshot` and `debug_*` commands need the window host. Prefer key-drive for capture.
+- Agent `screenshot`, `particle_census` and `debug_*` commands need the window host. Prefer key-drive for capture.
 - Commands sent while the agent is paused are dropped without a reply.

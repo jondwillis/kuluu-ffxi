@@ -64,6 +64,54 @@ fn apply_debug_command(
     }
 }
 
+/// How long `particle_census` waits for the window host. The host answers on
+/// its next `Update`, so only a stalled or hidden-and-throttled window takes longer.
+const CENSUS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
+const CENSUS_POLL: std::time::Duration = std::time::Duration::from_millis(16);
+
+fn chunk_id(text: &str) -> Result<[u8; 4], String> {
+    <[u8; 4]>::try_from(text.as_bytes())
+        .map_err(|_| format!("particle_census id must be four bytes, got {text:?}"))
+}
+
+/// Ask the window host for a particle census and wait for its reply. Returns the
+/// reply, or an `error` event when there is no window host or it does not answer.
+async fn particle_census(
+    filter: Option<&str>,
+    debug_ctrl: Option<&crate::debug_control::SharedDebugControl>,
+) -> serde_json::Value {
+    let error =
+        |message: String| serde_json::to_value(AgentEvent::Error { message }).unwrap_or_default();
+    let Some(ctrl) = debug_ctrl else {
+        return error("particle_census needs the window host (FFXI_AGENT_LISTEN)".into());
+    };
+    let filter = match filter.map(chunk_id).transpose() {
+        Ok(filter) => filter,
+        Err(message) => return error(message),
+    };
+    let seq = match ctrl.lock() {
+        Ok(mut c) => c.request_particle_census(filter),
+        Err(_) => return error("particle_census: debug control lock poisoned".into()),
+    };
+    let deadline = tokio::time::Instant::now() + CENSUS_TIMEOUT;
+    loop {
+        let reply = ctrl
+            .lock()
+            .ok()
+            .and_then(|mut c| c.take_particle_census(seq));
+        if let Some(reply) = reply {
+            return serde_json::to_value(reply).unwrap_or_default();
+        }
+        if tokio::time::Instant::now() >= deadline {
+            return error(format!(
+                "particle_census: no reply from the window host within {} s",
+                CENSUS_TIMEOUT.as_secs()
+            ));
+        }
+        tokio::time::sleep(CENSUS_POLL).await;
+    }
+}
+
 async fn read_commands<R, W>(
     reader: R,
     cmd_tx: mpsc::Sender<AgentCommand>,
@@ -83,6 +131,12 @@ where
         }
         match serde_json::from_str::<AgentCommand>(trimmed) {
             Ok(cmd) => {
+                if let AgentCommand::ParticleCensus { id } = &cmd {
+                    let reply = particle_census(id.as_deref(), debug_ctrl.as_ref()).await;
+                    let mut w = writer.lock().await;
+                    emit_json(&mut *w, &reply).await?;
+                    continue;
+                }
                 if apply_debug_command(&cmd, &debug_ctrl) {
                     continue;
                 }
@@ -138,7 +192,15 @@ pub(crate) async fn emit_event<W>(writer: &mut W, event: &AgentEvent) -> Result<
 where
     W: AsyncWrite + Unpin,
 {
-    let mut line = serde_json::to_vec(event)?;
+    emit_json(writer, event).await
+}
+
+async fn emit_json<W, T>(writer: &mut W, value: &T) -> Result<()>
+where
+    W: AsyncWrite + Unpin,
+    T: serde::Serialize + ?Sized,
+{
+    let mut line = serde_json::to_vec(value)?;
     line.push(b'\n');
     writer.write_all(&line).await?;
     writer.flush().await?;
@@ -285,5 +347,100 @@ mod tests {
             }
             other => panic!("expected Error, got {other:?}"),
         }
+    }
+
+    /// Send one command line and read one reply line through a running codec.
+    async fn census_round_trip(
+        line: &str,
+        debug_ctrl: Option<crate::debug_control::SharedDebugControl>,
+    ) -> serde_json::Value {
+        let (peer_io, codec_io) = duplex(4096);
+        let (peer_reader, mut peer_writer) = tokio::io::split(peer_io);
+        let (codec_reader, codec_writer) = tokio::io::split(codec_io);
+        let (cmd_tx, _cmd_rx) = mpsc::channel::<AgentCommand>(8);
+        let (event_tx, _) = crate::event_bus::EventSender::channel(8);
+        let _codec_task = tokio::spawn(run(
+            codec_reader,
+            codec_writer,
+            cmd_tx,
+            event_tx.subscribe(),
+            None,
+            debug_ctrl,
+        ));
+        peer_writer.write_all(line.as_bytes()).await.unwrap();
+        peer_writer.flush().await.unwrap();
+        let mut reader = BufReader::new(peer_reader);
+        let mut buf = String::new();
+        tokio::time::timeout(
+            std::time::Duration::from_secs(2),
+            reader.read_line(&mut buf),
+        )
+        .await
+        .expect("read_line timed out")
+        .expect("read_line io");
+        serde_json::from_str(buf.trim()).expect("one JSON line")
+    }
+
+    #[tokio::test]
+    async fn particle_census_returns_the_window_host_reply() {
+        use crate::debug_control::{DebugControl, ParticleCensusReply, ParticleCensusRow};
+        let ctrl = DebugControl::new_shared();
+        let host = Arc::clone(&ctrl);
+        // Stands in for the window host: answer the request once it arrives.
+        let answer = tokio::spawn(async move {
+            for _ in 0..200 {
+                let (seq, filter) = host.lock().unwrap().particle_census_request();
+                if seq != 0 {
+                    assert_eq!(filter, Some(*b"wata"));
+                    host.lock()
+                        .unwrap()
+                        .post_particle_census(ParticleCensusReply {
+                            seq,
+                            frame: 7,
+                            generators: vec![ParticleCensusRow {
+                                id: "wta4".into(),
+                                directory: Some("wata".into()),
+                                kind: "zone".into(),
+                                instances: 1,
+                                emitting: 1,
+                                live_particles: 8,
+                                first_particle_world: Some([369.8, 51.4, 296.8]),
+                                first_particle_local: Some([0.0, 0.0, 0.0]),
+                                origin: [369.8, 51.4, 296.8],
+                            }],
+                        });
+                    return;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            }
+            panic!("no census request reached the host");
+        });
+        let reply = census_round_trip(
+            "{\"cmd\":\"particle_census\",\"id\":\"wata\"}\n",
+            Some(ctrl),
+        )
+        .await;
+        answer.await.unwrap();
+        assert_eq!(reply["type"], "particle_census");
+        assert_eq!(reply["frame"], 7);
+        assert_eq!(reply["generators"][0]["id"], "wta4");
+        assert_eq!(reply["generators"][0]["live_particles"], 8);
+    }
+
+    #[tokio::test]
+    async fn particle_census_without_a_window_host_is_an_error_event() {
+        let reply = census_round_trip("{\"cmd\":\"particle_census\"}\n", None).await;
+        assert_eq!(reply["type"], "error");
+        assert!(reply["message"]
+            .as_str()
+            .is_some_and(|m| m.contains("window host")));
+    }
+
+    #[tokio::test]
+    async fn particle_census_rejects_an_id_that_is_not_four_bytes() {
+        let ctrl = crate::debug_control::DebugControl::new_shared();
+        let reply =
+            census_round_trip("{\"cmd\":\"particle_census\",\"id\":\"wat\"}\n", Some(ctrl)).await;
+        assert_eq!(reply["type"], "error");
     }
 }

@@ -1,4 +1,7 @@
+mod census;
 mod weighted;
+
+pub use census::{ChunkLabel, GeneratorCensus, GeneratorKind};
 
 use bevy::platform::time::Instant;
 use std::sync::OnceLock;
@@ -824,6 +827,8 @@ struct LiveGenerator {
     /// or dampen stage reaches only the generators that stages before it started. `None` for
     /// generators no stage started.
     start_stage: Option<usize>,
+    /// The zone DAT chunk this generator was spawned from. Only `census` reads it.
+    chunk_label: Option<ChunkLabel>,
 }
 
 /// How a generator schedules emission and when its particles expire.
@@ -1055,6 +1060,7 @@ impl LiveGenerator {
             alpha_scale: 1.0,
             hand_off_emissions: 0,
             start_stage: None,
+            chunk_label: None,
         }
     }
 
@@ -1095,6 +1101,8 @@ pub struct ZoneGeneratorOptions {
     /// Set only by the weat/<type>/ celestial set, whose sheets carry FFXI's stored 4-bit alpha
     /// dither at a fixed on-screen size: see `dat_d3m.rs` decoded_sky_texture_to_image.
     pub resolve_alpha_dither: bool,
+    /// The generator chunk's own id. The particle census reports it with `directory`.
+    pub name: Option<[u8; 4]>,
 }
 
 impl Default for ZoneGeneratorOptions {
@@ -1105,6 +1113,7 @@ impl Default for ZoneGeneratorOptions {
             dat_offset: NO_DAT_ORDER,
             weather_container: false,
             resolve_alpha_dither: false,
+            name: None,
         }
     }
 }
@@ -2734,6 +2743,10 @@ fn spawn_zone_generator(
         emit_culled: def.emit_cull.is_some(),
         weather_container: opts.weather_container,
         child_factories,
+        chunk_label: opts.name.map(|name| ChunkLabel {
+            directory: opts.directory,
+            name,
+        }),
         ..LiveGenerator::new(
             def,
             GeneratorTracks::resolve(&def, opts.directory, assets, global),
@@ -5558,6 +5571,7 @@ mod tests {
     // Tests use Duration directly; non-test code does not import it at the file root.
     use std::time::Duration;
 
+    mod census;
     mod cleanup_capture;
     mod generator_hand_off;
     #[cfg(not(target_arch = "wasm32"))]
@@ -5797,6 +5811,7 @@ mod tests {
             alpha_scale: 1.0,
             hand_off_emissions: 0,
             start_stage: None,
+            chunk_label: None,
         }
     }
 
