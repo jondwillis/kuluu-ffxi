@@ -51,6 +51,8 @@ BLOCKED_PATHS = re.compile(
     r"|(^|/)\.beads/(embeddeddolt|dolt|credentials)"
     r"|(^|/)(local-login|credentials|\.env)[^/]*$"
 )
+# Spotlight marker files in the ignored build directories. They hold no content, so they may publish.
+ALLOWED_MARKERS = re.compile(r"(build|target|artifacts)/\.metadata_never_index")
 
 
 def git(*args, check=True, timeout=None, env=None):
@@ -71,7 +73,7 @@ def scan(base, tip="HEAD"):
     rows = git("diff", "--numstat", "-z", "--no-renames", since, tip).stdout.split("\0")
     for row in filter(None, rows):
         added, _, path = row.split("\t", 2)
-        if BLOCKED_PATHS.search(path):
+        if BLOCKED_PATHS.search(path) and not ALLOWED_MARKERS.fullmatch(path):
             problems.append(f"blocked path: {path}")
         if added == "-":
             problems.append(f"binary file: {path}")

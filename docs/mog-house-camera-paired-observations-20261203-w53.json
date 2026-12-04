@@ -1,0 +1,127 @@
+{
+  "title": "Mog House camera heading: exit to town and floor changes, paired with numeric yaw",
+  "date": "2026-12-03",
+  "actor": "survey-4ce9-w53",
+  "beads": ["kuluu-next-f6s0.24.14", "kuluu-next-f6s0.24.13"],
+  "inputs": {
+    "host": "Mac mini, shared trial server xi-trial only (no lock-server work)",
+    "reference": {
+      "pin": "4cb22de", "game": "30261102_0", "root": "reference/xi-on-anything",
+      "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement",
+      "manifest": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-79805cqo/runtime/reference-profile.json",
+      "account": "sv4ref1114 (charid 15 Surveyfour)", "control_port": 54383, "pid": 40957,
+      "launched_with": "FFXI_MOTIONLOG=artifacts/survey-4ce9-w53/ref/motion.log (camera eye and look rows; block buffered, so the file's time column lags real time and cannot be aligned to the capture clock; row order and values are usable)"
+    },
+    "kuluu": {
+      "exe": "target/debug/kuluu (source HEAD 95174482, binary mtime 2026-12-03 17:48, not rebuilt)",
+      "exe_sha256": "b582b56758c32606ec1bd3fd6b8a6248af7a9d6d00cb1fddc349e0ba2c009053",
+      "settings": "scripts/run-client.py baseline menu, minimal-ui Reference Minimum 30 FPS, muted, unfocused",
+      "account": "sv4nat1114 (charid 16 Surveyfoun)", "key_drive_port": 54523, "agent_socket": "artifacts/survey-4ce9-w53/agent.sock", "pid": 41220
+    },
+    "leases": "pair account:sv4ref1114 + account:sv4nat1114 (kuluu-next-f6s0.24.14, 3h), reference-port:54383",
+    "fixture": "Both characters staged offline in own Mog House 1F: zone 230, pos (0,-0.01,0), rot 192, moghouse=charid, mhflag 167. Snapshot artifacts/survey-4ce9-w53/fixture/before.sql sha256 d9a6d69f2a400cb5a28c1f40cf2e074314ea8c6f5545810b3f2ffbcecf2553c2. Original rows: zone 106, pos 180/1.9/255, moghouse 0.",
+    "tolerance_declared_before_trials": "Settled framing within one 45-degree compass sector (half-sector 22.5 deg) of camera direction relative to actor heading; actor heading within one 256-turn unit. Numeric camera yaw is reported as look angle (radians; 0 = +x, rising toward -z). Reference look angle = atan2(-(lz-ez), lx-ex) from motion-log rows. Kuluu look angle = -chase_yaw - pi/2 (scripts/camera_view.py convention). Relative offset = look angle minus actor heading.",
+    "frame_sources": "capture_windows.py by pid at 0.5 scale, 27 fps reference and 22-24 fps Kuluu (largest gaps 112-253 ms). Reference screenshots go black during the zoning fade, so the first visible frame is after the fade.",
+    "kuluu_samples": "artifacts/survey-4ce9-w53/kuluu/samples.jsonl, world_input every 0.2 s on the one key-drive connection (drv/kproxy.py)"
+  },
+  "scenarios": [
+    {
+      "id": "exit-area-entered-from-profile",
+      "bead": "kuluu-next-f6s0.24.14",
+      "ordered_inputs": [
+        "start on 1F after earlier floor changes, hold Right 1100 ms on both (profile view)",
+        "reference Tab Tab Enter; Kuluu synthetic door Talk 4294967041/0",
+        "reference Down then Enter; Kuluu Up then Enter (Kuluu cursor keeps the previous Change floors focus), both on Area you entered from (verified in a03-sel)"
+      ],
+      "reference": {
+        "pre_exit_look_rad": 1.17, "pre_exit_actor_heading_rad": -1.571, "pre_exit_relative_rad": 2.74,
+        "arrival_look_rad": -1.21, "arrival_actor_heading_rad": 2.33165, "arrival_relative_rad": 2.74,
+        "settled": "Character seen from the front three-quarter side with a wall behind (ref/a04-arrive.png). The camera-to-actor offset is kept (2.74 rad before and after) while the actor turns to the door heading."
+      },
+      "kuluu": {
+        "pre_exit_chase_yaw": -8.182, "pre_exit_heading_turn": 192, "pre_exit_relative_rad": 1.90,
+        "arrival_chase_yaw": -3.902, "arrival_heading_turn": 95, "arrival_relative_rad": 0.0,
+        "settled": "Rear view behind the actor (kuluu/a04-arrive.png). Offset reset to zero. A zoning-stage sample reads chase_yaw -1.571 with heading 0 for about 3 s before the arrival values."
+      },
+      "frames": {
+        "reference": ["artifacts/survey-4ce9-w53/ref/a01-rot.png", "artifacts/survey-4ce9-w53/ref/a03-sel.png", "artifacts/survey-4ce9-w53/ref/a04-arrive.png"],
+        "kuluu": ["artifacts/survey-4ce9-w53/kuluu/a01-rot.png", "artifacts/survey-4ce9-w53/kuluu/a03-sel.png", "artifacts/survey-4ce9-w53/kuluu/a04-arrive.png"],
+        "pairs": ["artifacts/survey-4ce9-w53/cap/a02-pair.png", "artifacts/survey-4ce9-w53/cap/a03-pair.png", "artifacts/survey-4ce9-w53/cap/a04-pair.png"],
+        "dense_sheet": "artifacts/survey-4ce9-w53/cap/a-trans-sheet.png (2 s steps, reference rows over Kuluu rows; capture.json retained)"
+      },
+      "outcome": "different (fourth reproduction; first with numeric yaw)",
+      "numeric_note": "Pre-exit offsets differ between clients (157 deg vs 109 deg) because the hold-Right duration jitters. The outcome is categorical and exceeds the 22.5 deg tolerance: the reference keeps its offset, Kuluu resets it to zero."
+    },
+    {
+      "id": "floor-1f-to-2f-profile",
+      "bead": "kuluu-next-f6s0.24.13",
+      "ordered_inputs": [
+        "own 1F, hold Right 1100 ms on both",
+        "reference Tab Tab Enter; Kuluu door Talk; both Down Down to Change floors (verified b03-sel), Enter"
+      ],
+      "reference": {"pre_look_rad": 0.72, "pre_relative_rad": 2.29, "arrival_look_rad": -1.571, "arrival_relative_rad": 0.0, "settled": "Behind the actor on 2F. Black fade with Downloading data about 5 s, visible about 12 s after Enter (b-trans-sheet)."},
+      "kuluu": {"pre_chase_yaw": -8.154, "pre_relative_rad": 1.87, "arrival_chase_yaw": -6.283, "arrival_heading_turn": 192, "arrival_relative_rad": 0.0, "settled": "Behind the actor on 2F. Fade about 3 s, visible about 8 s after Enter. Zoning-stage samples read chase_yaw -1.571 with heading 0 for about 2 s."},
+      "frames": {
+        "reference": ["artifacts/survey-4ce9-w53/ref/b01-rot.png", "artifacts/survey-4ce9-w53/ref/b03-sel.png"],
+        "kuluu": ["artifacts/survey-4ce9-w53/kuluu/b01-rot.png", "artifacts/survey-4ce9-w53/kuluu/b03-sel.png"],
+        "pairs": ["artifacts/survey-4ce9-w53/cap/b01-pair.png", "artifacts/survey-4ce9-w53/cap/b03-pair.png"],
+        "dense_sheet": "artifacts/survey-4ce9-w53/cap/b-trans-sheet.png"
+      },
+      "outcome": "matched on settled framing and numeric offset (both reset to behind). Kuluu reset in this run and in the aabd run; the c8a2 run where Kuluu kept profile did not reproduce, so child kuluu-next-f6s0.24.13.1 needs a re-check before implementation."
+    },
+    {
+      "id": "floor-2f-to-1f-offaxis",
+      "bead": "kuluu-next-f6s0.24.13",
+      "ordered_inputs": [
+        "on 2F hold Right 1100 ms on both, then walk (see setup observations), then door menu on both, Change floors, Enter",
+        "reference pre-transition look 0.53 rad with actor heading 1.52 (offset -0.99 rad); Kuluu chase_yaw -9.11 with heading 51 (offset about 0)"
+      ],
+      "reference": {"arrival_look_rad": -1.571, "arrival_relative_rad": 0.0, "settled": "Behind the actor, fireplace ahead, Moogle appears later (c-trans-sheet). Black fade about 8 s, visible about 14 s after Enter."},
+      "kuluu": {"arrival_chase_yaw": -6.283, "arrival_heading_turn": 192, "arrival_relative_rad": 0.0, "settled": "Behind the actor, fireplace ahead. Fade about 4 s, visible about 10 s after Enter. Camera pitch returned to 0.359 after a manual pitch change."},
+      "frames": {
+        "reference": ["artifacts/survey-4ce9-w53/ref/c01-rot.png", "artifacts/survey-4ce9-w53/ref/c08-sel.png"],
+        "kuluu": ["artifacts/survey-4ce9-w53/kuluu/c05-wall.png", "artifacts/survey-4ce9-w53/kuluu/c08-sel.png"],
+        "pairs": ["artifacts/survey-4ce9-w53/cap/c07-pair.png"],
+        "dense_sheet": "artifacts/survey-4ce9-w53/cap/c-trans-sheet.png"
+      },
+      "outcome": "matched on settled framing and numeric offset (rear view both). Pre-transition poses were not matched (the clients stood at different 2F positions after walking), so this scores the arrival state only, not retention from a matched start. Early overlay window compared visually at 2 s steps only."
+    }
+  ],
+  "setup_observations": [
+    "In this run the Kuluu account moved on W/S only; numpad8, numpad2, numpad4, numpad6 and Numpad8 did nothing (the keyboard layout of this fresh account differs from the baseline Full layout in the verify skill). The reference moved on numpad2. Walking therefore left the clients at different 2F positions. Recorded for the verify skill, not scored.",
+    "The Kuluu door menu still shows a Mog Garden row the reference lacks and keeps the previous cursor row on reopen (owner kuluu-next-f6s0.24.5).",
+    "The reference motion log is block buffered: rows reach the file in large blocks and at exit. Its time column is not on the capture clock, so use row order.",
+    "drv/kproxy.py (one key-drive connection plus 0.2 s world_input sampling) gives Kuluu numeric yaw. The reference needs FFXI_MOTIONLOG at launch."
+  ],
+  "differences": [
+    {
+      "scenario": "exit-area-entered-from-profile",
+      "difference": "The reference preserves the camera offset relative to the actor across the town exit (2.74 rad before and after). Kuluu resets the offset to 0 (camera behind the actor).",
+      "proposed_reason_class": "needs-fix",
+      "reasoning": "Four paired runs, now with numeric yaw, agree. No enhancement is intended on the baseline. Implication for kuluu-next-f6s0.24.14: on town-exit arrival keep the pre-exit camera-minus-heading offset instead of re-deriving yaw from the arrival heading (reset_interaction_flags_on_zone_change writes yaw from self_pos.heading). Floor changes reset to behind in both clients, so the rule differs by transition kind."
+    },
+    {
+      "scenario": "floor-1f-to-2f-profile, floor-2f-to-1f-offaxis",
+      "difference": "No camera heading difference. Transition duration differs: reference black screen with Downloading data about 5-9 s, Kuluu fade about 3-4 s.",
+      "proposed_reason_class": "undecided",
+      "reasoning": "Timing came from 22-27 fps window captures on a loaded host, and server zone-in latency is shared. Not scored here. Needs a quiet-host timing trial before any class."
+    }
+  ],
+  "verdict": {
+    "kuluu-next-f6s0.24.14": "needs-fix confirmed with numeric evidence (reference keeps offset 2.74 rad; Kuluu resets to 0) for the Area you entered from route. Alternate exit and repeated entry not re-run. Bead stays open for implementation.",
+    "kuluu-next-f6s0.24.13": "Floor changes both ways: the camera resets behind the actor in both clients (offset 0 in both). Arrival framing can move toward matched, pending a matched-start 2F to 1F repeat. Earlier Kuluu profile retention on 1F to 2F (c8a2) did not reproduce in this or the aabd run. Early-window timing is not matched (see differences)."
+  },
+  "not_run": [
+    "Alternate exit via Select an area to exit to (Northern San d'Oria) with numeric yaw",
+    "Repeated entry through the ordinary zone line and a second exit after re-entry",
+    "Matched-start 2F to 1F with identical pre-transition pose (Kuluu movement keys differed)",
+    "A second pre-exit camera heading for the exit scenario",
+    "One-camera-writer, plugin-omission and teardown checks (need implementation)",
+    "Quiet-host timing of the zoning fade"
+  ],
+  "cleanup": {
+    "clients": "Reference exited through /shutdown (pid 40957 gone). Kuluu did not exit on the agent chat /shutdown; it exited after the key-drive slash line /shutdown (pid 41220 gone). The kproxy helper was stopped by its own pid.",
+    "fixture": "Restored with fixture/restore.sql; a fresh dump is byte identical to before.sql (cmp clean); accounts_sessions empty for accids 1012 and 1013.",
+    "artifacts": "Frame directories deleted after the sheets were made. Sheets, pair images, key frames, capture.json, samples.jsonl and motion.log are kept (artifacts/ is untracked)."
+  }
+}
