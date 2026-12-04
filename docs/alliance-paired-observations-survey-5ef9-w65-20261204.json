@@ -1,0 +1,69 @@
+{
+ "title": "Alliance three-client: own-party and zone-change Map markers, own-party effect icons with Party Icon Display ON and OFF (survey-5ef9-w65)",
+ "date": "2026-12-04",
+ "worker": "survey-5ef9-w65",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline launcher profile via scripts/run-reference.py --accept-agreement, 1280x720, control port 54320",
+  "kuluu": "target/debug/kuluu (built 2026-12-03 15:50, sha256 prefix in the Bead comment), minimal-ui 15 FPS, hidden windows, key-drive ports 55820/55830/55840; Kuluu frames are 2560x1440",
+  "server": "xi-trial",
+  "host": "MacBookPro.lan (load 12 to 20 on 10 CPUs during launch)"
+ },
+ "fixture": {
+  "zone": "Bastok Mines (234), characters near X 110 to 135, Y 0.994, Z -74.155 by !pos",
+  "characters": "Reference Trialbr (42, party/alliance leader); Kuluu Trialbk (43, viewer and leader of the Kuluu party), Trialck (45), Trialdk (47). Leases on accounts tp2ref1202, tp2nat1202, tp3nat1202, tp4nat1202 and reference-port 54320.",
+  "formation": "A solo player cannot lead an alliance party. Trialdk joined and was kicked from Trialbr (reference /pcmd add, agent party_respond), so Trialbr holds a one-member party. Trialbk then invited Trialdk (agent party_invite) to make Party {bk, dk}. Reference '/acmd add Trialbk' was accepted by Kuluu '/join'. Trialck is accepted by agent party_respond after '/acmd add Trialck'. Trialck stayed a solo allied party. Positions: bk 117, br 117, ck 110, dk 135 (18 yalms east of bk). Later Trialdk was kicked from bk and joined Trialbr's party for the reference half of the icon case.",
+  "staging": "Key item 386 (Map of the Bastok area) added by !addkeyitem to Trialbr and Trialbk. Effects Protect (40) and Shell (41) by '!addeffect Trialdk <id> 10 1800' sent from Trialbk; the effect icons showed on Trialdk's own client (frame dk_sc.png). The pre-run dump already held char_effects rows left by survey-5ef9-w58 (Trialbr 42, Trialbk 40, Trialck 41, Trialdk 40 and 41), so Trialbk and Trialbr also carried a Protect or Shell icon during the run.",
+  "restore": "Before-dump artifacts/survey-5ef9-w65/before.sql (mariadb-dump of every table with a charid column, charids 42, 43, 45, 47) and sessions_before.sql. After logout, char_effects, char_flags, char_history and char_recast rows were deleted and re-inserted from the dump, and the differing chars columns (keyitems, pos_*, playtime, last_logout, lastupdate) were updated from it (restore_raw.sql). A fresh dump (after2.sql) is byte-identical to before.sql (cmp). accounts_sessions has no rows for accids 1026, 1027, 1029, 1031. The true starting positions were 117,0.994,-74.155 for 42 and 43 and 75,-16,-137.1 for 45 and 47; they are restored. Reference and Kuluu Config values (Party Icon Display OFF) are launch-local and were not saved."
+ },
+ "cases": [
+  {
+   "id": "map-own-party-visibility-kuluu",
+   "reference": "From survey-5ef9-w58 (same fixture): own-party member 18 yalms away draws no marker on /map open; after Enter on Markers it is a blue square and the list names Trialdk, Trialbk and Trialck.",
+   "kuluu": "Own-party Trialdk (+18 yalms) and allied Trialck (-7 yalms) draw cyan teardrops on /map open with the Markers menu not entered; Trialbr (0 yalms) hides under the own dot. After Enter on Markers the same teardrops remain, the own dot turns into a teardrop, and the Markers list rows are empty (no names). No blue square for the own party.",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-rvly.34",
+   "frames": [
+    "artifacts/survey-5ef9-w65/k_m1.png",
+    "artifacts/survey-5ef9-w65/k_m2.png",
+    "artifacts/survey-5ef9-w58/m_r2.png",
+    "artifacts/survey-5ef9-w58/m_r3.png"
+   ],
+   "note": "The rvly.34 design said own-party markers keep their behaviour until their own trial; this trial shows the reference hides them too, so the visibility gate and the Markers list names apply to the own party. The blue square versus teardrop glyph stays under kuluu-next-ido5."
+  },
+  {
+   "id": "map-ally-zone-change",
+   "reference": "Map open on Markers with Trialbk, Trialdk and Trialck listed (teal squares). Trialck zoned to Bastok Markets by !zone 235. At 3, 7 and 12 s the square and the Trialck list row stay. After Escape and a reopen with Markers entered, the list holds Trialbk and Trialdk and the Trialck square is gone.",
+   "kuluu": "Same alliance, Map open on Markers. Trialck zoned to Bastok Markets. At 3 s the Trialck teardrop is gone (two teardrops stay: the own/Trialbr spot and Trialdk); the same at 7 and 12 s. The Party C row stays and reads 'Trialck (BastokMarkets)'.",
+   "verdict": "different, needs-fix: live removal while open (Kuluu removes within 3 s, the reference keeps the snapshot until reopen); the outcome after reopen matches",
+   "bead": "kuluu-next-rvly.34",
+   "frames": [
+    "artifacts/survey-5ef9-w65/r_z0.png",
+    "artifacts/survey-5ef9-w65/r_z3.png",
+    "artifacts/survey-5ef9-w65/r_z7.png",
+    "artifacts/survey-5ef9-w65/r_z12.png",
+    "artifacts/survey-5ef9-w65/r_z_re.png",
+    "artifacts/survey-5ef9-w65/k_z3.png",
+    "artifacts/survey-5ef9-w65/k_z7.png",
+    "artifacts/survey-5ef9-w65/k_z12.png"
+   ]
+  },
+  {
+   "id": "party-own-member-effect-icons",
+   "reference": "Trialdk in Trialbr's party with Protect and Shell (icons on Trialdk's own client). Party Icon Display ON (fresh-profile default) and OFF (set on Config > Misc. 3, applied on leaving the page): the Party rows show name, HP and TP only, no icons, in both states.",
+   "kuluu": "Trialdk in Trialbk's party with Protect and Shell. Party Icon Display opens ON (default matches the reference) and OFF was set on Misc. 3 with the hint 'Hide party member status icons.': the Party rows show name, HP and TP only, in both states.",
+   "verdict": "matched for the party-list rows",
+   "frames": [
+    "artifacts/survey-5ef9-w65/r_p2c.png",
+    "artifacts/survey-5ef9-w65/r_off1c.png",
+    "artifacts/survey-5ef9-w65/k_p1c.png",
+    "artifacts/survey-5ef9-w65/k_c5s.png",
+    "artifacts/survey-5ef9-w65/k_c6s.png",
+    "artifacts/survey-5ef9-w65/k_off1s.png",
+    "artifacts/survey-5ef9-w65/dk_sc.png",
+    "artifacts/survey-5ef9-w65/dk_sc2.png"
+   ],
+   "note": "Neither client changes the party rows with the setting, so the surface where Party Icon Display changes drawing is still unknown. Residual gap: own-party member held by F2 with effects (lower-left panel), ON and OFF."
+  }
+ ],
+ "shutdown": "Reference and the three Kuluu clients ended by /shutdown (reference chat_send, Kuluu slash line); wrapper PIDs 37050, 38596, 38597, 38598 gone by kill -0; no forced kill; no accounts_sessions rows left for the leased accounts."
+}

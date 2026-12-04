@@ -20575,21 +20575,27 @@
    "owner_bead": "kuluu-next-rvly.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not run in the 2026-12-03 survey-5ef9-w58 trial (kernel panic ended the session); fixture reusable",
+   "state": "scored 2026-12-04 survey-5ef9-w65",
    "reason": "Zone the allied peer to another zone, reopen the Map, enter Markers, on both clients. Static research (kuluu-next-rvly.32) says the zone filter applies.",
    "residual_of": "map: Map: allied-party member marker position, update timing and cleanup on the full Map",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "reachable-with-staging",
     "staging": "Two clients: observer plus the peer; form one-member parties via a temporary third client (see the evidence doc fixture note); Kuluu cannot send alliance invites, so the reference client is the inviter."
-   }
+   },
+   "scorecard_rows": [
+    "map: Full Map: allied-party marker when the peer changes zone while the Map stays open"
+   ],
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-ally-zone-change"
   },
   {
    "basis": "docs/alliance-map-party-icon-trial-20261203.json",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partially paired 2026-12-03 survey-5ef9-w58; removal while open scored (different, needs-fix, kuluu-next-rvly.34); reference own-party marker is hidden until Markers is entered; Kuluu half not run",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-04 survey-5ef9-w65",
+   "scorecard_rows": [
+    "map: Full Map: own-party member marker before the Markers list is entered"
+   ],
    "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
    "family": "ui",
    "scenario": "Map: own-party member marker visibility before the Markers list is entered, Kuluu side",
@@ -20600,15 +20606,17 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable",
     "discovered": "2026-12-03 survey-19ec-al1 (split)"
-   }
+   },
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-own-party-visibility-kuluu"
   },
   {
    "basis": "docs/alliance-map-party-icon-trial-20261203.json",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: alliance-peer part scored matched 2026-12-03 survey-5ef9-w58 (no icons on either client); the reference drew no icon for a same-party member either, so the own-party and Config toggle contrast is unresolved",
+   "state": "scored 2026-12-04 survey-5ef9-w65",
    "scorecard_rows": [
-    "party: Alliance list: peer status-effect icons"
+    "party: Alliance list: peer status-effect icons",
+    "party: Party list: own-party member status-effect icons with Party Icon Display ON and OFF"
    ],
    "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
    "family": "party",
@@ -20620,7 +20628,8 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable",
     "discovered": "2026-12-03 survey-19ec-al1 (split)"
-   }
+   },
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case party-own-member-effect-icons"
   },
   {
    "basis": "docs/alliance-map-party-icon-trial-20261203.json",
@@ -21633,6 +21642,24 @@
     "provider": "event-overlay"
    },
    "family": "npc"
+  },
+  {
+   "basis": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of the own-party icon pairing (survey-5ef9-w65)",
+   "scorecard_rows": [],
+   "reachability": "LSB trial: xi-trial Bastok Mines, same alliance-three-client fixture; Trialdk in the viewer's party with Protect and Shell by !addeffect, held with F2",
+   "family": "party",
+   "scenario": "Own-party member held by F2 with status effects: lower-left panel icons with Party Icon Display ON and OFF",
+   "owner_bead": "kuluu-next-vxne.20",
+   "reason": "Neither client changes the Party rows with Party Icon Display. Hold the same-party member with F2 on both clients and compare the lower-left panel for effect icons in ON and OFF.",
+   "residual_of": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable",
+    "discovered": "2026-12-04 survey-5ef9-w65 (split)"
+   }
   }
  ]
 }
