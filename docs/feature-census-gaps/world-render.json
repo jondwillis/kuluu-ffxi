@@ -1781,7 +1781,7 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-fx-w55 (abilities paired 2026-12-04; Breakga unreachable, job mask empty on xi-trial)",
+   "state": "scored: 2026-12-04 survey-0a90-w16 paired peak colour sample, different/needs-fix; 0x1A not isolated from other emitters or camera",
    "residual_of": "Particle colour 0x1A via ability effect files (abilities 332, 333, 335, 337)",
    "triage": {
     "fixture_group": "effects-particle",

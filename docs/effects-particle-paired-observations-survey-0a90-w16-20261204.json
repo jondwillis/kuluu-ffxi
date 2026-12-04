@@ -1,0 +1,32 @@
+{
+ "worker": "survey-0a90-w16",
+ "date": "2026-12-04",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "reference pin 4cb22de, run-reference.py --reference-profile baseline --accept-agreement, control port 54316",
+  "kuluu": "target/debug/kuluu via run-client.py --menu-profile baseline --fps-cap 60, KULUU_UNFOCUSED_CONTINUOUS=1, same checkout state as survey-0a90-w2 (other sessions' uncommitted ffxi-event and kuluu-session edits, not particle code)",
+  "flarelet_server": "xi-trial, pair jwref1102 (Shadecheck, reference) and jwnat1102 (Shadenative, Kuluu), West Ronfaure !pos 147 -49.7 116 100. Fixture change: !additem 6457 5 on each, removed with !delitem 6457 at the end. Vana time about 22:50 (night) in both clients.",
+  "kazham_server": "local lock-server copy slot 1 (synthetic provider, not LSB-produced behaviour), accounts xssv3ref1114/xssv3nat1114, Surveythrr (reference) and Surveythrn (Kuluu)"
+ },
+ "flarelet_0x1A_pixel_sample": {
+  "scenario": "Pixel colour sample of the Flarelet aura peak isolating the 0x1A spread",
+  "method": "/item \"Flarelet\" <me> typed in both clients about 1.4 s apart. Reference: capture_windows.py by pid, 1280x720 jpeg frames at 28 fps. Kuluu: key-drive capture_burst 30 fps, 2560x1440 png frames (burst armed first, then the slash line; 420 of 420 frames). Peak frame = frame with most aura pixels (b > 170 and b > r + 20, 640x360 resample). Statistics over those pixels in the peak frame.",
+  "camera": "Not matched: the reference camera sits closer, so aura area is not compared as a size claim; colour statistics are per pixel.",
+  "reference_peak": {"aura_pixels_640x360": 8598, "mean_rgb": [144, 176, 217], "sd_rgb": [40.4, 44.2, 33.1], "hue_deg": 213, "hue_sd_deg": 15.5, "saturation": 0.34, "value": 0.85},
+  "kuluu_peak": {"aura_pixels_640x360": 3544, "mean_rgb": [136, 156, 209], "sd_rgb": [30.2, 35.4, 34.9], "hue_deg": 223, "hue_sd_deg": 9.7, "saturation": 0.35, "value": 0.82},
+  "frame_counts": "Aura-pixel count per frame at its peak: reference 7583 at 28 fps capture, Kuluu 2857 (at 30 fps burst, same mask).",
+  "visual": "Reference: tall column of cyan-blue and white flame with strong internal variation. Kuluu: a smooth lavender halo around the head. Frames: artifacts/survey-0a90-w16/flarelet_peak_pair.png (git-ignored).",
+  "result": "different",
+  "reason_class": "needs-fix",
+  "owner": "kuluu-next-dwfc.4.7",
+  "note": "Hue sits 10 degrees toward violet and the hue spread is narrower in Kuluu (9.7 vs 15.5 degrees; R and G sd 30/35 vs 40/44). That fits a one-sided spread added to all four channels against the pinned signed rgb-only spread, but it is not isolated: the Flarelet effect has other emitters and the camera is unmatched. Acceptance for dwfc.4.7 still needs a unit-tested change, then a re-trial."
+ },
+ "kazham_r2": {
+  "scenario": "Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01",
+  "result": "not paired",
+  "observed": "Generator origin from the Kuluu census: br00 (directory mado) at (-3.0, -8.0, -99.5), live 1 element. In Kuluu at !pos 20 -5.5 -107 250 and at the spot under the huts the camera sees only the dark underside. !pos takes no rotation argument on this server (usage: x y z zoneID player), so facing the window needs camera control. The reference then failed twice at the lobby on slot 1: FFXI-3201 'already logged in' (a stale accounts_sessions row for charid 13; deleted) and, after the zone line, FFXI-3001 connection timed out during zone 250 'Downloading data'. No reference frame of Kazham was captured.",
+  "needs": "A reference that zones into 250 on a local slot (the Downloading data hang may be a slot load issue; try another slot or xi-trial with daytime-only comparison), then a hut-height pose facing -x from x about 10 to 40 with camera pitch up."
+ },
+ "released": "xi-trial pair leases and reference-port:54316 released, local-server:1 released, clients ended by own PID."
+}

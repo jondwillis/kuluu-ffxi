@@ -2126,6 +2126,16 @@
   },
   {
    "family": "world-render",
+   "scenario": "Flarelet use: aura peak colour sample (0x1A spread)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w16-20261204.json; artifacts/survey-0a90-w16/flarelet_peak_pair.png (xi-trial, pin 4cb22de, game 30261102_0, camera unmatched)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Peak-frame aura pixels: reference mean rgb 144,176,217 (hue 213, hue sd 15.5, R/G sd 40/44); Kuluu 136,156,209 (hue 223, hue sd 9.7, R/G sd 30/35). Kuluu is more violet and has less colour spread, and draws a smooth halo against the reference flame column. Op 0x1A is the suspected cause, not isolated."
+  },
+  {
+   "family": "world-render",
    "scenario": "Spriggan Spark use: dust burst and screen-wide streaks",
    "status": "different",
    "bead": "kuluu-next-dwfc.11",
