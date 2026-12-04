@@ -103,7 +103,9 @@
     "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-ak76"
+   "needs": "kuluu-next-f6s0.27.2.21",
+   "bundle": "kuluu-next-ak76",
+   "blocker_note": "the carrier of system messages 219 and 227 is unidentified; kuluu-next-f6s0.27.2.21 finds it"
   },
   {
    "family": "content",
@@ -468,7 +470,7 @@
     "content: Reive Momentum gauge after a 0x075 progress row"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; momentum lines are zone text (Ceizak ROM9/5/106.DAT 7194-7219). No reive s2c handler and no gauge layout exist in build 30261102_0, so the gauge has no reference counterpart.",
-   "needs": "kuluu-next-f6s0.27.62"
+   "blocker_note": "needs named the gap's own owner Bead"
   },
   {
    "family": "content",
@@ -569,7 +571,8 @@
     "npc: Pilgrim Moogle exchange row asks for a quantity with the Enter number prompt"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve.",
-   "needs": "kuluu-next-9mxi"
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "Amplifier use and line 7259 were not run; no blocker recorded"
   },
   {
    "family": "content",
@@ -785,7 +788,8 @@
     "content: Geas Fete: ??? Proffer list opens as a long list, Commence battle? Yes/No and refusal reopens the list (synthetic provider)",
     "content: Geas Fete: Yes lines (key item and trinket removal, 30 minute limit, silt 100 and beads 5 receipts) (synthetic provider)"
    ],
-   "needs": "kuluu-next-9mxi"
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "currency totals paired in leg J; remaining encounter steps are unrun, not blocked"
   },
   {
    "family": "content",
@@ -819,7 +823,9 @@
     "npc: Dremi vsStatus: glows 7835, status icon, wanes 7829",
     "npc: Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant"
    ],
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-wsf8",
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "the Dremi overlay vsStatus call needs addStatusEffectEx, which the lock image lacks"
   },
   {
    "family": "content",
@@ -840,10 +846,11 @@
     "client_contract": "Fence through s2c 0x075 FENCE flag (X/Z/radius/render x1000, color, GateId); the comment says the client re-culls only when a 0x075 arrives (upstream domain_invasion.lua). Elvorseal is a status icon.",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry fixtures di-fence-blue-naga, di-fence-clear, di-participating-7772, di-elvorseal-receive-7607, di-elvorseal-fade-7607, di-evaluation-7767, di-points-7789, di-critical-mass-7786 and unity-tabulation-begin-7041. Trial Bead kuluu-next-f6s0.27.16.2 in lock bundle kuluu-next-jo28."
    },
-   "needs": "kuluu-next-jo28",
    "scorecard_rows": [
     "content: Domain Invasion: participation, elvorseal, evaluation, points, critical mass and Unity notice text lines (synthetic provider)"
-   ]
+   ],
+   "bundle": "kuluu-next-jo28",
+   "blocker_note": "text lines paired; remaining steps are unrun; the fence difference is scored separately"
   },
   {
    "family": "content",
@@ -1142,7 +1149,9 @@
     "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
-   "needs": "kuluu-next-9mxi"
+   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "alias claim has no paired sample and legs ran without producing one; fixture state unknown"
   },
   {
    "family": "content",
@@ -1411,7 +1420,9 @@
    "scorecard_rows": [
     "world-render: Valentione dynamic decoration (!synvalentione dyn): red lantern over the Southern San d'Oria stairs (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-9mxi"
+   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "published Valentione NPCs were not visible in either client; the fixture state is unproduced"
   },
   {
    "confidence": "exists",
@@ -1829,9 +1840,10 @@
    "state": "open",
    "owner_bead": "kuluu-next-f6s0.27.60",
    "residual_of": "content: Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi",
-   "needs": "kuluu-next-4y3c",
    "reachability": "synthetic-provider music-0x05f-night-142; needs night Vana time on the lock server",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-4y3c",
+   "blocker_note": "needs night Vana time; !addtime on a local server supplies it"
   },
   {
    "family": "content",
@@ -1871,8 +1883,10 @@
    "state": "open: residual of the 4y3c chunk 3 E1 trial (2026-12-03); needs an audio-enabled reference launch for the chamber music",
    "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture",
-   "needs": "kuluu-next-4y3c",
-   "reason": "Remaining branches of the Einherjar residual after E1 paired the entry and teleport line channel."
+   "needs": "unknown-blocker:kuluu-next-4y3c",
+   "reason": "Remaining branches of the Einherjar residual after E1 paired the entry and teleport line channel.",
+   "bundle": "kuluu-next-4y3c",
+   "blocker_note": "chamber music needs an audio-enabled reference launch; no Bead tracks it"
   },
   {
    "family": "content",

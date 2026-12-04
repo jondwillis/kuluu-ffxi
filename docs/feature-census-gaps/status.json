@@ -475,8 +475,10 @@
    "confidence": "exists",
    "state": "open: residual of 2026-12-03 survey-5ef9-w1 (highlight frames unusable: cursor drift; one character per side)",
    "residual_of": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
-   "needs": "kuluu-next-jo28",
-   "reachability": "synthetic-provider: fixture master-level-highlight-0x061; reference cursor skips disabled rows, so check the focused row in each frame"
+   "needs": "unknown-blocker:kuluu-next-jo28",
+   "reachability": "synthetic-provider: fixture master-level-highlight-0x061; reference cursor skips disabled rows, so check the focused row in each frame",
+   "bundle": "kuluu-next-jo28",
+   "blocker_note": "highlight frames were unusable twice (cursor drift, one character per side); cause not identified"
   },
   {
    "family": "status",
@@ -520,7 +522,8 @@
    "reachability": "Private cloned backend only; lock server with scripts/fault_proxy.py",
    "reason": "Walk a zone line during a degraded link and read the percentage reset on both clients.",
    "state": "open: split survey-5ef9-w60 2026-12-03; optional zone-line step not run in the w54 hold",
-   "needs": "kuluu-next-ak76"
+   "bundle": "kuluu-next-ak76",
+   "blocker_note": "the zone-line step is optional and unrun, not blocked"
   }
  ]
 }

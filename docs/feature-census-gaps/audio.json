@@ -374,8 +374,9 @@
     "fixture_group": "party-two-client",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-obdg.2",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-obdg.2",
+   "blocker_note": "needs a held mob and a Kuluu audio log; both exist, the observer steps were not run"
   },
   {
    "family": "audio",
@@ -392,8 +393,9 @@
     "fixture_group": "party-two-client",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-obdg.2",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-obdg.2",
+   "blocker_note": "needs a held mob; solo control and boundary steps were not run in the w17 hold"
   }
  ]
 }

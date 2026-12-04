@@ -832,11 +832,13 @@
     "kuluu_state": "absent",
     "client_contract": "Only the retail lead https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update?p=669718."
    },
-   "needs": "kuluu-next-9mxi",
+   "needs": "kuluu-next-f6s0.32.7.1",
    "scorecard_rows": [
     "npc: Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines",
     "npc: Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths"
-   ]
+   ],
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "race, face and camera rows need the event VM work tracked by kuluu-next-f6s0.32.7.1"
   },
   {
    "family": "npc",

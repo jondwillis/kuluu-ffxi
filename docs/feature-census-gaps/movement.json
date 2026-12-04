@@ -251,7 +251,8 @@
     "provider": "client-local",
     "staging": "Bastok Mines (234) at x 46 y -68.2 hit a wall at x 43.5; choose a start with 6 yalms behind the character. Gamepad input needs the virtual-gamepad reference: --reference-root /Users/jon/src/xi-ref-vpad (exe sha256 75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb). Launch: python3 scripts/run-reference.py --reference-root /Users/jon/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed. Live stick check pending. survey-5ef9-w70 2026-12-04: virtual-gamepad reference live check passed. West Ronfaure (147,116) has no targetable NPC or mob and the reference cannot target a PC; use a zone with a passive NPC in open ground, or the lock server with !spawnmob."
    },
-   "needs": "kuluu-next-obdg.2"
+   "bundle": "kuluu-next-obdg.2",
+   "blocker_note": "needs a start 6 yalms from a wall and a held mob or passive NPC; both can be staged"
   },
   {
    "family": "movement",

@@ -120,6 +120,10 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(self.errors(state='open', needs='coverage'), [])
         self.assertIn('needs must name a known Bead', self.errors(state='open', needs='gone')[0])
 
+    def test_needs_may_name_an_unknown_blocker_of_a_known_bundle(self):
+        self.assertEqual(self.errors(state='open', needs='unknown-blocker:coverage'), [])
+        self.assertIn('needs must name', self.errors(state='open', needs='unknown-blocker:gone')[0])
+
     def test_a_resolved_gap_requires_a_known_owner(self):
         self.assertIn('no known owning Bead', self.errors(state='scored', owner_bead='gone')[0])
 

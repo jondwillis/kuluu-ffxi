@@ -1,0 +1,278 @@
+{
+ "comment": "Real blockers for gaps that named a whole lock bundle in needs. Apply with scripts/census_blockers.py. A gap that changed since is skipped.",
+ "entries": [
+  {
+   "gap": "activities: Chocobet: winning ticket Collect path and Keep answer",
+   "from_needs": "kuluu-next-f6s0.27.6",
+   "needs": null,
+   "bundle": null,
+   "reason": "needs named the gap's own owner Bead; the next step is a hold with quills staged on the winning pair"
+  },
+  {
+   "gap": "activities: Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result",
+   "from_needs": "kuluu-next-43ya",
+   "needs": null,
+   "bundle": "kuluu-next-43ya",
+   "reason": "Trade driver kuluu-next-17g0 is closed; synT presets 1 to 3 and the catch can run"
+  },
+  {
+   "gap": "activities: Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection",
+   "from_needs": "kuluu-next-43ya",
+   "needs": null,
+   "bundle": "kuluu-next-43ya",
+   "reason": "update presets synU 1 to 3 exist and the p0 query is paired; only the shore state is unrun"
+  },
+  {
+   "gap": "activities: Monster rearing: choose a creature and parenting style, then observe its growth",
+   "from_needs": "kuluu-next-43ya",
+   "needs": "unknown-blocker:kuluu-next-43ya",
+   "bundle": "kuluu-next-43ya",
+   "reason": "growth and creature selection effects are not producible; no fixture Bead names the missing state"
+  },
+  {
+   "gap": "activities: Monster rearing: select, replace and stop Chacharoon’s cheer using shining stars",
+   "from_needs": "kuluu-next-43ya",
+   "needs": null,
+   "bundle": "kuluu-next-43ya",
+   "reason": "cheer row and rank query paired; update replies, star spend and stop lines are unrun, not blocked"
+  },
+  {
+   "gap": "activities: Chocobo Racing: combine same-type race trophies into one display",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": "kuluu-next-f6s0.27.19.1",
+   "bundle": "kuluu-next-9mxi",
+   "reason": "Kuluu Trade to Michaela always starts event 404; the same-type combine needs the Kuluu fix before a pair"
+  },
+  {
+   "gap": "audio: Party battle music: Kuluu played track (103 or 109) at each observer distance from a party-claimed monster",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": null,
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "needs a held mob and a Kuluu audio log; both exist, the observer steps were not run"
+  },
+  {
+   "gap": "audio: Party battle music: solo control (observer not in the party) plays slot 2 track 101, and the reference boundary at 44.6 and 45.57 yalms",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": null,
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "needs a held mob; solo control and boundary steps were not run in the w17 hold"
+  },
+  {
+   "gap": "config: Config > Misc. 3: Weapon Effect ON/OFF during weapon-skill action visuals (Fast Blade with a glowing weapon)",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": null,
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "reference half paired on a held Funguar; the Kuluu Fermion Sword clip is unrun"
+  },
+  {
+   "gap": "config: Config > Misc. Character Models Displayed threshold changes named crowd membership",
+   "from_needs": "kuluu-next-4y3c",
+   "needs": "unknown-blocker:kuluu-next-4y3c",
+   "bundle": "kuluu-next-4y3c",
+   "reason": "Kuluu has no consumer for the setting, so its half cannot be measured; no Bead tracks the consumer"
+  },
+  {
+   "gap": "config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": "unknown-blocker:kuluu-next-obdg.2",
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "lot results and others' synthesis need a second actor in the pool; no fixture Bead exists"
+  },
+  {
+   "gap": "config: Config > Log Window 1/2 routing of For Self resist rows",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": null,
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "held mob fixture kuluu-next-ktv1 is documented; the For Self rows are unrun"
+  },
+  {
+   "gap": "config: Config > Chat Filters foes rows 30-35 in the party state and for status-inflicting and defeat lines",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": null,
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "party samples and status lines were not run on the held mob"
+  },
+  {
+   "gap": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "from_needs": "kuluu-next-ak76",
+   "needs": "kuluu-next-f6s0.27.2.21",
+   "bundle": "kuluu-next-ak76",
+   "reason": "the carrier of system messages 219 and 227 is unidentified; kuluu-next-f6s0.27.2.21 finds it"
+  },
+  {
+   "gap": "content: Reive momentum gauge and Wildskeeper Reives",
+   "from_needs": "kuluu-next-f6s0.27.62",
+   "needs": null,
+   "bundle": null,
+   "reason": "needs named the gap's own owner Bead"
+  },
+  {
+   "gap": "content: Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": null,
+   "bundle": "kuluu-next-9mxi",
+   "reason": "Amplifier use and line 7259 were not run; no blocker recorded"
+  },
+  {
+   "gap": "content: Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": null,
+   "bundle": "kuluu-next-9mxi",
+   "reason": "currency totals paired in leg J; remaining encounter steps are unrun, not blocked"
+  },
+  {
+   "gap": "content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": "kuluu-next-wsf8",
+   "bundle": "kuluu-next-9mxi",
+   "reason": "the Dremi overlay vsStatus call needs addStatusEffectEx, which the lock image lacks"
+  },
+  {
+   "gap": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "from_needs": "kuluu-next-jo28",
+   "needs": null,
+   "bundle": "kuluu-next-jo28",
+   "reason": "text lines paired; remaining steps are unrun; the fence difference is scored separately"
+  },
+  {
+   "gap": "content: Adoulin notorious monsters: reward-box eligibility, opening and expiry",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "bundle": "kuluu-next-9mxi",
+   "reason": "alias claim has no paired sample and legs ran without producing one; fixture state unknown"
+  },
+  {
+   "gap": "content: Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "bundle": "kuluu-next-9mxi",
+   "reason": "published Valentione NPCs were not visible in either client; the fixture state is unproduced"
+  },
+  {
+   "gap": "content: Besieged 0x05F night music slot switches the Al Zahbi track during the Vana'diel night period",
+   "from_needs": "kuluu-next-4y3c",
+   "needs": null,
+   "bundle": "kuluu-next-4y3c",
+   "reason": "needs night Vana time; !addtime on a local server supplies it"
+  },
+  {
+   "gap": "content: Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing",
+   "from_needs": "kuluu-next-4y3c",
+   "needs": "unknown-blocker:kuluu-next-4y3c",
+   "bundle": "kuluu-next-4y3c",
+   "reason": "chamber music needs an audio-enabled reference launch; no Bead tracks it"
+  },
+  {
+   "gap": "craft: Fight arrow input window on the November pin: how long a shown arrow accepts a press",
+   "from_needs": "kuluu-next-4y3c",
+   "needs": "kuluu-next-dwfc.2.9",
+   "bundle": "kuluu-next-4y3c",
+   "reason": "a Kuluu capture needs the arrow onset and key press on one clock; kuluu-next-dwfc.2.9 builds it"
+  },
+  {
+   "gap": "movement: Locked-on analog stick travel at 150 degrees and its mirror in open ground, and the Kuluu result after the classifier change",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": null,
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "needs a start 6 yalms from a wall and a held mob or passive NPC; both can be staged"
+  },
+  {
+   "gap": "nameplate: s2c 0x00E residual: door-kind name and the full-length reference label for a 24 byte rule D name",
+   "from_needs": "kuluu-next-ak76",
+   "needs": null,
+   "bundle": "kuluu-next-ak76",
+   "reason": "split residual, nothing unrun is blocked; the owner Bead is closed"
+  },
+  {
+   "gap": "npc: Ancestry Moogle: inspect equipment affected by a gender change",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": "kuluu-next-f6s0.32.7.1",
+   "bundle": "kuluu-next-9mxi",
+   "reason": "race, face and camera rows need the event VM work tracked by kuluu-next-f6s0.32.7.1"
+  },
+  {
+   "gap": "status: Status > Master Levels: highlight-0x061 variant with a party of two, focused row checked per frame",
+   "from_needs": "kuluu-next-jo28",
+   "needs": "unknown-blocker:kuluu-next-jo28",
+   "bundle": "kuluu-next-jo28",
+   "reason": "highlight frames were unusable twice (cursor drift, one character per side); cause not identified"
+  },
+  {
+   "gap": "status: Network indicator: percentage reset on a zone-line walk",
+   "from_needs": "kuluu-next-ak76",
+   "needs": null,
+   "bundle": "kuluu-next-ak76",
+   "reason": "the zone-line step is optional and unrun, not blocked"
+  },
+  {
+   "gap": "vendor: Orvail Box Key: purchase and one-per-hour refusal",
+   "from_needs": "kuluu-next-9mxi",
+   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "bundle": "kuluu-next-9mxi",
+   "reason": "the one-per-hour refusal needs an overlay purchase state; no Bead tracks it"
+  },
+  {
+   "gap": "world-render: Clock-controlled NPCs and props appear by Vana'diel time",
+   "from_needs": "kuluu-next-8nbt",
+   "needs": "unknown-blocker:kuluu-next-8nbt",
+   "bundle": "kuluu-next-8nbt",
+   "reason": "lamps stayed unlit in both clients at the sampled times; the gating state is unidentified"
+  },
+  {
+   "gap": "world-render: Monster-family animation coverage beyond the sampled actors, bomb and buta: ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": null,
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "locomotion and remaining families are unrun; recorded differences have their own Beads"
+  },
+  {
+   "gap": "world-render: Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01 (flag set, singleton) beside br02 and br03 (flag clear) fade alike between 30 and 40 yalms",
+   "from_needs": "kuluu-next-sgqb",
+   "needs": null,
+   "bundle": "kuluu-next-sgqb",
+   "reason": "needs night on a local server; !addtime supplies it"
+  },
+  {
+   "gap": "world-render: Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
+   "from_needs": "kuluu-next-sgqb",
+   "needs": null,
+   "bundle": "kuluu-next-sgqb",
+   "reason": "needs night on a local server; !addtime supplies it"
+  },
+  {
+   "gap": "world-render: Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)",
+   "from_needs": "kuluu-next-sgqb",
+   "needs": "unknown-blocker:kuluu-next-sgqb",
+   "bundle": "kuluu-next-sgqb",
+   "reason": "Kuluu does not parse 0x2C and the geyser pose is not located; the zone DAT position is unparsed"
+  },
+  {
+   "gap": "world-render: Batched 0x56 ambient cloud with a sec3 0x2C factor (ROM9/0/7.DAT mos1)",
+   "from_needs": "kuluu-next-8nbt",
+   "needs": "unknown-blocker:kuluu-next-8nbt",
+   "bundle": "kuluu-next-8nbt",
+   "reason": "Yahse pose shows forest canopy in both clients; an open-sky pose is not found"
+  },
+  {
+   "gap": "world-render: Weather table 2 selection (fin1..dar1) per zone",
+   "from_needs": "kuluu-next-8nbt",
+   "needs": "kuluu-next-fk50.95",
+   "bundle": "kuluu-next-8nbt",
+   "reason": "Kuluu fogs every mesh with one range; the per-weather Kuluu fog distance needs kuluu-next-fk50.95"
+  },
+  {
+   "gap": "world-render: Effect stop (0x2D) on a live generator or haze field",
+   "from_needs": "kuluu-next-sgqb",
+   "needs": "unknown-blocker:kuluu-next-sgqb",
+   "bundle": "kuluu-next-sgqb",
+   "reason": "no zone routine ending with 0x2D is isolated"
+  },
+  {
+   "gap": "world-render: Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw",
+   "from_needs": "kuluu-next-obdg.2",
+   "needs": "unknown-blocker:kuluu-next-obdg.2",
+   "bundle": "kuluu-next-obdg.2",
+   "reason": "Kuluu has no draw log for the screen-copy displacement; no Bead tracks one"
+  }
+ ]
+}

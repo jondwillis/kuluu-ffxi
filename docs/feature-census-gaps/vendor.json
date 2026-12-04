@@ -173,7 +173,9 @@
     "npc: Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')",
     "npc: Shabi Orvail Box Key trade query, Purchase it and No thanks, purchase line and come-back-tomorrow line"
    ],
-   "needs": "kuluu-next-9mxi"
+   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "the one-per-hour refusal needs an overlay purchase state; no Bead tracks it"
   },
   {
    "family": "vendor",

@@ -76,9 +76,10 @@ Run it on an isolated server: an ephemeral local server, or the shared lock serv
 
 - Start a local server first. Each worker or bundle takes its own slot, so sessions do not wait for each other.
 - Use the shared lock server only when no host with a free paired slot can start a local server.
-- Do not queue for `server:lock` while a local server can start. A gap that waits for a lock bundle is dispatchable now.
+- Do not queue for `server:lock` while a local server can start.
 - Host memory and disk decide how many local servers run. The acquire guards refuse when a host is full.
-- Group trials that share one starting state into lock bundles, and attach a new lock trial to a matching bundle.
+- Group trials that share one starting state into a lock bundle. A bundle is finite: its members are fixed.
+  It closes when its acceptance holds. A new leg needs a new Bead, not another send of the bundle.
 - Prepare each bundle as a checked runsheet with non-client workers before you acquire. Then run every ready member in one hold.
 - Release each server when its bundle ends. Record the server, its slot, and the host with the evidence.
 
@@ -124,16 +125,26 @@ A gap is reachable when no open Bead in its `needs` blocks it and no other sessi
 - Dispatch paired workers only from reachable groups. A worker sent to a blocked gap spends its budget rediscovering the block.
 - Give a paired worker one fixture group on a fixture that has worked before. Setup failures cascade, and a fresh fixture is cheaper than a debugged one.
   The worker stops and reports at the first fixture or setup failure. A non-client worker repairs the fixture, and the group goes back in the queue.
-- When a trial pairs part of a gap, split it. Score the paired part and give each remaining branch its own residual gap.
-- When a gap waits for a fixture, character, harness tool, or Kuluu feature, name that Bead in the gap's `needs`.
-  Name only what the trial truly requires. An inflated `needs` hides a reachable gap behind a scarce resource.
+- When a trial pairs part of a gap, score the paired part and keep the rest in the parent state.
+  Add a residual gap only when the branch is reachable now, or names a blocker that no gap in its chain records.
+  Do not chain residuals deeper than 2. Never drop an unpaired branch: it stays in the parent `state` until it is paired.
+- Name the real blocker in `needs`: a member Bead, a harness or fixture Bead, or a defect Bead. A lock bundle is never a blocker.
+  Put the bundle in `bundle`; it names the fixture and never blocks. When a leg ran and the blocker is unclear, write `needs: unknown-blocker:<bundle>`.
+  `unknown-blocker` gaps are diagnosed first. Do not send the bundle again for them.
+  A non-client worker diagnoses them: read the bundle Bead comments, file the missing harness, fixture, or defect Bead,
+  then set `needs` to that id and record `blocker_note`.
+- A gap with `bundle` and no `needs` is reachable. Start a local server for it, or join an open, unmet bundle hold.
+  Re-apply blocker rewrites with `scripts/census_blockers.py`; see `docs/feature-census.md`.
+- Close a bundle when its acceptance holds. Record `acceptance_met` in `docs/feature-census-bundles.json`.
 - When gaps wait for a Kuluu defect, make the defect Bead meet the handoff contract and raise its priority. Survey cannot close those gaps itself.
 - Edit shared JSON registers by scenario text, not by position, and stage only your own hunks. Concurrent splits and closures shift positions.
 - Pace GM commands. A burst can be dropped or applied twice; [Pacing and limits](references/environment.md#pacing-and-limits) gives the interval.
 - [The census completion audit](../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
 
 Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
-Its `open by wait` line splits open gaps into reachable, lock bundle, and other Bead. Splits keep the open count flat, so report scored gaps too.
+Its `open by wait` line splits open gaps into reachable, lock bundle, survey resource, implementation, unknown blocker, and other.
+The `census` line gives scored and split counts since a date or revision (`--since`). Report both with the open count.
+An implement session starts from `next_batch.py --mode implement`: it ranks the Beads that block the most gaps.
 
 ## Implement mode
 

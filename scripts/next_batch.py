@@ -17,6 +17,8 @@ It then lists the resources that open census gaps wait for: each open Bead that 
 Build these with non-client workers. A gap leaves the list when its `needs` Bead closes.
 It then lists the reachable open census gaps, grouped by triage fixture group, so one session can trial a group on one fixture.
 A gap is reachable when no open Bead in its `needs` blocks it and no other actor holds its owning Bead.
+A gap that names a lock bundle in `needs` has no concrete blocker. It is counted apart and is not dispatched from the bundle.
+Implement mode also ranks the open implementation Beads that block the most census gaps.
 Waiting and held gaps are counted, not listed; dispatch paired workers only from the reachable groups.
 
 Bead groups are ordered by best priority, then by unsettled scorecard rows, then by size.
@@ -35,6 +37,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import census_gaps_store  # noqa: E402
+import census_wait  # noqa: E402
 import parity_scorecard as scorecard  # noqa: E402
 import scorecard_store  # noqa: E402
 
@@ -116,13 +119,14 @@ def bundle_of(ready):
     return owner
 
 
-def lock_bundles(ready, actor, scope=''):
+def lock_bundles(ready, actor, scope='', finished=()):
     """Pair each ready lock-bundle Bead with its ready members; one lock hold serves a pair.
 
     Within a priority, bundles with more ready scenarios come first, so one hold scores the most work.
+    A bundle in `finished` has met its acceptance. It is not offered again; close it and open a Bead per new leg.
     """
     bundles = [b for b in ready if is_bundle(b) and b.get('issue_type') != 'epic'
-               and b.get('assignee') in (None, '', actor) and within(b, scope)]
+               and b.get('assignee') in (None, '', actor) and within(b, scope) and b['id'] not in finished]
     ids = {b['id'] for b in bundles}
     owner = bundle_of(ready)
     children = collections.defaultdict(list)
@@ -208,6 +212,11 @@ def gap_tag(gap):
     return '[residual] ' if gap.get('residual_of') else ''
 
 
+def bundle_tag(gap):
+    """Tag a gap that a lock bundle's fixture serves, so a worker runs it on a local server."""
+    return f"[{gap['bundle'].replace('kuluu-next-', '')}] " if isinstance(gap.get('bundle'), str) else ''
+
+
 def scoped_gaps(gaps, scope=''):
     return [gap for gap in scorecard.open_gaps(gaps) if within({'id': str(gap.get('owner_bead') or '')}, scope)]
 
@@ -257,6 +266,13 @@ def needed_resources(gaps, scope='', states=None):
     return sorted(waiters.items(), key=lambda item: (-len(item[1]), item[0]))
 
 
+def implementation_blockers(gaps, records, scope=''):
+    """Rank open implementation Beads by the open census gaps that name them in `needs`, most gaps first."""
+    states = {name: record.get('status') for name, record in records.items()}
+    mine = [gap for gap in scoped_gaps(gaps, scope) if waiting(gap, states)]
+    return census_wait.blocker_ranking(mine, records, 'implementation', census_wait.load_bundles(ROOT))
+
+
 def unsettled_rows(rows):
     return collections.Counter(
         row['bead'] for row in rows
@@ -287,6 +303,20 @@ def main(argv=None):
         if len(free) > args.limit:
             print(f'  ... {len(free) - args.limit} more: python3 scripts/parity_scorecard.py --check-beads')
 
+    if args.mode == 'implement':
+        gaps = census_gaps_store.load_gaps(root=ROOT)
+        ranking = implementation_blockers(gaps, records, args.parent)
+        opened = sum(len(members) for _, members in ranking)
+        print(f'Census gaps blocked by implementation: {opened} gaps behind {len(ranking)} open Beads (most gaps first)')
+        for name, members in ranking[:args.limit]:
+            record = records.get(name) or {}
+            holder = record.get('assignee') or ''
+            note = f" held by {holder}" if holder and holder != actor else ''
+            print(f"  {name:24} opens {len(members):2} gaps  P{record.get('priority', '?')} "
+                  f"{record.get('status', '?'):11}{note}  {record.get('title', '')[:56]}")
+        if len(ranking) > args.limit:
+            print(f'  ... {len(ranking) - args.limit} more: next_batch.py --mode implement --limit {len(ranking)}')
+
     ready = ready_beads()
     kept = candidates(ready, args.mode, actor, args.parent)
     grouped = batches(kept, unsettled)
@@ -300,7 +330,9 @@ def main(argv=None):
             print(f'  ... {len(members) - args.limit} more: bd ready --parent {parent}')
 
     if args.mode == 'survey':
-        bundles = lock_bundles(ready, actor, args.parent)
+        registry = census_wait.load_bundles(ROOT)
+        finished = {name for name, entry in registry.items() if entry.get('acceptance_met')}
+        bundles = lock_bundles(ready, actor, args.parent, finished)
         holder = lock_text(lock_state()) if bundles else 'not checked'
         print(f'Lock bundles: {len(bundles)} ready; run each on its own local server '
               f'(synthetic_provider.py local any lock acquire); fallback {LOCK_RESOURCE} ({holder})')
@@ -317,21 +349,33 @@ def main(argv=None):
         records = scorecard.bead_records()
         states = {name: record.get('status') for name, record in records.items()}
         resources = needed_resources(gaps, args.parent, states)
-        print(f'Resources that open gaps wait for: {len(resources)} open Beads. '
-              'Build tools and fixtures with non-client workers; run each [lock] Bead on its own local server.')
-        for name, members in resources[:args.limit]:
+        concrete = [(name, members) for name, members in resources if not is_bundle(records.get(name) or {})]
+        print(f'Resources that open gaps wait for: {len(concrete)} open Beads. '
+              'Build harness tools and fixtures with non-client workers; implementation Beads go to an implement session.')
+        for name, members in concrete[:args.limit]:
             record = records.get(name) or {}
-            tag = '[lock] ' if is_bundle(record) else ''
+            tag = {'implementation': '[impl] ', 'survey resource': '[tool] '}.get(
+                census_wait.bead_class(record) if record else '', '')
+            if name.startswith(census_wait.UNKNOWN):
+                tag = '[unknown] '
             print(f"  {name:24} unblocks {len(members):2}  {tag}{record.get('title', '')[:60]}")
-        if len(resources) > args.limit:
-            print(f'  ... {len(resources) - args.limit} more: next_batch.py --mode survey --limit {len(resources)}')
+        if len(concrete) > args.limit:
+            print(f'  ... {len(concrete) - args.limit} more: next_batch.py --mode survey --limit {len(concrete)}')
         reachable, blocked, held = split_gaps(gaps, args.parent, records, actor)
         grouped = gap_batches(reachable)
-        bundled = sum(1 for gap in blocked if is_bundle(records.get(waiting(gap, states)) or {}))
+        bundled = [gap for gap in blocked if is_bundle(records.get(waiting(gap, states)) or {})]
+        unknown = [gap for gap in blocked if waiting(gap, states).startswith(census_wait.UNKNOWN)]
         print(f'Reachable open census gaps: {len(reachable)} in {len(grouped)} fixture groups; '
-              f'{bundled} wait for a lock bundle (dispatch it on a local server now), '
-              f'{len(blocked) - bundled} wait for another Bead above, '
+              f'{len(blocked) - len(bundled) - len(unknown)} wait for a Bead above, '
+              f'{len(unknown)} have an unknown blocker, '
               f'{len(held)} have an owning Bead that another session holds')
+        if unknown:
+            print(f'  Unknown blockers: {len(unknown)} gaps ran in a bundle leg and the blocker is not identified. '
+                  'Diagnose from the gap state and file the blocker Bead; do not send the bundle again.')
+        if bundled:
+            print(f'  {len(bundled)} gaps name a lock bundle in needs and no concrete blocker. '
+                  'Record the real blocker (python3 scripts/parity_scorecard.py --check-census lists them); '
+                  'do not dispatch from the bundle alone.')
         print('  Give each paired worker one group on a proven fixture. '
               '(totals: python3 scripts/parity_scorecard.py --check-census --summary)')
         for name, members in grouped[:args.batches]:
@@ -341,7 +385,7 @@ def main(argv=None):
                   + ', '.join(f'{p} {n}' for p, n in providers.most_common()))
             for gap in members[:args.limit]:
                 label = f"{gap['family']}: {gap['scenario']}"
-                print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {gap_tag(gap)}{label[:80]}")
+                print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {gap_tag(gap)}{bundle_tag(gap)}{label[:80]}")
             if len(members) > args.limit:
                 print(f'  ... {len(members) - args.limit} more: next_batch.py --mode survey --limit {len(members)}')
         if len(grouped) > args.batches:

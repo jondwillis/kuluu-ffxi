@@ -99,9 +99,27 @@ Open or partly scored entries still require survey work even when they have an o
 Keep each open gap small enough for one trial to close:
 
 - When a trial pairs part of a gap, narrow the gap to the paired part and score it with its rows.
-- Add one new gap for each remaining branch. Set `residual_of` to the parent `family: scenario` and give it its own owner Bead.
-- When the next trial waits for a fixture, character, harness tool, or Kuluu feature, name that Bead in `needs`.
+  Keep each unpaired branch in the parent `state`, so it still counts as open. Never drop a branch.
+- Add one new gap for a branch only when it is reachable now, or when it names a blocker that no gap in its chain records.
+  Set `residual_of` to the parent `family: scenario` and give it its own owner Bead.
+  The census check warns on a residual chain deeper than 2 and on a residual that repeats its parent's blocker.
+- `needs` names the real blocker: a member Bead, a harness or fixture Bead, or a defect Bead.
   `next_batch.py --mode survey` lists these Beads with the number of gaps each one unblocks. Remove `needs` when the trial can run.
+- `needs` never names a lock bundle. A bundle is a hold, not a blocker. Name its fixture in `bundle` instead; `bundle` never blocks.
+- When a bundle leg ran and the blocker is not identified, write `needs: unknown-blocker:<bundle Bead>`.
+  Such gaps wait until a worker identifies the blocker and files its Bead.
+- `blocker_note` is one sentence on why `needs` has its value.
+- A lock bundle is finite. [docs/feature-census-bundles.json](feature-census-bundles.json) fixes its members and records its acceptance.
+  Set `acceptance_met` to the date and evidence when the acceptance holds, then close the bundle Bead.
+  A new leg needs a new Bead. `next_batch.py` no longer offers a bundle whose `acceptance_met` is set.
+- Open gaps fall into six waits, shown in the `open by wait` line of the `SUMMARY`.
+  They are reachable, lock bundle, survey resource, implementation, unknown blocker and other.
+  The class of a `needs` Bead comes from its data: label `lock-bundle`; label or title `harness`, fixture, provider or a `synthetic-provider`, `lock-fixture`, `infra` label;
+  type `bug` or `feature`, or label `implement` or `needs-fix`. Label a Bead `survey-resource` to force the resource class.
+  `next_batch.py --mode implement` ranks the implementation Beads by the open gaps they block.
+- The `census` line also reports gaps scored and residual gaps added since a date or revision: `--since 2026-12-04` (default `yesterday`).
+- `python3 scripts/census_blockers.py` rewrites `needs` from [the blocker table](feature-census-blockers-map.json).
+  It skips a gap that changed since the table was written, so it can run again on a newer register. `--dry-run` previews it.
 - `priority` is an integer from 0 to 4.
 
 The [completeness review](feature-census-completeness.json) separates named candidates, executable observations, native implementation leads and paired acceptance. It ranks remaining player workflows and explains why closed scenario counts cannot establish global coverage.

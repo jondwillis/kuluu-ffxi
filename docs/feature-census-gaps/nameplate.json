@@ -300,7 +300,8 @@
    "reachability": "synthetic-provider: w48 packets (render of turnclip-0x00e-spawn-2712 extended to 96 bytes)",
    "reason": "Place the actor where its label is not under the self plate (the camera faces east; two tries to the north and south of the player went off screen) and capture the whole reference label for a 24 byte name. Door kind (look kind 2) drew no actor on either client in w21.",
    "state": "open: split 2026-12-04 survey-ak76-w48; reference shows at least 15 characters (22 by label width), Kuluu 14; door-kind actor not drawn on either client.",
-   "needs": "kuluu-next-ak76"
+   "bundle": "kuluu-next-ak76",
+   "blocker_note": "split residual, nothing unrun is blocked; the owner Bead is closed"
   }
  ]
 }

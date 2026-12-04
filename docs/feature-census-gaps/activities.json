@@ -106,7 +106,7 @@
    "state": "open: w78 (local server slot 2) staged tickets with !exec; the winner needs quills on the winning pair, so insert quills for all 28 pairs of the open race with AddChocoboRaceQuills before any clerk talk (race row exists once posted, about 3 slots ahead). Redeem after +555 s on both clients. Item help paired: differs (kuluu-next-f6s0.27.6.2). Collect and Keep not run: wrap-up before race end.",
    "reachability": "Schedule follows GetSystemTime (Earth clock), so keep !addtime at 0. Ticket exdata staging proven byte-identical (docs/lock-bundle-vw15-paired-observations-20261204.json).",
    "scorecard_rows": [],
-   "needs": "kuluu-next-f6s0.27.6"
+   "blocker_note": "needs named the gap's own owner Bead; the next step is a hold with quills staged on the winning pair"
   },
   {
    "family": "activities",
@@ -377,7 +377,8 @@
    "scorecard_rows": [
     "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'"
    ],
-   "needs": "kuluu-next-43ya"
+   "bundle": "kuluu-next-43ya",
+   "blocker_note": "Trade driver kuluu-next-17g0 is closed; synT presets 1 to 3 and the catch can run"
   },
   {
    "family": "activities",
@@ -451,7 +452,8 @@
     "activities: Mog Garden flotsam (update reply p0 item, synU 1): 'Dispose of the ?' query, Wait. ends the event",
     "activities: Mog Garden flotsam (update reply p0 zero, synU 2): Pick it up. ends the event with no Dispose query"
    ],
-   "needs": "kuluu-next-43ya"
+   "bundle": "kuluu-next-43ya",
+   "blocker_note": "update presets synU 1 to 3 exist and the p0 query is paired; only the shore state is unrun"
   },
   {
    "family": "activities",
@@ -520,8 +522,10 @@
     "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075.",
-   "needs": "kuluu-next-43ya",
-   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)"
+   "needs": "unknown-blocker:kuluu-next-43ya",
+   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
+   "bundle": "kuluu-next-43ya",
+   "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state"
   },
   {
    "family": "activities",
@@ -550,8 +554,9 @@
     "activities: Chacharoon (Mog Garden) cheer row (synS 5, ninth menu row) after the cheer line: 'Let me show good thing to you!' and the 'Select your cheering pleasure.' rank menu (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1075 cheer row with a generic event-update reply (s2c 0x05C), lines 8614-8628. No scorecard row yet covers the 0x05C event update itself.",
-   "needs": "kuluu-next-43ya",
-   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)"
+   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
+   "bundle": "kuluu-next-43ya",
+   "blocker_note": "cheer row and rank query paired; update replies, star spend and stop lines are unrun, not blocked"
   },
   {
    "family": "activities",
@@ -606,7 +611,9 @@
     "activities: Chocobo Racing: two-item cup Trade to Michaela starts event 404 greeting and choice menu (synthetic provider)"
    ],
    "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-f6s0.27.19.1",
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "Kuluu Trade to Michaela always starts event 404; the same-type combine needs the Kuluu fix before a pair"
   },
   {
    "family": "activities",

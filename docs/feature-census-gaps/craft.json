@@ -788,7 +788,9 @@
     "provider": "synthetic-provider",
     "staging": "Lock server shim fishing-0x115-fight-serve-known; numpad presses at controlled delays after arrow onset."
    },
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-dwfc.2.9",
+   "bundle": "kuluu-next-4y3c",
+   "blocker_note": "a Kuluu capture needs the arrow onset and key press on one clock; kuluu-next-dwfc.2.9 builds it"
   },
   {
    "family": "craft",
