@@ -1191,7 +1191,7 @@
    "priority": 3,
    "confidence": "exists",
    "residual_of": "Particle distance fade (op 0x2E) kill flag, route R1: Korroloka Tunnel smoke sk06 at 2.6 to 21.7 yalms (paired part)",
-   "evidence": "docs/distance-fade-r1-korroloka-paired-w93-20261203.json",
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -1472,7 +1472,9 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
-   }
+   },
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
+   "needs": "kuluu-next-bxoa"
   },
   {
    "family": "world-render",
