@@ -7,10 +7,13 @@
 *.gate.lock*
 # Kuluu choice, not a bd rule: the bd audit sidecar stays local. History is in Dolt (bd history <id> --events).
 .beads/interactions.jsonl
-/artifacts/
+/artifacts/*
+!/artifacts/.metadata_never_index
 /generated/
-/build/
-/target/
+/build/*
+!/build/.metadata_never_index
+/target/*
+!/target/.metadata_never_index
 /game-files/
 /research/
 /.env
