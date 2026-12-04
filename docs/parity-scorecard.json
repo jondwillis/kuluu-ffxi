@@ -30810,6 +30810,15 @@
    "evidence": "docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, patched virtual-gamepad reference at pin 4cb22de baseline launch baseline-m98n1lg9, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 100)",
    "note": "Right stick turns the first-person view 104 degrees by 0.6 s in both clients and tilts it 77-82 degrees, saturating and returning to centre after release (signs opposite in numbers by convention).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "PC model: decennial dress run pose on a Hume F character draws the skirt",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.2",
+   "evidence": "docs/solo-gm-targeting-skirt-run-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 100)",
+   "note": "Both clients draw the pink dress with a lace skirt flaring through a 4 s run on a Hume F fixture; no missing skirt or default-body fallback. Sway amplitude not measured.",
+   "identity": "november"
   }
  ]
 }

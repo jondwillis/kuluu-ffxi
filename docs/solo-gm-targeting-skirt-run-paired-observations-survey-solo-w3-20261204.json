@@ -1,0 +1,28 @@
+{
+ "bead": "kuluu-next-dwfc.5.2",
+ "actor": "survey-solo-w3",
+ "recorded": "2026-12-04",
+ "result": "Paired run pose of the decennial dress (MId 332) on a Hume F fixture: both clients draw the same pink dress with a lace skirt flaring at the hem through a 4 s run. Scored matched at back view, 0.5 scale. The model-less body fallback was paired earlier (survey-485f-w61).",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de, baseline profile, control port 54340, 1280x720, 30 FPS, FFXI_MOTIONLOG set",
+  "kuluu": "target/debug/kuluu sha256 prefix b84b64d87f242dbe (built 2026-12-03 17:48), --graphics-profile saved, key-drive 54341",
+  "server": "xi-trial",
+  "accounts": "sv6ref1114 Surveysixr (charid 20), sv6nat1114 Surveysixn (charid 21), West Ronfaure"
+ },
+ "fixture": {
+  "changes": "char_look.race 1 -> 2 and char_storage.inventory 40 -> 80 on charids 20 and 21 (the bags were full), added !additem 10252 1 each, equipped with /equip body \"Decennial Dress\" ('Equipment changed.' in the reference; Kuluu equip_updated).",
+  "restore": "artifacts/survey-solo-w3/before-dwfc52.sql re-applied after delete of the four tables for the two charids; after-dwfc52.sql equals it except one comment line; pos columns restored; no accounts_sessions rows."
+ },
+ "inputs": "!pos 147 -49.7 116 100 (reference) and 147 -49.7 128 100 (Kuluu); camera_view look-rot 64 pitch 0 in both; scripts/capture_windows.py both pids at scale 0.5 (reference 28.4 fps, max gap 82 ms; Kuluu 34.7 fps, max gap 59 ms); W held 4.1 s in both. Reference ends at (146.8, 95.9), Kuluu (147.0, 107.7).",
+ "evidence_files": "artifacts/survey-solo-w3/cap-p1 (frames), m_ref.png and m_kul.png (montages of four mid-run frames); not committed.",
+ "reading": "Reference and Kuluu show the same garment colour, collar, sleeves and a white lace skirt that moves with the stride. No missing skirt, no legs through the skirt and no default-body fallback in either client. Camera framing and distance differ, so skirt sway amplitude was not measured.",
+ "limits": "Whether MId 332 reaches skirt selector table 2 was not isolated; the observable result matches. One run per client.",
+ "rows": [
+  {
+   "scenario": "PC model: decennial dress run pose on a Hume F character draws the skirt",
+   "status": "matched"
+  }
+ ]
+}
