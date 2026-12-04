@@ -3,7 +3,7 @@
 
 usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open]
 
-Reads docs/parity-scorecard/, docs/feature-census-gaps/, and `bd list --all --json`.
+Reads docs/parity-scorecard/, docs/feature-census-gaps/, `bd list --all --json`, and `bd blocked --json`.
 The output embeds its data and needs no server.
 """
 from collections import Counter
@@ -25,12 +25,29 @@ TEMPLATE = pathlib.Path(__file__).with_name('parity_dashboard.html')
 BEAD_FIELDS = ('id', 'title', 'status', 'issue_type', 'priority', 'parent', 'created_at', 'closed_at', 'labels')
 
 
-def load_beads():
-    result = subprocess.run(
-        ['bd', 'list', '--all', '--json', '--limit', '0'], capture_output=True, text=True, cwd=ROOT)
+def bd_json(*args):
+    result = subprocess.run(['bd', *args, '--json'], capture_output=True, text=True, cwd=ROOT)
     if result.returncode:
-        sys.exit(f'bd list failed: {result.stderr.strip()}')
-    return [{key: bead.get(key) for key in BEAD_FIELDS} for bead in json.loads(result.stdout)]
+        sys.exit(f"bd {' '.join(args)} failed: {result.stderr.strip()}")
+    return json.loads(result.stdout)
+
+
+def bead_state(bead, blocked):
+    """Return the `bd stats` bucket of a Bead: an open Bead is `blocked` or `ready`."""
+    if bead['status'] == 'open':
+        return 'blocked' if bead['id'] in blocked else 'ready'
+    return bead['status']
+
+
+def load_beads():
+    blocked = {bead['id'] for bead in bd_json('blocked')}
+    return [{**{key: bead.get(key) for key in BEAD_FIELDS}, 'state': bead_state(bead, blocked)}
+            for bead in bd_json('list', '--all', '--limit', '0')]
+
+
+def display_status(row):
+    """Return the row status, with a settled intentional difference shown as `intentional`."""
+    return 'intentional' if parity_scorecard.settled(row) and row['status'] != 'matched' else row['status']
 
 
 def scorecard_history(current, current_gaps):
@@ -56,7 +73,7 @@ def scorecard_history(current, current_gaps):
         changes = Counter((previous.get(key, 'added'), states.get(key, 'removed'))
                           for key in previous.keys() | states.keys()
                           if previous.get(key) != states.get(key))
-        history.append(dict(label=label, open_gaps=open_gaps, counts=Counter(row['status'] for row in rows),
+        history.append(dict(label=label, open_gaps=open_gaps, counts=Counter(map(display_status, rows)),
                             changes=sorted((a, b, n) for (a, b), n in changes.items()) if history else []))
         previous = states
     return history
@@ -71,16 +88,15 @@ def build(out):
         gaps, have_gaps = [], False
     commit = subprocess.run(
         ['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    unresolved = {id(gap) for gap in parity_scorecard.open_gaps(gaps)}
     data = {
         'generated': datetime.datetime.now().astimezone().isoformat(timespec='minutes'),
         'commit': commit,
-        'method': scorecard.get('method', ''),
-        'limits': scorecard.get('limits', []),
-        'identities': scorecard.get('identities', {}),
         'rows': scorecard['rows'],
         'history': scorecard_history(scorecard['rows'], gaps if have_gaps else None),
-        'gaps': gaps,
-        'open_gaps': len(parity_scorecard.open_gaps(gaps)),
+        'gaps': [{**gap, 'disposition': parity_scorecard.gap_disposition(gap), 'open': id(gap) in unresolved}
+                 for gap in gaps],
+        'open_gaps': len(unresolved),
         'beads': load_beads(),
     }
     # "</" inside the JSON would end the script element early.
