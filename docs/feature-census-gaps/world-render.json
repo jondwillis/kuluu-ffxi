@@ -2268,7 +2268,7 @@
    "existing_row": null,
    "residual_of": "world-render: Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
    "reachability": "Client-local on xi-trial once the natural weather is fine: !pos -30 17.7 105 102, look-rot 0, pitch -0.35 (Kuluu +0.35 in its sign); capture 6 s at 30 fps in both clients.",
-   "state": "open: residual split 2026-12-04 (survey-solo-w3). Next: repeat the rim pose in both clients when La Theine weather is fine at Vana daytime (natural clear took about 40 min to arrive in survey-5ef9-w77, or !setweather on a local lock server) and compare surface colour, opacity and scroll.",
+   "state": "open: residual split 2026-12-04 (survey-solo-w3). Retried 2026-12-04 (survey-solo-w53): both clients at the rim pose showed Vana 5:47 (dawn) with Wind weather in the Kuluu HUD, not fine daytime; stopped without staging weather on xi-trial. Next: repeat the rim pose in both clients when La Theine weather is fine at Vana daytime (natural clear took about 40 min to arrive in survey-5ef9-w77, or !setweather on a local lock server) and compare surface colour, opacity and scroll.",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
