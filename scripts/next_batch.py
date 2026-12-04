@@ -35,6 +35,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import parity_scorecard as scorecard  # noqa: E402
+import scorecard_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SURVEY_LABEL = 'survey-request'
@@ -270,7 +271,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     actor = os.environ.get('BEADS_ACTOR', '')
 
-    rows = json.loads((ROOT / 'docs/parity-scorecard.json').read_text(encoding='utf-8'))['rows']
+    rows = scorecard_store.load_rows(root=ROOT)
     unsettled = unsettled_rows(rows)
 
     if args.mode == 'implement':

@@ -1,0 +1,209 @@
+{
+ "rows": [
+  {
+   "family": "unsurveyed",
+   "scenario": "/ra with no usable ranged weapon: refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/ra at a target outside the facing arc: cannot see line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/ra with no target: command error line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Ranged attack hit and defeat log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Ranged attack aim pose and throw animation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-e366/g10/chrb-sheet.png; docs/ranged-attack-motion-observations.json",
+   "reason": "Kuluu 36e02303: /ra with a Chakram plays the wind-up with the chakram in hand, the throw, then returns to idle; same order as the reference sh62 trial. Timing within 0.3 s not measured (server-driven).",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Idle throwing weapon model placement",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/chidle-00.png; docs/ranged-item-coordinated-reference-observations.json; docs/ranged-attack-motion-observations.json",
+   "reason": "Chakram is hidden at idle in Kuluu; the later coordinated reference trial shows no ranged prop at idle (installed idle clips scale the ranged joint to zero), superseding the sh62 hip note.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Bow attack hit, critical and defeat log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Bow draw, aim and release animation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-e366/g10/bowc-sheet.png; artifacts/parity-survey-20261111/pairs/bow-refburst2.png",
+   "reason": "Kuluu bow: draw, raise and aim upward, release, then idle, matching the reference sh65 sequence (bow-refburst2.png). Held-aim duration follows the server finish.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Bow hidden while idle and shown only for the shot",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-e366/g10/bowb-sheet.png, bowc-sheet.png",
+   "reason": "Kuluu bow is hidden at idle, appears during the wind-up and is hidden again after the shot, as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/ra beyond range: too far away line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Moving during the aim: interrupt line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Obtain lines for Judge's bow and arrows: log name and plural",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.55",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
+   "reason_class": "needs-fix",
+   "reason": "Reference obtain lines use the log name and plural by count; Kuluu prints the menu name with no plural for Judge's bow and arrows.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Summon an avatar: cast lines, pet model and nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Abilities menu category rows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Abilities menu category help text",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
+   "reason_class": "needs-fix",
+   "reason": "Abilities rows match, but Kuluu's help bar is empty on Job Traits; the reference shows 'View bonuses and other traits of current jobs.'.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Pet Command list rows and help text",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
+   "reason_class": "needs-fix",
+   "reason": "Reference Pet Command lists Assault, Retreat, Release, Blood Pact: Rage, Blood Pact: Ward and Avatar's Favor with help text; Kuluu lists nine raw blood pacts and none of those rows.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Pet Assault from the menu: target selection and log lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
+   "reason_class": "needs-fix",
+   "reason": "The reference Pet Command list has Assault, which opens a target picker and reports the order. Kuluu listed blood pacts without Assault.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/pet text command (Release)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "docs/action-shorthand-observations.json (November /pet Release comparison) and docs/pet-target-owner-acceptance.json (rendered Carbuncle removal). Earlier unsupported command in ref-sh63/nat-sh63.",
+   "reason": "Both clients accept typed Release with Carbuncle present. Both publish the Release message and remove the avatar. Fade color has separate acceptance.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Pet status box: name, HP bar and Next timer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a pet box with the pet name and HP bar above the Target box, plus 'Next 0:00' with the list open; Kuluu shows only 'Next 0:00' while the list is open and no box otherwise.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Carbuncle glow in a stationary West Ronfaure frame",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.16",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
+   "reason_class": "needs-fix",
+   "reason": "Reference Carbuncle has a stronger soft glow and Kuluu is dimmer. The avatar is partly cropped; emitter type and exact boundary need a matched full-actor replay.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Party Leader menu rows and order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Level Sync member window",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party",
+   "reason_class": "needs-fix",
+   "reason": "Party Leader > Level Sync opened the reference member picker. Kuluu printed an unimplemented message and stayed in the menu.",
+   "identity": "november"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Logging Point: hint, tool trade and return to world",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "reason_class": "needs-fix",
+   "reason": "At the East Ronfaure Logging Point both reached a hatchet trade and result. Kuluu drew a pale dome, omitted the hint article, retained the target and left the root menu open. Random drops differed; other gathering kinds are outside this trial.",
+   "identity": "november"
+  }
+ ]
+}

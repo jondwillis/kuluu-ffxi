@@ -7,7 +7,7 @@ Observe and playfully explore the reference client and its recomp source. Verify
 Create and update Beads so the backlog covers every FFXI feature at the 0.9:1 fidelity target. Write maintainable architecture into each Bead.
 File one Bead for each mechanism that can be implemented alone, and link every scenario it affects.
 Do not widen the closure scope of a Bead that another session holds or has landed. Give its owner the new rows in a comment.
-Resolve open questions in docs/parity-scorecard.json: verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
+Resolve open questions in the scorecard shards under docs/parity-scorecard/ (see docs/feature-census.md): verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
 Delegate independent work and batch verification by fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
 Close gaps as bead-cycle "Closing gaps" describes. Dispatch paired workers only from reachable groups, one fixture group each.
 Run lock-server work as bead-cycle "Shared resources" describes: checked runsheets, and one ephemeral local server per worker or bundle before the shared lock.

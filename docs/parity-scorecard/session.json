@@ -1,0 +1,119 @@
+{
+ "rows": [
+  {
+   "family": "session",
+   "scenario": "/logout countdown lines and kneel",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)",
+   "reason_class": "needs-fix",
+   "reason": "Both kneel and print the countdown, but Kuluu adds '/logout: requested (30s LeaveGame timer ...)' lines and draws the countdown white where the reference is pale yellow.",
+   "identity": "october"
+  },
+  {
+   "family": "session",
+   "scenario": "Typed /logout: 30- and 25-second notices and cancellation by movement",
+   "status": "matched",
+   "bead": "kuluu-next-vtci",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/lq1_62280.png, lq2_62285.png, lm2_62407.png, lm3_62454.png",
+   "identity": "november",
+   "reason": "Same two lines at 30 s and 25 s in both; after a 0.5 s move key hold neither client logged out within 35 s. No cancel line was visible in either log window. Kuluu also prints the extra /logout: requested line (kuluu-next-vtci)."
+  },
+  {
+   "family": "session",
+   "scenario": "/logout refused while engaged in battle",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: typed /logout while engaged (mob Lv150 attacking, godmode) does nothing: no countdown, no kneel, no chat line, stays in game (r3/lo3.png). Kuluu logs out within seconds and returns to character select (n1/n-e3.png, events.jsonl disconnected server logout state=1)."
+  },
+  {
+   "family": "session",
+   "scenario": "Typed /shutdown: client exits after approximately 30 seconds",
+   "status": "matched",
+   "bead": "kuluu-next-vtci",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/sd1_63678.png; ref1/client.log",
+   "identity": "november",
+   "reason": "Kuluu printed Executing shutdown in 30 seconds. plus the cancel hint and exited after the countdown; the reference unloaded its control addon on /shutdown and the process exited after about 30 s, but its log lines could not be captured (control port closed first). The Shut Down menu row was not exercised."
+  },
+  {
+   "family": "session",
+   "scenario": "Duplicate login: the newer client selecting an already logged-in character gets FFXI-3201",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login; Kuluu artifacts/dup-login-kuluu-20261130/b01.png, b02-after-ok.png (63bd95ba)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-30: Kuluu now shows the same box at once (Error code: FFXI-3201, the same sentence from the game error table, one OK). Only the return target differs: OK returns to the Kuluu character list because Kuluu has no title menu (the title menu is owned by kuluu-next-f6s0.32.1).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "session",
+   "scenario": "Duplicate login: the older session is dropped with a connection timeout notice",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.2",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login",
+   "identity": "november",
+   "reason": "Older reference shows FFXI-4001 after 'bad packet'; older Kuluu shows 'Login failed / Disconnected from server' after 60 s.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "session",
+   "scenario": "Temporary logout and shutdown countdown system messages 8 and 35 text and colour",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.47",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case system-message-probes",
+   "identity": "november",
+   "reason": "Text identical; reference pale yellow, Kuluu white.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "session",
+   "scenario": "Shut Down Yes: kneel and countdown lines every 5 s with the root menu kept open, then exit",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
+   "identity": "november",
+   "reason": "Reference keeps Commands open with Shut Down highlighted and exits about 35 s after Yes (gmlevel 0). Kuluu sends at once and closes the menu; it has no prompt.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "session",
+   "scenario": "/shutdown countdown lines and kneel",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.47",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
+   "identity": "november",
+   "reason": "Both kneel and print 'Executing shutdown in N seconds.' and 'Cancel healing to remain logged in.' every 5 s; reference pale yellow, Kuluu white.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "session",
+   "scenario": "Server-ended session after Shut Down: the client process exits",
+   "status": "different",
+   "bead": "kuluu-next-opq",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
+   "identity": "november",
+   "reason": "Reference exits about 4 s after a gmlevel 5 Shut Down. Kuluu closed its window but hung in pipelined render teardown and was ended by signal.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "session",
+   "scenario": "Short connection stall (20 s) recovers without a notice",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case reconnect",
+   "identity": "november",
+   "reason": "Both resume silently and a server round trip works."
+  },
+  {
+   "family": "session",
+   "scenario": "Maintenance system messages 8, 35, 257, 258 and 259 via messageSystem (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.3",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario maintenance messages (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "identity": "november",
+   "reason": "Same text and chat mode in both clients (136 for 8 and 35, 123 for 257-259). The reference log has a leading colour byte that Kuluu strips. Login-time 0x04D message not covered."
+  }
+ ]
+}

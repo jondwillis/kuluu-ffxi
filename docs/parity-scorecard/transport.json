@@ -1,0 +1,1007 @@
+{
+ "rows": [
+  {
+   "family": "transport",
+   "scenario": "Ferry boarding announcements: 'ready to board' and 'All aboard!' lines",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.12",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/chk4.png and notes.md (reference); artifacts/yxn4.12-c7a1/t1/s1.png, t1 and t2 events.jsonl (Kuluu a623b38f)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-23: Kuluu prints 'Humilitie : Attention, passengers! The ship to Mhaura is here and ready to board!' and 'Humilitie : All aboard!' in Selbina, and the Mhaura ferry line with 'Dieh Yamilsiah' as speaker, as in the reference (fixed by bf507ddb)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Humilitie ferry estimate resolves the minutes plural alternative",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 501, ref3/fe05.png and pairs/c-fe07n.png (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 30.png, c30.png",
+   "identity": "november",
+   "reason": "Re-trial: '(2 minutes in Earth time)' resolves the plural as the reference form; the numbers follow the clock."
+  },
+  {
+   "family": "transport",
+   "scenario": "Humilitie ferry estimate shows an inline advance indicator",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.30.7",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 501, ref3/fe05.png and pairs/c-fe07n.png; artifacts/survey-u75/ref-before.png; artifacts/survey-u75/ref-after.png; artifacts/survey-root-43/humilitie75/talk.png; artifacts/survey-root-43/humilitie75/after.png; artifacts/survey-u75c/broadcast-2.png; artifacts/survey-u75c/broadcast-5.png; kuluu-next-f6s0.30.10",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Paired November actor-bound estimate: reference displays an inline triangle and one Enter closes the line and menu; Kuluu omits the triangle and one Enter ends its event. A natural nonblocking ferry announcement showed no triangle in either client and auto-disappeared in reference. Second-scale comparison remains open."
+  },
+  {
+   "family": "transport",
+   "scenario": "GM-granted Ferry Ticket: key-item wording and log order",
+   "status": "matched",
+   "bead": "kuluu-next-3khw",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512 ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27 (ferry.png) ; Kuluu re-trial 2026-11-24 artifacts/3khw-c7a1/ferry-crop.png and del-crop.png at a48f6432 against reference chat_log (ref-delkeyitem-chatlog.txt, fe01.png): GM line in violet under the SystemMessage header, then Obtained key item (kuluu-next-3khw)",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry docks at Selbina and boarding area starts the departure into the ship zone",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/fe11.png; pairs/dw-ref3.png; pairs/dw-nat2.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry departure cutscene",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; pairs/dw-nat2.png; nat2/dw27.png; pairs/md-ref4.png; pairs/md-nat3.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws player characters and nameplates, omits the opening black fade and lacks the close ship shots (Selbina and Mhaura departures). FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays."
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry cabin arrival: camera on the first rendered frame",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/dw39.png; nat2/dw38.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference camera is behind the character on the first visible cabin frame. Kuluu shows the character from the side."
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry cabin arrival: Streaming bar while the cabin is visible",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/dw39.png; nat2/dw38.png; pairs/dw-ref3.png and dw-nat2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients show a lower-right download indicator during the black phase. The reference also shows a top download bar on the first visible cabin frame. Kuluu lacks that bar. Frame sampling does not establish the duration."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ship deck during the voyage: deck, rail, weather and sky",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/v1.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry arrival moves the player to Mhaura",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, ref3/identity.json and nat2/events.jsonl; both characters ended in zone 249 from 221",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry arrival cutscene at Selbina",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; pairs/ar-nat3.png; pairs/ar2-ref4.png; pairs/ar2-nat3.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The sampled Kuluu arrival used raised shots where the reference showed water-level docking shots. Kuluu's passenger was knocked out. The approximate 12-second control-return difference needs a paired trial with both passengers conscious. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry arrival moves the player to Selbina",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref4/ar25-state.json; pairs/ar25.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo: mounted pose, status icon and /dismount",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo rental dialogue, price line, Yes/No prompt and ride out to South Gustaberg",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr5.png, pairs/cr6.png, pairs/cr8.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo rental refusal line names the 'chocobo license' key item",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.1",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr3.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a ; Kuluu re-trial 2026-11-24 artifacts/0x8c.1-c7a1/r2 (ki-2544, azette) at ec09180f",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo stable debug menu header for an unnamed chocobo",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.43",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr1.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo time-limit label (minutes) beside the mount icon",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.43",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/ch1.png, pairs/cr8.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo riding movement speed",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w10/ride-traces.jsonl + pairs/cb1.png + notes.md",
+   "identity": "november",
+   "reason": "Mounted ('!chocobo'), W held, positions polled every 0.25-0.3 s over 5 s in West Ronfaure: steady-window mean 7.97 and 7.97 u/s (reference) vs 7.97 and 7.84 u/s (Kuluu 16:42 build 27a2f450806fcb38), two runs."
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship and ferry: on-board HUD and route chart",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "November ref-sh15/nat-sh15 and docs/port-jeuno-airship-crossing-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The scheduled airship comparison shows a fitted route chart without the side menu in the reference. Kuluu crops the chart toward its upper-left corner and retains the generic Map side menu and A-1 marker. After closing the chart, only Kuluu draws a compass. Chart opacity and the ferry scenario need their own checks.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship and ferry: arrival camera",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)",
+   "reason_class": "needs-fix",
+   "reason": "After zone-in on the ferry the reference camera sits at the normal distance behind the character; Kuluu's camera starts very close behind the character facing the other way.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Mount: chocobo model and riding pose",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; pair c2",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Mount: status icon shown while riding",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.50",
+   "identity": "november",
+   "reason": "East Ronfaure paired re-trial with !mount 0. Both displayed the yellow mount icon in the 1-, 5-, and 8-second capture sequence and removed it after /dismount.",
+   "evidence": "docs/mounted-zone-transition-observations-20261122.json"
+  },
+  {
+   "family": "transport",
+   "scenario": "Warp from West Ronfaure: vortex and chat before zoning",
+   "status": "different",
+   "bead": "kuluu-next-nz4q",
+   "evidence": "artifacts/parity-survey-20261111/pairs/wp-sheet.jpg and wp-after.png (ref-sh92 / nat-sh92). Other travel routes are tracked in kuluu-next-yxn4.30 and kuluu-next-yxn4.31.",
+   "reason_class": "needs-fix",
+   "reason": "The sampled Kuluu vortex includes an opaque white disc. The sampled reference vortex is translucent purple. Kuluu also prints a cast and a disappearance line before zoning. The reference log shows only the start line before the area line. Higher-cadence observation is needed to establish brief effect stages and message order.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship cabin: arrival event ends automatically and transfers the passenger to Port Jeuno",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.27",
+   "evidence": "docs/airship-reference-ride-observations.json; artifacts/implement-c7a2-event/airship/run1 and run2 (timeline.jsonl, events.jsonl, 10-cabin.png, 30-port-jeuno.png)",
+   "reason": "Kuluu 4c1eb16c: event 100 runs in the event VM behind the loading screen and Kuluu sends one End without input about 1 s later; zone 246 follows (run1 at zone-in, run2 at the scheduled arrival). Reference: one End without input 1.5 s warm to 6.5 s cold after event 100, then zone 246; the delay follows load state.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Scheduled ferry arrival in Selbina: docking announcement line count",
+   "status": "different",
+   "bead": "kuluu-next-0qi7",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar25.png and nat3/events.jsonl; artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the Selbina docking announcement once before the Area line. Kuluu prints it twice. The Mhaura reference arrival log is missing. A direct-zone Selbina trial has separate evidence."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry docking moves the player to Selbina",
+   "status": "matched",
+   "bead": "",
+   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Warp arrival beside the Home Point crystal",
+   "status": "matched",
+   "bead": "",
+   "evidence": "artifacts/parity-survey-20261111/pairs/wp-after.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "/mount Raptor in town produces the area refusal",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "identity": "october",
+   "evidence": "docs/action-shorthand-observations.json; November reference corroboration artifacts/survey-c79a/mount/town-refusal.png",
+   "reason": "In the October Bastok Markets pairing with no mount key item, both clients displayed 'That action cannot be used in this area.' A November reference run in Southern San d'Oria reproduced the line. Mounted zone crossing remains open in kuluu-next-f6s0.30.4."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno departures: Airship Pass refusal and eligible 200-gil prompt",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.32",
+   "identity": "november",
+   "evidence": "docs/port-jeuno-airship-admission-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference names the Airship Pass in the refusal and displays the fare in the confirmation. Kuluu omits the pass name and exposes an unresolved numeric marker. Both default to No and charge 200 gil after Yes."
+  },
+  {
+   "family": "transport",
+   "scenario": "Scheduled Port Jeuno airship from the berth to Port San d’Oria",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "identity": "november",
+   "evidence": "docs/port-jeuno-airship-crossing-observations-20261122.json",
+   "reason": "The staged berth pair boarded on the same departure, published cabin zone 223, and automatically reached the same arrival pose in Port San d’Oria. Route chart presentation, the terminal-to-berth walk and frame-level arrival timing have separate scope."
+  },
+  {
+   "family": "transport",
+   "scenario": "Regional teleport: Jeanvirgaud with no unlocked outpost",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.31",
+   "evidence": "docs/outpost-teleport-observations-20261122.json",
+   "identity": "november",
+   "reason": "Two level-99 San d’Oria characters with zero outpost flags saw the same supply-quest explanation and no-destination refusal. Dismissal returned to world without travel. See no1 and no-routes-close pairs."
+  },
+  {
+   "family": "transport",
+   "scenario": "Regional teleport: Ronfaure destination, payment choices and Later",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.31",
+   "evidence": "docs/outpost-teleport-observations-20261122.json",
+   "identity": "november",
+   "reason": "With the Ronfaure flag, both listed Ronfaure, the teleport explanation and Nowhere. Both offered the same fees and payment choices, with Later selected. Later closed the dialogue without a charge. The fee wording is tracked separately."
+  },
+  {
+   "family": "transport",
+   "scenario": "Regional teleport: pay gil and arrive at the West Ronfaure outpost",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.31",
+   "evidence": "docs/outpost-teleport-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both charged exactly 300 gil and no conquest points, leaving 4589 and 4584 gil respectively. They arrived at x -437.688, z -219.227, West Ronfaure. Both displayed the outpost and the zone announcement. See paid-gil snapshots and balances."
+  },
+  {
+   "family": "transport",
+   "scenario": "Regional teleport: pay conquest points and arrive at the West Ronfaure outpost",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.31",
+   "evidence": "docs/outpost-teleport-observations-20261122.json",
+   "identity": "november",
+   "reason": "With 100 conquest points, both charged 30 and left gil unchanged. Both arrived at the same outpost as the gil route. See cp-quote, cp-focus, cp-finish, paid-cp and paired server balances."
+  },
+  {
+   "family": "transport",
+   "scenario": "Regional teleport: inflect the conquest-point unit in the price quote",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "docs/outpost-teleport-observations-20261122.json (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 70-jv1.png, 71-2.png, 72-now.png",
+   "identity": "november",
+   "reason": "Re-trial: '... You will require 300 gil or 30 conquest points to teleport.' and the menu match outpost-568a/r-cp-quote.png."
+  },
+  {
+   "family": "transport",
+   "scenario": "Escape: cannot use the learned spell outdoors in West Ronfaure",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both level-99 black mages targeted themselves and immediately received the same area refusal. Both remained in West Ronfaure. See escape-outside frames and state."
+  },
+  {
+   "family": "transport",
+   "scenario": "Escape: leave Garlaige Citadel for Sauromugue Champaign",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "At (204,0,20), both cast Escape on self, displayed the vanish message and arrived in Sauromugue Champaign near (-112,-24,-403). The reference cast ran after zone readiness. See escape-garlaige-settled (reference) and escape-garlaige (Kuluu)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Retrace: refuse an unaligned self target",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "From Southern San d’Oria [S] with Campaign allegiance cleared, both displayed the named uncastable-target refusal and stayed in the zone. See retrace-unaligned-repeat."
+  },
+  {
+   "family": "transport",
+   "scenario": "Retrace: San d’Oria allegiance arrives in Southern San d’Oria [S]",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "With San d’Oria Campaign allegiance, both cast on self in West Ronfaure, showed the vanish line and arrived at (-98,1,-41) in Southern San d’Oria [S]. See retrace-sandy and the retrace-arrival frames."
+  },
+  {
+   "family": "transport",
+   "scenario": "Recall-Jugner: cast without the Jugner gate crystal",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both white mages completed the self cast in West Ronfaure. Both displayed the named no-effect message and stayed at the outpost. See recall-no-key."
+  },
+  {
+   "family": "transport",
+   "scenario": "Recall-Jugner: arrive at Jugner Forest [S] with its gate crystal",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "With the named crystal, both white mages self-cast, displayed the vanish line and arrived at Jugner Forest [S] near (-122.862,0.000,-163.154). See recall-jugner, its arrival frames and landing coordinates."
+  },
+  {
+   "family": "transport",
+   "scenario": "Recall-Pashh: arrive at Pashhow Marshlands [S] with its gate crystal",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "With the named crystal, both white mages self-cast, displayed the vanish line and arrived at Pashhow Marshlands [S] near (345.472,24.280,-114.731). See recall-pashh, its arrival frames and landing coordinates."
+  },
+  {
+   "family": "transport",
+   "scenario": "Recall-Meriph: arrive at Meriphataud Mountains [S] with its gate crystal",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "With the named crystal, both white mages self-cast, displayed the vanish line and arrived at Meriphataud Mountains [S] near (305.989,-14.978,18.960). See recall-meriph, its arrival frames and landing coordinates."
+  },
+  {
+   "family": "transport",
+   "scenario": "Retrace: Bastok allegiance arrives in Bastok Markets [S]",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both level-99 black mages self-cast with Bastok Campaign allegiance and reached Bastok Markets [S] near (-292.921,-10.000,-105.802). See retrace-bastok, its arrival frames and landing coordinates."
+  },
+  {
+   "family": "transport",
+   "scenario": "Retrace: Windurst allegiance arrives in Windurst Waters [S]",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.30",
+   "evidence": "docs/travel-spell-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both level-99 black mages self-cast with Windurst Campaign allegiance and reached Windurst Waters [S] near (-31.442,-5.000,129.202). See retrace-windurst, its arrival frames and landing coordinates."
+  },
+  {
+   "family": "transport",
+   "scenario": "Retrace: unaligned self-target five seconds after an area refusal for Escape",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.33",
+   "identity": "november",
+   "evidence": "docs/travel-spell-observations-20261122.json (reference repeat1/2); artifacts/yxn4.33-c7a1/k1/escape.png, retrace.png, events.jsonl (Kuluu c5353088)",
+   "reason": "Re-trial 2026-11-23 after c5353088: unaligned BLM99 in Windurst Waters [S]; Escape refused with 'You cannot use Escape in this area.', then self-targeted Retrace about 5 s later printed 'Retrace cannot be cast on Surveytwon.', the same refusal the reference shows, with no local inability message. One Kuluu trial."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno San d’Oria route: walk from the inner corridor to Avijit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "evidence": "docs/port-jeuno-airship-shore-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both traversed the open doorway from the same post-admission corridor fixture and reached the outdoor landing near Avijit by normal movement."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno San d’Oria route: remain ashore while the airship departs",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "evidence": "docs/port-jeuno-airship-shore-observations-20261122.json",
+   "identity": "november",
+   "reason": "From Avijit’s shore landing, the vessel moved away in both clients and neither character left Port Jeuno. Both could ask for the next arrival."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno Avijit: singular and plural minutes in the sailing estimates",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.54",
+   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/02-avijit",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-11-28 (Kuluu be28b1e6): the plural form now resolves in both ('about 2 hours (6 minutes in Earth time)'). The singular '1 minute' state was not re-tested, so the row stays open."
+  },
+  {
+   "family": "transport",
+   "scenario": "Raptor: remain mounted across the West Ronfaure to East Ronfaure zone line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.4",
+   "reason": "Both reached East Ronfaure through z2s4. The mounted rider and yellow icon returned after the loading screen. The on-foot control stayed on foot.",
+   "identity": "november",
+   "evidence": "docs/mounted-zone-transition-observations-20261122.json"
+  },
+  {
+   "family": "transport",
+   "scenario": "Raptor: dismount automatically when entering Southern San d’Oria from West Ronfaure",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.4",
+   "reason": "Both reached the town through z2s0 on a raptor and returned from loading on foot with the mount icon removed. Both displayed the area announcement. The on-foot controls stayed on foot.",
+   "identity": "november",
+   "evidence": "docs/mounted-zone-transition-observations-20261122.json"
+  },
+  {
+   "family": "transport",
+   "scenario": "Geomagnetic Fount: inactive mission shows the faint energy line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.4",
+   "evidence": "docs/geomagnetic-fount-observations-20261122.json; independent paired re-trial artifacts/geomagnetron-568a/trial.json",
+   "identity": "november",
+   "reason": "Both clients show the same passive energy message at the Garlaige Citadel fount."
+  },
+  {
+   "family": "transport",
+   "scenario": "Geomagnetic Fount: report first and repeated attunement",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.4",
+   "evidence": "docs/geomagnetic-fount-observations-20261122.json; independent paired re-trial artifacts/geomagnetron-568a/trial.json",
+   "identity": "november",
+   "reason": "Both show attunement on the eligible branch and already attuned on the repeat. Key-item formatting is tracked separately."
+  },
+  {
+   "family": "transport",
+   "scenario": "Geomagnetic Fount: format the key-item name in the attunement line",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.10",
+   "evidence": "docs/geomagnetic-fount-observations-20261122.json; independent paired re-trial artifacts/geomagnetron-568a/trial.json ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "artifacts/port-timetables-568a/trial.json, simultaneous-timing.json and paired r-simultaneous.png/k-simultaneous.png.",
+   "identity": "november",
+   "reason": "The simultaneous consultation reports arrival in about one Vana’diel hour and four Earth minutes in both clients. Time values are scored separately from the rendered plural."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d’Oria Louis: plural Earth minutes in the arrival forecast",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/port-timetables-568a/trial.json, simultaneous-timing.json and paired r-simultaneous.png/k-simultaneous.png. (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 10.png, c10.png",
+   "identity": "november",
+   "reason": "Re-trial: '(7 minutes in Earth time)' resolves the plural as the reference form; the numbers follow the clock."
+  },
+  {
+   "family": "transport",
+   "scenario": "Paid Eschan Portal #1 to #2 relocation in Zi’Tah and Ru’Aun",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "artifacts/portal-survey-portal/{ref-zitah-settled,kuluu-zitah-settled}.json, zitah-paid.tsv, ruaun/{ref-settled,kuluu-settled}.json and ruaun/{cancel-pair,paid}.tsv",
+   "identity": "november",
+   "reason": "Both clients settle at the same horizontal destination in each zone. The private fixture records a 50-silt debit from 200 on acceptance. Both Ru’Aun cancellations preserve the 200 balance. The row covers arrival and settlement."
+  },
+  {
+   "family": "transport",
+   "scenario": "Eschan Portal #1 first registration in Zi’Tah and Ru’Aun",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-first,kuluu-first,ref-first-continued,kuluu-first-continued}.png and {initial,first-readback}.tsv; branches-ruaun/{ref-first-continued,kuluu-denied}.png and first-pair-readback.tsv",
+   "identity": "november",
+   "reason": "In each zone, both clients display the same first registration and silt trigger lines. Server readback confirms the new registration in each pair. This compares text and progression."
+  },
+  {
+   "family": "transport",
+   "scenario": "Eschan Portals refuse a 50-silt trip at 49 silt in Zi’Tah and Ru’Aun",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-low-silt,kuluu-low-silt,ref-denied,kuluu-denied}.png and denied-readback.tsv; branches-ruaun/{ref-low-silt,kuluu-low-silt,ref-denied,kuluu-denied}.png and denied-readback.tsv",
+   "identity": "november",
+   "reason": "Both offer the same sole registered destination, show 49 silt against a 50-silt fare, and refuse confirmation with the same warning. Both retain their balance and horizontal position. The next map or menu state is outside this comparison."
+  },
+  {
+   "family": "transport",
+   "scenario": "Zi’Tah and Ru’Aun Eschan Portal preview without the zone map key item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.9",
+   "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-settled,kuluu-settled}.png and branches-ruaun/{ref-settled,kuluu-settled}.png and map-key-bit-readback.tsv",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "After advancing the low-silt refusal, the reference retains the destination list and reports the missing Escha map. Kuluu opens the zone sheet. The private character records lack the corresponding map key item in both pairs."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Ingress #1 opens the registration line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/portal-568a/{r2,k1}/event.png; k1/client.log records event 9100 for actor 0x0112333b from ZoneMasterBlock.",
+   "identity": "november",
+   "reason": "Ordinary interaction with the same staged ingress publishes the same first registration line in both clients. This row covers the trigger and line text."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress #2 lists registered Ingress #1 and confirms 50-silt fare",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/portal-568a/r3/{reopen-continued,selection}.png and k4/{choices,confirm}.png",
+   "identity": "november",
+   "reason": "Both list Nowhere for now first and Ingress #1 as the sole destination. The confirmation shows 200 available, charges 50 on acceptance and defaults to refusal. This row covers choices and displayed amounts."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima paid Ingress #2 to #1 arrival and 50-silt deduction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "artifacts/portal-568a/{r3,k4}/settled.json and private fixture DB readback recorded in the Bead",
+   "identity": "november",
+   "reason": "Both settle beside Ingress #1 at x=-495.44 and horizontal z=-476.48. The isolated server balance falls from 200 to 150 on each route. Fade timing is outside this comparison."
+  },
+  {
+   "family": "transport",
+   "scenario": "Survival Guide: discounted fare departure effect and fade timing",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.14",
+   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-rhapsody; artifacts/survey-8409-f/cases/sg/17-ki-tabs-accept and sg/27-ki-tabs-accept sheet-r.png/sheet-k.png",
+   "identity": "november",
+   "reason": "Reference: thin gold shafts from ~1.0 s to ~4.3 s, monotonic fade to black, zone left 6.5-7.3 s after Enter. Kuluu: opaque white radial glow from ~0.5 s, effect over at ~3.3 s, fade re-brightens before black, zone left 5.7-5.9 s.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Survival Guide area: Mandragora Assistant actor and stray translucent slab",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.63",
+   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-census-find; artifacts/survey-8409-f/cases/sg/01-first-talk, sg/02-menu; re-trial Kuluu artifacts/fk50.52-6500/fix1/00-world.png, crate-crop.png (binary 1e8fa89ae9c217fb, commit a50a349c tree); re-trial 2026-11-28 implement-6500: reference artifacts/fk50.63-r8/ref-t02.png..ref-t90.png (zone 234, 19.5, 0, -111.5, north, pin 4cb22de baseline); Kuluu artifacts/fk50.52-6500/g65/mines-north.png (commit 8ed0c479 tree)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-28 (implement-6500): Mandragora Assistant on the crate in both (kuluu-next-fk50.52). The slab was NPC 17736072's auto-run cylinder; the reference hides that visibility-gated actor and Kuluu now does too (kuluu-next-fk50.63). Open street beside Gorvik in both. Matched."
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry: Whitegate boarding area starts the departure into the ship zone",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.3",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/05-in-boarding-area, fa/06-departure",
+   "identity": "november",
+   "reason": "Both wait in boarding area 570 and enter zone 58 at the 08:00 departure about 53 s into the burst."
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry: Nashmau arrival announcements and transfer to Nashmau",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.3",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/07-onboard, fa/08-arrival",
+   "identity": "november",
+   "reason": "'We are nearing Nashmau.' then 'We are now docking in Nashmau.' in both; both reach zone 53. Kuluu control arrives ~13 s earlier from a faster load (inside tolerance)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry: docked ship drawn at the Whitegate berth",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.30.11",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/05-in-boarding-area",
+   "identity": "november",
+   "reason": "Reference draws the docked ferry while it waits; Kuluu draws no ship.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry cabin: lamp-lit interior lighting and shadow",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.12",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/07-onboard",
+   "identity": "november",
+   "reason": "Reference cabin is lamp-lit; Kuluu draws it almost black with a reversed shadow.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry departure cutscene from Whitegate",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/06-departure",
+   "identity": "november",
+   "reason": "Kuluu draws the player nameplate and a foreground NPC, has no wake and no fade, and uses different shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper Dhalmel Rock tour: ride lines and arrival at Sunset Docks",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.3",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-dhalmel-tour; artifacts/survey-8409-f/cases/mc/05-onboard, mc/06-ride-arrive",
+   "identity": "november",
+   "reason": "Guide lines match in text and order; both are set on the Sunset Docks pier at (489.76, -3.00, 708.85) at 04:50."
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.13",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-dhalmel-tour; artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png",
+   "identity": "november",
+   "reason": "Reference: black, Downloading data, cutscene ship shot, then pier. Kuluu: pale cyan void with the player, pier, cutscene ship shot (nameplate drawn), pier.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper: on-deck HUD hides the compass",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-dhalmel-tour; artifacts/survey-8409-f/cases/mc/06-ride-arrive sheet-r.png/sheet-k.png",
+   "identity": "november",
+   "reason": "Reference hides the compass on deck and shows only the clock line; Kuluu draws the compass.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper Sunset Docks to Purgonorgo Isle: boarding, ride lines and arrival",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.3",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/09-board-1730, mc/10-depart-1730, mc/11-ride-purgonorgo",
+   "identity": "november",
+   "reason": "Both board at 17:30 from (489, -3, 700) with KI 617, zone 3, the same four guide lines, and are set at Purgonorgo (-393.36, -3.00, -387.58) at 20:40."
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper departure cutscene from Sunset Docks",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/10-depart-1730",
+   "identity": "november",
+   "reason": "Reference: deck shot and ship leaving past a foreground palm tree; Kuluu: fixed shots over very bright water, no palm-tree shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper: refused passage without a ticket",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.3",
+   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-refused-without-ticket; artifacts/survey-8409-f/cases/mc/08-board-1250",
+   "identity": "november",
+   "reason": "Both print 'You were refused passage for failing to present a manaclipper ticket!' before the departure line and are set on the pier at (489, -3, 713)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Missing the boat: player left on the Nashmau pier after departure",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.15",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-missed-boat; artifacts/survey-8409-f/cases/fa/11-missed-boat/sheet-r.png, sheet-k.png",
+   "identity": "november",
+   "reason": "Both print 'The ship bound for Al Zahbi is now departing.', the hull leaves at the same time and both stay in zone 53 at (11, -102)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal: destination menu, cancel, Imperial Standing debit and arrival at the staging point",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.3",
+   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/01-talk .. rp/08-arrival",
+   "identity": "november",
+   "reason": "Same menus and texts; cancel keeps 400; accept debits 200 and arrives in Caedarva Mire (79)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal: Imperial Standing prompt waits for advance before the choice menu",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.42",
+   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/02-azouph, rp/03-ref-advance",
+   "identity": "november",
+   "reason": "Reference shows the 'Proceed?' message with an advance arrow and opens the menu after one Enter; Kuluu opens the menu with the message.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal: floor glyph and departure cutscene",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.15",
+   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/07-accept",
+   "identity": "november",
+   "reason": "Kuluu omits the floor glyph; the cutscene is about 6 s shorter with a tumbling camera and a stray frame.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Unity Concord: Wanted area lists, cancel, 100-accolade warp and arrival",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.21.2",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/04-warp-list .. un/14-teleport",
+   "identity": "november",
+   "reason": "Same menus, rows, cursor return on 'Not now.', warning prompt, 150 to 50 accolades and arrival at South Gustaberg (-450, 38.75, -149)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Unity Concord: refusal with too few accolades",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.21.2",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/31-advance, un/32-yes-insufficient",
+   "identity": "november",
+   "reason": "With 50 accolades both show 'Go to South Gustaberg? (50 acc.)' and then 'Oh dear! You don't have enough accolades to do that.'"
+  },
+  {
+   "family": "transport",
+   "scenario": "Unity Concord: confirm closes the menu before the warp effect",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.43",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport/early.png",
+   "identity": "november",
+   "reason": "Reference removes 'Teleport anyway?' at once; Kuluu keeps it drawn 2-3 s while the warp plays.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Unity Concord: warp departure light and fade",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.14",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport sheet-r.png/sheet-k.png",
+   "identity": "november",
+   "reason": "Reference: thin gold shafts, player fades and the name greys before zoning ~7 s after Enter. Kuluu: opaque glow and blue ring, effect over by 3.5 s, no fade, zone left ~1 s earlier.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Whitegate Kuhn Tsahnpri: Silver Sea arrival, imminent and docked reports",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-whitegate-timekeeper; artifacts/survey-8409-f/cases/fa/01-kuhn-arrival, fa/03-kuhn-imminent, fa/04-kuhn-docked",
+   "identity": "november",
+   "reason": "Same text, phase and Earth-minute conversion in all three phases."
+  },
+  {
+   "family": "transport",
+   "scenario": "Whitegate dock announcements: ship ready for boarding and departing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-whitegate-timekeeper; artifacts/survey-8409-f/cases/fa/04-kuhn-docked, fa/06-departure",
+   "identity": "november",
+   "reason": "'Thank you for your patience... rrready for boarding!' and 'We are now departing.' in the same order."
+  },
+  {
+   "family": "transport",
+   "scenario": "Nashmau Yohj Dukonlhy: docked and departing reports",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-nashmau-timekeeper; artifacts/survey-8409-f/cases/fa/09-yohj-docked, fa/10c-yohj-departing",
+   "identity": "november",
+   "reason": "Docked '...depart in about 2 hours (5 minutes in Earth time).' and '...is now departing.' match."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: 'Nowhere for now.' closes the first registration",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/transport-paired-observations-20261128.json case reisenjima-cancel; artifacts/survey-8409-f/cases/rj/01-register-1 .. rj/04-nowhere",
+   "identity": "november",
+   "reason": "Same registration line, silt line and 'Travel to where?' / 'Nowhere for now.'; Enter closes the event with no charge."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: 'Do not go into the light!' returns to the list without charge",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/transport-paired-observations-20261128.json case reisenjima-cancel; artifacts/survey-8409-f/cases/rj/13-pick, rj/14-do-not-go",
+   "identity": "november",
+   "reason": "'Traverse the light? (300 silt)' with 'Let's do it. (50 silt)' and focus on 'Do not go into the light!'; Enter returns to the destination list on the same row; silt stays 300; pose unchanged."
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: missing map warning on destination preview",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.20.9",
+   "evidence": "docs/transport-paired-observations-20261128.json case reisenjima-cancel; artifacts/survey-8409-f/cases/rj/13-pick, rj/14-do-not-go",
+   "identity": "november",
+   "reason": "Reference prints 'You do not possess a map of Reisenjima.' on selecting a destination and on returning; Kuluu prints nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun Eschan Droplet: pickup and single-item limit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-droplet; artifacts/survey-8409-f/cases/ru/03-droplet-pickup, ru/04-droplet-duplicate",
+   "identity": "november",
+   "reason": "First touch adds temporary item 9148 with no log line in both; second touch prints 'There is nothing out of the ordinary here.' and keeps one item."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun Droplet point and nearby NPC names (???, Register of Deeds)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.15",
+   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-droplet; artifacts/survey-8409-f/cases/ru/03-droplet-pickup",
+   "identity": "november",
+   "reason": "Reference names the point '???' and shows 'Register of Deeds'; Kuluu shows 'qm droplet' and 'Register of Deed' (wire names).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/05-berth-cycle sheet-r.png/sheet-k.png",
+   "identity": "november",
+   "reason": "Both wait at (-68, 11, 117) with KI 8; the airship docks ~300 s, both get the cabin scene and the departure shot, and both enter zone 223 in the same window."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno berth: no unsolicited dock announcement lines during the airship arrival and departure",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/05-berth-cycle",
+   "identity": "november",
+   "reason": "Neither log shows an announcement line between the Avijit report and '=== Area: San d'Oria-Jeuno Airship ==='."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno walk from staged Avijit landing to quay edge on foot",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "identity": "november",
+   "evidence": "artifacts/survey-u67b/ref-dock4.png; artifacts/survey-u67b/ref-edge.png; artifacts/survey-root-43/u67b/dock3.png; artifacts/survey-root-43/u67b/dock9.png; kuluu-next-f6s0.30.5",
+   "reason": "Paired November trial: from a GM-staged Avijit landing, both walk the curved quay and reach comparable collision-limited water-edge poses. This is not a continuous corridor-to-berth trial; the berth trigger, boarding and schedule boundary remain unobserved."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun Eschan Droplet pickup and single-item limit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-droplet-pickup-limit",
+   "identity": "november",
+   "reason": "Pickup adds temp item 9148 silently and a second touch prints 'There is nothing out of the ordinary here.' in both."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-portal-droplet-travel",
+   "identity": "november",
+   "reason": "Identical intro lines and menus; both arrive at (-275.5,-378.5,-40.5) and consume the droplet."
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha - Ru'Aun NPC name display: '???' and 'Register of Deeds'",
+   "status": "different",
+   "bead": "kuluu-next-n2df.15",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-droplet-pickup-limit; artifacts/survey-503c-t2/kuluu/e02-kul-droplet.png",
+   "identity": "november",
+   "reason": "Kuluu shows the wire name 'qm droplet' and the truncated 'Register of Deed'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.9",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-missing-map-line; artifacts/survey-503c-t2/ref/e08-ref-portal-travelled.png; artifacts/survey-503c-t2/kuluu/e08b-kul-portal-confirm-fast.png",
+   "identity": "november",
+   "reason": "Ru'Aun only: reference prints 'You do not possess a map of Escha - Ru'Aun.' on choosing Portal #2; Kuluu shows no such line (moderate confidence, no Kuluu log capture). Zi'Tah not run.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
+   "status": "different",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-portal-assault (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
+   "reason": "Reference prints 'Confirming Leujaoam Assault orders...' then the transport notice; Kuluu prints the notice first and the Confirming line after it.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.20.17"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: Not yet cancels and Yes travels to the Azouph Isle staging point",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-portal-assault (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
+   "reason": "Not yet stays in Aht Urhgan Whitegate; Yes arrives in Caedarva Mire at the staging point with the orders kept, in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-01-firsttouch.png (reference chat_log seq 5, mode 142), artifacts/synthetic-provider-ww/nat-02-firsttouch.png",
+   "reason": "Zero registered portals, no droplet, Escha - Ru'Aun Portal #1. Both clients print 'The blinding light obscures your vision of the world beyond.' and close the event with no menu. LSB eschan_portals.lua script behaviour on the private stack.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-r1-01.png .. ref-r1-07.png, artifacts/synthetic-provider-ww/nat-r1-00-ki.png, artifacts/synthetic-provider-ww/nat-r1-01.png .. nat-r1-05.png",
+   "reason": "Registration mask 000080FF plus key item 2893. Both show 'Obtained key item: \"Scintillating Rhapsody\".'; Ingress #1 menu Nothing for now / Use escha silt / Teleport using a \"Scintillating Rhapsody\"; Rhapsody list Nowhere for now / Ethereal Ingress #8 / Ethereal Ingress #10; both arrive at #10 (-390.22,-439.76,-835.13) with silt unchanged at 200. The missing-map line (existing row, kuluu-next-f6s0.20.9) and the first panel placement (existing row, kuluu-next-2okx) stay on their own rows.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Droplet: pickup and repeat refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-r1-09-droplet.png, artifacts/synthetic-provider-ww/ref-r1-10-droplet2.png, artifacts/synthetic-provider-ww/nat-r1-09-droplet.png, artifacts/synthetic-provider-ww/nat-r1-10-droplet2.png",
+   "reason": "qm_ethereal_droplet (LSB script). Both print 'Obtained: Ethereal droplet.' and, on a second examine, 'There is nothing out of the ordinary here.'; item 9202 lands in temporary items for both. This supersedes the f6s0.20.16 note that the ??? fires no trigger.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-r1-12.png .. ref-r1-15.png, artifacts/synthetic-provider-ww/nat-r1-12.png .. nat-r1-15.png, artifacts/synthetic-provider-ww/nat-r1-20s1.png .. nat-r1-20s7.png (s6 shows the used line)",
+   "reason": "At Ingress #10 with only #1 unregistered-reachable: event 9100 menu offers the droplet row (reference shows three rows plus a scroll bar, Kuluu all four rows; presentation within tolerance); droplet list Nowhere for now / Ethereal Ingress #1; both arrive at #1 (-495.44,-476.48,-19.28), droplet consumed, silt 200, and both print 'You have used an ethereal droplet.'. The reference 'You do not possess a map of Reisenjima.' line is absent in Kuluu and stays on the existing missing-map row (kuluu-next-f6s0.20.9). One Kuluu attempt stalled at op 0x43 (nat-r1-17s3); that intermittent failure is owned by kuluu-next-yxn4.58.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.12",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synWarp: matched again)",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry boarding inside area 485 departs at the end of the docked window and zones to Ship bound for Mhaura",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w72), shared xi-trial LSB server (GM !pos and !addkeyitem 101 on leased characters), accounts svref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus vpad patches), Kuluu target/debug/kuluu at 5570749c, game 30261102_0. docs/residual-routes-paired-w72-20261202.json; artifacts/survey-f8a8-w72/ship_dock/ (ref_samples.jsonl, kuluu_events.jsonl, sheet1.png), ship_ride1/, ship/ (git-ignored)",
+   "identity": "november",
+   "reason": "Both characters stood inside cuboid 485 through the docked window (Vana 06:40 start). Reference entered zone 221 at unix +308 s into the sample run, Kuluu 306 s, within about 5 s; neither fired an event on entry to the cuboid, both fired at departure after Humilitie said 'All aboard!'."
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry ride from Ship bound for Mhaura (221) arrives in Mhaura (249) after about 900 s",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w72), shared xi-trial LSB server (GM !pos and !addkeyitem 101 on leased characters), accounts svref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus vpad patches), Kuluu target/debug/kuluu at 5570749c, game 30261102_0. docs/residual-routes-paired-w72-20261202.json; artifacts/survey-f8a8-w72/ship_dock/ (ref_samples.jsonl, kuluu_events.jsonl, sheet1.png), ship_ride1/, ship/ (git-ignored)",
+   "identity": "november",
+   "reason": "Reference ride 900 s (zone 221 at 1796282406 to zone 249 at 1796283306), Kuluu 903 s (1796282401 to 1796283304). Both arrive at Mhaura with the Dieh Yamilsiah line. Kuluu prints the docking line twice; that line count is tracked by kuluu-next-0qi7."
+  },
+  {
+   "family": "transport",
+   "scenario": "Proto-Waypoint warp: Warp prompt defaults to No, 30-unit charge, arrival, and low-balance refusal (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.12",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synWarp)",
+   "reason_class": null,
+   "reason": "Same rows, default cursor, charge 500 to 470, arrival in zone 252, and the same three refusal lines at balance 10.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bodaway: departure soon report",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-survey-5ef9-w86-20261204.json case bastok-bodaway-depart-soon",
+   "identity": "november",
+   "reason": "Both clients print 'The airship will depart soon.' at the same natural phase; Kuluu param 0 170 s. Executables: stale Kuluu build recorded in the observation file."
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "rows": [
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): examine text without the charter permit ('An enigmatic contrivance hovers in silence...')",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp1.png (private survey server xi-survey)",
+   "identity": "november"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png wp7-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): destination cost suffix ('(15 units)')",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 13-wp-menu.png, 14-wp-dest.png",
+   "identity": "november",
+   "reason": "Re-trial: 'Platea Triumphus (COU Co.). (15 units)' and the Kinetic Units header match the reference."
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp8-crop.png wp10.png",
+   "identity": "november"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint: paid warp Lower Jeuno -> Western Adoulin (Choose a destination. (Kinetic Units: 500) list, Warp to your destination? Yes/No cursor No, arrival at Platea Triumphus, 15 units deducted)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp3-crop.png wp4.png wp5-crop.png wp6.png wp8.png",
+   "identity": "november"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Western Adoulin): What will you do? (Kinetic Units: 485) rows and order (Nothing., Read an explanation!, Go to Jeuno. (15 units), Decline destination confirmation.)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wa1.png wa2-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp4.png wp6.png wa2-crop.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 17-wp-expended.png, 19-wa-menu.png",
+   "identity": "november",
+   "reason": "Re-trial: 'You have expended 15 kinetic units and will be transported to another locale.' and '(15 units)' match the reference."
+  }
+ ]
+}

@@ -1,0 +1,474 @@
+{
+ "rows": [
+  {
+   "family": "auction",
+   "scenario": "Auction root menu: Bid, Sell, Sales Status and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: nine categories and Weapons type list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: help text on Food sub-categories",
+   "status": "matched",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "ref-sh3 pairs/sh3-71.png, sheets/sh3-72-73.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ f1, f2",
+   "reason": "Re-trial: Meals and Ingredients rows show 'View meals on auction.' and 'View ingredients on auction.' in both.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: stack rows",
+   "status": "matched",
+   "bead": "kuluu-next-h71r",
+   "evidence": "artifacts/survey-f643-menu/keys/{ref,kuluu}-ah-ingredients{,-stack}.png and effective-settings.json",
+   "reason": "Within tolerance: both Ingredients lists showed the same five single/stack pairs, in the same order. Singles were white. Stacks were pink with 12 on the icon, including the focused stack.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: item names",
+   "status": "matched",
+   "bead": "kuluu-next-h71r",
+   "evidence": "artifacts/survey-f643-menu/keys/{ref,kuluu}-ah-ingredients{,-stack}.png and effective-settings.json; artifacts/survey-f643-menu/keys/ah-weapon-records.json; artifacts/nameplate-size-20261110/native-v232-ah-bid/b02-h2h.png; artifacts/parity-survey-20261111/pairs/sh3-49.png",
+   "reason": "Within tolerance: both Ingredients lists used San d’Or. Flour and the same next four short names. The Hand-to-Hand lists also agreed through Dst. Knuckles. All ten relevant weapon records were identical across the November and October installations.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction item menu: Price History, Bid, Sort rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction item menu: Bid dim state with no listing",
+   "status": "matched",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "artifacts/parity-survey-20261111/sheets/a3.png, a5.png, n7.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ b1-b6, c4a, c4n",
+   "reason": "Re-trial: Bid is dim and Enter does nothing for a row with no listing; with one listing Bid is bright and opens Price Set, as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Price History: empty state",
+   "status": "matched",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "artifacts/parity-survey-20261111/pairs/sh3-62.png, sheets/a5.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ b5-b6",
+   "reason": "Re-trial: empty Price History shows only the pink 'No applicable entries.' with the item card below, as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction side menu frame titles",
+   "status": "matched",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "ref-sh3 sheets/sh3-56.png, a5.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ b1-b3",
+   "reason": "Re-trial: every side menu, the item menu and Sort are titled 'Auction', as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Price Set control: labels and arrows",
+   "status": "matched",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "ref-sh3 pairs/sh3-62.png; artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0) (frames 05-33); Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c4a, c4-*, c4sheet",
+   "reason": "Re-trial: nine-place field, fixed +/- marks, 'All' and constant '0' ends, '/999,999,999 G', Current Gil coin and total; Left/Right/Up/Down column semantics match.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell and fee prompts: rows and default",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing question wording",
+   "status": "matched",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "docs/auction-stack-observations-20261122.json (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ s7, h4",
+   "reason": "Re-trial: 'Place bags of San d'Orian flour up on auction for 8 gil?' for the twelve-unit stack and 'Place a rabbit hide up on auction for 5 gil?' for a single, the reference's plural and articled log names.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing: fee, server row and chat lines after listing",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction fee chat line while the fee prompt is open",
+   "status": "matched",
+   "bead": "kuluu-next-3ke",
+   "evidence": "artifacts/parity-survey-20261111/pairs/sh3-64.png and docs/craft-commerce-paired-observations-20261128.json case ah-limit (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ h3, s6, c1vw-sheet",
+   "reason": "Re-trial: the fee line prints once as the fee prompt opens, again on each repeated quote, and not at placement, as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: screen shown after a listing",
+   "status": "matched",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "ref-sh3 pairs/sh3-66.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ s8, h5",
+   "reason": "Re-trial: after a listing both return to the Auction root with the cursor on Sell.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sales Status: listed rows and price",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sales Status: stray count chat line",
+   "status": "matched",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "ref-sh3 pairs/sh3-68.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ ss1",
+   "reason": "Re-trial: opening Sales Status prints no count line in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sales Status: Price History / Stop Sale menu",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.44",
+   "evidence": "artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0); ref-sh19 sheets/at1-at6; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c1a-c1j",
+   "reason": "Re-trial: selecting a sale opens the Auction side menu with Price History and Stop Sale in both.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Escape returns one level at each step",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Bid list item menu: Price History / Bid / Sort",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/as1.png, nat1/as3.png",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Bid > Sort rows for armor (By Defense, By Resistance, By Level, Job, Race)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.41",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/as2.png, nat1/as4.png ; paired trial 2026-11-23 artifacts/f6s0.41-c7a1/ref and kuluu (pin 4cb22de baseline, game 30261102_0; Kuluu at d9caab8e+0320df5f): rows, help, Defense/Resistance order and Race narrow match",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Bid > Sort > Race filter",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.41",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/as6.png ; paired trial 2026-11-23 artifacts/f6s0.41-c7a1/ref and kuluu (pin 4cb22de baseline, game 30261102_0; Kuluu at d9caab8e+0320df5f): rows, help, Defense/Resistance order and Race narrow match",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: listing count on rows with stock",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: Price Set maximum equals gil held",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: Yes/No question before the bid",
+   "status": "matched",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "ref-sh4 (reference, kuluu-next-mq8x); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230, 2026-11-29, artifacts/56mk-3cb8/kuluu/ q6, q7, ah-after-no.tsv",
+   "reason": "Re-trial: Price Set Enter asks 'Make a bid of N gil for the <item>?' with No focused; No sends nothing and keeps the price, in both.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: failed and successful bid result on the server",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: result line wording and item colour",
+   "status": "matched",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "ref-sh4 (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230, 2026-11-29, artifacts/56mk-3cb8/kuluu/ q8, ah-after-yes.tsv",
+   "reason": "Re-trial: 'You buy the rabbit hide for 5 gil.' with the log-form name in the item colour, once, as the reference form.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "List menus: last log line visible under the list",
+   "status": "matched",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "ref-sh3 pairs/sh3-62.png, sh3-68.png, artifacts/survey-8409-j/cases/ah-limit-result2/r.png (reference); Kuluu 75a6b9e7 artifacts/56mk-3cb8/kuluu-f4/mq8x-root.png, b3.png, mq8x-sell.png, mq8x-status.png, mq8x-priceset-sell.png; Kuluu 8cb41fac kuluu-f2/c7-crop-*",
+   "reason": "Re-trial: the log line idles out the same way in both; the compass and clock show at the Auction root and hide under list, history and Price Set windows, as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: success line visibility under the open list",
+   "status": "matched",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "ref-sh4 (reference); Kuluu 8cb41fac artifacts/56mk-3cb8/kuluu/q8.png",
+   "reason": "Re-trial: after Yes, 'You buy the rabbit hide for 5 gil.' shows once on the log line under the open Bid list, as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Sales Status item menu and Stop Sale",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.44",
+   "evidence": "artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0); ref-sh18, ref-sh19; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c1*, c2f-c2i",
+   "reason": "Re-trial: same market enables both rows; another market dims both with the refusal help on Stop Sale, in both (market_no against the zone table, docs/auction-market-rule.md).",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Sell confirm prompts and return state",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.44",
+   "evidence": "ref-sh18 sheets, artifacts/survey-8409-j/cases/ah-limit-refusal/r.png; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c3a, c3g, c3h",
+   "reason": "Re-trial: price 0 returns to the item list; fee and placement prompts are small boxes above the log with the list, card and side menu drawn behind; a listing returns to the Auction root, in both.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Sell flow steps, fee prompt and placed lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Stop Sale confirm prompt and result at a counter",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.44",
+   "evidence": "ref-sh19 sheets/at5.png, at6.png; artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0); Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c1e-c1j",
+   "reason": "Re-trial: 'Remove merchandise from auction?' Yes/No on No above the log; Yes removes the listing with the pink empty line and no log line, in both.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Counter NPC opens the Auction menu",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Sell: Enter on a full stack opens Price Set directly (no Single/Stack chooser)",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.48",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) b1_full_row.png, b2_full_price.png",
+   "reason": "Enter on Fire Crystal 12 opens Price Set at once in both clients; Kuluu marks the offer as a stack of 12 (re-trial 2026-11-16). The history panel text is scored on its own row (kuluu-next-g0ha).",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Sell: partial stack is posted as a single item with the 'single item or a set of 12' line",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.48",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) b3_partial_row.png, b4_partial_price.png",
+   "reason": "Enter on a stack of 6 opens Price Set for one item and prints 'You can only place a single item or a set of 12 such items on auction.' in the refusal pink in both clients (re-trial 2026-11-16).",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Sell list rows: unsellable rows dim, icon count, short names",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.48",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) a2_sell_list.png, b5_dim_enter.png",
+   "reason": "The November 16 comparison supersedes the November 12 row omission in kuluu-next-psyi. Both clients list the populated inventory with dim unsellable rows, icon counts and short names. The all-unsellable inventory, detail card and dim-row activation remain separate checks.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Price Set history panel text with no history",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.7",
+   "evidence": "ref-sh3 pairs/sh3-62.png; artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0) (frame 88); Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c4a, c5d",
+   "reason": "Re-trial: no title; only 'No applicable entries.' without sales; with sales the 'Category : Item [n]' header over oldest-first rows, in both.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Price history request on a remote server (HorizonXI)",
+   "status": "excluded",
+   "bead": "kuluu-next-zdd.49",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (needs a third-party server; local price history empty state covered by rows Auction Price History: empty state and Price Set history panel text with no history; the Kuluu error-leak defect stays open in kuluu-next-zdd.49)",
+   "reason": "Third-party server cannot be used; local request path is covered by existing auction rows.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction sale notice when an item sells",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1 chat_log after sale to Kuluu buyer, r1/as21.png; n3/events.jsonl after sale to reference buyer)",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: confirm question and 'You buy the <item> for <n> gil.' line",
+   "status": "matched",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "ref-sh4 (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230, 2026-11-29, artifacts/56mk-3cb8/kuluu/ q6-q8",
+   "identity": "november",
+   "reason": "Re-trial: the bid question and the buy line match the reference."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: 99-unit ammunition stack row",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.1",
+   "evidence": "docs/auction-stack-observations-20261122.json",
+   "identity": "november",
+   "reason": "Weapons > Ammo&Misc > Ammunition lists single Gold Arrow followed by the pink stack row with 99 on its icon in both clients."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Price History: single and stack sales remain separate",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.1",
+   "evidence": "docs/auction-stack-observations-20261122.json",
+   "identity": "november",
+   "reason": "Selecting single Flour shows only the completed 3-gil single sale in both clients. Selecting stacked Flour shows only the completed 5-gil stack sale."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Price History: local calendar date on completed sales",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.1",
+   "evidence": "docs/auction-stack-observations-20261122.json (reference 26/11/22 at epoch 1795411590); artifacts/56mk.1-c7a1/t1/05-history.png (Kuluu d27ad0c4)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-23 after d27ad0c4 on the same PST host: a Flour sale at epoch 1795411590 (and one at the UTC midnight boundary 1795392000) shows 26/11/22 in Kuluu Price History, as in the reference."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Price History: item description below loaded sales",
+   "status": "matched",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "docs/auction-stack-observations-20261122.json (reference single/stack history); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ c4b, c4i",
+   "identity": "november",
+   "reason": "Re-trial: loaded single and stack histories show the sales rows with the icon, name and description card below, as in the reference."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: the selected stack buys all 12 units from another player",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.1",
+   "evidence": "docs/auction-stack-observations-20261122.json",
+   "identity": "november",
+   "reason": "Each buyer paid its bid and received all 12 units. The reference stack bid left the cheaper single listing in place. The confirmation flow is covered separately."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing expiry: items return to the Delivery Box from AH-Jeuno",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-expiry; artifacts/survey-8409-j/cases/mh-recv",
+   "identity": "november",
+   "reason": "After the server expiry pass both Receive grids show the seven returned stacks with 'Sender: AH-Jeuno' and the same detail card; Kuluu sets the sender on one line (within tolerance)."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing limit: eighth listing refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.2",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case ah-limit, artifacts/survey-8409-j/cases/ah-limit-result2/r.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ t2, c2c-sheet, c2e",
+   "identity": "november",
+   "reason": "Re-trial: fee line then 'Failed to place merchandise on auction.' in mode 121 colour, gil and inventory unchanged, return to the Auction root with Sell focused, as in the reference."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: By Resistance kept after Body re-entry",
+   "status": "matched",
+   "bead": "kuluu-next-vl4f",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sort; artifacts/survey-8409-j/cases/ah-byres, ah-reenter",
+   "identity": "november",
+   "reason": "After Back and Body again both keep By Resistance order (Jurfu Cloak first) and reset the cursor to the top row."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: By Resistance order and ties across the Body list",
+   "status": "matched",
+   "bead": "kuluu-next-vl4f",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sort; artifacts/survey-8409-j/cases/ah-byres-p2..p4, ah-byres-pages.png",
+   "identity": "november",
+   "reason": "The first 40 rows, including equal-value groups, are in the same order in both clients."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: yellow row emphasis",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.41.1",
+   "evidence": "artifacts/ref-3cb8/yellow/frames (reference WHM99, WAR99, WHM51, WHM52, fishing gear; implement-3cb8-ref2); Kuluu 75a6b9e7 artifacts/56mk-3cb8/kuluu-f4/ whm99-*, war99-*, fish-*; Kuluu c4eb5aab kuluu-f5/",
+   "identity": "november",
+   "reason": "Re-trial: the same rows draw yellow for WHM99 and WAR99, worn items draw the mint (183,255,228), stack rows stay pink, as in the reference."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell: Enter on an unsellable row",
+   "status": "matched",
+   "bead": "kuluu-next-psyi",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sell; artifacts/survey-8409-j/cases/ah-dim-enter, ah2-enter",
+   "identity": "november",
+   "reason": "Mixed and all-unsellable inventories: both stay in the Sell list with no request and no line."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell with only unsellable items: row brightness",
+   "status": "matched",
+   "bead": "kuluu-next-psyi",
+   "evidence": "artifacts/survey-8409-j/cases/ah2-sell/r.png re-measured by implement-3cb8-ref 2026-11-30 (rows about 155 against 255 for bright rows; artifacts/ref-3cb8/evidence.json) and artifacts/survey-8409-j/cases/ah2-sell (Kuluu 2d765263)",
+   "identity": "november",
+   "reason": "Re-scored: the reference draws every row of an all-unsellable inventory dim, as Kuluu does; the 2026-11-28 'bright' reading was a misread. Brightness is decided per row by the item."
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell and Sales Status: detail card grouping",
+   "status": "matched",
+   "bead": "kuluu-next-psyi",
+   "evidence": "ref-sh3 pairs/sh3-59.png, ah-sell-20261028 r09/r24; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c6a, c1*",
+   "identity": "november",
+   "reason": "Re-trial: Sell card at the lower left above the chat, Sales Status card below the list, in both."
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "family": "party-menu",
+   "scenario": "Party submenu rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/p2-crop.png, p8-crop.png",
+   "reason": "Both show the same seven Party submenu rows. Seek Party activation remains a separate difference.",
+   "identity": "november"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party Leader submenu rows in a party",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet w2c",
+   "identity": "november"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party member submenu rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; pair t4 and sheet w2c",
+   "identity": "november"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party list leader marker",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet u2c",
+   "identity": "november"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party Leader: Member List window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.6.2",
+   "evidence": "artifacts/zdd621/r05-memberlist.png and r17-memberlist-nonanon.png; artifacts/member-list-integrate-final/member-list-{first,leader-shown,second,escape,reopened}.png; kuluu-next-zdd.6.2",
+   "reason": "Within tolerance: both clients display the Member List with the shown and anonymous member rows. Kuluu retained the observed focus and help behavior on close and reopen.",
+   "identity": "november"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party Leader: Distribution side menu and setting line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet w35",
+   "identity": "november"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party > Seek Party toggles own seek flag (row 1 becomes 'Play Solo', icon changes)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.51",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, ref1/sk01.png, ref1/sk02.png, nat1/sk02n.png, pairs/c-sk05n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Seek Party — not implemented'."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "rows": [
+  {
+   "family": "ui",
+   "scenario": "Compass map grid label in Bibiki Bay (multi-map zone)",
+   "status": "matched",
+   "bead": "kuluu-next-y646",
+   "evidence": "artifacts/y646-c7a1/notes.md, artifacts/y646-c7a1/t1; artifacts/parity-survey-61fc/w4/pairs/cl11.png",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-y646, 7d8b7382): Kuluu reads (H-7) at the clamming point, as the reference cl11.png (pin 4cb22de, game 30261102_0, baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18.9",
+   "evidence": "docs/hud-clock-paired-observations-survey-5ef9-w87-20261204.json",
+   "reason": "Kuluu HUD clock and the reference /clock reading agree within 1 Vana minute at 6 instants over 8 real minutes, after a zone change and after a Kuluu relog; both match the Vana formula on the host clock. No drift or reset. Reference draws no HUD clock widget; its reading is the /clock chat line.",
+   "identity": "november"
+  }
+ ]
+}

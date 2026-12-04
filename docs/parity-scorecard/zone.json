@@ -1,0 +1,194 @@
+{
+ "rows": [
+  {
+   "family": "zone",
+   "scenario": "Zone change by GM move: black screen with Downloading data text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone change: Area line in the log on arrival",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: Downloading data bar while the world streams",
+   "status": "missing",
+   "bead": "kuluu-next-faa5",
+   "evidence": "docs/downloading-data-animation-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: self fade-in and staged NPC arrival",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
+   "reason_class": "needs-fix",
+   "reason": "Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame. | FM-C4 2026-12-02: screen-colour interpolation and blend are not traced statically.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: compass and Network state while streaming",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
+   "reason_class": "needs-fix",
+   "reason": "While streaming the reference hides the compass and shows the Network box below 100 percent; Kuluu shows the compass at once.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Walked zone line: crossing place, arrival position and Area line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Loading screen: Downloading data text style and start time",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: other players and NPCs fade in",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
+   "reason_class": "needs-fix",
+   "reason": "Reference fades other players and NPCs in after arrival; Kuluu shows them at once in the first world frame.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone change load duration (S. San d'Oria <-> N. San d'Oria, GM !pos)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/client.log, zt.py",
+   "reason": "Kuluu 3.0-3.6 s, reference 5.5-6.4 s; Kuluu not slower.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "GM !zone to West Ronfaure: character stays in the zone",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh29b and nat-sh29, 2026-11-13, November build, West Ronfaure; pair r1",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "'Downloading data' indicator dot animation",
+   "status": "different",
+   "bead": "kuluu-next-faa5.1",
+   "evidence": "docs/downloading-data-animation-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference kept three literal periods and dimmed four mirrored ornament pairs from outside toward the label, then brightened all four. The cycle repeated about every 0.69 seconds. Kuluu cycled zero to three trailing periods and had no paired ornaments.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone-line request refused by the server: 'You could not enter the next area.' then position reset (seen after a forced Bastok Mines event-1 cancel)",
+   "status": "matched",
+   "evidence": "Kuluu artifacts/zoneline-refusal-kuluu-20261130/ (client-fixed.log, 04-fixed-refusal.png, 03-crossed.png; commit 46cd25e6); reference artifacts/zoneline-refusal-ref-20261130/ (trace-t3hold3.txt, trace-t5tap.txt, trace-t7retry.txt)",
+   "reason": "Paired forced refusal 2026-11-30 at Southern San d'Oria z6e0 with East Ronfaure closed (zone_settings zoneip 0). Both: 0x05E 'z6e0' -> 0x053 id 2 + 0x065 mode 5; exactly one 'You could not enter the next area.' line; snap to the 0x065 position with heading +128; a later entry after reopening zones to East Ronfaure. Entry presentation and camera differences are separate rows (kuluu-next-7m8.41).",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "status": "matched",
+   "scenario": "Zone-line refusal with forward still held: camera turns 180 degrees with the 0x065 reset, player walks away, one refusal per entry",
+   "evidence": "Kuluu artifacts/zoneline-hold-kuluu-20261130/ (client2.log, client3.log, c-*.png, d-east-ronfaure.png); reference artifacts/zoneline-refusal-ref-20261130/ (trace-t3hold3.txt, trace-t6hold.txt, t6hold-hold-*.png)",
+   "reason": "Both: the 0x065 reset turns the player and the camera 180 degrees; with forward still held the player walks away from the gate; one 0x05E and one refusal per entry (Kuluu held forward for several seconds after the reset with no second request)."
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "status": "matched",
+   "scenario": "Zone-line entry: movement lock, immediate HUD hide and fade to black; 0x05E sent about 1.2 s after the lock; HUD back and fade in after a refusal",
+   "evidence": "Kuluu artifacts/zoneline-hold-kuluu-20261130/ (client2.log, client3.log, c-*.png, d-east-ronfaure.png); reference artifacts/zoneline-refusal-ref-20261130/ (trace-t3hold3.txt, trace-t6hold.txt, t6hold-hold-*.png)",
+   "reason": "Both: the player stops at the trigger with a key held, the HUD hides at once and the screen fades to black; 0x05E leaves 1.18-1.54 s (reference) / 1.20-1.21 s (Kuluu) after entry; on refusal the HUD returns at once and the scene is mostly faded in about 0.3-0.4 s later. An accepted request zones from the black screen. The transient top status bar after the refusal is a separate row."
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.42",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "scenario": "After a zone-line refusal the top status bar (Help / Network labels) shows for 1-2 s during the fade-in",
+   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/t3hold3-1-after.png, t3hold3-2-after5s.png, t6hold-hold-3.1.png; Kuluu artifacts/zoneline-hold-kuluu-20261130/c-204521.367.png",
+   "reason": "Kuluu restores the HUD with no status bar."
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "status": "matched",
+   "scenario": "Zone-line client trigger extent: the DAT RID rect (z6e0: 15 x 2, yaw 135 degrees) decides where 0x05E fires",
+   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/trace-t5tap.txt; Kuluu artifacts/zoneline-refusal-kuluu-20261130/client.log (0x05E at x=111.75)",
+   "reason": "Both clients fire on the same diagonal rect; the trigger x depends on z. Reference walking east at z=-55.15: nothing at x=114.16, 0x05E at x=114.35. Kuluu walking east at z=-57.69: 0x05E at x=111.75. All three points sit on that rect's edge (ffxi-dat test the_reference_trigger_points_lie_on_the_rect_edge). The earlier 2.4 yalm gap came from the different z paths."
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line crossed while engaged (not refused)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201.json case zone-line-engaged; artifacts/survey-c8a2/wk ref/eng-zl-sheet.png vs kuluu/eng-zl-sheet.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "Engaged on a Tunnel Worm, both clients cross East to West Ronfaure and zone normally; the trial server does not refuse it.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line refusal while mounted (msg 138): fade, position snap back, half-turn",
+   "status": "different",
+   "evidence": "docs/world-zones-paired-observations-20261201.json case zone-line-mounted-refusal; artifacts/survey-c8a2/wk ref/mnt-zl-sheet.png vs kuluu/mnt-zl-sheet.png, mnt-zl-chat.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "Both fade, return the mounted player to the pre-line spot with a half-turn and print 'You cannot enter the next area while mounted.' Kuluu also prints a yellow 'Zone change for line N silently dropped' watchdog line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31.9"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line crossing: client chat lines after arrival",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wk kuluu/chat2.png vs ref/zl-on-arrival4.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "Kuluu prints 'Zone change for line N silently dropped (no server response in 3s)' before the Area line on every crossing; the reference prints only the Area line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31.9"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line entered while an event dialogue is open: no request, no fade, no zoning",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case zone-line-during-event; artifacts/survey-c8a2/xa/ref/ev1.png, ev2.png, ev3.png vs artifacts/survey-c8a2/xa/kuluu/kev1.png, kev2.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "With player:startEvent(2) open, setPos inside the Southern San d'Oria east rect produces no zone request in either client; the same placement after the event ends zones to East Ronfaure in both.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone string and event DAT resolver: id bands below 256 (+6420), 256-999 (+85335), 1000-1999 (+56945), 2000+ (+66511) and EventNum2 id selection",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.15",
+   "evidence": "docs/ui-quad-zone-string-resolver-static-research-20261202.md",
+   "reason_class": "needs-fix",
+   "reason": "Static comparison against reference loaders 0x100AE1E0/0x100AEB80/0x100AED00: ids 0..999 agree; every id from 1000 (installed 1000, 1001, 2000-2032) maps to non-dialog files in Kuluu, and Kuluu treats EventNum2 as a zone-table redirect. Not reachable on xi-trial; paired check by injected 0x034 with EventNum2=1 (lock bundle ak76).",
+   "identity": "november"
+  }
+ ]
+}

@@ -1,0 +1,1777 @@
+{
+ "rows": [
+  {
+   "family": "combat",
+   "scenario": "Tab selects the nearest actor",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engage out of range, then auto-attack in range",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Hit, miss, skill-rise, defeat and EXP line text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Lock-on forward input steers to target",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "/heal rests and stands",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack <t> with a selected target",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.7",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "reason_class": "needs-fix",
+   "reason": "Historical reference evidence shows /attack <t> engaged the selected Tunnel Worm while Kuluu did nothing. A target-token fix landed in b4e889d9ca10bc6569594dace2e1545cf46a20bc, but current-source paired verification is still needed.",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat log colours by message class",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "reason_class": "needs-fix",
+   "reason": "Reference colours combat lines by class (own hits white, damage taken salmon, skill rise cream, defeat yellow); Kuluu draws every line yellow.",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Skill-name case in skill-rise lines",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints \"guard skill rises 0.1 points.\" in lower case; Kuluu prints 'Guard skill', 'Evasion skill', 'Hand-to-Hand skill'.",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target panel rows while engaged",
+   "status": "matched",
+   "bead": "kuluu-next-8gw8",
+   "evidence": "artifacts/zqlo7/k3-f1.png (before: artifacts/zqlo7/k1-solo-target.png) + artifacts/parity-survey-61fc/w8/pairs/hud3.png",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-8gw8: engaged Target panel shows the name, the HP gauge and the Locked tag in both; Kuluu's Engaged row is gone from the baseline. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Mob action menu presentation and rows",
+   "status": "matched",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Lock-on camera distance and pitch",
+   "status": "matched",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near-h.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "identity": "november",
+   "reason": "NPC Fulchia at about 6 yalms, locked (reference /lockon, Kuluu H): eye horizontal 2.649 vs 2.652, height 1.962 vs 2.048, pitch -7.60 vs -8.52 deg; tolerance 0.1 yalm and 1 deg."
+  },
+  {
+   "family": "combat",
+   "scenario": "Lock-on by the /lockon command",
+   "status": "different",
+   "bead": "kuluu-next-rpig",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference /lockon locks the selected NPC; Kuluu prints '/lockon: not supported yet' (only H locks)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill by command: readies, uses and damage lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Solo loot lines: find and obtain",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun ranged attack (/ra <t>) hits and consumes one bullet",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.10",
+   "evidence": "docs/paired-gun-c5c-qualified-observations.json",
+   "reason": "Paired fresh trial, matched geometry (5.5 yalms, same heading): Kuluu and reference both hit for critical 87 and each used one bullet; category 16 requests byte-equal. Earlier refusals were line-of-sight geometry.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged weapon drawn at the model",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.4",
+   "evidence": "artifacts/rtcombat/gun-idle3.png, artifacts/rtcombat/gun-run3.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun, West Ronfaure, Troll Gun and Bronze Bullet equipped (char_equip slots 2 and 3 checked). Gun not drawn at the feet or anywhere while idle or running. Reference half stored: pin 4cb22de, baseline (ref-sh80 gun-a.png, hidden while idle); same-session reference frame artifacts/rtcombat/gun-idle.png.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Skillchain and magic burst presentation",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-logcrop.png, artifacts/parity-survey-61fc/w8/ref-chatlog-sc1.json, artifacts/parity-survey-61fc/w8/nat-chatlog-sc1.json, artifacts/parity-survey-61fc/w8/sc1-timeline.json",
+   "identity": "november",
+   "reason": "Solo skillchain Wasp Sting -> Gust Slash, then Aero: both print 'uses Gust Slash.' / 'The Forest Hare takes 349 points of damage.' / 'Skillchain: Detonation.' / 'The Forest Hare takes 113 points of damage.' / '<name> casts Aero.' / 'Magic Burst! The Forest Hare takes 121 points of damage.' in the same order. Line colours differ as in kuluu-next-ynvc."
+  },
+  {
+   "family": "combat",
+   "scenario": "Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.26",
+   "evidence": "artifacts/ptu4.3-c7a1/n2/identity.json and live melee/weapon-skill captures; retained reference receipts under kuluu-next-ptu4.3 ; Paired re-trial 2026-11-24 artifacts/ptu4.19-c7a1 (pair-spell.png, pair-ranged.png, n5-g-ja-strip.png) at babb65b2: spell, ranged and Jump numbers and other-PC hiding match ; Measured pair 2026-11-24 artifacts/ptu4.24-c7a1 (pair-hare.png, pair-goob-after.png) at 5384d0ef: near Forest Hare glyph size, width, placement and gradient within tolerance ; Matched-camera trial 2026-11-24 (focal 350) artifacts/91aj-c7a1 at d8e00b84: far popup 30.5x10 px vs reference 30x10, near 47x14.5 vs 44x15, number drawn behind the name ; Paired trial 2026-11-24 matched focal 350 artifacts/ptu4.26-c7a1 (ref, k2, pair-d94-right.png) at c8dbdf3f: number offset from the name centre within 1-3 px of the reference at four positions; size, height, gradient and draw order matched earlier (kuluu-next-ptu4.26)",
+   "identity": "november",
+   "reason": " FM-C2: Kuluu's parser rejects the kind-0x5C dam/cur/mis generators (dwfc.5.6); if the reference draws numbers through them, Kuluu matches by another path."
+  },
+  {
+   "family": "combat",
+   "scenario": "Magic burst spell effect (Aero) size on the target",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.4",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-nat2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: small gold sparkle swirl at the target; Kuluu: white burst covering about half the frame."
+  },
+  {
+   "family": "combat",
+   "scenario": "Skillchain visual effect on the target (Detonation)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.17",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png; re-trial 2026-11-23 Kuluu 624be7cd (unlocked camera, observer angle): artifacts/ptu4.17-c7a1/det2-sheet.png and pair-ring-ref-vs-kuluu.png — upright gold ring centred on the hare, then the white-gold starburst, same order and about one capture frame apart in both. Kuluu's flat white ground ring is the target ring (kuluu-next-5gx.1), not the chain; the red burst is the monster's melee hit (kuluu-next-ptu4.18).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill ready and Gust Slash effects (reference gold vertical beams and green slash/swirl; Kuluu blue crystal shards and cyan rings)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.6",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/sc2-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc2-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png",
+   "identity": "november",
+   "reason": "Within tolerance: re-trial 2026-11-23. Kuluu now draws gold vertical beams for the weapon skill ready step and the green slash and swirl for Gust Slash, as in the reference (sc2-ref-sheet.png). | FM-C3 2026-12-02: scenario text still names the old difference (blue crystal shards); status matched stands."
+  },
+  {
+   "family": "combat",
+   "scenario": "Critical hit line text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure chest reveal after a kill",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "identity": "november",
+   "reason": "Casket rate raised by '!addeffect 777 10000 900'; each character killed a Forest Hare: both print 'The monster was concealing a treasure chest!' and draw a chest on the ground at the kill. Line colour: reference yellow (mode 121), Kuluu white (palette, kuluu-next-ynvc)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Status icon for Prowess: Treasure Casket Rate (effect 777)",
+   "status": "different",
+   "bead": "kuluu-next-fesr",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the text '777' instead of the icon."
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool lot and pass in a party",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up line text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments)",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up effect and colour of the line",
+   "status": "different",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
+   "reason_class": "needs-fix",
+   "reason": "In sh10 the reference showed float text, sparkles and body glow; Kuluu showed only peer text and a yellow line. A later GM EXP pair showed float text and sparkles for self and peer in both; glow, duration and party-kill behavior remain open.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Too-far-away line text",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'The Wild Rabbit is too far away.'; Kuluu prints 'Tunnel Worm is too far away.' without the article.",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "HUD panels while engaged: self gauge",
+   "status": "matched",
+   "bead": "kuluu-next-gs5u",
+   "evidence": "artifacts/zqlo7/pair-ref-top-kuluu-below.png, artifacts/zqlo7/k1/c1-tp500.png, artifacts/zqlo7/k2/e1-scale15.png + artifacts/parity-survey-61fc/w8/pairs/hud3.png, tpr-gauge.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-zqlo.7: both draw the HP / MP / TP panel at the upper left under the help bar, rows in the same order, label left, gauge, value right, pink / orange / blue fills. Kuluu draws text and bars from owned scalable art (sharp at 2x and UI Scale 1.5); its gauges are a little shorter than the reference. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline. TP at 1000 and above is a separate row."
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged self gauge: MP fill colour differs from HP",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.7",
+   "evidence": "artifacts/zqlo7/pair-ref-top-kuluu-below.png, artifacts/zqlo7/k1/c1-tp500.png + artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png, dnc1-ribbon.png",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-zqlo.7: the MP fill is peach orange beside the pink HP fill in both (reference MP 63 and 254, Kuluu MP 120 and 229). Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged self gauge at 1000 to 3000 TP: tier colours and pulsing base layer",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.11",
+   "evidence": "artifacts/zqlo.11-c7a1/{tp1000-exact-sheet,tp2000-sheet,tp3000-sheet}.png vs artifacts/zqlo.11-c7a1/ref-tpb{1000,2000,3000}-sheet.png (from artifacts/parity-survey-e366/g5/r1); ref pin 4cb22de baseline game 30261102_0",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-zqlo.11, beeba714), same fixture: exact 1000 steady full cyan, exact 2000 steady pale cyan then teal pulse at 2073, 3000 lavender pulse, 1073/2073 sliver over pulsing base — same colour class and steady/pulse state per value as the reference bursts. Reference 1000 shows one dimmer frame of four; within tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "HUD while engaged: status ribbon placed right of the self gauge",
+   "status": "matched",
+   "bead": "kuluu-next-gs5u",
+   "evidence": "artifacts/zqlo7/pair-ref-top-kuluu-below.png, artifacts/zqlo7/k1/c5-effects.png, artifacts/zqlo7/k1/d1-disengaged.png + artifacts/parity-survey-61fc/w8/pairs/dnc1-ribbon.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-gs5u: status icons start right of the engaged panel on its top line in both, none hidden; in Kuluu they return to the left edge after /attackoff. Different effects in the two frames (reference DNC effects, Kuluu Protect and Max HP Down). Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline."
+  },
+  {
+   "family": "combat",
+   "scenario": "First person: an actor standing at the camera is drawn see-through",
+   "status": "different",
+   "bead": "kuluu-next-uz2z",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "In first person the reference draws another actor at the camera see-through; Kuluu draws the head solid and hides the scene.",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Third-person zoom-out limit and distance after a first-person round trip",
+   "status": "matched",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-zoomout.png, artifacts/parity-survey-61fc/w8/pairs/c-fp.png, artifacts/parity-survey-61fc/w8/pairs/c-fpback.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "identity": "november",
+   "reason": "Open ground. Zoom keys change vertical FOV in both: limits 24.09 and 76.86 deg in both. After V, V: eye horizontal 2.999 vs 3.000, height 2.259 vs 2.279, pitch -20.46 vs -20.79, FOV kept 76.86 in both; first person FOV 68.88 in both. Tolerance 0.05 yalm, 0.5 deg."
+  },
+  {
+   "family": "combat",
+   "scenario": "Third-person camera pulled in by props behind it (Ru'Lude Gardens trees)",
+   "status": "different",
+   "bead": "kuluu-next-wws.33",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx3.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference camera pulls in to 1.35 yalm, pitch 0; Kuluu stays at 4.0 yalm behind a tree trunk."
+  },
+  {
+   "family": "combat",
+   "scenario": "Job ability by command: use line and effect",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Status effect icon row position and size",
+   "status": "different",
+   "bead": "kuluu-next-6iaa",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the status icon right of the menu-name box, about 1.4 times larger, with an italic count; Kuluu draws it at the left edge under the box. The place differs, not only the size.",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle action menu rows after engaging",
+   "status": "different",
+   "bead": "kuluu-next-bb9t",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md, pairs/m2-crop.png, s4.png and s5.png; kuluu-next-bb9t",
+   "reason_class": "needs-fix",
+   "reason": "Both clients engaged with /attack <t>. The reference immediately opened seven Commands rows. Kuluu needed another Enter and omitted the Disengage submenu arrow.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target panel frame and Locked label while engaged",
+   "status": "matched",
+   "bead": "kuluu-next-8gw8",
+   "evidence": "artifacts/zqlo7/k3-f1.png + artifacts/parity-survey-61fc/w8/pairs/hud3.png",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-8gw8: orange-red pointed frame and red Locked tag between two arrows under the HP gauge in both; no Engaged row. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "/targetbnpc near a Tunnel Worm: initial selection",
+   "status": "different",
+   "bead": "kuluu-next-nhp9",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference /targetbnpc selected nothing at 18 and at 2 yalms from a Tunnel Worm; Kuluu selected the worm both times.",
+   "identity": "october"
+  },
+  {
+   "family": "combat",
+   "scenario": "Trust summon fights for the master (Thunder V defeats the engaged mob)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tr-01.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: fall pose, K.O. title, help text, timer and Back to Home Point",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: Revival prompt rows and default",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: state after Raise (HP, weakness icon)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: Return to Home Point prompt, default and arrival",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: own nameplate colour",
+   "status": "different",
+   "bead": "kuluu-next-kege",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the own nameplate grey while defeated; Kuluu keeps it blue.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: fall line colours",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-ynvc)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the own fall line pink and another player's white; Kuluu prints both yellow.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: log visibility and prompt placement during Revival",
+   "status": "different",
+   "bead": "kuluu-next-kege",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the chat log visible above the Revival prompt; Kuluu hides the log and the prompt overlaps the clock line.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: chat commands refused while unconscious",
+   "status": "missing",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; reference prints 'You cannot use that command while unconscious.' for /heal and /ma; Kuluu prints nothing",
+   "reason_class": "needs-fix",
+   "reason": "While unconscious, the reference refused /heal and /ma with 'You cannot use that command while unconscious.' Kuluu printed no refusal.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: K.O. counter format through the hour",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: menu key ignored while defeated",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: automatic return to the home point at 0:00, no extra line",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: K.O. window removed before the zone change at expiry",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait",
+   "reason_class": "needs-fix",
+   "reason": "At timer expiry the reference removes the K.O. window and help text about 3 s before the zone change; Kuluu holds the window until the loading screen.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Zone-in conquest update lines: colour and indent",
+   "status": "different",
+   "bead": "kuluu-next-byma",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png and nat-sh68/kox7.png. Kuluu events.jsonl 13964–13965. K.O. in West Ronfaure and arrival in Southern San d’Oria.",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the three conquest update lines grey and flush left; Kuluu draws them white and indents the second line.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Dodge battle-message wording",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Perfect Dodge staged in both clients: both print '<name> dodges the attack.' Reference draws it white and Kuluu yellow; that colour difference is the existing 'combat: Combat log colours by message class' row (ynvc)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Curaga recovery log lines for two party targets",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/aoe-heal-chrm-f2c3/reference-chat.json and nat/events.jsonl; kuluu-next-f6s0.19 trial notes",
+   "identity": "november",
+   "reason": "In one paired Curaga event, both clients reported the cast and one 95 HP recovery line for each of the two party targets in the same order. This checks log text and order only, not color, timing, enemy area effects or abilities."
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-down line after GM-staged EXP reduction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/level-loss-f2c3/reference-late.png and artifacts/level-loss-f2c3/kuluu.png; kuluu-next-f6s0.19 trial notes",
+   "identity": "november",
+   "reason": "After the same GM EXP reduction from Corsair level 99 to 98, both clients show the yellow level-down line. The reference image was captured after later movement; this compares retained text and color, not timing or a natural defeat."
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: EXP loss line below level cap",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ko7.png, artifacts/parity-survey-61fc/w8/pairs/ko9.png, artifacts/parity-survey-61fc/w8/pairs/ko2.png",
+   "identity": "november",
+   "reason": "WAR51 killed by a level-80 Forest Hare in West Ronfaure: both print '<name> was defeated by the Forest Hare.'; EXP 2391 -> 1783 in both (DB); neither client prints an EXP-loss line before or after Home Point return, because this LSB server sends none. K.O. help, Time Left / Back to Home Point and 'Return to Home Point?' Yes/No (cursor on No) match."
+  },
+  {
+   "family": "combat",
+   "scenario": "Party member defeats my target: target, lock and engage are released",
+   "status": "matched",
+   "bead": "kuluu-next-phx5",
+   "evidence": "artifacts/rtcombat/fb-sheet.png, artifacts/rtcombat/hh-crop.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Two Kuluu clients (Surveyfoun, Surveyfivn) in one party, both engaged and locked on one Wild Rabbit (17186865); Surveyfoun defeated it. The non-killer (Surveyfivn) first inspected frame after the defeat shows no Target panel, no Locked or Engaged tag, world_input target null, and no repeated range or sight line for 10 s. Reference half stored: artifacts/phx5-e2ce/ref-final (pin 4cb22de, baseline, same-mob party non-killer and killer cleared).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill by command: refusal lines (not engaged, not visible, too far)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Another party member readies a weapon skill: log line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Party loot: find line and pool marker on the Party panel",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t1_marker.png",
+   "reason": "Find line matched before; the Party title now carries a chest marker while the pool holds items (Kuluu-owned vector art, re-trial 2026-11-16, Bead kuluu-next-e8yk).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: always-visible item box in the baseline view",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat log line order around a killing weapon skill",
+   "status": "different",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the defeat and EXP lines before the weapon skill result and prints 'The Tunnel Worm uses Sandspin.'; Kuluu prints in cause-and-effect order and omits the Sandspin line.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster ability use line (Sandspin)",
+   "status": "missing",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
+   "reason_class": "needs-fix",
+   "reason": "The reference logged 'The Tunnel Worm uses Sandspin.' during the paired fight. Kuluu omitted that line.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Party EXP line names only the own character",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill: TP reset, skillchain window, use from the menu",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.1",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ws1.png, artifacts/parity-survey-61fc/w8/pairs/ws2.png, artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png, artifacts/parity-survey-61fc/w8/pairs/win2.png",
+   "identity": "november",
+   "reason": "Battle menu > Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command) > Weapon Skl. lists Wasp Sting, Shadowstitch, Gust Slash, Energy Steal with the same help; Enter, Enter uses it: 'readies Wasp Sting.' / 'uses Wasp Sting.' in both. TP 1000 -> 61 (reference gauge) / 244 (Kuluu gauge) right after, i.e. reset plus hits. A second weapon skill within the window formed 'Skillchain: Detonation.' in both; neither list marks chain-able skills during the window."
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill list: TP box placement, Option box, target-selection help bar, menu cursor memory",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.66",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w13/t1/u03-ws.png, u04-select.png (binary 43f6d172, main 00a6933d), artifacts/menus-cf72-w21/t3/g01.png, h01.png (binary 78630e20, 24b513f1), artifacts/menus-cf72-w22/t1/e01-reopen.png (binary b0ad31b9, cf72-w22) vs reference artifacts/parity-survey-61fc/w8/pairs/ws2.png, ws3.png, win0-menu.png, win1-menu.png. Owning Bead kuluu-next-zdd.29.66.",
+   "identity": "november",
+   "reason": "Rows and help text, the TP box above the Target box with no Option box, the 'Wasp Sting' / 'Select target of ability.' help bar during target selection, the battle menu reopening on Abilities with the Disengage arrow, and the Abilities list reopening on its last row now match. Differences inside tolerance: Kuluu chrome and fonts, Kuluu fixture characters and zone view."
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: Treasure row in the target command menu",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t3_menu.png",
+   "reason": "On a party member the rows read Items, Trade, Treasure, Check in both clients (re-trial 2026-11-16).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: chest icon on the party list",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t1_marker.png, u4_lotted.png",
+   "reason": "A chest sits at the left of the Party title while the pool holds items and goes when it empties; Kuluu draws its own vector chest (re-trial 2026-11-16).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: roll column on the party list",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t6_lotted.png, u4_lotted.png, t910.png",
+   "reason": "'roll' header and one boxed cell for each member: '?' before a decision, the roll after a lot, '---' after a pass; the column stays through lots and awards while the window is open (re-trial 2026-11-16). Cell text shadow is tracked in kuluu-next-yxn4.17.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: obtain, requirements and lost lines",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
+   "reason": "Same-role paired trial 2026-11-15: both clients passed and both printed the requirements line and the lost line.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: window closes when the pool is empty",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t10_empty.png",
+   "reason": "When the last item resolves the window closes to Commands without the Treasure row, cursor on Check, in both clients (re-trial 2026-11-16).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: Cast Lot / Pass popup placement and Option box",
+   "status": "matched",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t5_popup.png, t6_lotted.png",
+   "reason": "The popup attaches to the right of the selected row and the bar title stays; the Option box is one hint line and Done. Within tolerance: Kuluu prints its bound key 'F' where the reference prints '+', and Done is a text row (kuluu-next-yxn4.17 keeps that question).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Trust summon: cast lines and companion appears",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pairs t1-t3",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Trust summon: greeting line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.1",
+   "evidence": "artifacts/rtcombat/tb-02.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveysevn, West Ronfaure, /ma Kupipi: chat shows '(Kupipi) You can entrust e~verything to the meticulous Kupipi!' in cyan, identical to reference ref-sh26 t3.png (pin 4cb22de, baseline). The party list row for the trust has no name in Kuluu; tracked separately as kuluu-next-f6s0.22.14.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "GM level-up: float text and sparkles for self and peer",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up: delay after the EXP line and line colour",
+   "status": "different",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc (kuluu-next-ewrr)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the level-up effect and line about 4 s after the EXP line, in white; Kuluu shows both within about 1 s, in yellow.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: K.O. menu, timer, Return confirm and home point return",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pairs k5, k6 and sheet ko2",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: target released and names greyed",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference releases the target on defeat and greys defeated players' names; Kuluu keeps the target, ring and 'Locked' marker and keeps the own name blue.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: camera keeps the body in view",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the fallen body in the centre of the view; Kuluu shows the body at the bottom edge, partly off screen.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: K.O. help text, Time Left and Back to Home Point window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-e",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: 'falls to the ground' line colour for self and others",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-e; Kuluu yellow for both",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the own 'falls to the ground' line pink and another player's white; Kuluu prints both yellow.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: chat log height while the K.O. window is open",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; one line in Kuluu",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps four chat log lines while the K.O. window is open; Kuluu shrinks the log to one line.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: 'Return to Home Point?' confirm with default No",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-i",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: Yes returns to the home point with full HP and the area line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-k; state positions",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: /say refused while unconscious",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-h; Kuluu sends the text",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses /say while unconscious with the pink 'You cannot use that command while unconscious.' and sends nothing; Kuluu sends the say text.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat confirm: chat log kept and help bar faded",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-i",
+   "reason_class": "needs-fix",
+   "reason": "During the Return to Home Point confirm the reference keeps the chat log and fades the help bar; Kuluu hides the chat log and shows an empty help bar frame.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise: Revival prompt 'Allow yourself to be revived?' and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-h vs nat-sh54b/rs-o.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise: accept revives with low HP and the weakness icon",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j, nat-sh54b/rs-p.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Other player: lies down at each defeat and stands after revival",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-m, rs-n",
+   "reason_class": "needs-fix",
+   "reason": "After a second defeat the reference shows the other player lying down; Kuluu keeps the model standing.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Other player: nameplate colour and position after revival",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a revived player's name in the normal colour at the model; Kuluu keeps the nameplate grey and draws it about one body length from the model.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Caster: cast line and target box while casting Raise by name",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-g, rs-h",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints '<caster> casts Raise on <name>.' and shows the spell target; Kuluu showed no target box for the spell target and its log was not visible during the cast.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Reraise: Revival prompt after the fall and revive on Yes",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; pairs/rr-b, nat-sh60/rr-d.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Revival prompt placement above the chat log",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; Kuluu draws it over the first log line",
+   "reason_class": "needs-fix",
+   "reason": "Reference places the Revival prompt above the chat log and keeps the log; Kuluu puts the prompt in the log's place (same defect as the event choice menu).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Claim name colour: unclaimed mob cream, own claim red in nameplate and Target box",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-selfclaim-tbox.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Claim name colour: mob claimed by another (non-party) player",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/pt-02.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the cream colour; the reference uses the other-claim pink.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Claim name colour: mob claimed by a party member",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/pt-07.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows party claims red like own claims; Kuluu stays cream.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Aggressive mob attacks a nearby character: attack and miss lines in both logs",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Aggro by sight versus sound, linking and return to spawn",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "reason": "Server-owned monster AI on the LSB trial server: detection method, linking and return to spawn are decided by the server. The client shows positions and log lines only; the aggressive mob attack-lines row covers that part (matched, w2 notes).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Call for Help line 'X calls for help!' seen by the other client",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/cfh-10.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Mob name colour after Call for Help",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/cfh-10.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns the name orange/gold; Kuluu stays cream.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Charm success and failure",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch6.png, pairs/ch7.png, pairs/rf2-log.png + notes.md",
+   "identity": "november",
+   "reason": "Own success and own failure text identical in both clients: '<name> uses Charm.' then 'The Forest Hare is now under <name>'s control.' or '<name> fails to charm the Forest Hare.' Line colour difference belongs to kuluu-next-ynvc."
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket spawn line after a kill",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/r3-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket item list and take confirm",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.8",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md; pairs/k2.png, k13-crop.png, k15-crop.png, k16.png; nat1/k26.png, k31.png, k32.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference untitled lower-left box, capitalised green item names, item description on confirm, casket hidden; Kuluu centred titled panel, lower-case plain names, no description, casket shown.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket take result line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.55",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k33-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference item name form lower case (flask of eye drops); Kuluu title case (Bottle of Apple Juice).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket combination lock menus",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k2021.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Brown casket: opening the combination number input",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k9.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens an Enter number: bar; Kuluu cancels event 1005 with an unsupported opcode 0x71 error.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee lines name the attacker (two mob families attacking at a reive)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.5",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/rv1.png, artifacts/parity-survey-61fc/w8/pairs/rv2.png, artifacts/parity-survey-61fc/w8/ref-chatlog-reive.json, artifacts/parity-survey-61fc/w8/nat-chatlog-reive.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same damage values, but Kuluu names every Knotted Root attack 'The Bounding Chapuli'."
+  },
+  {
+   "family": "combat",
+   "scenario": "Tractor on a K.O.'d player: 'Accept Tractor?' Yes/No prompt with cursor on No; cast lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tc-09.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Accepting Tractor reloads the zone and moves the body to the caster",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tc-10.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raised actor is drawn standing after Tractor zone-in and raise",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-tc14n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps an alive actor in the K.O. pose.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged weapon hidden while idle or running",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.4",
+   "evidence": "artifacts/rtcombat/bow-sheet.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun with Judge's Bow 17174 and Judge's Arrow 17326 equipped: no bow drawn while idle or running, as in reference ref-sh71..73 (pin 4cb22de, baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun ranged attack: aim and shot motion with the gun in hand",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/rtcombat/ra-sheet.png, artifacts/rtcombat/ra3-sheet.png, artifacts/rtcombat/ra4-sheet.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun /ra on a Forest Hare: gun appears in the hands, aim pose held, server finish 5.4 s after the start (client log cat 12 then cat 2), then the weapon hides and the shot hits. Live reference run same day (pin 4cb22de, baseline, Surveyfour, Scarab Beetle, viewed from behind): aim pose held about 4 to 5 s, gun in hand at the draw, hidden afterwards. Camera angles differ and muzzle flash was not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun ranged attack: log lines and damage",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh80/nat-sh80 gun-after.png, gun-after2.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun hidden while idle",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.4",
+   "evidence": "artifacts/rtcombat/gun-idle3.png, artifacts/rtcombat/gun-run3.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun with Troll Gun: no gun model while idle or running, matching the reference hidden-while-idle frame (ref-sh80 gun-a.png, pin 4cb22de, baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own-claimed mob nameplate turns red after a ranged hit",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh80 gunrc, nat-sh80 gun-after2",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack on a distant target engages (stance, Locked tag, gauge)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.6",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2.png, pairs/ec1.png + notes.md",
+   "identity": "november",
+   "reason": "Same Carrion Worm at about 14 yalms: both engage at once with engaged stance, orange frame, Locked tag and gauge (Kuluu 16:42 build 27a2f450806fcb38). Kuluu's extra Engaged row belongs to kuluu-next-8gw8."
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack on a distant target: out-of-range log line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.12",
+   "evidence": "Paired trial 2026-11-23 (implement-c7a1-engage; reference pin 4cb22de baseline, sv3ref1114; Kuluu sv3nat1114; West Ronfaure, Carrion Worm 17186884 at ~14 y): both log 'Unable to see the Carrion Worm.' when facing away (reference seq 171/177, heading 0) and 'The Carrion Worm is out of range.' when facing it (reference seq 197, heading -1.08; Kuluu heading 26 vs bearing 24). Neither turns on /attack. Results on kuluu-next-f6s0.22.12; raw frames not retained. Survey w10 difference came from end headings. Engaged-menu and repeat interval: kuluu-next-f6s0.22.15",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Another player's engaged stance at a distance from the mob",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.6",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2-stance.png + notes.md",
+   "identity": "november",
+   "reason": "Both clients draw the other player in the engaged stance while both are engaged 14 yalms from the worm."
+  },
+  {
+   "family": "combat",
+   "scenario": "/check on a monster: difficulty and evasion/defence lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.26",
+   "evidence": "artifacts/1yjl.26-c7a1/t1 (cp2.png, events.jsonl); artifacts/parity-survey-61fc/g2/pairs/k0-crop.png, k2-crop.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.26, 571ebbed): Kuluu prints two lines with no level, e.g. 'The Huge Hornet seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.' and at Lv105 'seems incredibly tough.' / 'high evasion and defense.' — the reference wording and split (k0/k2). Mob differs (Huge Hornet vs Forest Hare); same message ids 170-178/712-715."
+  },
+  {
+   "family": "combat",
+   "scenario": "/check <t> on a monster: <t> resolves to the target",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.16",
+   "evidence": "artifacts/survey-unch94b/ref-target.png; artifacts/survey-unch94b/reference-chat.json; artifacts/survey-unch94b/kuluu-before.json; artifacts/survey-unch94b/kuluu-after.json; artifacts/survey-unch94b/events.jsonl; kuluu-next-1yjl.43",
+   "identity": "november",
+   "reason": "Paired November trial selected the same Orcish Grappler in both clients before /check <t>. Both produced the same too-weak and low-evasion/defense lines, and Kuluu retained the target afterward. This resolves the earlier command-error observation for this selected-monster fixture."
+  },
+  {
+   "family": "combat",
+   "scenario": "Disengage from the engaged command menu: stance, gauge and Target box return",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/m2-crop.png, artifacts/parity-survey-61fc/g2/pairs/m3.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "Both disengage at once: sheathed idle, gauge gone, Locked tag cleared. Kuluu's row lacks the submenu arrow (filed in kuluu-next-ptu4.7)."
+  },
+  {
+   "family": "combat",
+   "scenario": "/attackoff while engaged: stance, gauge and lock return",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.7",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/d5.png, artifacts/ptu47/b.png, artifacts/ptu47/e.png",
+   "identity": "november",
+   "reason": "After /attackoff both return to the idle stance, hide the gauge and show a plain Target box with no Locked tag. Kuluu re-trial on commit 067346fc (Shadenative, West Ronfaure, Orcish Fodder) against the stored reference frames; the lock returns on re-engage."
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster death: fall animation and fade-out of the corpse",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.8",
+   "evidence": "artifacts/ptu4.8-c7a1/r1 (reference rm-* burst), artifacts/ptu4.8-corpse2/a1 (Kuluu h-* burst, a1-burst-h.json timings), artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-22 after dd6f87a7: both collapse the hare and keep the corpse textured and opaque; reference fades alpha-only over ~1 s from ~16.4 s after the kill, Kuluu from ~15.6-16.1 s to gone by 17.0 s, both before the despawn. Within tolerance (hold +/-0.5 s, fade +/-0.35 s). Nameplate hide timing is tracked separately in ptu4.15."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell interrupted by movement: cast stops with no completion",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.18",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ic-ref.png, artifacts/parity-survey-61fc/g2/pairs/in-nat.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "WHM Reraise <me>, S held 1.2-1.5 s: casting pose stops in both and neither prints a completion or an interruption line (this LSB server sends none)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell interrupted by damage",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.18",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat-chatlog-magic.jsonl",
+   "identity": "november",
+   "reason": "Reraise under 600-point hits from Lv 150 mobs: no completion and no interruption line in either client."
+  },
+  {
+   "family": "combat",
+   "scenario": "Recast after an interrupted spell",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.18",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json",
+   "identity": "november",
+   "reason": "Both start the same spell again at once after the interruption."
+  },
+  {
+   "family": "combat",
+   "scenario": "/checkparam <me>: accuracy, attack, evasion and defence lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.26",
+   "evidence": "artifacts/1yjl.26-c7a1/t1 (cp2.png, events.jsonl); artifacts/parity-survey-61fc/g2/pairs/k3-crop.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.26, 571ebbed): '/checkparam <me>' prints the reference six lines in order ('<name>:', 'Average item level: N.', Primary/Auxiliary/Ranged 'Accuracy: N / ... Attack: N.', 'Evasion: N / Defense: N.'); values differ by character. Plain '/checkparam' checks self (unit test)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged idle stance between auto-attack swings",
+   "status": "different",
+   "bead": "kuluu-next-qt5o",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/e5-crop.png, artifacts/parity-survey-61fc/g2/ref1/sw-00.png, artifacts/parity-survey-61fc/g2/nat1/sw-00.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference holds a wide bent-knee battle stance; Kuluu stands upright with straight legs between swings."
+  },
+  {
+   "family": "combat",
+   "scenario": "Auto-attack swing cadence (hit lines per round)",
+   "status": "matched",
+   "bead": "kuluu-next-qt5o",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "Rounds are server-timed; both logs show the same hit and miss lines at the same rate for both characters."
+  },
+  {
+   "family": "combat",
+   "scenario": "Capacity point gain line ('<name> gains N capacity points.')",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-cp.json, artifacts/parity-survey-61fc/g2/nat-chatlog-cp.jsonl",
+   "identity": "november",
+   "reason": "WAR99 with key item 2544, Lv 125 kill: both 'gains 600 limit points.' and 'gains 379 capacity points.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Job point earned line ('<name> earns a job point! (Total: N)')",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/jp1-crop.png, artifacts/parity-survey-61fc/g2/ref-chatlog-cp.json",
+   "identity": "november",
+   "reason": "'!setcapacitypoints 29800' then a kill: both print 'earns a job point! (Total: 1)' for self and for the other player."
+  },
+  {
+   "family": "combat",
+   "scenario": "EXP chain bonus line ('EXP chain #N!')",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-chain.json, artifacts/parity-survey-61fc/g2/nat-chatlog-chain.jsonl",
+   "identity": "november",
+   "reason": "WAR5, two Lv 7 kills about 5 s apart: both 'EXP chain #1!' then '<name> gains 264 experience points.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Enemy casts a spell: 'starts casting' and 'casts' lines",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat1/events.jsonl, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "Both 'The Carrion Worm starts casting Stone.' then 'The Carrion Worm casts Stone.' / 'Surveythrr takes 0 points of damage.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Enemy casts a spell: casting effect on the mob",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.10",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ct-worm.png, artifacts/parity-survey-61fc/g2/ref1/ct-04.png, artifacts/parity-survey-61fc/g2/nat1/ct-06.png; Kuluu 1d297b98 artifacts/ptu4.10-c7a1/pair-ptu4.10-fitfactor.png, nat-n1-stone-sheet.png; reference draw-log readback in the ptu4.10 Bead",
+   "identity": "november",
+   "reason": "Within tolerance: re-trial 2026-11-23 after 26a94401 and 1d297b98. Kuluu draws tall cyan, blue and green streaks rising beside the casting worm with the reference length relative to the worm (model fit 0.76 read back from the reference draw matrices); interrupted casts let drawn streaks finish without new ones in both clients."
+  },
+  {
+   "family": "combat",
+   "scenario": "Enfeebling spell lands on a monster: effect line",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.9",
+   "evidence": "artifacts/trust-name-c7a1/e2/enfeeble-log.png, artifacts/trust-name-c7a1/e2/events.jsonl, artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-ptu4.9): Kuluu f780dad2 build, RDM99 Surveyfoun, South Gustaberg Tunnel Worm: 'Surveyfoun casts Gravity.' / 'The Tunnel Worm is weighed down.' and 'The Tunnel Worm is paralyzed.' as separate lines, the reference form recorded in g2 ref-chatlog-magic.json (pin 4cb22de, game 30261102_0, baseline). Different mob than the reference trial; message ids and wording are the scored contract."
+  },
+  {
+   "family": "combat",
+   "scenario": "Enfeebling spell resisted: resist line",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat-chatlog-magic.jsonl",
+   "identity": "november",
+   "reason": "Both '<caster> casts Gravity.' / 'The Forest Hare resists the spell.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gil dropped by a monster: 'obtains N gil' solo",
+   "status": "matched",
+   "bead": "kuluu-next-6asw",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-gil.json, artifacts/parity-survey-61fc/g2/nat-chatlog-gil.jsonl",
+   "identity": "november",
+   "reason": "Orcish Grappler kills: both '<name> obtains 3 gil.' after the defeat line; neither shows the other player's gil line."
+  },
+  {
+   "family": "combat",
+   "scenario": "Gil dropped by a monster: 'obtains N gil' in a party",
+   "status": "matched",
+   "bead": "kuluu-next-6asw",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-gil.json, artifacts/parity-survey-61fc/g2/nat-chatlog-gil.jsonl",
+   "identity": "november",
+   "reason": "Party kill of an Orcish Fodder by the reference member: each client prints its own '<name> obtains 5 gil.' after the defeat line."
+  },
+  {
+   "family": "combat",
+   "scenario": "Shadow-absorbed line ('1 of <name>'s shadows absorbs the damage and disappears.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-shadows.json, artifacts/parity-survey-61fc/g2/nat-chatlog-shadows.jsonl",
+   "identity": "november",
+   "reason": "Same text in both for both characters; Kuluu colour is covered by kuluu-next-ynvc."
+  },
+  {
+   "family": "combat",
+   "scenario": "Counter line ('The <mob>'s attack is countered by <name>. The <mob> takes N points of damage.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl",
+   "identity": "november",
+   "reason": "Same text in both, including the server's '1 points'."
+  },
+  {
+   "family": "combat",
+   "scenario": "Parry line ('<name> parries the <mob>'s attack with his weapon.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl",
+   "identity": "november",
+   "reason": "Same text in both (PLD99, Bronze Sword, INQUARTATA mod)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Evasion line ('The <mob> misses <name>.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl",
+   "identity": "november",
+   "reason": "Same text in both."
+  },
+  {
+   "scenario": "Shield block and guard presentation",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.13",
+   "reason": "Within tolerance: re-trial 2026-11-23 after 426278d4. On Block results the Kuluu defender plays the guard pose (gdm?), pulling the shield across the body for about 0.3-0.4 s and returning to stance, with the impact spark and burst on top, as in the reference. The waist bend reads weaker from the side camera than in the reference rear-oblique view. Guard (hand-to-hand, same gd pose by data) and Parry not sampled live.",
+   "evidence": "artifacts/parity-survey-e366/g16 (reference r1/bi-*, r1/bt-*; 4cb22de baseline settings match); artifacts/ptu4.13-c7a1/n1/bk1-*, bk2-*, pair-block-reaction.png (Kuluu 426278d4)",
+   "family": "combat",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusal: insufficient MP",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.35",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/mp4-crop.png, artifacts/parity-survey-61fc/g2/pairs/mp6-crop.png",
+   "identity": "november",
+   "reason": "Both '<name> does not have enough MP to cast Cure.' (colour per kuluu-next-ynvc)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusal: recast or casting not ready",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.35",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/rc1-crop.png, artifacts/parity-survey-61fc/g2/pairs/rc3-crop.png",
+   "identity": "november",
+   "reason": "Both 'Unable to cast spells at this time.' for an immediate repeat Cure."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusal: target out of range",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.35",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/rg3-crop.png",
+   "identity": "november",
+   "reason": "Both 'The <mob> is out of range.' / 'Unable to cast Dia.' at 30-35 yalms; reference pink, Kuluu yellow (kuluu-next-ynvc)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Switch battle target while engaged (Switch Target and Tab to a second mob)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/s4.png, artifacts/parity-survey-61fc/g2/pairs/s5.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
+   "reason": "Both enter sub-target selection, Tab picks another mob, Enter moves the lock and Target box to it and turns the camera. The menu state after the switch is scored separately (row \"Engaged command menu stays open after Switch Target moves the lock\")."
+  },
+  {
+   "family": "combat",
+   "scenario": "Attack swing: torso and leg motion during the strike",
+   "status": "different",
+   "bead": "kuluu-next-qt5o",
+   "evidence": "artifacts/parity-survey-e366/g1/swing-sheet-ref1.png, swing-sheet-nat1.png (from artifacts/parity-survey-61fc/g2/ref1,nat1 sw-00..09); comment on kuluu-next-qt5o 2026-11-17",
+   "reason": "Frame comparison of the g2 swing bursts: reference shows arm and shoulder motion with the torso turning in a bent-knee stance across ten frames; Kuluu torso, legs and held item stay near-identical with no strike motion visible. Camera framing differs, so only motion is compared; the hit frame was not isolated.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill refused for insufficient TP ('<name> does not have enough TP.')",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.1",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Both print the line in yellow at 0 TP.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill learned line ('<name> learns \"Spirits Within\"!')",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.1",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Both print the learn line after !setskill sword 175.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Additional effect damage line ('Additional effect: The <mob> takes N additional points of damage.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Enfire staged; same line in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Spikes damage line ('<name>'s spikes deal N points of damage to the <mob>.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Blaze Spikes staged; same line in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Drain spell lines ('<name> casts Drain.' / 'N HP drained from the <mob>.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Same two lines in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Block and guard battle lines (no distinct line for a blocked or guarded hit)",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Kuluu events show Block and Guard resolutions; both clients print the ordinary hit line for them.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Steal success and failure lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Both print 'uses Steal.' then the steal line with a green item name, and 'fails to steal from the <mob>.' after a recast reset.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Sneak Attack use line ('<name> uses Sneak Attack.')",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Same line in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Dual wield: second weapon in the Sub slot with /equip sub",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.44",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "NIN reference equips the second Bronze Knife in Sub with two 'Equipment changed.' lines; Kuluu /equip sub does nothing. Related: offhand model range rule kuluu-next-f6s0.19.1 (A-C2: November build has the range rule; Kuluu retail-2026-11 profile disables it).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Dual wield: refusal lines without the trait",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.44",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "WAR reference prints 'You need the Dual Wield ability to equip that as a sub-weapon.' and 'You were unable to change your equipped items.'; Kuluu prints nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Capture image with an equipped Soultrapper",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.45",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference prints 'uses a Soultrapper.' and 'has successfully recorded the target's image onto a soul plate.'; Kuluu /item sends nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Natural defeat below the level threshold: 'falls to level' line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Both print 'was defeated by' and 'falls to level 49.' with no EXP-loss line for both characters.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat line order against the killing hit",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.12",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference prints the defeat line before the killing hit line; Kuluu prints the hit line first.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell learning refusal: scroll for a wrong job or too low a level",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h05-spell-learn-refusals",
+   "identity": "november",
+   "reason": "Scroll of Cure IV as WAR99/MNK49 and as WHM10: both print 'You cannot learn Cure IV. You do not meet the job or level requirements.' The already-known case was not run.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Aspir lines ('<name> casts Aspir.' / 'N MP drained from the <mob>.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-j-spells",
+   "identity": "november",
+   "reason": "Mob MP 300, caster MP 10: same cast and drain lines in both.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Absorb-STR line ('The <mob>'s STR is drained.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-j-spells",
+   "identity": "november",
+   "reason": "Same line in both. Absorb-TP outcomes diverged and are unpaired.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Trick Attack behind a party member: use, critical and damage lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-k-thf",
+   "identity": "november",
+   "reason": "Both print 'uses Trick Attack.', 'scores a critical hit!' and 'The Forest Hare takes N points of damage.' in that order (715/736). Line colour is kuluu-next-ynvc.",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "Sneak Attack from behind: critical and damage lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-k-thf",
+   "identity": "november",
+   "reason": "Both print 'uses Sneak Attack.', then the critical and damage lines (745/752).",
+   "reason_class": null
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack <stnpc> while engaged opens the Switch Target selection with its help line",
+   "status": "matched",
+   "evidence": "docs/engaged-attack-subtarget-observations-20261202.json checks and kuluu_paired (reference 4cb22de baseline, game 30261102_0; Kuluu sha256 30d94237 and 5d63a22e; 2026-12-02 implement-f472)",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.19"
+  },
+  {
+   "family": "combat",
+   "scenario": "Solo melee kill log colours: defeat (36) yellow, own experience (131) and level-up (121) white, in that order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "Reference artifacts/w39/ref/d-16.png (implement-cf72-w39, pin 4cb22de baseline, game 30261102_0); Kuluu artifacts/implement-9367-wf/a4.png (target/debug/kuluu built at a25397ab, contains a841184b; minimal-ui 30 FPS; Shadenative WAR5 kills Wild Rabbit in West Ronfaure, 2026-12-01)",
+   "identity": "november",
+   "reason": "Both clients print defeat in yellow, then experience and level-up in white, in the same order. One paired trial; brightest-pixel samples within antialiasing. Banner timing, AoE, spells and weapon skills are not covered."
+  },
+  {
+   "family": "combat",
+   "scenario": "Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
+   "status": "matched",
+   "bead": "kuluu-next-l7o5",
+   "evidence": "docs/typed-attack-verification-20261202.json, West Ronfaure case, accepted Commands and bare disengage. Original November baseline and Kuluu 1e1d88bf.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Tab while engaged with no sub-target open keeps the battle target and the Locked tag",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case tab-while-engaged; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Both clients keep mob A after repeated Tab while Locked; Kuluu world_input selected_entity stays on A, the reference target bar stays on the red engaged mob.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
+   "status": "different",
+   "bead": "kuluu-next-uttd",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case attack-second-mob-substarget; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts sub-target selection from the typed /target <stnpc>, Tab cycles it, and /attack <t> and bare /attack print the refusal in log mode 123 while the engagement on A continues. Kuluu '/target <stnpc>' does nothing, so no sub-target exists and the typed second-mob route cannot be reached.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19.3",
+   "evidence": "docs/typed-attack-verification-20261202.json, West Ronfaure case, accepted Commands and bare disengage. Original November baseline and Kuluu 1e1d88bf.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged command menu stays open after Switch Target moves the lock",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.19.5",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md lines 38-39; pairs/s4.png, s5.png",
+   "identity": "november",
+   "reason": "Reference keeps the engaged command menu open after Switch Target, Tab, Enter; the November Kuluu build showed no menu. Split from the switch-target row by survey-485f on 2026-12-02 (A-C1 audit flag). kuluu-next-l7o5 later added the menu; re-trial needed."
+  },
+  {
+   "family": "combat",
+   "scenario": "Ballista: battle messages 124, 399 and 65, self and other (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.16",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S9a (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ballista: battle message 133 with no ability name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.18",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S9b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints an empty ability name; Kuluu prints \"ability #1\", a debug fallback."
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee critical hit flash on the target (hi14 g140): crossed hoops, streaks and star core",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_melee_crit_flash_hi14_g140; artifacts/survey-485f/w50/small/r_c2_crit.png, artifacts/survey-485f/w50/small/k_m5_crit.png, artifacts/survey-485f/w50/small/k_crit_full.png",
+   "reason_class": "needs-fix",
+   "reason": "Hoop shape, white streaks, motion and one-frame lifetime match. Kuluu lacks the bright blue-white star core, and its contact dots are pink where the reference dots are yellow.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Player normal melee hit spark (hit1 g010) on the target: yellow dots then blue-white star burst",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010; artifacts/survey-485f/w50/ref/A_melee1 f050-f053; artifacts/survey-hit1/pair_hit1.png; artifacts/survey-hit1/cap4/kuluu f302-f311",
+   "reason": "Both draw yellow dots, then a cyan glow with a white star and radial streaks for about 0.2 s, then fading dots. Kuluu hit a Goblin Butcher with no weapon; the reference hit a Mad Sheep with a sword.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Mob melee hit spark on the player: core flash, red-orange burst, magenta smoke",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_mob_hit_on_player; artifacts/survey-485f/w50/small/r_crit_pre.png, artifacts/survey-485f/w50/small/k_m5_hit1.png",
+   "reason": "Both draw a yellow core flash, a red-orange burst with radial streaks and sparks, and fading magenta smoke for about 1 s.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: logging (turn, hatchet drawn, chop motion)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns, draws the hatchet and chops for about 2 s; Kuluu accepts the trade but plays no turn, tool or motion (event session closes at once). Regression against the 2026-11-12 native trial.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: excavation (pickaxe drawn, dig motion)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference crouches and digs with a pickaxe; Kuluu accepts the trade and plays no motion.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: harvesting (turn, sickle drawn, cut motion)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns and cuts with the sickle for about 2.4 s; Kuluu accepts the trade and stays idle for 8 s.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the Cornette raised to the mouth during Valor Minuet; Kuluu raises the hands with no instrument drawn, and the dagger stays at the hip.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.14",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case b; artifacts/survey-485f/w63/ref/p3_r, kuluu/p2_k",
+   "reason": "Caster plays shot and burst, target plays the sparkle, in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "COR Light Shot while sheathed: main and sub weapons stay on the hips (0x75 engaged-only hide gate false)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "docs/combat-weapon-hide-paired-observations-20261203.json case_A_sheathed (survey-19ec-cor1, 2026-12-03)",
+   "identity": "november",
+   "reason": "Both clients keep the two swords on the hips through the card and shot and show the gun in the hand during the action. Kuluu draws a stronger flash; that is a separate effect row."
+  },
+  {
+   "family": "combat",
+   "scenario": "COR Light Shot while engaged: main and sub weapons hidden during the action (0x75 duration-0 hide, return timing)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged (survey-19ec-cor1, 2026-12-03)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the drawn swords at the start of the action and returns them about 3.5 s later, after the shot and recoil. Kuluu hides them at about the same start but returns them after about 1.8 s, while the card flash still plays. Capture rates were 22 fps (reference) and 9 fps (Kuluu), so times are good to about 0.2 s."
+  },
+  {
+   "family": "combat",
+   "scenario": "GM !givexp level-up to 99: banner arrival after the command",
+   "status": "different",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.levelup; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "The banner and sparkles look the same. The reference shows them about 9 s after the command (the attains-level chat line also arrives late). Kuluu shows them within about 1 s. Cause unknown. Three runs agree.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w67), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus patches), Kuluu target/debug/kuluu saved graphics profile, game 30261102_0; docs/lock-hold-w67-paired-observations-20261202.json; frames under artifacts/survey-f8a8-w67/ (git-ignored). case G1 (La Theine Plateau, engaged COR 99/NIN 49, Troll Gun, Mad Sheep, 25 fps window capture); sheet-g1-ref-hands2.png, sheet-g1-kuluu-hands.png.",
+   "reason_class": "needs-fix",
+   "reason": "Both clients restore the swords, so the hide is not permanent in either. Reference hides them about 1.9 s to 5.0 s after the order, with the gun shown 2.5 s to 4.5 s, so the swords return after the gun is gone. Kuluu hides them 0.75 s to about 3.3 s and the swords reappear while the gun is still in hand. Hide span is about 3.1 s against 2.6 s.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Hot Shot weaponskill: the gun appears about 0.5 s after the swords hide (0x75 slot-2 stage, 15 routine frames at the reference time scale)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w79), xi-trial pair jwref1102/jwnat1102 (chars 7 reference, 8 Kuluu), reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu (2026-12-02 build) saved graphics profile, game 30261102_0; docs/hotshot-slot2-timescale-paired-w79-20261203.json; frames under artifacts/survey-f8a8-w79/ (git-ignored). 3 runs per client, window capture requested at 60 fps (reference achieved 29-30 fps because baseline paces the game at 30, Kuluu 44-45 fps).",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the gun 0.47 to 0.60 s (mean 0.55 s) after the swords vanish, as 15 routine frames at 30 FPS. Kuluu shows the gun 0.04 to 0.08 s after (mean 0.05 s), within 1 to 2 frames. Needs-fix on kuluu-next-dwfc.4.13: hide the slot at stage start and show at expiry for a timed value-0 stage.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle message actor name: no article before a proper-name mob",
+   "status": "different",
+   "bead": "kuluu-next-zdd.124",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M2, M3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference writes 'Cerane I Virgaut readies Vorpal Blade.'; Kuluu writes 'The Cerane I Virgaut ...'.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "scenario": "Motion stage clip mode and loop count: injected NPC walk clip on direction change (wlk0 second half, loop limit 1)",
+   "status": "different",
+   "bead": "kuluu-next-1wdz",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays wlk0 with clip_mode second_half and loop limit 1 on each dir change; Kuluu plays idl0 only."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "scenario": "Motion stage loop count: idle eye blink layer (eye3, loop limit 1)",
+   "status": "different",
+   "bead": "kuluu-next-ji98",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts eye3 with loop limit 1 about every 3 to 4 s; Kuluu has no eye3 layer."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "scenario": "Motion stage loop count: idle clip loops without limit (idl0 period about 2 s)",
+   "status": "matched",
+   "bead": "kuluu-next-4kep",
+   "notes": "Both clients loop idl0 with no limit about every 2 s (reference 1.95 s, Kuluu 2.0 s); frame units differ (24 vs 60 extent) but the period agrees."
+  }
+ ]
+}

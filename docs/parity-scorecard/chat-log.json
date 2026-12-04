@@ -1,0 +1,20 @@
+{
+ "rows": [
+  {
+   "family": "chat-log",
+   "scenario": "GM grant of twelve pickaxes: plural item name",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.47",
+   "evidence": "Reference frame artifacts/parity-survey-20261111/ref-sh23/m2.png (baseline, game 30261102_0, ref pin 4cb22de1; FFXiMain.dll SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb). Kuluu re-trial recorded in kuluu-next-zdd.47 close record: 2026-11-26, target/idx-implement-c5a1/debug/kuluu from commit 173b3998, baseline menu/minimal-ui, Surveynat in West Ronfaure; output 'You obtain 12 pickaxes!' with item span. At commit 173b3998, kuluu-render/src/hud/chat_panel.rs::span_color maps ChatSpanKind::Item to the same green used by the paired pre-fix Kuluu frame nat-sh23/m2.png. Fresh Kuluu frame was blank on this host.",
+   "identity": "november"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Obtained key item line: name case and colour",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-b, mq-d ; Kuluu re-trial 2026-11-24 artifacts/0x8c.1-c7a1/r2 (ki-2544, azette) at ec09180f",
+   "identity": "november"
+  }
+ ]
+}

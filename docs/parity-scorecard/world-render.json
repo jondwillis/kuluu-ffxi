@@ -1,0 +1,2330 @@
+{
+ "rows": [
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes: vegetation deforms during a stationary view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.60",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/temporal-difference.json",
+   "reason_class": "needs-fix",
+   "reason": "Two identified hillside meshes changed visibly in the reference. The same regions stayed still in Kuluu during the paired stationary shot.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.61",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/water-and-control-regions.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference surf moved across the shore. The same Kuluu patch stayed nearly still. The cliff control stayed still in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Raptor mount model and rider appearance",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json raptor_mount; artifacts/survey-8409-a/mount/crop-raptor.png, pair-raptor.png",
+   "identity": "november",
+   "reason": "2026-11-28 matched current-source pair: own Raptor model, colouring, wings, tail, seat and rider posture agree within 0.9; only camera distance differs. Other players' Raptor drawn as a chocobo in Kuluu is a separate difference (kuluu-next-fk50.49)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift: gate blocks until the deck arrives, boarding and descent rate",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; position log, 1.5 units/s in both",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather particles: rain (forced)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p07-rainfield-crop.png",
+   "identity": "november",
+   "reason": " FM-C2: confirm the rain generators use no 0x07 rotation and no 0x06 base radius (dwfc.5.4)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather particles: snow and Blizzards",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.84",
+   "evidence": "Same-time paired session 2026-11-30 (implement-3cb8-w29): reference pin 4cb22de1 app 34e15b01 baseline, Kuluu 081ae20e (ae9223a0, merged aa5ba516), zone 111 r16 pose, 6 paired cycles at offsets 7/17/21/11/5/22, 18 settled bursts; artifacts/fk50-w29/ (score-w1c0-w2c.json, drift-pooled.json); snow drift artifacts/fk50-w25/drift/",
+   "reason": "Paired re-trial: pooled settled p90 0.397 vs 0.413 (0.96x, bootstrap 0.90-1.04), median 0.156 vs 0.176 (0.89x, bootstrap 0.74-1.01, Kuluu the weaker side), colour within 3 levels and snow min within 3 levels in every cycle; snow drift within 5 deg of r26 at five yaws; Blizzards flake flow follows the reference rule as often as the reference does in the same session (share within 20 deg 0.52-0.57 vs 0.50-0.66). | FM-C3 2026-12-02: snow is batched (0x56); the sec3 0x2C factor and eased 0x2D alpha may apply (dwfc.5.7, dwfc.5.12); unchecked.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night street lamps and distance haze in Northern San d'Oria",
+   "status": "different",
+   "bead": "kuluu-next-45l.4",
+   "evidence": "Paired re-trial implement-6500-r18, 2026-11-29: reference 4cb22de1 baseline, Kuluu 8cda1958 (e1aa237f), plaza pose at Vana 20:00-20:03, weather 1 in both (artifacts/45l-r18/pairs/p-seq-02.png, measure-out.json; comment on kuluu-next-45l). Earlier: survey trials ref-sh2 and nat-sh2, 2026-11-12.",
+   "reason_class": "needs-fix",
+   "reason": "Lamp halos are now close to the reference size and the near ground matches. Distant plaza walls keep a warm cast in Kuluu (red +13%, mean +7-10%), and the right lamp glow reaches about 8 px further over sky (follow-up kuluu-next-45l.4).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
+   "status": "different",
+   "bead": "kuluu-next-45l.4",
+   "evidence": "Paired re-trial implement-6500-r18, 2026-11-29: reference 4cb22de1 baseline, Kuluu 8cda1958 (e1aa237f), tunnel pose at Vana 20:08-20:12, weather 1 in both (artifacts/45l-r18/pairs/t-seq-02.png, t-lamps-crop.png, measure-out.json; comment on kuluu-next-45l). Earlier: survey trials ref-sh4 and nat-sh4, 2026-11-12.",
+   "reason_class": "needs-fix",
+   "reason": "The halo discs are gone and the lantern pane layout matches. Pillar light pools are 13-23% dimmer, cut glow sprites show straight-edged wedges, the lantern body tapers with a black housing, the glass is 12-30% dimmer and its flicker is about half the reference amplitude (follow-ups kuluu-next-45l.4 and kuluu-next-45l.5).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Harbour water colour, opacity and surface ripple texture scale",
+   "status": "matched",
+   "bead": "kuluu-next-7nw4",
+   "evidence": "docs/port-water-paired-observations-20261201.json, samples midday, d1636, d1818 and d1927",
+   "reason": "Both clients show dark teal water without a visible seabed. The median ripple periods agree within one pixel at four weather-matched dock captures.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky and ground brightness outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build",
+   "identity": "november",
+   "reason": " EN-C2: this 2026-11-13 match has no recorded scenario; the later Selbina night brightness row differs (rq2o). Re-trial with a recorded zone and time when rq2o lands."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dusk sky colour",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f19-f25 at 18:15 to 18:50 game time",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shallow-water ripple ring at a standing character's feet",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.5",
+   "evidence": "Reference ref-sh22 f26-f32; Kuluu d2716c5d artifacts/f6s0.29.5-c7a1/k2/stand-00..09.png, sand.png, surf-again.png, zoned.png, pair-ripple.png",
+   "reason": "Re-trial 2026-11-23 after d2716c5d in the Selbina surf: Kuluu draws concentric ripple rings at the feet, 2-3 in flight and repeating, with the reference size and cadence; none on dry sand or after zoning. Water tint and camera angle differ and belong to other rows.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone-in at a below-ground position lands on the floor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.33",
+   "evidence": "Survey trials ref-sh22, nat-sh22, ref-sh23 and nat-sh23, 2026-11-13; pairs f8-f15 and z2 (kuluu-next-f6s0.33) Re-trial 2026-12-01 (implement-cf72): Kuluu 7bd319c2 plus test 524a0677, game 30261102_0, minimal-ui, '!pos -181 1 -131.6 2'; artifacts/w40/t33a (01-03.png, q1-q3.json) against pairs f8-f15 and z2.",
+   "reason": "After the GM move to Carpenters' Landing both clients draw terrain, sky and water and stand on the ground. Kuluu holds the seed height until collision loads, then settles at z -1.95; the reference settled at -1.2 at a slightly different x in the older pair.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dawn sky colour",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lamp glow shape at dusk",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.7",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; star flare in the reference, round halo and dark lantern in Kuluu (kuluu-next-f6s0.31)",
+   "reason_class": "needs-fix",
+   "reason": "Reference lamps at dusk show lit lantern faces with star flares; Kuluu draws dark lanterns with round halos.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines floor tone at (H-11)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.34",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pairs m2 and m5 (kuluu-next-f6s0.34) Re-trial 2026-12-01 (implement-cf72): Kuluu main 7bd319c2, game 30261102_0, minimal-ui and empty-HOME saved profile, zone 172 pos (-88.42, 6.95, -347.63) rot 131; artifacts/w40/t34a, t34b (current) and t34c (5bc3e44c, orange) against ref-sh23/m2.png.",
+   "reason": "At the same Zeruhn Mines pose both clients draw the raised floor area dark brown like the surrounding rock. The orange patch is present in a Nov 13 build (5bc3e44c) and gone on current main; the fixing commit is not bisected.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Promathia zones draw: Carpenters' Landing, Tavnazian Safehold, Bibiki Bay, Lufaise Meadows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build; sheet zcop and pair z2",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky and ground tone",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2",
+   "identity": "november",
+   "reason": " EN-C2: this 2026-11-13 match has no recorded scenario; the later Selbina night brightness row differs (rq2o). Re-trial with a recorded zone and time when rq2o lands. | FM-C3 2026-12-02: sun and sky generators use eased time-of-day tracks (dwfc.5.12); re-trial after it lands."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ferry drawn at the Selbina dock",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Idle pose of another player after fishing and re-zone",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.6",
+   "evidence": "artifacts/f6s0.29.6-c7a1/paired-edge-lean-sheet.png (reference 4cb22de baseline r1/r-a1, r-cam-r300, r-cam-r600 vs Kuluu e534a590 k2/k-a1, k-cam-r300, k-cam-r600)",
+   "reason": "Re-trial 2026-11-23: with matched roles and camera angles both clients draw the other player upright at screen centre and with the same perspective lean near the screen edge. The earlier difference compared a Kuluu edge view with a reference centre view.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lantern glow in Zeruhn Mines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.7",
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; artifacts/parity-survey-20261111/pairs/g6.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws wall lanterns with a small glow; Kuluu draws a large solid orange disc behind each lantern.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Door opens, shows the far side and closes after about 7 seconds",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; sheet door2",
+   "identity": "november",
+   "reason": " EN-C2: scope is a server-driven door only; event-opened doors are a separate census gap (dwfc.8.5)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba ambient brightness at dawn",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.1",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
+   "reason": "Within tolerance: with matched position and Kuluu on preset Low, scene mean luma is 57.7 vs 56.7 at 9:20 and 31.8 vs 34.7 at 6:20 (reference vs Kuluu).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift: standing height on the deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; -9.98 vs -9.40; pairs/el-l",
+   "reason_class": "needs-fix",
+   "reason": "Reference stands on the lift deck (height -9.98); Kuluu stands 0.6 lower (-9.40), sunk to the waist in the deck. | FM-C4 2026-12-02: this row does not test 0x1D travel time.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift: other player drawn on the deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the other player on the deck with only the head above the planks; the reference draws the player standing on the deck.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Switch-operated lift: deck position at rest and travel direction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.5",
+   "evidence": "kuluu-next-f6s0.31.5 close note, artifacts/f6s0.31.5/; docs/lift-observations.md; artifacts/parity-survey-e366/g11/n1/a1.png, b3.png",
+   "reason": "Rule (bind by server label) was verified paired at Palborough in the owning Bead (reference stands on the deck at the upper landing, same empty shaft after a pull to 10; mv01 within 1 s). Today Kuluu at Fort Ghelsba applies the same rule: deck at the rest end and leaves on the pull. Palborough itself not re-driven today; gate timing is kuluu-next-f6s0.31.8.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks: ground effect patch and smoke columns",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; crops of el-c",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws an opaque black and violet rectangle under the lower-floor apparatus and tall pale smoke columns in the upper hall; the reference shows neither.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Home point crystal translucency and base effect",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "ref-sh92/nat-sh92 pairs/wp-after.png: both draw a translucent blue crystal with a glowing base effect; Kuluu sparkles slightly brighter",
+   "identity": "november",
+   "reason": "FX-C2 (2026-12-02): matched without a recorded Bead or Kuluu build. Re-trial with the 'Home Point crystal drawn see-through' row, since 81736803 changed particle-mesh handling; owner f6s0.20.18."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba lift: deck position at rest and after a lever pull",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.5",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/a1.png, b3.png; reference artifacts/parity-survey-61fc/w10 pairs/lift-seq.png, w12/notes.md",
+   "identity": "november",
+   "reason": "Fort Ghelsba at 0.86 -28 98: Kuluu draws the deck at the bottom with the player on it at -28.00 (reference -28.01); after the lower-lever pull the deck leaves and an empty spiked pit shows, as in reference lv10/lv13. Opposite-end inversion is gone. Not scored: the upper-lever return, and spawn at 3.9 -46 98 lands at -25.8 instead of -28.01 (folded into f6s0.31.8)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba lift lever: Enter pulls it directly",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/lv10.png, pairs/lv12.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference pulls the lever on Enter; Kuluu opens a one-row 'Open' menu first."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba lift: ride on the deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.8",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/b3.png; bd comment on kuluu-next-f6s0.31.8; reference w12/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "After the lever pull the deck now travels but Kuluu does not carry the player: pose stays at -28.00 for 33 s while the reference carries it to -52.19. Deck phase is fixed; the ride is still open under the follow-up Bead."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lever reach: Elevator Lever pulled from about 5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.6",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/fg5.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Target out of range.' where the reference pulls the lever"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks timed lift: ride heights and leg timing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "artifacts/parity-survey-61fc/w12/mw1.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift ride: camera keeps the chase view at the top stop",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/lift-metalworks-sheet.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu camera ends under the deck at the top stop and on departure"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift ride: other player drawn on the moving deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/lwr6.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the other player below the deck during travel"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Wall lamp glow size, edge and clipping at night",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.7",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58, Kuluu build 29e27e452c081f50; pairs/wx-a, wx-c",
+   "reason_class": "needs-fix",
+   "reason": "Reference wall lamps have a lit lantern face and a small soft light pool; Kuluu draws glow discs about six lamp heights wide with square texels and straight cut edges.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Squall: dark cloud sky after a weather change",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58; pairs/wx-d; GM weather command",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Other players drawn with their race, face, hair and equipped gear",
+   "status": "matched",
+   "bead": "kuluu-next-r2sp",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e4 (pairs/players-crop.png, nat1/rot1.png, pairs/pc5_64304.png)",
+   "identity": "november-instrumented-audio",
+   "reason": "Hume male race, face, hair and starter gear drawn alike in both; Elvaan armoured NPC alike"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Forced remote player zone-out: nameplate disappears before the model",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.75",
+   "evidence": "artifacts/survey-c8a2/wc/MANIFEST.json, ref-summary.txt, summary.json (ref/z1-z4, kul/k1-k3 analysis.txt); prior docs/remote-departure-nameplate-observations-20261129.json",
+   "identity": "november",
+   "reason": "Paired per-frame trial 2026-11-30 (survey-c8a2-wc). Reference baseline: 0x00D despawn in frame N, plate gone at N+1, model at N+2, no fade (4 of 4 runs). Kuluu 22d82199 (sha256 3167e954...): entity_removed in frame N, plate and model both gone at N+1, no fade (3 clean runs). Both remove each element within one frame of the packet; the reference's one-frame (~33 ms) plate-before-model lead is inside the 0.9 presentation tolerance. Host load limited Kuluu to ~18-20 FPS, so only frame order was compared. Logout, distant, targeted and other actor types are separate rows."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather change during play: transition between weathers",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.65",
+   "evidence": "artifacts/retrial-wr-6500/mid-sandstorm-sheet.png, artifacts/retrial-wr-6500/dawn-sandstorm-sheet.png (paired live trial 2026-11-28, implement-6500-r6); re-trial 2026-11-28 implement-6500: reference artifacts/fk50.65-r7/ref/ss10.png, ss30.png (canyon 260.09, 7.99, 320.454, Sand Storm, pin 4cb22de1 baseline); Kuluu artifacts/fk50.52-6500/g65/canyon-sand12.png, canyon-sand30-*.png (commit 2435c9fd tree, saved graphics); pair artifacts/fk50.64-6500/canyon-ss30-pair.png",
+   "identity": "november-instrumented-audio",
+   "reason": "2026-11-28 re-trial after kuluu-next-fk50.65 (place-code shelter gate): at the canyon fixture neither client draws a sheet under Sand Storm at 12 s and 30 s. Matched. Sheet strength where it does draw (open sky) is not scored here; Blizzards strength is kuluu-next-fk50.64. EN-C2: scope is the weather particle transition; lens flare, tint, fog and star dome during the transition stay open under 67jg."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals: sand storm",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.65",
+   "evidence": "artifacts/retrial-wr-6500/dawn-710-pair.png, artifacts/retrial-wr-6500/mid-ss60-pair.png (paired live trial 2026-11-28, implement-6500-r6); re-trial 2026-11-28 implement-6500: reference artifacts/fk50.65-r7/ref/ss10.png, ss30.png (canyon 260.09, 7.99, 320.454, Sand Storm, pin 4cb22de1 baseline); Kuluu artifacts/fk50.52-6500/g65/canyon-sand12.png, canyon-sand30-*.png (commit 2435c9fd tree, saved graphics); pair artifacts/fk50.64-6500/canyon-ss30-pair.png",
+   "identity": "november-instrumented-audio",
+   "reason": "2026-11-28 re-trial after kuluu-next-fk50.65 (place-code shelter gate): at the canyon fixture neither client draws a sheet under Sand Storm at 12 s and 30 s. Matched. Sheet strength where it does draw (open sky) is not scored here; Blizzards strength is kuluu-next-fk50.64."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals: heat wave",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.9",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wxid5_66239.png); artifacts/fk50.9-c7a1/ref (reference frames and draw logs), after-day-heat-sheet.png, after-rezone-sheet.png (Kuluu e7c3689c)",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-23 after e7c3689c: in Eastern Altepa Heat Wave neither client draws a visible effect (the haze mesh is a distortion-model element the reference never plain-draws), including at the midday alpha peak and after a re-zone."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals: wind, gales and dust storm (Eastern Altepa canyon)",
+   "status": "matched",
+   "bead": "kuluu-next-67jg",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wx-cycle-sheet.png)",
+   "identity": "november-instrumented-audio",
+   "reason": "No visible scene effect in either client at the same spot; only the weather indicator changes"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Thunderstorms weather indicator while the weather is thunderstorms",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "artifacts/parity-survey-61fc/g6/tb-crop.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "!setweather 15: reference shows the thunderstorm icon above the compass with no text; Kuluu shows the icon plus the word Thunderstorms in a chip beside the clock."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Thunderstorm lightning flash and aurora sky",
+   "status": "matched",
+   "bead": "kuluu-next-67jg",
+   "evidence": "artifacts/parity-survey-e366/g9 (w15-sheet.png, w15c-sheet.png, w16-sheet.png, r1/effective-settings.json match=true)",
+   "reason": "Paired La Theine trial with the sky filling the frame (Up key tilts both cameras alike). Thunderstorm (!setweather 15) and aurora (!setweather 16) skies, rain and weather icons match in look. 60 s bursts (160 reference, 300 Kuluu frames) show no lightning flash in either; the flash, if it exists in the reference, stayed unobserved on both sides. Kuluu shows the weather name beside the icon, reference only the icon (separate HUD row).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.69",
+   "evidence": "docs/thunder-lightning-paired-observations-20261129.json (artifacts/fk50.69-r30); docs/particle-mesh-lookup-order-observations-20261129.json",
+   "identity": "november",
+   "reason": "Paired capture in zone 127 at (-270.985, -19.557, 63.525), Kuluu a0df8403: both bind D3m f_qu/effe/zcry/ligh for thdr/lig1. The reference places lig1 elements 316-326 units from the eye and draws no visible pixels from them; Kuluu shows no lig1-length event either. Visible bolts are thd1 in both, alike in shape, colour, duration (about 0.3 s) and rate (3.4 s vs about 3.3 s)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: black magic (Stone)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.16",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/stone-aura-crop.png); Kuluu 26a94401 artifacts/ptu4.12-c7a1/pair-ptu4.12-final.png",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "reason": "Re-trial 2026-11-23 after 26a94401: Kuluu now draws the tall translucent column into the arms-out pose with matching shape and placement. Still different: the column is golden and more saturated where the reference is yellow-green (tracked in kuluu-next-ptu4.16)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: white magic (Cure)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png",
+   "identity": "november",
+   "reason": "Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families: idle pose and model (hare, scarab beetle, orc, chocobo)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e3 (pairs/mob0_67190.png, eng3_66877.png, wxsky_66479.png)",
+   "identity": "november-instrumented-audio",
+   "reason": "Same models and idle stance in both views"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations",
+   "status": "matched",
+   "bead": "kuluu-next-fk50",
+   "evidence": "artifacts/parity-survey-e366/g16 (pair-walk.png, pair-footkick.png, r1-ba/bsp-sheet.png, n1-ba/bsp-sheet.png)",
+   "reason": "Forest Hare and Scarab Beetle sampled in both clients: walk gait, melee lunge or rear-up, Foot Kick (257) and Rhino Attack (340) match in motion, order and duration within tolerance. Crab, goblin and other families are not sampled.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: dust when running on sand",
+   "status": "different",
+   "bead": "kuluu-next-vdua",
+   "identity": "november",
+   "evidence": "kuluu-next-vdua comment 2026-11-17 survey-e366b; frames /tmp/e366b/sandon_montage.png, sandoff_montage.png (not retained)",
+   "reason": "Reference (baseline, Footstep Effects ON) draws pale dust puffs at the feet on South Gustaberg sand, none with the option OFF; grass and paved floor showed none at ~3 fps sampling. Kuluu draws no footstep effect and the Misc 2 toggle is read by no system (source check, no Kuluu capture).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (crab, sheep and wasp): walk, attack and special-move animations",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.14",
+   "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json); artifacts/fk50.23-c7a1/n1-wsp-sheet.png, ref-r1-wsp-sheet.png",
+   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence — white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations",
+   "status": "matched",
+   "bead": "kuluu-next-fk50",
+   "evidence": "artifacts/parity-survey-e366/g20 (r1-gwl-sheet.png, n1-gwl-sheet.png, r1-gsp-sheet.png, n1-gsp-sheet.png); Kuluu bf11ab20 build in target/idx-survey-e366r; reference baseline, effective-settings match true",
+   "reason": "Goblin Thug (17195289, La Theine) hunched walk-in, crouched idle, melee swing with hit flash, and Goblin Rush (590: target ring, flash, burst, knockback) match in order and length in both clients. Kuluu camera sat closer and its burst dust cloud looks larger; within tolerance. Both test characters shared one spot, so the mob also hit the other character; this did not alter the animation order.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Reisenjima Ethereal Ingress #1 registration shimmer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.8",
+   "evidence": "artifacts/portal-568a/{r2,k1}/event.png; pinned November reference and isolated Minimum Kuluu build SHA 591c1356.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows a bright circular flare with surrounding motes. Kuluu displays a dark rectangular backdrop with a small light gradient at the ingress."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.43",
+   "identity": "november",
+   "evidence": "Reference docs/monster-animation-family-trials-20261127.json, artifacts/monster-families-cdx27/frogkick-reference-sheet.png (pin 4cb22de, game 30261102_0, baseline). Kuluu artifacts/fk50.43-6500/frog2/fk-mob.png (frames fk-02..17), identity.json: Kuluu binary sha256 5191fb8229635a716242e9797f2cb170cf1d9b52f1d23c0b5614847c5c4875b7 (source of commit 1d2be31c), game 30261102_0 (FFXiMain d809ebe3...7d48fb), saved 30 FPS baseline settings, baseline menu, zone 100, Surveysevn char 23.",
+   "reason": "Re-trial 2026-11-28 (implement-6500): post-fix Kuluu draws orange converging rays and gold points around the Funguar through the Frogkick preparation and stops them at the finish, as the reference sheet does. Scope is the visible ready effect; fine timing and the short finish stay unqualified."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special-move preparation: orange ready rays and gold points around Tunnel Worm preparing Tremors",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.43",
+   "identity": "november",
+   "evidence": "Reference docs/monster-animation-family-trials-batch2-20261127.json ready_effect_frames, artifacts/monster-families-cdx27/batch2/r1/worm-tremors-b-06..09.png (pin 4cb22de, game 30261102_0, baseline). Kuluu artifacts/fk50.43-6500/frog2/wm-mob.png (frames wm-12..27), identity.json: Kuluu binary sha256 5191fb8229635a716242e9797f2cb170cf1d9b52f1d23c0b5614847c5c4875b7 (source of commit 1d2be31c), game 30261102_0 (FFXiMain d809ebe3...7d48fb), saved 30 FPS baseline settings, baseline menu, zone 100, Surveysevn char 23.",
+   "reason": "Re-trial 2026-11-28 (implement-6500): post-fix Kuluu draws orange converging rays and gold points around the Worm through the Tremors preparation, as the reference frames do. The reference was captured at night and Kuluu by day; lighting is outside this row. Target-bound finish particles and fine pose timing stay unqualified."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special move: Bandersnatch Howling body poses and order (owned-target first-person trial)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "evidence": "docs/monster-animation-family-trials-batch3-20261127.json: hound_howling and graphics_provenance;120 per-frame hashes",
+   "reason": "Model364/ability465 shows crouch, bow, upright head raise, release and recovery in both owned-target first-person trials. Only body poses and order are matched. Fine timing remains unverified in its separate row. Ready lights remain fk50.43; the selection ring remains zft9."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special move: Bandersnatch Howling fine phase timing and event latency",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json (howling_timing)",
+   "reason": "5 reps per client, matched saved graphics, one detector. Release onset after the action packet: reference mean 1851 ms (1848-1855, per-frame), Kuluu 1855 ms (1843-1878). Settle: reference 2965 ms (2941-2988), Kuluu 3031 ms (2964-3058). Action motion starts one frame after the packet in both. Means within 0.2 s; every Kuluu trial inside the reference range +/-0.2 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote viewer sees /displayhead change headgear visibility",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.48",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json displayhead_remote; artifacts/survey-8409-a/dh/montage-A.png, montage-B.png, montage-C.png, pair-C0.png",
+   "identity": "november",
+   "reason": "2026-11-28 paired trial in both directions: on the trial LSB server both viewers keep the headgear state the wearer had at spawn and do not change it on /displayhead until the wearer respawns. Reference and Kuluu identical; retail remote publication unobserved."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player riding a Raptor: remote mount model",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.49",
+   "evidence": "artifacts/retrial-wr-6500/mount-crop-ref-stored_kuluu-fresh_kuluu-aftermount.png (Kuluu observer artifacts/retrial-wr-6500/mount-nat/n03-aftermount.png, n04-freshspawn.png; reference artifacts/survey-8409-a/mount/r-ref-sees-nat-gm-side.png)",
+   "identity": "november",
+   "reason": "2026-11-28 re-trial: Kuluu draws the remote rider on the same Raptor model as the reference fresh-spawn frame (colouring, wings, tail, seat). Reference hiding of mounted remote riders stays with kuluu-next-fk50.54."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: summoning magic (Carbuncle)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Same pose, green orbs, green/purple streaks and ground ring during the cast in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Avatar summon arrival effect (Carbuncle)",
+   "status": "missing",
+   "bead": "kuluu-next-ptu4.29",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference draws a large blue crystal, light shafts and an orange ground rune at about 7 s; Kuluu draws only small blue rings.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: songs (Valor Minuet)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.28",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Glyphs match; the reference pose has arms low and open, Kuluu raises both hands to the head.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: geomancy (Indi-Regen)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.28",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "identity": "november",
+   "reason": "Reference: hands near the chest, teal streaks, orange motes, gold ground-ring burst, raised-arm finish. Kuluu: hands-to-head pose, no aura, no burst.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote player logout: model and nameplate removal",
+   "status": "matched",
+   "bead": "kuluu-next-39np",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case remote_logout; frames artifacts/survey-8409-e/cases/logout-r, logout-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Model and nameplate vanish together about 1.1-1.7 s after the command in both observer roles, with no fade frame at about 0.5 s sampling. The reference keeps the entity in its list; Kuluu emits entity_removed. A sub-0.5 s fade is unmeasured."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Escha portals: idle Eschan Portal and Undulating Confluence effects",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.8",
+   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-first-touch; artifacts/survey-8409-f/cases/ru/01-first-touch, ru/03-droplet-pickup",
+   "identity": "november",
+   "reason": "Reference draws a luminous flare (portal) and a swirling green orb (Confluence); Kuluu draws a black quad with a blue gradient and no Confluence.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.70",
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk; artifacts/survey-8409-o/cases/sunW0, sunW1, k2/ksweep1.png; docs/sun-direction-observations-20261129.json; kuluu-next-fk50.70 | docs/server-clock-world-paired-observations-20261201.json 1_fk50.70; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7) | docs/camera-focal-paired-observations-20261201.json; frames artifacts/survey-e1c4/we/{ref-b*,kul-b*} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu saved Minimum 30 FPS; Selbina dock facing west, focal 350 both, Vana 16:13-16:23, 2026-12-01 survey-e1c4-we)",
+   "identity": "november",
+   "reason": "2026-12-01 survey-e1c4-we: the reference default focal reads 350 (57.50 deg), the same as Kuluu; the earlier narrower reference frame was a saved zoom. At the same eye and bearing the sun anchor direction agrees within 0.6 deg (reference elevation 26.2, Kuluu 26.8; due west), inside the 3 s capture skew. The sun is about 18 deg above the frame top in both, so the disc is off-screen in both. Horizon, character size and landmarks coincide; Kuluu is about 2 percent wider from aspect 1.778 against 1.686 (presentation, inside tolerance). Not covered: the reference shows a sun glow at the frame top that Kuluu lacks; see the observations file."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: ripple rings trail a running character in shallow water",
+   "status": "different",
+   "bead": "kuluu-next-vdua",
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case water-walk; artifacts/survey-8409-o/cases/wwater/r.png, k.png",
+   "identity": "november",
+   "reason": "Reference draws concentric ripple rings spreading behind the running character's feet in Selbina shallow water; Kuluu draws none while running (the standing ring is already scored).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote look update adds then clears the head model (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-30..33 vs nat-30..32",
+   "reason": "An injected 0x00D look update with head model 15 shows the cap on the remote character in both clients and head 0 clears it; the job-master star above the name also vanishes in both. Timing not measured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg waterfall surface: white translucent scrolling water at the fall spot",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wo/ref/ng-fall-sheet.png vs artifacts/survey-c8a2/wo/kuluu/ng-fall-sheet.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
+   "reason": "Presence, colour, opacity and frame-to-frame animation match; texture scale and scroll rate unmeasured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Rock Lizard, Young Quadav, Walking Sapling): walk-in, idle and melee poses",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wo/ref|kuluu/lizard-sheet.png, quadav-sheet.png, sapling-sheet.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
+   "reason": "One sample each at ~10 Hz; model, walk-in and attack order match. Lighting and timing not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift deck carries a rider standing on it (Palborough lift)",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wo/ref/lift-pull2.txt, lift-pull5.txt; kuluu/liftk-sheet.png, lift-after-k.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
+   "reason": "The reference rider stays on the deck through the 33.1-yalm travel. A Kuluu character placed on the deck falls through at the upper height, or is left in the pit when the deck rises from the lower height. Placement was by !pos; walk-on boarding is untested. EN-C1 notes the walk-on row matches in the same capture window, so deck height (f6s0.31.3) is the likelier cause than rider capture.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7ox.3"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enhancing magic (Protect on self)",
+   "status": "matched",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case protect-enhancing",
+   "reason": "",
+   "identity": "november",
+   "bead": "kuluu-next-ptu4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footprint puffs on snow behind a running character",
+   "status": "different",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
+   "reason_class": "needs-fix",
+   "reason": "The reference leaves white footprint puffs on Beaucedine snow while running; Kuluu leaves none.",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.6.8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount ids 3,4,6,7,8,10,11,17,21,29,30 (tiger, crab, bomb, ram, morbol, fenrir, beetle, hippogryph, coeurl, buffalo, wivre): model and run pose",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json mounts mnt-r-sheet-run.png mnt-k-sheet-run.png; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "All eleven draw the same species with the rider seated in both clients; camera pitch differed, so close pose and animation phase were not compared."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift deck carries a walk-on rider (Palborough lift), up and down",
+   "status": "matched",
+   "bead": "kuluu-next-7ox.2",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json lift; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "In both clients the walk-on rider rides with the deck and stands on it at both ends; reference deck waits about 6.4 s after Yes and arrives about 14.6 s after it; Kuluu timing only estimated from 3.5 s frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Default 3D view field of view at the same camera eye and bearing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-ray3",
+   "identity": "november",
+   "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)",
+   "reason": "The reference frame is about 1.25x narrower (estimated vertical FOV 47-48 deg against Kuluu 57.5 deg), so fixed scenery is framed larger. The estimate is uncalibrated, and calibration is the Bead's first step. 2026-12-01 survey-e1c4 static research (docs/reference-camera-focal-research-20261201.md): the default focal 350 gives 57.50 deg in both clients; the narrower reference frame fits a saved zoom (config slot 0x49, focal about 436) that the reference restores at camera reset and Kuluu does not. Mechanism: kuluu-next-ray3; matched-focal paired re-measure: kuluu-next-fk50.90."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.2",
+   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s0000_*_sky.png, s0600_*_sky.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina dusk (17:20-17:50) sky and scene brightness",
+   "status": "different",
+   "bead": "kuluu-next-3ac9",
+   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1730_*_sky.png, s1800_*_sky.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's sky band is about 10-13% darker and less warm, and the scene is darker, at both dusk steps.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sky dome has no visible horizontal seam when the camera tilts up",
+   "status": "different",
+   "bead": "kuluu-next-3ac9",
+   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1800_*_sky.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows a hard seam across the full width about 90 px from the top at 1280x720. The reference shows only a faint top-left edge.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina dock lamps unlit at 17:20 and 05:23, lit at night",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1730_*_level.png, s0000_*_level.png, s0600_*_level.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina dock lamp glare halo at 17:50",
+   "status": "different",
+   "bead": "kuluu-next-ycuz",
+   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1800_*_level.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference lamps show a bright glare halo. Kuluu's glow is small and dim.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu (existing build, not rebuilt), --graphics-profile saved with matched explicit settings (30 FPS, AA off, vanilla filtering, draw distance 1.0, lights/shadows/bloom/fog off), 2560x1440 capture; 2026-12-01; pair jwref1102/jwnat1102 chars 7/8; server xi-trial; frames artifacts/survey-485f/w11/lava-ref/p10.png vs artifacts/survey-485f/w11/lava-nat/p10.png (identical camera), arrival lava-ref/a0.png vs lava-nat/a0.png; reference live elements ref/lava-uv-t0.txt (element colour 80b23a26 for a DAT op value 0x80263ab2)",
+   "reason": "Reference live element colour is the DAT u32 with bytes swapped (op 0x80263ab2 -> 0x80b23a26, R=b2), so byte 0 is red as Kuluu reads it. Both frames show the same orange crack positions and hue. Reference sheets scroll at the authored op rates at about 60 ticks per second (V -0.001 and U 0.0002 per tick). Kuluu scroll rate and fade were not measured numerically. TFACTOR was inferred from the element colour and frames, not read at draw time (the draw log does not print it).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.6",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference-november worktree, clean), exe sha256 34e15b0104e8..., game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline via launcher prepare_profile (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu sha256 a626c1082e2b... --graphics-profile saved with explicit 30 FPS settings (AA off, vanilla filtering, draw distance 1.0, lights, shadows, bloom, fog off; artifacts/survey-485f/w15/wf-nat2/effective-graphics.json), 2560x1440; 2026-12-01; pair jwref1102/jwnat1102 chars 7/8 DB-staged at zone 106 (-200, 5.7, 459.3), both clients present at once; frames artifacts/survey-485f/w15/wf-ref/p10.png and burstb-00..07.png vs artifacts/survey-485f/w15/wf-nat2/p10.png and burst-00..07.png; camera matrices artifacts/survey-485f/w15/wf-nat2/p10-world.json (Kuluu) and request cam (reference)",
+   "reason_class": "needs-fix",
+   "reason": "Camera now matched: reference view matrix gives camera 3.0 behind, 0.7 above the player, forward pitch 0.381 up; Kuluu chase pitch set to -0.396 up with the right stick (limit of the stick step, 0.015 rad off), same yaw, Vana time 21:22 vs 21:15. At that pose the reference shows bright white spray with radial streaks, a concentric splash ring above the player and a soft pink-grey sheet at the lip. Kuluu shows an even darker grey sheet with a visible square tile grid across the whole view, no streaks and no ring. Mean luminance of the upper view 196 vs 156 and mid view 145 vs 91. Both animate over a 1.6 s burst; Kuluu frame-to-frame change is about 0.6 of the reference. The earlier pose mismatch is ruled out as the cause.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun-side cloud and sky glow with the sun above the frame (Selbina dock, west, 16:15)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.94",
+   "evidence": "docs/camera-focal-paired-observations-20261201.json unmatched_observation; artifacts/survey-e1c4/we/ref-b0..b4.png vs kul-b0..b4.png",
+   "reason_class": "needs-fix",
+   "reason": "With the sun about 18 deg above the frame top in both clients, the reference warms the frame-top sky and clouds with a halo near x 520-560 and lights the cliff warm; Kuluu draws a plain pink sky. Lamps are unlit at this hour, so this is sun-side sky lighting, outside the 0.9 tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: divine magic (Banish)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case banish-divine; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same cast pose, green streaks, violet rings and sparkles, finish ring and light column, raised arm and fade in both clients, 79 damage popup in both. Offsets are from each client's own command Enter; detail differences stay within the Cure-row tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enfeebling magic (Paralyze)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case paralyze-enfeebling; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same phases in both clients including the yellow ring at the head after the cast.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: ninjutsu (Katon: Ichi)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case katon-ninjutsu; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same hand-sign pose, blue streaks, red then orange glyph sparks, orange head glow and grey ring. Utsusemi remains on its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: blue magic (Sandspin)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case sandspin-blue; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same streaks, ring, arms-out pose with sphere, sand vortex and finish flash; popup 66 and 70. Spell staged by DB set_blue_spells, so the Set Spells UI (kuluu-next-xfr0) is not exercised.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: dark magic (Drain)",
+   "status": "different",
+   "bead": "kuluu-next-obhe",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case drain-dark; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason_class": "needs-fix",
+   "reason": "Cast pose, pre-cast streaks and finish column match. The resolution burst differs in two paired casts: reference draws a radial pink-white starburst at the chest; Kuluu draws a large violet sphere and a small pink star. A visible effect difference, not a remaster choice.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.4",
+   "reason_class": null,
+   "reason": "At New Moon 7% (1518/2/8) neither client draws a moon disc.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m2_1.png, kul/m2_1.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: waning crescent moon shape and size (Selbina dock, west, 03:58)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.4",
+   "reason_class": null,
+   "reason": "At 24% and 40% waning both clients draw a lit left limb about 44 px; Kuluu is slightly whiter, inside tolerance.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/n*_*.png, kul/n*_*.png (steps 1518/2/1 and 1/24)"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.96",
+   "reason_class": null,
+   "reason": "At 03:58, both lit limbs face lower right. The interior registration differs by 1.1 degrees. Disc centres differ by 7.4 px horizontally and 0.4 px vertically.",
+   "evidence": "Paired fixed-date Selbina replay on xi-survey 2026-12-02. Stored November baseline 4cb22de1 / 30261102_0; Kuluu 9ac3f751, binary 7ed0f961, saved graphics, 1280x720 comparison. Yaw -77.2, pitch 17.92 at capture. See docs/moon-phase-sheet-observations.md, artifacts/survey-e1c4-ya/ref/m5_{1,2,3}.png and artifacts/implement-d353-moon/m5_{1,2,3}.png."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.96",
+   "reason_class": null,
+   "reason": "At 03:58, reference and Kuluu diameters are 60.0 and 58.9 px. Disc luminance medians are 87.1 and 85.8. Radial edge contrasts are 28.8 and 31.8 levels.",
+   "evidence": "Paired fixed-date Selbina replay on xi-survey 2026-12-02. Stored November baseline 4cb22de1 / 30261102_0; Kuluu 9ac3f751, binary 7ed0f961, saved graphics, 1280x720 comparison. Yaw -77.2, pitch 17.92 at capture. See docs/moon-phase-sheet-observations.md, artifacts/survey-e1c4-ya/ref/m8_{1,2,3}.png and artifacts/implement-d353-moon/m8_{1,2,3}.png."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: faint star points visible between clouds (Selbina dock, west, 03:58)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.97",
+   "reason_class": "needs-fix",
+   "reason": "Reference night frames show faint star points between the clouds; Kuluu frames at the same bearing show none.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m2_1.png, ref/m8_1.png vs kul/m2_1.png, kul/m8_1.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Lower Jeuno door-type streetlamp NPC lights when its animation is set to open",
+   "status": "different",
+   "bead": "kuluu-next-fk50.98",
+   "reason_class": "needs-fix",
+   "reason": "NPC 17780881 with animation 8: reference lantern glows warm yellow and lights the pillar and arch; Kuluu stays dark after 12 s. With animation 9 both are dark (matched).",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01, pin 4cb22de, game 30261102_0, Lower Jeuno 245 from setPos(-112,-1.2,-171.1,128,245); artifacts/survey-e1c4-ya/ref/jod_2.png, kul/jod_2.png, kul/jod_3.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Lower Jeuno door-type streetlamp NPC with closed animation is dark by day and night",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "Server animation 9 at 12:14 and 02:45: both clients draw the lantern dark. This server did not switch the lamp across 01:00.",
+   "evidence": "survey-e1c4-ya; artifacts/survey-e1c4-ya/ref/j12_*, j02_*, kul/j12_*, j02_*"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "docs/distortion-river-paired-observations-20261202.json case D1; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (effective FX getters verified), Kuluu target/debug/kuluu sha256 e8620cbe (repo 5794d1eb; another worker reports an unmerged water-branch build, not rebuilt) saved profile with Reference Minimum knobs 30 FPS; chars Shadecheck/Shadenative, West Ronfaure, xi-trial, 2026-12-02; frames and draw logs under artifacts/survey-485f/w34/",
+   "reason": "The reference draw log holds no 0x22 fan or 256x256 copy for the brazier frames, although the same class draws for an Aquaveil cast on the same build. Kuluu draws flames only. Both show no haze by day. Night not tested at the gate braziers. FX-C3: absence only; it does not test 0x1E dampen against 0x2D stop (separate census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22",
+   "status": "different",
+   "bead": "kuluu-next-fk50.99",
+   "evidence": "docs/distortion-river-paired-observations-20261202.json case D2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (effective FX getters verified), Kuluu target/debug/kuluu sha256 e8620cbe (repo 5794d1eb; another worker reports an unmerged water-branch build, not rebuilt) saved profile with Reference Minimum knobs 30 FPS; chars Shadecheck/Shadenative, West Ronfaure, xi-trial, 2026-12-02; frames and draw logs under artifacts/survey-485f/w34/",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws 1 to 3 haze fans (copy of the scene target to 256x256, then a textured fan) at 21:33 to 22:04. Kuluu draws no haze, because zone-static 0x22 generators are never dispatched. The visual size of the reference patch is unmeasured; fk50.99 decides tolerance with a paired comparison.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "South San d'Oria lamp switches on between 18:48 and 19:24 Vana (paired frames every 2 s)",
+   "status": "matched",
+   "bead": "kuluu-next-45l.1",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Kuluu glow rises from 18:51, reference lamp brightens at about 19:00-19:06; within a few Vana minutes.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "South San d'Oria lamp fades out between 06:20 and 06:56 Vana (paired frames every 2 s)",
+   "status": "matched",
+   "bead": "kuluu-next-45l.1",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Both fade out 06:20-06:56.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "South San d'Oria lit lamp glass and halo brightness at night",
+   "status": "different",
+   "bead": "kuluu-next-ycuz",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference lit glass bright yellow-white with a wide halo; Kuluu glass dull, halo smaller and dimmer.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.5",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu scene mean luminance jumps about +25% within 4 s at 18:01; reference falls smoothly. EN-C1 notes Kuluu has blended the swap linearly over about 24 s real time since 2021d91d; the fk50.15.5 re-trial must say which light still steps. | FM-C3 2026-12-02: sun and sky generators use eased time-of-day tracks (dwfc.5.12); re-trial after it lands. | w90 2026-12-03 re-trial (30 fps, Selbina actor box): reference shows no step at 18:00; Kuluu has a +10 percent bump; still different (docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g3-swap).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.2",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Sky band mean RGB within about 0.9 of the reference at all three hours.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana",
+   "status": "different",
+   "bead": "kuluu-next-rq2o",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Hue agrees but Kuluu is darker: 0.83, 0.78, 0.35 and 0.73 of the reference band mean. | w90 2026-12-03 re-trial at matched focal: 19:00-21:00 still darker (sky 0.77-0.89, sea 0.86-0.93); 00:00 and 03:00 not reproduced (0.92 and 1.04) (docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g7-sky-hours).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.4",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Steps N=4 and N=6 match in shape, cyan then violet tint, size and position.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.96",
+   "evidence": "artifacts/implement-d353-moon/reference/n8-seq-{0..2}.png and artifacts/implement-d353-moon/n8-seq-{0..2}.png with both n8-clock records (implement-d353-water 2026-12-02, reference 4cb22de1 baseline 36/36 effects, Kuluu 7ed0f961 at 9ac3f751); re-trial scored by survey-485f 2026-12-02 from frame n8-seq-1 pair",
+   "reason": "Re-trial 2026-12-02 on identical 1518/3/21 Firesday 03:00 Full Moon 95% (both clients' clocks): both draw a pink, fully lit disc at the top centre (centres 639.7,25.2 vs 639.5,24.6 px at 1280 scale; diameters 65.6 vs 63.0 px). Interior brightness differs by about 9% under cloud cover, inside tolerance. Earlier: Reference draws a blue gibbous disc lower in the sky; Kuluu draws a full red disc high in frame. The scenario title keeps its original wording as an identifier; the current status after re-trial is matched.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Quake (spell 210, BLM 99, hare 3 to 14 yalms away) shakes the camera with Effects > Screen shaking shown OFF",
+   "status": "different",
+   "bead": "kuluu-next-vxne.4.3",
+   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case screen-shaking; ref ref/shake_quake_off.json; Kuluu kuluu/cam_quake.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
+   "reason_class": "needs-fix",
+   "reason": "Reference camera displacement field (per-frame sampler) is nonzero in 82 of 486 frames, starting at 0.0004 and decaying, with phase 1 and step 5e-05. Kuluu view_rotation_quat_xyzw holds one value in 413 polls over 14 s while Quake lands. Kuluu has no camera shake consumer.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fire (spell 144) does not move the camera (negative control for screen shake)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.3",
+   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case screen-shaking; ref ref/shake_fire_off.json, shake_fire_on.json; Kuluu kuluu/cam_fire.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
+   "reason": "Reference displacement samples are all zero over 427 and 369 frames with Screen shaking OFF and ON. Kuluu camera quaternion is constant over 356 polls.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client",
+   "status": "matched",
+   "bead": "kuluu-next-67jg",
+   "evidence": "docs/sun-flare-water-paired-observations-20261202.json scenarios sun-a (survey-e1c4-yy, cc2b43f9; reference glare overlay camera+0x324 = (0,0,0,128))",
+   "reason": "Both clients hide the sun behind the cloud layer with no flare; the reference overlay reads no glare. Says nothing about glare strength when the sun is visible.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Quake with Effects > Screen shaking ON leaves the camera still",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.3",
+   "evidence": "docs/landed-kuluu-retrial-observations-20261202.json (Kuluu ON, 353 polls); reference ON branch from survey-485f-w35 (0 of 486 frames displaced)",
+   "reason": "Both clients keep the camera still with the row ON (Kuluu deviation 3.2e-6, float noise). Kuluu matches only because it has no shake consumer; the OFF branch row stays different under vxne.4.3.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos ??? marker after s2c 0x00E (model 2423): marker model and green '???' name label (synthetic)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json temenos_offset_test (zz73, a07b4ff6): with the model at packet offset 50 (marker-gate-0x00e-std-2423-s0) both clients draw the amber sparkle and select '???'. Earlier: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
+   "identity": "november",
+   "note": "The zz60 difference came from fixture temenos-qqq-0x00e, which writes the model at offset 52; the reference then reads model 0 and draws a mob model. Label colour was not compared separately."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Ice Spikes crystal swirl along velocity (op 0x26)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.42",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.C_ice_spikes_0x26; artifacts/survey-485f/w50/pairs/C_icespikes.png, artifacts/survey-485f/w50/pairs/C_icespikes_z.png",
+   "reason": "Swirl streaks wrap the body along their velocity in both. Crystal phase 1.7 s against 1.8 s, sparkle phase 0.8 s against 1.0 s. Reference glow cloud is slightly larger, inside tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Cure bubble path under sine oscillation (kr10 ops 0x29 to 0x2B)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure_osc.png, artifacts/survey-485f/w50/pairs/E_cure2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference bubbles travel wide arcs around the player and rise above head height. Kuluu bubbles orbit tighter near hand height and leave a narrow vertical trail. Cure II orb start shows the same difference.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Cure violet haze colour and emphasis",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_violet_haze; artifacts/survey-485f/w50/pairs/E_cure.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a strong violet haze with large stars; Kuluu draws a faint grey haze. The generator op that owns the colour is not attributed yet.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Cure II swirl rings, violet haze and stars",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_ii; artifacts/survey-485f/w50/pairs/E_cure2.png",
+   "reason": "Rings, haze and stars match in colour and order. Ring phase 1.3 s against 1.5 s, inside tolerance. The orb oscillation start is scored on the oscillation row.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Curaga central burst and child generators (jus1 op 0x44)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.5",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_curaga_child_generators_0x44; artifacts/survey-485f/w50/pairs/E_curaga.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows an intense violet burst with a bright central star flare. Kuluu shows soft violet domes with small stars and no flare. Attribution to the 0x44 children is likely, not proven.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Shell magic circles from a spawn point list (op 0x4F)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_point_list_0x4E_0x4F; artifacts/survey-485f/w50/pairs/E_shell.png, artifacts/survey-485f/w50/pairs/E_shell_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws several amber filled circles at scattered points with glow orbs. Kuluu draws one outline circle at the centre. The green diamond phase matches.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Blaze Spikes flames from a spawn point list (op 0x4F)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_point_list_0x4E_0x4F; artifacts/survey-485f/w50/pairs/E_blazespikes.png, artifacts/survey-485f/w50/pairs/E_blaze_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference fills many points around the player with large flame tongues for about 1.9 s. Kuluu draws one small flame that steps from knee to chest to head, then the head flare.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Haste tilted beam spread and disc (ops 0x07, 0x0B)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_haste_tilted_spread_0x07_and_0x0B; artifacts/survey-485f/w50/pairs/E_haste.png, artifacts/survey-485f/w50/pairs/E_haste_z.png",
+   "reason": "Golden disc, blue radial lines, tilted orange beams, wisps, star flash and rings match in order and colour. Disc 1.9 s against 1.8 s, rings 1.3 s against 1.2 s. Reference disc is denser, inside tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Flurry core colour drift (op 0x0C) and dial rings",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.3",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_flurry_colour_drift_0x0C; artifacts/survey-485f/w50/pairs/E_flurry.png, artifacts/survey-485f/w50/pairs/E_flurry_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Dial rings match. Reference core glow drifts from yellow-white to amber; Kuluu stays white. Kuluu also draws a bright cyan vertical beam through the player that the reference lacks.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Poison magenta flames and smoke on the target (op 0x17)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_poison_colour_0x17; artifacts/survey-485f/w50/pairs/r_poison.png, artifacts/survey-485f/w50/pairs/k_poison.png, artifacts/survey-485f/w50/pairs/k_poison_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows dense magenta-to-violet flames with black smoke for about 1.6 s. Kuluu shows faint pink-violet wisps only, with no flames or smoke. The spell landed in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_blink.png, artifacts/survey-485f/w50/pairs/E_blink2.png, artifacts/survey-485f/w50/pairs/r_bl2.png, artifacts/survey-485f/w50/pairs/k_bl2.png",
+   "reason_class": "needs-fix",
+   "reason": "Sequence and ribbon phase (2.2-2.3 s) match. Kuluu ribbons are dimmer and narrower, and the end rings are pale where the reference rings are green. Scroll motion was not judged from stills.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_stoneskin.png, artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/r_ss2.png, artifacts/survey-485f/w50/pairs/k_ss2.png",
+   "reason_class": "needs-fix",
+   "reason": "Glow, slabs, swirl and sparkle circles match in order and timing. Kuluu slabs are tan where the reference slabs are grey, and the swirl is pale pink-white against gold. Scroll motion was not judged.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: additive particle colour at dusk (Vana 16:05)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_dusk_tint_on_particles; artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/E_blink2.png",
+   "reason_class": "needs-fix",
+   "reason": "At Vana 16:05 Kuluu tints additive spell particles pink. The reference draws them at normal colour at the same Vana time.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: dampened tails under op 0x1E (Ice Spikes g001, Haste shb1)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_dampen_0x1E_vs_stop_0x2D; artifacts/survey-485f/w50/pairs/C_icespikes.png, artifacts/survey-485f/w50/pairs/E_haste.png",
+   "reason": "Tails of the 0x1E generators end at matching times in both clients. No 0x2D stop element was isolated.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House indoor lighting on the rug floor",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/solo-town-config-input-paired-observations-20261202.json H1_mog_house_lighting",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Chateau d'Oraguille indoor floor lighting",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/solo-town-config-input-paired-observations-20261202.json H2_indoor_zone_lighting_chateau_doraguille",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mirrored zone placement: cliff and wall with a negative scale axis render closed (West Ronfaure gake_6_m, kabe_7_m)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.2",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case B_hash_underscore_textures_and_mirrored_winding (survey-485f-w51, 2026-12-02)",
+   "reason": "Both clients draw the mirrored cliff and wall closed, with no missing or inside-out faces.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone '_' cutout foliage: canopy density and hard cutout edges (West Ronfaure young tree)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.2",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case B_hash_underscore_textures_and_mirrored_winding (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference canopy is dense yellow-green with hard per-pixel cutout and hides the rock behind it; Kuluu canopy is darker, sparser and smooth, the lower canopy is missing and the rock shows. Distant canopies at 48-62 yalms also show bare branches in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant ground texture shimmer on the baseline profile (West Ronfaure grass band, 0.2-yalm steps)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.4",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case C_distant_shimmer_mip (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference distant grass shows per-pixel speckle that changes between steps (Laplacian 46.6-50.2, step change 13.9-16.7 on a 640x360 grid); Kuluu is smooth and stable (16.0-17.0, 3.0-5.4). Render resolution (640x360 vs 2560x1440) confounds part of it.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House outside-mesh background clear colour",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.3",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json A1",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor zone (Chateau d'Oraguille) outside-mesh background clear colour",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.3",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json A2",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.107",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Synthfellow dynamic NPC spawn' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference renders a dark top and wristguards. Kuluu renders a white top and shorts for the same 0x00E slot ids."
+  },
+  {
+   "family": "world-render",
+   "scenario": "??? marker models 2423, 52 and 1336 at status 0 (Type 2): drawn and selectable as '???' (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate Type 2, status 0' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate by status' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/); docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718) proposed_rows gap 616, frames artifacts/zz75/ref/a1-r-s7.png, a1-r-s2.png, artifacts/zz75/kuluu/a1-k-s7-sel.png, a1-k-s2-notgt.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the sparkle and blocks selection at status 2 and 7. Kuluu blocks status 2 but draws and selects the status 7 marker. | zz75 retrial (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): reference s7 and s2 draw no sparkle and stay unselectable (control-port target(index)). Kuluu s7 is selectable with the sparkle; s2 is unselectable but still draws the sparkle. Kuluu ignores the spawn-flag gate for both draw and target."
+  },
+  {
+   "family": "world-render",
+   "scenario": "??? marker with look kind 6 (reference Type 7): sparkle drawn, '???' selectable with an HP bar (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate by Type' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Sparkle model colours' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "2423 and 2422 match. Reference 2424 is blue; Kuluu draws it amber-white with a blue star."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Sparkle hidden at status 3' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Despawn matches. Reference hides the sparkle at status 3; Kuluu keeps it visible."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.6.4",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json; docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2, re-trial 2026-12-03: still different)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows blizzard fog during the event and restores natural weather after; Kuluu shows no event weather.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event end position after Qufim !cs 1",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.90",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference character returns to the start position; Kuluu stays at the event end position. Cause (server position update versus event end) not isolated. Decided needs-fix (survey-485f): the reference behavior is authoritative whichever source sets it; kuluu-next-yxn4.90 isolates the cause.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Position-track generators: East Ronfaure sakn gyj2 jumping fish",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws moving fish elements; Kuluu draws none in 20 s.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler StopRoutine (0x5F) with two same-model actors on screen: overlapping Cure auras",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.12",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case a; artifacts/survey-485f/w63/ref/p1_r, kuluu/p1_k",
+   "reason": "B's aura outlasts A's release in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Level-up effect (stage 0x22 position proxy) while the character runs: follows the character",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "docs/effects-scheduler-paired-observations-20261202.json cases.levelup_0x22_follow; artifacts/survey-fx2/sheet_ref_lvl2.png, artifacts/survey-fx2/sheet_k_lvl.png",
+   "reason": "Level Up!! text and sparkles stay over the running character in both clients. Duration about 2.6 s reference against about 2 s Kuluu, not frame-aligned; inside tolerance for this question. 0x15, 0x16 and 0x23 not covered.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "docs/outdoor-sky-cloud-drift-paired-observations-20261202.json#cases.sky_patch_decorrelation (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference sky patch decorrelates faster (normalized correlation 0.10 at 4.0 s) than Kuluu (0.36). Kuluu advances cloud UV per rendered frame at 30 FPS; the reference time base is not traced, so the rate gap is unquantified.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Trust summon (Curilla) appearance burst",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.14",
+   "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/cur_cmp.png, artifacts/survey-f8a8-w9/ref/cur_r_012.png, artifacts/survey-f8a8-w9/kuluu/cur_k_013.png",
+   "reason": "Reference shows a large white-gold radial flash with swirling rings and the trust fading in inside it. Kuluu shows the same sparkle column and rings but only a small glow, and the trust is already solid under the rings. Sampled at 2 to 3 frames per second.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Self-cast Enblizzard (spell 101) effect stages",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.4",
+   "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/enb_r_sheet.png, artifacts/survey-f8a8-w9/enb_k_sheet.png",
+   "reason": "Both clients show orbiting sparkles, rising light columns, a ground ring, upper swirl rings and the closing ice star in the same order and rough proportion. The 0x06 spawn radius value was not isolated.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-zones-w11-paired-observations-20261202.json scenario R1; artifacts/survey-f8a8/w11/cmp-w1.png, artifacts/survey-f8a8/w11/w1/ac.json",
+   "reason": "Both clients show the same dark streaked water beside the bridge and scroll with a 2.2 s period at about 5 frames per second (predicted 2.08 s from the DAT rate). Mean luma 34.8 reference, 32.1 Kuluu. The far-tile fade band was not measured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door (Port Bastok Departures Exit, event 141): door opens during the event and the character walks through",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.5",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "n/a",
+   "reason": "Both clients swing the leaves open about 2 s after the Yes answer and end the character at x -57.754."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door (Port Bastok Departures Exit, event 141): door state after the event ends",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.9",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference door is closed again after the event; Kuluu leaves the door leaves open in screenshots through 65 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria [S] !cs 155 opening: scene camera shots",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference fades, then shows an establishing plaza shot until the Lilisette line at 11.2 s; Kuluu goes black with only the dialog box until its Lilisette line. Static check 2026-12-02 (survey-scene3): the w300 camera chunk has attach word 0x0 (mode 0, world space), so the black frame is not an attach-mode effect; the Bead must find the other cause."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json#trials camera-955",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients play the same cues. The reference holds face-on close-ups of Amaura and cuts at about 5.5 s; Kuluu keeps one dark over-the-shoulder frame behind the player, with the player's head in front of Amaura, and does not change at the k010 cue. Kuluu also draws the room much darker than the reference."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/solo-event-scene-supplement-paired-observations-20261202.json#cases.camera-mode-6-event-175-zone-80",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference fades to an interior doorway shot and shows the Mayakov line at 19.3 s; Kuluu shows a dark overhead exterior frame and the line at 9.9 s. The Bead covers camera route attach modes."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Spell effect particles: Cura self-cast burst core flash",
+   "bead": "kuluu-next-dwfc.4.14",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.cura_self_burst; artifacts/survey-fx6/c2_a.png",
+   "reason": "Reference ends the cast in a dense violet-white sphere with a bright pulsing core. Kuluu shows only thin violet swirl arcs with no sphere or core. Cause not isolated."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Spell effect particles: Barthunder self-cast end stages",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.barthunder_self; artifacts/survey-fx6/b2_a.png, b2_c.png",
+   "reason": "Reference ends with a pale-yellow bubble then three small discs at offset positions. Kuluu adds a dark-blue radial ray burst and omits the offset discs. Link to position-track offset is likely, not proven."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.5",
+   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.foe_requiem; ref/foe_ref_sheet.png, kul/foe_kul3_sheet.png, cmp3.png. Reference sampled at about 1 frame per second, Kuluu at 5 per second.",
+   "reason_class": "needs-fix",
+   "reason": "Caster stage matches: white and coloured notes, then staff-line rings around the caster. At the target the reference shows staff rings and one large white flash with purple and green star flares, then nothing. Kuluu shows small white notes on the target and then a pale halo ring that stays for the rest of the capture; no white flash was seen. The child-generator burst is not isolated. Confidence medium because the reference flash appears in one sampled frame.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sleepga II cast on an enemy: light pillar tint and target swirl",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.sleepga_ii; ref/sleepga2_ref_sheet.png, kul/sleepga2_kul_sheet.png, cmp4.png.",
+   "reason_class": "needs-fix",
+   "reason": "Stage order matches: blue beams at the caster, a light pillar over a blue ring, a purple and green swirl, then Z marks and the sleep message. The pillar is pale yellow-green in the reference and orange-gold in Kuluu, same shape. Rain and dim light in both clients. Colour spread (op 0x1A) is the nearest suspect.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Aera cast on an enemy: light pillar tint and detonation flash",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.aera; ref/aera_ref_sheet.png, kul/aera_kul_sheet.png.",
+   "reason_class": "needs-fix",
+   "reason": "Both show a light pillar over a blue ring, then a round flash with rings, then nothing, and the target takes damage. The reference pillar is lime-green and its flash fills a large part of the frame with a white-yellow sphere. The Kuluu pillar is orange-gold and its flash is a smaller halo with thin rings. Camera distance differs (target about 4 yalms in the reference, about 5 in Kuluu), so flash size has lower confidence than the pillar tint.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side",
+   "bead": "kuluu-next-dwfc.5.3",
+   "evidence": "docs/world-render-planCD-paired-observations-20261202.json scenarios.sites",
+   "reason": "Both clients at !pos 500 -2 618 106 show two Amethyst Quadavs, tree, rocks and ground alike with no screen distortion over 6 s. The dis1 generator trigger is unidentified, so this does not test the negative life branch."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Yughott Grotto ledge pose: mist patch at the cliff base draws in both clients",
+   "bead": "kuluu-next-dwfc.5.6",
+   "evidence": "docs/world-render-planCD-paired-observations-20261202.json scenarios.sites",
+   "reason": "At !pos 428 -38 -24 142 both clients draw the grey mist patch on the ledge, the mossy rock and the sky alike over 6 s. Kuluu does not parse kind 0x2C, so the mist owner kind is not shown to be 0x2C."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "docs/world-render-planCD-paired-observations-20261202.json scenarios.sites",
+   "reason": "Both clients show the same dark ground texture and no visible cloud sprites over 6 s. The camera looks down, so cloud drift is not tested."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Silver Knife tavern chandelier lights at 6 and 12 yalms: draw alike",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 283",
+   "reason": "Both clients draw the chandelier flames and wall candle lights at both distances. The 40 yalm far distance cannot be walked inside the room, so the kill flag is untested."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "La Theine wta4 base pose: no waterfall spray in either client",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 102",
+   "reason": "Same terrain and sky; neither draws spray at Vana 07:52 in daylight."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "scenario": "Reisenjima river rp01 pose: water surface colour",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 291",
+   "reason": "Reference water is dark blue and clear with the bank visible below; Kuluu water is opaque grey with streaks, at 8 and 20 yalms from the emitter with matched camera.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "scenario": "East Ronfaure riverbed pose (381,-38,45): fish swimming past the feet",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 101",
+   "reason": "Reference shows a pale fish crossing the feet within 8 s and again later; Kuluu draws only ripples over 32 s.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Airship board event 0x4F transport status: Port Jeuno San d'Oria berth event 10010 at the natural departure",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.5.1",
+   "evidence": "docs/transport-board-event-paired-observations-20261203.json; artifacts/survey-19ec-air1; reference baseline profile pin 4cb22de1, Kuluu target/debug/kuluu minimal-ui; november identity",
+   "identity": "november",
+   "reason": "San d'Oria berth: both clients start the board event at departure and play the departing ship; Kuluu Mount cue status 19 equals the wire animation 19. Ship frames paired only for the Windurst case (Kuluu window capture blank)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Airship board event 0x4F transport status: Port Jeuno Windurst berth event 10011, ship departing motion during the event",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.5.1",
+   "evidence": "docs/transport-board-event-paired-observations-20261203.json; artifacts/survey-19ec-air1; reference baseline profile pin 4cb22de1, Kuluu target/debug/kuluu minimal-ui; november identity",
+   "identity": "november",
+   "reason": "Both clients show the ship pull out of the berth along the same path and pace through the event; Kuluu status 23 equals the wire animation 23, so TransportPlugin poses the same without consuming the event value."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Flarelet item use: blue-white orb at head height",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.flarelet; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both draw one blue-white orb at head height with the same shape and duration. Kuluu is slightly dimmer and more purple.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spriggan Spark item use: hand sparks and smoke streak",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.spriggan; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: small pink-white sparks at the hand and a dark smoke streak. Kuluu: a wide horizontal smeared band at waist height. Colour and shape differ.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Komanezumi item use: dense multicolour glitter",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.komanezumi; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: dense bright glitter, orange then cyan. Kuluu: sparse faint sparkles.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Marine Bliss item use: translucent blue sphere",
+   "status": "different",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.marine; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: a translucent blue sphere around the caster. Kuluu: vertical blue streaks and no sphere. The distortion pass is not drawn.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shisai Kaboku item use: black stick, glow orbs and golden burst",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.9",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.shisai; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: black stick object, glow orbs, then a golden burst. Kuluu: only faint blue sparkles.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Konron Hassen item use: teal then golden pillar with glow",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.konron; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show a teal then golden pillar and glow. Kuluu pillar is dimmer and later. The stage 0x15 position proxy was not isolated (caster stationary).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Goshikitenge item use: black hammer, sky fireworks and yellow pillar",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.gosh; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show the hammer object, the sky fireworks sequence and a yellow pillar. Kuluu lacks the yellow ground flare. Timing offset about 1 s. The stage 0x15 proxy was not isolated.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clarion Call (BRD 99): flash and rings",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.clarion; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: a large white-gold flash with orbs and golden rings. Kuluu: a pink-lilac bubble ring with thin gold rings and no big flash.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Astral Conduit (SMN 99): orb, flash and rings",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.astral; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show a purple orb and an orange glow. Reference adds a white star flash and a hexagon. Kuluu draws large pink pentagon rings and no white flash.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Overkill (RNG 99): blue sphere and green ring",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.overkill; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show a blue sphere with rings, then a green ring.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mikage (NIN 99): rings, flash and green haze",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.mikage; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show orange rings and red pattern discs. Reference adds a white-green flash and a green haze that Kuluu lacks.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barthunder cast: yellow sphere and blue lightning burst",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.barthunder; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show the cast sparkles, a yellow sphere, then a blue lightning burst. Kuluu starts about 1 s later.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Enblizzard cast: ice star burst",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.enblizzard; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show the cast sparkles, a white ring flash, then a blue ice star. Kuluu is smaller and more translucent.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Blaze Spikes cast: fire engulfing the caster",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.blaze; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: large flames engulf the caster. Kuluu: two hand orbs, a fireball and red rings, with much less flame.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ice Spikes cast: ice spikes around the caster",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.ice; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show cast sparkles, a ring of tall ice spikes that shrinks to a white sparkle. Kuluu spikes are paler.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cure self-cast: heal number over the caster",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Reference draws the cyan heal number (32) over the caster as the effect ends. Kuluu draws no number in the sampled frames of the same cast phase.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Aquaveil self-cast: cast hands, ring, purple haze and sparkle phase",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Both show hand sparks, a ground ring, a purple haze with sparkles, then fade at the same order and proportion.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Blink self-cast: orb ring then bubble ring phase",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Both show hand sparks and orbs, a ground ring, a white burst, then small bubbles; Kuluu orbs appear a little earlier.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Equipped dress on a Hume model: body shows the pink dress when idle",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.2",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Both draw the same pink dress and skirt with the same colour and silhouette while idle and while the model moves.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Item use (Konron Hassen) by a moving caster: effect pose and pillar",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "With the caster moved by numpad8 (reference) and w (Kuluu) before the cast, both draw the same cast pose and effect; no position-proxy difference is visible.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell cast (Curaga, 0x16 proxy) on a moving party member: effect follows the target",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w61), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline at /Volumes/Kuluu/src/xi-ref-vpad (port 54610, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54611), game 30261102_0, scripts/capture_windows.py 20 fps by pid, capture set artifacts/survey-f8a8-w61/cap (cur1); docs/effects-residuals-paired-observations-w61-20261202.json",
+   "reason": "With the target walking during the Curaga cast, both clients draw the effect on the moving partner; no position-proxy difference is visible at the visible tier.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Both clouds drift rightward. The reference shifts 12 px at 2 s and 24 px at 4 s; Kuluu 6 px and 8 px, so the reference sky moves about 2 to 3 times faster. Layer identity and time base untraced.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.94",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Reference shows a bright warm glow above the cliff line with warm sky around it. Kuluu shows no glow, disc or flare there and a flatter pink sky.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler timing: walk-cycle cadence at 30 FPS, Kuluu saved-profile cap against reference baseline",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json case a_30fps_pair",
+   "reason": "Both walk cycles run about 1.5 Hz (reference 1.46, Kuluu 1.50) at 30 FPS under load 14 to 19; swing not covered.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler timing: walk-cycle cadence at 120 FPS, Kuluu cap against reference --fps-limit 120 (non-baseline)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json case d_120fps_pair",
+   "reason": "Both walk cycles run 1.5 Hz at 120 FPS, equal to 30 FPS; Kuluu could not hold 120 under capture.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler timing: world speed with reference FFXI_FPS_LIMIT=24 against Kuluu (non-baseline reference arm)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json case c_ref_fps_limit_24",
+   "reason": "Reference keeps 60 sixtieths/s and a 1.5 Hz walk cycle at 24 FPS; no slow-down, Kuluu also real time.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title screen loop: one random 0xAF member per group, played in group order mov, ex1, ex2, ex3 each cycle",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.9",
+   "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
+   "reason": "Reference cycles mov5/ex1c/ex2b/ex3d, mov3/ex1c/ex2c/ex3e, mov3/ex1b/ex2a; Kuluu mov7/ex1c/ex2a/ex3c, mov7/ex1a/ex2a. Same structure, one random member per group in group order with all four groups gated on; picks differ only by randomness.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title screen loop: clip start-to-start durations per routine",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.9",
+   "reason_class": "needs-fix",
+   "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
+   "reason": "Reference mov, ex1 and ex2 clips each last 169.1-169.5 s (uniform), ex3d 220.7 s, ex3e 247.5 s. Kuluu varies per clip: mov7 163 s, ex1c 166.1 s and ex1a 166 s, ex2a 176 s, ex3c 203 s, ex3e 242.3 s. Same-routine deltas ex1c -3.4 s, ex3e -5.2 s, and mixed signs (mov -6.5, ex2a +6.7) show Kuluu derives clip length by another rule, not a constant offset. kuluu-next-dwfc.5.9 owns the title routine timing.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift ride timing: start wait and travel time after Yes (Palborough lift), sampled at 67 ms",
+   "status": "matched",
+   "bead": "kuluu-next-7ox.2",
+   "evidence": "artifacts/survey-f8a8-w62/ride/{up1,down3}/samples.json (git-ignored); 2026-12-02 survey-f8a8-w62; reference /Volumes/Kuluu/src/xi-ref-vpad baseline; Kuluu --graphics-profile saved; chars 9/10 on xi-trial",
+   "identity": "november",
+   "reason": "Up ride: reference starts 6.75 s and travels 7.09 s (4.67 yalm/s); Kuluu starts 7.01 s and travels 7.85 s (4.22 yalm/s). Down ride: reference starts 6.34 s and travels 8.11 s (4.09 yalm/s); Kuluu starts 6.46 s and travels 7.90 s (4.20 yalm/s). Both clients end on the same decks (z -32.1169 and 1.0276). Spread between runs of one client exceeds the client difference."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfira self-cast effect sequence and duration at a matched camera (ground ring, beams, fire orb, blue shell, orange sphere, halo, fade)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B1.",
+   "reason": "Same stage order in both clips; about 4.8 s in the reference and 5.2 s in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfira shell look: blue shell brightness and orange inner sphere fill",
+   "status": "different",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B2; cmp3.png.",
+   "reason": "Reference: bright saturated blue shell around a dark-brown gradient orange disc with an orange rim. Kuluu: dimmer blue shell and thin pink-orange rings over a bluish fill. Same phase, different colour and fill.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfira haze: reference draws one 0x22-class copy (returns 0x10042afc, 0x10042cac), no 0x00100000 mesh class; faint caster doubling in both, straight edges stay straight",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B3; draws_4.2.txt, draws_4.9.txt, draws_5.6.txt and an idle control log.",
+   "reason": "The reference haze is a small 0x22 patch (colour alpha 0x3c, uv shift about 0.04) and shows a faint second head and arm during the shell. Kuluu shows the same faint doubling and no displacement of the railing in either client. Kuluu has no draw log, so only the visible result is compared.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Chakra (MNK) self-use: doubling frame, chromatic-rimmed rune ring, green burst, sparkle fade",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case C1; sheet_chr.png, sheet_chk.png.",
+   "reason": "Same stages in the same order in both clips. The reference draw logs (four single-frame samples) did not catch a ring-class copy, so the mechanism stays unobserved; the visible result matches.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor-bit zone lighting stays constant across Vana hours (Zeruhn Mines bridge at 12:00, 00:00 and 06:00)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w67), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus patches), Kuluu target/debug/kuluu saved graphics profile, game 30261102_0; docs/lock-hold-w67-paired-observations-20261202.json; frames under artifacts/survey-f8a8-w67/ (git-ignored). case G2 (Zeruhn Mines 172, !pos -107.3 -1.32 18.3 172, look-rot 0, pitch within 0.06 rad); ref/g2-172-*, kuluu/g2-172-*, sheet-g2.png.",
+   "reason": "Both clients show the same dark bridge and cave at all three hours; mean floor-rail colour moves by 2 levels in the reference and 0 in Kuluu. Kuluu is about 12 percent darker overall. Neither client's indoor bit was read directly.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Korroloka Tunnel smoke emitter sk06 (0x2E flag set, near 8 far 12) at 2.6, 8.2, 12.4, 17.0 and 21.7 yalms: draws no visible puff in either client",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/distance-fade-r1-korroloka-paired-w93-20261203.json (survey-f8a8-w93 2026-12-03); reference pin 4cb22de baseline profile, game 30261102_0; Kuluu target/debug/kuluu saved graphics; chars Surveyref 9 / Surveynat 10, xi-trial zone 173; artifacts/survey-f8a8/w93",
+   "reason": "Both clients draw no smoke puff at the sk06 emitter from 2.6 to 21.7 yalms, with the same floor (within 0.02 yalm) and scenery. The fade band between near 8 and far 12 and the kill-flag re-entry stay unobserved because there is nothing visible to fade; see the residual gaps."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant fog under overcast weather 2 versus clear weather 1 (La Theine far cliff, matched camera)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.95",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g1-fog; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Far-cliff luminance ratio weather 2 / weather 1: reference 0.974, Kuluu 0.960; both clients thin the distant fog the same way. Kuluu focal 350 against reference 242 (ratio within each client, so focal does not change it). survey-a0a0-w18 2026-12-03 (draw-log reference c99668e, MacBookPro.lan): the reference FOGEND is 396 for weather 1 and 302 for weather 2 at Vana noon, equal to the La Theine suny and clod DAT records (end ratio 0.763); Kuluu zone_distance_fog uses the same record end, no Kuluu fog readback."
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine overcast (weather 2) sky brightness at matched camera",
+   "status": "different",
+   "bead": "kuluu-next-y6mp",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g1-fog; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu cloud sky luminance is about 0.80 of the reference under weather 2 at the same view; same symptom as the clod sky darkness tracked in kuluu-next-y6mp.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine outdoor lighting changes with the Vana hour in the same direction and proportion (12:00, 00:00, 06:00, 18:00, weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g2-hours; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Within-client ratios of terrain and sky luminance between the four hours agree within 10 percent; absolute level is a residual (Kuluu 1.10-1.23x at focal 350, not re-tried at matched focal)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scene light at 06:00 Vana: actor light steps within 1 s in the reference, eases over about 10 s in Kuluu (Selbina)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.5",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g3-swap; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): 30 fps capture across 06:00: reference actor luminance steps +37 percent within about 1 s; Kuluu steps +12 percent, then eases over about 10 s real time. Sky and sea show no step in either client.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sky and sea show no step at the 06:00 and 18:00 light swap",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.5",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g3-swap; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Sky and sea box luminance is continuous across 06:00 and 18:00 in both clients at 30 fps."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina upper sky and sea colour at every Vana hour 00-17 and 21-23 (clear weather, matched east view)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.2",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g7-sky-hours; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Upper sky band and sea box agree within 5-7 percent Rec. 709 luminance with matching hue at every sampled hour outside 18:30-21:00."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sky and sea at 18:30-21:00 Vana are darker in Kuluu",
+   "status": "different",
+   "bead": "kuluu-next-rq2o",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g7-sky-hours; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu/reference luminance at 18:30-21:00: upper sky 0.77-0.89, sea 0.86-0.93; hue agrees.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sky band near the horizon is brighter in Kuluu at most Vana hours",
+   "status": "different",
+   "bead": "kuluu-next-fk50.109",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g7-sky-hours; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Horizon band (0.1-0.4 frame height above the sea line) Kuluu/reference 1.11-1.27 at night, dawn and afternoon; 1.01-1.07 near noon where both saturate. Upper sky matches, so the gradient toward the horizon differs.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.109",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Sky box Kuluu/reference 1.1-1.3 at 04:47-06:48 and 1.37 falling to 1.0 at 16:43-18:05.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm dusk sky curve shape (16:43-18:43)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.12",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference sky darkens along a curve that starts slow and steepens toward 18:00; Kuluu falls linearly from a higher start and meets the reference only after 18:05 (eased sun2 track sampled linearly).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm cliff light at the 06:00 and 18:00 swap",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.5",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu cliff luminance steps at 06:00 and 18:00; the reference cliff changes smoothly at both.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North San d'Oria lamp glass fades out between 06:40 and 07:00 Vana (30 fps paired)",
+   "status": "matched",
+   "bead": "kuluu-next-45l.1",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g8-nsandoria-lamp; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Glass-box 50 percent crossing about 06:51-06:53 reference and 06:56-06:58 Kuluu, about 5 Vana minutes (40 s real) apart."
+  },
+  {
+   "family": "world-render",
+   "scenario": "North San d'Oria lamp glass switches on near 18:00 Vana (30 fps paired)",
+   "status": "matched",
+   "bead": "kuluu-next-45l.1",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g8-nsandoria-lamp; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Glass rises from about 17:36 in both and is at about 51 percent of its range at 18:00 in both. Kuluu saturates by 18:30, the reference by 18:40."
+  },
+  {
+   "family": "world-render",
+   "scenario": "North San d'Oria lamp at 05:20-06:00 Vana: glass panes and wall glow",
+   "status": "different",
+   "bead": "kuluu-next-45l.7",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g8-nsandoria-lamp; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference glass panes are lit yellow with a small wall glow; Kuluu panes are dark with a large orange wall light pool, then lit from 06:00 while the pool fades by 06:30.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mhaura Laughing Bison ferry sign board and its name label",
+   "status": "different",
+   "bead": "kuluu-next-fk50.110",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference draws the hanging sign board with the label 'Laughing Bison'; Kuluu draws neither at any of the four boundary captures.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana",
+   "status": "missing",
+   "bead": "kuluu-next-fk50.110",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference: blue tile face (sub 0) and beige knot face (sub 1), flip 2.6-4 s after 08:00, 12:00 and 16:00, with one edge-on frame. Kuluu has no sign to flip.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine cloud canopy UV drift rate at a matched sky view (G11, 2 fps)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g11-cloud-uv; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu/reference drift in pixels 0.46-0.60 at Kuluu focal 350; corrected to matched focal about 0.32-0.41. Consistent with the traced time base: the reference scrolls payload x60 per second and Kuluu payload x30.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moon disc tint at Selbina 03:10 on Lightningday, Lightsday and Darksday (Waxing Crescent 31-36 percent)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.5",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g6-moon; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Inner disc mean RGB Kuluu/reference: Lightningday (154,114,215)/(161,120,221), Lightsday (238,238,254)/(244,243,255), Darksday (63,62,86)/(69,69,93); order and hue agree, every channel within 10 percent."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Phalanx self-cast buff cloud: radial spread (0x06 base radius 0.6, shell against ball)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.4",
+   "reason_class": "needs-fix",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w102), xi-trial pair sv3ref1114/sv3nat1114 (char 13 Surveythrr reference, char 14 Surveythrn Kuluu), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (FFXI_FX_* 0, 30 fps, 1280x748), Kuluu target/debug/kuluu sha256 8606244a saved profile (1280x828, 31-35 fps), game 30261102_0, host JonathaMini8044, scripts/capture_windows.py 30 fps by pid; docs/particle-scheduler-paired-w102-20261203.json cases.phalanx_0x06_base_radius; artifacts/survey-f8a8/w102/phalanx-ref and phalanx-kul (git-ignored).",
+   "reason": "Two casts (one per caster), same crop, frame diff against a post-effect baseline. Reference cloud peaks at 67-69k changed px with p90 |dx| 142-145 px and a hollow centre (cyan band around the body). Kuluu peaks at 37-41k px with p90 99-103 px, wisps hugging the body. Timing and duration (about 1.3 s) agree. Wider hollow spread fits the reference shell rule r = base + ufrand(rv) against Kuluu's filled ball; attribution to g001 0x06 is a static prediction."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Blink self-cast (0x23 position proxy) while the caster runs: bubble rings follow the caster",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w102), xi-trial pair sv3ref1114/sv3nat1114 (char 13 Surveythrr reference, char 14 Surveythrn Kuluu), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (FFXI_FX_* 0, 30 fps, 1280x748), Kuluu target/debug/kuluu sha256 8606244a saved profile (1280x828, 31-35 fps), game 30261102_0, host JonathaMini8044, scripts/capture_windows.py 30 fps by pid; docs/particle-scheduler-paired-w102-20261203.json cases.blink_run_0x23_proxy; artifacts/survey-f8a8/w102/blink-run-ref and blink-run-kul, event files in artifacts/survey-f8a8/w102/logs (git-ignored).",
+   "reason": "Forward held for 3 s from the 'gains the effect of Blink' line. In each client's own view the bubble rings travel with the running caster (reference 9.25-9.94 s, Kuluu 9.70-10.66 s after send) and end about 1 s later. A remote moving target is not covered: the remote runner moves after the rings end."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos ??? marker in-place model change 2423 to 1336 and back (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference removes the sparkle and shows the green '???' label for 1336. Kuluu shows the label but keeps the sparkle and halo at 3 s and 8 s. The change back to 2423 matches."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos ??? marker model 2423 with status 2, 3 and 7: sparkle hidden and not targetable (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the sparkle and /targetnpc selects the Temenos Furnace. Kuluu draws the sparkle; it selects nothing for status 2 and 3 and selects ??? for status 7."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Flarelet use: 0x1A aura tint and intensity",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_flarelet.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both open with a white flash at the same offset; the reference then holds a saturated blue flame aura, Kuluu a dimmer purple-blue haze. Attribution to op 0x1A not isolated."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spriggan Spark use: dust burst and screen-wide streaks",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.11",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_spriggan.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds full-width horizontal purple and white bands over the same plume; the reference has sparse purple dust and the plume only."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Komanezumi use: star sparkle density and size",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_komanezumi.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same stage order; reference stars are larger, denser and brighter. Outside 0.9:1 on emphasis; attributed to the colour/variance path pending isolation."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Blink self-cast effect phase",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_blink.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Swirl onset matches (1.8 s after finish 0x028); reference bubble has bright rings, a white burst at 2.4 s and ends ~4 s; Kuluu is thinner, has no burst and is empty by 3.0 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Stoneskin self-cast effect phase",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_stoneskin.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same stage order and timing; Kuluu draws one large shard where the reference draws several, and the swirl is more orange."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Protect self-cast stages",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.12",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_protect.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Stage order and timing match (orb 1.3 s, hexagon 2.0-2.5 s); the reference orb flash is bright white-blue, Kuluu a soft glow."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Shell self-cast hexagram scale",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.12",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_shell.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference circle starts wider than the character at 1.3 s and shrinks into 2-3 overlapping circles by 1.6 s; Kuluu shows one body-sized circle at near-constant size (fits linear sampling of an eased scale track; curve not fitted)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Marine Bliss use: first effect after the finish packet",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.9",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/marine_stats.json (5 uses per client: onset median 1.65 s ref vs 1.57 s Kuluu, overlapping 0.5 s spread; the predicted one-tick 17 ms offset is inside tolerance)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Falling Star self-use: rock height and landing flash",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_star2_full.png, sheet_star3.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference crystal stays above the head and lands with a white flash; Kuluu's falls to knees/feet, half under the floor, with no flash (key 0 replaces the spawn offset instead of adding it)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Crackler self-use: rocket, number glyph and Congratulations text height above the avatar",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json; artifacts/survey-5ef9/w71/sh2.png, sh7.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference text sits about one avatar height above the head; Kuluu's lands at floor level (position track replaces the spawn offset). Camera distance unmatched; heights compared in avatar units."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Popper self-use: burst and Congratulations text height above the avatar",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json; artifacts/survey-5ef9/w71/sp1.png, sp2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference burst and text at about head height; Kuluu shows a star burst far above and the text at floor level (same position-track mechanism). Camera distance unmatched."
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space",
+   "status": "different",
+   "bead": "kuluu-next-9wsn",
+   "evidence": "docs/residual-routes-paired-w82-20261203.json pose U1 (survey-f8a8-w82); artifacts/survey-f8a8/w82 (git-ignored); docs/floorless-hold-paired-observations-survey-5ef9-w50-20261203.json (survey-5ef9-w50); artifacts/survey-5ef9-w50 (git-ignored)",
+   "reason_class": "needs-fix",
+   "reason": "At !pos -290 102 380 106 the reference holds y 102.0 over empty space while Kuluu drops the character to y 39.5 on the plateau below; the eyes differ by 62 yalm. Survey-5ef9-w50: the reference holds 102.0 through 30 s idle and ignores walk holds of 0.5 s and 2 s (no fall, no translation); Kuluu falls under 1 s and walks on the plateau (x +2.5 and +10). The server rows show 102.0 and 40.09.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria [S] !cs 175 80 72: Kuluu stops cue and dialog output after the third Mayakov line (e040)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1.1",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json trial camera-175-stall (survey-scene3)",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays the whole Mayakov scene (interior shots, many lines) and returns control; Kuluu shows lines 1 to 3 (cues e030, e040), then no cue, dialog or cutscene_ended for 150 s.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Riftworn Pyxis model has no black quad behind it",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.11",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws an opaque black rectangle behind the pyxis; the reference draws none.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valentione dynamic decoration (!synvalentione dyn): red lantern over the Southern San d'Oria stairs (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine wata spray: reference runs two generator nodes per wata id (wta2/3/4: 16 live particles each), Kuluu one (8 each); wta6 matches (census harness)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-census-paired-observations-20261203-w42.json (survey-4ce9-w42, effects-particle, pin 4cb22de, game 30261102_0, baseline, xi-trial); census commands scripts/reference_particle_census.py and agent particle_census; static cause in docs/effects-la-theine-spray-paired-observations-20261203-w36.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The zone DAT lists effe/wata twice in ROM/0/115.DAT. The reference runs both copies (2 nodes, 16 particles); Kuluu drops the exact duplicate (1 instance, 8 particles). Spray density is half. Same rule as the duplicated-directory gap; no remaster rationale."
+  },
+  {
+   "family": "world-render",
+   "scenario": "PC model: decennial dress run pose on a Hume F character draws the skirt",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.2",
+   "evidence": "docs/solo-gm-targeting-skirt-run-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 100)",
+   "note": "Both clients draw the pink dress with a lace skirt flaring through a 4 s run on a Hume F fixture; no missing skirt or default-body fallback. Sway amplitude not measured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in rain: colour and opacity",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-zones-pond-rain-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 102)",
+   "note": "Both clients draw a flat dark pond surface in rain; basin crop mean RGB differs by under 4 percent (57.5/56.5/55.3 against 59.8/58.7/57.3). Scroll not readable.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Breakga (spell 365) cast by a monster: sparkles, translucent sphere, stone-slab ring and petrified lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w17.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 4fd99dca, survey-obdg2-w17 2026-12-04",
+   "reason_class": null,
+   "reason": "Both clients print starts casting, casts Breakga and petrified lines in the same order and draw cast sparkles, a translucent sphere and a ring of stone slabs around the character. Capture rates differ (reference 29 fps, Kuluu 10 fps key-drive), so duration is not scored. Reference chat_log appends a stray 1 to game-message lines (log artefact).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bomb (West Ronfaure Bomb 17187061): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb idle; artifacts/survey-a0a0-w14/bomb/ref_idle vs kul_idle; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "identity": "november",
+   "reason": "Same bomb model, body and smoke in both views; camera and distance differ slightly, within tolerance"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bomb: Berserk gain (mobskill 510) status tint on the mob",
+   "status": "different",
+   "bead": "kuluu-next-fk50.112",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb action; artifacts/survey-a0a0-w14/bomb/ref_action vs kul_action; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies, uses and gains the effect of Berserk. The reference bomb body turns orange and glows; Kuluu keeps it dark red in 5 fps key-drive frames. A status-effect visual is a feature, not remastering.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine outdoor absolute lighting level at noon and midnight at matched framing (weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w18-20261203.json g2-absolute-level; artifacts/survey-a0a0-w18/ (git-ignored); ref 4cb22de plus draw-log c99668e game 30261102_0 baseline, Kuluu sha256 880095df --graphics-profile saved, local lock server slot 4, MacBookPro.lan, load 7 to 12, Surveysixr/Surveysixn",
+   "identity": "november",
+   "reason": "survey-a0a0-w18 2026-12-03, synthetic provider (not LSB-produced behaviour): same !pos and camera pitch, weather 1. Ground band mean luminance Kuluu over reference 0.90 at noon and 0.95 at midnight; upper hill band 0.87 and 0.96. Kuluu luminance was the same at two zoom steps, so the ratio holds without a read focal. Midnight over noon: reference 0.60, Kuluu 0.64. The noon upper band sits at the tolerance edge; Kuluu saved graphics settings against the reference baseline were not itemised."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family buta (West Ronfaure Calf [Herd2] 17187350): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w18.json m1_families.buta; artifacts/w18/buta-ref-idle vs buta-kul-idle, buta2-ref-idle (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main binary sha256 60ec49d0, saved graphics profile, local lock server slot 0 Mac mini (synthetic provider, not LSB-produced behaviour), survey-obdg2-w18 2026-12-04",
+   "identity": "november",
+   "reason": "Same buffalo calf model id 2920 (dark fur, head-down stance) in both clients while held and engaged; the reference first framing hid the mob behind the character and the chat window, so it was retaken at 4.2 yalms; distance and camera differ within tolerance. Melee and locomotion animation of the calf are not isolated and stay in the residual gap."
+  }
+ ]
+}

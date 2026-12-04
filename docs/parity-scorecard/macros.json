@@ -1,0 +1,195 @@
+{
+ "rows": [
+  {
+   "family": "macros",
+   "scenario": "Macro execution: /wait N delays the following line; a new macro cancels a running one",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Macro /wait and cancel); r1 chat_log timings, n1/cancel-shot-times.txt, n-cancel-sheet.png",
+   "identity": "november",
+   "reason": "Paired: six-line macro with /wait 3 and /wait 2 shows L1 at once, L2 and L3 after the 3 s wait, L4 after 2 s more in both clients; a second Ctrl+5 1.2 s later cancels the first run in both (L1 twice, then one L2, L3, L4). Harness evidence kuluu-next-lg9.13 (chord input)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: Ctrl+number runs the macro and its command line",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+2/Ctrl+3); r1/mx1.png mx2.png; n1/mx1.png mx2.png",
+   "identity": "november",
+   "reason": "Ctrl+2 sends the macro line to the party channel and prints the no-party-members reply in both clients; Ctrl+3 sends a say line in both. Token text differs, scored in its own row."
+  },
+  {
+   "scenario": "Macro execution: Alt+number runs the macro and its command line",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 1; r1/ax2.png, n1/ax2.png, pairs/m5.png)",
+   "identity": "november",
+   "family": "macros"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: a six-line macro can be typed, saved and shown again",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-5,b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: six-line macro runs lines in order",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (six-line order); n1/bt*.png; r1 chat_log",
+   "identity": "november",
+   "reason": "Paired: /echo L1, /wait 3, /echo L2, /echo L3, /wait 2, /echo L4 print L1, L2, L3, L4 in order with the same timing in both clients. Note: a macro pasted through the Kuluu Options menu lost its sixth line (stored as five lines), seen in the stored mcr.dat; a directly typed sixth line persists. Copy/Paste is not part of this row."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro palette: visible Ctrl labels in Book01 Set1",
+   "status": "different",
+   "bead": "kuluu-next-w53c",
+   "evidence": "docs/macro-palette-paired-observations-20261122.json; artifacts/parity-survey-61fc/g1/notes.md (b1-6), mb1c.png (held bar) and km4c.png (editor)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Find, Pos, Help, Link, (blank), NameSW, InviteSW, AnonSW, NoMP, TP; Kuluu shows empty Ctrl slots in this fixture. Execution, editing and other sets were not tested by this pair."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro palette: holding Ctrl or Alt shows the ten-slot bar with the set title",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (palette on held Ctrl/Alt); r1/hb9.png ha1.png; n1/hb2.png ha1.png; alt-sheet.png",
+   "identity": "november",
+   "reason": "Held Ctrl shows the ten-slot bar with title Macro Set Book01 (#N) and slot labels in both clients; held Alt shows the Alt row in both. Reference uses an arrow cursor, Kuluu a highlight (presentation within tolerance)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set with wrap while held",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png; alt-sheet.png",
+   "identity": "november",
+   "reason": "With Ctrl held, Down raises and Up lowers the set number with wrap (#10 to #1) in both; the set persists after release; the title stays Book01. Kuluu wrap Up #1 to #10 shown by sequence #2,#1,#10,#9."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro bar navigation: Ctrl+Left/Right moves the slot cursor while held (the book does not change)",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png",
+   "identity": "november",
+   "reason": "With Ctrl held, Right and Left move the slot cursor and the book title is unchanged in both clients. The original row text said Left/Right change the book; both clients show cursor movement instead."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro button Options Copy and Paste transfers the slot label",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png",
+   "identity": "november"
+  },
+  {
+   "scenario": "Macro editor: button Options Delete and the line Options Copy Line/Paste Line/Delete Line",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/e8c.png e10c.png d4c.png, n2/k34.png)",
+   "identity": "november",
+   "family": "macros"
+  },
+  {
+   "scenario": "Macro editor: the sixth line of a macro is kept when committed",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.66",
+   "reason": "Both keep text typed on the sixth line after Enter, leaving and reopening the slot. Kuluu re-trial on main 4b47cc32 (Shadenative, Ctrl2): the line stays, also with a doubled Enter, and is in the saved mcr.dat. The survey's loss did not reproduce.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/r6dc.png), artifacts/zdd66/f.png, artifacts/zdd66/g.png",
+   "identity": "november",
+   "family": "macros"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: edit a macro name and six lines, save, reopen",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png; nat2/cp1c.png",
+   "identity": "november",
+   "reason": "Editing, Enter-advance through name and lines, Escape save and grid label; running the edited macro is the Ctrl-chord row (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.28",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/tk1.png; artifacts/parity-survey-61fc/g7/notes.md",
+   "identity": "november",
+   "reason": "Typed /echo <t> <me> <pos> expands at send time to target name, own name and a grid cell (I-6) in the reference format; macro lines share the typed Submit path (kuluu-next-1yjl.28). Macro runner itself not separately driven."
+  },
+  {
+   "scenario": "Macro lines: <st> and <stpc> open a sub-target pick",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.30",
+   "reason": "/check <st> holds the line and enters sub-target mode (purple arrow); /echo hi <st> stays literal as in the reference; paired live trial recorded on kuluu-next-1yjl.30.",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/st2.png; kuluu-next-1yjl.30",
+   "identity": "november",
+   "family": "macros"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macros persist across logout and between sessions",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-26); ref3/pr1c.png; nat2/cp1c.png",
+   "identity": "november",
+   "reason": "Macro edits survive logout and relaunch in both clients: reference (macros in the character USER directory, set kept: Ctrl5 'TstA', active set #10) and Kuluu (nat1 edit 'TstA+' shown after relaunch in nat2). Reference relaunch used the previous trial's USER directory copy because each trial has its own game directory."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro books: Copy, Paste with confirmation, Change Name and Delete with confirmation",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case macro-books; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference Copy and Paste copy the macros and name after Yes/No. Change Name appends typed text. Delete clears the macros and set titles after Yes/No and keeps the book name. Kuluu Copy and Change Name do nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor opens after an in-app relog",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wl frames 56, 65, 66, 68 (relog, no windows) and 75-77 (fresh process); Kuluu 22d82199 sha256 3167e954..., 2026-11-30",
+   "reason": "After /logout and relog in one Kuluu process the macro editor draws no windows although its help bar and key modes advance; a fresh process draws them. The reference opens the macro editor normally after relog (re-confirm in the paired re-trial).",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.57"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro set corruption: a 0 to 24 byte set file reached by /macro set prints 'Macro Book 1 Set 2 contains invalid data and has been reset.' to the chat log, clears the set and rewrites the file",
+   "status": "different",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json; ref ref_set2.png, chat_log seq 6 mode 123, k1.log; Kuluu k_set2.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (run-reference.py baseline, 1280x720), Kuluu target/debug/kuluu sha256 a626c108 (repo 31f66651) minimal-ui 30 FPS; chars Shadecheck(7)/Shadenative(8), xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w31/",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 0-byte mcr1.dat, '/macro set 2' printed the notice at once (chat_log mode 123), Set 2 palette empty, mcr1.dat rewritten to 7624 bytes and mcr.dat re-saved. Kuluu: same file and command; no chat line appeared, mcr1.dat stayed 0 bytes, only a warn! 'skipped set file' in the log (macro_store.rs load_library has no corruption branch).",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro line with an auto-translate phrase: stored as an FD tag and sent as the phrase",
+   "status": "different",
+   "bead": "kuluu-next-uohs",
+   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json; kuluu k_ed5.png k_ed7.png k_run1.png, mcr.dat bytes; reference from docs/config-macro-anim-paired-observations-20261201.json case_B; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (run-reference.py baseline, 1280x720), Kuluu target/debug/kuluu sha256 a626c108 (repo 31f66651) minimal-ui 30 FPS; chars Shadecheck(7)/Shadenative(8), xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w31/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu macro editor: Tab does nothing (no picker; the reference macro editor opened none either by Tab per w8409-c, so no route to enter a phrase there is established). Typed text {All right!} stored as ASCII 2F 73 20 7B 41 6C 6C ... 7D (plain text), and Ctrl+1 sent a 12-byte chat packet (0x0B5 len=12); reference stored FD 02 02 01 11 FD and ran as a phrase. Kuluu chat shows 'Shadenative : {All right!}' with literal braces. Reference input route for the phrase byte string came from w27, not from the picker.",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Non-ASCII text in a macro line: stored byte form and run result",
+   "status": "different",
+   "bead": "kuluu-next-uohs",
+   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json; kuluu k_ed7.png k_run1.png, kuluu_USER8_mcr_after.dat; reference from docs/config-macro-anim-paired-observations-20261201.json case_B; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (run-reference.py baseline, 1280x720), Kuluu target/debug/kuluu sha256 a626c108 (repo 31f66651) minimal-ui 30 FPS; chars Shadecheck(7)/Shadenative(8), xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w31/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu: typing '/s café' plus two CJK characters through key-drive text events stored '/s caf' E9 (Latin-1; CJK absent in the field and the file) and ran as 'Shadenative : café' with no error. Reference: e-acute stored 85 C8, CJK stored '??', run printed '>> /s caf?.??' then 'A command error occurred'. Kuluu also placed the second typed line on row 3 (row 2 stayed empty) after Enter then Down; the row-skip came from my Enter/Down sequence and is not scored.",
+   "identity": "november"
+  }
+ ]
+}

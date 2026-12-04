@@ -1,0 +1,227 @@
+{
+ "rows": [
+  {
+   "family": "trade",
+   "scenario": "Incoming trade offer prints 'X wishes to trade with you.'",
+   "status": "matched",
+   "bead": "kuluu-next-18or",
+   "evidence": "docs/player-trade-stack-observations-20261122.json",
+   "reason": "In both directions, player Commands > Trade produces a yellow '<player> wishes to trade with you.' line at the receiver.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade window layout: panes, slots, buttons, item list, gil",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
+   "identity": "october"
+  },
+  {
+   "family": "trade",
+   "scenario": "HUD elements hidden while the trade window is open",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "docs/player-trade-stack-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides its compass and target panel during the trade. Kuluu retains both and its ground ring.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Input state after the other side cancels",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "docs/player-trade-stack-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "In the targeted Commands route the reference returns to its targeted Trade row. After the reference cancels, Kuluu opens root Commands on Trade and prints its refusal line.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Empty trade: confirmation highlight and completion line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
+   "identity": "october"
+  },
+  {
+   "family": "trade",
+   "scenario": "Menu state after a completed trade",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments); docs/player-trade-stack-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "In both November partial-stack exchanges the reference restored targeted Commands on Trade. Kuluu restored root Commands on Trade. The earlier empty trade reference returned to world input.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: single item placement, partner view, OK and server result",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh9 and nat-sh9, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade with an East Ronfaure Logging Point: selector for a stack of three hatchets",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "docs/logging-trade-observations-20261122.json",
+   "reason": "Both show the quantity selector with All and 1/3. Up shows 2/3 and Enter places two in the local offer. This trial stopped before submission. Older Kuluu placed one immediately.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: gil placement",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: /trade typed with a player targeted sends the offer",
+   "status": "missing",
+   "bead": "kuluu-next-1fs",
+   "evidence": "Survey trials ref-sh31 and nat-sh31, 2026-11-13, November build, Kuluu build 8f7d8e4d; sheet xk and pair xn4 (kuluu-next-1fs)",
+   "reason_class": "needs-fix",
+   "reason": "With a nearby player targeted, plain /trade typed with keys prints an offer and reaches the reference recipient. Kuluu's typed command produced neither an offer nor a request.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade item list: Left/Right paging, stack counts and scroll bar",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference trade item list pages with Left/Right and draws stack counts and a scroll bar; Kuluu ignores Left/Right and shows neither.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "NPC trade: menus closed after OK",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "reason_class": "needs-fix",
+   "reason": "After OK the reference returns to the world; Kuluu leaves the root menu open on Trade.",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: typed /trade argument forms and bare command with no active target",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh104/nat-sh104 pairs/td-a.png, td-b2.png, td-d2.png: typed /trade Name, /trade <t> and /trade with no active target showed no offer or line in either client",
+   "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "Peer trade: choose a partial stack and publish the confirmed count",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.12",
+   "evidence": "docs/player-trade-stack-observations-20261122.json",
+   "identity": "november",
+   "reason": "The reference and Kuluu start at one. Two Up presses and Enter offer three on both ends. Before Enter the peer slot remains unchanged."
+  },
+  {
+   "family": "trade",
+   "scenario": "Peer trade: remove an occupied stack offer and clear the partner slot",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.12",
+   "evidence": "docs/player-trade-stack-observations-20261122.json",
+   "identity": "november",
+   "reason": "Enter on the occupied slot cleared the local and partner slot in both directions. Kuluu then reoffered two and the reference peer displayed two."
+  },
+  {
+   "family": "trade",
+   "scenario": "Peer trade: full inventory rejects a confirmed item transfer",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.12",
+   "evidence": "docs/player-trade-stack-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both confirmed. The full recipient rejected the transfer, no item or gil moved, and both clients displayed the same inventory-full or transaction-error line. Menu restoration is tracked separately."
+  },
+  {
+   "family": "trade",
+   "scenario": "Peer trade: confirm a partial stack and transfer its exact count",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.12",
+   "evidence": "docs/player-trade-stack-observations-20261122.json",
+   "identity": "november",
+   "reason": "Each client sent two Fire Crystals in turn and each recipient gained exactly two. Both showed Trade complete. Gil stayed unchanged. Menu restoration is tracked separately."
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade with a Logging Point: Escape from quantity returns to the offer slot",
+   "status": "different",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "docs/logging-trade-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "Both leave the offer empty. The reference returns focus to the empty slot and remembers Hatchet on reopening. Kuluu leaves the inventory picker active."
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade with a Logging Point: quantity control replaces Current Gil",
+   "status": "different",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "docs/logging-trade-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference replaces the Current Gil block with quantity controls. Kuluu leaves the gil label and value visible under that control."
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade cancelled when the partner moves out of range: line and menu state",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; frames artifacts/survey-8409-e/cases/trade-k-range, trade2-r-range (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference prints 'Target out of range.' on both sides; as stayer its window closes to the world, as mover it returns to the player Commands menu. Kuluu prints 'You cannot trade with X at this time.' and leaves the main Commands menu open at Trade.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade cancelled when the partner zones: line colour and menu state",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel; frames artifacts/survey-8409-e/cases/trade3-k-zone, trade4-r-zone, trade4-r-zone-b (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Both print 'You cannot trade with X at this time.'. Reference draws it red and returns to the player Commands menu; Kuluu draws it in the default colour and closes to the world with no menu.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade offer to a busy partner: refusal line and no window",
+   "status": "different",
+   "bead": "kuluu-next-tbel.13",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_busy; frames artifacts/survey-8409-e/cases/busy3-r-cs, busy3-k-trade, busy4-r-trade, busy4-k-zoned (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference offerer prints 'You offer to trade with X.' then red 'You cannot trade with X at this time.' and opens no window. Kuluu opens a local trade window that only a zone change clears, and prints no line when it is the busy partner.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
+   "status": "different",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case trade_pending_refusal; artifacts/survey-c8a2/wg ref/m4r, kuluu/n2, kuluu/n4 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg)",
+   "reason": "Reference prints 'You cannot trade with X at this time.' (mode 123) and opens no window. Kuluu opens its trade window with no line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-tbel.13"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade offer to a partner who is in an event: offer line, no refusal, receiver prompt",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.13",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 6; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "identity": "november",
+   "reason": "In both directions the offerer prints 'You offer to trade with X.' with no refusal and the in-event receiver prints 'X wishes to trade with you.'"
+  }
+ ]
+}

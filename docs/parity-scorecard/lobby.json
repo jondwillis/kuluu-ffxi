@@ -1,0 +1,873 @@
+{
+ "rows": [
+  {
+   "family": "lobby",
+   "scenario": "Create Character: nation stage and final confirm",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a separate nation stage (3 rows, heading, history text, city preview, crest, help 'Select a country to start in.'; Escape returns to race keeping choices); Kuluu has an inline Nation row in one form."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: final confirm 'Register \"<name>\" and begin play?' Yes/No, default No, No returns to the nation stage",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md; Kuluu artifacts/create-notice-kuluu-20261130 (03-confirm, 04-after-no, 09-yes-focus)",
+   "identity": "november",
+   "reason": "Both show 'Register \"<name>\"' / 'and begin play?' (lobby table entries 175-176) with Yes and No, cursor on No. No returns to creation with every choice kept; Kuluu's single form stands in for the nation stage."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: after Yes, 'Acquiring character list.' progress, 'Player data registered.' OK, then direct world entry in the chosen nation",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md; Kuluu artifacts/create-notice-kuluu-20261130 (06/10-registered, 11-world)",
+   "identity": "november",
+   "reason": "Kuluu: 'Acquiring character list.' (entry 8) while registering, 'Player data registered.' OK (entry 130), then direct world entry in the chosen nation (zone 231) with the server's 'Start Seekers of Adoulin?' prompt, as the reference. The progress line's live frame was not captured."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Delete Character: real deletion sequence (Yes/No, hold-D Delete/Cancel, 24-second countdown, unused-options notice)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.12",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/f1.png f2.png f4.png f5.png f6.png; Kuluu artifacts/delete-flow-kuluu-20261130/02-12; Kuluu artifacts/create-notice-kuluu-20261130 (13-ask, 14-gate, 16-countdown, 17-unused-notice)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now has every step: Yes/No, the hold-D/L3 Delete/Cancel gate, the cancellable countdown, and after the deletion the unused-options notice from lobby table entry 131 (shown when the account has unused content IDs). Still differs: the countdown starts at 27 s, inferred rather than observed; the reference frame f5 read 24 s about 3 s in. Re-trial triage 2026-12-01 (implement-cf72): the countdown start is the only open difference; it needs a live reference deletion, tracked by kuluu-next-7m8.27.12. Static 2026-12-01 (survey-e1c4-xn, pin 4cb22de): the reference draw computes max(0, start + 30 - now) on the whole-second clock (0x1023e86d..0x1023e87e), so the countdown starts at 30, draws a 0 frame, then deletes. Each extra Delete press with D/L3 held takes 1 s off (input 0x1023e8f0), which explains f5 reading 24 at about 3 s. Kuluu uses 27 s (char_list.rs DELETE_COUNTDOWN_SECS), draws no 0 frame and has no extra-press decrement. A live 10 fps capture should confirm before the row is matched."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title menu: Select / Create / Delete Character, Config, Back with help bar",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/00-world.png; docs/lobby-roster-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opened its five-row title menu with selection help. Kuluu opened the character-selection panel directly after sign-in.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: normal selector advances from base to the first expansion group",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-batch1.log, route-inventory.json",
+   "reason": "The reference advanced from mov5 in zone 106 to ex1c in zone 130. Kuluu advanced from mov7 in zone 126 to ex1c in zone 130. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: overlapping falcons on the third flight path",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/falcon329/draw0.log, draw3.log, kuluu-overlap.jsonl, and kuluu-overlap.log",
+   "reason": "Both clients briefly drew four falcons. The lin2 generator emitted a second bird while the first was still alive. Kuluu drew both birds from that generator in one mesh.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: falcons follow their flight paths and flap",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/falcon329/draw0.log, draw1.log, reference-falcons.json, kuluu-particles.jsonl and kuluu-trace2.log",
+   "reason": "Both clients rendered independently moving roster falcons with changing wing poses. The reference draw trace and Kuluu particle samples captured the movement.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 130",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "The reference and Kuluu traversed all 12 ex1c camera shots in scheduler order. Both clients selected the route naturally. A separate Kuluu replay captured the last shots. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: normal selector advances between the first two expansion groups",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "Both clients advanced from expansion group one to expansion group two. The reference selected ex1c then ex2d. Kuluu selected ex1a then ex2b. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 50",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "The reference selected ex3a during its normal expansion cycle. A controlled Kuluu replay matched camera motion on all 11 shots in scheduler order. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 109",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 11 mov4 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 106",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 mov5 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 2",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 ex2a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 51",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 ex3d shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 102",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov1/motion-first-pass.json",
+   "reason": "Paired live samples followed all 11 mov1 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 103",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov2/motion-coverage.json",
+   "reason": "Paired live samples followed all 16 mov2 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 126",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov7/comparison.json",
+   "reason": "Paired live samples followed all 12 mov7 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 141",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov8/comparison.json",
+   "reason": "Paired live samples followed all 16 mov8 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 121",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1a/comparison.json",
+   "reason": "Paired live samples followed all 14 ex1a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 123",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1b/comparison.json",
+   "reason": "Paired live samples followed all 14 ex1b shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera routes and scheduled cuts in zone 4",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json and route-inventory.json",
+   "reason": "The paired trial matched camera motion and shot order across all 16 ex2d shots. The reference selected zone 4 normally. A controlled Kuluu replay retained the installed camera data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: opening camera and idle close-up",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "Both clients opened on the full character in map 744, held the shot, and moved to the same upper-body framing. Escape restarted the title camera.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: default filter over the moving backdrop",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "The paired beach captures show the same alternating four-row bands, phase, and graded tint beneath the interface at 1280 by 720. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: ground shadows on two occupied slots",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "The two-character fixture showed an articulated silhouette beneath slot zero and a short contact shadow beneath its neighbor. Moving focus preserved their shadow roles.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title screen: expansion banners and version text",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; Kuluu lists expansions as a sentence; names malformed (kuluu-next-7m8.27.2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference title screen shows the logo, eleven expansion banners and 'ver.30261102_0' over a rotating scene; Kuluu's launcher has no title screen and only a 'Server expansions' sentence.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: World, Race, Job, Level, Area info block",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference roster displayed the selected character’s world, race, job, level and area. Kuluu displayed a name and identifier without that information block.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: 16-slot grid and character count lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference displayed a two-by-eight slot grid and purchased, registered and remaining counts. Kuluu showed a compact list without those counts.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: Settings Management Load / Save affordances",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference roster offered Load and Save under Settings Management. Those controls were absent from the tested Kuluu roster. 2026-12-01 survey-e1c4-xl: Kuluu source now has Settings Management Slots A-D (kuluu/src/settings_backup.rs, kuluu-next-7m8.27.5 closed); the rendered UI was not driven, so the row awaits a Kuluu capture before its status changes.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: character model preview",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; both show the model; scenes differ by design",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Login confirm 'Log in with \"Name\"?' Yes / No",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-n.png; docs/lobby-roster-observations-20261122.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference asked whether to log in with the selected name, with Yes focused. Kuluu entered the world immediately.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: active character setup presentation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111/ref-tt1/tt-o.png and nat-tt1/tt-u.png; Kuluu build ca7b284b099aa9c5",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows a Setting up PlayOnline active character box and progress bar. Kuluu shows a black Downloading data screen. Stills do not establish timing or progress calculation.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: Downloading data banner over the world",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "artifacts/parity-survey-20261111/ref-tt1/tt-q.png and nat-tt1/tt-w.png; Kuluu build ca7b284b099aa9c5",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows Downloading data over the world after setup. Kuluu shows the world without the banner. Stills do not establish timing.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Delete Character: list with warning help",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-i.png; Kuluu has a Delete button per row; confirm not driven",
+   "reason_class": "needs-fix",
+   "reason": "Reference Delete Character shows the character list with a warning help line; Kuluu has a Delete button on its launcher row.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-k.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference title Config opened music, volume, logout destination, aspect ratio, gamepad and display settings. The Kuluu launcher had no title Config window.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "/logout returns to the title menu (Logout Destination)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; pairs/tt-y.png; Kuluu returns to its character panel",
+   "reason_class": "needs-fix",
+   "reason": "Reference /logout returns to the title menu (Logout Destination setting); Kuluu returns to its 'Select character' launcher panel.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: first stage race and gender",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-d.png vs nat-tt1/tt-g.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts character creation with a race and gender stage over an animated preview; Kuluu shows one form with all appearance fields.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Kuluu launcher keyboard focus and layout (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/tt-r..t, tt-g; Kuluu artifacts/list-focus-kuluu-20261130 (57f4405e), artifacts/expansions-kuluu-20261130",
+   "reason_class": "needs-fix",
+   "reason": "Re-check 2026-11-30: focus and fill now agree (only the focused control looks active), arrow keys move focus, and expansion names are spelt as published. Still differs: race buttons wrap and the backdrop sometimes washes out (visual-only, follow-up Bead).",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Sign-in panel (host-only; no reference counterpart in the game client)",
+   "status": "different",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/00-world.png; credentials prefilled, Enter signs in",
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "port-addition",
+   "reason": "Host-only: the game client has no sign-in screen; the reference host takes credentials outside FFXiMain. Kuluu adds its own panel (prefilled credentials, Enter signs in). A matched status implied a paired counterpart that does not exist (P-C2 audit finding, survey-485f-h52, 2026-12-02)."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: face, hair, size and job as separate stages with help text",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..e; Kuluu shows one form",
+   "reason_class": "needs-fix",
+   "reason": "Reference presents face, hair, size and job as separate stages with help text; Kuluu puts them in one form.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: per-stage model pose and camera",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..f",
+   "reason_class": "needs-fix",
+   "reason": "The reference presented character previews in separate creation stages. The tested Kuluu creation form had no corresponding sequence of posed previews.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: name stage with random-name callout and scrolling help",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-f.png; Kuluu has a plain Name field",
+   "reason_class": "needs-fix",
+   "reason": "Reference has a name stage with a random-name callout and scrolling help; Kuluu has a name field in the single form.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: Escape steps back one stage at a time",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; menu ids chmkname > chmkjobs > chmksize > chmkhair > chmkface > chmkrace > loby2win; Kuluu Escape leaves the form",
+   "reason_class": "needs-fix",
+   "reason": "Reference Escape steps back one creation stage at a time; Kuluu's single form has no stages to step through.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login confirmation: No restores the occupied slot without logging in",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lobby-roster-observations-20261122.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference No choice returns to the selected roster entry without entering the world. Kuluu activates the character immediately and has no confirmation to cancel."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with several characters: all models stand in the scene and the camera pans to the selected one",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; fly09/theme-logout/two-8.png, two-second-reversed.png and second-focused-draw.log; fly09/release-roster-wide.png and release-roster-second.png under reference/xi-on-anything/build/milestone-evidence",
+   "identity": "november",
+   "reason": "Both occupied slots remain in the field scene. Down moves the camera to Launchtwo, leaving Launchone visible beside the new focus."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: sunny afternoon lighting on roster entry",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09/theme-logout/two-8.png and release-roster-wide.png",
+   "reason": "Within tolerance: the same two equipped characters appear under the purple afternoon sky. The terrain, face lighting and light direction agree in the wide view.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: File Slot picker (Server, Slot A-D) with per-slot help",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
+   "identity": "november",
+   "reason": "Both list Server and Slot A-D with the per-row lobby help; numpad + reaches Load and Escape returns to the Options button. Kuluu draws the rows as owned buttons."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: save to a local slot with the named Yes/No prompt and 'Settings file saved.'",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
+   "identity": "november",
+   "reason": "Both name the character and slot, show the dashed or timestamped slot line, default to No, and report 'Settings file saved.' with OK."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: load a local slot into another character ('Settings file read.')",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
+   "identity": "november",
+   "reason": "Both prompt with the source slot line, default to No, and report 'Settings file read.'; the target character receives the source's settings (Kuluu: Config entry 28->29 and mcr.ttl carried)."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: load from an empty slot shows 'Unable to load settings file. File not found.'",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
+   "identity": "november",
+   "reason": "Both show 'Unable to load settings file. File not found.' with OK."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: reset chord Shift+Alt+Ctrl+D prompt (default No, Escape ignored) and 'Settings file deleted.'",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
+   "identity": "november",
+   "reason": "Both prompt with the reset text, default to No, ignore Escape, and after Yes show 'Settings file deleted.'; only the selected character's settings go."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: Server slot save without server storage shows 'Unable to save settings file.'",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
+   "identity": "november",
+   "reason": "Both refuse at once with 'Unable to save settings file.' A real server round trip remains unobserved in both."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: Load restores Config option values and macro files on another character",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.27.5",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu re-trial artifacts/survey-c8a2/wl (sv8nat1128, 2026-11-30, main 22d82199 sha256 3167e954...)",
+   "identity": "november",
+   "reason": "Both give the target character the source's option values and macro lines. Kuluu: Lobbykone Auto-target OFF and macro Book01 Ctrl1 saved to Slot A and loaded into Lobbyktwo; after login Config > Gameplay shows Auto-target OFF and the macro editor shows the same lines. Scope: Auto-target and mcr.dat; Music Volume is global in Kuluu and not evidence."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Expansion area refusal messages 184/185 text and colour",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.47",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case system-message-probes",
+   "identity": "november",
+   "reason": "Text identical; reference red, Kuluu pink.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Unregistered expansion area on a provider that does not enforce entitlement: the character still logs in to the area",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case expansion-entitlement",
+   "identity": "november",
+   "reason": "With the ToAU bit cleared both clients enter Aht Urhgan Whitegate without a notice; the reference title still shows all 11 banners."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character on another race (Mithra): stages, default size and registration",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case creation-mithra-gwp",
+   "identity": "november",
+   "reason": "Both create race 7. Reference walks the stages with default Size S, registers and zones in; Kuluu uses one form, defaults to Medium and returns to the roster.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: invalid Gold World Pass shows FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case creation-mithra-gwp",
+   "identity": "november",
+   "reason": "Reference clears the pass after OK. Kuluu has no world or pass field.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with several characters: Down changes the selection and the preview follows the selected character",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r1-02-down.png; artifacts/lobby-roster-wx/kuluu/r1-02-down.png",
+   "reason": "Both move the selection with Down and show the selected character's model (Mithra swap); the info block and the all-models scene are covered by the existing info-block and camera-pan rows.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: rename-required entry drawn in yellow",
+   "status": "different",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-01-roster.png; artifacts/lobby-roster-wx/kuluu/r2-01-roster.png",
+   "reason": "Reference draws the flagged entry in yellow; Kuluu draws it like any other entry.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.7"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: race-change eligible entry shows a gold star",
+   "status": "different",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-02-down.png; artifacts/lobby-roster-wx/kuluu/r2-02-down.png",
+   "reason": "Reference draws a gold star left of the eligible name; Kuluu draws no marker.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.10"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
+   "status": "different",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-03-rename-prompt.png, r2-04-rename-entry.png, r2-05-rename-esc.png; artifacts/lobby-roster-wx/kuluu/r2-03-rename-enter.png",
+   "reason": "Reference shows 'You need to change this character's name.' then the name entry and does not log in; Kuluu logs in at once.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.7"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management Save/Load round trip restores the portable file set",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.13",
+   "evidence": "artifacts/survey-e1c4-xl/ (summary.json, ref/*.png); 2026-12-01 survey-e1c4-xl, reference pin 4cb22de, game 30261102_0, baseline, xi-trial pair sv5. Kuluu side from kuluu/src/settings_backup.rs source.",
+   "reason_class": "needs-fix",
+   "reason": "Reference Slot A round trip restores AUCSORT.DAT, acq.dat, cnf.dat, es*.dat, mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and *.MRK exactly, and leaves tell*, ffxiusr.msg, gst, timestamp.dat and other .dat files unchanged. Kuluu's slot manifest omits macro metadata (mcr.sys), auction sort, acquisition list and equipment sets. Needs-fix: incomplete restore set. Kuluu UI behaviour is unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at login (codes 331, 332, 208, 201): FFXI-3xxx code line and ROM sentence with a single OK",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'Login failed' with a diagnostic sentence and 'Back to login'. Information and wording differ.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at login with an unknown code (250): code line only",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows a diagnostic sentence, not the bare FFXI-3250 line.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby socket dropped after 0x26: FFXI-3101 'Transmission error with lobby server.' box",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'Login failed' with a socket-read diagnostic.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at character select (208, 206, 305, 308): ROM sentence under the FFXI code line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Code line matches; Kuluu prints the raw 'lobby select: server refused ...' sentence instead of the ROM text.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at character select code 332 shows the FFXI-3332 box",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "One clean Kuluu run showed no box and stayed on the character list; repeat in re-trial.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at character select: OK returns to the title menu with Select Character highlighted",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu returns to the character list instead of the title menu.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at login: after OK the reference exits the app; Kuluu returns to its login form",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "intentional",
+   "reason": "Kuluu's login form stands in for the PlayOnline viewer that the reference returns to by exiting; returning there keeps the same outcome without an app exit.",
+   "identity": "november",
+   "intent": "port-addition"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 832 entry: welcome, time-left and warning lines, then the race-change scene",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json entry-832-welcome (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; dialog text matches in both clients; Kuluu then stalls at 0xB6 and shows no scene or menu.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle main menu 12233 rows, markers and cursor memory",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json menu-main-12233 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no menu appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json race-submenu-preview (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no preview appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json face-hair-submenus (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no preview appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle size rows rescale the preview model",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json size-submenu (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no preview appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json camera-toggle (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no camera mode appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json display-settings-12241 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no display settings appear.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json confirm-declined-12250-12251 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no confirm prompt appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json exit-with-edits-12235-12236 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no exit prompt appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit with no edits leaves without a confirm",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json exit-no-edits (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so the exit row is unreachable.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 not eligible: lines 12222 and 12223, then the event ends",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 cooldown: five lines then Yes/No query with cursor on Yes; No ends silently",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 cooldown query: Escape ends the event silently",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 cooldown Yes (option 3): business line then completion line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores every cancel key in the main menu and race submenu. Kuluu stalls at opcode 0xB6 (offset 3168) after the four entry lines and closes the event as Cancelled, so no menu appears. Fixing the 0xB6 widths is a prerequisite; then re-pair the cancel keys."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Exit c2s captured. Kuluu never reaches the menu because of the 0xB6 stall, so its Exit packet is unobserved. Re-pair after the VM fix."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference c2s 0x5B captured (5b 0a d1 03 c7 80 0e 01 03 00 00 00 c7 00 01 00 e8 00 41 03). The Kuluu trace did not record c2s 0x5B; the paired trial must capture it with a packet trace and compare."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character on Hume, Elvaan, Tarutaru and Galka, both genders: each entry shows its model and the base-stat block",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients reach every race and gender with the matching model. The reference race stage shows a STR..CHR base-stat block per race; Kuluu's single form has none. Missing information, so needs-fix."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character on another race (Galka): name, world, Gold World Pass, nation stages and final confirm",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference driven through every stage to the confirm prompt and cancelled with No. Kuluu has no pass prompt, nation prompt or confirm summary. Missing stages, so needs-fix."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with characters on two worlds: per-character world name and registered count",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Two-worlds provider fixture: the reference shows each character's world (Kuluuone, Kuluutwo) and 'registered: 2'. Kuluu lists both characters with no world name or count. Missing information, so needs-fix."
+  },
+  {
+   "family": "lobby",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Create Character: a valid unused Gold World Pass is typed at the pass stage, accepted at registration and bound to the new character",
+   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "Reference accepted code 3100001501, registered the character and the server row gained the invitee. Kuluu has no pass field."
+  },
+  {
+   "family": "lobby",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Create Character: a used Gold World Pass is refused with FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
+   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "Reference refuses a second account using the same code with 3316, identical to an unknown code. Kuluu cannot enter a pass."
+  },
+  {
+   "family": "lobby",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'",
+   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "Reference shows 3317 for an expired unused row. Kuluu cannot enter a pass."
+  }
+ ]
+}

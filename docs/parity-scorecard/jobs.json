@@ -1,0 +1,428 @@
+{
+ "rows": [
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: Magic type list and empty Blue Magic browse list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: Set Spells row in Options",
+   "status": "missing",
+   "bead": "kuluu-next-xfr0",
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-xfr0)",
+   "reason_class": "needs-fix",
+   "reason": "The reference Blue Magic Options box listed Auto, Manual and Set Spells. The Kuluu box ended after Manual.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: Set Spells editor",
+   "status": "missing",
+   "bead": "kuluu-next-xfr0",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfr0)",
+   "reason_class": "needs-fix",
+   "reason": "Set Spells opened the reference editor with numbered slots, a spell list and character status. Kuluu offered no entry to open it.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic spell set window",
+   "status": "missing",
+   "bead": "kuluu-next-xfr0",
+   "evidence": "artifacts/parity-survey-20261111/{sheets/u26_27.png,ref-sh11/u28r.png,ref-sh11/u29r.png,sheets/u30_33.png,pairs/bm-c.png,pairs/bm-ef.jpg}; kuluu-next-xfr0",
+   "reason_class": "needs-fix",
+   "reason": "The BLU99 reference editor showed 20 numbered slots. Setting Venom Shell filled slot 01 and raised Total Points from 0/55 to 3/55. Kuluu offered Auto and Manual only.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Equipment > Automaton attachment screen",
+   "status": "different",
+   "bead": "kuluu-next-zdd.103",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/ vs reference artifacts/cf72-w28/ref/.",
+   "reason_class": "needs-fix",
+   "reason": "Master/Automaton choice and automaton screen exist, but attachment equip, remove, Remove All and Element filter are not live-verified, and a leftover empty frame, an extra 'Equipment' frame title and a 9-row head list (reference 10) remain.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Pet Command (Deploy, Retrieve, Maneuvers) after Activate",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p9.png, artifacts/parity-survey-61fc/w4/pairs/p14.png, artifacts/parity-survey-61fc/w4/pairs/p16.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Pet Command shows 'No abilities available.'; no pet gauge.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: automaton model after Activate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.5",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/pup1.png",
+   "reason": "Automaton model after Activate drawn in Kuluu 36e02303 (cream body, Mk.IV nameplate); same as the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Job Abil list order",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/pup1.png (binary 9310bb3f, main fcccfa3d, PUP99/WHM49, Surveytwon) vs reference artifacts/parity-survey-61fc/w4/pairs/p3.png (top half). Owning Bead kuluu-next-zdd.97.",
+   "reason": "Order matches the reference exactly: Divine Seal, Overdrive, Activate, Repair, Tactical Switch, Cooldown, Deus Ex Automata, Maintenance, Heady Artifice (ability-id order). The old Kuluu level order in p3.png bottom no longer applies. Late-learn ordering fix 24b513f1 keeps id order (artifacts/menus-cf72-w21/t2, unit test). Within tolerance: blank Heady Artifice icon.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ability recast refusal 'Time left: (h:mm:ss)'",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.4",
+   "evidence": "docs/landed-kuluu-retrial-observations-20261202.json row ability recast; frames artifacts/survey-485f/w43/kuluu/r1.png; reference artifacts/parity-survey-61fc/w4/pairs/p11.png",
+   "reason": "2026-12-02 survey-485f-w43 (Kuluu fe313e89 sha 98ed9689, game 30261102_0, ref 4cb22de stored): BLM99 Elemental Seal refused inside recast prints 'Unable to use job ability.' yellow then 'Time left: (0:09:52)' purple, matching the reference PUP Activate lines and colours. Ability differs; message path is the same.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Phantom Roll: rolls grouped under a Phantom Roll submenu in Abilities > Job Abil",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/pr1.png (binary 9310bb3f, main fcccfa3d, COR99/BLM49) vs reference artifacts/parity-survey-61fc/w4/pairs/r2.png (also r1.png) and artifacts/parity-survey-20261111/pairs/cor-h.png, cor-i.png. Owning Bead kuluu-next-zdd.97.",
+   "reason": "Rolls sit under a Phantom Roll group row; the child lists Chaos Roll, Corsair's Roll with the help 'Enhances attacks and ranged attacks for party members within area of effect. Lucky Number: 4. Unlucky Number: 8.' and the Option box as in the reference. Quick Draw child is covered by kuluu-next-zdd.97 only as a Kuluu frame (qd1.png); no reference frame exists.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Phantom Roll: roll total, effect and Double-Up log lines",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll3.png, artifacts/parity-survey-61fc/w4/pairs/roll4.png, artifacts/parity-survey-61fc/w4/pairs/roll5.png",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Phantom Roll: roll status icon with duration label",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll3.png, artifacts/parity-survey-61fc/w4/pairs/roll5.png; Kuluu artifacts/status-timers-kuluu-20261130/04-roll-runes-fm.png, 05-one-minute-later.png (GM-staged on Lobbykone, b251f819)",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 4m under the roll icon, then 3m a minute later, as the reference. Staged with !addeffect (Fighter's Roll, 300 s) rather than the ability.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Typed /ja and /item with game-data names (Corsair's Roll, Corsair Die) and roll names in the log",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll2.png, artifacts/parity-survey-61fc/w4/pairs/roll6.png, artifacts/parity-survey-61fc/w4/pairs/c1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu rejects /ja \"Corsair's Roll\" and /item \"Corsair Die\" and prints 'Corsairs Roll' (LSB names).",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar: Light Arts and stratagem use lines and status icons",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s1.png",
+   "reason": "Icon duration labels tracked in kuluu-next-7m8.9.15.1.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar: Stratagems submenu in Abilities > Job Abil",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/sch2.png, sch3.png (binary 9310bb3f, main fcccfa3d, SCH99/WHM49) and artifacts/menus-cf72-w21/t2/a05.png, d01.png (binary 78630e20) vs reference artifacts/parity-survey-61fc/w4/pairs/s3.png, s4.png. Owning Bead kuluu-next-zdd.97.",
+   "reason": "Root list (Divine Seal, Tabula Rasa, Light Arts, Dark Arts, Modus Veritas, Stratagems, Sublimation, Libra, Caper Emissarius) and the Stratagems child (Penury, Celerity, Rapture, Accession, id order, same help) match. Addendum: White and Perpetuance were not learned on the Kuluu fixture, so those two child rows are unobserved on Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar: stratagem Charge and Next rows in the recast box",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.65",
+   "evidence": "artifacts/cf72-w54/refy1.png, refc1.png, refc2.png, k6/y1.png, k6/c1.png, k6/c2.png, use_times.json (paired 2026-12-01)",
+   "reason": "Paired SCH99/WHM49 trial 2026-12-01: both show Charge 5 / Next 0:00 before Penury, then Charge 4 with Next 0:25/0:24, 0:12/0:12, 0:06/0:05 (Kuluu captured ~0.8 s later). Within 1 s; Charge-above-Next layout matches. Kuluu main 7dd1df91 binary dd55802c.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar: Light Arts icon duration label",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s1.png; Kuluu artifacts/status-timers-kuluu-20261130/02-effects.png (GM-staged on Lobbykone, 2026-11-30)",
+   "reason": "Re-trial 2026-11-30: Kuluu now shows 1h under Light Arts (7200 s effect, hours rounded down), as the reference. Staged with !addeffect rather than the job ability.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: Indi status icons (Attack Boost, Colure Active)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g4.png",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: Indi aura particles around the caster",
+   "status": "missing",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g3.png, artifacts/parity-survey-61fc/w4/pairs/g4.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws no Indi aura.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: luopan model and effect",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g6.png, artifacts/parity-survey-61fc/w4/pairs/g7.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws an orange ring and white crescent instead of the luopan glow.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: spell name form in refusal and cast lines ('Indi-Fury')",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g1.png, artifacts/parity-survey-61fc/w4/pairs/g2.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Indi-fury'.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Rune Fencer: rune use log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/rn1.png",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Rune Fencer: remaining-minute labels on active runes",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md and pairs/rn1.png; Kuluu artifacts/status-timers-kuluu-20261130/04-roll-runes-fm.png, 05-one-minute-later.png (GM-staged on Lobbykone, b251f819)",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 4m under Ignis, Gelus and Flabra (300 s each), as the reference's rn1 frame. Staged with !addeffect.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Rune Fencer: rune icon transparency",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/rn1.png ; Kuluu re-trial 2026-11-24 at c9b170a4, runes 523-525 on Shadenative: artifacts/ribbon-c7a1/pair-runes-ref-top-kuluu-bottom.png against rn1.png; transparent corners, shapes and colours match (kuluu-next-ucg3.3)",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu: Utsusemi consumes one Shihei and gives Copy Image (3)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
+   "reason": "Shihei 20 -> 19 in both (DB).",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu: typed '/ma \"Utsusemi: Ichi\"' and the spell name in the log",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu rejects the colon form and prints 'Utsusemi Ichi'.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu: Utsusemi cast effect",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.2",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws large white triangle shards.",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dancer steps on an engaged target",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dnc1.png",
+   "identity": "november",
+   "reason": "DNC99 engaged on an unkillable Forest Hare, TP 1000, '/ja \"Box Step\" <t>': both '<name> uses Box Step.' / 'The Forest Hare is afflicted with Sluggish Daze (lv.1).'; TP 1000 -> 1050 in both gauges. Finishing Move icon hidden under the gauge in Kuluu (see kuluu-next-gs5u row)."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic list, element icons and MP cost box",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh101/nat-sh100 pairs/bm-c.png, bm-ef.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Job Abilities list: Phantom Roll and Quick Draw are submenus",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/menus-cf72-w14/t1/j1.png, j2.png (binary 2cfd3fb2, COR99/BLM49, Surveytwon) vs reference artifacts/parity-survey-20261111/pairs/cor-h.png, cor-i.png (ref-sh105, COR99/WHM49). Owning Bead kuluu-next-zdd.29.64.",
+   "reason": "Top list order and the Phantom Roll and Quick Draw group rows match, and the empty Phantom Roll child shows No abilities available. with an empty help bar as in the reference. Differences inside tolerance: Elemental Seal row from the BLM subjob (reference used WHM), blank Cutting Cards icon. Populated child lists are unobserved on Kuluu (kuluu-next-zdd.97).",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Job Traits list for COR/WHM",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/jt-pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Bard: Songs list, song effects and song status icons on party",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "docs/november-field-survey-20261120.json (West Ronfaure BRD99 pair)",
+   "identity": "november",
+   "reason": "Both BRD99 characters opened Songs, browsed help, selected self and cast Army’s Paeon. Both clients drew the note effect and status icon. Both party members received the effect. This trial covers one song and its party outcome."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh63 and nat-sh63; kuluu-next-f6s0.22.3; docs/pet-target-owner-acceptance.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The November reference Pet Command menu grouped Blood Pact: Rage and Ward alongside Assault, Retreat and Release. Kuluu showed nine ungrouped pacts. A later Kuluu trial observed ordinary Release and actor clearance."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Bard: Army’s Paeon area indicator during self-target selection",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.67",
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/song/{same-song-on,paired-off}-{ref,kuluu}.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "With Area Display on, the reference draws a blue ground circle while selecting self. With it off, the circle disappears. Kuluu shows the target prompt and cursor but omits the circle with either setting."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Beastmaster: Call Beast jug pet line",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.13",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h08-bst-call-ready",
+   "identity": "november",
+   "reason": "Call Beast line matches. Ready: reference 'The HareFamiliar readies Foot Kick.'; Kuluu 'The HareFamiliar readies Foot Kick Jugpet.' (LSB mob_skills name). Reference shows the pet name/HP gauge; Kuluu none.",
+   "reason_class": null
+  },
+  {
+   "family": "jobs",
+   "scenario": "Beastmaster: jug pet Ready readies/uses lines name the TP move",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.13",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h08-bst-call-ready",
+   "identity": "november",
+   "reason": "Call Beast line matches. Ready: reference 'The HareFamiliar readies Foot Kick.'; Kuluu 'The HareFamiliar readies Foot Kick Jugpet.' (LSB mob_skills name). Reference shows the pet name/HP gauge; Kuluu none.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: learning a spell from a monster ('learns X!' line)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25.1",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h09-blu-learn",
+   "identity": "november",
+   "reason": "Reference live: 'Surveytwor learns Foot Kick!'. Kuluu live learn not obtained; injected !messagebasic 419 577 renders 'Surveytwon learns Foot Kick!' with the same text in both.",
+   "reason_class": null
+  },
+  {
+   "family": "jobs",
+   "scenario": "Corsair: Quick Draw shot, Double-Up bust and no-roll refusal lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h10-cor",
+   "identity": "november",
+   "reason": "Fire Shot line, Double-Up to bust ('Bust!', 'loses the effect of Chaos Roll.', Bust icon) and the no-roll refusal match.",
+   "reason_class": null
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dancer: steps, finishing move count icon and gated flourishes",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.15.1",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h11-dnc",
+   "identity": "november",
+   "reason": "Steps, FM count x5, Reverse Flourish and the 'not earned enough finishing moves' refusal match. The reference FM icon carries a '1h' remaining-time label; Kuluu draws none.",
+   "reason_class": null
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dancer: finishing move icon remaining-time label",
+   "status": "matched",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h11-dnc; Kuluu artifacts/status-timers-kuluu-20261130/04-roll-runes-fm.png, 05-one-minute-later.png (GM-staged on Lobbykone, b251f819)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 1h under the Finishing Move x5 icon (7200 s), as the reference. Staged with !addeffect."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dragoon: Jump and High Jump lines",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.14",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h12-drg",
+   "identity": "november",
+   "reason": "Jump and High Jump lines match. Healing Breath: reference 'Wyvern readies/uses Healing Breath IV.'; Kuluu 'The Wyvern readies/uses Healing Breath IV.'",
+   "reason_class": null
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dragoon: wyvern Healing Breath readies/uses lines",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.14",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h12-drg",
+   "identity": "november",
+   "reason": "Jump and High Jump lines match. Healing Breath: reference 'Wyvern readies/uses Healing Breath IV.'; Kuluu 'The Wyvern readies/uses Healing Breath IV.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancer: Geo spell places a luopan at self or target and Full Circle removes it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h13-geo",
+   "identity": "november",
+   "reason": "Geo-Regen/Geo-Poison place the luopan at self/target and Full Circle prints 'uses Full Circle.' and removes it in both. Luopan gauge and visual differences stay on existing rows (f6s0.22.3, ptu4.1).",
+   "reason_class": null
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Master/Automaton choice and automaton head/frame elemental capacity",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.57",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h14-pup-automaton; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/{k3,k5,k6}.png vs reference artifacts/cf72-w28/ref/{r4,r5}.png: Master/Automaton choice with reference help, status values, capacity 0/5 to 0/6 with Valoredge Head and Melee 388 to 404 match. Chrome leftovers tracked in kuluu-next-zdd.103.",
+   "identity": "november",
+   "reason": "Reference Equipment offers Master/Automaton; the Automaton screen changes elemental capacity 0/5 to 0/6 with Valoredge Head. Kuluu has no Master/Automaton choice."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage 16/0: Quick Commands > Magic lists only set spells; root Blue Magic lists the server-sent spells",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.32.17",
+   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic list first view: row count and scrollbar",
+   "status": "different",
+   "bead": "kuluu-next-zdd.32.39",
+   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows 11 rows and a scrollbar; Kuluu shows 10 rows and no scrollbar, so the overflow cue is missing."
+  }
+ ]
+}

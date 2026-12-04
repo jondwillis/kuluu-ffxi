@@ -1,0 +1,249 @@
+{
+ "rows": [
+  {
+   "family": "pets",
+   "scenario": "BST Charm on a mob: uses and control lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-61fc/w2/ref2/bst-02.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Pet Command list, pet box and blood pact timer (Next 0:00)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Pet Command lists Assault, Retreat, Release and the pact categories and shows a pet box with name and HP bar; Kuluu lists raw blood pacts and has no pet box (trials sh63 and sh84; not re-run by survey-61fc).",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "PUP automaton drawn after Activate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.5",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/pup1.png; artifacts/parity-survey-20261111/pairs/pup1.png",
+   "reason": "Activate draws the cream Mk.IV automaton beside the master with the Mk.IV nameplate, as in reference pup1.png.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "/pet \"Heel\" <me> and /pet \"Stay\" <me> typed: 'uses Heel.'/'uses Stay.' lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/action-shorthand-observations.json valid_forms; reference artifacts/shorthand-c7a2/ref1; Kuluu artifacts/shorthand-c7a2/nat1, nat2",
+   "identity": "november",
+   "reason": "Kuluu 22d79293: with a jug pet, /pet \"Heel\" <me> and /pet \"Stay\" <me> send the job ability on the target and the server answers '<name> uses Heel.' and 'uses Stay.', as in the reference; unknown names and missing pets give the reference command error."
+  },
+  {
+   "family": "pets",
+   "scenario": "Abilities > Pet Command list (Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl), help texts, Stay/Heel via target selection",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-pk00.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu dims the root Abilities row for BST, so no Pet Command route exists."
+  },
+  {
+   "family": "pets",
+   "scenario": "Other player's charmed pet seen in log ('<name> uses Charm. The Forest Hare is now under <name>'s control.')",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "GEO luopan: glow on the luopan (reference bright white-gold orb at the caster; Kuluu orange ribbons and white crescent, no orb)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/geo02.png, artifacts/parity-survey-61fc/w11/pairs/geo03.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Luopan glow effect is missing; Kuluu draws a different ribbon effect."
+  },
+  {
+   "family": "pets",
+   "scenario": "Geo-Fury: world nameplates on own and peer Luopans",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w11/pairs/c-geo02n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds a nameplate the reference does not draw."
+  },
+  {
+   "family": "pets",
+   "scenario": "GEO luopan: own luopan pet gauge (name and HP bar beside the party box)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w4/pairs/g6.png and g7.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no pet status box."
+  },
+  {
+   "family": "pets",
+   "scenario": "Call Wyvern: wyvern model appears",
+   "status": "matched",
+   "bead": "",
+   "evidence": "artifacts/parity-survey-20261111/pairs/wy2.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Wyvern pet box",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111/pairs/wy2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference showed the summoned wyvern's name and HP bar in a pet box. Kuluu showed no pet box."
+  },
+  {
+   "family": "pets",
+   "scenario": "Activate: automaton model and nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.5",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/pup1.png",
+   "identity": "november",
+   "reason": "Activate: automaton model and Mk.IV nameplate appear in Kuluu as in the reference. The pet status box is not part of this row and stays with kuluu-next-f6s0.22.3."
+  },
+  {
+   "family": "pets",
+   "scenario": "Automaton pet box",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111/pairs/pup1.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference showed the activated automaton's Mk.IV gauge. Kuluu showed no automaton gauge."
+  },
+  {
+   "family": "pets",
+   "scenario": "Job ability log line for Call Wyvern and Activate",
+   "status": "matched",
+   "bead": "",
+   "evidence": "artifacts/parity-survey-20261111/pairs/wy2.png, artifacts/parity-survey-20261111/pairs/pup1.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charm: log lines for Charm, control and Leave",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet: Target box owner line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch6.png, pairs/ch7.png, pairs/rt-boxes.png + notes.md",
+   "identity": "november",
+   "reason": "Own charmed pet: two-line Target box 'Forest Hare' / '(owner)' in both (Kuluu 16:42 build 27a2f450806fcb38 with implement WIP). Another player's pet cannot be Tab-targeted in either client."
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet: pet box",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference showed a pet status box for the charmed creature. Kuluu omitted the box.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Own charmed pet nameplate and Charm/Leave log presentation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/ch-03.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Another player's idle charmed pet nameplate colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-bst02-hare.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Target box owner line '(Owner)' under a charmed pet",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.2",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/charm1.png; artifacts/parity-survey-61fc/w2/pairs/c-ch-sheet.png",
+   "reason": "Charmed Forest Hare: Target box shows the name then '(Shadenative)'; nameplate pale blue, as in the reference. Own pet only; another player's pet not re-driven.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Another player's charmed pet in combat: reference draws its name pale blue (195,255,255), not orange",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Mob fighting a party member's charmed pet: name drawn in the party-claim red (reference 248,128,128; Kuluu 216,112,112, same hue)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png",
+   "identity": "november",
+   "reason": "Scored inside the 0.9:1 presentation tolerance: same hue and channel ratio (2:1:1); Kuluu is about 13% darker on sampled anti-aliased glyph pixels. Information and emphasis (party-claim red versus other claim colours) match. Tolerance stated after the P-C1 audit question (survey-485f, 2026-12-02); exact owned-palette value stays with kuluu-next-f6s0.36.1."
+  },
+  {
+   "family": "pets",
+   "scenario": "Historical charmed pet /pet Leave route",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
+   "reason_class": "needs-fix",
+   "reason": "In sh87 the reference accepted /pet Leave for the charmed pet; Kuluu did not release it. Current dispatch exists and requires a fresh paired comparison.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "/ja \"Leave\" <me> releases the pet",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet keeps its display name in the nameplate and Target box",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch7.png, pairs/ch6.png + notes.md",
+   "identity": "november",
+   "reason": "After Charm both show 'Forest Hare' (space) in nameplate and Target box; pet plate style is tracked by kuluu-next-f6s0.22.3.2."
+  },
+  {
+   "family": "pets",
+   "scenario": "BST jug pet: pet name and HP gauge",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h15-pet-death-range",
+   "identity": "november",
+   "reason": "Reference removes the jug pet and wyvern gauge on death with no chat line, and keeps it at 60 yalms with no line. Kuluu prints no lines either but has no pet gauge to show or remove.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "pets",
+   "scenario": "Pet dies or goes out of range: pet gauge removal and lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h15-pet-death-range",
+   "identity": "november",
+   "reason": "Reference removes the jug pet and wyvern gauge on death with no chat line, and keeps it at 60 yalms with no line. Kuluu prints no lines either but has no pet gauge to show or remove.",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

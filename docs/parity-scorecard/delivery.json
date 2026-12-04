@@ -1,0 +1,323 @@
+{
+ "rows": [
+  {
+   "family": "delivery",
+   "scenario": "Deliveries send window at an NPC: title, help, slots, buttons, Recipient field, item list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries send window: HUD groups hidden and NPC name prefix",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.2",
+   "evidence": "artifacts/parity-survey-e366/g12/r1/dl1.png, r1/dl3.png, n1/dk1.png, n1/dk2.png; reference-only artifacts/delivery-target-survey-portal/ref-escape-settled.png, ref-enter-without-retarget-settled.png, ref-reopen-send-settled.png",
+   "reason": "Paired at Lanqueron (S. San d'Oria): with the send window open both clients hide the compass and the Target panel and log 'Lanqueron : Parcels delivered to rooms anywhere in Vana'diel!'; after Escape both show the compass and no Target panel. A later reference-only trial confirmed operational target release: the next Enter reacquired Lanqueron, then another opened Deliveries. Current Kuluu reacquisition remains unverified. The NPC nameplate remains visible in both captures; camera framing differs.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: filled receive slot and transfer log",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.40",
+   "evidence": "Paired 2026-11-30: reference artifacts/ref-3cb8/dbox (pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; b1 and a1 timelines) against Kuluu 7b9aebec (merge 381988cf) target/verify-3cb8-dbox2 sha256 626850324b09, baseline minimal-ui, artifacts/zdd40-w33/k1, same staged parcels in Shadenative's own Mog House.",
+   "reason": "Both clients show title and help on every focus, Sender over a yellow name, the Slot N: line on open and focus, and the take and return lines without a prefix. Return asks the same Yes/No question and prints the same return line.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: pick up auction proceeds",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.40",
+   "evidence": "Paired 2026-11-30: reference artifacts/ref-3cb8/dbox (pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; b1 and a1 timelines) against Kuluu 7b9aebec (merge 381988cf) target/verify-3cb8-dbox2 sha256 626850324b09, baseline minimal-ui, artifacts/zdd40-w33/k1, same staged parcels in Shadenative's own Mog House.",
+   "reason": "AH-Jeuno slot lines read the auction text (singular and plural), Return is dimmed but focusable with its help, and the take line and box total agree. Current Gil digit grouping is scored separately under kuluu-next-zdd.46.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: recipient check and item send",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.67",
+   "evidence": "Reference trial ref-sh11 and artifacts/zdd39-delivery-research (pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd67-kuluu (build sha256 5d4c5746ed9b38f1, source 2e9361f5, baseline menu profile, Shadenative, 2026-11-16) s_sheet.png, c_sheet.png; server delivery_box rows read after the send",
+   "reason": "Enter commits the name, OK checks it, a refusal is silent, an accepted name moves to slot 1, a single item places at once, OK sends with one Enter, the icon dims, the label returns to 'Recipient' and the cursor to the field; the server rows are created (re-trial 2026-11-16).",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: send window item rows",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.39",
+   "evidence": "Reference artifacts/zdd39-delivery-research (reference pin 4cb22de, game 30261102_0, baseline, Surveyref, Port San d'Oria, 2026-11-15); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu/d1_open.png, k_sheet.png",
+   "reason": "Counts are drawn on the icons, rows dim by the Ex tag only and a Rare-only item stays bright in both clients (re-trial 2026-11-16). Beastmen's Seal and New Linkshell rows were not in either inventory.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box: receive a player parcel",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.40",
+   "evidence": "Paired 2026-11-30: reference artifacts/ref-3cb8/dbox (pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; b1 and a1 timelines) against Kuluu 7b9aebec (merge 381988cf) target/verify-3cb8-dbox2 sha256 626850324b09, baseline minimal-ui, artifacts/zdd40-w33/k1, same staged parcels in Shadenative's own Mog House.",
+   "reason": "Player parcels print 'sent to you by' for gil and nothing for items, both take into inventory the same way; the taken stack keeps its count beside a separate new row. New-row ordering is scored separately under kuluu-next-zdd.54.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box: /deliverybox in the own Mog House",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.21",
+   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-1yjl.21)",
+   "reason_class": "needs-fix",
+   "reason": "In the owner's Mog House, /deliverybox opens the reference receive window. Kuluu echoed the command and reported a command error.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send: stage and submit seven gil to a named player",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.2",
+   "evidence": "docs/delivery-capacity-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both sent seven gil to the other leased player. The amount was reserved when staged in an outgoing slot. A separate grid OK submitted the delivery without a second wallet deduction."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send: gil amount selector help and layout",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.2",
+   "evidence": "docs/delivery-capacity-observations-20261122.json; artifacts/delivery-capacity-568a/{ref,kuluu}-amount-{prompt,seven}.png; Kuluu source revision unqualified",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the Price Set help and a wide selector beside Current Gil. Kuluu omits the help and places its short amount control on a separate row below Current Gil."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Receive: eight occupied slots queue incoming parcels until reopened after Take",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.2",
+   "evidence": "docs/delivery-capacity-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both showed eight active Hatchets and kept incoming gil and Flour pending. Taking one left the slot empty. Reopening exposed the older gil. A second reopen after taking gil exposed Flour. Both took it into inventory."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Receive: claim player-sent gil and credit the exact amount",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.2",
+   "evidence": "docs/delivery-capacity-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both took the incoming seven gil and credited exactly seven to the recipient. The active slot emptied. Receive layout and log wording are tracked separately."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send at the backlog cap: server admission, wallet hold and reclaim",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.3",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case delivery-cap; artifacts/survey-8409-j/cases/mh2-send, mh3-enter",
+   "identity": "november",
+   "reason": "With 127 pending rows both send the first parcel, the second is refused, the wallet holds both amounts, and Enter on the refused slot credits 3 gil once."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send at the backlog cap: refusal line, canceled label and reclaim line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.13",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case delivery-cap; artifacts/survey-8409-j/cases/mh2-send, mh3-slot4, mh3-enter",
+   "identity": "november",
+   "reason": "Reference prints 'Recipient's delivery box is full.' (mode 123), labels 'Recipient (canceled)' and prints 'You take the 3 gil out of delivery slot 4.'. Kuluu prints '[delivery] The recipient's delivery box is at capacity.', keeps '(preparing)' and prints no take line.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Items menu detail card: Alt badge alone on an Alt-only item ('A' egg)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Both clients draw one Alt badge at the right of the title row for an Alt-only item.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Items menu detail card: Alt, Rare, Ex badge order on a Rare, Ex, Alt item (Jeunoan tree)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Reference draws Alt, Rare, Ex with Alt one badge width left. Kuluu draws Rare, Alt, Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Items menu detail card: badges on an augmented Ex item (Regular Maze Monger ball)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Reference draws Aug and Ex and no Alt. Kuluu draws Aug, Alt and Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Equipment detail card badges (Alt, Ex)",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Presence and order match; badge position at card edge vs after the title is inside layout tolerance (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Check detail card badges (Alt, Ex on Aspir Knife)",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Match (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Shop, Auction and Delivery detail cards: single-badge and Alt+Ex presence",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Match on all three cards (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Shop detail card badge order on Rare plus Alt items (Seal of Genbu, Jeunoan tree)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Alt left of Rare and Ex on the Shop card; Kuluu draws Rare, Alt, Ex. Same defect as the Items card (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction detail card badge order on a Rare plus Alt item (Seal of Genbu)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Alt left of Rare and Ex on the Auction card; Kuluu draws Rare, Alt, Ex. Same defect as the Items card (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery detail card badge order on Rare, Alt items (Seal of Genbu, Jeunoan tree)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Alt left of Rare and Ex on the Delivery card; Kuluu draws Rare, Alt, Ex. Same defect as the Items card (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list greying of Ex and unsendable rows",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Six greyed and six white rows identical (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list marks an Alt Rare item (Seal of Genbu)",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference greys Seal of Genbu (0xB054): Alt with a recipient on another account. Kuluu shows it white. Rule recorded on kuluu-next-i0cp from the recomp (survey-5ef9-w16, w24)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list marks an Alt item without Rare ('A' Egg) for a recipient on another account",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ref-55-genbu.png, ref-56-bronze.png, kul-56-bronze.png; docs/item-badge-research-20261202.md (w24 send-list rule)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference greys 'A' Egg (0x3050, Alt) in ref-55/ref-56 (the w16 read used ref-53, where the cursor covers the row); Kuluu shows it white (survey-5ef9-w24 re-read)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; Equipment (Aspir Knife, Bronze Cap rows), Check (Aspir Knife), Shop sell (Bronze Cap, Condemners), Delivery send list (Bronze Cap); frames artifacts/survey-5ef9-w27 ref-02-equip, kul-02-equip, ref-21chk, kul-20chk, ref-17cap1, kul-18a, ref-37a",
+   "reason": "Reference draws Aug (Aspir Knife Aug, Ex without Alt; Bronze Cap Aug, Ex; Condemners Alt, Aug, Ex). Kuluu draws no Aug: Aspir Knife shows Alt, Ex; Bronze Cap no badge; Condemners Alt, Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list: Ex-only item (Wing Egg) white and NODELIVERY-only item (Bonbori) grey",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; Mog House send list with a recipient on another account; frames ref-37b, kul-37b, kul-37c, ref-39b (Wing Egg placed in slot 1)",
+   "reason": "Reference: Wing Egg white and selectable, Bonbori grey. Kuluu: Wing Egg grey, Bonbori white. Both rows are inverted.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list: augmented non-Ex Bronze Cap greyed",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; frames ref-37a, kul-37a",
+   "reason": "Reference greys the augmented Bronze Cap (extdata 02 03 and 02 01) in the send list. Kuluu shows both white.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Equipment main-slot list: above-level items (Condemners, Mighty Cudgel, Agni's Staff at level 21)",
+   "status": "different",
+   "bead": "kuluu-next-da43",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; frames ref-02-equip, ref-03b, kul-02-equip, kul-03-condemners, k3.png",
+   "reason": "Reference lists Condemners, Mighty Cudgel (non-Ex, Lv70) and Agni's Staff greyed. Kuluu's entered list omits all three; its preview list shows them white without apostrophes. Omission is not tied to Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction sell list detail card: Aug badge on augmented Aspir Knife",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; Auction counter 1 Sell list; frames artifacts/survey-5ef9-w46 ref-k1, kul-a5, crop-auction-aug (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Aug, Ex at the card's right edge on the augmented Aspir Knife. Kuluu draws Alt, Ex after the title and no Aug."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction sell list: augmented non-Ex Bronze Cap greyed",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; frames ref-a5, ref-pages, kul-a4 (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference greys the augmented non-Ex Bronze Cap in the Auction sell list. Kuluu shows it white. Same rule as the delivery send list row on kuluu-next-i0cp."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send of an Alt item ('A' Egg) to a character on another account is refused silently",
+   "status": "matched",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; Mog House Delivery Box > Send, recipient on a third account; frames ref-e2, kul-e1, kul-f2, ref-f1, kul-f5 (git-ignored); control items placed in both clients",
+   "identity": "november",
+   "bead": "kuluu-next-558"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired 2026-12-04 (survey-5ef9-w82), xi-trial chars 20 (reference) and 21 (Kuluu) on accounts sv6ref1114/sv6nat1114, reference pin 4cb22de baseline port 54582, Kuluu /tmp/w82/kuluu sha 2a6aab7e, game 30261102_0; !addtempitem 5431 1 on both (both printed 'Obtained: Dusty potion.', Kuluu inventory event container 3 slot 1); Auction counter 1 Sell list scrolled to the end in the reference, top and bottom in Kuluu: no Dusty potion row in either; docs/delivery-paired-observations-survey-5ef9-w82-20261204.json; frames artifacts/survey-5ef9-w82 ref-03..09, kul-03, kul-04 (git-ignored)",
+   "identity": "november"
+  }
+ ]
+}

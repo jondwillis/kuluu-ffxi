@@ -1,0 +1,280 @@
+{
+ "rows": [
+  {
+   "family": "instances",
+   "scenario": "Instance entry (!instance 6900, Leujaoam Cleansing): zone load and start lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/in1.png",
+   "reason": "Both load Leujaoam Sanctum; text tokens tracked separately.",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Forced Leujaoam Cleansing start: mission name and minutes",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w4/pairs/in1.png (reference); Kuluu c7589f8a (HEAD 32e0f548) artifacts/retrial-3cb8/event-text/01-inst.png",
+   "reason": "Re-trial: 'Commencing Leujaoam Cleansing!', 'Objective: Remove all threats' and 'You have 30 minutes (Earth time) to complete this mission.' match the reference text, order and colour.",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Regional activity entry: Abyssea maw warp menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ab7.png",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "PvP registration (Ballista, Brenner)",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Actual PvP match registration remains excluded until a provider can drive it. The local image now contains Brenner instruction and island travel actors. Those reachable branches are tracked separately in kuluu-next-f6s0.27.12. General provider reachability remains with kuluu-next-f6s0.27.2.",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.12",
+   "evidence": "artifacts/conflict-census-568a/trial.json and paired r-talk.png/k-talk.png and r-arrival.json/k-arrival.json.",
+   "identity": "november",
+   "reason": "Both show Travel to the isle? with Yes and Not yet. Both default to Not yet and arrive in zone 44 after Yes. The comparison covers the prompt and travel outcome."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: s2c 0x0E6 mode 3 Rook proximity chat lines (Rook and no-Rook)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.2",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the Rook and no-Rook chat lines from the 0x0E6 mode 3 fixtures; Kuluu prints neither. Scoreboard fixture visible in neither client (not covered)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): re-run under allegiance 5/6 with brenner-0x0e6-mode2-flammes: reference top-left HUD '0 -0', 'x 0', burner pips, team emblem nameplate; Kuluu no HUD, default icon.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "At allegiance 6 in zone 44 the reference shows the allegiance nameplate icon and a 0 - 0 score widget; Kuluu shows neither. Zone lines 7440/7468 appear in both."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: mode 2 scoreboard with Flamme glyphs and Flamme count (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S6 (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the scoreboard (Set 1, scores, pips, Flamme glyphs, x 2); Kuluu shows no scoreboard."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone texts 7389-7416 Gate Breach and Petra messages (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.16",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S7a (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone text name placeholders with a zero parameter (7384-7387, 7396) (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.17",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S7b, S7c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference leaves the name empty; Kuluu fills San d'Oria/Wyverns. Kuluu invents text the reference does not show."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7488-7490, 7522, 7523 and 7586 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.16",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8a (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7587 opens the Repair by Petra menu (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1.1",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens a 4-option menu; Kuluu prints the 7586 information text."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.17",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile) | re-observed docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference leaves the name empty; Kuluu prints the literal {ChocoboName:0}."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system messages 209-215 and 229 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.16",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10a (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B1 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B1 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'The match has begun! Capture the opposing team's Flamme!'; Kuluu prints 'Capture team's Flamme!' with the word dropped (a dialog code or selector branch is not expanded)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B1 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference lines begin with two spaces ('  Flammen-Brenner has been destroyed!', '  will claim victory in 0 minutes, 0 seconds.'); Kuluu strips them. Zero-argument placeholder expansion width differs."
+  },
+  {
+   "family": "instances",
+   "scenario": "Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B2 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the Chevrons earned line (lock2 control chat_log). Kuluu, with the chat log visible and the 0x0C9 packet received, printed only the title line 'Surveythrr's title: New Adventurer'; no chevron line."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.73",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'Survey has captured the Flamme from ...'; Kuluu omits the name (same 7F 93 argument defect)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7473-7475, 7478, 7479, 7482 and 7483 under allegiance 5 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference lines begin with one or two spaces where a zero-argument placeholder expands; Kuluu strips them. Same cause as the 7470/7484 row."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system message 219 Chevrons earned from 0x053 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "intentional",
+   "reason": "Short synthetic fixture: the reference prints stale buffer bytes for parameters the packet did not carry; Kuluu prints zeros or an empty name. Printing uninitialised memory is a defect Kuluu should not copy (survey-19ec decision 2026-12-02). The full-length parameter case stays open as the residual 219/227 gap, needs kuluu-next-f6s0.27.2.20.",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system message 227 checks your Ballista data from 0x053 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "intentional",
+   "reason": "Short synthetic fixture: the reference prints stale buffer bytes for parameters the packet did not carry; Kuluu prints zeros or an empty name. Printing uninitialised memory is a defect Kuluu should not copy (survey-19ec decision 2026-12-02). The full-length parameter case stays open as the residual 219/227 gap, needs kuluu-next-f6s0.27.2.20.",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.3",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'The nearest Rook is 23[Ym], dir: E.'/'dir: N.' and 'There are no Rooks nearby.' in all three states; Petra does not gate the line. Kuluu prints none."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard shield and Petra icon 'x 3' and 'x 0' under allegiance 3, hidden under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the 0-0 shield with flag and Petra icon x 3 or x 0, and hides it under allegiance 0. Kuluu draws no HUD."
+  },
+  {
+   "family": "instances",
+   "scenario": "Check window: /check with a live 0x0C9 chevron inject prints message 219 'Chevrons earned Gold: 1 Mythril: 2 Silver: 3 Bronze: 4 Job: 5' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-5iju",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/c2_chevrons_ref.png c2_chevrons_kul.png c2_chevrons-flags0_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the equipment check window and prints the 219 line (also after the flags0 control inject). Kuluu opens no check window and prints only the 'examines you' line, no 219 line for either inject."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: /scout under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.24",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/kul-events.jsonl; reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints message 123. Kuluu prints no line (no refusal at allegiance 0)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: /sprint under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.24",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/kul-events.jsonl; reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints message 123. Kuluu prints no line (no refusal at allegiance 0)."
+  },
+  {
+   "family": "instances",
+   "scenario": "/sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.2",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t3 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: at allegiance 3, Petra 0, 3 and mode3 states, /sprint sends 0x01A action 0x16 and /scout action 0x17 (28 bytes, target self); at allegiance 0 it prints line 123 and sends nothing. Kuluu prints '/sprint: not supported yet' and '/scout: not supported yet' and sends no 0x01A in every state."
+  }
+ ]
+}

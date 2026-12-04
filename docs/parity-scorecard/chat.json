@@ -1,0 +1,1132 @@
+{
+ "rows": [
+  {
+   "family": "chat",
+   "scenario": "Say line colour and format",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "Tell, shout, party, emote colours",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "reason_class": "needs-fix",
+   "reason": "Tell, shout, party and emote text colours differ: for example party is cyan (88,248,248) in the reference and blue (120,160,248) in Kuluu.",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "Incoming tell format",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11; re-observed artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a received tell as 'Name>> text'; Kuluu shows '>>Name : text'. Re-trial 2026-12-01 (survey-e1c4-xr): reference frame 'Surveyfivn>> tell-k1', Kuluu '>>Surveyfivr : tell-r1'. Still different.",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log rows drawn after a sequence of refused commands",
+   "status": "different",
+   "bead": "kuluu-next-cgwc",
+   "evidence": "docs/epic-command-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "In one October sequence of eight typed refusals roughly 2.5 seconds apart, with two Escape presses between commands, the reference showed only the latest two lines; Kuluu kept six in a taller log. Visible rows and retained history remain separate.",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "F opens Log Window mode with title and help line",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference F opens Log Window mode with the title 'Log Window' and the help line 'Press the confirm button to display full-screen log window.'; Kuluu grows the log with a yellow outline and shows no title or help line.",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "Enter in Log Window mode opens the full-screen log with a tab strip",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference Enter opens a full-height log with a tab strip (Window 1, Say, Tell, Party, ...); Kuluu grows the log to about 24 rows with no tab strip.",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "H toggles healing (kneel) from the world state",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "Staged Shantotto cast and defeat lines use the bare actor name",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.8",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tr-01.png; artifacts/trust-article-f2c3/visual.png and visual-events.jsonl (58aeb4e4)",
+   "reason": "The paired Shantotto start, cast and defeat lines use the bare name in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Trust greeting line in cyan party style",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.1",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
+   "reason": "Kuluu prints \"(Shantotto) It's far too late for your foes...\" in cyan mode 210, identical text and colour to the stored reference line.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Obtain lines: item name form and plural",
+   "status": "matched",
+   "bead": "kuluu-next-vvao",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-vvao) (reference); Kuluu f5b2017e artifacts/landed-3cb8/w10/ (!additem lines); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'You obtain 2 lightning crystals!', 'You obtain 12 little worms!' and 'Obtained: Willow fishing rod.' use the log name and plural by count, item in the item colour, as the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colours for party members",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired. | docs/combat-gm-paired-observations-20261201.json part_a party lines; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "reason_class": "needs-fix",
+   "reason": "Observer hit, incoming hit and defeat colours and cast start now match. Still different: cast result lines, member miss, critical hit, outsider lines and palette-edit restyle (kuluu-next-zdd.108). 2026-12-01 w6: reference draws a party member hit and crit (25), member miss (26), monster miss on a member (33) and monster hit on a member (32) white; Kuluu draws 33 yellow and 32 pink.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log wrap, indent and line count during events",
+   "status": "different",
+   "bead": "kuluu-next-zdd.94",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/chat-cf72-w9/ (c2b-*, binary 285bcb34) vs reference artifacts/chat-cf72-w6/ref-ev2-*.png and ref-ev2-times.json (Home Point message, zone 230). Owning Bead kuluu-next-zdd.43 closed.",
+   "reason_class": "needs-fix",
+   "reason": "No continuation indent, the held two lines during the open event and the fade timing (two lines to +5.2 s, one to +10.2 s, hidden +11.2 s against 4.5, 9.5 and 10.5 s at 1 s capture resolution) match. Still different: Kuluu wraps one word later (after teleport to, text ends at x 1126 against 1092 of 1280). Tracked by kuluu-next-zdd.94. Home Point menu placement is tracked by kuluu-next-yxn4.55.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Server system message header and colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.2.1",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; frames kuluu/k-gm.png and ref/ GM frames",
+   "reason_class": null,
+   "reason": "Re-trial: each GM reply (!setweather without an argument, !addtitle 5, !setfamelevel 0 3) prints its own purple '----== SystemMessage ==----' header line, then the text, in mode 200, with no [GM] prefix, on both clients. Kuluu landed this in a48f6432 (kuluu-next-3khw). The reference stores the header and body as one log entry; the display is the same.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "No client operator lines in the baseline chat log during events",
+   "status": "matched",
+   "bead": "kuluu-next-t6c4.1",
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/airship/{packets,states,chat}.json; artifacts/implement-c7a2/airship/run1/{timeline,events}.jsonl and 20-cabin-45s.png; docs/airship-reference-ride-observations.json",
+   "identity": "november",
+   "reason": "Neither client displayed an auto-release or walk-away diagnostic in the cabin. The Kuluu event waited over 200 seconds before manual completion. Its fallback choice belongs to the transport row."
+  },
+  {
+   "family": "chat",
+   "scenario": "'Mastered <name>'s main job!' server line text",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Failed typed command echoes the line before the error",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/f1.png (binary 9310bb3f, main fcccfa3d) vs reference artifacts/parity-survey-20261111/pairs/cor-a.png. Owning Bead kuluu-next-zdd.97.",
+   "identity": "november",
+   "reason": "Typing /ja \"Corsair's Roll\" <me> without the ability prints '>> /ja \"Corsair's Roll\" <me>' then '...A command error occurred.' in both clients, same order and text. Within tolerance: Kuluu log window shows more history lines than the reference crop."
+  },
+  {
+   "family": "chat",
+   "scenario": "/tell <name> <text>: outgoing line format and delivery to a player in another zone",
+   "status": "matched",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-0); ref1/tl3rc.png; nat1/tl1c.png; ref chat_log mode 4",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "/tell to an offline or unknown name: refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-1); ref1/tu1rc.png; nat1/tu1nc.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log scroll-back with Page Up/Page Down and return to the newest line",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference PageUp/PageDown do nothing in Log Window mode and the full log (Up scrolls one line, Left/Right jump to oldest/newest); Kuluu PageUp scrolls 8 rows and PageDown returns to newest."
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab in the chat line opens the phrase picker (category list, phrase list) and inserts the phrase",
+   "status": "missing",
+   "bead": "kuluu-next-3l5b",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-7); ref1/at1c.png at2c.png at3c.png; nat1/at5nc.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Tab shows a category list ([Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard]) then phrases and inserts '{All right!}'; Kuluu Tab does nothing in the chat line."
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: a received phrase is drawn with green and red braces",
+   "status": "matched",
+   "bead": "kuluu-next-3l5b",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-7); ref1/at4rc.png; nat1/at4nc.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input editing: caret movement, Left/Right, Home/End, Backspace/Delete",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1 chat_input readbacks; nat1/i1-i5.png, i-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input: typed ASCII draft limit and caret-following scroll",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.7",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1/i6rc.png; nat1/i6c.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "For 300 typed ASCII digits, the reference draft readback stops at 120 and the line follows the caret. Kuluu accepts over 130 and clips the tail. Unicode, paste, command prefix and send limits were not established."
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input history: Up/Down recalls earlier typed lines",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-9); ref1 chat_input readbacks; nat1/hh-up1.png hh-up2.png hh-down1.png hh-down2.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: tab strip switches between channel views",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference full-screen log has a Window 1/Say/Tell/Part/Link/Assist/Unity/Shout tab strip (Left/Right/Tab did not change it, Left/Right jump to oldest/newest); Kuluu expanded log is a tall panel with no tab strip."
+  },
+  {
+   "family": "chat",
+   "scenario": "Linkshell 2 (/l2) chat with a second equipped shell",
+   "status": "different",
+   "bead": "kuluu-next-zdd.60",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-11); artifacts/parity-survey-61fc/g1/l2rc.png; artifacts/parity-survey-61fc/g1/l2nc.png; ref2 chat_log modes 213/214/217",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "/l2 is delivered both ways. Reference draws '[2]<Name> text' (modes 213/214) and '[2]< Surveyl: Surveysixr >' at zone-in; Kuluu draws '<Surveysixr> text' with no [2] prefix, its own /l2 echo as grey 'Surveysixn : text', and no zone-in lines."
+  },
+  {
+   "family": "chat",
+   "scenario": "Party chat (/p) delivered between members in a real party",
+   "status": "matched",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-12); ref1/pc1rc.png pc2r.png; nat1/pc1nc.png",
+   "identity": "november",
+   "reason": "Party delivery and the '(Name) text' line match both ways; party line colour (cyan vs light blue) stays with the existing colour row under kuluu-next-iaz9."
+  },
+  {
+   "family": "chat",
+   "scenario": "Ctrl+R pre-fills a Tell draft with the last incoming sender",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+R reply); docs/two-client-social-paired-observations-20261128.json case tell_ctrl_r; frames artifacts/survey-8409-e/cases/ctrlr-r-send2, artifacts/survey-8409-e/k1/ctrlr-k-open.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Ctrl+R opens the Tell line prefilled '/tell Surveysixn ' after an incoming tell; Kuluu Ctrl+R does nothing (no Ctrl+letter bindings). Tracked by kuluu-next-6vlq."
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: numpad + advances the channel tab",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png",
+   "identity": "november",
+   "reason": "Reference numpad + steps to the next channel tab; numpad -, PageUp/PageDown, Home/End and Ctrl/Shift+Right do nothing. Kuluu has no tab strip and numpad + does nothing. Re-trial 2026-12-01 (survey-e1c4-xr): reference numpad + also resets the Up line cursor to the newest line; Kuluu numpad + x10 changes nothing and keeps the scroll after Up x3.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "/yell in a yell area echoes 'Name[Zone]: text'; a non-yell area adds the refusal line",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.19",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case yell; frames artifacts/survey-8409-e/cases/yell-wr-ref, yell-wr-k, yell-bm-ref, yell-bm-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference in Bastok Markets echoes 'Surveyref[BastokMark]: hello from ref' and the other client receives it. In West Ronfaure it echoes 'Surveyref[WRonfaure]: hello' then 'You cannot use that command in this area.' Kuluu prints '/yell: not supported yet' in both zones. Kuluu draws a received yell as '[Surveyref] : hello from ref'; the reference receiver format is unobserved.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "/assistj and /assiste sender echo 'Name(J) : text' and 'Name(E) : text'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.46",
+   "evidence": "docs/social-leftovers-paired-observations-20261201.json observations.assist_je_sender; frames artifacts/survey-c8a2/wt/ref/r_a1, r_a2, kuluu/k_a1, k_a4 (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); earlier: docs/two-client-social-paired-observations-20261128.json case assist; frames artifacts/survey-8409-e/cases/assistj-ref, assiste-ref, assistj-k, assiste-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Re-trial 2026-12-01: reference prints the J line (mode 219) and the cyan E line (mode 221). Kuluu 22d82199 prints nothing and sends nothing (2026-11-28 Kuluu printed 'not supported yet'). Delivery and moderation notices are unobserved (kuluu-next-1yjl.35).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Ctrl+R Tell draft sends to the last sender",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case tell_ctrl_r; frames artifacts/survey-8409-e/cases/tell-k2r, ctrlr-r-send2, artifacts/survey-8409-e/k1/ctrlr-k-open.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Reference Ctrl+R pre-fills '/tell Surveynat '; Enter echoes '>>Surveynat : reply r' and Kuluu receives the tell. Kuluu Ctrl+R opens nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line names a zone above id 255 (Escha - Ru'Aun)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.44",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
+   "identity": "november",
+   "reason": "Kuluu now prints '=== Area: Escha - Ru'Aun ===' after !zone 289, equal to the stored reference text."
+  },
+  {
+   "family": "chat",
+   "scenario": "/chatmode party selects Party mode and query reports it",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.58",
+   "identity": "november",
+   "evidence": "artifacts/survey-u78b/cases/party-query/chat.json; artifacts/survey-u78b/cases/party-query/r.png; artifacts/survey-u78b/cases/k-set/k.png; artifacts/survey-u78b/effective-settings.json; kuluu-next-1yjl.6",
+   "reason_class": "needs-fix",
+   "reason": "Paired November two-character fixture: reference /chatmode party selects Party, and a subsequent query reports /party; Kuluu reports /chatmode unsupported. The setter emits no reference line within the observed two seconds. Plain-line party delivery remains unobserved. Reference /chatmode /party leaves Say selected in this fixture."
+  },
+  {
+   "family": "chat",
+   "scenario": "Typed /echo health and TP placeholders",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.55",
+   "evidence": "artifacts/healthtokens94/{ref,kuluu}/echo.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-1yjl.15.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference expands <hp>, <hpp>, <mp>, <mpp> and <tp>; Kuluu prints them literally. The characters had different vitals and jobs; numeric equality, rounding and other contexts remain open."
+  },
+  {
+   "family": "chat",
+   "scenario": "Typed /echo job placeholder",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.56",
+   "evidence": "artifacts/healthtokens94/{ref,kuluu}/echo.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-1yjl.15.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference expands <job> to main and support job levels; Kuluu prints it literally. The characters had different vitals and jobs; numeric equality, rounding and other contexts remain open."
+  },
+  {
+   "family": "chat",
+   "scenario": "/chatmode <mode> sets the default channel for plain lines",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c01-chatmode (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "reason": "Reference changes the chat window label and input tab (Shout, Party, Linkshell with the shell name) and routes plain lines to that channel. Kuluu answers '/chatmode: not supported yet' and stays on Say.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.58"
+  },
+  {
+   "family": "chat",
+   "scenario": "Text placeholders for pets, party slots, job variants and focus expand in chat lines",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c03-placeholders (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "reason": "Reference expands <job>, <mjob>, <sjob>, <p0>, <p1>, <pettp> (0 without a pet), and <pet>, <pethpp>, <petmpp> with a pet, and <focust> while focus is on; <ft>, <ht>, <r>, <scan>, <st*>, <a10> stay literal. Kuluu expands only <me> and <pos>.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.57"
+  },
+  {
+   "family": "chat",
+   "scenario": "Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-50/52 vs nat-50/52",
+   "reason": "Super Kupowers and Mog Tablet notices print the same lines, but Kuluu indents lines 2 and 3 by two spaces; the reference starts them at the margin.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.95"
+  },
+  {
+   "family": "chat",
+   "scenario": "Mog Tablet discovery and restore zone messages text (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-50/52 vs nat-50/52",
+   "reason": "Messages 22 and 23 and Super Kupowers 37 (selectors 1-3) print the same text in both; the continuation indent is a separate row.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Call sounds <call1>-<call21> in party/linkshell chat play a sound",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wq/ref_p_call.times, k_p_call.times, ref_l.times, ref_s.times, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "Reference plays se(17+N) once on sender (~0.2 s after send) and receiver for <callN> in party chat only; <call> and <call0> play se000017; <call22> plays nothing and stays literal; say and linkshell play nothing. Kuluu requests no sound.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zm81.21"
+  },
+  {
+   "family": "chat",
+   "scenario": "Sound-only and vibration-only call tokens (<scall>, <ncall> and numbered variants) in party chat",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wq/ref_p_sn.times, k_misc.times, ref-launch.final.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "Reference plays the same se(17+N) cue for <scallN>, <ncall> and <ncallN> in party chat. Kuluu plays none.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zm81.21"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: a pointer click on a channel tab does not select it",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case fullscreen-log-pointer; artifacts/survey-c8a2/xa/ref/rp1-say.png, rp3-tell.png, rp4-shout.png, rp5-ctrl.png vs artifacts/survey-c8a2/xa/kuluu/kfs3.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "The reference ignores single and double clicks on the Say, Tell and Shout tabs (game cursor visible on the tab) while the numpad + control advances the tab in the same session. Kuluu has no tab strip and clicks change nothing. The missing strip is the separate different row.",
+   "identity": "november",
+   "bead": "kuluu-next-0v2r.1"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Abyssea - La Theine arrival",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
+   "reason": "Kuluu now prints '=== Area: Abyssea - La Theine ===' with the spaced hyphen, equal to the stored reference text.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Feretory arrival after a GM zone change",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
+   "reason": "Reference '=== Area: Feretory ==='; Kuluu a2b0824c still prints '=== Area: Mog House 1F ===' after Rolanberry Fields then GM !pos into zone 285.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Shout 0x017 line with Attr 0 prints as 'Name : text' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-chat-ctl.png, nat-chat-ctl.png",
+   "reason": "Text, name and order match; colour is scored by 'chat: Tell, shout, party, emote colours' (kuluu-next-iaz9).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Shout or tell 0x017 with Attr bits 2 and 3 set (0x0C, 0xFC, 0xFE): reference crashes, Kuluu prints the line (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-axig",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-chat-off.png; four .ips crash reports (git-ignored, artifacts/survey-c8a2/xe/crash)",
+   "reason": "The reference died with the same SIGBUS stack on four injections; Kuluu printed the line. Single bits and 0x06 did not crash the reference. Whether the original client crashes here or the recomp translation reads an invalid guest pointer is unresolved, and whether these bits carry the spam marker is unknown. Decision 2026-12-01 survey-c8a2: the reference dies with SIGBUS (rd32 from f_100e37a0 via f_100fa710) on a synthetic 0x017 with Attr bits 2 and 3 set; Kuluu printing the line is the correct client behaviour, so the crash is a reference defect. Whether the packet is producible by a real server is unknown; kuluu-next-axig keeps the optional upstream report and the spam-flag marker observation. Decided 2026-12-01 (survey-e1c4-xq static, pin 4cb22de): the original game code crashes too, not the translation. With Attr bit 3 the parser 0x100fda60 consumes 53-55 bytes of a DAT-message prefix without checking; the copy at 0x100e3875 then overruns when the capped length L < 53. Bit 2 is never tested. Kuluu's safe handling stays as an intentional reference-defect difference; Attr decoding itself is filed as kuluu-next-1yjl.60.",
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: monster miss on a party member (mode 33)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster miss on a party member (mode 33); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference white; Kuluu yellow (248,248,53) because battle_log_mode leaves the line unclassified on the Battle channel.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: monster hit on a party member (mode 32)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on a party member (mode 32); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference white; Kuluu pink (255,163,196 family) from the mode 32 entry in game_message_color.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: status gain, wear-off and petrified lines from a monster ability",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a status gain, wear-off and petrified lines from a monster ability; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference white (Petro Eyes and !addeffect lines); Kuluu yellow because these message ids are not classified to 101/111/191 and stay on the Battle channel.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: monster hit on self (mode 28)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on self (mode 28); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference salmon (248-255, 110-148, 126-158 by row); Kuluu (255,163,196) is 30-60 higher in green and blue. Colour is the line's emphasis and the reference value is now measured from full-size frames, so the table entry should take it.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: cast-start lines, own and party (modes 50/51)",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a cast-start lines, own and party (modes 50/51); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Both yellow; the 255,255,61-103 spread is row shading in both clients."
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: own and party critical-hit lines, attacker and party views",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a own and party critical-hit lines, attacker and party views; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "White in both clients."
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: Enter on a player's line opens the Link character menu (Tell, Request, Cancel Request, Copy to Clipboard, Search, Target, Warn Player, Thumbs Up, Mute Player)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 7; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "identity": "november",
+   "reason": "The reference opens menu charlnk titled Link with the speaker name and nine rows, each with a help line (last three dimmed on a non-mentor account); Tell leaves a /tell draft, Target sets the target and stays, Request to a solo player prints the red mode-123 refusal, Search opens Search Results. Kuluu does nothing on Enter.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Mute list: blacklist add and remove, and suppression of the peer's Say and Tell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (differs from main HEAD), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; run 2 accounts jwref1102/jwnat1102 chars Shadecheck(7)/Shadenative(8) South Gustaberg zone 107 open plain x 579-591 y -340; scenario: reference /blacklist add then Say and Tell from the peer, then remove; Kuluu same slash command (frames ref/s2_blk_win.png, kuluu/s2_kblk_add.png, kuluu/s2_kblk_say.png)",
+   "reason": "Reference prints Added to blacklist. and Removed from blacklist., opens a Blacklist window and suppresses the peer's Say and Tell. Kuluu prints /blacklist: not supported yet and still shows the peer's lines.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Lines sent from Kuluu show the full sender name to other players",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.96",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json chat_sender_name; artifacts/survey-485f/w1/ref/chat_log_refA.json: a Kuluu line and a line from a second reference client both print '(urveynat ...' on a reference receiver, so Kuluu's outbound chat matches a reference sender's effect. The dropped first letter in chat_log text is a reference-host decoder artifact (kuluu-next-zdd.115, kuluu-next-gug5); rendered frame artifacts/survey-485f/w1/ref/11_chat.png shows full names.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log mode: monster area skill on self (28) and on a party member (32), and party misses (26, 33)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.2",
+   "evidence": "artifacts/lockhold-572a-20261201/A (README; ref-aoe-log.json, ref-aoe2.png, kul-aoe2.png): !mobskill 463 Whirlwind, xi-survey lock hold 2026-12-01, ref pin 4cb22de1 baseline game 30261102_0, Kuluu 71ef3bde Minimum, Surveysevr/Surveysevn",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same three lines in both clients. Reference draws the skill line with self damage as mode 28 and a member's secondary damage as mode 32; Kuluu draws all three in the default battle colour."
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Backspace after an inserted phrase leaves plain text without braces, and typing after it keeps the phrase",
+   "status": "missing",
+   "bead": "kuluu-next-3l5b",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; reference artifacts/survey-485f/w5/ref/o4.png, o5.png, o6.png, o7.png, p4.png (SDL key and text events through the control lua command, artifacts/parity-survey-61fc/g1/rtext.py and rseq.py); Kuluu artifacts/survey-485f/w5/kuluu/p1.png, p3.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: '/s ' then Tab opens the category list (1/44), Enter then Enter inserts '/s {All right!}'; one Backspace gives '/s All right' (braces and '!' removed) and Enter sends it as plain 'Surveytwor : All right'; typing 'ok' after a fresh token and sending shows '{All right!}ok' with green and red braces. Kuluu Tab opens no picker ('Say> /s _' unchanged), so neither the insert nor the Backspace edit exists (kuluu-next-3l5b). Kuluu draws the received braces like the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: each channel tab filters the log to its channel, and system lines appear only on Window 1",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt",
+   "reason_class": "needs-fix",
+   "reason": "Reference tab order Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout, then wrap; each tab shows only its channel and system lines show only on Window 1. Kuluu's expanded log has no tabs, so it cannot filter.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.46",
+   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.",
+   "reason_class": "needs-fix",
+   "reason": "Reference receiver prints the line in blue with 'Name(J) : text'. Kuluu receives the same s2c chat line but renders it grey with no (J) tag. Visible channel identity is lost.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.46",
+   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '/assistj: not supported yet' and sends nothing; the reference sends and the other client receives the line. Server gate: mentor flag, RoE record 1448, assist-flag zone, not muted, eligibility at zone-in (mode 121 notice).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Items category lists recently seen items in name order",
+   "status": "missing",
+   "bead": "kuluu-next-kg6z",
+   "evidence": "Reference: live alphabetical Items list (survey-portal) and static rule docs/auto-translate-items-research-20261202.md (survey-e1c4-yj, pin 4cb22de, game 30261102_0). Kuluu 43744207 has no picker or Items category (Tab is CycleTarget). Live reference producers: artifacts/survey-e1c4-ym/ (s1-s6; login bag+safe 42 entries, !additem on 'Obtained:', AH category adds all items, received token adds, survives relogin, restart resets, outbound tokens fd 07/09/0a 02 hi lo fd with 0xFF substitution).",
+   "reason_class": "needs-fix",
+   "reason": "Reference picker offers an Items category of recently looked-up items, sorted by name; Kuluu has no picker, cache or item-token encoder.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist J/E Chat Filters rows do not hide server-printed assist lines (modes 220/222) at OFF, ON or Hold",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "artifacts/survey-e1c4-yg/ (MANIFEST.txt); Bastok Markets 235, ref char 13 Surveythrr, Kuluu char 14 Surveythrn, partied; pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; xi-trial",
+   "reason_class": null,
+   "reason": "Both clients display injected printToPlayer kind 34/35 lines in every filter state (InjOn/InjOff2/InjHold_pair vs DDkhold/EEkoff_pair). Line style differs and is scored on its own row. Real sender-to-receiver filtering still unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: a Hold line that scrolls out of a full log is pinned as a bordered row above the log in its channel colour",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S1 ref/s1_m, s1_m2, s5-08; Kuluu kuluu/s1_m",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins held Say and Tell lines that leave a full 10-row log; Kuluu has no speaker panel. Behaviour is missing, not a presentation choice.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S3 ref/s3_m, s3.json; Kuluu has no panel",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no panel, so no lifetime. Needs the panel first.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: at most 4 rows, newest at the bottom, oldest dropped",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S4 ref/s4_m; Kuluu has no panel",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no panel. Static doc 8-line cap differs from the observed 4 rows; the Bead records the check.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: full Log Window keeps the panel; closing the full log clears it and the held line",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S6 ref/s6_m, s6b_m; Kuluu has no panel",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no panel; full-log interaction absent.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <petra> chat token with PetraCount 3 in a Ballista zone (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S4 (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference /echo prints 3; Kuluu prints the literal <petra>. Missing token expansion is a feature gap."
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <gatebreach> chat token OFF state in a Ballista zone (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S5 (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints OFF; Kuluu prints the literal <gatebreach>. ON state still unobserved (kuluu-next-f6s0.27.2.20)."
+  },
+  {
+   "family": "chat",
+   "scenario": "Received yell line format on the other client: 'Name[Zone]: text'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.19",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B1 B2",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer prints 'Lobbyrtwo[PortJeuno]: text'; Kuluu observer prints '[Lobbyrtwo] : text'.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Code 7F 80 mode 1: item obtained line (\"Obtained: Chunk of rock salt.\") capitalisation and colour",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.79",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Code 7F 80 mode 1: key item obtained and lost lines keep DAT casing (\"Obtained key item: Zephyr fan.\")",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.79",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Codes 7F AB/AC: Zebada (Uleguerand Range) ENM timer line with Vana'diel and Earth date strings",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints \"until 1518/2/6 22:42 (2026, Dec. 2 12:42:31 Earth time)\" with Earth time in host local time; Kuluu expands neither code and prints \"until  ( Earth time)\"."
+  },
+  {
+   "family": "chat",
+   "scenario": "High Wind (Ru'Lude Gardens event 164) without chevron state: key item expansions are empty",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.81",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints both key item expansions as empty strings; Kuluu prints \"None\" and a raw {KeyItemArticled:7} token."
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F 93 with an empty string keeps the following comma (Smilebringer 11011, East Ronfaure)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.73",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case A1/A2. Reference: \"Hi there! I'm , your friendly ...\". Kuluu drops the comma after the code: \"I'm  your friendly ...\".",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F A4/A5 minute and second fields (zone 110 message 12275)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D1. Reference \"Month: 1, Day: 1, Year: 2027 / Time: 9:5:45.\"; Kuluu \"Month: 01, Day: 01, Year: 2027 / Time: 09::.\" (A4/A5 empty; month, day and hour zero-padded).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F A6/A7/A8 month, day and hour fields (zone 182 message 7283)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D2. Reference \"now :2027/01/01 09:05:45\"; Kuluu \"now :2027// :05:45\" (same for next, exit, out).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F AC Vana'diel date and 7F AB Earth date (zone 230 ENM message 10020)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D3. Reference \"... until 1520/3/3 4:23 (2027, Jan. 1 9:05:45 Earth time).\"; Kuluu \"... until  ( Earth time).\".",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F AC/AB with a zero value (zone 80 Sigil message 12964)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D4. Reference \"... expire on 886/1/1 0:00 (2001, Dec. 31 7:00:00 Earth time).\"; Kuluu \"... expire on  ( Earth time).\".",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.78",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case E1. Reference \"GIL:1,500 gil\"; Kuluu prints entry 7593 \"(F)NextIdx: 77\" instead. Basic 565 line matches. Index shift tracked separately.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Basic messages 380/381 outside the Merit Points menu (7F B0 table not loaded)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.74",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case BC1. Reference prints no line. Kuluu prints \"Your <merit> modification has dropped to level <level>\" for 381; its 380 line scrolled out of the log.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Basic message 720 outside the Job Points menu (7F B1 table not loaded)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.75",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case BC1. Reference prints no line. Kuluu prints \"Your <job point category> modification has risen to level <level>.\".",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are still echoed and delivered with no warning line",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-paired-observations-20261202.json#B_assist",
+   "reason_class": "needs-fix",
+   "reason": "Reference sender and xi-trial behaved as observed (no warning); Kuluu cannot send Assist lines in the w35 binary, so the paired sender half is missing.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/two-client-social-paired-observations-20261202.json#D_speaker",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the pinned lavender Tell row; Kuluu shows no panel.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: a held Party line is pinned as a bordered top row in cyan (100,255,255) once the log is full",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/mog-visit-speaker-panel-paired-observations-20261202.json B",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins the held Party line in cyan above the log and drops it about 6 s after the flood; Kuluu shows it as an ordinary log row.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow speech 0x036 (Type 0, lines 6574, 6587, 6424) and 0x043: 'Synthfellow :' speaker and line text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Fellow speech 0x036 line 6574' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow speech 0x027 TALKNUMWORK2 template 6573 with flags bit 0: speaker name from UniqueNo (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.6.3",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Fellow speech 0x027' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Synthfellow : You called? / I'm ready to go.'. Kuluu prints the text without the speaker prefix; it ignores the flags-bit-0 UniqueNo name rule (dwfc.6.3 part 3)."
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow refusal zone messages 6403, 6633, 8004 and 12385: text and colour (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Fellow refusal zone messages' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow speech 0x036 Type 2 line: Kuluu logs it on the say channel in the reference mode 144 white (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "evidence": "docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718) proposed_rows gap 597; frames artifacts/zz75/ref/a3-r.png, artifacts/zz75/kuluu/a3-k.png, artifacts/zz75/kuluu/events.jsonl",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: a held Linkshell line is pinned as a bordered top row in the linkshell colour once the log is full (Resize Time maximum)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-linkshell-paired-observations-20261202.json (survey-f8a8-w1); frames artifacts/survey-f8a8-w1/ref/t4.png vs kuluu/jAB.png; pin 4cb22de1, game 30261102_0, xi-trial",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins '[1]<Name> text' in the pale linkshell colour above the log after the held line scrolls out; Kuluu shows no pinned row in any frame.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins the held Say line at the top of Window 2 for about 30 s at maximum Resize Time; Kuluu shows it as an ordinary row that scrolls out, in 117 frames.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Multi-window Vertical default routing sends Say and Shout lines to Window 2 and area lines to Window 1",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the pinned row again after the full log closes; Kuluu has no panel to show or clear. Whether to reproduce the return (static reading calls it a defect) is decided when the panel exists.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel keeps its log from idle-shrinking while a held line is shown",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Window 2 stays at 10 rows while the pinned row is up. Kuluu has no panel, so nothing holds the log.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lost its first row 30-36 s after the last line against 41-45 s on the reference, then one row per 30 s on both. Cadence was 1-1.5 s, so a finer timing trial sets the tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-assist-reference-receiver-20261202.json#cases.A_reference_receiver; frames artifacts/survey-social2/ref1/a_recv.png, ref2/a_recv.png (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference accepts /aj and /ae, echoes 'Name(J) : text' (219/221) and the other reference prints it as mode 220/222 in blue. Kuluu has no Assist send path, so the pair is missing.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <gatebreach> chat token ON and OFF after a self 0x037 with Gate Breach (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints OFF, ON, OFF following byte 0x2E bit 0 of the injected 0x037; Kuluu prints the literal token."
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <gatebreach> token suppressed under allegiance 5 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference leaves the literal token under allegiance 5 although the bit is set; Kuluu leaves it for every state."
+  },
+  {
+   "family": "chat",
+   "scenario": "Dialog code 7F B4 gil amount in a zone message (Mog Garden 7592)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.78",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) E1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "'obtains 1,500 gil.' matches; the 7592 line prints '(F)NextIdx: 77' instead of 'GIL:1,500 gil'."
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.73",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints \"I'm Survey, your friendly ...\"; Kuluu prints \"I'm , your friendly ...\" and never substitutes the 0x02A String argument."
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: an ineligible sender's /assistj and /assiste lines are dropped for eligible observers with no warning on any client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.C_ineligible_sender; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
+   "reason_class": null,
+   "reason": "Reference and Kuluu observers receive no Assist line and print no warning; a say sent between the lines is delivered to both. The server decides this, so the observer half matches. The Kuluu sender echo is the separate missing row.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case alangriche-announce-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/ch1-r; kuluu/ch1-k",
+   "reason_class": "needs-fix",
+   "reason": "Both clients print 'Attention, racers. Signups for the following race are now open:' and the race lines. The reference draws them in a dimmed grey-lilac. Kuluu draws them in the base white. Chat line colour per channel is tracked in iaz9.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference: dimmed with the mentor flag off; all three enabled on a rank-icon line with the flag on; Warn and Thumbs Up dimmed and Mute enabled on a [GM]-icon line without rank icon. Kuluu has no Assist line menu.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu Warn Player: confirm 'Issue a warning?' then issuer sees 'You have given a warning to <name>'s message.' and the sender sees 'Someone has issued you a warning for your message.'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Warn item and sends no c2s 0x0B7.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu Thumbs Up: confirm 'Give a thumbs up?' then issuer sees 'You have given a thumbs up to <name>'s message.' and the sender sees 'You have received a thumbs up for your message.'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Thumbs Up item.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu repeat Warn or Thumbs Up the same day prints 'You have reached the maximum number of warnings/thumbs up that can be issued.' (mode 123)",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed on xi-trial after one warning and one thumbs up; Kuluu has no menu to trigger it.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist line menu Mute Player: confirm 'Add to the Mute list?' reaches the server",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.68",
+   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason_class": "needs-fix",
+   "reason": "Reference confirm text observed; xi-trial answered 'An error has occurred.' (mode 123) for a char without mastery rank, so the success notices stay unobserved. Kuluu has no Mute item.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 1 idle shrink at the default Resize Time: about one row per 6 s on both clients, hidden at zero rows",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/log-window-idle-shrink-default-paired-observations-20261203.json#scenarios.w1_window1_default (survey-19ec-sp2; ref 4cb22de baseline, game 30261102_0, xi-trial; frames artifacts/survey-19ec-sp2/w1)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.3",
+   "evidence": "docs/log-window-idle-shrink-default-paired-observations-20261203.json#scenarios.d1_d2_window2_default (survey-19ec-sp2; frames artifacts/survey-19ec-sp2/d1, d2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Window 2 holds 10 rows for about 50 s and then drops one row per 30 s with sliders at default on both clients; Kuluu applies the Window 1 formula to Window 2. Whether the reference interval follows the Window 2 slider is open (residual gap)."
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference /echo prints 0 for PetraCount 0 and leaves <petra> unexpanded under allegiance 0. Kuluu prints the literal token in every state."
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone message with an unset {Num:N} parameter prints 0, not the placeholder (Voidwatch alignment 11639 Green) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.87",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Green: 0%'; Kuluu prints the literal '{Num:4}%'.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist notice 317: zone-in lines 'You will be able to use the Assist Channel until <JST date>.' and 'You will no longer be able to chat in this channel in N minutes.'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.35.1",
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints both lines once in mode 121. Kuluu prints only the second, as '...in 0 [minute/hour]s.' with the selector unresolved, and draws it twice; the expiry-date line is absent.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist notice 318: expired eligibility line with the concierge area list",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.35.1",
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints one wrapped mode 121 line ending 'Northern San d'Oria, Bastok Mines, and Windurst Walls.' Kuluu draws the text twice and the area list as '÷, ÷, and ÷.' (names unresolved).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json; artifacts/ak76-w54/kul-events.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints OFF at baseline, ON after on-team3, still ON after off-team3 and OFF after on-team5 (suppression). Kuluu printed no line for /echo <gatebreach> in any state (no chat_line event)."
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "Window 2 idle shrink at minimum Resize Time: about 3 s per row on the reference, about 2.5 s per row in Kuluu",
+   "status": "matched",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.min (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "Window 2 idle shrink at maximum Resize Time (slider edited): first row lost about 32 s after the last line, then one row per 30 s on both clients",
+   "status": "matched",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.max (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients",
+   "status": "matched",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.level_2_after_edit (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "Window 2 untouched default Resize Time: reference interval stays slow (about 50 s then 30 s per row) until the slider is edited; Kuluu follows the level-2 formula",
+   "status": "different",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.fresh_default",
+   "reason_class": "needs-fix",
+   "reason": "After an explicit edit to level 2 the reference shrinks at 4-5 s per row like Kuluu, so only the untouched default differs. Candidate reference defect; needs a fresh-launch read before and after an edit. Decided needs-fix 2026-12-04: the baseline profile shows the slow interval on a fresh launch, so Kuluu matches the observable default (50 s then 30 s per row) unless a cause such as a reference defect is isolated; owner 0v2r.3 isolates it with a fresh launch reading the Window 2 interval before and after one edit."
+  }
+ ]
+}

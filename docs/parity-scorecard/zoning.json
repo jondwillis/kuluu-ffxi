@@ -1,0 +1,32 @@
+{
+ "rows": [
+  {
+   "family": "zoning",
+   "scenario": "Zone-in to the ferry (Ship bound for Selbina) completes",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.2",
+   "evidence": "ref-sh86/nat-sh86 pairs/fy-a.png, fy-b.png, 2026-11-14 re-score",
+   "identity": "november"
+  },
+  {
+   "family": "zoning",
+   "scenario": "Ferry arrival: docking lines and automatic zone to the port",
+   "status": "different",
+   "bead": "kuluu-next-0qi7",
+   "evidence": "ref-sh86/nat-sh86 pairs/fy-b.png: automatic zone matches; docking line prints twice in Kuluu",
+   "reason_class": "needs-fix",
+   "reason": "Automatic zone to the port matches; reference prints 'We are now docking in Selbina.' once, Kuluu prints it twice.",
+   "identity": "november"
+  },
+  {
+   "family": "zoning",
+   "scenario": "Synthetic zone-entry message: one callback and notice per entry",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.51",
+   "identity": "november",
+   "evidence": "artifacts/survey-u85/provider-invocations.log; artifacts/survey-u85/ref3/packets.json; artifacts/survey-u85/ref3/chat.json; artifacts/survey-u85/kul2/events.jsonl; artifacts/survey-u85/kul2/first.png; artifacts/survey-u85/kul2/second.png; kuluu-next-f6s0.27.39.1",
+   "reason_class": "needs-fix",
+   "reason": "Paired November isolated synthetic-provider trial: two reference entries each invoked afterZoneIn once; two Kuluu entries each invoked it twice, and each provider callback sent one notice packet. Kuluu published both. The first reference entry had one callback but no captured notice packet, so its delivery timing remains unqualified. Synthetic selectors do not establish retail Super Kupower rules."
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "family": "menus",
+   "scenario": "Region Info > Campaign map view",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; menu reference: artifacts/parity-survey-61fc/w9/notes.md, pairs/ri5.png and ri11.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens Campaign with pending help. The reference front and stronghold markers are absent in the Kuluu capture. Compare opening center in a matched fixture.",
+   "identity": "november"
+  },
+  {
+   "family": "menus",
+   "scenario": "Region Info > Colonization map with Coalition Rank and Bayld boxes",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; menu reference: artifacts/parity-survey-61fc/w9/notes.md, pairs/ri12.png and ri11.png | 2026-12-03 docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member B1: reconfirmed with Bayld 123456 staged: reference draws the six Coalition Rank rows, Bayld value, area labels and player marker; Kuluu draws the map only.",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now opens Colonization but omits Coalition Rank entries and the Bayld value shown in the reference fixture. Compare exact values and framing with a matched fixture.",
+   "identity": "november"
+  },
+  {
+   "family": "menus",
+   "scenario": "Config list reopens on the last used page",
+   "status": "different",
+   "bead": "kuluu-next-zdd.38",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory",
+   "identity": "november",
+   "reason": "Reference reopens Config on the last page used; Kuluu always opens on Gameplay. Not a register gap: incidental finding.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "menus",
+   "scenario": "Main menu help line text for each root row",
+   "status": "different",
+   "bead": "kuluu-next-zdd.90",
+   "evidence": "artifacts/survey-503c-t1/ref/c01-mainmenu.png; kuluu/km-01.png",
+   "identity": "november",
+   "reason": "Status: reference 'View status.', Kuluu 'Check current status.'; Items: reference 'View current inventory.' (frame overwritten), Kuluu 'Use an item.'. Incidental finding, not a register gap.",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

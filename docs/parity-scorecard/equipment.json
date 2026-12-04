@@ -1,0 +1,144 @@
+{
+ "rows": [
+  {
+   "family": "equipment",
+   "scenario": "/displayhead hides and restores worn headgear on the wearer",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.4",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json displayhead_wearer (reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline); artifacts/fk50.15.4-6500/obs/cap-sheet.png, events.jsonl, identity.json (Kuluu binary cc0e133d181b7e9e43c3f22bf6f29fe01f7e6537e05b46e4113e1a41b7dbaa35; menu baseline, 1280x720, explicit 30 FPS); source commits recorded in kuluu-next-fk50.15.4",
+   "identity": "november",
+   "reason": "Post-fix Kuluu prints the expected mode-121 lines and toggles the cap through the recorded visible/hidden sequence. The same-day reference pair shows matching states."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equip. Set > Change Name edits the set row inline",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/sl1.png, nat1/es14.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Change Name - not implemented'.",
+   "identity": "november"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equip. Set > Style Lock with an empty set returns to the list",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/sl5.png, ref1/sl8.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Style Lock - not implemented'; reference returns to the list (empty set, no log).",
+   "identity": "november"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equip. Set > Equip on empty set 6 prints 'Set #6 equipped.'",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/sl1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Equip - not implemented'.",
+   "identity": "november"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipping armour updates the character model for self and observers",
+   "status": "matched",
+   "bead": "kuluu-next-r2sp",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/eq23.png, artifacts/parity-survey-61fc/g2/pairs/eq4-crop.png, artifacts/parity-survey-61fc/g2/pairs/eq6-crop.png",
+   "identity": "november",
+   "reason": "'/equip body \"Hume Tunic\"' in each client: own model and the other client's view of that character both show the tunic within about 4 s."
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle on: enable line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lk1-crop.png",
+   "identity": "november",
+   "reason": "Both 'Style lock mode enabled.'"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Style held through an equipment change (self view)",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h22-style-lock",
+   "identity": "november",
+   "reason": "/lockstyle on, armor and weapon swaps keep the locked look, /lockstyle off restores it, in both clients."
+  },
+  {
+   "scenario": "Style held through an equipment change: Kuluu wearer seen by the reference observer",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 6; pairs/sk.png)",
+   "identity": "november",
+   "family": "equipment"
+  },
+  {
+   "scenario": "Style held through an equipment change: reference wearer seen by the Kuluu observer",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "reason": "Kuluu observer framing the reference wearer (ref at +4.5 x, +4 z of the observer; Kuluu camera behind its heading-0 character). Reference wearer: lock on, then Hume Slacks, Hume M Boots, Hume M Gloves equipped: the Kuluu observer keeps the locked look after the wearer is re-positioned away and back (n1/s3.png vs s6.png identical); after '/lockstyle off' the observer shows brown boots and gloves (n1/s9c.png) matching the wearer's own reference view (r1/lock-own.png). The first observer frame after lock-off still showed the locked look and updated within about 30 s. Scope: legs, feet and hands; body piece unequip via GM did not run (bag full).",
+   "evidence": "artifacts/parity-survey-e366/g7/n1/lock-sheet.png; artifacts/parity-survey-e366/g7/n1/s9c.png; artifacts/parity-survey-e366/g7/r1/lock-own.png",
+   "family": "equipment",
+   "identity": "november"
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyleset N with no stored set: refusal",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lk3-crop.png",
+   "identity": "november",
+   "reason": "Both '>> /lockstyleset 5' / '...A command error occurred.'"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment list names for Judge’s Bow, Judge’s Arrow and Willow Fishing Rod",
+   "status": "different",
+   "bead": "kuluu-next-ikm2",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference list retains the apostrophes and displays Willow Fish. Rod. Kuluu omits the apostrophes and displays Willow Fishing Rod."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Two-handed weapon clears Sub, grip equips in Sub, shield refused with 2H, 1H clears grip",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h06-weapon-restrictions",
+   "identity": "november",
+   "reason": "Two-handed Butterfly Axe clears the shield from Sub; Pole grip equips in Sub with the 2H weapon; a shield cannot go on 2H; a 1H weapon clears the grip. Same Sub list help and cards.",
+   "reason_class": null
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyleset N with a saved equipment set",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11.4",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h22-style-lock",
+   "identity": "november",
+   "reason": "/lockstyle retention matches. After saving Set 001 via Macros > Edit Equip. Set, reference /lockstyleset 1 prints 'Style lock mode enabled.' and 'The apperance of your butterfly axe was unable to be locked.'; Kuluu prints '...A command error occurred.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; reference run from instrumented root /Volumes/Kuluu/src/xi-ref-audio (pin + silent-sound-diagnostics.patch + silent-sound-volume-log.patch), --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, manifest /Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json, 1280x720; Kuluu target/debug/kuluu sha256 a626c1082e2b6448.. built by another session, main d123e891, menu-profile baseline, minimal-ui 30 FPS, 2560x1440 capture; host MacBookPro; server xi-trial; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16), Southern San d'Oria 230 near (160,159); evidence docs/survey-485f-w6-party-paired-observations-20261201.json case style_lock_command",
+   "reason": "Both roles match within a 4 s window; observer stays on the locked look in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Observer keeps the previous look for 95 s after /lockstyle off, reference wearer seen by Kuluu and Kuluu wearer seen by reference",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case style_lock_observer_timing; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu exe a626c108 (repo 85ac7e66) minimal-ui 30 FPS; chars Surveythrr/Surveythrn, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w16/; ref and kuluu sl1, sl3, sl4, sl5",
+   "reason": "Wearers show the Robe at 3 s after unlock in both clients; observers still show the earlier look at 3, 35 and 95 s in both. Equipment-removal attack not tested.",
+   "identity": "november"
+  }
+ ]
+}

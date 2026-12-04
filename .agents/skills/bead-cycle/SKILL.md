@@ -151,6 +151,7 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
 Run `python3 scripts/parity_scorecard.py --check-beads` for counts by family after Bead closures or scorecard changes, and at completion.
+The scorecard lives in `docs/parity-scorecard/<family>.json`. Add a row to its family's shard and edit rows by `scenario` text. Scripts use `scripts/scorecard_store.py`.
 Lease `retrial:<family>` with `scripts/lease.py`. Refresh the family's scenarios before starting work.
 Use one build, fixture, and launch for compatible scenarios. Do independent work when another worker owns the family.
 

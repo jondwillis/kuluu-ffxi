@@ -9,11 +9,15 @@ is a re-trial queue item, not a contract failure. Exit 1 when failures exist.
 """
 import collections
 import json
+from pathlib import Path
 import re
 import subprocess
 import sys
 
-SCORECARD_PATH = 'docs/parity-scorecard.json'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scorecard_store  # noqa: E402
+
+SCORECARD_PATH = None  # the shard directory, loaded by scorecard_store
 UNSETTLED = ('different', 'missing')
 EVIDENCE = re.compile(r'\b(?:docs|artifacts|evidence)/[\w./-]+|[\w./-]+\.(?:json|png|jsonl|log)\b')
 ACCEPTANCE = re.compile(r'^\W*acceptance\b|\bacceptance (?:criteria|checks?)\b', re.I | re.M)
@@ -98,8 +102,7 @@ def render(report):
 
 def main(argv):
     path = argv[argv.index('--scorecard') + 1] if '--scorecard' in argv else SCORECARD_PATH
-    with open(path, encoding='utf-8') as handle:
-        rows = json.load(handle)['rows']
+    rows = scorecard_store.load_rows(path)
     report = audit(rows, bead_map())
     print(json.dumps(report, indent=1) if '--json' in argv else render(report))
     return 1 if report['rows_fail'] else 0

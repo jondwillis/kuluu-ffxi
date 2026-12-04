@@ -1,0 +1,337 @@
+{
+ "rows": [
+  {
+   "family": "audio",
+   "scenario": "Chocobo mount music",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.1",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "identity": "november-instrumented-audio",
+   "reason": "West Ronfaure: !chocobo -> both start 212 (reference fades 109 first, 212 about 2.4 s after the command); dismount -> both return to 109."
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone change: music track selected for the new zone",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.1",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "identity": "november-instrumented-audio",
+   "reason": "Paired run with the silent instrumented reference: login 230 -> 107, !zone 100 -> 109, !zone 230 -> 107, repeated at Vana'diel night (!addtime): 109 / 107. Kuluu selected the same tracks at every step (day slot 0, night slot 1)."
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone change: ambient bed sound effect for the new zone",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.4",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu 19206f8d artifacts/zm81.4-c7a1/n1/ambient-lines.txt",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-23 after 19206f8d: Kuluu plays se1056 in West Ronfaure at day and night and se1081 in Southern San d'Oria, as the reference does; the bed follows the zone place code (indo container). FX-C3: the Kuluu source comment for this was removed and its replacement cites nothing; evidence stands on the paired trial."
+  },
+  {
+   "family": "audio",
+   "scenario": "Menu open, cursor, confirm and cancel sounds",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.3",
+   "evidence": "artifacts/zm81.3-c7a1/t1/client.log; artifacts/parity-survey-61fc/w18/notes.md, ref1/client.log",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-zm81.3, 54bb371e): '-', Down x3, Up, Escape, '-', Enter, Escape x2 requests 14,1,1,1,1,3,14,2,3,3 in Kuluu with no other ids, the same sequence as the instrumented reference w18 ref1 log. Per-key onset latency not measured on the Kuluu side."
+  },
+  {
+   "family": "audio",
+   "scenario": "Sound effect ids for footsteps and weapon swing",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.8",
+   "evidence": "artifacts/zm81.7-c7a1/n1; artifacts/zm81.8-c7a1/t1/sfx-excerpt.txt; artifacts/parity-survey-61fc/w18/notes.md; artifacts/parity-survey-e366/g5/notes.md",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches — same ids and order as the reference w18/g5 notes."
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle music on engagement and return to the zone track",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.21",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e5 (ref1/client.log sound log; nat1/client.log audio::bgm transitions)",
+   "identity": "november-instrumented-audio",
+   "reason": "West Ronfaure: both 109 -> 101 on engage and 101 -> 109 after the kill"
+  },
+  {
+   "family": "audio",
+   "scenario": "Defeat (K.O.) sound cue presence",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.6",
+   "evidence": "artifacts/parity-survey-61fc/g4/ref1/client.log lines 11649-11661 (reference, re-read by implement-3cb8-w12: se501015 pan 0 is the reference character's own death voice; se501016 pan 476 is the nearby Kuluu character's); c9e1 K.O. music timing 1.29-1.37 s; Kuluu ac66e87a (commit 117703d1) artifacts/implement-3cb8-w12/ko2/client.log",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial: the reference plays one death voice from the dying character's dead routine (vded: random ded1-3 = se501014-se501016) at the K.O. state, then music 111 about 1.3 s later. Kuluu 117703d1 requests one voice 35-72 ms after the published HP 0 (se501016, then se501014 on a second K.O.) and keeps the 1.3 s music wait. The voice pick is random in both."
+  },
+  {
+   "family": "audio",
+   "scenario": "Level-up sound: initial cue IDs and order",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.5",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/client.log (nlog.py output at givexp mark); artifacts/parity-survey-61fc/g4/notes.md",
+   "identity": "november-instrumented-audio",
+   "reason": "Level-up requests se012094 then se000007 on the 'attains level' line, matching the first two reference cue IDs and their order."
+  },
+  {
+   "family": "audio",
+   "scenario": "Level-up sound: mixer gain and positional cue",
+   "status": "different",
+   "bead": "kuluu-next-zm81.6",
+   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "reason": "Re-trial 2026-12-02 (w35, includes 31f66651): se012094 then se000007 once each, pan centre, matching the reference. Gain: at the top slider Kuluu cue 1 is -417 hundredths dB against the reference -298..-367 and cue 2 -547 against -350..-547; at effects 0.63 Kuluu is -875 and -1010 against -1221..-1302 and -1280..-1463 (reference slider position unpaired). First-frame double-slider onset not examined."
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle-end sword sheathe and zone-music ordering",
+   "status": "different",
+   "bead": "kuluu-next-zm81.11",
+   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609; artifacts/zm81.8-c7a1/t1/client.log and identity.json (Kuluu 9693884403729e2e)",
+   "identity": "november-instrumented-audio",
+   "reason": "Follow-up capture 2026-11-22 for kuluu-next-zm81.8: the battle-end sheathe ids now match (sword se006066, unarmed se006084, once). The reference survey reports a later sheathe after the defeat line. Kuluu selects zone music 635 ms before requesting the sword sheathe cue. The reported reference playback gap requires a repeat with equivalent markers because the reference trace includes repeated file opens.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Spell, weapon skill and ability sound effects",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.9",
+   "evidence": "artifacts/parity-survey-e366/g5/r1/client.log and notes.md (reference, instrumented audio); artifacts/zm81.9-c7a1/n1/client.log, marks-nat.txt (Kuluu 8a4070d0, two runs)",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-23 after 8a4070d0, same fixture: Stone 5015/5009/3015, Cure 5032/5017/3037x2, Fast Blade 5010/18050/18051 and Provoke 7012/7053 in reference order, every gap within 0.3 s (e.g. Stone 5009->3015 1.30/1.34 s vs 1.14 s). The se248xxx sounds are Scarab Beetle attack/damage voices, not spell impacts; Kuluu plays them on beetle swings with the same lead."
+  },
+  {
+   "family": "audio",
+   "scenario": "/mutebgm effect on playing music",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:24:15-06:24:21, kuluu-launch2.log 06:24:43-06:24:52 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference drops the music buffer to -10000 at once while the stream keeps reading, and restores it in place on unmute. Kuluu fades out over 1.5 s and restarts the track from the start with a 1.5 s fade-in.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.17",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "/mutese effect on sound effects and zone ambience",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:25:11-06:25:18, kuluu-launch2.log 06:26:30-06:26:37 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "Both silence sound effects and the zone bed and restore them on unmute; Kuluu restarts the looping bed rather than keeping its position, inside tolerance.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Incoming Tell chime",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:27:12, kuluu-launch2.log 06:27:01 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference recipient plays se000040 once (the sender hears nothing). Kuluu receives the tell and requests no sound.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.18",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House entry from town: music track",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:05, kuluu-launch2.log 06:29:31 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "Both start music 126 in the Mog House and return to music 107 and bed se1081 in town.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House entry from town: entry cue",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03.832, kuluu-launch2.log 06:29:26-31 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference plays se002054 about 1.2 s before the Mog House music; Kuluu requests no entry cue.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.19",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone change: music fade-out and new-track start",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03-06:28:05, 06:30:12-06:30:14, 06:32:25-06:32:26; kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference fades the old track about 1.0 s linearly in dB (-538 to about -4430), stops it, and starts the new track about 0.2 s later at full level with no fade-in. Kuluu uses a 1.5 s fade-out and a 1.5 s fade-in.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.20",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Weather ambient sounds (rain, squall, wind, gales, thunder, thunderstorms, snow)",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log after 06:30:39 and 06:33:13, kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "In Southern San d'Oria and West Ronfaure neither client plays a weather sound for !setweather 6/7/10/11/14/15/12; the zone bed is unchanged.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music versus solo battle music",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt s1a-s3e, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "West Ronfaure: solo engage 109->101, party engage 109->103, back to 109 after disengage, in both; the non-engaged member keeps 109 in both. FX-C3: the 45-yalm party-claim radius has no pinned reader and this row does not record the claim distance; a separate census gap covers inside versus beyond 45 yalms.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "/battlebgm any-party-member mode in a two-member party: the non-engaged member keeps the zone music",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt s3a-s3e, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "With 'any party member' selected, the reference did not switch the non-engaged member's music when the partner engaged; Kuluu did not switch in either toggle state.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Day/night music in zones that change track",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt setmusic/addtime, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "With night 113 and day 109 set by !setmusic, both switch 113->109 at 06:00 and 109->113 at 18:00 within 0.3 s of each other (server clock leased and restored).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Ferry and airship cabin zone music",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt zone-221/223/226, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "GM-zoned: Ship bound for Mhaura plays 106, airship cabins 223/226 play 128, and Port Jeuno 239 follows, in both. Dock, boarding and arrival of a real crossing not covered.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Incoming Tell chime plays on the recipient only",
+   "status": "different",
+   "bead": "kuluu-next-zm81.18",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case B",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference recipient plays se000040 once, sender silent; Kuluu requests no sound on an incoming Tell. Missing audio cue, so needs-fix."
+  },
+  {
+   "family": "audio",
+   "scenario": "Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.menus; ref c1 c3 c4 sg0-7 sel1; kuluu o5_1c q0 q2 q3 q5; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "Both clients show the same dialog lines, rows (None for now / Orchestrion; Don't change at all / Track: Mog House / Track: Vana'diel March / Track: ???; Yes / No) and default cursor (No). Choice list sits top right in Kuluu for the instrument query; bottom left in the reference. Menu placement (Kuluu top right, reference bottom left) is the shared event-choice placement defect scored on kuluu-next-2okx, not counted here.",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.music_owner; ref launch_dir1.log; kuluu client_dir1.log client_dir2.log; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "Reference opens music108 1.8 s after selecting Vana'diel March, 126 again about 2 s after None for now, stays 108 after Yes. Kuluu receives slot 6 track 108 about 1.8 s after the selection, 126 when the event closes after cancel, and 108 again after Yes. Playback was muted in Kuluu (master 0.0); decisions come from the audio log.",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion visitor: reference owner commits while a Kuluu visitor is inside: one s2c 0x05F slot 6 track 108 after Yes, no change during preview",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case A1; reference side docs w29",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion visitor: Kuluu owner commits while a reference visitor is inside: visitor stays on 126 during preview, switches to 108 about 1.5-2 s after Yes",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case A2",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion visitor enters after the owner committed (no owner re-zone): zone-in default 126 then the committed track 108",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case A3",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Symphonic Curator song list: rows per window and Next page paging",
+   "status": "different",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json B_orchestrion",
+   "reason_class": "needs-fix",
+   "reason": "Reference scrolls the Change to what song list three rows at a time ending in Next page; Kuluu draws 15 rows in one window.",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list page 1: Don't change at all and the first 15 track names, order and default cursor",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.page1_first_15_tracks (survey-19ec-sp2; frames artifacts/survey-19ec-sp2/r_pgd*.png, k_pgd*.png)",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list: Up at the first row and Down at the last row do not wrap",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.no_wrap_at_ends (survey-19ec-sp2)",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list: Don't change at all returns to the instrument query",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.dont_change_returns_to_instrument_query (survey-19ec-sp2)",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
+   "status": "different",
+   "bead": "kuluu-next-zm81.32",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed (survey-19ec-sp2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference page 1 lists 16 tracks ending in Tu'Lia and then Next page; Kuluu lists 15 tracks and stops, with no page row."
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
+   "status": "different",
+   "bead": "kuluu-next-zm81.32",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed.reference (survey-19ec-sp2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cannot reach pages 2-4 because the page rows are missing; the reference opens them with the cursor on Don't change at all."
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.window_height (survey-19ec-sp2)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same mechanism as kuluu-next-yxn4.82 (Dremi, rendezvous): long event menus use the standard bottom-left 3-row window with a scroll bar. A 16-row panel changes layout and paging behaviour beyond the 0.9 tolerance; Kuluu should use the shared event-menu window. Decided survey-19ec 2026-12-03."
+  },
+  {
+   "family": "audio",
+   "scenario": "Besieged and Al Zahbi music tracks 142 and 178 play",
+   "status": "different",
+   "bead": "kuluu-next-zm81.33",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A5",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens and plays music142 and music178; Kuluu fails to decode both (invalid block size 0) and plays nothing."
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music party-claim radius: reference swaps track 103 for zone track 109 between 31.04 and 45.016 yalms, Kuluu party-claim flag flips between 44.60 and 45.57 yalms (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w17.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 4fd99dca, survey-obdg2-w17 2026-12-04, reference xi-ref-audio root with --silent-audio and FFXI_SOUND_LOG=1",
+   "reason_class": null,
+   "reason": "Reference: music103 (party battle, slot 3) at 2.5 and 31.04 yd, music109 (zone) at 45.016, 47.01 and 61.0 yd, music103 again on return. Kuluu: party_claim_near true at 32.04 and 44.60 yd, false at 45.57 yd and beyond. Both agree on a 45 yd limit within about 0.5 yd. The Kuluu half is the signal, not the played track (residual gap).",
+   "identity": "november-instrumented-audio"
+  }
+ ]
+}

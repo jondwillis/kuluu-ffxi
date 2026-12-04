@@ -1,0 +1,674 @@
+{
+ "rows": [
+  {
+   "family": "items",
+   "scenario": "Equipment view: ammo stack count on the Ammo slot (96 then 95)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.9",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-gun-equip.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the icon without a count.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Equipment item list: stack counts before stackable rows",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.9",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-gun-equip.png",
+   "reason_class": "needs-fix",
+   "reason": "No counts in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Equipment sidebar: Corsair and White Mage job levels and item level",
+   "status": "different",
+   "bead": "kuluu-next-xfej",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Lv99 Corsair, Lv49 White Mage and ILv ---/ Su 0. Kuluu shows Lv 0 None and ILv —.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Rare and Ex tags in the item description",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p38-warp-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Second-Rare refusal line (text and colour)",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Same text; reference yellow (mode 121), Kuluu white.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Obtain line item name form (Warp ring)",
+   "status": "matched",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'Obtained: Warp ring.' as the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Temporary items listed first in the Items window with the Tmp badge",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.58",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t2-crop.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z58-temp-row.png, z58-desc-badges.png: temporary rows first in salmon, 2/50 header, Tmp badge (kuluu-next-zdd.58)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Temporary items cleared from the Items list on zone",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.58",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t6.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z58-after-zone.png (k58b): temporary rows gone after the zone change (kuluu-next-zdd.58)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Temporary item obtain lines",
+   "status": "matched",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p44-temp-crop.png (reference); Kuluu f5b2017e artifacts/landed-3cb8/w10/ (!additem lines); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'Obtained: Bottle of gnostic's drink.' and 'You obtain 3 potions!' as the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Use food: effect and already-fed refusal",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh91/nat-sh91 pairs/fd-a-log.png, fd-c-log.png: '<name> is full.' in both; effect motion is kuluu-next-f6s0.38.2",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Learn a spell from a scroll and its refusals",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh94/nat-sh94 pairs/sc-a-log.png, sc-b-log.png: 'uses a scroll', 'learns a new spell!' and 'You already know Stone.' match; wrong-job refusal not driven",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an equipped dispenser item: ready pose",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an equipped dispenser item: finish motion and return to idle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.38.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
+   "reason_class": "needs-fix",
+   "reason": "After the ready pose the reference stands and raises the arm (finish motion) before idle; Kuluu holds the ready pose about 2.2 s and snaps to idle.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an item: uses line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an item: obtain line name form for a count",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.55",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You obtain 6 servings of salmon eggs!' (log name, plural); Kuluu prints the menu-form name without the plural.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "/item \"Name\" <me> for an equipped item",
+   "status": "matched",
+   "evidence": "artifacts/shield-use-ref-20261130 (19-t1, 21-t3; pin 4cb22de, baseline, sv8ref1128) vs artifacts/shield-use-kuluu-20261130 (03-cast2, g08, g20, g99; Kuluu main + kuluu-next-7m8.13.5, sv8nat1128), Hatchling Shield equipped in sub, free bag slot",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an item with a full inventory: refusal line",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Same first-line text; reference pink then 'Unable to use item.', Kuluu yellow and no second line seen.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items window after a refused use",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.84",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png ; Kuluu re-trial 2026-11-24 at ce902f93 on Surveytwon (inventory full, Toolbag (Uchi) use): artifacts/items2-c7a1/pairs/z84-refused-use.png, Items window, cursor and description stay open. Refusal line colour tracked by kuluu-next-0x8c.2 (kuluu-next-zdd.84)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Enchanted item charge, delay and recast line",
+   "status": "different",
+   "bead": "kuluu-next-zdd.55",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p38-warp-crop.png and p51-ringeq-crop.png; w3/notes.md; Treat Staff II hour-valued maximum comparison artifacts/survey-item94 and kuluu-next-zdd.55.1",
+   "reason_class": "needs-fix",
+   "reason": "The reference frames show an unequipped 0:08 delay and an equipped 0:00 value in pale blue at the right. Kuluu displayed '<1/1 0:00:00/[0:10:00]>' in white. These states do not establish countdown cadence. A Treat Staff II comparison also shows a 20:00:00 maximum and 0:30 delay in the reference; the tested Kuluu build omitted the delay and used white left-aligned text. The active hour-scale remaining recast was not tested.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an enchanted item: use line and effect (Warp Ring)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p54-warpburst.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Augment badge and continuation page in the item description",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.56",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p74-augdesc-crop.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
+   "reason": "Both show the pink Aug and green Ex badges at the upper right and the continuation triangle at the lower right on page 1 (w25-p1.png against aug-pages.png).",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Augment line text on the description page 2",
+   "status": "different",
+   "bead": "kuluu-next-zdd.100",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
+   "reason_class": "needs-fix",
+   "reason": "Numpad - opens page 2 with 'HP+11 MP+16 Accuracy+4' under the name and slot lines, and the next press returns, as in the reference. Kuluu draws the augment line white; the reference draws it pale yellow (kuluu-next-zdd.100).",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: greeting and Storage Slips top menu",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh103/nat-sh102 pairs/pm-bc.png: same greeting lines and menu rows; slip storage itself not driven; presentation differences are kuluu-next-2okx and kuluu-next-yv5j",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Gobbiebag capacity display",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p29-items3-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "/item \"<name>\" <me> uses an owned item",
+   "status": "matched",
+   "evidence": "docs/item-named-command-retrial-20261130.json",
+   "reason": "Both resolve the owned item by name and use it on self (apple pie eaten, Food effect applied).",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Potion use: drink motion and purple burst",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.2",
+   "evidence": "artifacts/itemuse-572a-20261201/ A2 (Potion; README): paired trial 2026-12-01, Kuluu 71ef3bde saved graphics; arm +0.40/+0.32 s, burst +1.37/+1.35 s, ring end +2.59/+2.69 s (Kuluu/reference)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Food use: eat motion and white burst",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.2",
+   "evidence": "artifacts/itemuse-572a-20261201/ A3 (Apple Pie; README): paired trial 2026-12-01, Kuluu 71ef3bde saved graphics; eat motion and white burst +1.5..1.65/+1.65..1.75 s (Kuluu/reference)",
+   "identity": "november",
+   "reason": " FX-C1: covers the ordinary emission path only; Kuluu's older emit_done path for other generators still differs from the observed window rule."
+  },
+  {
+   "family": "items",
+   "scenario": "Item use log line '<name> uses a <item>.'",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Other player's item use and recovery line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p70-refview-potion.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use target selection on self",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-09.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use: help text during the target step",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-target-step.png: Select target to use item on. (kuluu-next-zdd.53)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use: return to the Items list with the target kept after use",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-after-use.png: Items list back, self target kept (kuluu-next-zdd.53)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items list: newly obtained items listed at the end",
+   "status": "different",
+   "bead": "kuluu-next-zdd.54",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-07r.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference appends new Potions after the last row; Kuluu lists them in slot order",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items window outdoors: bag tab strip (Inv | Satchel)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.59",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t4.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws one list and no bag strip; Kuluu draws an Inv | Satchel strip, which must move to an optional plugin outside the baseline.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Options > Sort (Auto): resulting order of the Items list",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.72",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu 194d5269: artifacts/zdd.71-c7a1/run1/s6.png ; Paired trial 2026-11-24 identical slots 1-35 and capacity 40, artifacts/zdd.72-c7a1/pair-auto-yes-after.png and pair-ice-off-after.png: 31/40 rows, quantities and DAT sort-value order match; Sort OFF append and Type 1 re-sort match (kuluu-next-zdd.72)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items: Drop with confirm and log line (whole stack)",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.64",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu main 6f3b6a1c, Shadenative, Southern San d'Oria outdoors: artifacts/yxn4.12-retrial-c7a1/zdd64/i1.png (Item box), i2.png (Dispose prompt) vs reference g5 d2c/d3c; Item box shows Use and Drop only outdoors; Drop asks 'Dispose of item?' with Yes/No in a Commands box, No default, as in the reference. Whole-stack drop and 'You throw away N <items>.' (mode 121) matched in the survey.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items: Recycle Bin view of dropped items",
+   "status": "different",
+   "bead": "kuluu-next-zdd.73",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu 194d5269: artifacts/zdd.71-c7a1/rb-kuluu-final.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Re-trial 2026-11-23 (194d5269): title, help, bin list beside the inventory list and the item card now match rb8c. Still different: Kuluu anchors the item card above the log instead of directly under the lists, and keeps the Options panel open on the right (kuluu-next-zdd.73)."
+  },
+  {
+   "family": "items",
+   "scenario": "Outdoor Items action menu: container transfer shortcuts",
+   "status": "different",
+   "bead": "kuluu-next-ziwc",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Selecting an item outdoors opened Use and Drop in the reference. Kuluu added Put in Mog Satchel, Case and Wardrobe actions. The separate tab-strip comparison belongs to zdd.59."
+  },
+  {
+   "family": "items",
+   "scenario": "Key Items: categories, list, description and new-item marker",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.65",
+   "evidence": "artifacts/parity-survey-61fc/g5/pairs/k3c.png and notes.md (reference), artifacts/zdd.65-c7a1/t2/b3.png, b4.png, b5.png (Kuluu 2b34efa4)",
+   "identity": "november",
+   "reason": "Within tolerance: re-trial 2026-11-22 after 2b34efa4. Same category list and Permanent order (key-item table order; Job breaker ahead of the Job gesture rows). Enter asks 'Examine <item>?' with Yes/No inside the list window under the category header, then shows the bulleted name and description there; new items use an orb, seen items a small bullet. Residual presentation differences (detail line pitch, pointer inset, white rather than yellow orb) are tracked in kuluu-next-zdd.73."
+  },
+  {
+   "family": "items",
+   "scenario": "GM full-bag and Sparks Rare-duplicate refusal wording",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Refusal text 'You cannot obtain the brass dagger. Come back after sorting your inventory.' (reference lower case item, mode 142; Kuluu 'Brass Dagger', no mode) in GM add; same text for the Sparks purchase (Rare duplicate)"
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: Olbergieut quest reward refusal item-name case",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.8",
+   "evidence": "artifacts/parity-survey-e366/g17/r1/v4.png n1/z6.png",
+   "reason": "Both refuse the Olbergieut quest reward with a full bag. The reference writes cotton cape in lowercase in the refusal line, while Kuluu writes Cotton Cape. The next line matches.",
+   "reason_class": "needs-fix",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "items",
+   "scenario": "Equipment > slot > Storage Options: box rows Inventory, Mog Wardrobe, Mog Wardrobe 2..8 and the empty wardrobe list state",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.26",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Equip directly from a wardrobe bag",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.26",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r2/w11.png, n4/wn10s.png)",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "/itemsearch <name>: which bag holds the item",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.41",
+   "identity": "november",
+   "evidence": "docs/itemsearch-multicontainer-observations-20261122.json",
+   "reason": "Both clients list Inventory and Mog Safe in that order for Fire Crystal, once per container and without quantities. Single-container and absent-item controls agree. The render trial covered Inventory and Mog Safe."
+  },
+  {
+   "family": "items",
+   "scenario": "Using a Little Comet on self consumes one firework and announces the use",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.4",
+   "evidence": "artifacts/little-comet-568a/trial.json and reference-fire-frames.json/current-fire-frames.json.",
+   "identity": "november",
+   "reason": "Both clients announce the successful self-use and reduce the item stack from two to one. The comparison uses current Kuluu build 3d778c99."
+  },
+  {
+   "family": "items",
+   "scenario": "Using a beetle quiver on self unpacks it into 99 beetle arrows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "evidence": "artifacts/nokkhi-bundling-568a/trial.json and isolated inventory snapshots.",
+   "identity": "november",
+   "reason": "Both successfully use the awarded Beetle Quiver on self and receive one stack of 99 Beetle Arrows."
+  },
+  {
+   "family": "items",
+   "scenario": "Weapon description card for a long item-level weapon: level/jobs line and <Item Level:N>",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.17",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h07-weapon-description",
+   "identity": "november",
+   "reason": "Naegling card: reference shows 'Lv.99 WAR/RDM/…/' wrapped jobs and '<Item Level:119>' with a down arrow after Sword skill +250; Kuluu shows Parrying skill and Magic Accuracy skill rows instead and no level/jobs or item-level line. Short cards (Butterfly axe, Pole grip, Maple shield) match.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Mog Satchel, Sack and Case windows outdoors: Enter moves an item between the bag and Inventory",
+   "status": "different",
+   "bead": "kuluu-next-zdd.86",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-s-satchel",
+   "identity": "november",
+   "reason": "Reference: Enter on an Inventory item moves it into the satchel, sack or case, and Enter on the bag item moves it back. Kuluu: the windows open but Enter moves nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Recycle Bin: retrieve part of a stacked item with the quantity selector",
+   "status": "different",
+   "bead": "kuluu-next-zdd.88",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
+   "identity": "november",
+   "reason": "Reference: Enter on 12 fire crystals in the bin opens a quantity selector; 5 return and 7 stay, with no log line. Kuluu: Enter opens a different menu and retrieves nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Recycle Bin: bin empties at logout",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.26",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-r-recycle-relog",
+   "identity": "november",
+   "reason": "After logout and login both bins are empty; the server removes the rows.",
+   "reason_class": null
+  },
+  {
+   "family": "items",
+   "scenario": "Drop a stacked item: 'Dispose of item?' with No as the default and no quantity step",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.26",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
+   "identity": "november",
+   "reason": "Both show Yes/No with No focused; No keeps 12; Yes prints 'You throw away 12 fire crystals.' and moves the whole stack to the bin. The reference has no partial-drop quantity selector.",
+   "reason_class": null
+  },
+  {
+   "family": "items",
+   "scenario": "Obtain an item with a full bag and a partial stack: refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
+   "identity": "november",
+   "reason": "Full bag with 98 Judge's arrows: adding 1 or 2 prints 'You cannot obtain the Judge's arrow(s). Come back after sorting your inventory.' in both.",
+   "reason_class": null
+  },
+  {
+   "family": "items",
+   "scenario": "Obtain an item with one free slot beside a partial stack: a new stack is created",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
+   "identity": "november",
+   "reason": "Both create a new stack; the server does not merge.",
+   "reason_class": null
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: buy a storage slip with a full bag and with a free slot",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.10",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "identity": "november",
+   "reason": "Full bag: 'You cannot obtain the moogle storage slip 01. Come back after sorting your inventory.' Free slot: 'Obtained: Moogle storage slip 01.' and 1000 gil deducted, in both. Article case is a separate row.",
+   "reason_class": null
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: deposit gear with its slip and offer an ineligible item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.10",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "identity": "november",
+   "reason": "Ares' mask plus slip: 'Very well! Your precious property is safe with me, kupo!' and the slip records it, in both. Apple pie plus slip leads to 'Is that a moogle storage slip 01 I see, kupo?' in both.",
+   "reason_class": null
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: line-start item article is capitalized",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.46",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "identity": "november",
+   "reason": "Reference: 'A moogle storage slip 01 will cost you 1000 gil.' and 'An Ares' mask, yes?'. Kuluu starts both with lower case.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: storable and stored item lists with page counts, retrieve and slip reuse",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "identity": "november",
+   "reason": "Reference: 'Moogle storage slip 01 (p. 1/11)' storable list and 'Retrieve an item? (p. 1/1) An Ares' mask'; retrieve succeeds and the slip stores again. Kuluu: '(p. 1/0)' lists without rows; nothing can be retrieved.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: item card beside the Buy list",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "identity": "november",
+   "reason": "Reference shows the slip item card beside the Buy list; Kuluu shows none.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: retrieve with a full bag refuses and keeps the item",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "identity": "november",
+   "reason": "Reference: 'You cannot obtain the Ares' mask. Come back after sorting your inventory.' and the item stays stored. Kuluu cannot reach the retrieve step.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Beetle quiver used with a full bag: refusal and quiver kept",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-p-quiver",
+   "identity": "november",
+   "reason": "Both print 'Unable to use the beetle quiver. <name>'s inventory is full.' and keep the quiver.",
+   "reason_class": null
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: Cast Lot is refused with the inventory-full line and no lot is sent",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.5",
+   "evidence": "docs/multi-client-followup-paired-observations-20261128.json case treasure-full-bag-lot-refusal; frames artifacts/survey-8409-p/cases/tp/r-lotfull.png, artifacts/survey-8409-p/k1/tp-k-lotfull.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "Both print 'You cannot cast lots. Your inventory is full.', send no lot and keep the pool window. Reference draws it in the mode-123 error colour (pink-red); Kuluu draws it system yellow.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: a lot winner whose bag is full gets the requirements line and the item is lost",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "docs/multi-client-followup-paired-observations-20261128.json case treasure-full-bag-winner; frames artifacts/survey-8409-p/cases/tp/award-pair.png, cases/tp-r-pass-kaward/chat.json, cases/tp-k-pass-award/chat.json (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "identity": "november",
+   "reason": "In both winner roles both clients print 'You do not meet the requirements to obtain the bronze cap.' and 'Bronze cap lost.', the pool empties and the window closes to Commands without the Treasure row. Mode-121 base colour is tracked by kuluu-next-ynvc."
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: cancel a Slip 02 and Ares mask offer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.10",
+   "identity": "november",
+   "evidence": "artifacts/survey-porter57/wrong-menu.png; artifacts/survey-porter57/wrong-cancel.png; artifacts/survey-root-43/porter57/wrong-menu.png; artifacts/survey-root-43/porter57/wrong-cancel.png; kuluu-next-f6s0.24.10",
+   "reason": "Paired November actor-bound offer of Slip 02 and Ares mask: both display the same slip menu, and Nothing closes it. Server readback preserves both items with empty slip data. This does not establish an attempted deposit or refusal. Fixture, identity and inputs are recorded in kuluu-next-f6s0.24.10."
+  },
+  {
+   "family": "items",
+   "scenario": "Nokkhi Jinjahl refuses 98 beetle arrows with a Carnation and preserves both inputs",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "identity": "november",
+   "evidence": "artifacts/survey-isolated57/paired/incomplete.png; artifacts/survey-isolated57/paired/kuluu-incomplete.png; artifacts/survey-isolated57/paired/flower.png; kuluu-next-f6s0.24.12",
+   "reason": "Paired November trial on a separately identified isolated provider: both clients show the same incomplete-set refusal after offering 98 Beetle Arrows and one Carnation. Server readback retains both inputs each. Fixture, inputs and identities are recorded in kuluu-next-f6s0.24.12."
+  },
+  {
+   "family": "items",
+   "scenario": "Nokkhi Jinjahl exchanges two full Beetle Arrow stacks and two Carnations for two quivers",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "identity": "november",
+   "evidence": "artifacts/survey-isolated57/paired58/offer.png; artifacts/survey-isolated57/paired58/two_sets.png; artifacts/survey-isolated57/paired58/kuluu-two-sets.png; kuluu-next-f6s0.24.12",
+   "reason": "Paired November trial on the separately identified isolated provider: both clients show two Beetle Quiver receipts. Server readback confirms two quivers and no arrows or Carnations each. Fixture, identity, inputs and restoration are recorded in kuluu-next-f6s0.24.12."
+  },
+  {
+   "family": "items",
+   "scenario": "Nokkhi filled trade cancelled with 99 beetle arrows and one Carnation preserves both inputs",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.12",
+   "identity": "november",
+   "evidence": "artifacts/survey-u76/ref; artifacts/survey-u76/kuluu; artifacts/survey-u76/inventory-after.tsv; kuluu-next-f6s0.24.12",
+   "reason": "Paired November isolated-provider trial: both clients filled the same 99 Beetle Arrows and one Carnation offer, selected Cancel and returned to Commands. Server readback retains both inputs and no quiver. Packet submission and ordering were not captured."
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#porter-duplicate-refusal; docs/npc-service-paired-observations-20261130.json#porter-full-bag-refusal; artifacts/survey-503c-t2/ref/p08-ref-dup-refusal.png; artifacts/survey-503c-t2/kuluu/p08-kul-dup-refusal.png",
+   "identity": "november",
+   "reason": "Refusal text and item preservation match. Kuluu first root menu lacks the Retrieve row, retrieve row text is 'a ..' with no item card, and after the refusal the list closes and the Retrieve row disappears; reference keeps the list open.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: greeting article capitalization after storing",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#porter-store; artifacts/survey-503c-t2/ref/p04-ref-store1.png; artifacts/survey-503c-t2/kuluu/p04-kul-store1.png",
+   "identity": "november",
+   "reason": "Kuluu prints 'an Ares' mask, yes?' where the reference prints 'An Ares' mask, yes?'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Maze Tabula M01 from the item menu opens the editable maze picker (prvdungp)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.5",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Opens picker on confirm. Kuluu: /item gives 'Unable to use item.'; menu path unconfirmed. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "items",
+   "scenario": "Signal Pearl and Tactics Pearl item detail: charges, remaining time, reuse and equip delay line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Cases F1/F2. Reference \"<1/1 0:10/[6:00:00, 0:10]>\", \"<50/50 0:10/[3:00, 0:10]>\", equipped \"<50/50 0:00/[3:00, 0:10]>\". Kuluu \"<1/1 0:00:00/[6:00:00]>\", \"<50/50 0:00:00/[0:03:00]>\": no equip delay, always h:mm:ss.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Tactics Pearl Use without an adventuring fellow",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case F3. Both show the casting bar and keep 50/50 charges. Server sends 0x029 message 56; the reference prints no line, Kuluu prints \"Unable to use item.\". Reference item menu has Use and Drop; Kuluu Use only.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Perpetual Hourglass item help: zone name and end time line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.69.1",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case G1. Reference \"<DynamisSan : 2026, Nov. 29 17:23:20>\" (exdata flags 1, zone 185). Kuluu shows the description only.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.123",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-trade-menu; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference adds a centred size and weight line, with (Ranking:×) for a ranked fish; Kuluu shows the name and flavour text only.",
+   "identity": "november"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "rows": [
+  {
+   "family": "render",
+   "scenario": "Platea Triumphus Waypoint: ring, orb and ground glow",
+   "status": "different",
+   "bead": "kuluu-next-fk50.89",
+   "evidence": "docs/waypoint-projected-glow-observations-20261201.json; artifacts/w55/r2, k/t3, crops (paired 2026-12-01)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Paired re-trial 2026-12-01 after fk50.82 (merge f9a5a4fc): day both show no floor glow; at night both draw a faint projected band in the same place, but Kuluu is fainter (blue-minus-red median/p95 20:00 ref +9/+19 vs +4/+5; 21:30 ref +16/+23 vs +12/+12). Kuluu draws the element in place instead of projecting it onto zone meshes."
+  },
+  {
+   "family": "render",
+   "scenario": "Synergy furnace: pre-operation open lid and appearance",
+   "status": "different",
+   "bead": "kuluu-next-fk50.5",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf1.png sf2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the furnace open with the lid raised; Kuluu shows it closed with a base glow and a dark floor plate."
+  },
+  {
+   "family": "render",
+   "scenario": "Own shadow stays on the floor near a wall",
+   "status": "different",
+   "bead": "kuluu-next-7x9q",
+   "evidence": "artifacts/parity-survey-20261111/pairs/rs-h.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws only a small blob shadow on the floor; Kuluu adds a dark vertical streak on the wall behind the character."
+  }
+ ]
+}

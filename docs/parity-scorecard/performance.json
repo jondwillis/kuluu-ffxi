@@ -1,0 +1,14 @@
+{
+ "rows": [
+  {
+   "family": "performance",
+   "scenario": "Idle frame pacing: no periodic frame spikes (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-4m38",
+   "evidence": "artifacts/parity-survey-20261111/nat-sh47/client.log and identity.json; diagnostic log rate limit in kuluu/src/view_native/perf_hud.rs",
+   "reason_class": "needs-fix",
+   "reason": "The debug build logs long frames during idle. The diagnostic coalesces spike warnings for one second, so warning frequency does not establish spike periodicity. This is a Kuluu-only performance contract.",
+   "identity": "kuluu-only"
+  }
+ ]
+}
