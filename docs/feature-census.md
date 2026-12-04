@@ -57,9 +57,21 @@ A family shard that passes 1.5 MB splits into `<family>.2.json`, `<family>.3.jso
 To add a row, append it to the shard of its family and keep the row schema. To change a row, edit it by its `scenario` text.
 A script must read and write the scorecard through `scripts/scorecard_store.py` (`load`, `save`). It writes `json.dumps(d, indent=1, ensure_ascii=False) + "\n"`.
 `python3 scripts/shard_scorecard.py` rebuilds the shards from a monolithic `docs/parity-scorecard.json`. It does nothing when that file is gone.
-`docs/feature-census-gaps.json` stays one file and must stay under the 2 MB hub limit. Edit it by `scenario` text as before.
-When a gap is `scored` or `excluded`, its bulky `triage` prose moves to `docs/feature-census-triage-archive.json`, keyed `<family>: <scenario>`.
-The gap keeps `fixture_group`, `provider` and `reachable_on_xi_trial` in `triage`. Archive closed-gap prose the same way when the file passes 1.8 MB.
+The gap register is sharded by family in `docs/feature-census-gaps/`. `_meta.json` holds `bead`, `date` and `method`.
+`<family>.json` holds `{"gaps": [...]}` for that family. A family that passes 1.5 MB splits into `<family>.2.json` and so on.
+A shard holds the current state of each gap: `state`, `needs`, `reachability`, `scorecard_rows`, `scenario`, `basis`, `evidence` and the routing keys of `triage`.
+Those keys are `fixture_group`, `provider`, `reachable_on_xi_trial`, `staging*`, `client_contract`, `kuluu_state` and `route_*`.
+History prose lives in the append-only `docs/feature-census-gaps/history/<family>.jsonl`. It holds dated fields such as `observation_2026_12_02`, `owner_history` and the other `triage` keys.
+Each line is `{"scenario", "field", "value"}`. A `triage.<key>` field is one key of `triage`. The last line for a field wins.
+The hot path does not read history. A reader that needs it calls `census_gaps_store.load(full=True)` or `show <gap> --history`.
+A script must read and write the register through `scripts/census_gaps_store.py` (`load`, `load_gaps`, `save`).
+By hand, edit a shard by `scenario` text, then run `python3 scripts/census_gaps_store.py compact`. It moves history fields into the history files.
+`python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="scored 2026-12-05" needs=json:null` edits one gap. `json:null` removes a field.
+`python3 scripts/census_gaps_store.py verify` checks duplicates, shard names, history fields left in shards and file sizes.
+`python3 scripts/census_gaps_store.py migrate` converts a legacy `docs/feature-census-gaps.json` into shards and history, then removes it. It is safe to re-run.
+The loader still reads the legacy file when it exists. A gap in both places with different content is an error. Pass `--prefer shards` or `--prefer legacy` to `migrate`.
+`.gitattributes` merges history files as `union`, so two hosts that append to one family do not conflict.
+Closed-gap prose in `docs/feature-census-triage-archive.json` stays as it is. New history goes to the history files.
 `python3 scripts/next_batch.py --mode survey` lists the open gaps as fixture-group batches.
 Use the discovery audit below to find missing candidates and reconcile their coverage.
 

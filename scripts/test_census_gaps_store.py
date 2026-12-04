@@ -1,0 +1,150 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import census_gaps_store as cgs
+
+
+def gap(family, scenario, **extra):
+    return {'family': family, 'scenario': scenario, 'owner_bead': 'b-1', 'state': 'open', **extra}
+
+
+def legacy_doc():
+    return {'bead': 'b-0', 'date': '2026-01-01', 'method': 'm', 'gaps': [
+        gap('a', '1', triage={'fixture_group': 'g', 'provider': 'p', 'static_pass': 'long prose', 'route_w1': 'r'},
+            observation_2026_12_02='saw it', owner_history=['x']),
+        gap('b', '2', evidence='e'),
+        gap('a', '3', triage={}),
+    ]}
+
+
+def write_legacy(docs, doc):
+    (docs / 'feature-census-gaps.json').write_text(json.dumps(doc), encoding='utf-8')
+
+
+def snapshot(docs):
+    return {str(p.relative_to(docs)): p.read_text() for p in (docs / 'feature-census-gaps').rglob('*') if p.is_file()}
+
+
+def by_key(gaps):
+    return {cgs.key_of(g): g for g in gaps}
+
+
+class CensusGapsStoreTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.docs = Path(self._tmp.name)
+
+    def test_migrate_round_trips_and_removes_legacy(self):
+        doc = legacy_doc()
+        write_legacy(self.docs, doc)
+        self.assertTrue(cgs.migrate(self.docs))
+        self.assertFalse((self.docs / 'feature-census-gaps.json').exists())
+        full = cgs.load(self.docs, full=True)
+        self.assertEqual(by_key(full['gaps']), by_key(doc['gaps']))
+        self.assertEqual({k: full[k] for k in ('bead', 'date', 'method')},
+                         {k: doc[k] for k in ('bead', 'date', 'method')})
+
+    def test_hot_load_omits_history(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        first = cgs.load(self.docs)['gaps'][0]
+        self.assertEqual(first['triage'], {'fixture_group': 'g', 'provider': 'p', 'route_w1': 'r'})
+        self.assertNotIn('observation_2026_12_02', first)
+        self.assertNotIn('owner_history', first)
+
+    def test_migrate_is_idempotent(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        before = snapshot(self.docs)
+        self.assertIsNone(cgs.migrate(self.docs))
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        self.assertEqual(before, snapshot(self.docs))
+
+    def test_loader_reads_legacy_alone(self):
+        write_legacy(self.docs, legacy_doc())
+        self.assertEqual(len(cgs.load_gaps(self.docs)), 3)
+        self.assertIn('owner_history', cgs.load_gaps(self.docs, full=True)[0])
+
+    def test_union_of_shards_and_legacy_and_conflict(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        newer = legacy_doc()
+        newer['gaps'].append(gap('c', '9'))
+        write_legacy(self.docs, newer)
+        self.assertEqual(len(cgs.load_gaps(self.docs)), 4)
+        newer['gaps'][1]['state'] = 'scored'
+        write_legacy(self.docs, newer)
+        with self.assertRaisesRegex(ValueError, 'different'):
+            cgs.load(self.docs)
+        with self.assertRaises(ValueError):
+            cgs.migrate(self.docs)
+        cgs.migrate(self.docs, prefer='legacy')
+        two = next(g for g in cgs.load_gaps(self.docs) if g['scenario'] == '2')
+        self.assertEqual(two['state'], 'scored')
+
+    def test_compact_moves_hand_added_history(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        shard = self.docs / 'feature-census-gaps/b.json'
+        data = json.loads(shard.read_text())
+        data['gaps'][0]['observation_2026_12_03'] = 'new'
+        shard.write_text(json.dumps(data))
+        self.assertTrue(cgs.problems(self.docs))
+        cgs.compact(self.docs)
+        self.assertEqual(cgs.problems(self.docs), [])
+        two = next(g for g in cgs.load_gaps(self.docs, full=True) if g['scenario'] == '2')
+        self.assertEqual(two['observation_2026_12_03'], 'new')
+
+    def test_history_last_line_wins_and_appends_only_changes(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        doc = cgs.load(self.docs, full=True)
+        doc['gaps'][0]['observation_2026_12_02'] = 'changed'
+        cgs.save(doc, self.docs)
+        cgs.save(doc, self.docs)
+        lines = (self.docs / 'feature-census-gaps/history/a.jsonl').read_text().splitlines()
+        self.assertEqual(sum('observation_2026_12_02' in line for line in lines), 2)
+        self.assertEqual(cgs.load_gaps(self.docs, full=True)[0]['observation_2026_12_02'], 'changed')
+
+    def test_set_fields_and_removal(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        cgs.set_fields('b: 2', {'state': 'scored', 'evidence': None, 'observation_2026_12_09': 'o'}, self.docs)
+        gap_b = next(g for g in cgs.load_gaps(self.docs, full=True) if g['family'] == 'b')
+        self.assertEqual((gap_b['state'], 'evidence' in gap_b, gap_b['observation_2026_12_09']),
+                         ('scored', False, 'o'))
+        with self.assertRaises(KeyError):
+            cgs.set_fields('b: nope', {}, self.docs)
+
+    def test_large_family_splits_and_loads_in_order(self):
+        doc = {'bead': 'b', 'gaps': [gap('big', str(n), evidence='x' * 400) for n in range(10)]}
+        cgs.save(doc, self.docs, split_bytes=1500)
+        names = sorted(p.name for p in (self.docs / 'feature-census-gaps').glob('big*.json'))
+        self.assertGreater(len(names), 1)
+        self.assertEqual([g['scenario'] for g in cgs.load_gaps(self.docs)], [str(n) for n in range(10)])
+
+    def test_verify_detects_lost_gap(self):
+        doc = legacy_doc()
+        write_legacy(self.docs, doc)
+        cgs.migrate(self.docs)
+        against = by_key(doc['gaps'])
+        self.assertEqual(cgs.problems(self.docs, against=against), [])
+        against['z: gone'] = gap('z', 'gone')
+        self.assertIn("lost gap 'z: gone'", cgs.problems(self.docs, against=against))
+
+    def test_family_names_with_unsafe_characters(self):
+        doc = {'bead': 'b', 'gaps': [gap('a/b.c', '1', observation_2026_01_01='o')]}
+        cgs.save(doc, self.docs)
+        self.assertEqual(cgs.load_gaps(self.docs, full=True), doc['gaps'])
+
+    def test_repository_register_is_consistent(self):
+        if (Path(__file__).resolve().parent.parent / 'docs/feature-census-gaps').is_dir():
+            self.assertEqual(cgs.problems(), [])
+
+
+if __name__ == '__main__':
+    unittest.main()

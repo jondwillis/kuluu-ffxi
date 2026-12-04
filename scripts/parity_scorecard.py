@@ -23,6 +23,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import census_gaps_store  # noqa: E402
 import scorecard_store  # noqa: E402
 
 STATUSES = {'matched', 'different', 'missing', 'unverified', 'excluded'}
@@ -298,9 +299,9 @@ def main(argv):
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
     gaps, unresolved = [], []
     if check_census:
-        census_path = path.with_name('feature-census-gaps.json')
+        census_path = path.with_name('feature-census-gaps')
         try:
-            gaps = json.loads(census_path.read_text(encoding='utf-8'))['gaps']
+            gaps = census_gaps_store.load_gaps(path.parent)
         except (OSError, ValueError, KeyError, TypeError) as error:
             sys.exit(f'{census_path}: {error}')
         if not isinstance(gaps, list):

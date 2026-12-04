@@ -34,6 +34,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import census_gaps_store  # noqa: E402
 import parity_scorecard as scorecard  # noqa: E402
 import scorecard_store  # noqa: E402
 
@@ -312,7 +313,7 @@ def main(argv=None):
                 print(f"    ... {len(scenarios) - args.limit} more: bd children {bundle['id']}")
         if len(bundles) > args.batches:
             print(f'... {len(bundles) - args.batches} more bundles: next_batch.py --mode survey --batches {len(bundles)}')
-        gaps = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text(encoding='utf-8'))['gaps']
+        gaps = census_gaps_store.load_gaps(root=ROOT)
         records = scorecard.bead_records()
         states = {name: record.get('status') for name, record in records.items()}
         resources = needed_resources(gaps, args.parent, states)

@@ -89,7 +89,7 @@ def load_at(revision, root=None):
     return doc
 
 
-def _parts(rows, split_bytes):
+def split_parts(rows, split_bytes):
     """Split one family's rows into parts that each stay under split_bytes."""
     parts, current, size = [], [], 0
     for row in rows:
@@ -111,7 +111,7 @@ def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES):
         families.setdefault(row['family'], []).append(row)
     wanted = {META_NAME: dumps({key: value for key, value in doc.items() if key != 'rows'})}
     for family, rows in families.items():
-        for number, part in enumerate(_parts(rows, split_bytes), 1):
+        for number, part in enumerate(split_parts(rows, split_bytes), 1):
             wanted[shard_file(family, number)] = dumps({'rows': part})
     changed = []
     for name, text in wanted.items():

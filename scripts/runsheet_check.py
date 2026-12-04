@@ -15,6 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import census_gaps_store
+
 ROOT = Path(__file__).resolve().parent.parent
 BEAD = re.compile(r'kuluu-next-[0-9a-z]+(?:\.[0-9]+)*')
 PATH = re.compile(r'\b((?:docs|scripts|artifacts)/[A-Za-z0-9_./*<>{}-]+)')
@@ -61,7 +63,7 @@ def main():
     sheet, bundle = Path(sys.argv[1]), sys.argv[2]
     os.chdir(ROOT)
     registry = json.loads((ROOT / 'scripts/synthetic-provider/registry.json').read_text())['fixtures']
-    gaps = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']
+    gaps = census_gaps_store.load_gaps(root=ROOT)
     found = problems(sheet.read_text(), bundle, known_beads(), registry, gaps)
     open_gaps = sum(g.get('needs') == bundle and not g['state'].startswith('scored') for g in gaps)
     print(f'{open_gaps} open gaps name {bundle}; {len(found)} problems')
