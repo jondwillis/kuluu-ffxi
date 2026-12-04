@@ -1,0 +1,31 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-9mxi-legJ-runsheet-20261204.md",
+ "actor": "survey-a0a0-w35",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro (local server slot 0, project xi-local, image 3177d4f6)",
+ "identities": "reference pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w35/kuluu (copy of build/w24/kuluu, sha256 880095df864e003c0d36565ddc227b2fd992457d3d4b5f316307b0914d4c64b2) --menu-profile baseline --fps-cap 15, chars Surveythrr (reference) and Surveythrn (Kuluu), survey-a0a0-w35 2026-12-04",
+ "frames": "artifacts/survey-a0a0-w35 (git-ignored): r_t1..r_t12, r_u1..r_u9 (reference Trade), k_t1 (Kuluu), r_s1..r_s3, r_cs.png, r_ds.png (reference Currencies 2), k_s3.png, k_s4.png (Kuluu Currencies 2); Kuluu events kn-events.jsonl",
+ "members": [
+  {
+   "id": "Michaela Trade (zone 70, actor 17064140, index 204)",
+   "inputs": "!additem 303 x2 and 304 on both. Reference: control target index 204, numpad-, Down to Trade (row 8, the menu cursor remembers its last row), Enter twice, Down to the item (about 32 presses to the cups at the list end), Enter selects the item and moves the cursor to the gil row, Escape then Up reaches OK, Enter. Selecting a second item by Up and Enter from there opened the gil price prompt instead, so only single-item Trades were run in the reference. Kuluu: agent npc_trade offers [[13,1],[16,1]], [[13,1],[20,1]], [[20,1]].",
+   "reference": [
+    "Trade 1 (one gold cup 303): event 404 greeting, then 'Furthermore, by handing in both your trophy and matching stand...', then query 'What will you do?' Receive a trophy stand. / Hear the details. (default) / Quit.",
+    "Trade 2 (one mythril cup 304): event 405 text 'You have come for the trophy stand engraving, yes? Very well. We will see to it immediately that all of your Crystal Stakes mythril cup details are inscribed onto your pile of chocobo bedding.', then 'We are required to warn you...' and a query."
+   ],
+   "kuluu": [
+    "Every Trade (two gold cups, gold with mythril, mythril alone) starts event 404 with nums [303,304,305,0,0,0,0,0], the greeting text, then the same menu with default Hear the details. Quit ends the event. Event 405 and the item name never appear."
+   ],
+   "verdict": "Trade 1 greeting and menu matched; Trade 2 engraving text with the item name different (needs-fix kuluu-next-f6s0.27.19.1). Same-type pair and mixed pair unpaired in the reference (UI cannot hold a second item by this route). Kuluu character fell without bound after the event ended, twice (kuluu-next-f6s0.27.19.2)."
+  },
+  {
+   "id": "Status > Currencies 2 totals after !addcurrency escha_silt 1000",
+   "inputs": "Both: !addcurrency escha_silt 1000; reference numpad-, Up to Status, Enter, Down 6 to Currencies, Down to Currencies 2, Enter, Down 56; Kuluu NumpadSubtract, Enter, Down 7, Enter, Down 56.",
+   "reference_and_kuluu": [
+    "Both list Bayld first and show Mweya Plasm Corpuscles 0, Escha Silt 1000, Escha Beads 0, Pellucid Stones Stored 0, Fern Stones Stored 0 in the same order."
+   ],
+   "verdict": "matched. The reference Status > Currencies 2 key route works (menu cursor remembers its last row)."
+  }
+ ]
+}

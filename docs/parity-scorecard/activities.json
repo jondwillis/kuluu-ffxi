@@ -264,6 +264,24 @@
    "bead": "kuluu-next-f6s0.27.4",
    "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Hot and Cold field",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: Trade one gold cup to Michaela starts event 404 greeting and choice menu (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 0 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w35; docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: second Trade to Michaela starts event 405 engraving text with the traded cup name (synthetic provider)",
+   "status": "different",
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 0 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w35; docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json",
+   "reason": "Reference shows 'You have come for the trophy stand engraving...' with Crystal Stakes mythril cup on the second Trade. Kuluu npc_trade starts event 404 greeting with nums [303,304,305] on every Trade and never shows 405 or the item name. Cause unconfirmed.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.19.1"
   }
  ]
 }
