@@ -62,7 +62,7 @@ Take no lease or lock until the build and the credentials step are ready. Stop o
 | `master-level-locked-0x061` | yes | packet fixture | yes |
 | `master-level-highlight-0x061` | yes | packet fixture | yes |
 | `rabao-segment-exchange-2001` | yes | event overlay, actor 17789079 | yes |
-| `odyssey-gaol-amplifier-line-7259` | yes | packet fixture | yes |
+| `odyssey-gaol-amplifier-line-7259` | yes | GM-command recipe (SQL overlay_id on row 12900) | yes |
 | `di-fence-blue-naga`, `di-fence-clear` | yes | packet fixtures | yes |
 | `di-participating-7772`, `di-elvorseal-receive-7607`, `di-elvorseal-fade-7607`, `di-evaluation-7767`, `di-critical-mass-7786` | yes | text fixtures | yes |
 | `unity-tabulation-begin-7041` | yes | text fixture | yes |
@@ -80,9 +80,14 @@ Ids G01 and G21 to G24 are from mixed2 section 4. New ones here:
 | G01 | `!setplayerlevel 99` | 18 | Level 99 on each character in J1 |
 | J-1 | `!zone 247` | 9 | Rabao |
 | J-2 | `!pos 3 8 117.5 247` | 18 | Pilgrim Moogle pose; send a second in-zone `!pos` after the zone |
+| J-3 | `!instance 12900` | 15 | Doomvoid instance in zone 129 (instanced; 298 and 279 are not and crash the map) |
+| J-4 | `!exec player:messageSpecial(7259, 6608, 0)` | 44 | Gaol line, Choice1 0 |
+| J-5 | `!exec player:messageSpecial(7259, 6608, 1)` | 44 | Gaol line, Choice1 1 |
 | G22 | `!zone 289` | 9 | Escha Ru'Aun |
 | G23 | `!pos 0 -43.775 -238 289` | 23 | Escha pose; repeat once |
 | G24 | `!naga` | 5 | Naga scene (J3) |
+
+J2 staging (offline, before launch, after step 6 of section 2): `python3 scripts/synthetic_provider.py local N sql "UPDATE instance_list SET overlay_id=1025 WHERE instanceid=12900"`, then restart the map. Save the pre-image (`overlay_id` NULL) in `stats-before.txt`; `local N lock release` resets it. Send J-3 only after J-2; with no `!zone` first. If the map log shows `Invalid zone for instanceid`, stop and report blocked. Fixture `odyssey-gaol-amplifier-line-7259` is now a GM-command recipe, not a packet.
 
 Packet lines come from `inject-command` and are `!inject synthetic/<name>.bin` plus the character name (under 60 bytes).
 
@@ -107,7 +112,7 @@ Score: gap 860. Cleanup: inject `master-level-locked-0x061`, disband.
 | --- | --- | --- |
 | 1 | J-1, J-2, J-2 again | pose check |
 | 2 | Talk to the Moogle (events 2000 to 2010); open the amplifier menu (items 12208, 12239); read the Gaol sub-menu line | screenshot per page; compare with `kuluu-next-jo28.1` (Kuluu drops the item name) |
-| 3 | Inject `odyssey-gaol-amplifier-line-7259`; read the chat line | chat log |
+| 3 | Run the repaired Gaol route (section 4, lines J-3 to J-5); read the chat line | chat log |
 
 Score: gap 399 (one paired sample of the qualification message). The item-name loss is already known; step 2 re-trials it only after `kuluu-next-jo28.1` is fixed.
 
