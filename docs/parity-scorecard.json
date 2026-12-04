@@ -28416,7 +28416,7 @@
    "bead": "kuluu-next-fk50.95",
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g1-fog; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Far-cliff luminance ratio weather 2 / weather 1: reference 0.974, Kuluu 0.960; both clients thin the distant fog the same way. Kuluu focal 350 against reference 242 (ratio within each client, so focal does not change it)."
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Far-cliff luminance ratio weather 2 / weather 1: reference 0.974, Kuluu 0.960; both clients thin the distant fog the same way. Kuluu focal 350 against reference 242 (ratio within each client, so focal does not change it). survey-a0a0-w18 2026-12-03 (draw-log reference c99668e, MacBookPro.lan): the reference FOGEND is 396 for weather 1 and 302 for weather 2 at Vana noon, equal to the La Theine suny and clod DAT records (end ratio 0.763); Kuluu zone_distance_fog uses the same record end, no Kuluu fog readback."
   },
   {
    "family": "world-render",
@@ -31165,6 +31165,139 @@
    "reason_class": null,
    "reason": "Reference: music103 (party battle, slot 3) at 2.5 and 31.04 yd, music109 (zone) at 45.016, 47.01 and 61.0 yd, music103 again on return. Kuluu: party_claim_near true at 32.04 and 44.60 yd, false at 45.57 yd and beyond. Both agree on a 45 yd limit within about 0.5 yd. The Kuluu half is the signal, not the played track (residual gap).",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: sparse Proffer offer menu with gfMask 5 shows only None of these., Wepwawet's tooth. and Aglaophotis bud. (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete sparse offer menu; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Return to Home Point? prompt after death keeps the cursor on No (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete death prompt; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.18.4",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november",
+   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds with rdS 1: 'What will you verify?' rows Nothing for now., Notorious monsters defeated., Victory tallies. (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Register of Deeds; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shiftrix (Reisenjima) vsScen 3: six introduction lines with 'Man' and the What would you like to do? menu rows (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bomb (West Ronfaure Bomb 17187061): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb idle; artifacts/survey-a0a0-w14/bomb/ref_idle vs kul_idle; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "identity": "november",
+   "reason": "Same bomb model, body and smoke in both views; camera and distance differ slightly, within tolerance"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bomb: Berserk gain (mobskill 510) status tint on the mob",
+   "status": "different",
+   "bead": "kuluu-next-fk50.112",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb action; artifacts/survey-a0a0-w14/bomb/ref_action vs kul_action; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies, uses and gains the effect of Berserk. The reference bomb body turns orange and glows; Kuluu keeps it dark red in 5 fps key-drive frames. A status-effect visual is a feature, not remastering.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: combat style lead-in, 'Which do you recommend?' list and acknowledgement 'Hmm. I'll try it.' (rpScen 1)",
+   "reason": "Both print the lead-in 'I'm not that interested in jobs. Give me a style of combat and I'll stick to that.', then 'Which do you recommend?' (Kuluu rows Shield style./Attacker style./Healer style.), and after the first row the acknowledgement 'Hmm. I'll try it.'; both return to 'What do you say?' with the cursor on Never mind. The reference rows of the recommend list were not read individually. Speaker label and menu placement differ and are scored in their own rows. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: headwear query 'You don't like my headwear?', 'What should I wear?' list rows and 'I'll change it, then.'",
+   "reason": "Both print the query line, then a list that starts 'Your current headwear is fine.', 'An iron mask.', 'A bone mask.' and ends 'A darksteel armet.', 'A demon helm.', 'No headwear at all.' (Kuluu lists 11 rows; reference first and last three rows read). Row 1 gives 'I'll change it, then.' and returns to 'What do you ask about?'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: fashionable equipment 'So, what do you think would suit me?', 'What equipment looks best?' rows and 'Any other suggestions?'",
+   "reason": "Both print the line, then 'What equipment looks best?' with the cursor on 'I'm not really sure.' (Kuluu rows I'm not really sure./Body./Hands./Legs./Feet./None.); Body gives 'Any other suggestions?' with the cursor on None. in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+   "reason": "Both print the rank line then a two-row query with the cursor on Yes.; No ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+   "reason": "Both print 'This grove of trees is rank 2. You can harvest from it 3 more times.' then the three-row query with the cursor on Multiple prunings.; Nothing ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+   "reason": "Both print 'This mineral vein is rank 1. It seems possible to obtain something from it 2 more times.' then the three-row query with the cursor on Multiple excavations.; Nothing ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Ajahkeem event 10104 unlock scene (synS 4): 'It...it's you!' and event 10106 writer line (synS 5)",
+   "reason": "Both clients print Ajahkeem : \"It...it's you!\" for event 10104 and the same writer line 'The market is saturated with biographies...' for the 10106 path. Presets 1 to 3 (event 10105) also showed the writer line in both clients in this hold, so the exchange menu was not reached here (the w52 hold reached it). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine outdoor absolute lighting level at noon and midnight at matched framing (weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w18-20261203.json g2-absolute-level; artifacts/survey-a0a0-w18/ (git-ignored); ref 4cb22de plus draw-log c99668e game 30261102_0 baseline, Kuluu sha256 880095df --graphics-profile saved, local lock server slot 4, MacBookPro.lan, load 7 to 12, Surveysixr/Surveysixn",
+   "identity": "november",
+   "reason": "survey-a0a0-w18 2026-12-03, synthetic provider (not LSB-produced behaviour): same !pos and camera pitch, weather 1. Ground band mean luminance Kuluu over reference 0.90 at noon and 0.95 at midnight; upper hill band 0.87 and 0.96. Kuluu luminance was the same at two zoom steps, so the ratio holds without a read focal. Midnight over noon: reference 0.60, Kuluu 0.64. The noon upper band sits at the tolerance edge; Kuluu saved graphics settings against the reference baseline were not itemised."
   }
  ]
 }

@@ -1,0 +1,66 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w17",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-43ya",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 0 (image 3177d4f6), ports 57431/57430/57001/57002",
+  "reference": "reference-november pin 4cb22de, game 30261102_0, baseline profile, control port 54520, PID 2185 (ended by /shutdown)",
+  "kuluu": "target/debug/kuluu from 83a47772, sha256 880095df864e003c0d36565ddc227b2fd992457d3d4b5f316307b0914d4c64b2, --menu-profile baseline, key-drive 54521, PID 2243 (ignored /shutdown, ended by kill of own PID)",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu); fellow_point seeded 500",
+  "runsheet": "docs/lock-bundle-43ya-legB-runsheet-20261204.md",
+  "evidence_dir": "artifacts/survey-w17/ (git-ignored)"
+ },
+ "scenarios": [
+  {
+   "scorecard_row": "npc: Rendezvous Point: combat style lead-in, 'Which do you recommend?' list and acknowledgement 'Hmm. I'll try it.' (rpScen 1)",
+   "status": "matched",
+   "notes": "Both print the lead-in 'I'm not that interested in jobs. Give me a style of combat and I'll stick to that.', then 'Which do you recommend?' (Kuluu rows Shield style./Attacker style./Healer style.), and after the first row the acknowledgement 'Hmm. I'll try it.'; both return to 'What do you say?' with the cursor on Never mind. The reference rows of the recommend list were not read individually. Speaker label and menu placement differ and are scored in their own rows."
+  },
+  {
+   "scorecard_row": "npc: Rendezvous Point: headwear query 'You don't like my headwear?', 'What should I wear?' list rows and 'I'll change it, then.'",
+   "status": "matched",
+   "notes": "Both print the query line, then a list that starts 'Your current headwear is fine.', 'An iron mask.', 'A bone mask.' and ends 'A darksteel armet.', 'A demon helm.', 'No headwear at all.' (Kuluu lists 11 rows; reference first and last three rows read). Row 1 gives 'I'll change it, then.' and returns to 'What do you ask about?'."
+  },
+  {
+   "scorecard_row": "npc: Rendezvous Point: fashionable equipment 'So, what do you think would suit me?', 'What equipment looks best?' rows and 'Any other suggestions?'",
+   "status": "matched",
+   "notes": "Both print the line, then 'What equipment looks best?' with the cursor on 'I'm not really sure.' (Kuluu rows I'm not really sure./Body./Hands./Legs./Feet./None.); Body gives 'Any other suggestions?' with the cursor on None. in both."
+  },
+  {
+   "scorecard_row": "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+   "status": "matched",
+   "notes": "Both print the rank line then a two-row query with the cursor on Yes.; No ends the event."
+  },
+  {
+   "scorecard_row": "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+   "status": "matched",
+   "notes": "Both print 'This grove of trees is rank 2. You can harvest from it 3 more times.' then the three-row query with the cursor on Multiple prunings.; Nothing ends the event."
+  },
+  {
+   "scorecard_row": "activities: Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+   "status": "matched",
+   "notes": "Both print 'This mineral vein is rank 1. It seems possible to obtain something from it 2 more times.' then the three-row query with the cursor on Multiple excavations.; Nothing ends the event."
+  },
+  {
+   "scorecard_row": "npc: Ajahkeem event 10104 unlock scene (synS 4): 'It...it's you!' and event 10106 writer line (synS 5)",
+   "status": "matched",
+   "notes": "Both clients print Ajahkeem : \"It...it's you!\" for event 10104 and the same writer line 'The market is saturated with biographies...' for the 10106 path. Presets 1 to 3 (event 10105) also showed the writer line in both clients in this hold, so the exchange menu was not reached here (the w52 hold reached it)."
+  }
+ ],
+ "observed_unscored": [
+  "Rendezvous Point: speaker label '???' in Kuluu versus 'Beatrice' in the reference was seen again (existing needs-fix row, bead kuluu-next-yxn4.98); 'What do you say?' window placement difference seen again (existing needs-fix row, kuluu-next-f6s0.27.15.4). Kuluu did not fade out after Yes this time.",
+  "Reference prints each fellow line three times in chat history (modes 150, 152, 152); Kuluu prints once. Not compared further.",
+  "Ajahkeem presets synS 1 to 3 and explicit synE 10105 started the 10106 writer line in both clients; exchange menu not reached (fixture or fellow-state precondition unknown)."
+ ],
+ "not_run": [
+  "furrow presets 2-8 and every Trade preset",
+  "second and later groves, veins and furrows",
+  "Chacharoon (scored under bundle 9mxi)",
+  "net Trade 1004",
+  "flotsam Posthaste query",
+  "Ajahkeem exchange walk",
+  "tier B cities"
+ ]
+}

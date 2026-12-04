@@ -2873,7 +2873,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not run in w89 (hold ended early); next check is runsheet Z280 steps 1 (G10 2-8, G11), 2, 3 and 4.",
+   "state": "partial 2026-12-04 survey-a0a0-w17: first grove, first vein and pond dredger Talk query paired matched (synS 1); residual gap holds furrow presets, Trade presets and the other actors.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -2886,8 +2886,13 @@
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-furrow-1012-1014, mog-garden-grove-1017-1032, mog-garden-vein-1041-1056 and mog-garden-pond-dredger-1003 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlays start Talk/Trade events 1012-1014/1006-1011, 1017-1032, 1041-1056 and 1002-1003 with preset params (synS, synT). Reveal the hidden actors with one !exec. Event ids verified against the actor blocks of ROM/303/28.DAT. Not producible: result events 1033-1040 and 1057-1064, growth timers and harvest awards. Entry from the exit menu stays on the existing rows. Offline-tested only; live paired trial pending.",
     "static_pass_h18": "2026-12-01 survey-485f-h18 re-verified actor/event pairing in ROM/303/28.DAT against the four existing fixtures; no change. Next step is the paired live trial with the provider overlays."
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-43ya"
+   "scorecard_rows": [
+    "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+    "activities: Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query"
+   ],
+   "needs": "kuluu-next-43ya",
+   "alias_sample": "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query"
   },
   {
    "family": "auction",
@@ -7122,9 +7127,9 @@
    "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
    "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
    "state": "scored: matched 2026-12-04 (survey-5ef9-w79 evidence, closed by survey-allegiance-w13 2026-12-03 as a stale state): reference payload tap and Kuluu map_packet trace show byte 0x23 (GM level) and byte 0x29 (team) equal for every staged allegiance 1,4,5,6 and GM level 0,4,5,6 combination; the plate difference is the client selector (kuluu-next-f6s0.27.2.24). Evidence docs/trial-allegiance-paired-observations-survey-5ef9-w79-20261204.json.",
-    "scorecard_rows": [
-     "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
-    ]
+   "scorecard_rows": [
+    "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
+   ]
   },
   {
    "family": "nameplate",
@@ -11092,14 +11097,19 @@
    "owner_bead": "kuluu-next-f6s0.27.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of 2026-12-03 survey-5ef9-w1. After Yes on Call for Feliz? the reference opened 'What do you say?'; Kuluu faded to black (scheduler 30904, ActorHide) and ended the event after ~8 s. Not repeated with a longer wait; the 2026-12-02 hold reached the level report in Kuluu, so confirm before filing a defect. | 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414): after Talk and Yes both clients reached the menu and the level/style reply text matches (the earlier Kuluu fade-out did not recur); style choice rows 13744-13755 and rpScen 1-8 remain unseparated (key desync from reference cursor memory; send Up xN before Return)",
+   "state": "scored 2026-12-04 survey-a0a0-w17: combat style lead-in, recommend list and acknowledgement paired matched; post-Yes menu and speaker differences scored in their own needs-fix rows.",
    "residual_of": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
-   "needs": "kuluu-next-43ya",
    "reachability": "synthetic-provider (event-overlay): fixture rendezvous-point-talk-779-781, update menu 7 reply p6 = level | style<<8; may need synUA 1",
    "triage": {
     "fixture_group": "fellow-provider",
     "provider": "event-overlay"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Rendezvous Point: combat style lead-in, 'Which do you recommend?' list and acknowledgement 'Hmm. I'll try it.' (rpScen 1)",
+    "npc: Rendezvous Point: Call for Feliz prompt and battle level report returns to the top menu",
+    "npc: Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour",
+    "npc: Rendezvous Point: fellow reply lines show the fellow name as speaker (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -11110,7 +11120,7 @@
    "owner_bead": "kuluu-next-f6s0.27.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (15ab0df9); paired trial kuluu-next-f6s0.27.15.2 open",
+   "state": "scored 2026-12-04 survey-a0a0-w17: headwear and fashion lists paired matched (personalities 12 and 1 not run).",
    "triage": {
     "fixture_group": "fellow-provider",
     "reachable_on_xi_trial": "unknown: Rendezvous Point actors in npcs.yaml (Northern San d'Oria, Port Bastok, Whitegate) but no fellow scripts per kuluu-next-f6s0.27.2.",
@@ -11130,8 +11140,10 @@
    "evidence": "Texts cited in basis.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same events as the combat-style gap; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya).",
    "observation_2026_12_02": "survey-e1c4-zz8 static research docs/adventuring-fellow-research-20261202.md (15ab0df9): generic event path, option (sub<<8)|menu protocol, p2 hide masks, two-step level report, five cities mapped; Beads kuluu-next-f6s0.27.15.1 kuluu-next-f6s0.27.15.2 kuluu-next-f6s0.27.15.3 (bundle 43ya) | 9mxi hold 1 (zz21, fd489b11): rows none for this gap (appearance rows not run); remaining cases in the not_run list, hold 2 running (zz29)",
-   "scorecard_rows": [],
-   "needs": "kuluu-next-43ya"
+   "scorecard_rows": [
+    "npc: Rendezvous Point: headwear query 'You don't like my headwear?', 'What should I wear?' list rows and 'I'll change it, then.'",
+    "npc: Rendezvous Point: fashionable equipment 'So, what do you think would suit me?', 'What equipment looks best?' rows and 'Any other suggestions?'"
+   ]
   },
   {
    "family": "npc",
@@ -11652,7 +11664,7 @@
    "owner_bead": "kuluu-next-f6s0.27.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Residuals: 'A monster appears!' line channel and order, Return to Home Point default cursor after death, Affi 7483 refusal, gfRefuse 2, rdS 1 and Status > Currencies 2 not run. Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
+   "state": "partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
@@ -11691,7 +11703,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Residual: vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 12 status, Shiftrix zone 291, vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
+   "state": "partial 2026-12-04 survey-a0a0-w11 (9mxi leg H): Shiftrix zone 291 introduction and menu rows matched. vsScen 12 with vsStatus 1 produced no status effect and no glows line in either client (overlay status call unverified; unpaired). Residual: vsStatus 3 wanes line, vsScen 13 and 14 nazar rows, vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
@@ -12606,7 +12618,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w3: xi-trial has no natural field spawns (mob_groups empty for zones 100/151/105/114); needs kuluu-next-obdg.2 (!spawnmob under server:lock).",
+   "state": "scored 2026-12-04 (survey-a0a0-w14): bomb paired across engaged-hold pose, melee and Berserk action in one local hold; the remaining families are the residual gap",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster families: idle, walk, attack and special-move animations",
    "related_rows": [
@@ -12615,7 +12627,7 @@
     "world-render: Monster families (crab, sheep and wasp): walk, attack and special-move animations",
     "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations"
    ],
-   "evidence": "The linked rows cover only hare, beetle, orc, chocobo, crab, sheep, wasp and Goblin Thug.",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: spawn families with !spawnmob",
@@ -12657,14 +12669,70 @@
     }
    },
    "scorecard_rows": [
+    "world-render: Monster family bomb (West Ronfaure Bomb 17187061): model and engaged-hold pose",
+    "world-render: Monster family bomb: Berserk gain (mobskill 510) status tint on the mob"
+   ],
+   "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7."
+  },
+  {
+   "family": "world-render",
+   "basis": "knowledge of the retail client; docs/feature-census-world.json unverified (actor diversity)",
+   "owner_bead": "kuluu-next-w7r7",
+   "priority": 1,
+   "confidence": "exists",
+   "scenario": "Monster-family animation coverage beyond the sampled actors and bomb: buta, ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
+   "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
+   "state": "open: residual 2026-12-04 (survey-a0a0-w14); bomb paired. Recipe verified: !mobhere ID, then hold with NO_MOVE+setUnkillable+updateEnmity, then setPos with five arguments (x,y,z,rot,zone). Ding Bats 17187235 also answers mobhere. Unheld mobs drift away.",
+   "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
+   "residual_of": "Monster-family animation coverage beyond the sampled actors",
+   "related_rows": [
     "world-render: Monster families: idle pose and model (hare, scarab beetle, orc, chocobo)",
     "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations",
     "world-render: Monster families (crab, sheep and wasp): walk, attack and special-move animations",
-    "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations",
-    "world-render: Monster families (Rock Lizard, Young Quadav, Walking Sapling): walk-in, idle and melee poses",
-    "world-render: Monster special move: Bandersnatch Howling body poses and order (owned-target first-person trial)",
-    "combat: Monster death: fall animation and fade-out of the corpse"
+    "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations"
    ],
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json",
+   "triage": {
+    "fixture_group": "world-zones",
+    "reachable_on_xi_trial": "yes: spawn families with !spawnmob",
+    "staging": "Spawn remaining families; record idle/attack/death animations.",
+    "kuluu_state": "partial: ActorPosePlugins in kuluu-render",
+    "provider": "reachable",
+    "client_contract": "Resource inventory and batch 1-5 trials already exist (docs/monster-animation-family-trials-*.json). Howling timing is matched. The Slime/Skeleton cases are unclassified pending qualified no-hit and target-guard repeats. No new static work in this pass.",
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Monster families' (survey-f8a8-w26)",
+    "staging_recipe_20261202": {
+     "gap": "w7r7 monster families",
+     "id": "survey-prep1 2026-12-02; static from game 30261102_0 zone DATs (ffxi-dat examples zone-generators and collision-triangles), pin 4cb22de; no client launched, nothing observed",
+     "sampled_symbols": "Skeleton symbols with paired evidence: ork, usa (hare), beet, kani, shee, wasp, gob_, chocobo, kame/lizard/sapling rows, mimi (worm), ghos, mico (funguar), bat2, bat, hell (hound), slim, skel, para (leech). The inventory lists 396 symbol buckets; 215 unsampled symbols have a fixture actor (docs/monster-animation-resource-inventory-20261127.json families[].representative_fixture).",
+     "spots": [
+      {
+       "zone": "West Ronfaure 100",
+       "actors": "17187373 Pyracmon (ahri, lv1), 17187061 Bomb (bomb, lv8-10, region e_225), 17187333 Bull_[Herd1] (buta, lv1)",
+       "stage": "!pos 147 -49.7 116 100 then !gotoid <actor>; or !mobhere <actor> one at a time (survey-vt3 2026-12-02: West Ronfaure mobs are unspawned on arrival, so !gotoid fails; use !spawnmob <id> then !mobhere <id>, which worked for Bomb 17187061; Pyracmon 17187373 answered Invalid mob ID)"
+      },
+      {
+       "zone": "Castle Oztroja 151",
+       "actors": "17395713 Yagudo_Votary (yagu, lv22-23, region w_1)",
+       "stage": "!gotoid 17395713"
+      },
+      {
+       "zone": "Batallia Downs 105",
+       "actors": "17207635 Evil_Weapon (evil, lv37-38, region se_339)",
+       "stage": "!gotoid 17207635"
+      },
+      {
+       "zone": "Eastern Altepa Desert 114",
+       "actors": "17244177 Antican_Auxiliarius (antm, lv35-38, region e_14)",
+       "stage": "!gotoid 17244177"
+      }
+     ],
+     "method": "One family per run with the batch methods in docs/monster-animation-family-trials-batch4-20261127.json (own-target combat, idle, walk-in, melee, first signature action). Confirm the actor is in the client entity list before the pair (Slime Gusgen failed because the server entity had no coordinates). Actor zone is (id >> 12) & 0x1ff. Enumerate more candidates with the inventory JSON: families whose skeleton_names_hex is not in the sampled list, grouped by representative_fixture.zone. Facing control waits on rpig.",
+     "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
+     "check": "Each family: idle, walk, melee and one special action matched or classified; record the actor id, zone and skeleton symbol."
+    }
+   },
+   "scorecard_rows": [],
    "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7.",
    "needs": "kuluu-next-obdg.2"
   },
@@ -15699,11 +15767,11 @@
     "triaged": "survey-5ef9-w5 2026-12-03"
    },
    "scorecard_rows": [
-    "Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)"
+    "content: Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
@@ -15887,11 +15955,11 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
@@ -15902,7 +15970,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "blocked: fixture 2026-12-04 (survey-a0a0-w8): no chest mobs reach the clients (zone 139 has no mob_spawn_points or mob_groups rows in the image); seed task kuluu-next-wn9a. Timer box row scored different (ucg3.18). | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
+   "state": "blocked: fixture 2026-12-04 (survey-a0a0-w8): no chest mobs reach the clients. survey-a0a0-w16 2026-12-04: the image loads zone 139 from data/zones/horlais_peak/mobs.yaml, which lists the chests (17347035-099), so no mob SQL is needed; aman_trove.lua now spawns chests by id when the battlefield group lists none and logs the count; rerun B4-B9 from snapshot trove-chests (kuluu-next-wn9a). Timer box row scored different (ucg3.18). | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -15919,7 +15987,7 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)"
    ],
    "needs": "kuluu-next-wn9a"
   },
@@ -17982,7 +18050,7 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: burst run survey-a0a0-w10 2026-12-04 (local slot 0, Bastok Markets, dir32 with scripts/burst_capture.py --kuluu-keydrive): reference 9.7 fps and Kuluu SCK 9.7 fps under host load 22 (28 frames each after the send), key-drive leg 14 fps (42 frames, latency 0.14 to 0.21 s); the Kuluu SCK window had 2 unique frames of 28 yet freshness reported stale=false, so the stale rule misses near-frozen windows (kuluu-next-9kr3). Loop count and half-clip still unreadable. Evidence docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json | Earlier: open: burst run survey-a0a0-w6 2026-12-04 (local server slot 2, Bastok Markets, model 2712 actor at doorway): reference turns over about 0.4 to 0.6 s in 3 to 4 frames at 36 fps; Kuluu key-drive (12 fps, latency 0.1 to 0.3 s) reaches the heading in one to two frames. Loop count and half-clip mode are not readable at that rate; Kuluu SCK frames were stale after the zone change. Needs 30 fps fresh Kuluu frames (kuluu-next-9kr3). Also: reference labels the injected actor 'NPC', Kuluu 'Turner'. Evidence docs/lock-bundle-ak76-paired-observations-20261204-w6.json | Earlier: open: w54 hold survey-5ef9-w60 2026-12-03: both clients draw the model 2712 actor; no turn clip visible at about 3 frames per step; loop count and half-clip mode unresolved. Needs a 30 fps burst around the dir32/dir0 inject (kuluu-next-ohhb). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe) | survey-5ef9-w44 2026-12-03 (kuluu-next-21nq, closed): Kuluu did draw the injected actor. Model 2712 is the green-vest hume at the doorway, read as Horatius in w103 (Horatius 17739778 stands at the staging point). The reference drew the same hume labelled 'NPC' until the zero-filled dir32 changed its model (ref f000070/f000080/f000120). Fixtures fixed: name at 0x34, dir32/dir0 repeat hpp and model 2712. Re-run the turnclip trial in ak76. Harness built (kuluu-next-ohhb, survey-5ef9-w61 2026-12-04, unit-tested, live run pending): python3 scripts/burst_capture.py --out DIR --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject ...' [--resend-every 0.5 --resend-count 6]; burst.json gives frames at 30 fps around each send. Needs stays until its first live run.",
+   "state": "open: burst run survey-a0a0-w15 2026-12-04 (local slot 0, load 12.4 to 13.6, reference 36 fps; scripts/burst_capture.py --kuluu-keydrive): the Kuluu SCK window was flagged stale in both bursts (kuluu-next-9kr3 live-confirmed); key-drive leg 11.9 fps, 72 frames, latency 0.16 to 0.37 s. dir0 turn: reference side view to back view over about 0.17 s in about 3 frames starting 0.41 s after the send; Kuluu back view within about 0.17 s (one intermediate frame). Duration and end facing agree within 12 fps; loop count and half-clip mode still unreadable. Evidence docs/lock-bundle-ak76-paired-observations-20261204-w15.json | Earlier: open: burst run survey-a0a0-w10 2026-12-04 (local slot 0, Bastok Markets, dir32 with scripts/burst_capture.py --kuluu-keydrive): reference 9.7 fps and Kuluu SCK 9.7 fps under host load 22 (28 frames each after the send), key-drive leg 14 fps (42 frames, latency 0.14 to 0.21 s); the Kuluu SCK window had 2 unique frames of 28 yet freshness reported stale=false, so the stale rule misses near-frozen windows (kuluu-next-9kr3). Loop count and half-clip still unreadable. Evidence docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json | Earlier: open: burst run survey-a0a0-w6 2026-12-04 (local server slot 2, Bastok Markets, model 2712 actor at doorway): reference turns over about 0.4 to 0.6 s in 3 to 4 frames at 36 fps; Kuluu key-drive (12 fps, latency 0.1 to 0.3 s) reaches the heading in one to two frames. Loop count and half-clip mode are not readable at that rate; Kuluu SCK frames were stale after the zone change. Needs 30 fps fresh Kuluu frames (kuluu-next-9kr3). Also: reference labels the injected actor 'NPC', Kuluu 'Turner'. Evidence docs/lock-bundle-ak76-paired-observations-20261204-w6.json | Earlier: open: w54 hold survey-5ef9-w60 2026-12-03: both clients draw the model 2712 actor; no turn clip visible at about 3 frames per step; loop count and half-clip mode unresolved. Needs a 30 fps burst around the dir32/dir0 inject (kuluu-next-ohhb). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe) | survey-5ef9-w44 2026-12-03 (kuluu-next-21nq, closed): Kuluu did draw the injected actor. Model 2712 is the green-vest hume at the doorway, read as Horatius in w103 (Horatius 17739778 stands at the staging point). The reference drew the same hume labelled 'NPC' until the zero-filled dir32 changed its model (ref f000070/f000080/f000120). Fixtures fixed: name at 0x34, dir32/dir0 repeat hpp and model 2712. Re-run the turnclip trial in ak76. Harness built (kuluu-next-ohhb, survey-5ef9-w61 2026-12-04, unit-tested, live run pending): python3 scripts/burst_capture.py --out DIR --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject ...' [--resend-every 0.5 --resend-count 6]; burst.json gives frames at 30 fps around each send. Needs stays until its first live run.; needs kuluu-next-4kep (per-actor motion playback trace) — survey-a0a0 2026-12-04",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -17992,7 +18060,7 @@
    },
    "scorecard_rows": [],
    "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced",
-   "needs": "kuluu-next-9kr3"
+   "needs": "kuluu-next-4kep"
   },
   {
    "family": "combat",
@@ -18165,7 +18233,7 @@
    "owner_bead": "kuluu-next-7m8.22",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
+   "state": "partial: survey-a0a0-w18 2026-12-03 (draw log, synthetic provider (not LSB-produced behaviour)): La Theine weather 1 and 2 drew fog from the suny and clod records only (end 396 and 302); no second table seen | survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
@@ -20920,9 +20988,10 @@
    },
    "scenario": "Outdoor zone lighting absolute level per Vana hour at matched focal (La Theine Plateau, weather 1; residual of the hour-proportion pairing)",
    "residual_of": "Outdoor zone lighting follows the Vana hour in direction and proportion (La Theine Plateau, indoor bit clear, weather 1)",
-   "scorecard_rows": [],
-   "state": "open: w90 2026-12-03 measured Kuluu 1.10-1.23x the reference at noon and midnight only at Kuluu focal 350 against 242; re-try at matched focal 242 (G2 recipe, docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g2-hours). The re-try at 05:25 was abandoned: host load 22 held the reference launch.",
-   "needs": "kuluu-next-8nbt"
+   "scorecard_rows": [
+    "world-render: La Theine outdoor absolute lighting level at noon and midnight at matched framing (weather 1)"
+   ],
+   "state": "scored 2026-12-03 (survey-a0a0-w18, synthetic provider (not LSB-produced behaviour)): matched framing, Kuluu over reference ground luminance 0.90 at noon and 0.95 at midnight, upper band 0.87 and 0.96 (row matched, noon upper band at the tolerance edge; Kuluu luminance did not change between zoom steps, focal not read) | earlier: w90 2026-12-03 measured Kuluu 1.10-1.23x the reference at noon and midnight only at Kuluu focal 350 against 242; re-try at matched focal 242 (G2 recipe, docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g2-hours). The re-try at 05:25 was abandoned: host load 22 held the reference launch."
   },
   {
    "family": "craft",
@@ -22169,10 +22238,12 @@
    },
    "scenario": "Geas Fete: 'A monster appears!' line channel and order and Return to Home Point default cursor after death",
    "existing_row": null,
-   "state": "open: survey-4ce9-w56 2026-12-03 saw a mode 142 line in the reference and a say-channel line in Kuluu with a different order, and a Return to Home Point? cursor on Yes (reference) against No (Kuluu), one sample each; needs one clean re-run with a listener started before Talk and no death",
+   "state": "scored 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): 'A monster appears!' is a say line without the '??? : ' prefix in Kuluu against mode 142 with the prefix in the reference, two samples (different, needs-fix kuluu-next-f6s0.27.18.4); Return to Home Point? cursor on No in both on this sample. Earlier: open: survey-4ce9-w56 2026-12-03 saw a mode 142 line in the reference and a say-channel line in Kuluu with a different order, and a Return to Home Point? cursor on Yes (reference) against No (Kuluu), one sample each",
    "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27",
-   "scorecard_rows": [],
-   "needs": "kuluu-next-9mxi"
+   "scorecard_rows": [
+    "content: Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
+    "content: Geas Fete: Return to Home Point? prompt after death keeps the cursor on No (synthetic provider)"
+   ]
   },
   {
    "family": "instances",
@@ -22215,7 +22286,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-04 (survey-a0a0-w8). B9 (a fresh orb could not be re-added: Mars orb is Rare/Ex and delItem did not clear it), B8 win exit (needs chests and coffer) and B12/B13 not run.",
+   "state": "open: residual split 2026-12-04 (survey-a0a0-w8). B9 (a fresh orb could not be re-added: Mars orb is Rare/Ex and delItem did not clear it; fixture sql_staging now clears the Rare flag on the private database, wn9a), B8 win exit (needs chests and coffer) and B12/B13 not run.",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -22272,6 +22343,21 @@
    },
    "needs": "kuluu-next-obdg.2",
    "scorecard_rows": []
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: furrow presets 2-8, grove, vein and pond Trade presets, and the second and later furrows, groves and veins",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of survey-a0a0-w17 2026-12-04. Run synS 2-8 on furrow 17924128, synT 1-4 on furrow, grove, vein and pond, and one second actor per kind (17924129, 17924133, 17924140).",
+   "residual_of": "Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade",
+   "needs": "kuluu-next-43ya",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "provider": "event-overlay"
+   }
   }
  ]
 }

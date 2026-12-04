@@ -60,6 +60,18 @@ local function messageId(arena, horlaisId)
     return horlaisId - arena.offset
 end
 
+-- Chest ids of one area, from the layout in the zone data: ten chests, then that area's Terminal Coffer.
+local function areaChestIds(battlefield)
+    local arena = arenaOf(battlefield)
+    local first = arena.coffers[1] - 10 + (battlefield:getArea() - 1) * 11
+    local ids   = {}
+    for id = first, first + 9 do
+        table.insert(ids, id)
+    end
+
+    return ids
+end
+
 local function getChests(battlefield)
     local name   = orbs[arenaOf(battlefield).orb].chestName
     local chests = {}
@@ -154,6 +166,21 @@ end
 
 xi.amanTrove.setupBattlefield = function(battlefield)
     local chests = getChests(battlefield)
+
+    -- kuluu-next-wn9a: the zone data holds the chests, but a w8 run saw none reach the clients. When the
+    -- battlefield group did not list them, insert and spawn them by id. The log line records which path ran.
+    if #chests == 0 then
+        for _, id in ipairs(areaChestIds(battlefield)) do
+            local mob = GetMobByID(id)
+            if mob then
+                SpawnMob(id)
+                battlefield:insertEntity(mob:getTargID(), true, true)
+                table.insert(chests, mob)
+            end
+        end
+    end
+
+    print(string.format('[synthetic provider] aman trove battlefield %d area %d: %d chests', battlefield:getID(), battlefield:getArea(), #chests))
     battlefield:setLocalVar('ChestCount', #chests)
 
     if #chests > 0 and battlefield:getLocalVar('MimicId') == 0 then

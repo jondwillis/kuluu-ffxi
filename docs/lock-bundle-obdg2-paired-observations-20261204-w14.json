@@ -1,0 +1,45 @@
+{
+  "provenance": "synthetic provider (not LSB-produced behaviour): GM-staged mob on local slot 3",
+  "actor": "survey-a0a0-w14",
+  "date": "2026-12-04",
+  "identity": {
+    "host": "MacBookPro.lan", "local_slot": 3, "server_ports": "57461,57460,57031,57032",
+    "reference": "4cb22de1 baseline, game 30261102_0, 1280x720",
+    "kuluu": "main 2869dbfc plus working tree, debug build 22:27, sha256 prefix 880095df864e003c, minimal-ui profile, fps cap 30, 1280x720",
+    "pair": "sv4ref1114 Surveyfour (reference) / sv4nat1114 Surveyfoun (Kuluu); both Hume level 99 trial clones",
+    "artifacts": "artifacts/survey-a0a0-w14/bomb (not in Git): ref_idle, ref_melee, ref_action (capture_windows 10 fps), kul_idle, kul_melee2, kul_action (capture_keydrive 5 fps)"
+  },
+  "staging_recipe_verified": {
+    "spot": "!pos 147 -49.7 116 100 (West Ronfaure). Heading after !pos readback: rot 0 in both clients.",
+    "spawn": "Field mobs from LSB data/zones/*/mobs.yaml: !spawnmob answers 'Mob is already spawned'; !mobhere ID spawns and moves them to the caller.",
+    "hold": "!exec local m=GetMobByID(ID);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true);m:updateEnmity(player). NO_MOVE alone does NOT hold an unengaged Bomb or Ding Bats: they drift 1.5 to 2 yalms/s away. Engaged plus NO_MOVE holds.",
+    "place": "!exec local p=player:getPos();GetMobByID(ID):setPos(p.x+DX,p.y,p.z+DZ,0,100) (DX 2.4 DZ -0.8 melee; DX 4 DZ -1.5 view). The section 8 line fails: setPos with 3 arguments or a table does not reach the client (server pos changes, client entity does not). Five arguments with the zone id (as !mobhere does) work. Lines over 129 bytes are dropped silently.",
+    "gotchas": [
+      "!exec errors print nothing for over-length lines; always read back with printToPlayer.",
+      "Reference entities list keeps despawned mobs (stale rows); use isSpawned() on the server.",
+      "The held mob can despawn without a line after a mobskill plus disengage; re-run mobhere and hold.",
+      "At 4 yalms the engaged mob already swings at the player (ranges differ from the runsheet 3.6 yalm player range)."
+    ]
+  },
+  "families": [
+    {
+      "family": "bomb", "skeleton": "bomb", "zone": 100, "id": 17187061, "target_index": 245, "skill": "510 Berserk",
+      "spawn_answer": "mobhere: Mob state changed to: Spawned.",
+      "role_order": "reference then Kuluu; the other character parked in zone 107 (reference) or not present (Kuluu role: reference parked in 107)",
+      "idle": "engaged-and-held pose (not unengaged idle: the mob must be engaged to stay in place). Both draw the bomb model with the same body, face-less red ball and smoke. Pair: ref_idle vs kul_idle.",
+      "locomotion": "not reached: an unheld Bomb drifts away at about 1.7 yalms/s in the reference; chase locomotion was not captured in either client",
+      "melee": "reference: engaged with /targetnpc then /attack <t>, player hits 177 to 182 and the bomb swings (hit, miss lines). Kuluu: /targetnpc selected nothing, agent set_cursor_target then /attack <t> did not engage; agent engage did, with player hits 46 to 48 and the same mob swing lines. Pair: ref_melee vs kul_melee2.",
+      "action": "!mobskill 510 17187061: both print 'The Bomb readies Berserk.', 'uses Berserk', 'gains the effect of Berserk'. Reference bomb body turns orange and glows over about 4 s; Kuluu bomb stays dark red in the sampled frames. Pair: ref_action vs kul_action.",
+      "verdict": {
+        "idle_model_skeleton": "matched (same bomb model and held pose)",
+        "melee_chat_and_swing": "matched on engage via agent; the typed /attack <t> and /targetnpc route differs (see residual gap)",
+        "action_status_glow": "different: reference draws the Berserk glow on the mob, Kuluu does not in the sample (5 fps frames, equal camera not matched)"
+      },
+      "caveats": "cameras and distances not identical; the reference character draws no weapon while the Kuluu character holds a sword; Kuluu clips are 5 fps key-drive screenshots"
+    },
+    {"family": "buta, ahriman, bat, bat flock, yagudo, evil weapon, antlion, slime, skeleton", "verdict": "not run in this hold; staging recipe above applies. Ding Bats 17187235 and Bomb 17187061 answer mobhere in West Ronfaure."}
+  ],
+  "swing_timing_m2": "not run (dwfc.4.15 stays open); needs a held engaged mob at 2.4 yalms and the dense capture route",
+  "w1_to_w5": "not run",
+  "cleanup": "mob despawned, both clients shut down by /shutdown (processes gone), local 3 lock release: local server removed, all leases released"
+}

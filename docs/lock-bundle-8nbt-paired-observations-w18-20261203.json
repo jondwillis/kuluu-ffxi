@@ -1,0 +1,39 @@
+{
+  "identity": {
+    "date": "2026-12-03",
+    "worker": "survey-a0a0-w18",
+    "host": "MacBookPro.lan",
+    "lock_bundle": "kuluu-next-8nbt",
+    "label": "synthetic provider (not LSB-produced behaviour)",
+    "server": "private local lock-server copy xi-local slot 4 (ports 57471/57470/57041/57042); evidence is synthetic provider (not LSB-produced behaviour).",
+    "reference": "launch 2: pin 4cb22de plus draw-log commit c99668e (patch sha256 49bbb69e7294fdb7..., /Volumes/Kuluu/src/xi-ref-fog), baseline profile, game 30261102_0, control port 54420, FFXI_DRAWLOG on. Character Surveysixr (charid 20). Labelled local modification.",
+    "kuluu": "target/debug/kuluu built 22:27 local, sha256 880095df864e003c0d36565ddc227b2fd992457d3d4b5f316307b0914d4c64b2, repository head 1289d9cc at launch, --graphics-profile saved --menu-profile baseline, key-drive port 54421. Character Surveysixn (charid 21).",
+    "host_load": "load average 7 to 12 on 10 CPUs during the hold (host_capacity.py reported room for 0 paired workers throughout; 2 other reference clients ran). Timing-sensitive evidence was not collected; only steady-state values.",
+    "capture": "reference: scripts/capture_windows.py by pid (2 fps, scale 0.5); Kuluu: scripts/capture_keydrive.py (ScreenCaptureKit returned dark frames for Kuluu). Same !pos 480 69 235 102, reference camera pitch -0.332 (lowest it reached), look-rot 192, Kuluu matched to that pitch. Chat HUD out of the sample regions.",
+    "evidence_dir": "artifacts/survey-a0a0-w18/ (git-ignored: draw logs dl-w1.txt, dl-w2-*.txt, frames g2-12*, g2-00, helper scripts)"
+  },
+  "setup_notes": [
+    "A first reference launch from the sandboxed shell aborted at RegisterApplication but left a game process; a second launch then logged the same account in twice and the map server saw bad packets. Both were ended by PID; the third launch (outside the sandbox) was clean.",
+    "Zone 102 DAT 202 weather records were dumped through a scratch crate (artifacts/survey-a0a0-w18/weather-record-dump.rs) that links ffxi-dat read-only. No Kuluu source was edited."
+  ],
+  "scenarios": [
+    {
+      "id": "g1-fog-drawlog",
+      "member_bead": "kuluu-next-fk50.95",
+      "result": "match",
+      "reference_and_kuluu": "La Theine (102) !pos 480 69 235 102, Vana 12:00 to 14:00, draw log frames. Weather 1 (suny): FOGEND 396.000, FOGSTART 0, colour 005c6778 on 639 fogged draws; actor draws 98.99 (colour 000f0f13). The DAT record for zone 202 suny at 12:00 has landscape end 396 and colour (0.361,0.404,0.471) = 5c6778, so the reference applies the record unscaled at the default Clipping Plane. Weather 2 (clod): a capture 27 s after the weather change showed FOGEND 375.353 mid-blend; settled captures (80, 110 and 140 s after) show FOGEND 302.000, equal to the clod record. End ratio clod/suny 0.763. Kuluu zone_distance_fog uses the same record end times draw_scale (code), and the pixel ratio of the w90 pair (0.974 reference, 0.960 Kuluu) agrees in direction.",
+      "scorecard_rows": [],
+      "note": "Evidence added to the existing G1 row; Kuluu has no fog readback, so the Kuluu half is the code path and the w90 pixel pair."
+    },
+    {
+      "id": "g2-absolute-level",
+      "member_bead": "kuluu-next-fk50.53",
+      "result": "match",
+      "reference_and_kuluu": "La Theine, weather 1, same pose and camera. Noon (reference Vana 12:20, Kuluu later in the 12 hour): ground band (rows 45-68 percent, no chat) mean luminance reference 126.5, Kuluu 113.7 (0.90); upper hill band reference 95.3, Kuluu 82.8 (0.87). Midnight (Vana 0:07-0:10): ground reference 76.4, Kuluu 72.7 (0.95); upper reference 54.4, Kuluu 52.2 (0.96). Kuluu luminance did not change between two zoom steps (102.59 against 102.53), so the ratio does not depend on the wheel setting; flower size was matched by eye, focal itself was not read. Midnight over noon: reference 0.60 (ground) and 0.57 (upper); Kuluu 0.64 and 0.63.",
+      "scorecard_rows": [
+        "world-render: La Theine outdoor absolute lighting level at noon and midnight at matched framing (weather 1)"
+      ]
+    }
+  ],
+  "not_run": "O1 and O2 (Clipping Plane 0/12/25 fog scale; lamp count at zone 231): the reference halves exist (survey-485f-w22) and the Clipping Plane pixel effect was paired by survey-f8a8-w96. Moon weekdays, Yahse open-sky pose, Lower Jeuno lamps, Mhaura sign and the cloud UV direction were not retried: the host had no room for a long hold and each large !addtime risks the reference session."
+}
