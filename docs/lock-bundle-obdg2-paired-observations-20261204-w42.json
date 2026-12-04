@@ -6,28 +6,77 @@
  "identity": {
   "host": "JonathaMini8044 (Mac mini), load 7 to 19 from other workers' clients",
   "server": "local slot 1, ports 57441,57440,57011,57012 (LSB 73e01519 image, lock baseline)",
-  "reference": {"pin": "4cb22de1", "root": "reference/xi-on-anything", "profile": "baseline", "window": "1280x720", "control_port": 54342},
-  "kuluu": {"head": "b01226b9", "binary": "target/debug/kuluu", "sha256": "82ce6695608a42baedefa73b0d633ff16d043f70dd9d5eb8326ec351209f3602", "profile": "--graphics-profile saved, menu baseline, KULUU_UNFOCUSED_CONTINUOUS=1, 1280x720", "key_drive": 54343, "agent_socket": "artifacts/survey-obdg2-w42/agent.sock"},
+  "reference": {
+   "pin": "4cb22de1",
+   "root": "reference/xi-on-anything",
+   "profile": "baseline",
+   "window": "1280x720",
+   "control_port": 54342
+  },
+  "kuluu": {
+   "head": "b01226b9",
+   "binary": "target/debug/kuluu",
+   "sha256": "82ce6695608a42baedefa73b0d633ff16d043f70dd9d5eb8326ec351209f3602",
+   "profile": "--graphics-profile saved, menu baseline, KULUU_UNFOCUSED_CONTINUOUS=1, 1280x720",
+   "key_drive": 54343,
+   "agent_socket": "artifacts/survey-obdg2-w42/agent.sock"
+  },
   "pair": "Shadecheck (reference, charid 7, jwref1102) / Shadenative (Kuluu, charid 8, jwnat1102), both WAR 99, West Ronfaure 147 -49.7 116 (not partied)"
  },
  "fixture": "w14/w17 hold lines on Forest Funguar 17187262 (spawnmob, NO_MOVE+NO_DESPAWN, setUnkillable+clearPath+updateEnmity, five-argument setPos 2.4,-0.8, lookAt). Held and engaged on first try on both clients. Reference fighter: /targetnpc, !getid, /attack <t>. Kuluu fighter: agent engage target_id 17187262. Scripts: artifacts/survey-obdg2-w42/drv (hold.sh, sample.sh).",
  "w5_chat_filters": {
   "baseline": "Observer (not partied) receives the fighter's melee lines in mode 40 (hit) and mode 41 (miss), about 14 and 4 per 30 s, in the reference chat_log and in the Kuluu log window; the foe skill lines 'readies Dark Spore' (mode 110) and 'uses ...' also show.",
   "reference_observer": {
-    "row6_only_ON (Assist J, chatfilters_1 bit 0 per the gap's mapping)": "30 s: mode 40 x14, mode 41 x4. Nothing hidden.",
-    "rows6_and_7_ON": "30 s: mode 40 x11, mode 41 x4 (plus 110, 112, 122 system lines). Nothing hidden.",
-    "row7_only_ON (Assist E)": "30 s: mode 40 x7, mode 41 x6. Nothing hidden.",
-    "rows38_to_41_ON (Attacks, Missed attacks, Attacks evaded, Damage taken by others)": "chat window screenshot after each press and 20 s sample: the fighter's hit and miss lines still draw (mode 40 x9, 41 x2). Nothing hidden by any others row.",
-    "rows30_to_35_ON (all six foes rows)": "25 s: mode 110 readies/uses, 40 x10, 41 x3; window shows 'The Forest Funguar readies Dark Spore.', 'uses Dark Spore.', hit and miss lines. Nothing hidden.",
-    "ui_note": "One Enter press toggles OFF to ON and ON to OFF. One frame (g0) showed a green 'Hold' tag on Assist E after rapid presses; not reproduced, not scored."
+   "row6_only_ON (Assist J, chatfilters_1 bit 0 per the gap's mapping)": "30 s: mode 40 x14, mode 41 x4. Nothing hidden.",
+   "rows6_and_7_ON": "30 s: mode 40 x11, mode 41 x4 (plus 110, 112, 122 system lines). Nothing hidden.",
+   "row7_only_ON (Assist E)": "30 s: mode 40 x7, mode 41 x6. Nothing hidden.",
+   "rows38_to_41_ON (Attacks, Missed attacks, Attacks evaded, Damage taken by others)": "chat window screenshot after each press and 20 s sample: the fighter's hit and miss lines still draw (mode 40 x9, 41 x2). Nothing hidden by any others row.",
+   "rows30_to_35_ON (all six foes rows)": "25 s: mode 110 readies/uses, 40 x10, 41 x3; window shows 'The Forest Funguar readies Dark Spore.', 'uses Dark Spore.', hit and miss lines. Nothing hidden.",
+   "ui_note": "One Enter press toggles OFF to ON and ON to OFF. One frame (g0) showed a green 'Hold' tag on Assist E after rapid presses; not reproduced, not scored."
   },
   "kuluu_observer": {
-    "rows6_and_7_ON": "screenshot artifacts/survey-obdg2-w42/kuluu/f1.png: Assist J and Assist E ON, melee lines still in the log window.",
-    "rows38_to_41_ON": "f2.png: all four others rows ON, melee lines still drawn.",
-    "rows31_to_36_ON (cursor was one row low; foes rows 31-35 plus others row 36)": "f3.png: lines still drawn, including 'The Forest Funguar hits Shadecheck'.",
-    "restore": "all rows set back OFF and checked in f4.png; reference rows restored and checked in g6.png"
+   "rows6_and_7_ON": "screenshot artifacts/survey-obdg2-w42/kuluu/f1.png: Assist J and Assist E ON, melee lines still in the log window.",
+   "rows38_to_41_ON": "f2.png: all four others rows ON, melee lines still drawn.",
+   "rows31_to_36_ON (cursor was one row low; foes rows 31-35 plus others row 36)": "f3.png: lines still drawn, including 'The Forest Funguar hits Shadecheck'.",
+   "restore": "all rows set back OFF and checked in f4.png; reference rows restored and checked in g6.png"
   },
   "verdict": "Match: for an unpartied observer neither client hides others' melee lines (modes 40 and 41) with chatfilters_1 bits 0-1 (rows 6 and 7), with the four others rows 38-41, or with foes rows 30-35. Kuluu has no consumer for those bits and the reference draws the lines anyway.",
-  "not_run": ["System Lv. 3 countdowns and lot results (needs a party pool; not attempted)", "party-state samples for foes rows (the reference crashed in the party state in w2)", "status-inflicting and defeat foe lines", "Log Window 1/2 For Self resist rows (needs the chat-line-windows reference build)"]
+  "not_run": [
+   "System Lv. 3 countdowns and lot results (needs a party pool; not attempted)",
+   "party-state samples for foes rows (the reference crashed in the party state in w2)",
+   "status-inflicting and defeat foe lines",
+   "Log Window 1/2 For Self resist rows (needs the chat-line-windows reference build)"
+  ]
+ },
+ "m1_families": {
+  "note": "survey-a0a0-w74 paired the same families concurrently on the MacBook (legO file); these are re-pairs on other ids plus one new variant. Roles: reference fighter first, Kuluu parked in zone 107 with !pos, then the reverse. Kuluu engaged with agent engage; reference with /targetnpc (or control target) and /attack <t>. Held with hold.sh lines (NO_MOVE, NO_DESPAWN, setUnkillable, clearPath, updateEnmity, five-argument setPos 2.4,-0.8, lookAt).",
+  "yagudo": {
+   "zone": 151,
+   "id": 17395713,
+   "species": "Yagudo Votary",
+   "answer": "Spawned and held at once in both",
+   "frames": "artifacts/survey-obdg2-w42/{ref,kuluu}/yag_*",
+   "result": "Same model (dark feathered Votary), same engaged-hold stance, hit lines both ways. mobskill 620: both print 'The Yagudo Votary readies Sweep.' with orange spark effects (pair image artifacts/survey-obdg2-w42/yag_skill_pair.png). Natural Yagudo Abbot and Sentinel nearby in both (Abbot casts Haste).",
+   "verdict": "match"
+  },
+  "evil_weapon": {
+   "zone": 105,
+   "id": 17207635,
+   "answer": "Mob is already spawned (region mob)",
+   "result": "Both clients draw the same beast-like model beside the character with the nameplate 'Evil Weapon' and a sword model near the nameplate in the sky; melee hit lines both ways. Same as w74's id and result; the id-to-skeleton claim is not independently confirmed.",
+   "verdict": "match for model and melee (same as w74)"
+  },
+  "antlion": {
+   "zone": 215,
+   "id": 17657980,
+   "species": "Funnel Antlion (Abyssea - Attohwa)",
+   "answer": "spawned (reference printed the usage line after the spawn; mob listed with index 124)",
+   "result": "Both draw the same spider-like antlion body beside a Cavernous Maw model; /targetnpc on the reference picked the Maw first ('Cannot attack target'), so the reference target was set with the control target command. mobskill 275: reference 'readies Sandblast.' then 'uses Sandblast. Shadecheck is blinded.' with a brown dust cloud; Kuluu 'readies Sand Blast.' 'uses Sand Blast. Shadenative is blinded.' with a dust cloud.",
+   "difference": "skill name text 'Sandblast' (reference) versus 'Sand Blast' (Kuluu); already tracked as kuluu-next-w7r7.1 (needs-fix)",
+   "verdict": "model and melee match; ready-line text differs (known)"
+  },
+  "ahriman": "not run: w68 recorded ids 17187365 to 17187381 invalid and w74 paired Bat Eye ahriman in Beaucedine Glacier",
+  "locomotion": "not captured",
+  "kuluu_note": "Kuluu truncates a GM line over 127 bytes ('message truncated to 127 characters'); the readback line was longer, so its parse error is a fixture artefact"
  }
 }
