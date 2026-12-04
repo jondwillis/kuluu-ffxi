@@ -646,7 +646,12 @@
    "confidence": "exists",
    "state": "open: needs a reference clock readback, then the exact edge second",
    "scorecard_rows": [],
-   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json"
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "lock-server",
+    "staging": "Port San d'Oria Louis and Kazham Majjih on a local server"
+   }
   }
  ]
 }

@@ -436,7 +436,12 @@
     "status: Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)"
    ],
    "bundle": "kuluu-next-ak76",
-   "blocker_note": "the zone-line step is optional and unrun, not blocked"
+   "blocker_note": "the zone-line step is optional and unrun, not blocked",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "lock-server",
+    "staging": "local server with scripts/fault_proxy.py; walk a zone line under a degraded link"
+   }
   },
   {
    "family": "status",

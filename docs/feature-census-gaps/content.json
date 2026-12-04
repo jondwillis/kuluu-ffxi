@@ -1843,7 +1843,12 @@
    "reachability": "synthetic-provider music-0x05f-night-142; needs night Vana time on the lock server",
    "scorecard_rows": [],
    "bundle": "kuluu-next-4y3c",
-   "blocker_note": "needs night Vana time; !addtime on a local server supplies it"
+   "blocker_note": "needs night Vana time; !addtime on a local server supplies it",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "synthetic-provider",
+    "staging": "music-0x05f-night-142 fixture; night Vana time via !addtime on a local server"
+   }
   },
   {
    "family": "content",
