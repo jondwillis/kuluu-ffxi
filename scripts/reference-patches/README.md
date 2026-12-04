@@ -69,6 +69,12 @@ Launch with `scripts/run-reference.py --reference-root <clone> --virtual-gamepad
 The launcher requires the executable marker `XI virtual gamepad`. It sets `FFXI_VPAD=1` and `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1`, because the window opens unfocused.
 Without `--virtual-gamepad`, the launcher removes inherited `FFXI_VPAD`, `FFXI_RUMBLELOG` and the background hint.
 
+MacBook build: `/Users/jon/src/xi-ref-vpad`, a clone of the pin with only this patch applied (no quit-source-log patch), with `build/` and `generated/` from the submodule.
+Build: `build/venv/bin/python tools/build_posix.py app --game /Users/jon/src/kuluu/build/game-installs/30261102_0`, inside a build slot.
+Executable `build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI` sha256 `57a2a8137c99560d3bcf0ad4d259859878922baae4317b251fc5c1bcce0ec484`. It holds the marker `XI virtual gamepad`.
+Launch line: `python3 scripts/run-reference.py --reference-root /Users/jon/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed`.
+Live check (stick input moves the character) is pending (Bead `kuluu-next-lg9.18.7`).
+
 ## Quit source log
 
 `quit-source-log.patch` (sha256 `f4c36c51...b83e458c`) is commit `34d136d` on top of the gamepad patch.
