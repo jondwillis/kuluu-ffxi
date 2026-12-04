@@ -3959,7 +3959,8 @@
     "survey_2026_12_01_xh": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
     "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
     "static_triage_2026_12_01": "case a. The client decides spam itself. s2c 0x017 handler 0x100e37a0 sends kinds 1, 0x1A, 0x22 and 0x23 to matcher 0x100da5e0 when config 0xCE is 1 (drop) or 2 (replace with category 9 message 0x159). The matcher compares sender and text with the local files prohibited.txt and allowed.txt. No Attr bit marks spam; Tell (kind 3) is never matched. Recipe (lock server, bundle kuluu-next-ak76): 1) put prohibited.txt with the token kuluuspamprobe in the client user-data folder; 2) set the Shout/Yell spam row to 1 and read it back; 3) inject chat-shout-control, chat-shout-spam-rule-match, chat-tell-spam-rule-match; 4) repeat with the row at 2 and at 0. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
-    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved.",
+    "survey_2026_12_03_w59": "Reference half done: toggling both spam rows ON and closing the page changes chatfilters_2 by +6144 (word bits 11/12). Kuluu half not run. Suppression of flagged spam still needs a flag source. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json"
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only.",
    "scorecard_rows": [
@@ -20571,7 +20572,7 @@
    "owner_bead": "kuluu-next-rvly.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: not run in the 2026-12-03 survey-5ef9-w58 trial (kernel panic ended the session); fixture reusable",
    "reason": "Zone the allied peer to another zone, reopen the Map, enter Markers, on both clients. Static research (kuluu-next-rvly.32) says the zone filter applies.",
    "residual_of": "map: Map: allied-party member marker position, update timing and cleanup on the full Map",
    "triage": {
@@ -20584,13 +20585,13 @@
    "basis": "docs/alliance-map-party-icon-trial-20261203.json",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-03 survey-19ec-al1",
+   "state": "open: partially paired 2026-12-03 survey-5ef9-w58; removal while open scored (different, needs-fix, kuluu-next-rvly.34); reference own-party marker is hidden until Markers is entered; Kuluu half not run",
    "scorecard_rows": [],
    "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
    "family": "ui",
-   "scenario": "Map: allied-party marker removal while the Map stays open, and own-party marker visibility before the Markers list is entered",
+   "scenario": "Map: own-party member marker visibility before the Markers list is entered, Kuluu side",
    "owner_bead": "kuluu-next-rvly.5",
-   "reason": "al1 scored open-time marker visibility and live update for an alliance peer only; removal while open (reference) and own-party markers were not observed.",
+   "reason": "The reference shows no own-party marker on open and a blue square after Markers is entered. Observe Kuluu with a same-party member 18 yalms away, open the Map, then enter Markers.",
    "residual_of": "Map",
    "triage": {
     "fixture_group": "alliance-three-client",
@@ -20602,14 +20603,16 @@
    "basis": "docs/alliance-map-party-icon-trial-20261203.json",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-03 survey-19ec-al1",
-   "scorecard_rows": [],
+   "state": "open: alliance-peer part scored matched 2026-12-03 survey-5ef9-w58 (no icons on either client); the reference drew no icon for a same-party member either, so the own-party and Config toggle contrast is unresolved",
+   "scorecard_rows": [
+    "party: Alliance list: peer status-effect icons"
+   ],
    "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
    "family": "party",
-   "scenario": "Alliance peer status-effect icons in the party/alliance list",
+   "scenario": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
    "owner_bead": "kuluu-next-vxne.20",
-   "reason": "al1 could not apply an effect to the peer: !addeffect without a name hit the caller. Use a named target or a buff spell cast on the peer.",
-   "residual_of": "Config Party Icon Display",
+   "reason": "Reference showed no icon for a same-party member with Protect and Shell. Find the display condition (target window, F-key target, Party Icon Display) and observe Kuluu with a same-party member carrying effects.",
+   "residual_of": "Alliance peer status-effect icons in the party/alliance list",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "reachable",
@@ -20631,7 +20634,8 @@
    "triage": {
     "fixture_group": "config-pages",
     "provider": "reachable",
-    "discovered": "2026-12-03 survey-19ec-al1 (split)"
+    "discovered": "2026-12-03 survey-19ec-al1 (split)",
+    "survey_2026_12_03_w59": "Reference half done: fresh baseline launch shows Party Icon Display ON. Kuluu half not run (host overload, kernel panic). Needs: Kuluu fresh-profile reading. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json"
    }
   },
   {

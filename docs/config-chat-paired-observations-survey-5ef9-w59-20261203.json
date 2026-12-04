@@ -1,0 +1,18 @@
+{
+ "worker": "survey-5ef9-w59",
+ "date": "2026-12-03",
+ "pair": "sv3ref1114 / sv3nat1114 (Surveythrr 13, Surveythrn 14), xi-trial",
+ "reference": "pin 4cb22de1, baseline profile launch baseline-d151h5qy, game 30261102_0; frames artifacts/w59 (git-ignored): t3.png, c2.png, c4.png",
+ "kuluu": "not observed: launch queued at host load 27-31, key-drive port 55830 was held by a stale unleased Kuluu (Trialck, pid 64560), relaunch on 55870 was cut short by a kernel panic",
+ "cases": {
+  "party_icon_default_reference": "Fresh baseline reference launch, character 13: Config > Misc. 3 Party Icon Display opens with ON marked (also Weapon Effect, Area Display, Target Expressions, Timer Display, Furniture Camera Collision ON; Style Lock Normal). Matches w97 and al1 ON readings; the earlier OFF reading is not reproduced.",
+  "spam_rows_reference": "Chat Filters rows 49/50 are 'Tell messages deemed spam' and 'Shout/Yell messages deemed spam', both OFF on a fresh launch. Enter on each set ON; closing the page changed chars.chatfilters_2 from 1638400 to 1644544 (+6144 = word2 bits 11 and 12), chatfilters_1 unchanged. Confirms the static route: spam rows are sent as config word bits 11/12."
+ },
+ "reference_ui_notes": "In this baseline build key 'minus' toggles the log window height; the main menu opened with 'numpad-' (menu name menuwind). Config is the 7th row of menu page 2; Misc. 3 is the 8th category.",
+ "restore": "chars 13 chatfilters_2 restored to 1638400 and position to zone 106/prev 102/0,-0.01,0/rot 192; verified equal to artifacts/w59/chars-before.txt. accounts_sessions rows for accids 1006/1007 cleared after the kernel panic (no clients alive); table empty.",
+ "scored": "none: both gaps lack the Kuluu half; no scorecard rows added",
+ "residuals": {
+  "kuluu-next-vxne.20": "Kuluu fresh-profile Party Icon Display default reading",
+  "kuluu-next-1yjl.20": "Kuluu spam rows toggle and chatfilters_2 diff (+6144 expected); client-side suppression still needs a server flag source (kuluu-next-axig, ak76 bundle)"
+ }
+}

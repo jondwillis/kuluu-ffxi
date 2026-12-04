@@ -1,0 +1,63 @@
+{
+ "title": "Alliance Map removal while open and peer status-effect icons, partial paired trial (survey-5ef9-w58)",
+ "date": "2026-12-03",
+ "worker": "survey-5ef9-w58",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline launcher profile, 1280x720, control port 54320",
+  "kuluu": "target/debug/kuluu minimal-ui 30 FPS, hidden windows, key-drive ports 55820/55830/55840",
+  "server": "xi-trial"
+ },
+ "fixture": {
+  "zone": "Bastok Mines (234)",
+  "characters": "Reference Trialbr (42, alliance leader); Kuluu Trialbk (43), Trialck (45), Trialdk (47). Leases tp2ref/tp2nat/tp3nat/tp4nat 1202.",
+  "formation": "Reuses docs/alliance-map-party-icon-trial-20261203.json. Kuluu clients run party_invite/party_kick/party_respond on the agent socket; Trialdk joins and is kicked from each leader in turn to leave one-member parties; reference /acmd add on Trialbk and Trialck. Reference chat_send of '/pcmd add', '/pcmd kick', '/acmd add', '/acmd kick' and '/map' works, also while the Map is open. GM: '!addeffect <name> <id> 10 1800' targets a named peer (without a name it hits the caller). Final state: Trialdk joined to Trialbr's party.",
+  "staging_changes": "Key item 386 added by !addkeyitem to Trialbr and Trialbk; positions by !pos. A kernel panic ended the clients. Restored by SQL afterwards: keyitems byte 48 set from 06 back to 02 for charids 42 and 43; chars positions 43 set to 117,0.994,-74.155 and 45 and 47 to 75,-16,-137.1 (the documented earlier state); accounts_sessions had no rows. No pre-change dump was taken (GM commands only), so the Trialbk and Trialck-dk starting positions are the fixture-note values.",
+  "interruption": "2026-12-03 kernel panic at about 17:10; Kuluu half of own-party marker visibility and the zone-change case were not run."
+ },
+ "cases": [
+  {
+   "id": "alliance-peer-effect-icons",
+   "reference": "Peers Trialbk (Protect), Trialck (Shell) in two other alliance parties: the right-hand alliance rows show name, HP and TP only, no effect icons. A same-party member Trialdk with Protect and Shell (server confirmed on its client) also showed no icon, also after being re-invited.",
+   "kuluu": "Peers Trialck (Shell) and Trialbr (Regen) in the alliance rows (Party C and Party B): name, HP and TP only, no effect icons.",
+   "verdict": "matched for alliance peers (no icons on either client)",
+   "frames": [
+    "artifacts/survey-5ef9-w58/p_r1_s.png",
+    "artifacts/survey-5ef9-w58/p_k1_s.png",
+    "artifacts/survey-5ef9-w58/p_crop1.png",
+    "artifacts/survey-5ef9-w58/p_r2_c.png",
+    "artifacts/survey-5ef9-w58/p_r3_c.png",
+    "artifacts/survey-5ef9-w58/p_r4_c.png"
+   ],
+   "note": "The reference drew no icon even for an own-party member, so the Party Icon Display mechanism and the own-party contrast stay unresolved (residual). The Kuluu own-party member was not set up."
+  },
+  {
+   "id": "map-own-party-visibility-reference",
+   "reference": "Own-party member Trialdk 18 yalms away: no marker on /map open. After Enter on Markers, Trialdk is a blue square, allied Trialbk and Trialck teal squares, and all three are listed by name.",
+   "kuluu": "not observed in this run",
+   "verdict": "reference half only",
+   "frames": [
+    "artifacts/survey-5ef9-w58/m_r2.png",
+    "artifacts/survey-5ef9-w58/m_r3.png"
+   ]
+  },
+  {
+   "id": "map-ally-removal-while-open",
+   "reference": "Peer Trialck kicked by /acmd kick while the Map stays open on Markers: confirmed kicked (its client showed a solo party). At 3, 10 and 20 s the teal square and the list entry stay. After Escape and a re-open with Markers entered the list holds Trialdk and Trialbk and the Trialck square is gone.",
+   "kuluu": "From docs/alliance-map-party-icon-trial-20261203.json case map-ally-cleanup-leave (same fixture and zone, survey-19ec-al1): the marker was gone within about 6 s with the Map open.",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-rvly.34",
+   "frames": [
+    "artifacts/survey-5ef9-w58/m_r4_3.png",
+    "artifacts/survey-5ef9-w58/m_r4_10.png",
+    "artifacts/survey-5ef9-w58/m_r4_20.png",
+    "artifacts/survey-5ef9-w58/m_r45.png",
+    "artifacts/survey-5ef9-w58/ck1_c.png"
+   ]
+  }
+ ],
+ "not_run": [
+  "Kuluu own-party marker visibility before the Markers list",
+  "Allied peer zone change cleanup, both clients",
+  "Own-party member effect icons in Kuluu and the reference Party Icon Display ON contrast"
+ ]
+}
