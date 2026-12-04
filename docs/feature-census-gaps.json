@@ -2673,13 +2673,14 @@
    "owner_bead": "kuluu-next-f6s0.27.6",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Chocobet: winning ticket Collect path, Keep answer and ticket item help text",
-   "basis": "Residual of 'Chocobet: purchase a quill ticket and redeem it' after its paired part was scored (survey-vw15-w36 2026-12-04).",
+   "scenario": "Chocobet: winning ticket Collect path and Keep answer",
+   "basis": "Residual of 'Chocobet: purchase a quill ticket and redeem it' after its paired part was scored (survey-vw15-w36 2026-12-04). Item help scored survey-a0a0-w78 2026-12-04.",
    "existing_row": null,
    "residual_of": "activities: Chocobet: purchase a quill ticket and redeem it",
-   "state": "open: residual split 2026-12-04 (survey-vw15-w36); the one staged pair lost, so the winner Collect branch, the Not now (Keep) answer and ticket item help were not seen. Stage tickets for several pairs on both clients (reference buys 1-2, 1-3, 1-4, 2-3; Kuluu gets the identical exdata through !exec) in one natural-clock slot on a local server; the open window is 30 min then race end about 9 min after the bets close.",
+   "state": "open: w78 (local server slot 2) staged tickets with !exec; the winner needs quills on the winning pair, so insert quills for all 28 pairs of the open race with AddChocoboRaceQuills before any clerk talk (race row exists once posted, about 3 slots ahead). Redeem after +555 s on both clients. Item help paired: differs (kuluu-next-f6s0.27.6.2). Collect and Keep not run: wrap-up before race end.",
    "reachability": "Schedule follows GetSystemTime (Earth clock), so keep !addtime at 0. Ticket exdata staging proven byte-identical (docs/lock-bundle-vw15-paired-observations-20261204.json).",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-f6s0.27.6"
   },
   {
    "family": "activities",
