@@ -1,0 +1,44 @@
+{
+  "beads": ["kuluu-next-vxne.9.1", "kuluu-next-vxne.26"],
+  "worker": "survey-4ce9-w48",
+  "date": "2026-12-03",
+  "frames": "artifacts/survey-4ce9-w48 (local, gitignored): cap/{logcure_d,screencure_d,bothcure_d}/{ref,kul} frame dirs, contact sheets cap/*.png, chat_log slices ref/*.log.json",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, control port 54480",
+    "kuluu": "target/debug/kuluu via scripts/run-client.py, minimum-ui 30 FPS, isolated settings, key-drive 54481",
+    "host": "shared xi-trial LSB server, Bastok Markets (zone 235)",
+    "characters": "Surveyref char 9 (account 1006, reference) and Surveynat char 10 (account 1007, Kuluu), both WHM99 with all spells, adjacent, HP set to 300 before each cast"
+  },
+  "method": "Damage Display (option 0x13) set Log/Screen/Both on both clients through Config > Misc., verified by readback or underline screenshot. Each client cast /ma \"Cure\" <me> (recovery class 2) while capture_windows.py recorded 12 s. Reference lines from chat_log (post-filter); Kuluu lines from the rendered chat panel (agent chat_line events are pre-filter).",
+  "results": {
+    "log": {
+      "reference": "Cast and recovery lines present; no popup seen.",
+      "kuluu": "Cast and recovery lines present; no popup seen on Cure.",
+      "verdict": "matched for self Cure (recovery). Kuluu damage popups in Log remain needs-fix vxne.38 per w104."
+    },
+    "screen": {
+      "reference": "Only 'Surveynat starts casting Cure on Surveynat.' remains. 'casts Cure' and 'recovers 33 HP' lines are hidden.",
+      "kuluu": "Chat shows 'casts Cure.' and 'recovers 33 HP.' lines (plus skill-up line).",
+      "verdict": "different, proposed needs-fix vxne.9.1: recovery lines are not suppressed in Screen."
+    },
+    "both": {
+      "reference": "Cast and recovery lines present. No popup visible at 24 fps and 0.5 scale sampling, so popup presence for Cure is unresolved.",
+      "kuluu": "Cast and recovery lines present.",
+      "verdict": "lines matched; popup comparison unresolved (earlier xu T6 saw a '54' popup in Screen)."
+    }
+  },
+  "differences": [
+    {
+      "row": "Screen mode, recovery lines",
+      "reason_class": "needs-fix",
+      "reasoning": "Reference hides eligible class 2 recovery lines in Screen; Kuluu ignores the setting. Owner vxne.9.1."
+    }
+  ],
+  "not_run": [
+    "Effects-option (0x92) relation cells of vxne.26: Effects does not gate popups or lines per the h17 static decision; not re-trialled here",
+    "Resolving Cure popup presence in Both and Screen (needs a higher-rate capture)",
+    "Damage and miss classes in this trial (covered by w104)"
+  ],
+  "restore": "Both clients shut down with /shutdown and PID exit confirmed. Chars 9 and 10 restored from the before dump; a fresh dump diff matched. Damage Display left at Both. Leases released: accounts svref1111 and svnat1111, reference-port:54480, kuluu-keydrive-port:54481.",
+  "notes": "Stray Kuluu PID 47678 (--character Surveynat) belongs to another owner and was left alone."
+}
