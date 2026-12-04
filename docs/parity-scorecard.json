@@ -30995,6 +30995,46 @@
    "bead": "kuluu-next-f6s0.27.17.2",
    "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 10; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension Celestite registration pick sends c2s 0x0C5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t1 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Mog House, fixture trust-ascension-celestite-0x08f, Tank slot 1, pick Celestite (Defense) sends one 16-byte c2s 0x0C5 (c5084001 01040000 ...); after-register inject relabels the slot. Kuluu keeps the Trust Ascension row dim, Enter does nothing, no 0x0C5. Needs the window and the request."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.4",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t2 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Quests page 2 > Vana'Bout > slot 43 detail > Remove > Yes, hold Enter about 2.5 s (gauge 46 percent at about 1.2 s) sends 8-byte c2s 0x10D 0d058a01 ab0b0000; the -removed-slot43 inject drops that row. Kuluu Quests opens no window and sends no 0x10D."
+  },
+  {
+   "family": "instances",
+   "scenario": "/sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.2",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t3 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: at allegiance 3, Petra 0, 3 and mode3 states, /sprint sends 0x01A action 0x16 and /scout action 0x17 (28 bytes, target self); at allegiance 0 it prints line 123 and sends nothing. Kuluu prints '/sprint: not supported yet' and '/scout: not supported yet' and sends no 0x01A in every state."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-ak76.1",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t697 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Reproduced in Bastok Markets with turnclip-0x00e-spawn-2712 (reference Target/plate 'NPC', Kuluu 'Turner'). Cause unknown: reference may ignore the packet name for this actor class or the fixture lacks a name flag. Question: what does the reference show for a 0x00E with the name flag set? Needs the research in kuluu-next-ak76.1 before needs-fix."
   }
  ]
 }
