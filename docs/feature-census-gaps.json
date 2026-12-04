@@ -16942,7 +16942,7 @@
    "owner_bead": "kuluu-next-fk50.15.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Lightningday, Lightsday and Darksday at Waxing Crescent 31-36 percent matched; Firesday unpaired (reference dropped); other weekdays and the 84-day step open (each large !addtime drops the reference session).",
+   "state": "scored 2026-12-04 (survey-8nbt-w45), synthetic provider (not LSB-produced behaviour): all eight weekdays paired at Selbina 03:50 (Waning Gibbous 93 to 76 percent), hue order agrees and every channel is within 0.88 to 1.08. The phase drifted 2.5 percent a day, so each day compares both clients at one phase; the 84-day exact-phase step was not run and adds no new table. | Earlier: partial: survey-f8a8-w90 2026-12-03: Lightningday, Lightsday and Darksday at Waxing Crescent 31-36 percent matched",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
@@ -16950,10 +16950,10 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "scorecard_rows": [
-    "world-render: Moon disc tint at Selbina 03:10 on Lightningday, Lightsday and Darksday (Waxing Crescent 31-36 percent)"
+    "world-render: Moon disc tint at Selbina 03:10 on Lightningday, Lightsday and Darksday (Waxing Crescent 31-36 percent)",
+    "world-render: Moon disc tint at Selbina 03:50 across all eight weekdays (Waning Gibbous 93 to 76 percent)"
    ],
-   "needs": "kuluu-next-8nbt",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w45-20261204.json"
   },
   {
    "family": "world-render",

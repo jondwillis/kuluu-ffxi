@@ -2529,6 +2529,15 @@
    "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w42.json (m1_families.antlion; synthetic provider, not LSB-produced behaviour; single screenshots; survey-obdg2-w42 2026-12-04)",
    "identity": "november",
    "reason": "Same antlion body beside the Cavernous Maw in both clients and the same melee hit lines. Sand Blast ready-line text still differs (row 'Monster family antlion: Sand Blast (mobskill 275) ready line text', kuluu-next-w7r7.1), reproduced here."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moon disc tint at Selbina 03:50 across all eight weekdays (Waning Gibbous 93 to 76 percent)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.5",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w45-20261204.json g6-moon-eight-weekdays; artifacts/survey-8nbt-w45/; ref 4cb22de1 game 30261102_0 baseline, Kuluu sha256 a729bac7 (commit 3985b46b) --graphics-profile saved, local server slot 1 LSB 73e01519, Shadecheck/Shadenative",
+   "identity": "november",
+   "reason": "survey-8nbt-w45 2026-12-04, synthetic provider (not LSB-produced behaviour): inner moon-disc mean RGB Kuluu/reference per weekday: Lightning (166,126,226)/(156,116,218), Lights (215,215,233)/(236,235,245), Darks (67,66,97)/(74,74,103), Fire (167,106,132)/(189,116,143), Earth (167,157,132)/(190,178,140), Water (105,106,195)/(117,117,215), Wind (106,167,134)/(117,189,144), Ice (105,167,195)/(97,162,190). Hue order agrees and every channel is within 0.88 to 1.08. Phase drifted 93 to 76 percent (not held fixed); both clients were compared at the same phase each day."
   }
  ]
 }

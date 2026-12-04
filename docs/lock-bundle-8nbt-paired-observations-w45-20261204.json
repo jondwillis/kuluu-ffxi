@@ -1,0 +1,156 @@
+{
+ "identity": {
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "actor": "survey-8nbt-w45",
+  "date": "2026-12-04",
+  "host": "JonathaMini8044.lan",
+  "server": "local slot 1 (LSB 73e01519, image 3177d4f6), ports 57441/57440/57011",
+  "kuluu_commit": "3985b46b4e7b158873db16fefa608af48d18e8f4",
+  "kuluu_sha256": "a729bac74bd9cfc8e0bb843cec26aa7ba7985c54b3e09f8dac2df9e02a4dc81c",
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54340",
+  "characters": "Shadecheck (reference, jwref1102 charid 7), Shadenative (Kuluu, jwnat1102 charid 8)",
+  "settings": "Kuluu --graphics-profile saved, key-drive 54341, agent socket FFXI_AGENT_LISTEN; 1280x720-class windows; Kuluu focal not matched to the reference (disc radius ratio 1.56, image magnification only; colour is not affected); host load 6-8 during the hold, colour samples are state-based",
+  "setup_notes": [
+   "!addtime and !setweather were sent from the Kuluu agent socket only; the reference stayed connected through 8 day steps and 8 zone-ins.",
+   "!time echo read from Kuluu chat_line events.",
+   "After each !pos the reference 'Area:' chat line arrived in 3-4 s, then 12 s wait, then camera_view (reference pitch achieved 0.238, Kuluu readback within 0.005 on a second call), then 3-4 frames at 2 fps, scale 0.5."
+  ]
+ },
+ "scenarios": [
+  {
+   "id": "g6-moon-eight-weekdays",
+   "member_bead": "kuluu-next-fk50.15.5",
+   "result": "matched",
+   "reference_and_kuluu": "Selbina (248) !pos 46 1.04 -47.5 248, weather 0, look-rot 128 pitch 0.238 (reference achieved 0.238), Vana 03:50 (T=4 lead 55), absolute Vana days 227605..227612 by !addtime from the Kuluu socket (offset formula with target day). Inner 40 percent of the moon disc mean RGB, frames 1 and 2 of 2 fps bursts, 640x374 half-scale frames, crop 200..520 x 25..175.",
+   "rows": [
+    {
+     "day": 227605,
+     "weekday": "Lightningday",
+     "moon": "Waning Gibbous 93%",
+     "reference": [
+      156.0,
+      116.0,
+      217.7
+     ],
+     "kuluu": [
+      165.6,
+      125.7,
+      226.0
+     ]
+    },
+    {
+     "day": 227606,
+     "weekday": "Lightsday",
+     "moon": "Waning Gibbous 90%",
+     "reference": [
+      236.0,
+      234.6,
+      244.7
+     ],
+     "kuluu": [
+      215.4,
+      214.5,
+      233.4
+     ]
+    },
+    {
+     "day": 227607,
+     "weekday": "Darksday",
+     "moon": "Waning Gibbous 88%",
+     "reference": [
+      73.9,
+      73.5,
+      102.5
+     ],
+     "kuluu": [
+      67.1,
+      66.3,
+      96.9
+     ],
+     "note": "Kuluu disc found by fixed centre (318.5,107.5), low contrast"
+    },
+    {
+     "day": 227608,
+     "weekday": "Firesday",
+     "moon": "Waning Gibbous 86%",
+     "reference": [
+      188.8,
+      116.1,
+      143.2
+     ],
+     "kuluu": [
+      167.1,
+      105.8,
+      132.4
+     ]
+    },
+    {
+     "day": 227609,
+     "weekday": "Earthsday",
+     "moon": "Waning Gibbous 83%",
+     "reference": [
+      189.6,
+      178.4,
+      139.7
+     ],
+     "kuluu": [
+      166.9,
+      156.7,
+      132.3
+     ]
+    },
+    {
+     "day": 227610,
+     "weekday": "Watersday",
+     "moon": "Waning Gibbous 81%",
+     "reference": [
+      117.0,
+      117.0,
+      215.1
+     ],
+     "kuluu": [
+      105.2,
+      105.7,
+      195.0
+     ]
+    },
+    {
+     "day": 227611,
+     "weekday": "Windsday",
+     "moon": "Waning Gibbous 79%",
+     "reference": [
+      116.8,
+      189.4,
+      144.4
+     ],
+     "kuluu": [
+      106.4,
+      166.8,
+      133.8
+     ]
+    },
+    {
+     "day": 227612,
+     "weekday": "Iceday",
+     "moon": "Waning Gibbous 76%",
+     "reference": [
+      97.2,
+      161.7,
+      190.0
+     ],
+     "kuluu": [
+      105.4,
+      166.9,
+      195.2
+     ]
+    }
+   ],
+   "verdicts": [
+    "Eight weekdays paired: hue order agrees (violet, white, dark blue, pink, yellow, blue, green, cyan); every channel Kuluu/reference within 0.88 to 1.08",
+    "moon percent drifts 93 to 76 over the eight days (about 2.5 per day), so the phase was not held fixed; each day compares both clients at the same phase. The exact 84-day fixed-phase step was not run"
+   ],
+   "frames": "artifacts/survey-8nbt-w45/d1, d227606..d227612 (git-ignored)"
+  }
+ ],
+ "limits": []
+}
