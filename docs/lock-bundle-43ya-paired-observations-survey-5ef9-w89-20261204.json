@@ -1,0 +1,55 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-5ef9-w89",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-43ya",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local (image 3177d4f6), ports 57431/57430/57001/57002; server:lock held elsewhere",
+  "reference": "reference-november pin 4cb22de, game 30261102_0, baseline profile, control port 54500, PID 81913 (first reference PID 68390 ended by /shutdown)",
+  "kuluu": "target/idx-pool-1/debug/kuluu from 12f25b54, sha256 b08c9aad4e8c2707488968ce5e9280187200f4c7f5656cc4f04a9d9e950e6867, --menu-profile baseline, key-drive 54501, PID 69289",
+  "characters": "Shadecheck (reference, charid 7), Shadenative (Kuluu, charid 8), jwref1102/jwnat1102; fellow_point seeded 500",
+  "evidence_dir": "artifacts/survey-w89/ (git-ignored)",
+  "note": "Hold ended early on coordinator wrap-goal; local lock released, database discarded."
+ },
+ "reference_driving_note": "Reference `target` plus Enter only talks reliably in the first tries after a zone change (!pos in zone 280); after an event ends, target silently fails until the next !pos. Use !pos, resend synS, then target+Enter with retries (escape between).",
+ "scenarios": [
+  {
+   "id": "z280-furrow",
+   "gap": "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+   "result": "match",
+   "scorecard_rows": [
+    "activities: Mog Garden furrow (rank 3, spicy cracker, synS 1): Talk then query 'What will you do?' with Inspect the garden / Uproot everything / Absolutely nothing"
+   ],
+   "frames": "artifacts/survey-w89/r_fur_q.png, k_fur_q.png"
+  },
+  {
+   "id": "z280-net",
+   "gap": "Mog Garden: collect a saltwater catch from the coastal fishing net",
+   "result": "match",
+   "scorecard_rows": [
+    "activities: Mog Garden coastal fishing net (rank 2): Talk then 'Raise the net?' Yes./No. query"
+   ],
+   "frames": "artifacts/survey-w89/r_net_q.png, k_net_q.png"
+  },
+  {
+   "id": "z280-flotsam",
+   "gap": "Mog Garden: collect shoreline flotsam and inspect the shore after collection",
+   "result": "match",
+   "scorecard_rows": [
+    "activities: Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query"
+   ],
+   "frames": "artifacts/survey-w89/r_flo_q.png, k_flo_q.png"
+  }
+ ],
+ "not_run": [
+  "Chacharoon 386/387 (actor not within range after !pos -9 0.4 8; not inspected)",
+  "Z231 Rendezvous Point 437/438",
+  "Z243 Ajahkeem 517",
+  "synS presets 2-8 and all synT trades",
+  "gap 518 (not ready)"
+ ],
+ "observed_unscored_differences": [
+  "Kuluu draws the furrow trellis plants during the event camera and the reference does not after the first talk; Kuluu window is 2560x1600 versus reference 1280x720 (capture size only)"
+ ]
+}

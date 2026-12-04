@@ -2841,7 +2841,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-03 survey-5ef9: no paired Mog Garden sample yet; ready as member 157 of docs/lock-bundle-43ya-runsheet-20261203.md (a37a1776). The prior 'scored' text described the chat-filter spam rows, not Mog Garden, and is withdrawn. Earlier: partial: the alias claim rests on static research; one paired sample is needed (alias rule 2026-12-02). Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-04 survey-5ef9-w89: furrow Talk and query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade'. Earlier: open 2026-12-03 survey-5ef9: no paired Mog Garden sample yet; ready as member 157 of docs/lock-bundle-43ya-runsheet-20261203.md (a37a1776). The prior 'scored' text described the chat-filter spam rows, not Mog Garden, and is withdrawn. Earlier: partial: the alias claim rests on static research; one paired sample is needed (alias rule 2026-12-02). Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -2854,13 +2854,38 @@
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-furrow-1012-1014, mog-garden-grove-1017-1032, mog-garden-vein-1041-1056 and mog-garden-pond-dredger-1003 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlays start Talk/Trade events 1012-1014/1006-1011, 1017-1032, 1041-1056 and 1002-1003 with preset params (synS, synT). Reveal the hidden actors with one !exec. Event ids verified against the actor blocks of ROM/303/28.DAT. Not producible: result events 1033-1040 and 1057-1064, growth timers and harvest awards. Entry from the exit menu stays on the existing rows. Offline-tested only; live paired trial pending.",
     "static_pass_h18": "2026-12-01 survey-485f-h18 re-verified actor/event pairing in ROM/303/28.DAT against the four existing fixtures; no change. Next step is the paired live trial with the provider overlays."
    },
-   "evidence": "Existing row is the Mog House exit menu (different, needs-fix), not garden entry or gathering. GM-warped paired Green Thumb menu and zero-star count observed; normal entry and gathering remain open. See kuluu-next-f6s0.24.15. Paired GM-staged Green Thumb shop contents, initial preview and Escape return match for the local provider; no purchase or normal entry was tested. See kuluu-next-f6s0.24.15 and artifacts/garden-retrial94. Paired staged mission/badge entry matches menu, decline and arrival; Kuluu speaker is ??? while reference names Dangueubert. Eligibility and scrolled choices remain open. See artifacts/garden-entry94. | h7 2026-12-01: Row covers entry only.",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
    "scorecard_rows": [
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open"
+    "npc: Event choice menus keep the chat log drawn while open",
+    "activities: Mog Garden furrow (rank 3, spicy cracker, synS 1): Talk then query 'What will you do?' with Inspect the garden / Uproot everything / Absolutely nothing"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Gathering and furnishing results are generic zone-280 events (1033-1040, 1057-1064) with no provider; fixtures in lock bundle kuluu-next-43ya. No dedicated client path.",
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Gathering and furnishing results are generic zone-280 events (1033-1040, 1057-1064) with no provider; fixtures in lock bundle kuluu-next-43ya. No dedicated client path."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade",
+   "basis": "docs/feature-census-system-messages.json message.garden-house (Mog Garden entry eligibility)",
+   "existing_row": "mog-house: Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
+   "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: not run in w89 (hold ended early); next check is runsheet Z280 steps 1 (G10 2-8, G11), 2, 3 and 4.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
+    "staging": "Synthetic provider overlays on Garden_Furrow/Arboreal_Grove/Mineral_Vein/Pond_Dredger keyed by npc:getID(); reveal with setStatus(0); params from GM-set local vars (recipe in kuluu-next-f6s0.24.15 comment 2026-12-01).",
+    "kuluu_state": "partial: exit row in kuluu-session/src/local_menu.rs 431 and state.rs 5733; no garden gathering code",
+    "provider": "synthetic-provider (overlay needed); entry reachable on xi-trial",
+    "client_contract": "Zone 280 events: furrow Talk 1012-1014 (p0 rank, p1 seed, p2 fertilizer, p3 seconds, p4 sprouts, p7 stage; query 7342), seed trade 1006-1008, fertilizer 1009-1011; grove Talk 1017-1024 (query 7372, hide by p2/p7), trade 1025-1032; vein Talk 1041-1048 (query 7387), trade 1049-1056; Pond Dredger 1003 (query 7399, No = 0x40000000) and bait trade 1002.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-furrow-1012-1014, mog-garden-grove-1017-1032, mog-garden-vein-1041-1056 and mog-garden-pond-dredger-1003 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlays start Talk/Trade events 1012-1014/1006-1011, 1017-1032, 1041-1056 and 1002-1003 with preset params (synS, synT). Reveal the hidden actors with one !exec. Event ids verified against the actor blocks of ROM/303/28.DAT. Not producible: result events 1033-1040 and 1057-1064, growth timers and harvest awards. Entry from the exit menu stays on the existing rows. Offline-tested only; live paired trial pending.",
+    "static_pass_h18": "2026-12-01 survey-485f-h18 re-verified actor/event pairing in ROM/303/28.DAT against the four existing fixtures; no change. Next step is the paired live trial with the provider overlays."
+   },
+   "scorecard_rows": [],
    "needs": "kuluu-next-43ya"
   },
   {
@@ -9344,7 +9369,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-04 survey-5ef9-w89: net rank line and Raise the net? query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9356,14 +9381,38 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-coastal-net-1005 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1005 (rank, bait) and Trade 1004 on actor 17924149; reveal with !exec. No catch is awarded. Live paired trial pending."
    },
-   "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider.",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
    "scorecard_rows": [
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "chat: Obtain lines: item name form and plural",
-    "npc: Dangueubert: staged Mog Garden menu and entry"
+    "npc: Dangueubert: staged Mog Garden menu and entry",
+    "activities: Mog Garden coastal fishing net (rank 2): Talk then 'Raise the net?' Yes./No. query"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 280 events 1004/1005, lines 7399-7410; fixture mog-garden-coastal-net-1005.",
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 280 events 1004/1005, lines 7399-7410; fixture mog-garden-coastal-net-1005."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 7513–7518 distinguish the coastal net and inland dredger.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Coastal_Fishing_Net (17924149) in npcs.yaml but has no script; mog_garden.lua hides it on init. Needs a trial-only script that un-hides it per character and starts the original event (id from zone 280 DAT).",
+   "owner_bead": "kuluu-next-f6s0.24.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: bait line (synS 2) and Trade (synT) not run in w89; the catch is not producible by the overlay (no award). Next check is runsheet Z280 step 5.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
+    "staging": "Overlay Coastal_Fishing_Net (17924149) with local-var params; setStatus(0).",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "synthetic-provider (overlay needed)",
+    "client_contract": "Zone 280 event 1005: 7410 rank {p0}, bait line if p1, query 7399 Raise the net? (No = cancel 0x40000000, Yes = 0). Bait trade 1004: 7405 / 7402+7403 / 7404.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-coastal-net-1005 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1005 (rank, bait) and Trade 1004 on actor 17924149; reveal with !exec. No catch is awarded. Live paired trial pending."
+   },
+   "scorecard_rows": [],
    "needs": "kuluu-next-43ya"
   },
   {
@@ -9375,7 +9424,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-04 survey-5ef9-w89: flotsam Talk and Pick it up./Leave it be. query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9387,14 +9436,38 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-flotsam-1065 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1065 on actor 17924150 with p0 item-to-dispose presets. The shore line after collection needs server day-state and is not producible. Live paired trial pending."
    },
-   "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider.",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
    "scorecard_rows": [
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "chat: Obtain lines: item name form and plural",
-    "npc: Dangueubert: staged Mog Garden menu and entry"
+    "npc: Dangueubert: staged Mog Garden menu and entry",
+    "activities: Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1065, lines 7409-7414; fixture mog-garden-flotsam-1065.",
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1065, lines 7409-7414; fixture mog-garden-flotsam-1065."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
+   "owner_bead": "kuluu-next-f6s0.24.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: synS 2 (query 7413) not run in w89; shore state after collection not producible. Next check is runsheet Z280 step 6.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
+    "staging": "Overlay Flotsam (17924150) with local-var params; setStatus(0).",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "synthetic-provider (overlay needed)",
+    "client_contract": "Zone 280 event 1065: 7411, query 7412 Pick it up/Leave it be (Pick = 1); if p0 item, query 7413 Dispose? default Wait, Posthaste = 2 and 7414. Pre-unlock inspect line 7409.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-flotsam-1065 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1065 on actor 17924150 with p0 item-to-dispose presets. The shore line after collection needs server day-state and is not producible. Live paired trial pending."
+   },
+   "scorecard_rows": [],
    "needs": "kuluu-next-43ya"
   },
   {

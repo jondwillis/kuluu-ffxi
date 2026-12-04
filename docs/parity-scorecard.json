@@ -30699,6 +30699,33 @@
    "identity": "november",
    "scenario": "Salvage: floor 2 Socket and Slot NPC talk lines 7454 and 7455",
    "reason": "After the Yes transfer both clients print 'You hear a ragged sighing from beneath the floor...' for Socket and 'You hear a scuttering sound from beneath the floor...' for Slot (survey-5ef9-w88)."
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden furrow (rank 3, spicy cracker, synS 1): Talk then query 'What will you do?' with Inspect the garden / Uproot everything / Absolutely nothing",
+   "reason": "Both clients print the rank line and the harvest-time line '1 hour and 31 minutes (Earth time)'. The three-row query opens bottom left above the chat with the cursor on the first row, and Absolutely nothing ends the event with no chat line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden coastal fishing net (rank 2): Talk then 'Raise the net?' Yes./No. query",
+   "reason": "Both print 'This net is rank 2.' then a two-row query with the cursor on Yes.; Yes ends the event with no further line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query",
+   "reason": "Both print 'Something has washed ashore.' then a two-row query with the cursor on Pick it up.; Pick it up ends the event with no further line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89)"
   }
  ]
 }
