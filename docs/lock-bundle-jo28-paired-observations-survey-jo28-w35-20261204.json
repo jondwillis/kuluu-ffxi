@@ -1,0 +1,26 @@
+{
+ "bundle": "kuluu-next-jo28",
+ "runsheet": "docs/lock-bundle-jo28-runsheet-20261204.md",
+ "actor": "survey-jo28-w35",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "JonathaMini8044.lan",
+ "identities": "reference pin 4cb22de baseline, game 30261102_0, lock server image 3177d4f6 (LSB 73e01519) on local slot 2 (xi-local-2); Kuluu target/debug/kuluu sha256 6875403a873a9bd43babfffcfb3897c62d95cce8e353b98f481ebb348aadc2b1 at repo HEAD df9ce3a1; reference Surveyfivr (char 17), Kuluu Surveyfivn (char 18); Kuluu graphics profile saved, reference baseline profile.",
+ "legs": {
+  "J2": {
+   "staging": "local 2 place both characters at rabao-segment-exchange-2001 (zone 247, 3 8 117.5); offline UPDATE instance_list SET overlay_id=1025 WHERE instanceid=12900 (pre-image NULL); map restarted once (0 'Cannot open file').",
+   "route": "In-zone !pos twice (12 s apart), then !instance 12900 on each client (no !zone). Map log: 'Creating instance: 12900', both characters entered Ghoyus_Reverie (zone 129), 0 'Invalid zone for instanceid'. The repaired route works.",
+   "inputs": "!exec player:messageSpecial(7259, 6608, 0) then the same with 1, one per client, 3 s apart.",
+   "reference": ["Choice1 0: 'You will be able to receive more RP if you use a moogle amplifier.1'", "Choice1 1: 'You now receive more RP because you used a moogle amplifier.1'"],
+   "kuluu": ["Choice1 0: 'Soldiers: 6608.' (sent twice, same text)", "Choice1 1: 'My magic does not run deep, I fear.\\nI've reached my limit...'"],
+   "verdict": "different. Both clients print message 7259 at chat mode 142, but the reference reads it from the Gaol overlay dialog table selected by ZoneSubNo 1025 in the 0x00A zone-in packet, and Kuluu reads the zone 129 table instead. Kuluu source has no ZoneSubNo handling in ffxi-proto, ffxi-event or kuluu-session (grep, 2026-12-04). The server-side 0x00A value was not captured on the wire; the reference output proves the overlay table was selected.",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-jo28.2",
+   "not_run": "Talk menu and item-name placeholder in the Gaol sub-menu (kuluu-next-jo28.1 is open; w55 paired it). Three-battle counter and enhanced item id (retail-only part). Screenshots: reference 'capture' command wrote a frame file only; Kuluu key-drive screenshot timed out; chat text is the evidence.",
+   "files": ["artifacts/survey-jo28-w35/jo28/chat-J2-ref.json", "artifacts/survey-jo28-w35/jo28/chat-J2-kuluu.json", "artifacts/survey-jo28-w35/jo28/stats-before.txt"]
+  },
+  "J1": "Not run: needs two characters per side (four clients); stays unpaired.",
+  "J3": "Not run: optional, and Kuluu did not change under kuluu-next-ucg3.20.1.",
+  "J4": "Skipped by order."
+ },
+ "shutdown": "reference /shutdown via chat_send exited; Kuluu key-drive was unresponsive to typed /shutdown, so the owned PID (found by its leased key-drive port) got SIGTERM and exited. local 2 lock release, then lease.py release --all."
+}
