@@ -1,9 +1,15 @@
 {
  "actor": "survey-5ef9-w76",
  "date": "2026-12-03",
- "beads": ["kuluu-next-dwfc.5.2"],
- "identity": {"pair": "sv6ref1114/sv6nat1114 (Surveysixr charid 20, Surveysixn charid 21)", "server": "xi-trial", "zone": "100 West Ronfaure"},
- "result": "setup failure, gap unchanged: no paired frames",
+ "beads": [
+  "kuluu-next-dwfc.5.2"
+ ],
+ "identity": {
+  "pair": "sv6ref1114/sv6nat1114 (Surveysixr charid 20, Surveysixn charid 21)",
+  "server": "xi-trial",
+  "zone": "100 West Ronfaure"
+ },
+ "result": "retry: decennial dress equipped and rendered in both clients (idle, back view); run pose not captured",
  "cases": [
   {
    "id": "E",
@@ -13,6 +19,16 @@
    "kuluu_result": "!additem 10252 sent; equip not attempted after the reference refusal (char 21 holds 44 inventory rows, char 20 holds 46)",
    "cause": "Both sv6 characters have a full bag. Free slots (delete items from char_inventory by DB while offline) before retry; save before.sql first.",
    "suggested_status": "unverified for selector 2"
+  },
+  {
+   "id": "E-retry",
+   "title": "Skirt selector table 2 (decennial dress MId 332) on Hume F, equipped, camera view set with scripts/camera_view.py",
+   "setup": "2 slots freed in container 0 on chars 20 and 21 by moving two rows each to the safe (location 1): char 20 slots 39 (itemId 4413 x3) and 40 (4413 x1); char 21 slots 38 and 39 (items 640 x2? and 17396 x1, per before2.sql). After: delete added dress rows, move rows back, race 1, body/hands look 0, equip rows removed, position restored. Fresh dump after2.sql equals before2.sql except chars row, char_effects and char_recast stamps.",
+   "reference_result": "!additem 10252 obtained; Equipment changed; pink-red dress with white lace skirt renders from behind (artifacts/survey-5ef9/w76/ref-run3.png, ref-idle3.png).",
+   "kuluu_result": "Obtained; Equipment changed; same dress and skirt renders from behind (kul-run3.png, kul-idle3.png). Kuluu camera sits at foot height (readback pitch -0.034 vs 0 requested, chase distance differs), so framing is not matched.",
+   "paired_part": "Dress equip and idle model: same item, same garment shape and skirt, within tolerance (matched).",
+   "unpaired_residual": "Run pose with selector 2: Up held 1.5 s in both clients did not move either character (position unchanged in the reference at 147,116,-49.65), so no run-skirt frames. Whether selector 2 is reached by MId 332 stays unshown.",
+   "suggested_status": "partial"
   }
  ],
  "fixture": "Before dump artifacts/survey-5ef9/w76/before.sql (rows for charids 20 and 21). Only change: char_look.race 1->2, restored to 1 and verified; no sessions left in accounts_sessions.",
