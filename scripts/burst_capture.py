@@ -14,8 +14,8 @@ Output: the capture_windows.py files plus DIR/burst.json with the send stamps an
 the frames from 0.5 s before to `--window` seconds after the first send. Offsets are frame t_mono minus that side's send stamp.
 `--kuluu-keydrive PORT` also runs capture_keydrive.py on the Kuluu FFXI_KEY_DRIVE port from the same
 moment and reports it as window `keydrive` (same t_mono clock, 10 to 16 fps). Every window gets a
-`freshness` entry: frames are hashed, and `stale` is true when the frames after the send are
-byte-identical while the frame rate looks normal. ScreenCaptureKit can freeze a Kuluu window after an
+`freshness` entry: frames are hashed, and `stale` is true when the frame rate looks normal and either
+the frames after the send are byte-identical or fewer than 25% of the frame arrivals change content. ScreenCaptureKit can freeze a Kuluu window after an
 in-session zone change, so a high fps alone does not prove fresh content.
 The helper is stopped and no process stays behind, also on error.
 """
@@ -72,9 +72,10 @@ def freshness(frames, directory, min_frames=4, min_fps=5.0, digest=file_digest):
     """Content-change summary of the post-send frames in `frames` (each with `file` and `offset_s`).
 
     Counts a change whenever a frame hash differs from the previous one. `effective_fps` is
-    changes per second over the post-send span. `stale` is true when at least `min_frames` frames
-    arrived at `min_fps` or more but none differs from the first, the frozen-surface signature.
-    A static scene gives the same result, so compare with another source before blaming the capture.
+    changes per second over the post-send span, and `nominal_fps` is frame arrivals per second over
+    the same span. `stale` is true when at least `min_frames` frames arrived at `min_fps` or more
+    and either no frame differs (frozen surface) or `effective_fps` is below 25% of `nominal_fps`
+    (near-frozen). A static scene gives the same result, so compare with another source first.
     """
     post = [f for f in frames if f.get("offset_s", 0) >= 0]
     hashes = [digest(os.path.join(directory, f["file"])) for f in post]
@@ -83,8 +84,9 @@ def freshness(frames, directory, min_frames=4, min_fps=5.0, digest=file_digest):
     span = known[-1][0]["offset_s"] - known[0][0]["offset_s"] if len(known) > 1 else 0
     nominal = (len(known) - 1) / span if span > 0 else 0
     return {"hashed": len(known), "unique": len(set(h for _, h in known)), "changes": changes,
-            "effective_fps": changes / span if span > 0 else 0,
-            "stale": len(known) >= min_frames and nominal >= min_fps and changes == 0}
+            "nominal_fps": nominal, "effective_fps": changes / span if span > 0 else 0,
+            "stale": len(known) >= min_frames and nominal >= min_fps
+                     and (changes == 0 or changes / span < 0.25 * nominal)}
 
 
 def ref_send(port, line):
@@ -216,7 +218,7 @@ def main(argv=None):
     for label, w in rep["windows"].items():
         fr = w["freshness"]
         if fr["stale"]:
-            print(f"WARNING {label}: frames after the send are identical (stale surface); fps is not evidence")
+            print(f"WARNING {label}: stale surface (frames identical or near-frozen after the send); fps is not evidence")
         print(f'{label}: {w["frames_before"]} frames before, {w["frames_after"]} after, '
               f'{w["after_fps"]:.1f} fps, max gap {w["max_gap_after_s"]*1000:.0f} ms, '
               f'{fr["effective_fps"]:.1f} changing fps, stale={fr["stale"]}')

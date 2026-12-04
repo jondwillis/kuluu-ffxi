@@ -97,6 +97,18 @@ class BurstCaptureTests(unittest.TestCase):
         self.assertFalse(fr["stale"])
         self.assertAlmostEqual(fr["effective_fps"], 30, delta=1.5)
 
+    def test_freshness_near_frozen_28_frames_2_unique(self):
+        # Live shape: 28 frames at about 10 fps, only one content change (0.37 changing fps).
+        with tempfile.TemporaryDirectory() as d:
+            frames = self._frames(d, [b"A"] * 14 + [b"B"] * 14)
+            for i, f in enumerate(frames):
+                f["offset_s"] = i * 0.1
+            fr = bc.freshness(frames, d)
+        self.assertEqual((fr["hashed"], fr["unique"], fr["changes"]), (28, 2, 1))
+        self.assertAlmostEqual(fr["effective_fps"], 0.37, delta=0.02)
+        self.assertAlmostEqual(fr["nominal_fps"], 10, delta=0.5)
+        self.assertTrue(fr["stale"])
+
     def test_freshness_few_or_missing_frames_not_stale(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertFalse(bc.freshness(self._frames(d, [b"a"] * 2), d)["stale"])

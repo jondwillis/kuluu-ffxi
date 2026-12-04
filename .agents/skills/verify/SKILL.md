@@ -355,7 +355,7 @@ For transient effects (an injected s2c 0x00D/0x00E that the server overwrites wi
 To keep injected state alive, add `--resend-every 0.5 --resend-count 6`. This repeats the line on both sides.
 When each observer injects its own remote ids, add `--kuluu-line` for the Kuluu side.
 First live run 2026-12-04 (survey-a0a0-w6): 33 to 36 fps after the send on both windows, largest gap 30 to 36 ms, on a host at load 11.
-After an in-session zone change the Kuluu window frames can freeze while fps stays high. Each window in `burst.json` has `freshness` (hashed frames, `changes`, `effective_fps`, `stale`), and the script prints `WARNING` for a stale window. Treat a stale window as no evidence, not as a static scene, unless the key-drive leg is also static.
+After an in-session zone change the Kuluu window frames can freeze while fps stays high. Each window in `burst.json` has `freshness` (hashed frames, `changes`, `nominal_fps`, `effective_fps`, `stale`). `stale` is true when at least 4 frames arrive at 5 fps or more and either no frame differs or `effective_fps` is under 25% of `nominal_fps`; the script prints `WARNING` for a stale window. Treat a stale window as no evidence, not as a static scene, unless the key-drive leg is also static.
 Add `--kuluu-keydrive PORT` (the client `FFXI_KEY_DRIVE` port) to record a second Kuluu leg named `keydrive` through `capture_keydrive.py` on the same clock (10 to 16 fps, 0.1 to 0.3 s latency). Its frames are in `DIR/keydrive`.
 Use ports and sockets you own. The helper lock allows one capture at a time. The helper is stopped on error.
 
