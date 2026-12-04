@@ -1,0 +1,32 @@
+{
+ "identity": {
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "actor": "survey-8nbt-w39",
+  "date": "2026-12-04",
+  "host": "JonathaMini8044.lan",
+  "server": "local slot 1 (LSB 73e01519, image 3177d4f6)",
+  "kuluu_commit": "d5e8de1cc7f8c127d6338fd5d326c8772594045a",
+  "kuluu_sha256": "59512f93e65ffb4cc886cfc89fa41ffcdaf074892055348a41a7eee1f1b8146b",
+  "reference": "4cb22de1 baseline, game 30261102_0",
+  "characters": "Surveythrr (reference, charid 13), Surveythrn (Kuluu, charid 14)",
+  "camera_view_live_check": "reference pitch 0 requested, achieved 0.046 (clamp 0.20-0.24 when looking up at rot 224/0); Kuluu readback within 0.005 after a second camera_view call (the first readback lags). camera_view.py works for both clients."
+ },
+ "setup_notes": [
+  "The reference session is cleared by the server when the reference client itself sends !addtime (cleared at the first !addtime in this hold, 05:20:27). Sending !addtime and !setweather from the Kuluu client kept the reference connected for every later step. Use the Kuluu agent socket for server-wide GM lines and send !pos from both. A first suny/clod capture ran against the dropped reference session (loading screen) and was discarded."
+ ],
+ "scenarios": [
+  {
+   "id": "g11-cloud-uv-30fps",
+   "member_bead": "kuluu-next-dwfc.8.6",
+   "result": "mixed",
+   "reference_and_kuluu": "La Theine (102) !pos 480 69 235 102, camera look-rot 224 pitch 0.238 requested (reference achieved 0.205, Kuluu 0.232), Vana 10:58 to 10:59 (T=11 lead 45 to 70), 10 s at 30 fps per weather (reference 28.5 fps, Kuluu about 35 fps), host load 2-3. Sky crop above the hill, no HUD, no trees: ref x115-330 y12-50 of the 640x374 half-scale frame, Kuluu x40-340 y15-80. Method: high-pass, temporal-median detrend, normalised cross-correlation within +-30x6 px, median over start frames at lags 1, 2, 4, 8 s. Reference probe: delta 2.0 (both reads), frame counter +323 and +321 in about 11 s. Sunshine (suny): reference shift (-3.7,-0.8) px/s stable from lag 1 to 8; Kuluu (-2.0,-1.0) px/s. Clouds (clod): reference (-6.0,-3.0) at lags 1 and 2 (layers mix, correlation lost at 4 s); Kuluu (-3.0,-1.5 to -2.0). Raw Kuluu/reference speed: suny 0.57, clod 0.54; at the traced focal ratio 242/350 (w90) about 0.39 and 0.37, in line with the w90 0.32-0.41. Direction: both clients move content left and slightly up in the frame (reference 12 and 27 degrees above horizontal, Kuluu 27 and 34), same sense. Layer composition: clod/suny speed ratio reference 1.76, Kuluu 1.64, within 7 percent, so both clients weight the two canopy layers alike. Frames: artifacts/survey-8nbt-w39/g11-suny/, g11-clod/. Label: synthetic provider (not LSB-produced behaviour).",
+   "verdicts": [
+    "direction matched",
+    "layer composition (clod/suny speed ratio) matched",
+    "speed ratio different, needs-fix dwfc.8.6 (existing row)"
+   ],
+   "note": "The reference session is cleared by the server when the reference client itself sends !addtime (cleared at the first !addtime in this hold, 05:20:27). Sending !addtime and !setweather from the Kuluu client kept the reference connected for every later step. Use the Kuluu agent socket for server-wide GM lines and send !pos from both. A first suny/clod capture ran against the dropped reference session (loading screen) and was discarded."
+  }
+ ],
+ "limits": []
+}
