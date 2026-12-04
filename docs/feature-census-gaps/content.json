@@ -1149,9 +1149,9 @@
     "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
-   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "needs": "kuluu-next-f6s0.27.80",
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "alias claim has no paired sample and legs ran without producing one; fixture state unknown"
+   "blocker_note": "No fixture places a Treasure Box actor and starts events 5004-5007; eligibility and expiry are retail-only server behaviour"
   },
   {
    "family": "content",
@@ -1420,9 +1420,9 @@
    "scorecard_rows": [
     "world-render: Valentione dynamic decoration (!synvalentione dyn): red lantern over the Southern San d'Oria stairs (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "needs": "kuluu-next-f6s0.27.1.1",
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "published Valentione NPCs were not visible in either client; the fixture state is unproduced"
+   "blocker_note": "Published Valentione NPC readback is open: reference lists 1 of 6 and Kuluu Tab cannot select them; rerun needs a new lock leg"
   },
   {
    "confidence": "exists",

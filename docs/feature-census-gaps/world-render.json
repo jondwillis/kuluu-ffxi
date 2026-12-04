@@ -136,9 +136,9 @@
     "world-render: Mhaura Laughing Bison ferry sign board and its name label",
     "world-render: Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana"
    ],
-   "needs": "unknown-blocker:kuluu-next-8nbt",
+   "needs": "kuluu-next-fk50.98",
    "bundle": "kuluu-next-8nbt",
-   "blocker_note": "lamps stayed unlit in both clients at the sampled times; the gating state is unidentified"
+   "blocker_note": "Kuluu draws no lit door-type streetlamp (fk50.98) and no Mhaura Bison sign (fk50.110); time-gated NPC visibility is not yet identified"
   },
   {
    "family": "world-render",
@@ -1406,9 +1406,9 @@
    "scorecard_rows": [
     "world-render: Yughott Grotto ledge pose: mist patch at the cliff base draws in both clients"
    ],
-   "needs": "unknown-blocker:kuluu-next-sgqb",
+   "needs": "kuluu-next-dwfc.5.20",
    "bundle": "kuluu-next-sgqb",
-   "blocker_note": "Kuluu does not parse 0x2C and the geyser pose is not located; the zone DAT position is unparsed"
+   "blocker_note": "Kuluu parser rejects kinds 0x23/0x2C/0x5A/0x5C; the Dangruf paired trial waits on the parser"
   },
   {
    "family": "world-render",
@@ -1503,10 +1503,10 @@
    "scorecard_rows": [
     "world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike"
    ],
-   "needs": "unknown-blocker:kuluu-next-8nbt",
+   "needs": "kuluu-next-we3d",
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
    "bundle": "kuluu-next-8nbt",
-   "blocker_note": "Yahse pose shows forest canopy in both clients; an open-sky pose is not found"
+   "blocker_note": "Yahse pose shows forest canopy in both clients; an open-sky pose is tracked by we3d"
   },
   {
    "family": "world-render",
@@ -1805,9 +1805,9 @@
     "route_rs3": "survey-rs3 2026-12-02, static. Game 30261102_0 (retail install, hashes equal build/game-installs/30261102_0); tools ffxi-dat/examples/zone-scheduler-stages.rs and zone-generators.rs; 0x2D semantics from docs/reference-citation-effects-scheduler-contracts.json (handler 0x10059C27, mode 1: emission stops, live particles play out). The w35 list is incomplete: 0x2D also sits in zones 3, 10, 16, 18, 20, 22, 34, 38, 95, 133, 189, 205, 274-277 and 281. The xi-trial and xi-survey baselines both hold 4739 npc_list rows and none for zones 10, 16, 34 or 281, so every starter NPC below needs a lock-server row (all four zones are hosted there). Candidates, ranked by how easily the tail is seen and timed: (1) Promyvion-Holla (16) memory stream _0g1 closing. Model DAT 116 ROM3/0/15.DAT sha 51189598ecf3855fdc801afa0e8a2b05700fcc73e2c1b836fa97e68f31f21663. Starter: s2c 0x00E door animation 9 (CloseDoor) after 8 (OpenDoor); in LSB promyvion.lua a receptacle death calls portal:openDoor(180). NPC: index 302, npcid 16843054 (0x0101012E), inferred from the 11 client names warp_01..warp_11 (ROM3/2/126.DAT sha b3b7e3a8c14e4e4da641ee98dab12817f97f533f81bc070b71b287b917afd317) against the 11 door directories _0g1.._0gb and LSB GetFirstID('_0g1'). /d_ho/door/_0g1/open runs 0x03 ws0s at delay 50; ws0s starts se01 (setup kind 0x3D, a sound), mar1 and kra1, then krb1 and 0x03 lph1 at frame 80; lph1 loops lpa1-5 (tama 70, sen2/sen1 60, nuzu 100, nsen 70 and mawa 300 frames). /d_ho/door/_0g1/clos runs 0x03 wk0s at 0 and 0x03 wk01 at 2. wk0s (13 stages), frame 0: 0x1E se01; 0x2D mar1, krb1, kra1, mawa; 0x5F lpa5..lpa1; then 0x02 se02 (sound) at delay 50. The generators are entity-relative (offset 0, -0.44..-2.91, 0), so the stream draws at the NPC position. No fade and no camera change. (2) Grand Palace of Hu'Xzoi (34) event 120 of Ebon Panel 0x0102219B (index 411). Model DAT 134 ROM3/0/33.DAT sha ec377a9423bd812edaa4a25e4093e2c6176e7128bccb1c6303b39728a13d4479; event DAT 5854 ROM3/0/100.DAT sha e5aee76995714d1704c66923eedc0fab38006bad2772c7b5e8e509ee8b487f71. 27 ops, no branch or parameter; every MAPSCHEDULOR actor is 0x7FFFFFF8. Timeline (WAIT 60 per s): 0 s 0x45 fdo1; 1 s 0x38, 0x45 tow1 (camera) and fdi1; 3 s 0x2D s150 and 1con; 6 s 2sen; 7 s 3kir; 13 s fdo1; 14 s modo; 18 s 0x52 tow1, 0x46 DEFCAMERA, fdi1, end. /d_si/effe/soci/modo frame 0: 0x2D kir8..kir1 and seh3..seh1; frame 60: 0x5F sen2, kir2, kir1 and 0x2D seh4; 0x5F sen1 at 80 and cns1 at 170. The generators are world-anchored near (420, -2.6..-5.7, 700). Limit: modo fires 1 s after fdo1 starts its 1 s fade to black, so the stop is hidden; only the residue at the 18 s fade-in shows. (3) The Shrouded Maw (10) /d_ga/effe/evig/s2de, model DAT 110 ROM3/0/9.DAT sha 8cbd6a31f4ff56387f6e1c5f4502d25d36bbc49fc56d262f8385a58c4802db38: frame 0 0x5F lop6 and 0x2D dem3. lop6 auto-starts at zone load and emits dem3 (mesh une2 at 280, 4, 359.1) every 400 frames, so dem3 is live outside any event. Starters (event DAT 5830 ROM3/0/76.DAT sha 78654703d169b05feb054d4f1ee3e3eb5d7dd33401802d5cfe63db68029fc2c7): event 3 of actor 0x0100A06C (index 108) and event 32000 of the zone block 0x7FFFFFF0. s2de fires mid-cutscene under camera db23 with several cutscene actors; the 32000 branch parameters are unresolved. Rejected: Leafallia (281) c1of (event 3 of 0x0111901F, 2075 ops); 293 3tof, 278 d0of, 95/115 com1 and 223-225 tobi (no starter); doors in 205 and 133/189/274-277 (several stops per routine, doors unchecked). No haze (distortion field) target was identified; all three candidates stop particle generators. Staging for (1), lock server: `python3 scripts/synthetic_provider.py lock acquire --note kuluu-next-dwfc.4.9`; insert npc_list row 16843054 named _0g1 with a door look (look size 2, door id _0g1 at 0x00E body 0x30), status 0, animation 9; restart the map. Place both lock characters on open floor in zone 16. Move the NPC 6 yalms ahead with `!exec GetNPCByID(16843054):setPos(player:getXPos(), player:getYPos(), player:getZPos() + 6)` and face it with a level camera. Fallback: `synthetic_provider.py render` a 0x00E door fixture for index 302 with animation 8, then 9. Ordered inputs: (a) a baseline-profile reference and Kuluu (--menu-profile baseline, saved graphics with matched settings) idle in view of the NPC; (b) at t0 `!exec GetNPCByID(16843054):openDoor(20)`; (c) wait 20 s, then the server sends animation 9; (d) burst-capture 30 fps from t0+19 s to t0+27 s in both clients, with packet-log times of both 0x00E; (e) `lock release`. Expected reference: after animation 8, the swirl appears 50 frames (0.83 s) later, krb1 and the loop bursts 80 frames after that. From the animation 9 frame no new maru/eis2 particle spawns; live particles finish their life (no hard cut); no loop burst starts; close sound se02 plays at +0.83 s. Expected Kuluu (static, kuluu-render/src/zone_doors.rs door_dirs at 51353ebb): only the direct-child Schedulers of _0g1 load (open, clos, into, intc). ws0s, wk0s, wk01 and the generators sit in the nested snwg directory and do not resolve. So Kuluu draws no swirl on open and shows no change on close. Reason class: needs-fix (door sub-directory routine and generator resolution); confirm by the trial. After that fix, Kuluu stop_generator (kuluu-render/src/particle_sim.rs) also lets live particles play out, so the expected tail matches. Staging for (2): npc_list row 16917915 Ebon_Panel near (420, -5.18, 700) plus overlay scripts/zones/Grand_Palace_of_HuXzoi/npcs/Ebon_Panel.lua whose onTrigger calls player:startEvent(120); stand at (420, -5.2, 690) facing +Z; trigger the panel in each client and capture 0-20 s. Expected reference: effects build from 3 s to 13 s under tow1, black from 14 s to 18 s, then residue only. Kuluu resolves the MAPSCHEDULOR keys in file 134 with the same stop semantics; with the panel present, the missing actor gate (dwfc.3.11) is not exercised. Open: what wk01 does (the _0g1/wg01 light f010 sits at -280, -3, 280); the retail positions of _0g1 and the Ebon Panel, which neither database holds."
    },
    "residual_of": "world-render: Effect dampen (0x1E) versus stop (0x2D) on a live generator or haze field",
-   "needs": "unknown-blocker:kuluu-next-sgqb",
+   "needs": "kuluu-next-dwfc.4.17",
    "bundle": "kuluu-next-sgqb",
-   "blocker_note": "no zone routine ending with 0x2D is isolated"
+   "blocker_note": "Kuluu resolves no door sub-directory scheduler routine for the Promyvion-Holla _0g1 close; the fixture dwfc.4.16 exists"
   },
   {
    "family": "world-render",

@@ -477,10 +477,10 @@
    "confidence": "exists",
    "state": "open: residual of 2026-12-03 survey-5ef9-w1 (highlight frames unusable: cursor drift; one character per side)",
    "residual_of": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
-   "needs": "unknown-blocker:kuluu-next-jo28",
+   "needs": "kuluu-next-f6s0.64",
    "reachability": "synthetic-provider: fixture master-level-highlight-0x061; reference cursor skips disabled rows, so check the focused row in each frame",
    "bundle": "kuluu-next-jo28",
-   "blocker_note": "highlight frames were unusable twice (cursor drift, one character per side); cause not identified"
+   "blocker_note": "Kuluu opens no Master Levels window (f6s0.64), and the reference cursor skips disabled rows, so the focused-row check has no Kuluu side"
   },
   {
    "family": "status",

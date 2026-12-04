@@ -136,17 +136,17 @@
   },
   {
    "gap": "content: Adoulin notorious monsters: reward-box eligibility, opening and expiry",
-   "from_needs": "kuluu-next-9mxi",
-   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "from_needs": "unknown-blocker:kuluu-next-9mxi",
+   "needs": "kuluu-next-f6s0.27.80",
    "bundle": "kuluu-next-9mxi",
-   "reason": "alias claim has no paired sample and legs ran without producing one; fixture state unknown"
+   "reason": "No fixture places a Treasure Box actor and starts events 5004-5007; eligibility and expiry are retail-only server behaviour"
   },
   {
    "gap": "content: Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
-   "from_needs": "kuluu-next-9mxi",
-   "needs": "unknown-blocker:kuluu-next-9mxi",
+   "from_needs": "unknown-blocker:kuluu-next-9mxi",
+   "needs": "kuluu-next-f6s0.27.1.1",
    "bundle": "kuluu-next-9mxi",
-   "reason": "published Valentione NPCs were not visible in either client; the fixture state is unproduced"
+   "reason": "Published Valentione NPC readback is open: reference lists 1 of 6 and Kuluu Tab cannot select them; rerun needs a new lock leg"
   },
   {
    "gap": "content: Besieged 0x05F night music slot switches the Al Zahbi track during the Vana'diel night period",
@@ -192,10 +192,10 @@
   },
   {
    "gap": "status: Status > Master Levels: highlight-0x061 variant with a party of two, focused row checked per frame",
-   "from_needs": "kuluu-next-jo28",
-   "needs": "unknown-blocker:kuluu-next-jo28",
+   "from_needs": "unknown-blocker:kuluu-next-jo28",
+   "needs": "kuluu-next-f6s0.64",
    "bundle": "kuluu-next-jo28",
-   "reason": "highlight frames were unusable twice (cursor drift, one character per side); cause not identified"
+   "reason": "Kuluu opens no Master Levels window (f6s0.64), and the reference cursor skips disabled rows, so the focused-row check has no Kuluu side"
   },
   {
    "gap": "status: Network indicator: percentage reset on a zone-line walk",
@@ -213,10 +213,10 @@
   },
   {
    "gap": "world-render: Clock-controlled NPCs and props appear by Vana'diel time",
-   "from_needs": "kuluu-next-8nbt",
-   "needs": "unknown-blocker:kuluu-next-8nbt",
+   "from_needs": "unknown-blocker:kuluu-next-8nbt",
+   "needs": "kuluu-next-fk50.98",
    "bundle": "kuluu-next-8nbt",
-   "reason": "lamps stayed unlit in both clients at the sampled times; the gating state is unidentified"
+   "reason": "Kuluu draws no lit door-type streetlamp (fk50.98) and no Mhaura Bison sign (fk50.110); time-gated NPC visibility is not yet identified"
   },
   {
    "gap": "world-render: Monster-family animation coverage beyond the sampled actors, bomb and buta: ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
@@ -241,17 +241,17 @@
   },
   {
    "gap": "world-render: Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)",
-   "from_needs": "kuluu-next-sgqb",
-   "needs": "unknown-blocker:kuluu-next-sgqb",
+   "from_needs": "unknown-blocker:kuluu-next-sgqb",
+   "needs": "kuluu-next-dwfc.5.20",
    "bundle": "kuluu-next-sgqb",
-   "reason": "Kuluu does not parse 0x2C and the geyser pose is not located; the zone DAT position is unparsed"
+   "reason": "Kuluu parser rejects kinds 0x23/0x2C/0x5A/0x5C; the Dangruf paired trial waits on the parser"
   },
   {
    "gap": "world-render: Batched 0x56 ambient cloud with a sec3 0x2C factor (ROM9/0/7.DAT mos1)",
-   "from_needs": "kuluu-next-8nbt",
-   "needs": "unknown-blocker:kuluu-next-8nbt",
+   "from_needs": "unknown-blocker:kuluu-next-8nbt",
+   "needs": "kuluu-next-we3d",
    "bundle": "kuluu-next-8nbt",
-   "reason": "Yahse pose shows forest canopy in both clients; an open-sky pose is not found"
+   "reason": "Yahse pose shows forest canopy in both clients; an open-sky pose is tracked by we3d"
   },
   {
    "gap": "world-render: Weather table 2 selection (fin1..dar1) per zone",
@@ -262,10 +262,10 @@
   },
   {
    "gap": "world-render: Effect stop (0x2D) on a live generator or haze field",
-   "from_needs": "kuluu-next-sgqb",
-   "needs": "unknown-blocker:kuluu-next-sgqb",
+   "from_needs": "unknown-blocker:kuluu-next-sgqb",
+   "needs": "kuluu-next-dwfc.4.17",
    "bundle": "kuluu-next-sgqb",
-   "reason": "no zone routine ending with 0x2D is isolated"
+   "reason": "Kuluu resolves no door sub-directory scheduler routine for the Promyvion-Holla _0g1 close; the fixture dwfc.4.16 exists"
   },
   {
    "gap": "world-render: Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw",
