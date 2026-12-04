@@ -12618,7 +12618,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "scored 2026-12-04 (survey-a0a0-w14): bomb paired across engaged-hold pose, melee and Berserk action in one local hold; the remaining families are the residual gap",
+   "state": "scored 2026-12-04 (survey-a0a0-w14): bomb and buta paired across engaged-hold pose, melee and Berserk action in one local hold; the remaining families are the residual gap | buta (model and engaged-hold pose) paired 2026-12-04 (survey-obdg2-w18)",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster families: idle, walk, attack and special-move animations",
    "related_rows": [
@@ -12670,7 +12670,8 @@
    },
    "scorecard_rows": [
     "world-render: Monster family bomb (West Ronfaure Bomb 17187061): model and engaged-hold pose",
-    "world-render: Monster family bomb: Berserk gain (mobskill 510) status tint on the mob"
+    "world-render: Monster family bomb: Berserk gain (mobskill 510) status tint on the mob",
+    "world-render: Monster family buta (West Ronfaure Calf [Herd2] 17187350): model and engaged-hold pose"
    ],
    "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7."
   },
@@ -12680,9 +12681,9 @@
    "owner_bead": "kuluu-next-w7r7",
    "priority": 1,
    "confidence": "exists",
-   "scenario": "Monster-family animation coverage beyond the sampled actors and bomb: buta, ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
+   "scenario": "Monster-family animation coverage beyond the sampled actors, bomb and buta: ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "open: residual 2026-12-04 (survey-a0a0-w14); bomb paired. Recipe verified: !mobhere ID, then hold with NO_MOVE+setUnkillable+updateEnmity, then setPos with five arguments (x,y,z,rot,zone). Ding Bats 17187235 also answers mobhere. Unheld mobs drift away.",
+   "state": "open: residual 2026-12-04 (survey-obdg2-w18); bomb and buta (model and engaged-hold pose) paired. buta melee and locomotion animation, ahriman, yagudo, evil weapon and antlion not run in w18 (budget); recipe in runsheet sections 8 and 9.",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster-family animation coverage beyond the sampled actors",
    "related_rows": [
@@ -12691,7 +12692,7 @@
     "world-render: Monster families (crab, sheep and wasp): walk, attack and special-move animations",
     "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations"
    ],
-   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w18.json",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: spawn families with !spawnmob",
