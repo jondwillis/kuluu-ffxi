@@ -1,0 +1,13 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "bead": "kuluu-next-bauw",
+ "runsheet": "docs/lock-bundle-ak76-runsheet-20261204-w69.md",
+ "actor": "survey-a0a0-w71",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local server slot 1, zone 234 (Surveyref charid 9 reference, Surveynat charid 10 Kuluu, both gm 5, accounts svref1111 and svnat1111)",
+ "identities": "reference pin 4cb22de1 baseline, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline. Frames build/w71 (git-ignored).",
+ "run": "Base 0x037 captured by the reference packet tap after setNewPlayer(true) (96 bytes). Fixture header-icon-0x037-self-t7 rendered with --base capture and --set 0x24:u32=9 (reference) and 10 (Kuluu). Self targeted by /target <me> (reference) and /target Surveynat (Kuluu). Frames at t7a before inject, t7b 0.8 s after inject, t7c 2 s later.",
+ "result": "Target header glyph is the red '?' in all three frames in both clients. The injected pkt 0x2C b31 plus pkt 0x38 b3 changes no visible glyph in either client. Layout same: glyph above the right end of the header.",
+ "note": "Kuluu self name was white in t7a and blue in t7b/t7c; the reference was blue throughout. The reference had received a setNewPlayer 0x037 before t7a and Kuluu had not, so the order is confounded and is not scored.",
+ "not_run": ["gap 895 rules B and C (no fixtures)", "gap 897 (needs scripts/fault_proxy.py and a client relaunch, not screenshot-only)", "D1 7F 93 string (scored earlier)"]
+}
