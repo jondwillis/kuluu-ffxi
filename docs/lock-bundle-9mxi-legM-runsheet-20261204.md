@@ -18,3 +18,9 @@ Open gaps of this bundle that leg M does not run (no fixture or other legs): "Od
 | 4 | 230, `gobbie-mystrix-presets-4000-4014`, actor 17719641 index 345 | `!pos 106 4 53.5 230` twice; synS 7; Talk by agent action; Return through lines; screenshot after the continue marker in both | both lines of the full-inventory text, line mode | Gobbie preset 7 second line |
 
 Selectors reset on a zone change. Stop at the first fixture failure and record it.
+
+## Result (survey-a0a0-w72, 2026-12-04, local slot 2)
+
+Members 2 to 4 ran, plus buy-all on synS 1 and 2. Observations: the `continuation` entry in [the observations file](lock-bundle-9mxi-legM-paired-observations-20261204.json).
+synS 3, 4 and 5 and both buy-all rows match. synS 6 matches except the item-name span (kuluu-next-ytaq). Gobbie preset 7 differs: Kuluu prints `the ..` and does not indent the second line (kuluu-next-0kt5).
+Harness note: after an event ends, the next Talk often reads synS as 0. End the event, wait 3 s, re-set synS, then Talk again.

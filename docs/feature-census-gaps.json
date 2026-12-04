@@ -10992,12 +10992,14 @@
    "priority": 3,
    "confidence": "exists",
    "residual_of": "npc: Gobbie Mystery Box: trade items for tally and redeem a dial key",
-   "state": "open: w38 and w41 both saw the Kuluu second line differ or not appear; which text Kuluu prints was not recorded. Recapture both clients after the continue marker.",
+   "state": "scored 2026-12-04 survey-a0a0-w72 (local slot 2, docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): different, needs-fix kuluu-next-0kt5; Kuluu prints 'the ..' and does not indent the second line. Earlier: open: w38 and w41 both saw the Kuluu second line differ or not appear; which text Kuluu prints was not recorded. Recapture both clients after the continue marker.",
    "reachability": "lock server event overlay gobbie-mystrix-presets-4000-4014, synS 7, !pos 106 4 53.5 230; talk with agent action id/index (Tab does not select Mystrix)",
-   "needs": "kuluu-next-9mxi",
    "triage": {
     "fixture_group": "lock-event-overlay"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Gobbie Mystrix talk preset 7 (event 4002): inventory-full second line"
+   ]
   },
   {
    "family": "npc",
@@ -16275,15 +16277,20 @@
    "existing_row": null,
    "residual_of": "npc: Greyson: A.M.A.N. Trove orb and voucher exchange",
    "reachability": "Reachable on the lock server through fixture greyson-talk-20082-20085 presets synS 1-6 (event 20084 p0 vouchers held, p1 vouchers bought this month, p2 gil; event 20085 p0 total). Param table: docs/aman-trove-research-20261202.md 'Greyson event parameters' (kuluu-next-f6s0.27.22.3). A lock hold in bundle kuluu-next-9mxi runs the pair.",
-   "state": "partial: survey-a0a0-w67 2026-12-04 (docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): synS 1 menu, orb list, Mars confirm, Mars Yes and Purchasing Sure lines matched; synS 2 Venus short refusal text matched, item-name span differs (kuluu-next-ytaq). Unrun: synS 3 to 6 (month limit, gil short, carry limit, 20085 total) and buy-all. Earlier: open: needs lock bundle kuluu-next-9mxi 2026-12-03 (survey-5ef9-w29); params decoded and presets added, no paired observation yet. | open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
-   "needs": "kuluu-next-9mxi",
+   "state": "scored 2026-12-04 survey-a0a0-w72 (local slot 2, docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): synS 1-6 and buy-all paired; matched except the item-name span, needs-fix kuluu-next-ytaq. Earlier: partial: survey-a0a0-w67 2026-12-04 (docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): synS 1 menu, orb list, Mars confirm, Mars Yes and Purchasing Sure lines matched; synS 2 Venus short refusal text matched, item-name span differs (kuluu-next-ytaq). Unrun: synS 3 to 6 (month limit, gil short, carry limit, 20085 total) and buy-all. Earlier: open: needs lock bundle kuluu-next-9mxi 2026-12-03 (survey-5ef9-w29); params decoded and presets added, no paired observation yet. | open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "event-overlay",
     "reachable_on_xi_trial": "no: the event overlay mounts on the lock server; presets synS 1-6 landed (kuluu-next-f6s0.27.22.3)",
     "staging": "Synthetic event 20082 to 20085 with exchange params; compare menu rows and replies.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Greyson synS 3 (p0 3, p1 5): Mars orb refusal and both purchase rows give the month-limit text",
+    "npc: Greyson synS 4 (p0 0, p1 2, gil 50000): buy one and buy all give 'you don't have enough money'",
+    "npc: Greyson synS 5 (p0 9999): buy one and buy all give the carry-limit line",
+    "npc: Greyson synS 6 (event 20085 p0 12): total-vouchers line"
+   ]
   },
   {
    "family": "status",
