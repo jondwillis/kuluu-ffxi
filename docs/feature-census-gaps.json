@@ -3959,7 +3959,8 @@
     "survey_2026_12_01_xh": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
     "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
     "static_triage_2026_12_01": "case a. The client decides spam itself. s2c 0x017 handler 0x100e37a0 sends kinds 1, 0x1A, 0x22 and 0x23 to matcher 0x100da5e0 when config 0xCE is 1 (drop) or 2 (replace with category 9 message 0x159). The matcher compares sender and text with the local files prohibited.txt and allowed.txt. No Attr bit marks spam; Tell (kind 3) is never matched. Recipe (lock server, bundle kuluu-next-ak76): 1) put prohibited.txt with the token kuluuspamprobe in the client user-data folder; 2) set the Shout/Yell spam row to 1 and read it back; 3) inject chat-shout-control, chat-shout-spam-rule-match, chat-tell-spam-rule-match; 4) repeat with the row at 2 and at 0. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
-    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved.",
+    "survey_2026_12_03_w59": "Reference half done: toggling both spam rows ON and closing the page changes chatfilters_2 by +6144 (word bits 11/12). Kuluu half not run. Suppression of flagged spam still needs a flag source. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json"
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only.",
    "scorecard_rows": [
@@ -20631,7 +20632,8 @@
    "triage": {
     "fixture_group": "config-pages",
     "provider": "reachable",
-    "discovered": "2026-12-03 survey-19ec-al1 (split)"
+    "discovered": "2026-12-03 survey-19ec-al1 (split)",
+    "survey_2026_12_03_w59": "Reference half done: fresh baseline launch shows Party Icon Display ON. Kuluu half not run (host overload, kernel panic). Needs: Kuluu fresh-profile reading. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json"
    }
   },
   {
