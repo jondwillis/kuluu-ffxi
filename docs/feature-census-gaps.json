@@ -13847,15 +13847,17 @@
    "basis": "Residual after survey-5ef9-w46 paired the Aug part on the Auction card 2026-12-03.",
    "existing_row": null,
    "residual_of": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
-   "reachability": "Tmp needs a temporary-container item; no durable staging route found (research says the five cards never pass container 3), so it needs a GM route such as addTempItem or stays static.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w46); Tmp not staged.",
+   "reachability": "Not reachable by design on these surfaces. A GM route exists (!addtempitem, paired on the Items window by zdd.58), but the Shop sell, Auction sell, Delivery send, Check and Equipment lists read inventory, equipment or remote-equipment rows, not the temporary container.",
+   "state": "excluded 2026-12-04",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "unknown",
     "staging": "Temporary item via GM; no durable route.",
     "triaged": "survey-5ef9-w27 2026-12-03"
-   }
+   },
+   "reason": "Static research (docs/item-badge-research-20261202.md, 0x1013f600 section and delivery notes): the Tmp mode is set only when the detail window carries container 3. The five cards pass container byte 0 or an equipment slot, so Tmp never applies on them. The Tmp badge itself is paired on the Items card (scorecard row 'Temporary items listed first in the Items window with the Tmp badge'). Not live-observed on the five cards (survey-5ef9-w82 chose the static conclusion rather than a GM staging trial).",
+   "evidence": "docs/delivery-paired-observations-survey-5ef9-w82-20261204.json"
   },
   {
    "family": "delivery",
@@ -19227,7 +19229,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-04 (survey-5ef9-w80): reference first use, used-code refusal (FFXI-3316) and expired refusal (FFXI-3317) observed on xi-trial; Kuluu has no pass field, so three missing needs-fix rows owned by kuluu-next-7m8.27.1.1. Observations: docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json",
    "reason": "Create a character with an issued pass on both clients and record that a second use is refused.",
    "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection",
    "triage": {
@@ -19238,7 +19240,12 @@
     "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
     "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 699. Recipe gwp-onetime-nopass (w22) plus a character-less disposable account (accounts INSERT as in scripts/provision_trial_pair.py clone_sql, no chars row). Stage a char_world_passes row, create a character with the code in both clients, retry with a second account. xi-trial; lobby limits may need bundle 2xn8. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "Create Character: a valid unused Gold World Pass is typed at the pass stage, accepted at registration and bound to the new character",
+    "Create Character: a used Gold World Pass is refused with FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
+    "Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'"
+   ]
   },
   {
    "family": "npc",
