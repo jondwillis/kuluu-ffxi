@@ -479,3 +479,43 @@ Recommendations (no Bead created):
 
 Split into two holds when a 6 h lock is not free. Hold A (about 182 min): P0, Z1, Z2, Z3, Z4, Z5 (gaps 570, 619, 431, 471, 586, 734, 411, 562), P9. Hold B (about 210 min with Z8): P0, Z6, Z7, Z9, Z10, Z11, Z12, Z8, P9 (gaps 394, 555, 467, 468, 151, 519, 572, 556). Each hold runs its own P0 and P9.
 Priority when time runs short (Kuluu leg runs, evidence new): Z5 Venture Roll, Z1 Erudite and Valentine, Z10, Z11 Michaela, Z9, Z3, Z4. Drop first: Z2, Z8, CB1, T1.
+
+## 10. Refresh 2026-12-04 (survey-runsheet-w4, file-only; no client, lease or lock used)
+
+This section overrides section 1 indices and section 3 server steps. Blocks Z1 to Z12 and the GM lines stay as written.
+Gap indices below are positions on 2026-12-04. Re-derive them by scenario text.
+
+Server. Run the bundle on its own local server, not on `server:lock`:
+
+1. `python3 scripts/host_capacity.py` (a free paired slot) and `uptime`. Then `python3 scripts/synthetic_provider.py local any lock acquire --ttl 6h --note kuluu-next-9mxi`.
+   Acquire stages every registry overlay itself, so the overlays are mounted at start. Read the printed slot and `--server-ports` values.
+   The sheet's `lock acquire`, `docker compose -p xi-survey restart map` and `xi-survey` container names become `local N ...` and `xi-local-N`.
+2. Replace each `synthetic_provider.py place|sql|creds|inject-command` with `synthetic_provider.py local N place|sql|creds|inject-command`.
+3. Release: `python3 scripts/synthetic_provider.py local N lock release`. Fallback only when no host has a free slot: `lock acquire` on the shared lock.
+4. Record `local server`, slot and host with the evidence, beside the synthetic label.
+
+Open gaps that name this bundle in `needs` (14), with the sheet block that runs each:
+
+| Idx | Scenario (exact) | Block | Note |
+| --- | --- | --- | --- |
+| 151 | National Chocobo Races: registration, Official Race and Private Race | Z11 | events 421 to 429, 450 unrun; leg blocked as in section 7 |
+| 398 | Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray | Z6 | Amplifier use and line 7259 unrun (zone 298 instance; no provider, record not producible) |
+| 436 | Gobbie Mystrix talk preset 7: inventory-full second line | Z1 G1 | recapture both clients after the continue marker and record the Kuluu text |
+| 472 | Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards | Z9 | Affi, gfRefuse 2, rdS 1 and Currencies 2 unrun (mixed2 w56 note) |
+| 473 | Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation | Z10 | Kuluu leg needs `n2df.17` |
+| 476 | Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending | Z2, plus new leg Z2b | Z2 Keturah menus are scored. The field fixture `hotcold-field-jugner-901` now exists (zone 104, event 901, dig lines 8647-8657). Section 7 item "overlay is menus only" is obsolete. Run it in Z2b: `!zone 104` after Z2 |
+| 524 | Chocobo Racing: combine same-type race trophies into one display | Z11 | `michaela-trophy-trade-staging`; steps in `docs/lock-fixtures-survey-5ef9-w13-20261203.md` section 3 |
+| 562 | Orvail Box Key: purchase and one-per-hour refusal | Z7 | purchase paired; run the refusal only |
+| 563 | Adoulin notorious monsters: reward-box eligibility, opening and expiry | Z8 (tier B) | server rule, record `unpaired (not producible)` for eligibility and expiry |
+| 579 | Mog Cowboy: exchange bovine brands for rewards | Z12 | prize selection and award not producible; actor 17187573 is an ordinary Moogle |
+| 593 | Ancestry Moogle: inspect equipment affected by a gender change | Z3 | item list 12258 to 12261 needs the list reply; trade-flow part (891) is scored |
+| 615 | Greyson: voucher and orb exchange menu with non-zero event params | Z5 | section 7 flag is obsolete: `greyson-talk-20082-20085` has presets synS 1-6 (event 20084 p0 held, p1 bought this month, p2 gil; 20085 p0 total). Param table `docs/aman-trove-research-20261202.md` |
+| 626 | Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them | Z1 | decorations scored (w41). Published NPCs were not visible from -150,-2,60. Use `!synvalentione on` then `dyn`; recapture. Fixture `valentione-spawn-230` is source-derived |
+| 894 | Stinknix: Celestite event 20071 (synS 2) in Kuluu | Z5 | long cutscene; end with agent `end_event` in Kuluu and repeated `!pos` in the reference |
+
+Scored since the sheet: 326 title NPC, 415 Venture Roll (was 411), 569 Stinknix stock (was 562), 577 Erudite (was 570; residual on `f6s0.28.17`: list layout only), 743 Smithy (was 734; Kuluu step 2 query frame unrun), 891 Ancestry trade flow. Strike them.
+Gap 394 is now index 398. Its owner `f6s0.27.10` and the Rabao fixture stay in Z6. Gap 399 (Odyssey amplifier qualification) moved to `needs kuluu-next-jo28`.
+
+Checker `python3 scripts/runsheet_check.py docs/lock-bundle-9mxi-runsheet-20261203.md kuluu-next-9mxi` (paths, Bead ids, registry fixtures, overlay files, open census gaps by text), run 2026-12-04: all 14 open gaps quoted;
+all 56 registry fixtures with `lock_bundle` 9mxi have their overlay files; every Bead named exists. Two citations the checker flags are not errors: `mixed2-w38-796-536-409-791-792` is a lock note, not a fixture, and `scripts/zones/Rabao/npcs/qm5.lua` is a mount path. No `luac` on this host: run `luac -p` over the overlay files on a host that has it before the hold.
+Fixture `smithy-moogle-talk-1057` carries `lock_bundle` `kuluu-next-57fz` while gap 743 needs this bundle. It is scored; no action.

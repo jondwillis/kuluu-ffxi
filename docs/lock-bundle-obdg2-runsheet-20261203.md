@@ -215,3 +215,44 @@ Scan of `docs/feature-census-gaps.json` (open and partial rows). xi-trial has no
 
 Other mob-related rows in the census (monster death, `/check`, claim colour, battle music, nameplate colours, mob casts, enmity lines) are scored; they stay with their scores.
 Index 475 (M1) and 673 (M2) are the two rows this bundle serves.
+
+## 7. Refresh 2026-12-04 (survey-runsheet-w4, file-only; no client, lease or lock used)
+
+Server. Replace section 1 steps 3 to 6 and section 5 step 4 with a local server:
+
+1. `python3 scripts/host_capacity.py` and `uptime` (load under 6). Lease the pair, a reference port and a key-drive port.
+2. `python3 scripts/synthetic_provider.py local any lock acquire --ttl 4h --note kuluu-next-obdg.2`. Read the printed slot and `--server-ports`; slot N adds 10 x N to each port.
+   Launch the reference with `--server-ports <auth>,<data>,<view>` and Kuluu with the same list plus the search port, as the acquire prints them.
+3. Credentials: `python3 scripts/synthetic_provider.py local N creds <login>.json build/synthetic-provider/creds/{ref,nat}.json`.
+4. The database check in step 5 runs against `xi-local-N-database-1`, not `xi-survey-database-1`. Zone 100 `mob_spawn_points` is still empty on the baseline.
+5. Release: `local N lock release`. Fallback only when no host has a free slot: `lock acquire` on the shared lock.
+
+Members. Section 6 is out of date. Census gaps that name this bundle in `needs` (9), by scenario text:
+
+| Idx | Scenario (exact) | Owner | Step here |
+| --- | --- | --- | --- |
+| 503 | Monster-family animation coverage beyond the sampled actors | `w7r7` | section 2, the family steps (M1) |
+| 673 | not a `needs` row; swing timing `dwfc.4.15` | `dwfc.4.15` | section 3 (M2) |
+| 221 | Config > Misc. 3: Weapon Effect ON/OFF during weapon-skill action visuals (Fast Blade with a glowing weapon) | `vxne.6.5` | W1 below |
+| 826 | Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw | `fk50.31` | W2 below |
+| 815 | Breakga (spell 365) effect, cast by a monster | `dwfc.4.7` | W3 below |
+| 811 | Locked-on analog stick travel at 150 degrees and its mirror in open ground | `dwfc.7.1` | W4 below |
+| 840 | Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters | `1yjl.20` | W5 below (held mob `ktv1`) |
+| 869 | Config > Chat Filters: chatfilters_1 bits 0-1 suppression of others' melee lines | `1yjl.20` | W5 |
+| 870 | Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights) | `1yjl.76` | W5 |
+| 871 | Config > Log Window 1/2 routing of For Self resist rows | `vxne.47` | W5 |
+
+Section 6 rows 784 and 786 said "No" because South Gustaberg hornets worked. They flew out of range in w42, so the held West Ronfaure mob replaces them (`kuluu-next-ktv1`, `docs/two-client-social-fixtures-20261203.md` F1).
+Section 6 rows 769, 214 and 760 are now the census gaps 826, 221 and 815. Gap 815 keeps `needs obdg.2`: a monster caster is the only route, because the ak76 injected 0x028 used an NPC and the reference drew nothing.
+
+Steps added after the family steps. All use the held mob at the recipe spot (section 2 steps 1 to 3) and the section 2 camera and capture rules.
+
+- W1 (221). Equip a relic or empyrean weapon with `!additem`. Config > Misc. 3 Weapon Effect ON. Engage the held mob, use Fast Blade from the weapon-skill menu once TP is 1000 or more (melee to build TP; `!mobskill` is for mobs only). Burst-capture 6 s at 30 fps in both clients. Set Weapon Effect OFF and repeat. Restore the option.
+- W2 (826). Held mob 6 yalms ahead. Cast Slow, Silence, Paralyze and Bind from the character with `!changejob BLM 99` (record any spell the job does not know). One burst per spell per client, with the draw log in the reference.
+- W3 (815). `!exec GetMobByID(ID):castSpell(365, player)` on a spawned mob that has a spell list. A failed cast returns the row to `ak76`. Record the mob id and the lines.
+- W4 (811). Needs a held mob to lock on to. Reference launched with the virtual gamepad build (`--virtual-gamepad --controller-trial-seed`, root `/Users/jon/src/xi-ref-vpad`, verified by `lg9.18.7`). Start 6 yalms from any wall, lock on, hold the stick at 150 and -150 degrees from facing for 1.0 s in both clients.
+- W5 (840, 869, 870, 871). Run the F1 recipe lines of the fixtures document: `!mobskill 309` Spore and `308` Frogkick, 60 s per toggle, one chat-filter or log-row toggle at a time (staging text in each gap's `triage.staging_w48`). Lot results: party both characters, then `!exec player:addTreasure(4096)`. Resist rows need the chat-line-windows reference build `/Volumes/Kuluu/src/xi-ref-chatwin` (commit 813fd32, F2).
+
+Also the earlier hold-level note: run `kuluu-next-ktv1` first. Its acceptance (mob held in reach for 60 s) gates W1 to W5. When the map server crashes, move on and record the cause (pitfall 10).
+
+Checker `scripts/runsheet_check.py docs/lock-bundle-obdg2-runsheet-20261203.md kuluu-next-obdg.2`, 2026-12-04: every Bead exists. The sheet cites `artifacts/survey-8409-d/howl/observer.lua` as a pattern. That file is not in Git (artifacts stay out of Git), so a worker must rebuild the per-frame observer from the Howling evidence in `docs/` or recapture it on the host that holds it.

@@ -5485,7 +5485,7 @@
     "content: Reive Momentum gauge after a 0x075 progress row"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; momentum lines are zone text (Ceizak ROM9/5/106.DAT 7194-7219). No reive s2c handler and no gauge layout exist in build 30261102_0, so the gauge has no reference counterpart.",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-f6s0.27.62"
   },
   {
    "family": "content",
@@ -9856,7 +9856,7 @@
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Sheol zone text 7259 and Rabao event menus 12208/12239.",
    "observation_2026_12_02": "zz79 static (docs/retail-only-candidates-research-zz79-20261202.md (zz79, 86463b06)): not retail-only. Text is Gaol overlay 68536 id 7259 with Choice1 and Item0 (6608 Moogle Amp.); same instance route with overlay_id 1025 (bundle kuluu-next-4y3c). Retail-only part after the text trial: the three-battle counter and the enhanced item id.",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-jo28"
   },
   {
    "family": "craft",
