@@ -2567,6 +2567,15 @@
    "reason_class": "needs-fix",
    "reason": "Silver Knife sd03 lamps by live-element census: reference drops 77 to 32 within 0.3 s of leaving far and restarts from new emissions on return; Kuluu keeps a steady 68/86 count with no kill and no emission pause, even at 262 yalms.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in daytime fine weather: colour and opacity",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w6.json (survey-0a90-w6; local slot 1, reference 4cb22de baseline, game 30261102_0; Shadecheck vs Shadenative, zone 102, Vana 10:29, weat/suny loaded)",
+   "note": "Basin mean RGB over 6 frames (39.1,38.8,42.6) against (40.1,39.5,43.4), within 3 percent. Single frames; scroll not readable.",
+   "identity": "november"
   }
  ]
 }
