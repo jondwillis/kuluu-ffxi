@@ -1,0 +1,12 @@
+{
+ "worker": "survey-0a90-w20",
+ "date": "2026-12-04",
+ "identity": {"reference": "pin 4cb22de, baseline, game 30261102_0", "kuluu": "target/debug/kuluu, run-client.py --menu-profile baseline --fps-cap 60", "server": "fresh local slot 1, accounts xssv3ref1114/xssv3nat1114, characters Surveythrr/Surveythrn staged by SQL in zone 250 at (40,-5.5,-107), rot 128, so no zone transfer"},
+ "kazham_r2": {
+  "result": "not paired (visual), census-only observation",
+  "setup": "Login worked on slot 1 with no FFXI-3201 or 3001. Local Vana time was about 5:21 (dawn), !addtime not applied successfully. Reference at x 38 stands against a rock wall with the camera facing it. Kuluu chase pitch clamps near 0.18 rad, so it cannot look up at the hut sides; the camera_view readback differed from the request. No pose showed window glow in both clients.",
+  "census_far_test": "br00 (mado, origin -3,-8,-99.5): live_particles 1 in both clients at 43 yalms and still 1 in both at about 160 yalms (!pos 40 -5.5 60, no zone argument; both positions read back z 4.76 / y 60). Repeated out and back with 8 s stay: no change in either. A !pos with a zone argument reloads the zone in both and gives None/0 census gaps; do not use it for this test.",
+  "interpretation": "Both clients keep the br00 element beyond 160 yalms, so br00 either has the kill flag clear or far exceeds 160. This does not isolate window alpha or the flag. Flag value and far for br00 are not read.",
+  "next": "Read br00 sec far and flag statically from the zone DAT, then pick a Kazham generator whose far is under 160 with the flag set, or view the windows from a pose that needs a higher Kuluu pitch limit (kuluu-next-dwfc.5.5)."
+ }
+}
