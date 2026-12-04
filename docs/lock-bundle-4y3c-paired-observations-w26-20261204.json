@@ -1,0 +1,58 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w26",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+  "characters": "reference Surveythrr (charid 13), Kuluu Surveythrn (charid 14) on local slot 2, placed with fixture limbus-coffer-apollyon-124-127 (zone 38, coffer 2.5 yalms away)",
+  "evidence_dir": "artifacts/survey-a0a0-w26/ (git-ignored)",
+  "limits": "Event logs, chat logs and one 33 fps window capture (artifacts/survey-a0a0-w26/burst, send stamps in stamps.json); frames compared at 0.5 s steps, not per frame. The reference Enter key targeted the other player once after the first open, so the reference second-open and later states were rerun by reference only (A5r2-A5r4); the tally sequence was run in order on Kuluu. Reference chat_log appends a stray '1' to game-message lines (log-API artefact). Effective enhancement settings not dumped."
+ },
+ "scenarios": [
+  {
+   "scenario": "Limbus Apollyon Coffer #1, base tally (synTally 1): open event starts and 'Obtained: Fistful of murky matter.' line follows (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Kuluu event_start then Obtained line (item 10000 x1); reference lid opens and prints the same line text. No dialog in either."
+  },
+  {
+   "scenario": "Limbus Apollyon Coffer #1, improved tally (synTally 2): 'You obtain 5 fistfuls of murky matter!' line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Same text in both clients; Kuluu inventory slot shows item 10000 x5."
+  },
+  {
+   "scenario": "Limbus Apollyon Coffer improved tally: zone text 7304 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.99",
+   "reason": "Reference prints 'Notorious monster vanquishing information will affect Apollyon Coffers in 28 days (Earth time).' Kuluu prints '... in 28 {Choice:1} [days/hours/hour or less] (Earth time).' Same defect as Temenos 7296.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Limbus Apollyon Coffer, synTally 3: refusal zone text 7333, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Both print 'Acquiring the requisite amount of unique data will unlock one Apollyon Coffer in either the NW, SW, NE, or SE areas.' once, no event."
+  },
+  {
+   "scenario": "Limbus Apollyon Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Same fixture line in both clients (Kuluu prefixes the sender name, as on Temenos)."
+  },
+  {
+   "scenario": "Limbus Apollyon Coffer open motion against the Obtained line (33 fps window capture, 0.5 s steps) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "reason": "Both: lid lifts within about 1 s of the Talk, glow plays to about 3.5 s, the Obtained line is on screen by 5 s. Offsets are coarse (0.5 s grid); no per-frame timing claimed."
+  },
+  {
+   "scenario": "Limbus Apollyon Coffer rest pose after a previous open (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-xl2p",
+   "reason": "Before a reopen the reference coffer rests closed; Kuluu shows the open pose with the pink interior until the next open event. Not checked on a fresh coffer or after a zone reload.",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

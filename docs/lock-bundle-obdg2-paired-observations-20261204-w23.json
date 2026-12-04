@@ -1,0 +1,33 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "worker": "survey-a0a0-w23",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour): GM-staged Forest Funguar 17187262",
+ "identity": {
+  "host": "MacBookPro.lan, local slot 1, ports 57441,57440,57011,57012",
+  "reference": "pin 4cb22de1, game 30261102_0, 1280x720. Root /Users/jon/src/xi-ref-vpad (virtual-gamepad working-tree changes). reference/xi-on-anything has no built app on this host, so the baseline root failed at launch (runtime.json missing).",
+  "kuluu": "target/debug/kuluu sha256 880095df864e003c (built 22:27, same binary as w14), saved graphics profile, key-drive 9701, agent socket /tmp/kuluu-w23.sock",
+  "pair": "Shadecheck (reference, jwref1102) / Shadenative (Kuluu, jwnat1102)",
+  "load": "host load 9 to 11 during capture (other workers' clients); reference window capture reached 5.9 to 10 fps"
+ },
+ "m2_swing_timing": {
+  "result": "not measured; row stays open",
+  "reason": "capture_windows reached 8.5 fps (scale 0.5) and 10.2 fps (scale 0.25, quality 0.4) at load 10.9. The runsheet requires 25 fps or better, so no duration was inferred.",
+  "reference_engage": "hand-to-hand swings from /attack <t> after /targetnpc at 5.4 yalms then a setPos to 2.4 yalms. /targetnpc selects nothing when the mob is already inside 3 yalms; the server player:engage(446) did not engage (status stayed 0)."
+ },
+ "w2_enemy_target_spells": {
+  "gap": "world-render: Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw",
+  "job": "WHM 99 / BLM 49 with !addallspells (BLM main lacks Slow, Silence and Paralyze: /ma gives 'A command error occurred')",
+  "target_note": "Kuluu cannot target the mob (typed /targetnpc and agent set_cursor_target show no target frame, /ma gives the same command error); the agent engage command locks the target and the cast then works (f6s0.22 tracks it).",
+  "reference_lines": ["Shadecheck starts casting Slow on the Forest Funguar.", "casts Slow / The Forest Funguar is slowed.", "casts Silence / silenced", "casts Paralyze / paralyzed", "casts Bind / bound"],
+  "kuluu_lines": ["same five spell lines for Slow, Silence, Paralyze, Bind"],
+  "frames": "artifacts/survey-a0a0-w23/w2 (not in Git): refb_<spell>/ref jpg 6 to 8 fps; kulc_<spell> png 8 fps",
+  "verdict": "partial: both clients show the cast stages and the target effect on the mob. Mob distance and camera differ (reference mob about 5.4 yalms and small, Kuluu close), so screen-space distortion and ring-class draw are not isolated. No reference draw log was taken. Row stays open, reason class undecided."
+ },
+ "not_run": {
+  "M1_other_families": "not run (host load, reference build gap)",
+  "W1_weapon_effect": "not run", "W4_locked_analog": "not run: Kuluu /lockon is unsupported and no driver scripts are in Git",
+  "W5_chat_filters": "not run: needs the xi-ref-chatwin build, which exists on the mini only"
+ },
+ "cleanup": "mob unkillable and mobmods reset, despawned; reference shut down by /shutdown; Kuluu ended by own PID 84462 after 45 s; local 1 lock release done; leases released"
+}

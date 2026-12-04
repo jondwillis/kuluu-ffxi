@@ -426,3 +426,9 @@ Evidence: `docs/lock-bundle-obdg2-paired-observations-20261204-w14.json`. The se
 - Kuluu: `/targetnpc` selected nothing and `/attack <t>` after the agent `set_cursor_target` did not engage. The agent `engage` command did. Reference `/targetnpc` and `/attack <t>` engaged.
 - Kuluu windows give dark frames under `capture_windows.py`; use `capture_keydrive.py` (no `--query-first`).
 - Skill 510 Berserk is valid for the Bomb; the held mob can despawn without a line after a skill and a disengage. Run `!mobhere` and the hold line again.
+
+## 10. Plan for the third hold (survey-a0a0-w23, 2026-12-04)
+
+Run order: M2 swing timing (dwfc.4.15) on the Forest Funguar with section 8 and 9 lines, then W1 to W5 as listed in section 7.
+Engage Kuluu through the agent socket `engage` command, not `/targetnpc` or `/attack <t>` (tracked under f6s0.22).
+Pace GM lines 2 s apart. Keep every `!exec` line under 130 bytes.
