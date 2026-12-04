@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-0cy.13",
+ "actor": "survey-a0a0-w65",
+ "recorded": "2026-12-04",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "build/reference-november baseline, control 54590, Lua frame observer per frame, FFXI_MOTIONLOG camera loop",
+  "kuluu": "target/debug/kuluu minimal-ui 30 FPS, key-drive 54591, agent socket",
+  "accounts": "svref1111 Surveyref (9), svnat1111 Surveynat (10), xi-trial"
+ },
+ "method": "w64 method (artifacts/survey-a0a0/w64 kul.py, ref.py, obs.lua) with !pos X -12 -93.84 232, view rotation 64 (toward -z), hold W 4 s, tail 2 s, 3 runs per case. Reference y/z labels swapped. Raw: artifacts/survey-a0a0/w65 (untracked). Sharp-seam search: ffxi-dat collision-triangles for zone 232 found only enclosed 90-degree boxes with no outside floor; the octagon rim near (51.83,-107.82) is cluttered, so the wall edge was found by sweeping x.",
+ "fixture": "chars 9 and 10 saved to artifacts/survey-a0a0/w65/chars-before.txt (zone 234), restored by UPDATE and verified; sessions rows for both characters still showed 2 after client exit (expire on server).",
+ "cases": {
+  "S x55.2": "both walk to depth -114.0; ref x drifts +0.44 (camera drift)",
+  "E x56.4": "both walk through; Kuluu hold ended at -111.34 (start latency), ref -114.0",
+  "D x57.5": "both stop near depth -108.2; ref max lateral step 0.36 then 4-frame zigzag; Kuluu 0.35 kick for 2 frames, then still",
+  "F x51.8": "ref frozen at start in 3 of 3; Kuluu walks to -113.0"
+ },
+ "rows": [
+  "movement: Convex wall contact: hold W into the zone 232 wall edge (from 57.5, -93.84, view rotation 64): first-contact stop and kick",
+  "movement: Convex wall contact: hold W against the zone 232 wall edge (from 57.5, -93.84) for 2 s: position while held",
+  "movement: Convex wall contact: hold W 1.1 and 2.3 yalm clear of the zone 232 wall edge (from 56.4 and 55.2, -93.84): no kick",
+  "movement: Zone 232 start at (51.8, -93.84) after !pos: hold W to walk out"
+ ],
+ "follow_up": "kuluu-next-0cy.16"
+}

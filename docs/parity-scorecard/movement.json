@@ -566,6 +566,44 @@
    "reason_class": "needs-fix",
    "reason": "Reference slides to (133.6,74.3) with heading settling at 0.50 in 3 of 3 runs. Kuluu sticks at (126.4,86.2) in 3 of 3 and its rendered yaw swings from +0.8 to -0.8 while stuck, so the request-versus-tangent flip is exercised only in Kuluu. Same root as the slide-path row.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: hold W into the zone 232 wall edge (from 57.5, -93.84, view rotation 64): first-contact stop and kick",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json (survey-a0a0-w65; MacBookPro.lan, reference 4cb22de baseline build/reference-november, game 30261102_0, Kuluu minimal-ui 30 FPS debug build; Surveyref vs Surveynat on xi-trial, zone 232)",
+   "note": "Reference stops at depth -108.19 to -108.36 in 3 of 3 runs with a first-contact x kick of 0.32. Kuluu stops at -108.23 to -108.37 in 3 of 3 with a 0.35 kick for 2 frames. The x offset of 0.4 is reference camera drift (0.022 yalm per yalm), not collision.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: hold W against the zone 232 wall edge (from 57.5, -93.84) for 2 s: position while held",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json (survey-a0a0-w65; MacBookPro.lan, reference 4cb22de baseline build/reference-november, game 30261102_0, Kuluu minimal-ui 30 FPS debug build; Surveyref vs Surveynat on xi-trial, zone 232)",
+   "reason_class": "needs-fix",
+   "reason": "Reference position zigzags every 4 frames by 0.32 in x and 0.17 in depth for the whole hold, with heading cycling 1.28 to 1.71. Kuluu published position is fixed at one point after a 2-frame kick.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: hold W 1.1 and 2.3 yalm clear of the zone 232 wall edge (from 56.4 and 55.2, -93.84): no kick",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json (survey-a0a0-w65; MacBookPro.lan, reference 4cb22de baseline build/reference-november, game 30261102_0, Kuluu minimal-ui 30 FPS debug build; Surveyref vs Surveynat on xi-trial, zone 232)",
+   "note": "Both clients walk through to depth -114 in 3 of 3 runs per start. Largest lateral step against a 5-frame direction is 0.01 in the reference and 0 in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Zone 232 start at (51.8, -93.84) after !pos: hold W to walk out",
+   "status": "different",
+   "bead": "kuluu-next-0cy.16",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json (survey-a0a0-w65; MacBookPro.lan, reference 4cb22de baseline build/reference-november, game 30261102_0, Kuluu minimal-ui 30 FPS debug build; Surveyref vs Surveynat on xi-trial, zone 232)",
+   "reason_class": "needs-fix",
+   "reason": "The reference does not move in 3 of 3 runs, facing -z or +x, at 51.8 and 52.5. It walks at 53.5. Kuluu walks to depth -113 in 3 of 3 runs.",
+   "identity": "november"
   }
  ]
 }
