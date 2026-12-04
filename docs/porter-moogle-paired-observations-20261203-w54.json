@@ -1,0 +1,42 @@
+{
+  "title": "Porter Moogle paired trial attempt (survey-4ce9-w54)",
+  "date": "2026-12-03",
+  "actor": "survey-4ce9-w54",
+  "beads": ["kuluu-next-f6s0.24.10", "kuluu-next-f6s0.24.11"],
+  "verdict": "setup failure, no scored cases. Reference talked to the Porter Moogle on every attempt. Kuluu agent action talk produced no event on any attempt. Stopped at first setup failure as instructed.",
+  "inputs": {
+    "host": "Mac mini JonathaMini8044",
+    "server": "shared xi-trial, own leased characters only; no lock-server work",
+    "reference": "pin 4cb22de1, game 30261102_0, baseline profile via run-reference.py --reference-root reference/xi-on-anything --accept-agreement; control port 54540; account sv5ref1114 (accid 1014), Surveyfivr (charid 17)",
+    "kuluu": "target/debug/kuluu built Dec 3 17:48 (not rebuilt; main ae7a0ffc), baseline menu, minimal-ui 30 FPS, KULUU_WINDOW_HIDDEN=1, FFXI_AGENT_LISTEN=/tmp/k54.sock, key-drive 54541; account sv5nat1114 (accid 1015), Surveyfivn (charid 18)",
+    "leases": ["account:sv5ref1114", "account:sv5nat1114", "reference-port:54540", "kuluu-port:54541"],
+    "fixture": "full before-dump artifacts/survey-4ce9-w54/fixture/before.sql (sha256 63a07f467162ce245706c05b73f366599890df603a18cb9daf88a938429514c9); stage1.sql set char_storage.inventory 30 to 80, gil 5000, Ares' mask 16084 in slot 31 for both chars; GM during trial: !gotoid 17723669 (Porter Moogle, index 277). Artifacts directory is git-ignored; frames stay local under artifacts/survey-4ce9-w54/{ref,kuluu}/.",
+    "drivers": "artifacts/survey-4ce9-w54/drv (r.py, k.py, ka.py, talk.sh, st.sh, pair.sh)"
+  },
+  "scenarios": [
+    {
+      "id": "porter-talk-greeting",
+      "intended_for": "slip purchase, gear deposit, reconnect persistence of stored slip",
+      "reference": "Target index 277 plus Return opens event 872 each time: chat 'Porter Moogle : Welcome to the MHMU's porter service, kupo! Which of your burdensome belongings shall I take off your hands today?' and menu rem4li2. Repeated 4 times, including after Escape and with Kuluu offline. Frames ref/a01-talk.png, ref/a02-talk2.png, ref/a07.png.",
+      "kuluu": "Agent action talk {target_id 17723669, target_index 277} sent about 12 times over two logins (relogged once), at the Porter spot and 3 yalms away, after end_event, after !exec player:release(), with the reference offline and with Porter already selected (Tab selected id 17723669, Return pressed). No event_start, event_dialog, chat line or menu. Same with Madaline (index 75) and another NPC (1810). Server readback: player status 0 (normal), position 52/58 equal to the Porter; map log shows no rejected packet for Surveyfivn. Frames kuluu/a04.png, a12.png, a14.png, b04.png, b05.png. A fresh login shows event_ended on end_event, so Kuluu holds an event state at login that end_event clears; talk still gets no reply afterwards.",
+      "outcome": "unverified (Kuluu cannot start NPC events in this session)"
+    }
+  ],
+  "differences": [
+    {
+      "difference": "Kuluu agent/key-drive talk to an NPC does not start an event on this build and fixture, while the reference does.",
+      "proposed_reason_class": "undecided",
+      "reasoning": "Cause not isolated: not distance, not server status, not a busy NPC (fails with the reference offline). Earlier workers (2026-11-28 to 12-01) talked to this Porter from Kuluu on older builds, so a regression since then is possible, as is a session quirk after GM !gotoid onto the NPC position. A needs-fix class is not claimed. Next step: repeat on a freshly walked-in character without !gotoid, and capture the c2s 0x01A and any s2c 0x032/0x034 with KULUU_TRACE settings."
+    }
+  ],
+  "cleanup": {
+    "reference": "/shutdown hung with addons unloaded (known); own PID 69528 ended by plain kill after wait_for timeout; account row cleared",
+    "kuluu": "/shutdown through key-drive, PID 73374 exited, no accounts_sessions rows",
+    "fixture_restore": "restore.sql from before.sql applied; after.sql dump matches before.sql apart from the TABLE header lines (diff empty)",
+    "leases": "all four released after process exit"
+  },
+  "not_run": [
+    "kuluu-next-f6s0.24.10: Slip 01 purchase, gear deposit, storable-items list, retrieval, slip reuse, reconnect persistence of the stored slip, full-bag and duplicate refusal rerun",
+    "kuluu-next-f6s0.24.11: Taulenne full-bag refusal and zone-out before event finish, Poudoruchant cancellation and refusal"
+  ]
+}
