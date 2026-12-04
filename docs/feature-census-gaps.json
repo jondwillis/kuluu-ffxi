@@ -22592,14 +22592,20 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of survey-a0a0-w38 2026-12-04. Run the refusal presets (furrow synT 2 and 4, grove, vein synT 2, pond synT 3, p0 0) in both clients. Item-bearing presets are paired.",
+   "state": "scored 2026-12-04 survey-a0a0-w43 (synthetic provider): pond synT 3 matched; furrow synT 2 and 4, grove synT 2 and vein synT 2 differ (needs-fix kuluu-next-yxn4.56: Kuluu prints 'a .' or '.' for item id 0, the reference prints nothing). Second grove and vein share the same overlay line.",
    "residual_of": "Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond",
    "needs": "kuluu-next-43ya",
    "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "provider": "event-overlay"
-   }
+   },
+   "scorecard_rows": [
+    "activities: Mog Garden furrow refusal Trade presets (p0 0, synT 2 plant and synT 4 fertilize)",
+    "activities: Mog Garden arboreal grove refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)"
+   ]
   },
   {
    "family": "transport",

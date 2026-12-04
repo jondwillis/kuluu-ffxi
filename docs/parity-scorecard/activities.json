@@ -372,6 +372,45 @@
    "identity": "november",
    "scenario": "Mog Garden first and second arboreal grove and first mineral vein Trade (little worm, synT 1)",
    "reason": "Both groves (17924132, 17924133) print 'You fertilized this spot with a little worm.' in both clients; the vein (17924139) prints 'You poured a little worm on the vein.' in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w38)"
+  },
+  {
+   "family": "activities",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.56",
+   "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Mog Garden furrow refusal Trade presets (p0 0, synT 2 plant and synT 4 fertilize)",
+   "reason": "The reference leaves the item-name slot empty: 'Plant   in your garden?', 'Plant the ?', 'You have planted  .' and 'Fertilize the furrow with the ?', 'Use the ?', 'You have fertilized the furrow with  .'. Kuluu prints 'Plant a . in your garden?', 'Plant the .?', 'You have planted a ..', 'Fertilize the furrow with the .?', 'Use the .?', 'You have fertilized the furrow with a ..'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
+  },
+  {
+   "family": "activities",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.56",
+   "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Mog Garden arboreal grove refusal Trade (p0 0, synT 2)",
+   "reason": "Reference 'You cannot use that  on the grove.'; Kuluu 'You cannot use that . on the grove.'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
+  },
+  {
+   "family": "activities",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.56",
+   "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
+   "reason": "Reference 'You cannot pour   on a mineral vein.'; Kuluu 'You cannot pour a . on a mineral vein.'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)",
+   "reason": "Both print 'You cannot use that here.'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
   }
  ]
 }
