@@ -466,6 +466,33 @@
    "identity": "november",
    "scenario": "Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)",
    "reason": "Both print 'You cannot use that here.'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.21",
+   "evidence": "docs/lock-bundle-43ya-legG-paired-observations-survey-a0a0-w60-20261204.json; artifacts/survey-a0a0-w60/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (update reply p0 item, synU 3): Pick it up. then 'Dispose of the ?' Posthaste./Wait. query, Posthaste ends the event",
+   "reason": "Both ask 'Dispose of the spicy cracker?' with Posthaste. above Wait. and the cursor on Wait.; Posthaste ends the event with no further line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w60)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.21",
+   "evidence": "docs/lock-bundle-43ya-legG-paired-observations-survey-a0a0-w60-20261204.json; artifacts/survey-a0a0-w60/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (update reply p0 item, synU 1): 'Dispose of the ?' query, Wait. ends the event",
+   "reason": "Both show the 7413 query once with the cursor on Wait.; Wait. ends the event with no further line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w60)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.21",
+   "evidence": "docs/lock-bundle-43ya-legG-paired-observations-survey-a0a0-w60-20261204.json; artifacts/survey-a0a0-w60/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (update reply p0 zero, synU 2): Pick it up. ends the event with no Dispose query",
+   "reason": "Both end the event after Pick it up. with no Dispose query. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w60)"
   }
  ]
 }

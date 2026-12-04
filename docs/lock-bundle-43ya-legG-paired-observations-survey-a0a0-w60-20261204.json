@@ -1,0 +1,33 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w60",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-43ya",
+  "leg": "G",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 1 (ports 57441/57440/57011/57012)",
+  "reference": "build/reference-november baseline, control port 54860, character Surveyref",
+  "kuluu": "target/debug/kuluu, key-drive 54861, agent socket, character Surveynat",
+  "evidence_dir": "artifacts/survey-a0a0-w60/ (git-ignored); screen locked, reference control 'capture' frames (XIF1 converted) and chat_log, Kuluu agent events and key-drive screenshots"
+ },
+ "method_note": "Fixture mog-garden-flotsam-1065, actor 17924150 index 54, !pos 10.722 1.5 -18.4 280, reveal !exec, synS 1 and synU set after the rezone. Reference: control target is flaky; it started the event after a failed first target, then target self (1025) and target 54, with up to 20 s wait. A cancelled event (Escape) leaves the server in an event: rezone or player:release() first. The query lines are not in chat_log, so each page was read from a capture frame. Kuluu: agent action talk, key-drive Enter/Up.",
+ "scenarios": [
+  {
+   "id": "flotsam-synU3-posthaste",
+   "result": "match",
+   "detail": "Both: 'Something has washed ashore.', 'What will you do?' Pick it up./Leave it be., then 'Dispose of the spicy cracker?' with Posthaste. above 'Wait. I need that still.' and the cursor on Wait.; Up then Enter ends the event with no further line in both (no 7414 line seen in the reference at 6 s; Kuluu emits no further dialog)."
+  },
+  {
+   "id": "flotsam-synU1-wait",
+   "result": "match",
+   "detail": "Same pages; Wait. ends the event with no further line in both. synU 1 shows the same item name as synU 3."
+  },
+  {
+   "id": "flotsam-synU2-zero",
+   "result": "match",
+   "detail": "Both: after Pick it up. the event ends with no 7413 query."
+  }
+ ],
+ "finding": "The update reply p0 from the 0x05C reply opens query 7413 in the reference; nonzero shows the item name, zero ends. The decode in the leg G run sheet holds. Kuluu matches. The shore state after collection is server onEventFinish work the overlay does not produce and stays unobserved."
+}

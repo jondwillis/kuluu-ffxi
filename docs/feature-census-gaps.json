@@ -9511,7 +9511,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-a0a0-w58 2026-12-04 decoded event 1065 from the pinned DAT (game 30261102_0, ROM/303/28.DAT): the start p0 is not read. Pick it up. sends an event update and p0 comes from the s2c 0x05C reply; nonzero opens query 7413, zero ends. The overlay now has update presets (synU 1 to 3); trial recipe in docs/lock-bundle-43ya-legG-runsheet-20261204.md. Earlier: open: survey-a0a0-w53 2026-12-04 swept the reference with synE 1065 and item 4466 in each of p1 to p7 (synS 0; p0 was run by survey-4ce9-w56): every slot gives the same menu sequence and text as synS 1, no query 7413 and no Posthaste line (synthetic provider, local slot 0, reference only; docs/lock-bundle-mog-garden-provider-survey-a0a0-w53-20261204.json). Reaching 7413 needs a parameter mapping from the event script, not another item slot. Earlier: open: survey-4ce9-w56 2026-12-03 ran synS 1 and 2; both show identical output in both clients and no query 7413, so the p0 item does not change the display. Query 7413 and the shore state after collection are not producible by the overlay.",
+   "state": "partial 2026-12-04 survey-a0a0-w60: the update-reply p0 query 7413 (synU 3 Posthaste, synU 1 Wait, synU 2 zero reply) paired matched on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro); evidence docs/lock-bundle-43ya-legG-paired-observations-survey-a0a0-w60-20261204.json. Residual split to gap 'Mog Garden: flotsam shore state after collection'. Earlier: open: survey-a0a0-w58 2026-12-04 decoded event 1065 from the pinned DAT (game 30261102_0, ROM/303/28.DAT): the start p0 is not read. Pick it up. sends an event update and p0 comes from the s2c 0x05C reply; nonzero opens query 7413, zero ends. The overlay now has update presets (synU 1 to 3); trial recipe in docs/lock-bundle-43ya-legG-runsheet-20261204.md. Earlier: open: survey-a0a0-w53 2026-12-04 swept the reference with synE 1065 and item 4466 in each of p1 to p7 (synS 0; p0 was run by survey-4ce9-w56): every slot gives the same menu sequence and text as synS 1, no query 7413 and no Posthaste line (synthetic provider, local slot 0, reference only; docs/lock-bundle-mog-garden-provider-survey-a0a0-w53-20261204.json). Reaching 7413 needs a parameter mapping from the event script, not another item slot. Earlier: open: survey-4ce9-w56 2026-12-03 ran synS 1 and 2; both show identical output in both clients and no query 7413, so the p0 item does not change the display. Query 7413 and the shore state after collection are not producible by the overlay.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9523,8 +9523,34 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-flotsam-1065 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1065 on actor 17924150 with p0 item-to-dispose presets. The shore line after collection needs server day-state and is not producible. Live paired trial pending."
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "activities: Mog Garden flotsam (update reply p0 item, synU 3): Pick it up. then 'Dispose of the ?' Posthaste./Wait. query, Posthaste ends the event",
+    "activities: Mog Garden flotsam (update reply p0 item, synU 1): 'Dispose of the ?' query, Wait. ends the event",
+    "activities: Mog Garden flotsam (update reply p0 zero, synU 2): Pick it up. ends the event with no Dispose query"
+   ],
    "needs": "kuluu-next-43ya"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: flotsam shore state after collection",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
+   "owner_bead": "kuluu-next-f6s0.24.21",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-04 survey-a0a0-w60 from 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. The catch or disposal and the shore state after end parameter 1 or 2 are the server's onEventFinish work; the overlay produces neither (leg G decode, docs/lock-bundle-43ya-legG-runsheet-20261204.md). Needs a server-side shim or an LSB script for the Flotsam actor before a paired trial.",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no",
+    "staging": "Flotsam actor 17924150 via fixture mog-garden-flotsam-1065; the shore state needs server day-state.",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "synthetic-provider (server-side script needed)",
+    "client_contract": "Event 1065 ends with parameter 1 (Pick it up.) or 2 (Posthaste); the server then awards or discards and updates the shore."
+   },
+   "scorecard_rows": [],
+   "needs": "kuluu-next-43ya",
+   "residual_of": "activities: Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection"
   },
   {
    "family": "activities",
