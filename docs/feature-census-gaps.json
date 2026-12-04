@@ -22373,7 +22373,11 @@
    "existing_row": "content: Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
    "residual_of": "content: Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
    "reachability": "xi-trial, no lock: !instance 7300, setLocalVar('stageComplete',1), !pos 420 0 -340 73, Yes; watch Kuluu chat for 10 s after arrival. Suspect a stale floor-1 position sent after the server setPos; reason class undecided until reproduced.",
-   "state": "open: undecided; one observation (survey-5ef9-w88), not reproduced in three local transfers (survey-a0a0-w49 2026-12-04). Next: replay the w88 order with twelve cell uses before the first transfer.",
+   "state": "scored 2026-12-04",
+   "scorecard_rows": [
+    "content: Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer"
+   ],
+   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w63-20261204.json (survey-a0a0-w63: w88 order with twelve cell uses, two fresh instances, no extra line). One occurrence in eight Kuluu transfers overall; row stays different, needs-fix.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",

@@ -1,0 +1,19 @@
+{
+ "worker": "survey-a0a0-w63",
+ "date": "2026-12-04",
+ "group": "trial-instance-content",
+ "beads": ["kuluu-next-f6s0.27.73"],
+ "label": "local lock-server copy (synthetic provider baseline, slot 2, GM commands); not shared xi-trial state",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de baseline via build/reference-november, control port 54380",
+  "kuluu": "target/debug/kuluu (main with other sessions' uncommitted work), baseline menu profile, key-drive 54381, agent socket held by one persistent logger so every chat_line was timestamped",
+  "characters": "Surveythrr (reference) and Surveythrn (Kuluu); slot database discarded on release, so no restore was needed; host MacBookPro"
+ },
+ "order": "survey-5ef9-w88 order: !changejob RDM 75; !instance 7300; !additem of the twelve cells (5366, 5369, 5370, 5372, 5376-5378, 5380-5384); twelve '/item \"<Name> Cell\" <me>' uses; !exec player:getInstance():setLocalVar('stageComplete',1); !pos 420 0 -340 73; Up then Enter on 'Use the device?'. Run 2 left through !zone 230 and re-entered a fresh instance.",
+ "runs": [
+  "Run 1: twelve cell uses printed the w88 restriction lines in the reference; the Kuluu uses ran but its chat was not logged. Both clients moved to floor 2 (Kuluu y 20.461, z -0.499). The Kuluu chat log and the reference chat_log showed no further line for about 12 s after the transfer.",
+  "Run 2 (fresh instance): Kuluu logged all twelve use lines and restriction lines, the same text as the reference. After Yes, Kuluu moved to 420, 20.461, -0.50. No NOT_RESPONDING line in 28 s in either client."
+ ],
+ "result": "Not reproduced in two tries with the w88 order. Cumulative Kuluu count across workers: one occurrence in eight completed transfers. The server sends the line (NOT_RESPONDING 7448, Zhayolm_Remnants IDs.lua) when the device is triggered with the stage incomplete. A second trigger from an extra Enter after the menu closes would produce it, so the w88 line may be a driver artefact.",
+ "decision": "needs-fix kept per the row owner's decision; no new evidence to change the class. Next step is a Kuluu input trace only if the line recurs."
+}

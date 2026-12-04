@@ -2250,10 +2250,10 @@
    "scenario": "Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.73",
-   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w63-20261204.json (survey-a0a0-w63; local lock-server copy, pin 4cb22de, game 30261102_0, baseline); docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu printed the line once after a first transfer (survey-5ef9-w88); three later local transfers printed nothing in either client. One occurrence is not enough to call a Kuluu defect or a timing artefact, so the question stays open until it reproduces. Decided needs-fix (survey-a0a0, 2026-12-04): Kuluu printed a line the reference never printed in the same w88 order. The order-specific repro (12 cell uses before the first transfer) is the Bead's first acceptance check."
+   "reason": "Kuluu printed the line once after a first transfer (survey-5ef9-w88); three later local transfers printed nothing in either client. One occurrence is not enough to call a Kuluu defect or a timing artefact, so the question stays open until it reproduces. Survey-a0a0-w63 replayed the w88 order (twelve cell uses before the first transfer) on two instances: no repeat in either client, one occurrence in eight Kuluu transfers overall. Decided needs-fix (survey-a0a0, 2026-12-04): Kuluu printed a line the reference never printed in the same w88 order. The order-specific repro (12 cell uses before the first transfer) is the Bead's first acceptance check."
   },
   {
    "family": "content",
