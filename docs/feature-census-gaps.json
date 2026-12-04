@@ -7122,9 +7122,9 @@
    "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
    "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
    "state": "scored: matched 2026-12-04 (survey-5ef9-w79 evidence, closed by survey-allegiance-w13 2026-12-03 as a stale state): reference payload tap and Kuluu map_packet trace show byte 0x23 (GM level) and byte 0x29 (team) equal for every staged allegiance 1,4,5,6 and GM level 0,4,5,6 combination; the plate difference is the client selector (kuluu-next-f6s0.27.2.24). Evidence docs/trial-allegiance-paired-observations-survey-5ef9-w79-20261204.json.",
-    "scorecard_rows": [
-     "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
-    ]
+   "scorecard_rows": [
+    "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
+   ]
   },
   {
    "family": "nameplate",
@@ -12606,7 +12606,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w3: xi-trial has no natural field spawns (mob_groups empty for zones 100/151/105/114); needs kuluu-next-obdg.2 (!spawnmob under server:lock).",
+   "state": "scored 2026-12-04 (survey-a0a0-w14): bomb paired across engaged-hold pose, melee and Berserk action in one local hold; the remaining families are the residual gap",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster families: idle, walk, attack and special-move animations",
    "related_rows": [
@@ -12615,7 +12615,7 @@
     "world-render: Monster families (crab, sheep and wasp): walk, attack and special-move animations",
     "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations"
    ],
-   "evidence": "The linked rows cover only hare, beetle, orc, chocobo, crab, sheep, wasp and Goblin Thug.",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: spawn families with !spawnmob",
@@ -12657,14 +12657,70 @@
     }
    },
    "scorecard_rows": [
+    "Monster family bomb (West Ronfaure Bomb 17187061): model and engaged-hold pose",
+    "Monster family bomb: Berserk gain (mobskill 510) status tint on the mob"
+   ],
+   "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7."
+  },
+  {
+   "family": "world-render",
+   "basis": "knowledge of the retail client; docs/feature-census-world.json unverified (actor diversity)",
+   "owner_bead": "kuluu-next-w7r7",
+   "priority": 1,
+   "confidence": "exists",
+   "scenario": "Monster-family animation coverage beyond the sampled actors and bomb: buta, ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
+   "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
+   "state": "open: residual 2026-12-04 (survey-a0a0-w14); bomb paired. Recipe verified: !mobhere ID, then hold with NO_MOVE+setUnkillable+updateEnmity, then setPos with five arguments (x,y,z,rot,zone). Ding Bats 17187235 also answers mobhere. Unheld mobs drift away.",
+   "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
+   "residual_of": "Monster-family animation coverage beyond the sampled actors",
+   "related_rows": [
     "world-render: Monster families: idle pose and model (hare, scarab beetle, orc, chocobo)",
     "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations",
     "world-render: Monster families (crab, sheep and wasp): walk, attack and special-move animations",
-    "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations",
-    "world-render: Monster families (Rock Lizard, Young Quadav, Walking Sapling): walk-in, idle and melee poses",
-    "world-render: Monster special move: Bandersnatch Howling body poses and order (owned-target first-person trial)",
-    "combat: Monster death: fall animation and fade-out of the corpse"
+    "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations"
    ],
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json",
+   "triage": {
+    "fixture_group": "world-zones",
+    "reachable_on_xi_trial": "yes: spawn families with !spawnmob",
+    "staging": "Spawn remaining families; record idle/attack/death animations.",
+    "kuluu_state": "partial: ActorPosePlugins in kuluu-render",
+    "provider": "reachable",
+    "client_contract": "Resource inventory and batch 1-5 trials already exist (docs/monster-animation-family-trials-*.json). Howling timing is matched. The Slime/Skeleton cases are unclassified pending qualified no-hit and target-guard repeats. No new static work in this pass.",
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Monster families' (survey-f8a8-w26)",
+    "staging_recipe_20261202": {
+     "gap": "w7r7 monster families",
+     "id": "survey-prep1 2026-12-02; static from game 30261102_0 zone DATs (ffxi-dat examples zone-generators and collision-triangles), pin 4cb22de; no client launched, nothing observed",
+     "sampled_symbols": "Skeleton symbols with paired evidence: ork, usa (hare), beet, kani, shee, wasp, gob_, chocobo, kame/lizard/sapling rows, mimi (worm), ghos, mico (funguar), bat2, bat, hell (hound), slim, skel, para (leech). The inventory lists 396 symbol buckets; 215 unsampled symbols have a fixture actor (docs/monster-animation-resource-inventory-20261127.json families[].representative_fixture).",
+     "spots": [
+      {
+       "zone": "West Ronfaure 100",
+       "actors": "17187373 Pyracmon (ahri, lv1), 17187061 Bomb (bomb, lv8-10, region e_225), 17187333 Bull_[Herd1] (buta, lv1)",
+       "stage": "!pos 147 -49.7 116 100 then !gotoid <actor>; or !mobhere <actor> one at a time (survey-vt3 2026-12-02: West Ronfaure mobs are unspawned on arrival, so !gotoid fails; use !spawnmob <id> then !mobhere <id>, which worked for Bomb 17187061; Pyracmon 17187373 answered Invalid mob ID)"
+      },
+      {
+       "zone": "Castle Oztroja 151",
+       "actors": "17395713 Yagudo_Votary (yagu, lv22-23, region w_1)",
+       "stage": "!gotoid 17395713"
+      },
+      {
+       "zone": "Batallia Downs 105",
+       "actors": "17207635 Evil_Weapon (evil, lv37-38, region se_339)",
+       "stage": "!gotoid 17207635"
+      },
+      {
+       "zone": "Eastern Altepa Desert 114",
+       "actors": "17244177 Antican_Auxiliarius (antm, lv35-38, region e_14)",
+       "stage": "!gotoid 17244177"
+      }
+     ],
+     "method": "One family per run with the batch methods in docs/monster-animation-family-trials-batch4-20261127.json (own-target combat, idle, walk-in, melee, first signature action). Confirm the actor is in the client entity list before the pair (Slime Gusgen failed because the server entity had no coordinates). Actor zone is (id >> 12) & 0x1ff. Enumerate more candidates with the inventory JSON: families whose skeleton_names_hex is not in the sampled list, grouped by representative_fixture.zone. Facing control waits on rpig.",
+     "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
+     "check": "Each family: idle, walk, melee and one special action matched or classified; record the actor id, zone and skeleton symbol."
+    }
+   },
+   "scorecard_rows": [],
    "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7.",
    "needs": "kuluu-next-obdg.2"
   },

@@ -31187,6 +31187,25 @@
    "bead": "kuluu-next-f6s0.27.17.2",
    "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bomb (West Ronfaure Bomb 17187061): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb idle; artifacts/survey-a0a0-w14/bomb/ref_idle vs kul_idle; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "identity": "november",
+   "reason": "Same bomb model, body and smoke in both views; camera and distance differ slightly, within tolerance"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bomb: Berserk gain (mobskill 510) status tint on the mob",
+   "status": "different",
+   "bead": "kuluu-next-fk50.112",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w14.json family bomb action; artifacts/survey-a0a0-w14/bomb/ref_action vs kul_action; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main 2869dbfc build sha256 880095df, minimal-ui 30 fps cap, local lock server slot 3 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w14 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies, uses and gains the effect of Berserk. The reference bomb body turns orange and glows; Kuluu keeps it dark red in 5 fps key-drive frames. A status-effect visual is a feature, not remastering.",
+   "reason_class": "needs-fix"
   }
  ]
 }

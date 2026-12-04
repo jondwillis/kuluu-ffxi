@@ -393,3 +393,16 @@ Role swap: despawn, park the first fighter in zone 107, and repeat steps 1 to 12
 1. Steps 1 to 10. Then wait 30 s (more than `ROAM_COOL` 20 s) and send steps 9 and 10 again. Both must still pass. This confirms the despawn cause and the fix.
 2. Steps 11 to 12. Record the step 5, 6, 9 and 10 output, the targeting path, the step 12 lines, and the time from step 2 to step 12.
 3. Pass: as in the w9 next check, plus the 30 s recheck. On msg 446, run step 13 and record which branch it took.
+
+## 9. Corrections from the first run (survey-a0a0-w14, 2026-12-04, local slot 3)
+
+Evidence: `docs/lock-bundle-obdg2-paired-observations-20261204-w14.json`. The section 8 place line and the NO_MOVE hold both fail.
+
+- Place: `!exec local p=player:getPos();GetMobByID(ID):setPos(p.x+DX,p.y,p.z+DZ,0,100)`. Use DX 2.4 and DZ -0.8 for melee, DX 4 and DZ -1.5 to view. Heading after `!pos` reads 0, so +x is ahead.
+  A three-argument or table `setPos` moves the server mob and never reaches the client. Five arguments with the zone id work, as in `!mobhere`.
+- Hold: NO_MOVE alone does not stop an unengaged Bomb or Ding Bats; they drift away. Use `m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true);m:updateEnmity(player)` in one line.
+  An engaged mob swings at the player at 2.4 and 4 yalms. The "idle" clip is therefore an engaged-hold pose.
+- `!exec` lines of 130 bytes or more are dropped without an error. Read back every staging line with `printToPlayer`.
+- Kuluu: `/targetnpc` selected nothing and `/attack <t>` after the agent `set_cursor_target` did not engage. The agent `engage` command did. Reference `/targetnpc` and `/attack <t>` engaged.
+- Kuluu windows give dark frames under `capture_windows.py`; use `capture_keydrive.py` (no `--query-first`).
+- Skill 510 Berserk is valid for the Bomb; the held mob can despawn without a line after a skill and a disengage. Run `!mobhere` and the hold line again.
