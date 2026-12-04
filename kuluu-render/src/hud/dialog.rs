@@ -185,15 +185,17 @@ pub fn subtitle_frame(dialog: &DialogState, hud_hidden: bool) -> bool {
 
 /// Frames the reference was observed to present as chat-log text and a
 /// lower-left selection window (docs/event-homepoint-live-observations.json):
-/// authored messages and plain selections. A message that names an item is
-/// chat-log text too (docs/event-mines-opening-live-observations.json). Grid,
-/// text-entry, item selections, server custom-menu and undecoded frames were
-/// not observed, so they are not claimed here.
+/// authored messages and selections. A message that names an item is chat-log
+/// text too (docs/event-mines-opening-live-observations.json). Every
+/// selection takes the window whatever its row count or item rows: the
+/// reference scrolls Dremi, Mog Cowboy and Erudite Moogle lists through three
+/// rows (docs/9mxi-lock-bundle-paired-observations-4-20261202.json). Grid,
+/// text-entry, server custom-menu and undecoded frames were not observed, so
+/// they are not claimed here.
 pub fn chat_and_query_frame(dialog: &DialogState) -> bool {
     dialog.prompt.is_some()
         && !dialog.text_entry
         && dialog.grid.is_none()
-        && (!dialog.contains_item || dialog.choices.is_empty())
         && !dialog.custom_menu
 }
 
