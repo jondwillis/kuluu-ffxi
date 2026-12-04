@@ -382,6 +382,45 @@
    "bead": "kuluu-next-bobe",
    "reason_class": "needs-fix",
    "reason": "Reference draws the red banner team glyph with the seeking capsule as secondary and a red name; Kuluu draws only the seeking capsule with a pink name. The team marker must outrank seeking in the shared resolver (D3)."
+  },
+  {
+   "scenario": "Injected s2c 0x00E long-name rules B and C: look kind 1, SendFlg 0x57, 0x18 marker, name at 0x44, ActIndex 2032 and 1000 (variants B and C, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-n2df.19",
+   "reason": "Both clients label the actor from the 0x44 field ('RuleBname', 'RuleCname').",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "scenario": "Injected s2c 0x00E long name at 0x44 without the 0x18 marker, look kind 1, SendFlg 0x57 (rules B and C, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.19",
+   "reason": "Reference labels the actor from the 0x44 field ('RuleBnomark', 'RuleCnomark'). Kuluu draws the actor with no label because it requires byte 0x18 = 1.",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Injected s2c 0x00E static id whose zone NPC-list record has an empty name, plain name 'Turner' at 0x34 (variant E0, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.19",
+   "reason": "Reference shows no actor and no label for 6.4 s of resends. Kuluu draws the actor labelled 'Turner' (empty DAT name falls back to the wire name). The reference cause (skipped draw or a real invisible NPC in the slot) is not isolated; the packet name is not shown either way.",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Injected s2c 0x00E rule D rename with a 16 or 22 byte name at 0x35 (variants D16 and D22, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.19",
+   "reason": "Kuluu shows 14 characters ('ABCDEFGHIJKLMN') for both names. Reference shows at least 15 and, by label width, all 22 (the right part sits behind the self plate). Kuluu truncates the rule D name; the research rule allows up to 24 bytes.",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

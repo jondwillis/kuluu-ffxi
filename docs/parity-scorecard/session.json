@@ -114,6 +114,15 @@
    "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario maintenance messages (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
    "identity": "november",
    "reason": "Same text and chat mode in both clients (136 for 8 and 35, 123 for 257-259). The reference log has a leading colour byte that Kuluu strips. Login-time 0x04D message not covered."
+  },
+  {
+   "family": "session",
+   "scenario": "Login-time 0x04D server message (one fragment) printed once after login",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.3.3",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (L5; frames l5-ref-1, s13-ref-zone, s13-kul-zone, reference chat_log seq 3 and 4; lock acquired with --settings login-servmes-0x04d-one-fragment; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "identity": "november",
+   "reason": "Both clients print, once at zone-in, the area line, a purple '<<< Welcome to Kuluuone! >>>' line and the purple 'Synthetic notice: ...' text in the same order. The /servmes re-fetch is the separate missing row on kuluu-next-1yjl.6."
   }
  ]
 }

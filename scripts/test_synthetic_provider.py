@@ -1380,17 +1380,27 @@ class LockBundleStagingRoutes(unittest.TestCase):
 
     def test_four_gaps_name_their_bundle(self):
         census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        # Open gaps still name their lock bundle.
         wanted = {
             'Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards': 'kuluu-next-9mxi',
-            'Mog Cowboy: exchange bovine brands for rewards': 'kuluu-next-9mxi',
             'Smithy Moogle: ordinary Talk, eligibility, valid and invalid trade and Moogle Iris settlement': 'kuluu-next-9mxi',
-            'Ballista: Scout location with and without a Petra': 'kuluu-next-ak76',
+        }
+        # Scored gaps have no open bundle; scoring rewrites drop `needs`.
+        scored = {
+            'Mog Cowboy: exchange bovine brands for rewards',
+            'Ballista: Scout location with and without a Petra',
         }
         for gap in census['gaps']:
             if gap['scenario'] in wanted:
                 self.assertEqual(gap.get('needs'), wanted.pop(gap['scenario']))
                 self.assertIn('route_w83', gap['triage'])
+            elif gap['scenario'] in scored:
+                self.assertIsNone(gap.get('needs'))
+                self.assertTrue(gap['state'].startswith('scored'))
+                self.assertIn('route_w83', gap['triage'])
+                scored.discard(gap['scenario'])
         self.assertFalse(wanted)
+        self.assertFalse(scored)
 
 
 class TransportAndEinherjarFixtures(unittest.TestCase):

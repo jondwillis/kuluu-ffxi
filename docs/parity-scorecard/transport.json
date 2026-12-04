@@ -853,9 +853,27 @@
    "scenario": "Port Jeuno berth: no unsolicited dock announcement lines during the airship arrival and departure",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.5",
-   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/05-berth-cycle",
+   "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/05-berth-cycle; reproduced 2026-12-04 survey-vw15-w47: docs/lock-bundle-vw15-paired-observations-20261204-w47.json; artifacts/vw15-w47/",
    "identity": "november",
    "reason": "Neither log shows an announcement line between the Avijit report and '=== Area: San d'Oria-Jeuno Airship ==='."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno berth 474: missed boarding and ashore event 10014",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204-w47.json; artifacts/vw15-w47/ (tap-E.json, bound-E.log)",
+   "identity": "november",
+   "reason": "Without the Airship Pass and inside area 474 at the edge, both clients receive the ashore event: reference s2c 0x032 then 0x052 within 0.9 s, Kuluu event 665374 for 1.0 s. Re-entering after departure with the pass gives no event in either. The ashore cutscene presentation was not framed."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno berth 474: boarding eligibility at the departure edge",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204-w47.json; artifacts/vw15-w47/ (bound-A.log, bound-B.log)",
+   "identity": "november",
+   "reason": "Natural clock, departure edge at unix mod 864 = 614.5 s. Teleport into area 474 with the Airship Pass 4 s before the edge: both boarded (zone 223). 3 s after the edge: neither got an event and both stayed in Port Jeuno. Bracket 7 s; host load 10."
   },
   {
    "family": "transport",

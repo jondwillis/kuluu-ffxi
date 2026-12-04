@@ -1,0 +1,68 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-ak76-w48",
+  "lock_bundle": "kuluu-next-ak76",
+  "member": "kuluu-next-ak76.1",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 1 on JonathaMini8044, fresh baseline, checksum verified. Slot 1 was started through a one-process wrapper that forces the shared-host path, because xi-trial had been stopped at 20:40 UTC and `local any lock acquire` then tried scp from 100.83.177.9 (host key verification failed).",
+  "reference": "pin 4cb22de1 baseline, control port 54348, game 30261102_0, Shadecheck (charid 7)",
+  "kuluu": "target/debug/kuluu sha256 a729bac74bd9cfc8 (existing build, not rebuilt; repo HEAD at launch 83e94892), --graphics-profile saved, Shadenative (charid 8)",
+  "method": "Both characters at Bastok Markets (-158.4, -4.839, -117). Packets were written into the slot's packet directory from the render of turnclip-0x00e-spawn-2712 (base 72 bytes, extended to 96 bytes, size field 0x300E), UniqueNo = 0x010EB000 + ActIndex. burst_capture.py with resend every 0.7 s x6, window 6.5 s, frames 25 to 35 fps, stale=False. !zone 235 and !pos between variants. The reference prints 'A command error occurred.' for each !inject through chat_send but the packet is applied. Host load 10 to 16 (user allows).",
+  "rule_source": "docs/npc-0x00e-name-selection-research-20261204-w12.json (static research, kuluu-next-n2df.19)",
+  "frames": "artifacts/ak76-w48/<variant>/{ref,kul}/ (git-ignored); generator artifacts/ak76-w48/gen.py"
+ },
+ "look_block_finding": {
+  "text": "Rules B and C need look kind 1 (u16 at 0x30 = 1). With SendFlg 0x51 (no 0x04, 0x02 bits) the reference drew no actor. With the LSB literal mask 0x57 and the look block face 0, race 1, head 0x1000, body 0x2008, hands 0x3008, legs 0x4008, feet 0x5008, main 0x6000, sub 0x7000, ranged 0x800A the reference draws the actor. Control with no name at 0x44: reference label 'NPC' (rule E, no DAT record), Kuluu actor drawn with no label.",
+  "frames": "k1e/ref f000176 ('NPC'); k1e/kul f000157 (no label)"
+ },
+ "variants": {
+  "B_marker": {
+   "set": "ActIndex 2032 (id 17741808), kind 1, SendFlg 0x57, byte 0x18 = 1, name 'RuleBname' at 0x44, size 96",
+   "reference": "RuleBname",
+   "kuluu": "RuleBname",
+   "verdict": "matched",
+   "frames": "rb/ref f000176, rb/kul f000155"
+  },
+  "C_marker": {
+   "set": "ActIndex 1000 (id 17740776), kind 1, SendFlg 0x57, byte 0x18 = 1, name 'RuleCname' at 0x44",
+   "reference": "RuleCname (the first run showed the Downloading data banner and no actor for 5.5 s; the repeat rc2 showed the label)",
+   "kuluu": "RuleCname",
+   "verdict": "matched",
+   "frames": "rc2/ref f000178, rc/kul f000138"
+  },
+  "B_nomarker": {
+   "set": "as B_marker with byte 0x18 = 0 and name 'RuleBnomark' (ActIndex 2031)",
+   "reference": "label 'RuleBnomar...' (right end hidden behind the self plate)",
+   "kuluu": "actor drawn, no label",
+   "verdict": "different, needs-fix",
+   "frames": "rb-nm/ref f000173, rb-nm/kul f000149"
+  },
+  "C_nomarker": {
+   "set": "as C_marker with byte 0x18 = 0 and name 'RuleCnomark' (ActIndex 1002)",
+   "reference": "label 'RuleCnomar...' (right end hidden behind the self plate)",
+   "kuluu": "actor drawn, no label",
+   "verdict": "different, needs-fix",
+   "frames": "rc-nm/ref f000182, rc-nm/kul f000167",
+   "note": "Kuluu PosHead::try_extract_name requires the 0x18 marker; the reference research rule does not."
+  },
+  "E_empty_dat_name": {
+   "set": "id 0x010EB062 (zone 235 NPC list record 97 with an empty name), ActIndex 98, kind 0, SendFlg 0x1F, plain name 'Turner' at 0x34",
+   "reference": "no actor and no label for 6.4 s of resends",
+   "kuluu": "actor drawn, label 'Turner' (empty DAT name falls back to the wire name)",
+   "verdict": "different, needs-fix",
+   "frames": "re0/ref f000185 and f000210, re0/kul f000174",
+   "note": "Reference cause not isolated: it may skip drawing an actor whose record name is empty, or the slot may belong to a real invisible zone NPC. Either way the packet name is not shown."
+  },
+  "D_16_and_22_byte_names": {
+   "set": "ActIndex 1001, kind 0, SendFlg 0x1F, 0x01 at 0x34, name from 0x35: 22 bytes 'ABCDEFGHIJKLMNOPQRSTUV' (d22) and 16 bytes 'ABCDEFGHIJKLMNOP' (d16, ActIndex 1003)",
+   "reference": "d22: 'ABCDEFGHIJKLMNO' visible (15 characters) and the centred label runs on behind the self plate (about 200 px wide, 22 characters). d16: 'ABCDEFGHIJKL' visible, rest hidden behind the self plate",
+   "kuluu": "d22 and d16 both 'ABCDEFGHIJKLMN' (14 characters, label not occluded)",
+   "verdict": "different, needs-fix: Kuluu truncates a rule D name to 14 characters, the reference shows at least 15 and by label width the whole 22",
+   "frames": "d22/ref f000175, d22/kul f000147, rd16/ref f000176, rd16/kul f000169",
+   "note": "Clean confirmation of the reference length needs a position where the label is not under the self plate; three attempts to move the actor (d24p, d24p2, d24p3) put it off screen on both clients."
+  },
+  "door_kind": "not re-run; V6 of survey-ak76-w21 showed no actor on either client"
+ },
+ "cleanup": "No fixture state changed beyond the injected actors. Clients stopped, lock release resets the database."
+}

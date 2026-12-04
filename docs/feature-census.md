@@ -57,6 +57,9 @@ A family shard that passes 1.5 MB splits into `<family>.2.json`, `<family>.3.jso
 To add a row, append it to the shard of its family and keep the row schema. To change a row, edit it by its `scenario` text.
 A script must read and write the scorecard through `scripts/scorecard_store.py` (`load`, `save`). It writes `json.dumps(d, indent=1, ensure_ascii=False) + "\n"`.
 `python3 scripts/shard_scorecard.py` rebuilds the shards from a monolithic `docs/parity-scorecard.json`. It does nothing when that file is gone.
+`docs/feature-census-gaps.json` stays one file and must stay under the 2 MB hub limit. Edit it by `scenario` text as before.
+When a gap is `scored` or `excluded`, its bulky `triage` prose moves to `docs/feature-census-triage-archive.json`, keyed `<family>: <scenario>`.
+The gap keeps `fixture_group`, `provider` and `reachable_on_xi_trial` in `triage`. Archive closed-gap prose the same way when the file passes 1.8 MB.
 `python3 scripts/next_batch.py --mode survey` lists the open gaps as fixture-group batches.
 Use the discovery audit below to find missing candidates and reconcile their coverage.
 
