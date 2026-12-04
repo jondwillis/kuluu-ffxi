@@ -399,6 +399,12 @@ def manifest_from_archive(archive, name):
                     entries[relative] = {'type': 'dir'}
                 elif member.issym():
                     entries[relative] = {'type': 'link', 'target': member.linkname}
+                elif member.islnk():
+                    # A hard link repeats the contents of an earlier member, which the manifest lists as a plain file.
+                    first = os.path.normpath(member.linkname)[len(name) + 1:]
+                    if first not in entries:
+                        fail(f'hard link before its target: {member.name}')
+                    entries[relative] = dict(entries[first])
                 elif member.isreg():
                     digest, size = hashlib.sha256(), 0
                     handle = tar.extractfile(member)

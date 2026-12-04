@@ -164,6 +164,16 @@ class ArtifactStore(unittest.TestCase):
         self.assertEqual(os.stat(directory / 'script.sh').st_mode & 0o777, before['script.sh']['mode'])
         self.assertEqual(sorted(p.name for p in self.artifacts.iterdir() if p.name != '.index'), ['case'])
 
+    def test_archive_accepts_a_hard_link(self):
+        directory = self.make()
+        os.link(directory / 'sub' / 'data', directory / 'sub' / 'twin')
+        old = time.time() - 30 * 86400
+        for path in [directory, *directory.rglob('*')]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        store.archive('case', 'first')
+        store.fetch('case')
+        self.assertEqual((directory / 'sub' / 'twin').read_bytes(), (directory / 'sub' / 'data').read_bytes())
+
     def test_archive_refuses_a_directory_that_changes_while_packing(self):
         directory = self.make()
         real = store.pack
