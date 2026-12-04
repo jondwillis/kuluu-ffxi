@@ -22404,12 +22404,40 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture mog-cowboy-talk-71-78 on a plain Moogle actor; award not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
     "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
    },
-   "scenario": "Mog Cowboy: other prize rows, refusal with too few brand cards and the 12-brand count line",
+   "scenario": "Mog Cowboy: prize rows 3 and 7, refusal with too few brand cards and the 12-brand count line",
    "existing_row": null,
-   "state": "open: the brand card (item 2677) is single-possession, so the overlay needs a count probe (synthetic p0) to stage more than one; not run",
+   "state": "scored 2026-12-04 survey-a0a0-w45 leg L: rows 3 and 7 and both refusals matched; count line row already recorded (different). Rows 8, 9 and Kuluu cancel split to a residual gap.",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
-   "scorecard_rows": [],
-   "needs": "kuluu-next-f6s0.28.18"
+   "scorecard_rows": [
+    "vendor: Mog Cowboy event 72 trade: prize rows 3 (red sash) and 7 (buffalo cap), options 1001 and 1201, refusal with 0 brands and exchange lines (synthetic provider, leg L)",
+    "vendor: Mog Cowboy event 72 trade: refusal with too few brands (synCost 2, 1 card), option 701 (synthetic provider, leg L)",
+    "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "The candidate actor 17187573 in west_ronfaure/npcs.yaml is an ordinary 'Moogle' (script Moogle, model 82). It is not a Mog Cowboy, which explains why it never appeared. No Cowboy or bovine string exists upstream.",
+   "owner_bead": "kuluu-next-f6s0.28.18",
+   "priority": 4,
+   "confidence": "verify existence",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "kuluu_state": "absent beyond generic event path",
+    "client_contract": "Retail lead only: https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html. The first step is resolving the Mog Cowboy actor from pinned NPC-name data.",
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.18; bundle kuluu-next-9mxi",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Lua event overlay for Mog Cowboy (no LSB script). Evidence: No LSB script.",
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture mog-cowboy-talk-71-78 on a plain Moogle actor; award not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
+   },
+   "scenario": "Mog Cowboy: residual: prize rows 8 and 9 (last is the FES gobbiedial key) and cancel on Kuluu",
+   "existing_row": null,
+   "state": "open: residual of leg L (survey-a0a0-w45). Run docs/lock-bundle-9mxi-legL-runsheet-20261204.md; send setStatus(0) for actor 17187573 after server start; add one card before each exchange.",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
+   "scorecard_rows": []
   },
   {
    "family": "content",
