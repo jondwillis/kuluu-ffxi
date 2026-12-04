@@ -503,10 +503,7 @@ impl DialogRunner {
                 StepResult::AwaitChoice(c) => {
                     self.pending = Pending::Choice;
                     let (text, options) = choice_text(strings, c.message_id, &c.params);
-                    let shown: Vec<(u32, String)> = options
-                        .into_iter()
-                        .filter(|(id, _)| *id >= u32::BITS || c.hide_mask & (1 << id) == 0)
-                        .collect();
+                    let shown = shown_rows(options, c.hide_mask);
                     let default_choice = shown
                         .iter()
                         .position(|(id, _)| *id == c.default_index)
@@ -577,6 +574,26 @@ fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String 
         &strings.text(message_id as usize).unwrap_or_default(),
         params,
     )
+}
+
+/// Rows the hide mask leaves visible. The mask is 32 bits wide. A script
+/// that arms any hide bit has chosen its visible rows, so a row past the
+/// mask's width stays hidden: the Burning Circle entry menu draws its
+/// trailing "." filler row (id 32) in Kuluu but not in the reference
+/// (kuluu-next-yxn4.3, yxn4.97). The reference's rule for rows past bit 31
+/// is inferred from those pairs, not observed directly. A zero mask hides
+/// nothing, so a long list keeps every row.
+fn shown_rows(options: Vec<(u32, String)>, hide_mask: u32) -> Vec<(u32, String)> {
+    options
+        .into_iter()
+        .filter(|(id, _)| {
+            if *id >= u32::BITS {
+                hide_mask == 0
+            } else {
+                hide_mask & (1 << id) == 0
+            }
+        })
+        .collect()
 }
 
 /// Split a menu entry into its prompt and selectable options via the faithful
@@ -1361,6 +1378,29 @@ mod tests {
         let ids: Vec<u32> = options.iter().map(|(id, _)| *id).collect();
         assert_eq!(ids, vec![0, 3], "{options:?}");
         assert_eq!(options[1].1, "Never mind.");
+    }
+
+    /// The Burning Circle entry menu (zone 146, entry 7611) has four "."
+    /// filler rows at ids 29-32. A mask that leaves only None and one
+    /// battlefield shows exactly those two rows (game 30261102_0).
+    #[test]
+    fn installed_battlefield_menu_hides_filler_rows() {
+        let Some(strings) =
+            install().and_then(|r| installed_menu(&r, 146, 7611, "Which battlefield"))
+        else {
+            return;
+        };
+        let (_, options) = choice_text(&strings, 7611, &[]);
+        let allowed = (1u32 << 0) | (1 << 21);
+        let shown = shown_rows(options.clone(), !allowed);
+        assert_eq!(
+            shown,
+            vec![
+                (0, "None.".to_string()),
+                (21, "Beyond Infinity.".to_string())
+            ]
+        );
+        assert_eq!(shown_rows(options, 0).len(), 33, "a zero mask hides nothing");
     }
 
     /// The Erudite Moogle reward list 16768 in zone 230 has 12 rows; rows 2-4
