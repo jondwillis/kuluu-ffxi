@@ -1,0 +1,47 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "worker": "survey-obdg2-w20",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini)",
+  "server": "local slot 1, ports 57441,57440,57011,57012",
+  "reference": {
+   "pin": "4cb22de1",
+   "root": "reference/xi-on-anything",
+   "profile": "baseline",
+   "game": "30261102_0",
+   "control_port": 54320,
+   "FFXI_DRAWLOG": "set (plain pin build)"
+  },
+  "kuluu": {
+   "head": "f8bb670e",
+   "binary": "target/debug/kuluu",
+   "profile": "--graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1",
+   "key_drive": 9720,
+   "agent_socket": "/tmp/kuluu-w20.sock"
+  },
+  "pair": "Shadecheck (reference, charid 7, jwref1102) / Shadenative (Kuluu, charid 8, jwnat1102), BLM 99 / WHM 49; spells 56, 58, 59, 258 added with !addspell"
+ },
+ "w2_enemy_target_spells": {
+  "setup": "Forest Funguar 17187262 held (NO_MOVE, NO_DESPAWN, setUnkillable, clearPath, five-argument setPos 5 yalms ahead and 1.5 to the side, lookAt, updateEnmity); /targetnpc then /ma \"<spell>\" <t>; the other character parked in zone 107. Reference first, then Kuluu after despawnmob.",
+  "reference": {
+   "casts": "chat log 'starts casting' then 'casts <spell>' and 'The Forest Funguar is slowed/silenced/paralyzed/bound' for each spell",
+   "draw_log": "one draw-log frame about every 1.0 s (go file touched, file renamed, repeat) for 12 s from the cast send, files in artifacts/w20/dl/run{1,2}_<spell>/NN.txt (git-ignored). Frame sampling gaps are about 1 s; a 0x22 element lives about 0.4 to 0.7 s, so a miss is not proof of absence.",
+   "Slow": "run 1: no offscreen 256x256 target in 12 frames (cast had landed before: 'no effect' on run 2 first attempt). Run 2 after delStatusEffectSilent: frames 07 and 08 hold 16 and 11 offscreen 256x256 draws, all with stack 1000cbf3 10043fde 10044002 10042afc 10046327 1005553d, tex 1280x720 (the scene copy), blend 5/2, copy quad about 34.7 x 32.9 texels (v0..v3 box 0..34.74 by 0..32.94, uv 0.543 to 0.574). Return 0x10042AFC is the 0x22 copy.",
+   "Silence": "run 2: frames 10 and 11 hold 28 and 4 offscreen 256x256 draws, return 0x10042AFC, blend 5/2 then 5/6, copy quad 24.4 x 23.1 texels. Run 1 none in 12 frames.",
+   "Paralyze": "12 frames, none: no 256x256 target and no 0x100426F0, 0x10042AFC or 0x10043027 return in any stack. Frames 09 and 10 draw 26 effect draws through 0x1005246A that the earlier frames lack.",
+   "Bind": "run 1 frame 11 (last sample): three offscreen 256x256 copy draws, tex 1280x720, stack 1000cbf3 10043fde 10044002 10043027 then 1004360E (1 draw) or 100438EF (2 draws), blend 5/2 and 5/6. Return 0x10043027 is the mesh and ring-class screen-copy path, so the ring-class draw is confirmed on the reference for the Bind effect.",
+   "clips": "capture_windows.py 28 fps scale 0.5 in artifacts/w20/w2-ref-<spell>/ref (draw-log stalls stretch the cast; the Bind clip ends before the target effect)"
+  },
+  "kuluu": {
+   "casts": "each cast verified in the agent event stream: action_started kind 8 (start), chat 'starts casting', self_cast_started total_ms 2000 (Slow) or 3000 (Silence), self_cast_ended interrupted false, action_started kind 4 with the spell id, chat 'casts <spell>' and the status line. Slow 56 at +7 s, Silence 59, Bind 258 and Paralyze 58 each landed.",
+   "clips": "capture_keydrive.py 15 to 26 fps in artifacts/w20/w2-kul-<spell>; a concurrent key-drive slash line times out, so the cast was typed first and the capture started right after (the effect lands 3 to 7 s after the Enter); sheets w2-kul-*-sheet.png",
+   "frames": "Slow: charge swirls and sparkle on the character, ring and pillars, then a teal burst on the mob. Silence: charge, then pink rings around the mob. Bind: blue-white streaks across the mob with a ring burst. Same order as the reference Slow and Silence clips (charge sparkle, ring and pillars, effect on the target)."
+  },
+  "verdict": "Reference half now holds draw-log evidence: the 0x22 copy for Slow and Silence (return 0x10042AFC, copy quads about 35x33 and 24x23 texels) and the ring-class copy for Bind (return 0x10043027); Paralyze showed none in 12 samples. Kuluu casts and effect stages verified in both. Kuluu has no draw log, so the screen-space displacement itself is not measured on Kuluu: gap stays open (undecided) for a Kuluu-side distortion comparison at equal camera and distance, and a reference Bind clip that reaches the target effect.",
+  "first_incidents": [
+   "Local slot 0 acquired by accident under the default actor survey-7696 and left held (release refused for another actor); slot 1 used."
+  ]
+ }
+}
