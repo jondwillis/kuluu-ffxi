@@ -1,6 +1,6 @@
 # Lock bundle 43ya leg H run sheet (Mog Garden net catch, flotsam collection, entry and gathering)
 
-Author: survey-a0a0-w77, 2026-12-04. Label: `synthetic provider (not LSB-produced behaviour)`. Bundle `kuluu-next-43ya`. Not run: no member is producible (see below).
+Author: survey-a0a0-w77, 2026-12-04. Label: `synthetic provider (not LSB-produced behaviour)`. Bundle `kuluu-next-43ya`. Not run. Handler built by survey-a0a0-w79 (`kuluu-next-f6s0.24.8.1`): both overlays now carry `onEventFinish`.
 
 ## Branch audit
 
@@ -14,12 +14,15 @@ Author: survey-a0a0-w77, 2026-12-04. Label: `synthetic provider (not LSB-produce
 
 Result: every branch the current overlays produce is paired. The two remaining branches need an `onEventFinish` overlay, filed as `kuluu-next-f6s0.24.8.1`. A hold on a local server would repeat scored members, so none was acquired.
 
-## Members for the next hold (after `kuluu-next-f6s0.24.8.1`)
+## Members for the next hold (overlay handlers built, `kuluu-next-f6s0.24.8.1`)
+
+Handlers: net event 1005 end parameter 0 calls `npcUtil.giveItem` for `synReward` (default 4306, giant donko). Flotsam event 1065 end parameter 1 awards the same way, parameter 2 discards, and both hide the actor with `xi.status.DISAPPEAR` unless `synHide` is 1. Wait (0x40000000) changes nothing. LSB has no net or flotsam script, so the award is synthetic and uses only the `npcUtil.giveItem` rule (Obtained line, full-bag refusal).
 
 | # | Fixture | Inputs | Expected |
 | --- | --- | --- | --- |
 | 1 | `mog-garden-coastal-net-1005`, actor 17924149 | reveal `!exec`, synS 1, Talk, Yes | Obtained line and net scene, both clients |
 | 2 | `mog-garden-flotsam-1065`, actor 17924150 | reveal, synS 2, synU 2, Pick it up. | Obtained or dispose line; actor state after |
 | 3 | same | synU 3, Posthaste | actor state after end parameter 2 |
+| 4 | same | synU 2 or 3, reach end parameter 1 (if the client offers it) | Obtained line, actor hidden |
 
 Run with `python3 scripts/synthetic_provider.py local any lock acquire`, release at the end, record server, slot and host.
