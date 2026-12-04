@@ -35,9 +35,20 @@ class TapTest(unittest.TestCase):
         self.assertEqual(tap.lua_ids([40, 42]), "{[40]=true,[42]=true}")
 
     def test_install_code_has_no_unresolved_tokens_and_filters(self):
-        code = tap.INSTALL.replace("@TAP@", tap.TAP).replace("@IDS@", tap.lua_ids([40]))
+        code = tap.install_code([40])
         self.assertNotIn("@", code)
         self.assertIn("ids = {[40]=true}", code)
+        self.assertIn("'packet_in'", code)
+
+    def test_c2s_install_listens_to_packet_out_and_payload_needs_ids(self):
+        code = tap.install_code([0xDD], True, "c2s")
+        self.assertNotIn("@", code)
+        self.assertIn("'packet_out'", code)
+        self.assertIn("dir = 'c2s'", code)
+        with self.assertRaises(ValueError):
+            tap.install_code([], True, "c2s")
+        with self.assertRaises(ValueError):
+            tap.install_code([1], False, "x")
 
     def test_offset_and_conversion(self):
         port, _ = serve(lambda code: "1000.500000")
