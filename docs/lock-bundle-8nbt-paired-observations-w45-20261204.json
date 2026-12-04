@@ -150,6 +150,448 @@
     "moon percent drifts 93 to 76 over the eight days (about 2.5 per day), so the phase was not held fixed; each day compares both clients at the same phase. The exact 84-day fixed-phase step was not run"
    ],
    "frames": "artifacts/survey-8nbt-w45/d1, d227606..d227612 (git-ignored)"
+  },
+  {
+   "id": "g3-dawn-swap",
+   "member_bead": "kuluu-next-fk50.15.5",
+   "result": "different",
+   "reference_and_kuluu": "Selbina 248 !pos 46 1.04 -47.5 248, weather 1, camera look-rot 128 pitch 0.3 (reference achieved 0.3, Kuluu readback -0.313 in key-drive sign), !addtime T=5.85 lead 36, capture 40 s at 9.9 fps in one helper (max frame gap 107-113 ms in both clients, no lag), !time after capture read 06:08, capture about 05:51-06:07. Reference scene-light record sampled with xi.memory at about 3.3 Hz (env=[0x1065DCBC], direction +0x14C, colour +0x16C, mode word 0x60). Actor torso crop: reference x308-332 y188-224, Kuluu x303-337 y215-265 of the 640-wide half-scale frame; luminance 0.2126R+0.7152G+0.0722B.",
+   "reference_scene_light": "colour decays from 0.0079 to 0 over 21 to 22.3 s (about 0.7 per update), direction (+x) swings to (-x) between 22.3 and 24.5 s (0.9997,0.026 -> 0.801,0.598 -> 0.071,0.998 -> -0.72,0.69 -> -0.95,0.31 -> -0.992,0.12 -> -0.9999), colour jumps to 0.23 at 23.85 s and reaches 0.674,0.651,0.408 by 26 s (exponential approach, 90 percent in about 1 s)",
+   "actor_luminance": {
+    "reference": "62-65 before, short dip to 58 at 22.0-22.4 s, step to 93 by 23.4 s (about 0.3 s), then flat 90-96 (ratio 1.5)",
+    "kuluu": "44.5 flat before, step to 65-67 within one frame at 23.5 s (ratio 1.47), then eases to 81 by about 33.6 s (ratio 1.82), no dip"
+   },
+   "verdicts": [
+    "step time matches within 0.5 s and first-step size matches (+47 percent)",
+    "different: Kuluu keeps rising a further 23 percent over about 10 s; the reference settles within about 1 s and has a 10 percent dip before the step; needs-fix kuluu-next-fk50.15.5"
+   ],
+   "reference_trajectory_excerpt": [
+    {
+     "t_s": 22.31,
+     "dir": [
+      0.99966,
+      0.026058
+     ],
+     "colour": [
+      3e-06,
+      3e-06,
+      3e-06
+     ]
+    },
+    {
+     "t_s": 22.61,
+     "dir": [
+      0.996948,
+      0.078066
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 22.92,
+     "dir": [
+      0.974012,
+      0.226496
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 23.24,
+     "dir": [
+      0.801575,
+      0.597895
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 23.54,
+     "dir": [
+      0.070604,
+      0.997504
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 23.85,
+     "dir": [
+      -0.719944,
+      0.694032
+     ],
+     "colour": [
+      0.231964,
+      0.223872,
+      0.140257
+     ]
+    },
+    {
+     "t_s": 24.16,
+     "dir": [
+      -0.951961,
+      0.306219
+     ],
+     "colour": [
+      0.503058,
+      0.48551,
+      0.304175
+     ]
+    },
+    {
+     "t_s": 24.47,
+     "dir": [
+      -0.992222,
+      0.124477
+     ],
+     "colour": [
+      0.608086,
+      0.586874,
+      0.36768
+     ]
+    },
+    {
+     "t_s": 24.79,
+     "dir": [
+      -0.998639,
+      0.052157
+     ],
+     "colour": [
+      0.648776,
+      0.626144,
+      0.392283
+     ]
+    },
+    {
+     "t_s": 25.08,
+     "dir": [
+      -0.999706,
+      0.024241
+     ],
+     "colour": [
+      0.66454,
+      0.641358,
+      0.401815
+     ]
+    },
+    {
+     "t_s": 25.4,
+     "dir": [
+      -0.999907,
+      0.013646
+     ],
+     "colour": [
+      0.670647,
+      0.647253,
+      0.405508
+     ]
+    },
+    {
+     "t_s": 25.71,
+     "dir": [
+      -0.999946,
+      0.010364
+     ],
+     "colour": [
+      0.673013,
+      0.649536,
+      0.406938
+     ]
+    },
+    {
+     "t_s": 26.02,
+     "dir": [
+      -0.999954,
+      0.009621
+     ],
+     "colour": [
+      0.67393,
+      0.650421,
+      0.407493
+     ]
+    },
+    {
+     "t_s": 26.33,
+     "dir": [
+      -0.999954,
+      0.009564
+     ],
+     "colour": [
+      0.674285,
+      0.650764,
+      0.407707
+     ]
+    },
+    {
+     "t_s": 26.64,
+     "dir": [
+      -0.999952,
+      0.009769
+     ],
+     "colour": [
+      0.674423,
+      0.650896,
+      0.407791
+     ]
+    },
+    {
+     "t_s": 26.95,
+     "dir": [
+      -0.999949,
+      0.010082
+     ],
+     "colour": [
+      0.674476,
+      0.650948,
+      0.407823
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g3-dusk-swap",
+   "member_bead": "kuluu-next-fk50.15.5",
+   "result": "different",
+   "reference_and_kuluu": "Same pose and camera as g3-dawn, !addtime T=17.85 lead 36, capture 40 s at 9.9 fps (max gap 108-113 ms), !time after capture 18:06, capture about 17:51-18:07.",
+   "reference_scene_light": "sun colour 0.745,0.557,0.337 holds until 26.6 s then collapses to 0.03 and 0 within 0.6 s, then direction swings (+x) to (-x) between 27.5 and 30.3 s (about 2.5 s: 0.999,0.04 -> 0.569,0.822 -> -0.347,0.938 -> -0.868,0.497 -> -0.978,0.206 -> -0.9995), then a moon colour rises from 0 to 0.0039 (blue). Before the swap the light travels toward +x, away from the camera side, so the actor front is unlit.",
+   "actor_luminance": {
+    "reference": "55-61 before, 57-59 at the swap, drifting to 55 afterwards: no step",
+    "kuluu": "42 flat before, bump to 55 at 28.8-30 s (+30 percent), back to 41-42 by 38.4 s"
+   },
+   "verdicts": [
+    "different: Kuluu shows a transient +30 percent actor brightening for about 10 s at 18:00 (direction blends while the sun colour is still on); the reference collapses the colour to zero first and shows no step; needs-fix kuluu-next-fk50.15.5",
+    "Inference, not measured in Kuluu: the Kuluu bump looks like the direction mix rotating the sunlight toward the actor front before the colour falls"
+   ],
+   "reference_trajectory_excerpt": [
+    {
+     "t_s": 27.23,
+     "dir": [
+      0.999897,
+      0.014349
+     ],
+     "colour": [
+      0.001214,
+      0.000906,
+      0.000549
+     ]
+    },
+    {
+     "t_s": 27.54,
+     "dir": [
+      0.999078,
+      0.042933
+     ],
+     "colour": [
+      4.9e-05,
+      3.7e-05,
+      2.2e-05
+     ]
+    },
+    {
+     "t_s": 27.86,
+     "dir": [
+      0.99207,
+      0.12569
+     ],
+     "colour": [
+      2e-06,
+      1e-06,
+      1e-06
+     ]
+    },
+    {
+     "t_s": 28.17,
+     "dir": [
+      0.935008,
+      0.354627
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 28.47,
+     "dir": [
+      0.569007,
+      0.822333
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 28.78,
+     "dir": [
+      -0.347387,
+      0.937722
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 29.1,
+     "dir": [
+      -0.867864,
+      0.496802
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 29.4,
+     "dir": [
+      -0.978556,
+      0.205979
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 29.71,
+     "dir": [
+      -0.996507,
+      0.083507
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t_s": 30.02,
+     "dir": [
+      -0.999364,
+      0.035662
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.001837
+     ]
+    },
+    {
+     "t_s": 30.34,
+     "dir": [
+      -0.99985,
+      0.017315
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.003114
+     ]
+    },
+    {
+     "t_s": 30.65,
+     "dir": [
+      -0.999946,
+      0.010432
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.003609
+     ]
+    },
+    {
+     "t_s": 30.96,
+     "dir": [
+      -0.999968,
+      0.007998
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.0038
+     ]
+    },
+    {
+     "t_s": 31.27,
+     "dir": [
+      -0.999973,
+      0.007289
+     ],
+     "colour": [
+      0.0,
+      0.0,
+      0.003875
+     ]
+    },
+    {
+     "t_s": 31.58,
+     "dir": [
+      -0.999968,
+      0.007999
+     ],
+     "colour": [
+      0.0,
+      0.001837,
+      0.003903
+     ]
+    },
+    {
+     "t_s": 31.89,
+     "dir": [
+      -0.999963,
+      0.008639
+     ],
+     "colour": [
+      0.001837,
+      0.003114,
+      0.003915
+     ]
+    },
+    {
+     "t_s": 32.19,
+     "dir": [
+      -0.999958,
+      0.009115
+     ],
+     "colour": [
+      0.003114,
+      0.003609,
+      0.003919
+     ]
+    },
+    {
+     "t_s": 32.5,
+     "dir": [
+      -0.999955,
+      0.009526
+     ],
+     "colour": [
+      0.003609,
+      0.0038,
+      0.003921
+     ]
+    }
+   ]
   }
  ],
  "limits": []

@@ -16841,7 +16841,7 @@
    "owner_bead": "kuluu-next-fk50.15.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): 30 fps Selbina capture; actor light steps in the reference and eases in Kuluu (different); sky and sea no step (matched). Earlier: open | survey-f8a8-w15 2026-12-02: two La Theine runs gave no usable series (screenshots 5-20 s apart on a saturated host, capture_windows.py TCC -3801); needs 30 fps window capture.",
+   "state": "scored 2026-12-03 and re-trialed 2026-12-04 (survey-8nbt-w45: both swaps at 9.9 fps with the reference scene-light record sampled; rows stay different, needs-fix fk50.15.5) (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): 30 fps Selbina capture; actor light steps in the reference and eases in Kuluu (different); sky and sea no step (matched). Earlier: open | survey-f8a8-w15 2026-12-02: two La Theine runs gave no usable series (screenshots 5-20 s apart on a saturated host, capture_windows.py TCC -3801); needs 30 fps window capture.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
