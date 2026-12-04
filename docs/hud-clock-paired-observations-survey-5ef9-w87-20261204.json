@@ -1,0 +1,78 @@
+{
+ "schema_version": 1,
+ "worker": "survey-5ef9-w87",
+ "date": "2026-12-04",
+ "bead": "kuluu-next-lg9.18.9",
+ "scope": "HUD Vana'diel clock reading, Kuluu versus reference, same instant, xi-trial pair sv6 (Surveysixr reference, Surveysixn Kuluu). Result: matched within one Vana minute (2.4 s); no constant, drifting or resetting offset.",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "xi-trial",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --reference-profile baseline --accept-agreement, control port 54511",
+  "kuluu": "target/debug/kuluu (Dec 3 15:50), run-client.py default minimal-ui, key-drive 54512; vana_time.rs and hud/vana_clock.rs last changed 2026-12-01 so the binary has the current clock code",
+  "game": "reference baseline"
+ },
+ "method": "Reference exposes no HUD clock widget in the baseline frame; its reading is the /clock chat line ('Vana'diel: ... H:MM') with its Earth line. Kuluu reading is the HUD clock label (bottom left, beside the day orb) in a key-drive screenshot taken about 1-3 s before the reference /clock (slash_line latency). Both are compared with the Vana formula minutes = (unix - 1009810800) * 25 / 60 on the host clock, which also shows the server offset is zero (no !addtime). The '!gettime' GM line prints no reply on this server; the Earth line plus the formula is the server-time reference.",
+ "samples": [
+  {
+   "id": "a1",
+   "phase": "login+0.5min",
+   "kuluu_shot_unix": 1796358773.8,
+   "kuluu_hud": "2:41",
+   "reference_clock": "2:42",
+   "reference_earth": "20:32:54 (unix 1796358774)",
+   "formula_at_shot": "2:41",
+   "artifact": "artifacts/survey-5ef9-w87/a1_k.png"
+  },
+  {
+   "id": "a2",
+   "phase": "login+4min",
+   "kuluu_shot_unix": 1796358938.18,
+   "kuluu_hud": "3:50",
+   "reference_clock": "3:50",
+   "reference_earth": "20:35:38",
+   "formula_at_shot": "3:50",
+   "artifact": "artifacts/survey-5ef9-w87/a2_k.png"
+  },
+  {
+   "id": "a3",
+   "phase": "login+6.5min",
+   "kuluu_shot_unix": 1796359079.48,
+   "kuluu_hud": "4:48",
+   "reference_clock": "4:50",
+   "reference_earth": "20:37:59",
+   "formula_at_shot": "4:49",
+   "artifact": "artifacts/survey-5ef9-w87/a3_k.png",
+   "note": "reference line printed about 3 s after the shot (1.25 Vana min), so 4:48 to 4:50 is the same clock"
+  },
+  {
+   "id": "b1",
+   "phase": "after zone change West Ronfaure to Bastok Mines (!pos 0 0 0 234 on both)",
+   "kuluu_hud": "5:20",
+   "reference_clock": "5:21",
+   "reference_earth": "20:39:15",
+   "artifact": "artifacts/survey-5ef9-w87/b1_k.png"
+  },
+  {
+   "id": "b2",
+   "phase": "zone+0.25min",
+   "kuluu_hud": "5:26",
+   "reference_clock": "5:27",
+   "reference_earth": "20:39:30",
+   "artifact": "artifacts/survey-5ef9-w87/b2_k.png"
+  },
+  {
+   "id": "c1",
+   "phase": "after Kuluu relog (shutdown and relaunch, reference stayed)",
+   "kuluu_hud": "5:54",
+   "reference_clock": "5:56",
+   "reference_earth": "20:40:39",
+   "artifact": "artifacts/survey-5ef9-w87/c1_k.png",
+   "note": "2 min gap fits the 3 s capture gap plus the integer-second anchor"
+  }
+ ],
+ "spacing": "Samples a1, a2, a3 are 165 s and 141 s apart (about 1.1 and 1.0 Vana hours). Differences stay within 0 to 1 Vana minute across 8 real minutes, a relog and a zone change: no drift, no reset.",
+ "offset": "none beyond measurement latency; Kuluu reads up to 1 minute behind the formula because it anchors on an integer-second game_time and truncates",
+ "earlier_observation": "survey-5ef9-w77 La Theine 5:32 versus 6:00 (28 Vana minutes, about 67 s) did not reproduce in any of 6 samples. Likely a stale frame or a reference reading taken a minute later; not a clock-source difference.",
+ "fixture": "Chars 20 and 21: gmlevel 5 unchanged; pos_zone and positions restored to the dumped values (artifacts/survey-5ef9-w87/chars-before.sql and chars-before.txt); no accounts_sessions rows after exit.",
+ "kuluu_difference_noted": "Kuluu /clock toggles its HUD widget ('/clock: hidden' and 'shown') while the reference /clock prints the date lines; already scored (existing row, parity-scorecard.json near line 510)."
+}

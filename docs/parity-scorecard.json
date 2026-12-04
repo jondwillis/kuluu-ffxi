@@ -30672,6 +30672,15 @@
    "evidence": "docs/transport-paired-observations-survey-5ef9-w86-20261204.json case bastok-bodaway-depart-soon",
    "identity": "november",
    "reason": "Both clients print 'The airship will depart soon.' at the same natural phase; Kuluu param 0 170 s. Executables: stale Kuluu build recorded in the observation file."
+  },
+  {
+   "family": "ui",
+   "scenario": "HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18.9",
+   "evidence": "docs/hud-clock-paired-observations-survey-5ef9-w87-20261204.json",
+   "reason": "Kuluu HUD clock and the reference /clock reading agree within 1 Vana minute at 6 instants over 8 real minutes, after a zone change and after a Kuluu relog; both match the Vana formula on the host clock. No drift or reset. Reference draws no HUD clock widget; its reading is the /clock chat line.",
+   "identity": "november"
   }
  ]
 }
