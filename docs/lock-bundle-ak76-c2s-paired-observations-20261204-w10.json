@@ -1,0 +1,51 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w10",
+  "lock_bundle": "kuluu-next-ak76",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 0 on MacBookPro, released ('local server removed')",
+  "reference": "pin 4cb22de1 baseline, port 54310, PID 26872, game 30261102_0, Shadecheck (charid 7)",
+  "kuluu": "target/debug/kuluu sha256 e98b0c43eedc6f5915a470f99077e3b94c1c0ede3816de8c83facfcd4048e49f HEAD 292a03e1 PID 26911, key-drive 54311, Shadenative (charid 8); RUST_LOG=map_packet=trace passed through the launcher",
+  "host_load": "about 22 on 10 CPUs (host_capacity: 5.9 cores idle)",
+  "gm": "!changejob WAR 99 worked on both (no fallback needed)"
+ },
+ "T0": {
+  "verdict": "pass",
+  "reference": "c2s tap installed without encrypt-hook error; /check on Shadenative recorded id 0x0DD size 16 hex dd082100080000000004000000000000",
+  "kuluu": "map_packet line opcode=221 bytes dd08b600070000000104000000000000",
+  "comparison": "same size and layout (sequence at 2-3, target id at 4, target index at 8-9); target ids and indices differ because each client checked the other character"
+ },
+ "T1": {
+  "reference": "Mog House, fixture celestite-0x08f, Status page 1 last row Trust Ascension, fe_main, Tank, slot 1, Celestite list, pick Celestite (Defense): one c2s 0x0C5 size 16 hex c5084001010400000000000000000000; after-register inject changes slot 1 to Evasion",
+  "kuluu": "Trust Ascension row dim, Enter does nothing, no opcode 197 log line",
+  "frames": [
+   "artifacts/ak76-w10/t1-ref-after-register.png",
+   "artifacts/ak76-w10/t1-kuluu-trust-row-dim.png"
+  ]
+ },
+ "T2": {
+  "reference": "Quests is Commands page 2 (press - once): Quests > Vana'Bout; Enter opens slot detail then the prompt; cursor starts on No in the hold prompt, Left selects Yes; hold Enter 4000 ms: gauge 46 percent at about 1.2 s, list back by about 2.5 s; c2s 0x10D size 8 hex 0d058a01ab0b0000 (0x0BAB at bytes 4-5); -removed-slot43 inject drops the first row",
+  "kuluu": "not re-walked (w54 and w103 recorded 'This command is not available yet.'); no opcode 269 line in the log",
+  "frames": [
+   "artifacts/ak76-w10/t2-ref-hold-1.2s.png",
+   "artifacts/ak76-w10/t2-ref-hold-2.5s.png",
+   "artifacts/ak76-w10/t2-ref-after-remove.png"
+  ],
+  "note": "The reference hold took under 4000 ms so the control keys hold limit was not a blocker."
+ },
+ "T3": {
+  "reference": "S0 allegiance 0: line 123 for both, no 0x01A. S1-S4 (allegiance 3; petra0; petra3 with /echo <petra> = 3; petra0 again): /sprint sends 1a0e..07000000 0004 1600... (action 0x16), /scout action 0x17, 28 bytes, target self id 7 index 0x400; no chat line in any state",
+  "kuluu": "prints '/sprint: not supported yet' and '/scout: not supported yet'; zero opcode 26 lines in all states",
+  "conclusion": "the client sends the request regardless of Petra; the Petra gate is a server decision and the lock server never answers"
+ },
+ "t697": {
+  "label": "reference 'NPC' vs Kuluu 'Turner' reproduced",
+  "frames": [
+   "artifacts/ak76-w10/t697-ref-spawn.png",
+   "artifacts/ak76-w10/t697-kul-spawn.png"
+  ],
+  "burst": "artifacts/ak76-w10/burst_dir32/burst.json: ref 28 frames after send at 9.7 fps; kul SCK 28 frames, 2 unique, stale=false; keydrive 42 frames 14 fps latency 0.14-0.21 s"
+ },
+ "artifact_note": "artifacts/ is git-ignored; raw tap files copied to artifacts/ak76-w10/ak76w10-t*.json"
+}
