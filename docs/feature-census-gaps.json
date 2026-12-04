@@ -6534,14 +6534,17 @@
    "existing_row": null,
    "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
    "reachability": "lobby_provider.py two-worlds fixture lists two worlds; name text was lost on retry, so type the name before the world stage.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not captured in zz31 (name text lost on retry).",
+   "state": "scored 2026-12-04 (survey-a0a0-w48): reference world stage with two worlds captured; Kuluu has no world field. Row in docs/parity-scorecard/access.json (missing, needs-fix, kuluu-next-7m8.27.1).",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider",
     "reachable_on_xi_trial": "yes (lobby provider)",
     "staging": "scripts/lobby_provider.py two-worlds fixture; focused-window name input; capture the world stage in both clients.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "lobby: Create Character: world stage with two worlds lists both worlds, the cursor moves with Down and the header line shows the highlighted world"
+   ]
   },
   {
    "family": "lobby",

@@ -2,6 +2,16 @@
  "rows": [
   {
    "family": "lobby",
+   "scenario": "Create Character: world stage with two worlds lists both worlds, the cursor moves with Down and the header line shows the highlighted world",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/survey-a0a0-w48/ (r3.png, r4.png reference; k3.png Kuluu); 2026-12-04 survey-a0a0-w48, pin 4cb22de, game 30261102_0, baseline, synthetic local slot 2 with scripts/lobby_provider.py two-worlds fixture",
+   "reason_class": "needs-fix",
+   "reason": "Reference (Hume male, name typed): after the name stage a world stage shows a Name header line, a World header line, a list of Kuluuone and Kuluutwo with a cursor, and the help 'Choose the world on which you wish to create your character.'. Down moves the cursor and updates the World header to Kuluutwo; Escape returns to the name stage with the name kept. Kuluu shows one Create form with no world field, so the second world cannot be chosen. Creation on the second world stays unobserved: the provider forwards 0x21 to the one-world server.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Create Character: nation stage and final confirm",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1",
