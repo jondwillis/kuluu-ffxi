@@ -1,0 +1,20 @@
+{
+ "bundle": "kuluu-next-4y3c",
+ "actor": "survey-a0a0-w75",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 1, image xi-survey-shim:73e01519, shim colonization-0x071-mode3",
+  "pair": "Surveyfivr (charid 17) / Surveyfivn (charid 18), copies xssv5ref1114/xssv5nat1114",
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november",
+  "kuluu": "build/w35/kuluu minimal-ui baseline menu",
+  "limits": "locked screen; control-port and key-drive shots 2 s after the event; staged bayld 123456"
+ },
+ "packet": "s2c 0x071 204 bytes: mode 3, dword 0x765432 at offset 16, eight dwords 3378 3300 4121 3531 5248 4362 4195 5692, last dword 123456",
+ "result": "With shim: reference draws Coalition Rank Pioneers 2 .. Mummers 7 and Bayld 123456 and grey area markers with labels; Kuluu draws neither box value nor markers. With shim off: reference sends no 0x071 on /colonizationmap and keeps the page from the login packet, so field attribution of the eight dwords is not visible (no marker or text changes).",
+ "verdict": "different",
+ "reason_class": "needs-fix",
+ "bead": "kuluu-next-zdd.23.13",
+ "note": "Kuluu forced exit once (SIGTERM) before relaunch; lobby code 201 until reservation timed out."
+}

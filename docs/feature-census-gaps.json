@@ -21876,12 +21876,13 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)",
-   "state": "open: survey-a0a0-w66 2026-12-04 could not run, shim image xi-survey-shim:73e01519 absent on this host (build-image needs a full LSB build); stack staged without it.",
+   "state": "scored: survey-a0a0-w75 2026-12-04 (docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json): reference draws rank box and Bayld from 0x071 mode 3, Kuluu draws neither",
    "owner_bead": "kuluu-next-f6s0.27.59",
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
-   "needs": "kuluu-next-4y3c",
    "reachability": "synthetic-provider colonization-0x071-mode3; capture xi.packets.last 0x071 on the reference",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "content: Colonization page fields supplied by s2c 0x071 mode 3 (Coalition Rank nibbles, Bayld)"
+   ]
   },
   {
    "family": "content",
