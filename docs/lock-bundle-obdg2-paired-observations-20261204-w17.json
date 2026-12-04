@@ -1,0 +1,184 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "worker": "survey-obdg2-w17",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini)",
+  "server": "local slot 0, ports 57431,57430,57001,57002, image from lock baseline (LSB 73e01519)",
+  "reference": {
+   "pin": "4cb22de1",
+   "root": "reference/xi-on-anything (recipe and Breakga); /Volumes/Kuluu/src/xi-ref-audio with --silent-audio and FFXI_SOUND_LOG=1 (party music)",
+   "profile": "baseline",
+   "window": "1280x720",
+   "game": "30261102_0"
+  },
+  "kuluu": {
+   "head": "4fd99dca",
+   "binary": "target/debug/kuluu",
+   "sha256": "60ec49d076a21d5f12906fab1939e686987ce6c333fa34f98c905379b5f30c4b",
+   "profile": "recipe and Breakga: --graphics-profile saved on the user HOME (fps_cap 0, Enhanced fidelity, not Reference Minimum); party music: private HOME, Reference Minimum, fps_cap 30, --sound with audio.json master 0.0, RUST_LOG=info,audio=info",
+   "menu_profile": "baseline"
+  },
+  "pair": "Surveyref (charid 9, account svref1111) / Surveynat (charid 10, account svnat1111)",
+  "ports": {
+   "reference_control": 54317,
+   "kuluu_key_drive": 9717,
+   "agent_socket": "/tmp/kuluu-w17.sock"
+  }
+ },
+ "w14_recipe_check": {
+  "result": "pass on both clients, msg 446 did not occur, step 13 not needed",
+  "reference": {
+   "spawnmob": "Mob is already spawned",
+   "mobmod_readback": "1 1 1",
+   "rot": 0,
+   "gate": "2.4999949932098 true",
+   "state": "1 16 99",
+   "recheck_after_30s": "unchanged twice",
+   "target": "/targetnpc then !getid 17187262",
+   "attack": "engaged, swings, held 66 s, mob 149.31 115.043 hpp 1"
+  },
+  "kuluu": {
+   "spawnmob": "Spawned Forest_Funguar 17187262.",
+   "mobmod_readback": "1 1 1",
+   "rot": 0,
+   "gate": "2.4999949932098 true",
+   "state": "1 16 99",
+   "recheck_after_30s": "unchanged",
+   "target": "/targetnpc then !getid 17187262",
+   "attack": "engaged, swings held 79 s, mob 149.3097 115.0433 hp 1 percent"
+  },
+  "findings": [
+   "state readback prints status 1 (not 0) for a held mob; only status 2 or action 22/24 means dead",
+   "a GM line over 130 bytes is dropped (133 bytes printed nothing on the reference, parse error on Kuluu)",
+   "after /attack off the held mob left the hold within about 2 min: respawned in se_445 at (-94.7,-478.2) with HP 113 and every mobmod 0 (cause not isolated); re-send holds after any disengage",
+   "!despawnmob then !spawnmob answers Spawned and is the role swap"
+  ]
+ },
+ "breakga_by_monster": {
+  "gap": "world-render: Breakga (spell 365) effect, cast by a monster",
+  "owner": "kuluu-next-dwfc.4.7",
+  "line": "!exec local m=GetMobByID(17187262);m:setMobMod(xi.mobMod.NO_SPELL_COST,1);m:castSpell(365,player) (99 bytes); the second reference cast and the second Kuluu cast omitted the mobmod",
+  "finding": "Without NO_SPELL_COST (mobmod 84) the cast is refused silently: the Forest Funguar has no MP (CMagicState::HasCost). With it the mob starts and completes Breakga on the sender.",
+  "reference": {
+   "lines": [
+    "The Forest Funguar starts casting Breakga.",
+    "The Forest Funguar casts Breakga. / Surveyref is petrified.",
+    "Surveyref is no longer petrified."
+   ],
+   "frames": "scratchpad/w17/breakga-ref/ref (jpg, 29 fps, scale 0.5; cast sent about frame 60, sphere around f240, stone ring f260; local, untracked)",
+   "visual": "cast-start sparkles, translucent sphere with sparkles, ring of stone slabs around the character"
+  },
+  "kuluu": {
+   "lines": [
+    "battle|The Forest Funguar starts casting Breakga.",
+    "battle|The Forest Funguar casts Breakga.",
+    "battle|Surveynat is petrified.",
+    "Surveynat is no longer petrified."
+   ],
+   "frames": "scratchpad/w17/breakga-kul and breakga-kul2 (png, 10 fps key-drive screenshots; sphere f092, shards forming f099, full ring f102; local, untracked)",
+   "visual": "the same three stages: sparkles, translucent sphere, ring of stone slabs; petrified skin and status icon"
+  },
+  "verdict": "matched: same line order and the same visual stages; timing not measured (10 fps against 29 fps captures)"
+ },
+ "party_battle_music": {
+  "gap": "audio: Party battle music for a party-claimed monster inside and beyond 45 yalms",
+  "owner": "kuluu-next-zm81",
+  "fixture": "Surveynat invited Surveyref (Kuluu party_invite, reference /join); party size 2 read back; held Forest Funguar 17187262 in West Ronfaure; observer moved on the z axis with !pos 147 -49.7 Z; distances read back with checkDistance",
+  "tracks": "Kuluu 0x05F slots: 0 and 1 zone track 109 Ronfaure, 2 solo battle 101, 3 party battle 103 Battle Theme #2 (Party)",
+  "role_a_kuluu_fights_reference_observes": {
+   "clock": "reference [sound] t epoch ms in scratchpad/w17/ref3.log; steps in scratchpad/w17/zm81-r1-steps.txt",
+   "events": [
+    [
+     "engage by Kuluu 23:01:06",
+     "music103 opens 1796367672567"
+    ],
+    [
+     "observer 2.5 yd",
+     "music103"
+    ],
+    [
+     "observer 31.04 yd",
+     "music103 kept"
+    ],
+    [
+     "observer 45.016 yd",
+     "music109 opens 1796367731428, 1.8 s after the move"
+    ],
+    [
+     "observer 47.01 yd",
+     "music109"
+    ],
+    [
+     "observer 61.0 yd",
+     "music109"
+    ],
+    [
+     "observer back at 2.5 yd",
+     "music103 opens 1796367823259, 2.1 s after the move"
+    ]
+   ]
+  },
+  "role_b_reference_fights_kuluu_observes": {
+   "clock": "Kuluu audio::bgm engage-signals lines in scratchpad/w17/kul2.log (UTC); steps in scratchpad/w17/zm81-r2-steps.txt (local time, PST = UTC minus 8)",
+   "events": [
+    [
+     "engage by reference",
+     "party_claim_near true 07:05:54.9"
+    ],
+    [
+     "observer 32.04 yd",
+     "true"
+    ],
+    [
+     "observer 44.60 yd",
+     "true"
+    ],
+    [
+     "observer 45.57 yd",
+     "false 07:09:28.35, immediately after the move"
+    ],
+    [
+     "observer 46.11 yd",
+     "false"
+    ],
+    [
+     "observer 48.06 and 61.73 yd",
+     "false"
+    ],
+    [
+     "observer back at 2.5 yd",
+     "true again 07:08:12.99 and 07:09:49.9"
+    ]
+   ],
+   "limit": "Kuluu logs the party_claim_near signal only; the played track is not logged at info level, so the Kuluu half is signal level"
+  },
+  "unexplained": "a party_claim_near false line at 07:09:51.4, 1.5 s after the return to 2.5 yd, with the mob still fighting the reference (possible mob state change); not isolated",
+  "verdict": "party-claim radius matched at signal level: the reference swaps 103 for 109 between 31.04 and 45.016 yd, Kuluu flips between 44.60 and 45.57 yd",
+  "not_run": [
+   "solo control (observer unparty, expect slot 2 track 101)",
+   "reference boundary at 44.6 and 45.57 yd",
+   "Kuluu track-level audio at each distance"
+  ]
+ },
+ "not_run_member_trials": {
+  "reason": "host and context budget of this worker; the fixture is ready",
+  "list": [
+   "M1 monster families (gap Monster-family animation coverage beyond the sampled actors, owner w7r7)",
+   "M2 swing timing (dwfc.4.15)",
+   "W1 Weapon Effect (221)",
+   "W2 screen distortion (826)",
+   "W4 locked-on analog stick (needs the virtual-gamepad reference build)",
+   "W5 chat filters and log rows (841, 871, 872, 873)"
+  ]
+ },
+ "cleanup": {
+  "mob": "!despawnmob 17187262 on the last role; unkillable and NO_MOVE cleared",
+  "kuluu": "/shutdown, process exited, agent socket gone",
+  "reference_first_launch": "/shutdown closed the control port but the app kept running; SIGTERM to the owned pid 28435 after about 100 s (forced exit, the account stayed logged in; the next launch at 22:59 stopped on 'unexpected menu: ok' and needed a wait)",
+  "reference_second_launch": "stopped on the Already-logged-in menu once; closed by /shutdown and SIGTERM, relaunched after about 6 min",
+  "server": "local 0 lock release: local server removed",
+  "leases": "released: accounts svref1111 and svnat1111, reference-port 54317, kuluu-keydrive-port 9717, local-server"
+ }
+}

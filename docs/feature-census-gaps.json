@@ -17388,7 +17388,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-04 (survey-obdg2-w17, docs/lock-bundle-obdg2-paired-observations-20261204-w17.json): radius paired at signal level on a held mob in West Ronfaure with the observer at 2.5, 31, 45, 47 and 61 yalms. Residuals: Kuluu track-level audio at each distance, solo control slot 2 and the reference boundary between 31 and 45 yalms.",
    "triage": {
     "fixture_group": "party-two-client",
     "provider": "client-local",
@@ -17396,8 +17396,9 @@
     "route_w36": "Section 621. xi-trial, 2 accounts in one party, zone 93 Ruhotz Silvermines (field zones have no mob spawns on xi-trial; SELECT 2026-12-02). A engages Sapphirine_Quadav 17158192-17158197, B stands unengaged at 30 then 60 yalms. Read music from the reference .bgw open log (--silent-audio, FFXI_SOUND_LOG=1) and the Kuluu audio log. Expect slot 3 within 45 yalms, solo control slot 2. Full route: docs/open-gap-routes-20261202-w36.md.",
     "route_w36_failed": "2026-12-04 survey-party-w10: route w36 invalid. Zone 93 Ruhotz Silvermines is an instance zone: !zone 93 on xi-trial logs 'Failed to place ... in Ruhotz_Silvermines (93). Placing them in that zone's instance exit area'; both clients stay in zone 0 and no Sapphirine_Quadav is spawned. Use mobs spawned by the obdg.2 lock bundle (!spawnmob/!mobhere) in a field zone with a party claim, or the ak76 0x00E injection."
    },
-   "needs": "kuluu-next-obdg.2",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "audio: Party battle music party-claim radius: reference swaps track 103 for zone track 109 between 31.04 and 45.016 yalms, Kuluu party-claim flag flips between 44.60 and 45.57 yalms (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
@@ -20446,14 +20447,16 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: w54 hold survey-5ef9-w60 2026-12-03: no mob near the spot (zone 104 has no mob_spawn_points), so an NPC (Goblin Footprint) was the caster. Kuluu printed 'casts Breakga' and 'is petrified' and played animation 271; the reference printed no line and drew no effect in four frames, probably because the caster was not a mob. Unpaired; needs a real spawned mob (lock bundle kuluu-next-obdg.2). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists | survey-4ce9 2026-12-03: alternative route is a !spawnmob caster in lock bundle kuluu-next-obdg.2; castSpell untested, so needs stays ak76 | survey-4ce9-w17 2026-12-03: fixture breakga-0x028-mob-cast built (Bead kuluu-next-okwg); render it with --field 40:32=<mob id> --field 150:32=<player id>; needs a spawned mob in view",
+   "state": "scored 2026-12-04 (survey-obdg2-w17, docs/lock-bundle-obdg2-paired-observations-20261204-w17.json): a held Forest Funguar cast Breakga on each character (castSpell 365 with mobmod NO_SPELL_COST); both clients print the start, cast and petrified lines and draw sparkles, a translucent sphere and a stone-slab ring. Frame timing was not measured. | open: w54 hold survey-5ef9-w60 2026-12-03: no mob near the spot (zone 104 has no mob_spawn_points), so an NPC (Goblin Footprint) was the caster. Kuluu printed 'casts Breakga' and 'is petrified' and played animation 271; the reference printed no line and drew no effect in four frames, probably because the caster was not a mob. Unpaired; needs a real spawned mob (lock bundle kuluu-next-obdg.2). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists | survey-4ce9 2026-12-03: alternative route is a !spawnmob caster in lock bundle kuluu-next-obdg.2; castSpell untested, so needs stays ak76 | survey-4ce9-w17 2026-12-03: fixture breakga-0x028-mob-cast built (Bead kuluu-next-okwg); render it with --field 40:32=<mob id> --field 150:32=<player id>; needs a spawned mob in view",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lock-server",
     "discovered": "2026-12-02 survey-fx9"
    },
    "residual_of": "world-render: Particle colour from op 0x1A (signed random rgb spread)",
-   "needs": "kuluu-next-obdg.2"
+   "scorecard_rows": [
+    "world-render: Breakga (spell 365) cast by a monster: sparkles, translucent sphere, stone-slab ring and petrified lines (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "communication",
@@ -22231,6 +22234,44 @@
    "scorecard_rows": [],
    "residual_of": "content: A.M.A.N. Trove: enter a battlefield and choose whether to exit",
    "needs": "kuluu-next-wn9a"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music: Kuluu played track (103 or 109) at each observer distance from a party-claimed monster",
+   "basis": "Split by survey-obdg2-w17 2026-12-04 from the party-claim radius gap; Kuluu logs only the party_claim_near signal at info level",
+   "existing_row": null,
+   "reachability": "Two-client: relaunch Kuluu with a debug or track-level audio log (or read the bgm state) and repeat the 2.5, 31, 45 and 61 yalm observer steps; recipe in docs/lock-bundle-obdg2-paired-observations-20261204-w17.json party_battle_music",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "audio: Party battle music for a party-claimed monster inside and beyond 45 yalms",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "client-local",
+    "discovered": "2026-12-04 survey-obdg2-w17"
+   },
+   "needs": "kuluu-next-obdg.2",
+   "scorecard_rows": []
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music: solo control (observer not in the party) plays slot 2 track 101, and the reference boundary at 44.6 and 45.57 yalms",
+   "basis": "Split by survey-obdg2-w17 2026-12-04; not run in that hold",
+   "existing_row": null,
+   "reachability": "Two-client with a held mob: observer leaves the party and stands at 31 yalms, then party observer at 44.6 and 45.57 yalms in the reference",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "audio: Party battle music for a party-claimed monster inside and beyond 45 yalms",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "client-local",
+    "discovered": "2026-12-04 survey-obdg2-w17"
+   },
+   "needs": "kuluu-next-obdg.2",
+   "scorecard_rows": []
   }
  ]
 }

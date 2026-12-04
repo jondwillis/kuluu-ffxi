@@ -258,7 +258,7 @@ Steps added after the family steps. All use the held mob at the recipe spot (sec
 
 - W1 (221). Equip a relic or empyrean weapon with `!additem`. Config > Misc. 3 Weapon Effect ON. Engage the held mob, use Fast Blade from the weapon-skill menu once TP is 1000 or more (melee to build TP; `!mobskill` is for mobs only). Burst-capture 6 s at 30 fps in both clients. Set Weapon Effect OFF and repeat. Restore the option.
 - W2 (826). Held mob 6 yalms ahead. Cast Slow, Silence, Paralyze and Bind from the character with `!changejob BLM 99` (record any spell the job does not know). One burst per spell per client, with the draw log in the reference.
-- W3 (815). `!exec GetMobByID(ID):castSpell(365, player)` on a spawned mob that has a spell list. A failed cast returns the row to `ak76`. Record the mob id and the lines.
+- W3 (815). Done by survey-obdg2-w17 (scored). Line: `!exec local m=GetMobByID(17187262);m:setMobMod(xi.mobMod.NO_SPELL_COST,1);m:castSpell(365,player)` (99 bytes). Without NO_SPELL_COST the Funguar has no MP and the cast is refused silently.
 - W4 (811). Needs a held mob to lock on to. Reference launched with the virtual gamepad build (`--virtual-gamepad --controller-trial-seed`, root `/Users/jon/src/xi-ref-vpad`, verified by `lg9.18.7`). Start 6 yalms from any wall, lock on, hold the stick at 150 and -150 degrees from facing for 1.0 s in both clients.
 - W5 (840, 869, 870, 871). Run the F1 recipe lines of the fixtures document: `!mobskill 309` Spore and `308` Frogkick, 60 s per toggle, one chat-filter or log-row toggle at a time (staging text in each gap's `triage.staging_w48`). Lot results: party both characters, then `!exec player:addTreasure(4096)`. Resist rows need the chat-line-windows reference build `/Volumes/Kuluu/src/xi-ref-chatwin` (commit 813fd32, F2).
 
@@ -393,3 +393,23 @@ Role swap: despawn, park the first fighter in zone 107, and repeat steps 1 to 12
 1. Steps 1 to 10. Then wait 30 s (more than `ROAM_COOL` 20 s) and send steps 9 and 10 again. Both must still pass. This confirms the despawn cause and the fix.
 2. Steps 11 to 12. Record the step 5, 6, 9 and 10 output, the targeting path, the step 12 lines, and the time from step 2 to step 12.
 3. Pass: as in the w9 next check, plus the 30 s recheck. On msg 446, run step 13 and record which branch it took.
+
+### w17 result (survey-obdg2-w17, 2026-12-04, local slot 0; evidence `docs/lock-bundle-obdg2-paired-observations-20261204-w17.json`)
+
+The w14 next check passed on the reference and on Kuluu. No msg 446 occurred. Corrections to the w14 lines:
+
+- The state and mobmod readbacks print status 1 (not 0) for a held spawned mob. Only status 2, or action 22 or 24, means dead.
+- A GM line over 130 bytes is dropped. Keep every line at or under 115 bytes.
+- After `/attack off` the held mob left the hold within about 2 min (respawned in `se_445`, every mobmod 0). Send hold A, hold B, place and face again after any disengage.
+- `!despawnmob 17187262` then `!spawnmob 17187262` answers `Spawned` and is the role swap.
+- Reference `/shutdown` closed the control port but the app kept running. Use SIGTERM on the owned pid after the 45 s wait.
+- A mob needs the `NO_SPELL_COST` mobmod to cast (see W3).
+
+Party battle music (gap Party battle music for a party-claimed monster): form the party with the Kuluu agent `party_invite` and the reference `/join`, read `getPartySize()` back, move the observer with `!pos 147 -49.7 Z` (z 146 is about 31 yalms, z 160 about 45 to 46, z 176 about 61). Reference music opens come from `FFXI_SOUND_LOG=1` on `xi-ref-audio`; Kuluu logs `audio::bgm` engage signals with `party_claim_near`.
+
+Residual member gaps from that hold (steps: the party music paragraph above, with the Kuluu debug log or the solo control):
+
+| Scenario (exact) | Owner | Step |
+| --- | --- | --- |
+| Party battle music: Kuluu played track (103 or 109) at each observer distance from a party-claimed monster | `zm81` | repeat the observer steps with a track-level Kuluu audio log |
+| Party battle music: solo control (observer not in the party) plays slot 2 track 101, and the reference boundary at 44.6 and 45.57 yalms | `zm81` | observer leaves the party at 31 yalms; reference at 44.6 and 45.57 yalms |

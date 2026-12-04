@@ -31145,6 +31145,26 @@
    "reason_class": null,
    "reason": "Prompt, two rows (Run away, Stay), default Stay and the outcome match; both land at the entry area.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Breakga (spell 365) cast by a monster: sparkles, translucent sphere, stone-slab ring and petrified lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w17.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 4fd99dca, survey-obdg2-w17 2026-12-04",
+   "reason_class": null,
+   "reason": "Both clients print starts casting, casts Breakga and petrified lines in the same order and draw cast sparkles, a translucent sphere and a ring of stone slabs around the character. Capture rates differ (reference 29 fps, Kuluu 10 fps key-drive), so duration is not scored. Reference chat_log appends a stray 1 to game-message lines (log artefact).",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music party-claim radius: reference swaps track 103 for zone track 109 between 31.04 and 45.016 yalms, Kuluu party-claim flag flips between 44.60 and 45.57 yalms (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w17.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 4fd99dca, survey-obdg2-w17 2026-12-04, reference xi-ref-audio root with --silent-audio and FFXI_SOUND_LOG=1",
+   "reason_class": null,
+   "reason": "Reference: music103 (party battle, slot 3) at 2.5 and 31.04 yd, music109 (zone) at 45.016, 47.01 and 61.0 yd, music103 again on return. Kuluu: party_claim_near true at 32.04 and 44.60 yd, false at 45.57 yd and beyond. Both agree on a 45 yd limit within about 0.5 yd. The Kuluu half is the signal, not the played track (residual gap).",
+   "identity": "november-instrumented-audio"
   }
  ]
 }
