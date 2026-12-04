@@ -28416,7 +28416,7 @@
    "bead": "kuluu-next-fk50.95",
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g1-fog; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Far-cliff luminance ratio weather 2 / weather 1: reference 0.974, Kuluu 0.960; both clients thin the distant fog the same way. Kuluu focal 350 against reference 242 (ratio within each client, so focal does not change it)."
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Far-cliff luminance ratio weather 2 / weather 1: reference 0.974, Kuluu 0.960; both clients thin the distant fog the same way. Kuluu focal 350 against reference 242 (ratio within each client, so focal does not change it). survey-a0a0-w18 2026-12-03 (draw-log reference c99668e, MacBookPro.lan): the reference FOGEND is 396 for weather 1 and 302 for weather 2 at Vana noon, equal to the La Theine suny and clod DAT records (end ratio 0.763); Kuluu zone_distance_fog uses the same record end, no Kuluu fog readback."
   },
   {
    "family": "world-render",
@@ -31269,6 +31269,15 @@
    "identity": "november",
    "scenario": "Ajahkeem event 10104 unlock scene (synS 4): 'It...it's you!' and event 10106 writer line (synS 5)",
    "reason": "Both clients print Ajahkeem : \"It...it's you!\" for event 10104 and the same writer line 'The market is saturated with biographies...' for the 10106 path. Presets 1 to 3 (event 10105) also showed the writer line in both clients in this hold, so the exchange menu was not reached here (the w52 hold reached it). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine outdoor absolute lighting level at noon and midnight at matched framing (weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w18-20261203.json g2-absolute-level; artifacts/survey-a0a0-w18/ (git-ignored); ref 4cb22de plus draw-log c99668e game 30261102_0 baseline, Kuluu sha256 880095df --graphics-profile saved, local lock server slot 4, MacBookPro.lan, load 7 to 12, Surveysixr/Surveysixn",
+   "identity": "november",
+   "reason": "survey-a0a0-w18 2026-12-03, synthetic provider (not LSB-produced behaviour): same !pos and camera pitch, weather 1. Ground band mean luminance Kuluu over reference 0.90 at noon and 0.95 at midnight; upper hill band 0.87 and 0.96. Kuluu luminance was the same at two zoom steps, so the ratio holds without a read focal. Midnight over noon: reference 0.60, Kuluu 0.64. The noon upper band sits at the tolerance edge; Kuluu saved graphics settings against the reference baseline were not itemised."
   }
  ]
 }

@@ -18232,7 +18232,7 @@
    "owner_bead": "kuluu-next-7m8.22",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
+   "state": "partial: survey-a0a0-w18 2026-12-03 (draw log, synthetic provider (not LSB-produced behaviour)): La Theine weather 1 and 2 drew fog from the suny and clod records only (end 396 and 302); no second table seen | survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
@@ -20985,9 +20985,10 @@
    },
    "scenario": "Outdoor zone lighting absolute level per Vana hour at matched focal (La Theine Plateau, weather 1; residual of the hour-proportion pairing)",
    "residual_of": "Outdoor zone lighting follows the Vana hour in direction and proportion (La Theine Plateau, indoor bit clear, weather 1)",
-   "scorecard_rows": [],
-   "state": "open: w90 2026-12-03 measured Kuluu 1.10-1.23x the reference at noon and midnight only at Kuluu focal 350 against 242; re-try at matched focal 242 (G2 recipe, docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g2-hours). The re-try at 05:25 was abandoned: host load 22 held the reference launch.",
-   "needs": "kuluu-next-8nbt"
+   "scorecard_rows": [
+    "world-render: La Theine outdoor absolute lighting level at noon and midnight at matched framing (weather 1)"
+   ],
+   "state": "scored 2026-12-03 (survey-a0a0-w18, synthetic provider (not LSB-produced behaviour)): matched framing, Kuluu over reference ground luminance 0.90 at noon and 0.95 at midnight, upper band 0.87 and 0.96 (row matched, noon upper band at the tolerance edge; Kuluu luminance did not change between zoom steps, focal not read) | earlier: w90 2026-12-03 measured Kuluu 1.10-1.23x the reference at noon and midnight only at Kuluu focal 350 against 242; re-try at matched focal 242 (G2 recipe, docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g2-hours). The re-try at 05:25 was abandoned: host load 22 held the reference launch."
   },
   {
    "family": "craft",
