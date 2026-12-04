@@ -357,10 +357,10 @@
    "family": "audio",
    "scenario": "Party battle music switch latency after the observer crosses 45 yd",
    "status": "different",
-   "bead": "kuluu-next-zm81",
+   "bead": "kuluu-next-ch1f",
    "evidence": "docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu target/debug/kuluu --sound master 0.0 audio::bgm transitions, survey-0a90-w17 2026-12-04",
-   "reason_class": "undecided",
-   "reason": "Reference opens the new track 1.8 s (to 109) and 2.0 s (back to 103) after the move; Kuluu flips 0.1 to 0.6 s after. Onset gap over 100 ms; cause not isolated (reference client mob-distance update versus Kuluu signal).",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the new track 1.8 s (to 109) and 2.0 s (back to 103) after the move; Kuluu flips 0.1 to 0.6 s after. Onset gap over 100 ms; cause not isolated (reference client mob-distance update versus Kuluu signal). Decided needs-fix (survey-0a90): a 1.5 s onset gap is outside timing tolerance; cause is research in the owning Bead.",
    "identity": "november-instrumented-audio"
   }
  ]
