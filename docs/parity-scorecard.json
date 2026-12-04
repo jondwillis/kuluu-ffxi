@@ -30801,6 +30801,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference heading ends -0.48 (rotation 48) and -2.36/-2.37 (rotation 118, 2 of 2) rad. Kuluu rendered yaw ends 2.60, 1.46 and 1.99 rad: 3.08, 2.46 and 1.92 rad away, and 0.5 rad apart between its own runs. Read after key release, so release-turn variance is part of it; the cause is the facing filter tracked on 0cy.11.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: first-person right-stick camera at X/Y Normal: yaw and pitch ramp and release return",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, patched virtual-gamepad reference at pin 4cb22de baseline launch baseline-m98n1lg9, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 100)",
+   "note": "Right stick turns the first-person view 104 degrees by 0.6 s in both clients and tilts it 77-82 degrees, saturating and returning to centre after release (signs opposite in numbers by convention).",
+   "identity": "november"
   }
  ]
 }

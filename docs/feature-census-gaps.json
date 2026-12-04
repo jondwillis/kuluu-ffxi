@@ -20331,23 +20331,25 @@
   },
   {
    "family": "config",
-   "scenario": "Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and stick camera rate per second",
+   "scenario": "Gamepad first-person stick camera at X/Y Normal: ramp, saturation and release return",
    "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
    "existing_row": null,
    "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
    "owner_bead": "kuluu-next-lg9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-02 (survey-f8a8-w28) from the mixed third-person stick gap",
+   "state": "scored 2026-12-04 (survey-solo-w3): paired on the patched virtual-gamepad reference; see docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json",
    "residual_of": "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
    "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
-   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "evidence": "docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-f8a8-w28"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: first-person right-stick camera at X/Y Normal: yaw and pitch ramp and release return"
+   ]
   },
   {
    "family": "map",
@@ -21965,6 +21967,26 @@
     "discovered": "2026-12-03 survey-f8a8-w31 (split)"
    },
    "residual_of": "movement: Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims"
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and third-person stick rate per second",
+   "basis": "Residual after survey-solo-w3 paired the default first-person stick camera 2026-12-04.",
+   "existing_row": null,
+   "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-04 (survey-solo-w3). Next: set first-person X/Y Normal/Inverted in Config > Mouse/Cam. of both clients (page order in docs/config-page-observations.md), tilt the right stick in first person, and read camera deltas as in the scored rows. First-person mouse drag needs a driver that engages in first person.",
+   "residual_of": "config: Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and stick camera rate per second",
+   "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-f8a8-w28"
+   },
+   "scorecard_rows": []
   }
  ]
 }

@@ -1,0 +1,52 @@
+{
+ "bead": "kuluu-next-lg9.5",
+ "actor": "survey-solo-w3",
+ "recorded": "2026-12-04",
+ "result": "Paired first-person right-stick camera at the default First-Person X/Y Normal on the patched virtual-gamepad reference. Yaw and pitch ramps and release return match within 5 degrees. Mixed first-person X/Y Normal/Inverted, first-person mouse drag and third-person rate per second were not run and stay a residual.",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "game": "30261102_0",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (virtual-gamepad patch at pin 4cb22de), baseline profile launch baseline-m98n1lg9, --virtual-gamepad --controller-trial-seed, control port 54340, 1280x720, 30 FPS",
+  "kuluu": "target/debug/kuluu sha256 prefix b84b64d87f242dbe (built 2026-12-03 17:48), --graphics-profile saved, key-drive 54341; the build may predate the latest client commits",
+  "accounts": "sv6ref1114 Surveysixr (charid 20) and sv6nat1114 Surveysixn (charid 21) on xi-trial, West Ronfaure (zone 100), positions unchanged"
+ },
+ "method": {
+  "first_person": "Reference Numpad 5 (keys), Kuluu V (key-drive), each confirmed by screenshot (artifacts/survey-solo-w3/r1.png, k2.png).",
+  "reference_stick": "control gamepad_attach then gamepad_axis right_x/right_y at 32767, camera from d3d8_get_transform(2) view matrix (rcam.lua), yaw=atan2(fx,fz), pitch=asin(-fy), sampled about 14 Hz, 0.8 s hold, 1.2 s settle.",
+  "kuluu_stick": "key-drive gamepad connect and axis right_x/right_y at 1.0, world_input camera.chase_yaw and chase_pitch, 0.8 s hold, 1.2 s settle.",
+  "convention": "Kuluu yaw and pitch carry the opposite number sign to the reference (docs/lockon-analog-mixed-stick-paired-observations-20261202.json); magnitudes compared."
+ },
+ "reference_deg": {
+  "idle": {
+   "yaw": -90.0,
+   "pitch": 2.8
+  },
+  "right": "yaw -90 -> -15.5 (0.2 s) -> 7.7 (0.41 s) -> 14.1 (0.61 s), pitch unchanged; returns to -89.9 after release",
+  "left": "yaw -90 -> -105.3 (0 s) -> -164.5 (0.21 s) -> 172.3 (0.42 s) -> 165.9 (0.62 s); returns to -90.1",
+  "down": "pitch 2.9 -> 46.1 (0.2 s) -> 72.0 (0.41 s) -> 79.8 (0.62 s), yaw unchanged; returns to 3.0",
+  "up": "pitch change -78.0 at the end of a 0.5 s hold (cam.py), returns to within 1.1"
+ },
+ "kuluu_deg": {
+  "idle": {
+   "yaw": -90.0,
+   "pitch": -2.8
+  },
+  "right": "yaw -90 -> -128.1 (0.12 s) -> -158.4 (0.23 s) -> 170.6 (0.45 s) -> 166.3 (0.56 s) -> 163.1 (0.77 s); returns to -90.1",
+  "left": "yaw -90 -> -51.9 (0.12 s) -> -21.6 (0.23 s) -> 11.2 (0.49 s) -> 17.2 (0.8 s); returns to -89.9",
+  "down": "pitch -2.9 -> -31.4 (0.13 s) -> -53.4 (0.23 s) -> -75.4 (0.44 s) -> -82.8 (0.75 s); returns to -3.0",
+  "up": "pitch -3.0 -> 17.1 (0.12 s) -> 41.1 (0.23 s) -> 69.6 (0.45 s) -> 77.1 (0.76 s); returns to -2.8"
+ },
+ "reading": [
+  "Yaw: reference turns 104 degrees by 0.6 s, Kuluu 104 degrees by 0.56 s, both saturate and return to centre after release.",
+  "Pitch: reference down reaches 77-79 degrees by 0.6 s, Kuluu 79-82 degrees by 0.65 s; up saturates near 77 in both.",
+  "Sign is opposite in numbers, as in the earlier trial; physical direction was not re-read from frames and rests on that convention."
+ ],
+ "limits": "One run per direction, about 14 Hz reference sampling, the characters stand at different spots (camera deltas only). Mixed X/Y settings need Config > Mouse/Cam. edits in both clients and were not driven.",
+ "cleanup": "Both clients /shutdown, ports 54340 and 54341 closed, no accounts_sessions rows, pos columns of charids 20 and 21 equal before-pos.txt.",
+ "rows": [
+  {
+   "scenario": "Config > Mouse/Cam.: first-person right-stick camera at X/Y Normal: yaw and pitch ramp and release return",
+   "status": "matched"
+  }
+ ]
+}
