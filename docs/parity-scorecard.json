@@ -12307,7 +12307,27 @@
    "status": "matched",
    "bead": "kuluu-next-vxne.21",
    "evidence": "docs/screen-edge-panning-prerequisites-observations.json and artifacts/edge-focus-20261123/boundary-summary.json; Kuluu artifacts/edge-kuluu-20261123/{off,on}-cases.json and corresponding held frames. Re-trial 2026-12-01 (implement-cf72): Kuluu main with bc2aa09a (includes ba1a041e), 1280x720 Minimum 30 FPS, Type 1, Edge Panning ON; artifacts/w41/edge-rates.json against the lg9.10 constants and docs/screen-edge-panning-prerequisites-observations.json.",
-   "reason": "With Full keyboard and the setting ON both clients rotate at the left and right edges and tilt at the top and bottom; Kuluu's yaw rate is ±1.675 rad/s, the recorded reference constant (0.0279245 rad/tick × 60), with the same polarity. Pitch rates and focus-return resume are not yet paired (kuluu-next-vxne.33).",
+   "reason": "With Full keyboard and the setting ON both clients rotate at the left and right edges and tilt at the top and bottom; Kuluu's yaw rate is ±1.675 rad/s, the recorded reference constant (0.0279245 rad/tick × 60), with the same polarity. Yaw rate re-paired 2026-12-03 (survey-5ef9-w57): reference 1.647 rad/s by motion log, Kuluu 1.67 rad/s. Pitch rates and focus loss are separate rows below.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning pitch at top and bottom edges",
+   "status": "different",
+   "bead": "kuluu-next-vxne.21.1",
+   "evidence": "docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json (survey-5ef9-w57, reference pin 4cb22de game 30261102_0 with FFXI_MOTIONLOG, Kuluu target/debug/kuluu saved profile, shared xi-trial, Full keyboard, Edge ON, Normal axes; artifacts/edge-pan-w57/).",
+   "reason_class": "needs-fix",
+   "reason": "Reference raises eye height 0.10667 units/tick (6.4 units/s) at the top edge to pitch +1.08 rad and lowers it at the bottom edge to -0.84 rad, and holds the view after the pointer leaves. Kuluu bottom edge snaps pitch to about 0.46 within 0.2 s and levels back to 0 within 0.5 s of release. Kuluu top edge cannot lower pitch below 0, so it does not tilt up.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning continues after the window loses focus",
+   "status": "different",
+   "bead": "kuluu-next-vxne.21.1",
+   "evidence": "docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json (survey-5ef9-w57, reference pin 4cb22de game 30261102_0 with FFXI_MOTIONLOG, Kuluu target/debug/kuluu saved profile, shared xi-trial, Full keyboard, Edge ON, Normal axes; artifacts/edge-pan-w57/).",
+   "reason_class": "needs-fix",
+   "reason": "With the pointer held at the left edge, the reference keeps panning at full rate through a focus loss and refocus. Kuluu stops panning at focus loss and resumes about 0.4 s after refocus with the pointer still at the edge.",
    "identity": "november"
   },
   {

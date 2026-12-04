@@ -1,0 +1,36 @@
+{
+ "worker": "survey-5ef9-w57",
+ "date": "2026-12-03",
+ "host": "MacBookPro.lan",
+ "beads": [
+  "kuluu-next-vxne.33",
+  "kuluu-next-vxne.21.1"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de, build/reference-november, baseline profile, game 30261102_0, character Surveythrr, control 54320, PID 28554, FFXI_MOTIONLOG artifacts/edge-pan-w57/motion.log",
+  "kuluu": "target/debug/kuluu saved graphics profile, character Surveythrn, key-drive 54350, PID 41735",
+  "server": "shared xi-trial, North Gustaberg",
+  "settings": "Both: Keyboard Size Full, Edge Panning ON, Type 1, Camera View Normal, third-person Y and X Normal. Reference started on Compact 2 / Edge OFF / axes Inverted and was changed through Config (readback [[0x10663924]+0x44] = 0). Kuluu already Full; Edge ON; axes set Normal through Config."
+ },
+ "harness": "scripts/pointer_window.py check reported no occluders before every post; real OS pointer (edge --hold, move). Unmodified.",
+ "reference_rates_motionlog": {
+  "frame": "motion log row every ~0.034 s (2 ticks at 60 ticks/s)",
+  "yaw": "left -0.05585 rad/row, right +0.05585 rad/row (look angle atan2(-dz,dx)); 1.647 rad/s by wall time, 0.027925 rad/tick (1.675 rad/s at 60 ticks). Yaw persists after the pointer leaves the edge (left start -1.5706 end 2.4785 after 1.36 s of pan).",
+  "eye_height": "top: eye Y +0.2133/row = 0.10667/tick (6.4 units/s at 60 ticks), eye distance 4.0 at start; pitch from -0.359 to +1.079 rad where the rise ended at eye Y 4.9 then eased to 4.08 (pitch 1.05). bottom: eye Y -0.2133/row from 4.05 to the stop at -4.486 (pitch -0.838 rad), no easing back. Eye distance shrinks as the eye rises (ez -4.0 to -2.96).",
+  "raw": "artifacts/edge-pan-w57/ref-{top1,bottom,left,right}.json"
+ },
+ "kuluu_rates_chase_query": {
+  "yaw": "left +1.67 rad/s, right -1.67 rad/s (chase_yaw, 25 ms sampling); yaw persists after release. Matches 1.647 to 1.675 within 2 percent. Direction is opposite in sign only because chase_yaw and the reference look angle use different conventions; the visual turn direction was not compared this run.",
+  "pitch": "bottom edge: chase_pitch rises 0 to 0.36 in about 0.05 s and clamps near 0.46 to 0.48, then returns to 0 within 0.5 s of release. top edge: pitch cannot go below 0 (auto-level); only brief -0.03 to -0.1 pulses seen. Pitch also returns to 0.000 within 0.5 s after any key-drive camera set to 0.25. Reference holds pitch after release and reaches +1.08 (top) and -0.84 (bottom).",
+  "raw": "artifacts/edge-pan-w57/kul-{top,bottom,left,right}.json"
+ },
+ "focus_loss": {
+  "reference": "Pointer held at left edge 8 s. Other window raised at 4.1 s (reference loses focus), reference raised again at 8.2 s with no pointer event. Yaw rate stayed -1.60 to -1.68 rad/s in every 0.5 s window across both focus changes until the pointer moved off the edge. No stop and no resume event.",
+  "kuluu": "Same recipe (other window raised at about 3.0 s, Kuluu raised at about 7.1 to 8.2 s). Yaw rate fell to 0 by 3.5 s and stayed 0 while unfocused, then returned to +1.64 to +1.68 rad/s about 0.4 s after refocus with the pointer still held. Kuluu stops on focus loss and resumes on refocus.",
+  "raw": "artifacts/edge-pan-w57/focus-ref.json focus-kul.json"
+ },
+ "unpaired_residuals": [
+  "Visual turn direction of left/right edge on each client (conventions differ); eye-unit pitch has no Kuluu eye Y readback, only chase_pitch; first-person routing; Kuluu Config list memory across zone change."
+ ],
+ "cleanup": "/shutdown through slash_line.py on both clients; kill -0 on PID 41735 and 28554 both failed (exited) without any kill. Leases released with lease.py release --all."
+}

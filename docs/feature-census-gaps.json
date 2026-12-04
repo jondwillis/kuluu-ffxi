@@ -4732,14 +4732,18 @@
    "existing_row": null,
    "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
    "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
-   "state": "open: survey-5ef9-w56 2026-12-03 reference pans with a real OS pointer under Full + Edge ON (top tilts to the clamp inside 1.0 s, left/right yaw, and it keeps panning after focus loss); Kuluu not paired because its fixture has Inverted third-person axes (needs Normal on both clients, kuluu-next-vxne.21.1); reference pitch values need FFXI_MOTIONLOG launch",
+   "state": "scored 2026-12-03 (survey-5ef9-w57): yaw rate matched in the ON/OFF row; new different/needs-fix rows for top/bottom pitch and for focus loss (owner kuluu-next-vxne.21.1); evidence docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json. Unpaired residual: visual turn direction, first-person routing, Kuluu Config list memory across zoning.",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Set both clients' third-person axes to Normal, Keyboard Size Full, Edge ON. Launch the reference with FFXI_MOTIONLOG for numeric pitch (scripts/camera_view.py). Real pointer at top and bottom edges via pointer_window.py edge; raise another window, then refocus without moving the pointer.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: Screen Edge Panning pitch at top and bottom edges",
+    "config: Config > Mouse/Cam.: Screen Edge Panning continues after the window loses focus"
+   ]
   },
   {
    "family": "config",
