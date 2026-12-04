@@ -1,0 +1,51 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w43",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-43ya",
+  "leg": "F",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 2 (ports 57451/57450/57021/57022)",
+  "reference": "reference-november pin, baseline, control port 54850, character Surveythrr",
+  "kuluu": "target/debug/kuluu, key-drive 54851, agent socket, character Surveythrn",
+  "evidence_dir": "artifacts/survey-a0a0-w43/ (git-ignored); screen locked, reference control 'capture' frames (XIF1 converted) and chat_log, Kuluu key-drive screenshots and agent events"
+ },
+ "method_note": "Reference: scripts/reference_trade.py with --pos, synT sent about 19 s after the start (after the rezone), a stack row of little worm, then the quantity prompt and OK finished by control keys. Event text is in the control chat_log (mode 190) after Enter presses. Kuluu: !pos, synT, then npc_trade. Inventory slot 12 of the Kuluu character was locked (server logs 'trying to trade NPC with locked item'); the added stack in slot 13 worked. The refusal presets send p0 = 0, so the traded item does not change the text.",
+ "scenarios": [
+  {
+   "id": "furrow-trade-synT2",
+   "result": "different",
+   "detail": "reference 'Plant   in your garden?' + warning, query 'Plant the ?' Yes./No., 'You have planted  .'; Kuluu 'Plant a . in your garden?' + warning, 'Plant the .?', 'You have planted a ..'",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.56"
+  },
+  {
+   "id": "furrow-trade-synT4",
+   "result": "different",
+   "detail": "reference 'Fertilize the furrow with the ?' + warning, query 'Use the ?', 'You have fertilized the furrow with  .'; Kuluu 'Fertilize the furrow with the .?', 'Use the .?', 'You have fertilized the furrow with a ..'",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.56"
+  },
+  {
+   "id": "grove-trade-synT2",
+   "result": "different",
+   "detail": "reference 'You cannot use that  on the grove.'; Kuluu 'You cannot use that . on the grove.'",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.56"
+  },
+  {
+   "id": "vein-trade-synT2",
+   "result": "different",
+   "detail": "reference 'You cannot pour   on a mineral vein.'; Kuluu 'You cannot pour a . on a mineral vein.'",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.56"
+  },
+  {
+   "id": "pond-trade-synT3",
+   "result": "match",
+   "detail": "both 'You cannot use that here.'"
+  }
+ ],
+ "finding": "All four differences are the item-name placeholder with item id 0: the reference expands it to the empty string, Kuluu synthesises 'a .' or '.'. Same defect as kuluu-next-yxn4.56 (Michaela 405)."
+}
