@@ -47,5 +47,17 @@
    "verdict": "model and engaged-hold pose matched; melee and locomotion animation residual"
   },
   "ahriman_yagudo_evil_antlion": "not run in this hold (budget); remain in the residual gap"
+ },
+ "w2_enemy_target_spells": {
+  "setup": "BLM 99 / WHM 49 via !changejob; Forest Funguar 17187262 held (NO_MOVE, NO_DESPAWN, unkillable, updateEnmity) 5.2 yalms ahead; /targetnpc then /ma \"<spell>\" <t> for Slow, Silence, Paralyze, Bind; 11 s clip per spell",
+  "reference": "all four casts logged 'starts casting' and the cast visuals (charge sparkle, effect on the mob) are visible in the 28 fps window clips artifacts/w18/w2-ref-{Slow,Silence,Paralyze,Bind}; no draw log was armed (the reference was not launched with FFXI_DRAWLOG), so the ring-class draw is not confirmed",
+  "kuluu": "run 1 logged 'starts casting', 'casts', 'is slowed/silenced/paralyzed/bound' for all four spells, but the 10 fps key-drive clips artifacts/w18/w2-kul-* show no cast pose or effect in the character region (pixel-difference counts flat). Two retakes (Slow2, Silence2) did not show a confirmed cast: the held mob had left the hold once (scene_summary 'Nothing nearby') and the later target and recast state was not verified. Result inconclusive, not scored.",
+  "verdict": "not scored; retake Kuluu with a verified cast (agent action_started for the cast) and the reference with FFXI_DRAWLOG armed"
+ },
+ "not_run": {
+  "W5 (chat filters 840, 869, 870, 871)": "not run: needs the Config menu driver from artifacts/survey-f8a8-w99/drv (menu image references) for both clients and the chat-line-windows reference build; not started in this worker",
+  "W1 Weapon Effect (221)": "not run (budget)",
+  "M2 swing timing (dwfc.4.15)": "not run (host load 7.9 on 8 CPUs with another pair running)",
+  "W4": "skipped as instructed (vpad build)"
  }
 }
