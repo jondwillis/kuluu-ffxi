@@ -306,6 +306,54 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference rule (docs/npc-0x00e-name-selection-research-20261204-w12.json, handler f_1009b550): for ActIndex below 0x400 the plain name at 0x34 is ignored; the name comes from the zone NPC-list record with the same id, else 'NPC'. Only a 0x01 marker at 0x34 makes the packet name (0x35) win. Kuluu takes the wire name when the DAT has no record. The rule differs on real server data too (custom static NPCs without a DAT record, marker renames of DAT NPCs), so this is not a fixture artefact."
+  },
+  {
+   "scenario": "Injected s2c 0x00E static ActIndex 1000 with a 0x01 marker at 0x34 and name at 0x35 (variant V1, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-n2df.19",
+   "reason": "Both clients label the actor 'Turner'.",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "scenario": "Injected s2c 0x00E static ActIndex 2 (Horatius DAT record) with a 0x01 marker name 'Turner' (variant V2, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.19",
+   "reason_class": "needs-fix",
+   "reason": "Reference label 'Turner' (marker name wins over the DAT record, rule D). Kuluu label 'Horatius' (DAT record first).",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "scenario": "Injected s2c 0x00E dynamic ActIndex 2032 with a plain name at 0x34 and SendFlg 0x1F (variant V3, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-n2df.19",
+   "reason": "Both clients label the actor 'Turner' (rule A). The reference actor appeared after about 1.5 s.",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "scenario": "Injected s2c 0x00E with ActIndex 1280 (0x500, ignored range) (variant V4, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.19",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows no actor for 5 s with resends (packet ignored). Kuluu spawns an actor labelled 'Turner'.",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "scenario": "Injected s2c 0x00E rename by 0x01 marker, then a position-only update of the same actor (variant V5, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.19",
+   "reason_class": "needs-fix",
+   "reason": "Reference label reverts to 'NPC' (no DAT record) on the update without the marker. Kuluu keeps 'Turner'.",
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
+   "identity": "november"
   }
  ]
 }

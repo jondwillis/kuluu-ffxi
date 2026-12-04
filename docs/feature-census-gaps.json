@@ -21949,13 +21949,13 @@
    "owner_bead": "kuluu-next-ak76.1",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "s2c 0x00E name variants: 0x01 marker at 0x34 renaming a static NPC, a readable-name control and a DAT-record NPC with a differing packet name",
+   "scenario": "s2c 0x00E name variants residual: rule C and B long-name field at 0x44, a DAT record with an empty name, rule D names of 17 to 24 bytes, and the door-kind name",
    "basis": "Residual of the 'NPC with an unreadable name on s2c 0x00E' gap after the unreadable-name case was paired (survey-a0a0-w10).",
    "existing_row": null,
    "residual_of": "nameplate: NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
    "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712 variants (name marker byte, readable name, DAT-record id)",
    "reason": "Inject 0x00E variants that change only the name bytes and marker, then compare the nameplate label on both clients against the research rule.",
-   "state": "open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
+   "state": "open: split 2026-12-04 survey-ak76-w21: V1 to V5 paired and scored in docs/parity-scorecard/nameplate.json (V1, V3 matched; V2, V4, V5 needs-fix under kuluu-next-n2df.19); V6 door kind showed no actor on either client; rules B and C, empty DAT name and name length not fixtured. Evidence docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | Earlier: open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
    "needs": "kuluu-next-ak76"
   },
   {
