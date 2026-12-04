@@ -1,0 +1,30 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w57",
+  "bead": "kuluu-next-f6s0.21.4",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local server slot 2 (ports 57451,57450,57021), MacBookPro",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54757",
+  "kuluu": "target/debug/kuluu saved graphics profile, hidden window, agent socket build/synthetic-provider/w57-agent.sock",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), coordinator-moogle-talk-404, setPos -22.7,-8.04,93.6; synPreset set per client after login"
+ },
+ "fixture": "coordinator-moogle-talk-404 staged synPreset 1 (p0 plaudits 30, Limit 40, Gold 30, Silver 10) and 2 (Silver received)",
+ "results": {
+  "N0": "Personal Rewards: (30 pl.), Limit 40+, Gold 30+, Silver 10+ plaudits: same in both. Kuluu nums p0..p3 5,0,1966120,10.",
+  "N1": "Limit rewards: (unav.) rows 400 exemplar points, 400 EXP, 3 job points, Old case +1, Back: same. Selecting an exemplar, EXP or job point row on the unavailable tier prints 'The amount of X you earn from plaudits will change.' (one line per press), returns to the list, and sends no c2s 0x5B (reference xi.packets.last unchanged). Kuluu printed the same line per press and stayed on the list.",
+  "N2": "Gold rewards: with preset 1 lists only Mog Kupon W-Pulse and Back (no EXP rows; the static prediction of 300 EXP rows was wrong). Item row: 'Receiving this reward will render you unable to receive another reward from this category.' then 'Receive the Mog Kupon W-Pulse?' Yes./No. cursor No in both. Reference Yes sends c2s 0x5B 5b0a9503 c9900f01 85000100 c9000000 f9009401: option 0x00010085 = row 5 | Gold tier 2<<6 | 1<<16, target 17797321. Kuluu event ended after Yes; its c2s bytes were not captured (no outbound trace id set at launch).",
+  "N3": "Silver rewards: Mog Kupon I-Amb and Back. Item row prints 'You will receive 3 Mog Kupons I-Amb.' pages, then the category line, then 'Receive the Mog Kupon I-Amb?' Yes./No. Reference Yes sends 5b0af804 c9900f01 c5000100 ...: option 0x000100c5 = row 5 | Silver tier 3<<6 | 1<<16. Kuluu showed the same pages and prompt; event ended on Yes.",
+  "N4": "synPreset 2: 'Silver rewards: (rcvd.)' same in both. Selecting the item prints 'You will receive 3 Mog Kupons I-Amb.' and then returns to the Silver list with no 8420 refusal line in both (static prediction wrong).",
+  "claim_bit_order": "Not settled: with the presets only the item rows are claimable (Limit unavailable, Gold and Silver lists hold only the item), so the exemplar, EXP, job point and deeds update packets (option bits 2, 1, 4, 3 or older note EXP 3) never fire. Item-row option layout confirmed. Needs a preset with plaudits at or above the Limit threshold."
+ },
+ "differences": [
+  "Item rows: reference shows an item description pane above the list and prints the item name in green in the row, the Yes/No prompt and the chat line; Kuluu prints white text and no description pane. needs-fix, Bead kuluu-next-f6s0.21.4.5.",
+  "Kuluu draws option lists as a centred panel titled with the NPC name; reference uses the bottom-left menu. Presentation, inside tolerance."
+ ],
+ "not_run": [
+  "Kuluu c2s 0x5B bytes (no outbound trace selector set; KULUU_TRACE_OUT_IDS=0x05B at launch would capture)",
+  "Limit-available tier EXP, exemplar, job point claims and the update-bit order"
+ ],
+ "frames": "build/w57/r_n0,n1,n1d,n2a,n2b,n2c,n3b,n4a,n5b,n5c,n6b,n6d (reference) and k_n0,n1b,n2a,n2b,n4a,n5a,n6a,n6c (Kuluu), local not committed"
+}

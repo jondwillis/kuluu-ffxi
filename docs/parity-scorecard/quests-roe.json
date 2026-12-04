@@ -380,6 +380,24 @@
    "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w52.json (survey-a0a0-w52, local lock server slot 1, synthetic provider (not LSB-produced behaviour), fixture coordinator-moogle-talk-404, ref pin 4cb22de1 baseline game 30261102_0 FFXiMain d809ebe3, Kuluu target/debug/kuluu sha256 362d1e9b3601da55 built 2026-12-04 02:31, chars Surveythrr/Surveythrn); frames build/synthetic-provider/w52-c1a,c1b,c3b,c3c,c4a (reference) and w52-k1b,k2a,k2b,k2c (Kuluu), local not committed; run sheet docs/lock-bundle-ak76-runsheet-coordinator-20261204-w52.md",
    "reason": "Same sequence and text in both clients: 'Personal Rewards: (0 pl.)' with 'Limit/Gold/Silver: 0+ plaudits.' rows, 'Limit rewards:' with '0 EXP.', 'Old case +1.' and Back, the two chat lines, then 'Receive 0 EXP?' with Yes./No. defaulting to No, and No returns to the Limit list. Kuluu draws the list as a centred panel instead of the bottom-left window (presentation, inside tolerance). Not observed: nonzero plaudit tiers, Gold and Silver lists, Yes, item and key-item rows.",
    "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout personal rewards with nonzero plaudits via Coordinator Moogle event 404 (synthetic): tier list, Limit (unav.) list and no-claim presses, Gold and Silver item lists, (rcvd.) mark, claim prompts (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w57.json (survey-a0a0-w57, local server slot 2, synthetic provider (not LSB-produced behaviour), fixture coordinator-moogle-talk-404 synPreset 1 and 2, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu, chars Surveythrr/Surveythrn); run sheet docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md; frames build/w57 local not committed",
+   "identity": "november",
+   "reason": "Same rows and text in both: 'Personal Rewards: (30 pl.)' with Limit 40+, Gold 30+, Silver 10+; Limit rewards (unav.) with 400 exemplar points, 400 EXP, 3 job points, Old case +1, Back, and each exemplar/EXP/job press on the unavailable tier prints the 'will change' line and stays on the list; Gold and Silver lists hold only the Mog Kupon item and Back; preset 2 shows Silver (rcvd.); item row prints the category line and 'Receive the Mog Kupon ...?' Yes./No. with cursor on No, and Yes ends the event. Reference Yes sends c2s 0x5B with option row 5 | tier<<6 | 1<<16 (Gold 0x10085, Silver 0x100c5); Kuluu c2s bytes not captured. Static predictions of Gold EXP rows and an 8420 refusal were wrong in both clients. Centred panel versus bottom-left menu is presentation inside tolerance."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout reward item rows: item description pane and green item name in the Gold/Silver lists, Yes/No prompt and chat line (synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.4.5",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w57.json (survey-a0a0-w57, local server slot 2, synthetic provider (not LSB-produced behaviour), fixture coordinator-moogle-talk-404 synPreset 1 and 2, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu, chars Surveythrr/Surveythrn); run sheet docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md; frames build/w57 local not committed",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows an item description pane (name and text) above the list on item rows and prints the item name in green in the row, the prompt and the chat line; Kuluu prints white text and no description pane."
   }
  ]
 }
