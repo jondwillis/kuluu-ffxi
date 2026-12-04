@@ -1,0 +1,108 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-mixed2-runsheet-20261203.md",
+ "leg": "D",
+ "actor": "survey-4ce9-w55",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "JonathaMini8044.lan",
+ "identities": "reference pin 4cb22de baseline profile, game 30261102_0, lock server image 3177d4f6; Kuluu debug build target/debug/kuluu sha256 b582b56758c32606ec1bd3fd6b8a6248af7a9d6d00cb1fddc349e0ba2c009053 (repo HEAD 9a1e2f18, binary built 17:48 and newer than the last client-source commit); reference char 9 Surveyref (account svref1111, control port 54520, PID 72335), Kuluu char 10 Surveynat (account svnat1111, key-drive 54521, PID 72336). Reference 1280x720; Kuluu window frames are 1280x800 (pair images resize both to 1280x720).",
+ "result": "372 and 522 exchange (zone 247) and 522 purchase and repeat (zone 256) run and paired. 523 (zone 261) not producible: the revealed box is in the reference entity list but is not drawn and cannot be targeted, and Kuluu draws nothing. One needs-fix Kuluu defect found (quantity picker opcode 0x71 stalls event 2001).",
+ "frames": "artifacts/survey-4ce9-w55/ (local only; /artifacts/ is gitignored). Pair images pair-<name>.png (reference left, Kuluu right), single frames in ref/ and kuluu/, client logs and the failed first and second launches in logs/, drivers in drv/ (copies of the w52 drivers with own ports).",
+ "members": [
+  {
+   "id": "372 Odyssey Moogle Amplifier and 522 Rabao exchange (zone 247, actor 17789079, ref index 151)",
+   "gap_text": ["Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray", "Orvail Box Key: purchase and one-per-hour refusal (Rabao exchange half)"],
+   "verdict": "Talk menu, rows, the Mog Segment exchange list, the quantity prompt text, the Gaol and Atonement sub menus matched in text and order. Kuluu cannot finish the quantity picker. The Gaol-foray line 7259 (instance zone 298) was not run.",
+   "inputs": "Both characters placed at !pos 3 8 117.5 247 offline. Reference: target index 151, Return; Kuluu: Tab to id 17789079 then Return. Return advances to the menu. Menu rows walked with Down. synU 2 set by GM chat (balance 1500, all rows visible) before the exchange row. Rows: Mog Segment exchange list (4 Down), Learn about Sheol: Gaol (3 Down), Equipment for purchase (5 Down), then Atonement 1.",
+   "reference": [
+    "Talk gives 'Pilgrim Moogle : Any questions, kupo?' then a query 'Inquire about what?' with rows: I want a moglophone., Tell me more., Give me a status report., Learn about Sheol: Gaol., Mog Segment exchange list., Equipment for purchase., Augments., Nothing for now. The menu window shows 3 rows with a scroll bar.",
+   "Mog Segment exchange list opens 'Which item? (1500 segments)' with Zeruhn report: 3000., Pile of chocobo bedding 500., 750., 1000., 1500., Back. Picking a row prints 'You may purchase up to 1.' and an 'Enter number:' prompt; Return returns to the item list.",
+    "Learn about Sheol: Gaol prints 'Pilgrim Moogle : Moglophones II are designed to withstand the nefarious energies of...you-know-where.' with 'Moglophones II' highlighted, then 'The two devices are similar both in function and method of use...'.",
+    "Equipment for purchase shows 'Inquire about what? Atonement 1. Atonement 2. Nothing for now.'; Atonement 1 prints 'I can provide you with services for cheaper if you continue your investigations into , kupo.'"
+   ],
+   "kuluu": [
+    "Same dialog lines, rows, order, balance title and follow-up lines. The query menu shows all 8 rows at once (no scroll window).",
+    "Exchange row: the item list matched, then picking a row prints 'You may purchase up to 1.' and the chat shows 'Cutscene error: event 2001 in zone 247 stalled at 0x71 (offset 6407, unsupported opcode); cancelled.' The number prompt never opens and the event is cancelled.",
+    "Gaol line prints ' are designed to withstand the nefarious energies of...you-know-where.' with no item name (the reference shows 'Moglophones II'). The first line of the first Talk showed speaker 'Pilgrimage Moogle' in one Kuluu frame and 'Pilgrim Moogle' afterwards.",
+    "Equipment for purchase and Atonement 1 lines match, including the empty item name before ', kupo.'."
+   ],
+   "frames_list": ["pair-m1-t1", "pair-m1-b", "pair-m1-d3", "pair-m1-d5", "pair-m1-ex0", "pair-m1-ex1", "pair-m1-ex2", "pair-m1-ex3", "ref/m1-ex4", "pair-m1-gaol", "pair-m1-gaol2", "pair-m1-equip", "pair-m1-at1"],
+   "differences": [
+    {
+     "what": "Kuluu stalls event 2001 at unsupported opcode 0x71 when the exchange row asks for a quantity; the reference opens 'Enter number:' and returns to the item list.",
+     "reason_class": "needs-fix",
+     "note": "Kuluu defect, not a fixture effect: the reference completes the same event bytes. The 0x71 handler (numeric entry) is missing in the Kuluu event interpreter."
+    },
+    {
+     "what": "Item-name token in the Gaol line: Kuluu prints nothing where the reference prints 'Moglophones II'.",
+     "reason_class": "needs-fix",
+     "note": "The token has no event parameter in this fixture (all talk parameters are zero), so the reference must resolve the name from a fixed item id in the dialog. Kuluu drops it. The Atonement line shows an empty slot in both clients, so the token handling differs by case."
+    },
+    {
+     "what": "Speaker name on the first Talk: 'Pilgrimage Moogle' in one Kuluu frame versus 'Pilgrim Moogle' in every reference line and later Kuluu lines.",
+     "reason_class": "undecided",
+     "note": "Seen once; not reproduced on later Talks. Needs a repeat on a fresh login before classing."
+    },
+    {
+     "what": "Reference menu shows 3 rows in a scroll window; Kuluu shows all rows.",
+     "reason_class": "intentional",
+     "note": "remaster-presentation: same rows and order, row count inside the 0.9 tolerance. Score as matched, not intentional, if the coordinator accepts the tolerance."
+    }
+   ],
+   "not_run": "Gaol-foray reinforcement-point line 7259 (needs an instance_list row and !zone 298/!instance); Moogle Amplifier use after purchase; menu rows Tell me more, status report, Augments, Nothing for now; rows after the first item of the exchange list."
+  },
+  {
+   "id": "522 Orvail Box Key refusal half (zone 256, Shabi actor 17826177, ref index 385)",
+   "gap_text": ["Orvail Box Key: purchase and one-per-hour refusal"],
+   "verdict": "matched for the cycle-default Talk, the key list, the 10000 gil price line, the Purchase it/No thanks prompt, the purchase line and the follow-up refusal line. A second Talk repeats the opening line in both clients with no refusal choice.",
+   "inputs": "!pos 26 -0.15 -99 256 twice (cross-zone, then in-zone). Reference target 385 and Return; Kuluu agent 'action talk' with id and index (Tab picked other NPCs). Default cycle Talk 1 to 3, then synS 2 (p0=1): Return x2, query 'What say you?' pick Orvail box key: 10000 gil., Return, 'What will you do?' Up to Purchase it, Return, Return, then Talk again.",
+   "reference": [
+    "Cycle Talk 1: 'Shabi : They're real hard to come across, y'see?' Talk 2: 'Heheheh...' then 'I got a bunch of really old keys, if you're interested. Care for a trade?', a query with an item header (icon and 'A box key made by the original leader of the Order of Orvail.') and rows 'Orvail box key: 10000 gil.' and 'Never mind.', then 'An Orvail box key will run you 10000 gil.' and 'What will you do? Purchase it. / No thanks.' Purchase it prints 'Heheheh, pleasure doing business.' '(There really is one born every minute.)' then 'If you want another , you'll have to come back tomorrow.' Talk again repeats 'Heheheh...'."
+   ],
+   "kuluu": [
+    "Same lines, rows and order, including the colored item name and the refusal line ending 'come back tomorrow.'. The query menu title is 'Shabi' with no item description header. A second Talk repeats 'Heheheh...' with no refusal choice, as in the reference."
+   ],
+   "frames_list": ["pair-m2-t1", "pair-m2-c2-a", "pair-m2-c2-p1", "pair-m2-c2-p2", "pair-m2-c2-p3", "pair-m2-c2-p4", "pair-m3-q1", "pair-m3-q2", "pair-m3-buy", "pair-m3-r3", "pair-m3-s1"],
+   "differences": [
+    {
+     "what": "The reference trade query shows an item header (icon and description 'A box key made by the original leader of the Order of Orvail.'); Kuluu shows only the speaker name as the menu title.",
+     "reason_class": "needs-fix",
+     "note": "Same event, different chrome content: the item description row is information the reference shows and Kuluu omits."
+    },
+    {
+     "what": "Kuluu camera sits inside the character model after the cross-zone !pos while the reference camera is at the usual distance.",
+     "reason_class": "undecided",
+     "note": "Not scored by this row; the Kuluu key-drive world_input read chase_distance 4.0, so the cause is unknown (camera ease after zone change). Dialog and menus were unaffected."
+    }
+   ],
+   "not_run": "synS 3 (p0=2) variant read with one blind Return pass only; one-per-hour refusal is not producible because the overlay holds no purchase state, so no refusal choice exists in either client. Gil change on purchase not observed (overlay does not charge)."
+  },
+  {
+   "id": "523 Adoulin notorious monsters reward box (zone 261, actor 17846757, ref index 485)",
+   "gap_text": ["Adoulin notorious monsters: reward-box eligibility, opening and expiry"],
+   "verdict": "not producible in this hold. Opening motion not observed in either client.",
+   "inputs": "!pos 0 -9.999 3 261 twice, !additem 1065 (Orvail box key; Kuluu refused it with 'You cannot obtain the Orvail box key.' because the character already holds one after the Shabi step), !exec GetNPCByID(17846757):setStatus(0) from the reference. Standing 3 yalms from the box on three sides. Talk sent by reference target 485 plus Return and by Kuluu agent action talk with the box id and index. Burst capture of 7 s on both windows (capture_windows, 27 and 32 fps) around the Talk.",
+   "reference": ["The box appears in the entity list (index 485, 'Treasure Box', distance 3, spawn_flags 2) but is not drawn in any screenshot and the target command leaves no target, so no event 5005 started and no motion or text appeared."],
+   "kuluu": ["No box drawn and no event started; the burst frames show only the idle scene."],
+   "frames_list": ["pair-m4-pre", "pair-m4-pre2", "pair-m4-t1", "pair-m4-t3", "ref/probeB", "burst/capture.json"],
+   "differences": [],
+   "not_run": "Opening motion, eligibility and expiry. Needs a route that draws the box (a 0x00E injection or a position inside a loaded model area); setStatus(0) alone does not draw it in the reference."
+  }
+ ],
+ "harness_notes": [
+  "First launch of both clients quit by themselves about 3 minutes after launch because the lock map UDP forward on 100.83.177.9:59430 was stale (map showed 'pending session ... client did not connect'; /proc/net/snmp Udp InDatagrams stuck at 6). docs/hosts.md fix applied inside my hold: recreate the map container through synthetic_provider.compose('up','-d','--no-deps','--force-recreate','map'); the counter then moved 6 to 7 and clients entered the zone on the third launch. About 8 minutes of hold were lost.",
+  "setsid does not exist on this host; launch with nohup, ampersand and disown.",
+  "Kuluu Tab picks other NPCs; use agent socket action talk with target_id and target_index.",
+  "Kuluu window screenshots are 1280x800; resize to 1280x720 before pairing. The Kuluu frame lags the reference by about one page after an input (shot after 3.5 s).",
+  "Reference clipped Return opens the command menu when no target is held; send Escape first."
+ ],
+ "timeline": "hub sync, capacity (1 paired slot), drivers copied, leases alone, lock acquire 19:44 (44 s), two failed launches, map recreate, third launch in zone, members run 19:58 to 20:12, lock release 20:15 with 'database restored to baseline; checksum verified'.",
+ "fixtures_changed": "Private lock database only: positions of chars 9 and 10 (zones 247, 256, 261), local vars synS and synU, one Orvail box key added to each char. All reset by lock release. Staged credential copies deleted.",
+ "leases_released": true,
+ "clients_exited": "reference quit on /shutdown (PID 72335 exited); Kuluu killed by own PID 72336 (exited); earlier launches' processes exited on their own or by own PIDs 70323 and 70324.",
+ "unrun": [
+  "523 opening motion, eligibility and expiry",
+  "372 Gaol-foray line 7259 and Amplifier use",
+  "522 one-per-hour refusal state (not producible with the overlay)"
+ ]
+}
