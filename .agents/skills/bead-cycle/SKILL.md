@@ -189,6 +189,10 @@ Size client-launching workers from the host, not from the backlog. Extra workers
 - A paired worker holds one Kuluu and one reference client. Workers that only read, research, or edit files do not count.
 - When it reports 0 slots, dispatch non-client work. Wait only when no non-client work remains.
 - Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
+- Reserve before you dispatch a paired worker: `python3 scripts/host_capacity.py reserve --actor <actor> --pair`.
+  Exit 75 means no slot is free now. Dispatch non-client work instead.
+- Put the actor in the brief. The worker releases the reservation at hand-back. See [Host reservations](references/environment.md#host-reservations).
+- A worker never stages a local server before its reservation or a successful `host_capacity.py check`.
 
 ### Keep the session busy
 

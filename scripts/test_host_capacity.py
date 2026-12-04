@@ -1,7 +1,9 @@
 """Admission rules of the host capacity gate, without reading the live host."""
 import io
 import json
+import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -9,8 +11,10 @@ from unittest.mock import patch
 import host_capacity as capacity
 
 
-def state(kuluu=0, reference=0, load1=1.0, pending_load=0.0, available_mb=8000, actors=None, cpus=8, idle_cores=None):
-    return {"cpus": cpus, "load_limit": 1.5, "idle_reserve": 2.0, "reserve_mb": 1536,
+def state(kuluu=0, reference=0, load1=1.0, pending_load=0.0, available_mb=8000, actors=None, cpus=8, idle_cores=None,
+          reservations=None):
+    return {"reservations": {actor: {"kinds": kinds, "unfilled": kinds, "expires": 1e12}
+                             for actor, kinds in (reservations or {}).items()}, "cpus": cpus, "load_limit": 1.5, "idle_reserve": 2.0, "reserve_mb": 1536,
             "clients": {"kuluu": kuluu, "reference": reference}, "pending_load": pending_load,
             "load1": load1, "available_mb": available_mb, "actors": actors or {}, "idle_cores": idle_cores}
 
@@ -116,6 +120,118 @@ class Admission(unittest.TestCase):
                 self.assertRaises(SystemExit) as exit_:
             capacity.admit("kuluu", wait=0, environment={}, stream=open("/dev/null", "w"))
         self.assertEqual(exit_.exception.code, capacity.EX_TEMPFAIL)
+
+
+class Reservations(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.directory = Path(self.temporary.name)
+        self.addCleanup(self.temporary.cleanup)
+        self.host = {"load1": 1.0, "available_mb": 8000}
+        self.running = {}
+        for name, value in (
+                ("running_clients", lambda: self.running),
+                ("idle_cores", lambda cpus, directory: (self.host.get("idle", 8.0), {})),
+                ("available_memory_mb", lambda: self.host["available_mb"])):
+            patcher = patch.object(capacity, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = patch.object(capacity.os, "getloadavg", lambda: (self.host["load1"], 0, 0))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = patch.object(capacity, "registry_directory", return_value=self.directory)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def reserve(self, actor, kinds=("kuluu", "reference"), ttl=600.0):
+        return capacity.reserve(actor, list(kinds), ttl, directory=self.directory, stream=io.StringIO())
+
+    def test_reservation_counts_as_busy_for_everyone_else(self):
+        self.host["idle"] = 6.0  # 6 - reserve 2 = 4 cores: two pairs of 1.55 fit, three do not
+        self.assertEqual(self.reserve("w1"), 0)
+        self.assertEqual(self.reserve("w2"), 0)
+        self.assertEqual(self.reserve("w3"), capacity.EX_TEMPFAIL)
+        state_now = capacity.measure(self.directory)
+        self.assertEqual(capacity.paired_slots(state_now), 0)
+        self.assertIsNotNone(capacity.refusal(state_now, "kuluu", "w3"))
+        self.assertIsNotNone(capacity.refusal(state_now, "kuluu", ""))
+        self.assertIsNone(capacity.build_refusal(state(idle_cores=6.0)))
+        self.assertIsNotNone(capacity.build_refusal(state_now))
+
+    def test_failed_reserve_leaves_nothing_behind(self):
+        self.host["idle"] = 3.0
+        self.assertEqual(self.reserve("w1"), capacity.EX_TEMPFAIL)
+        self.assertEqual(capacity.measure(self.directory)["reservations"], {})
+
+    def test_reserving_actor_is_admitted_at_once_and_nothing_counts_twice(self):
+        self.host["idle"] = 3.6
+        self.assertEqual(self.reserve("w1"), 0)
+        busy = capacity.measure(self.directory)
+        self.assertEqual(capacity.decision(busy, "kuluu", "w1"), (None, "reserved"))
+        self.assertEqual(capacity.decision(busy, "reference", "w1"), (None, "reserved"))
+        self.assertIsNotNone(capacity.refusal(busy, "reference", "w2"))
+        (self.directory / "4242.json").write_text(json.dumps(
+            {"pid": os.getpid(), "kind": "kuluu", "at": time.time(), "actor": "w1"}))
+        converted = capacity.measure(self.directory)
+        self.assertEqual(converted["reservations"]["w1"]["unfilled"], ["reference"])
+        self.assertEqual(capacity.reserved_for(converted), (capacity.COST["reference"]["cpu"],
+                                                            capacity.COST["reference"]["memory_mb"]))
+        self.assertIsNotNone(capacity.refusal(converted, "kuluu", "w1"))
+        self.assertIn("Reserved: w1 holds reference", capacity.summary(converted))
+
+    def test_admit_uses_the_reservation_and_logs_it(self):
+        self.host["idle"] = 4.0
+        self.reserve("w1")
+        stream = io.StringIO()
+        capacity.admit("kuluu", wait=0, environment={"BEADS_ACTOR": "w1"}, stream=stream)
+        self.assertIn("admitted by the reserved rule", stream.getvalue())
+        entry = json.loads((self.directory / capacity.ADMISSIONS).read_text())
+        self.assertEqual((entry["rule"], entry["actor"]), ("reserved", "w1"))
+        with self.assertRaises(SystemExit) as refused:
+            capacity.admit("kuluu", wait=0, environment={"BEADS_ACTOR": "w2"}, stream=io.StringIO())
+        self.assertEqual(refused.exception.code, capacity.EX_TEMPFAIL)
+
+    def test_reservation_survives_client_exit_until_release_or_ttl(self):
+        self.host["idle"] = 4.0
+        self.reserve("w1")
+        (self.directory / "w1.json").write_text("{}")
+        self.assertEqual(capacity.measure(self.directory)["reservations"]["w1"]["unfilled"], ["kuluu", "reference"])
+        self.assertTrue(capacity.release("w1", directory=self.directory, stream=io.StringIO()))
+        self.assertEqual(capacity.measure(self.directory)["reservations"], {})
+        self.assertFalse(capacity.release("w1", directory=self.directory, stream=io.StringIO()))
+
+    def test_expired_reservation_is_dropped_and_frees_the_room(self):
+        self.host["idle"] = 4.0
+        self.reserve("w1", ttl=0.01)
+        time.sleep(0.05)
+        expired = capacity.measure(self.directory)
+        self.assertEqual(expired["reservations"], {})
+        self.assertIsNone(capacity.refusal(expired, "kuluu", "w2"))
+        self.assertEqual(list(self.directory.glob("*.reservation")), [])
+
+    def test_renewal_does_not_double_count_and_memory_is_held(self):
+        self.host["idle"] = 10.0
+        self.assertEqual(self.reserve("w1"), 0)
+        self.assertEqual(self.reserve("w1"), 0)
+        self.host["available_mb"] = 2700
+        self.assertEqual(self.reserve("w2", ("reference",)), capacity.EX_TEMPFAIL)
+        held = capacity.measure(self.directory)
+        self.assertIn("memory", capacity.refusal(dict(held, idle_cores=20.0), "reference", "w2"))
+
+    def test_bad_input(self):
+        with self.assertRaises(ValueError):
+            self.reserve("../x")
+        self.assertEqual(capacity.parse_ttl("90m"), 5400)
+        self.assertEqual(capacity.parse_ttl("2h"), 7200)
+        with self.assertRaises(ValueError):
+            capacity.parse_ttl("soon")
+
+    def test_hook_lets_a_reserved_worker_through_at_zero_slots(self):
+        full = state(load1=20, reservations={"survey-w12": ["kuluu", "reference"]})
+        brief = {"description": "[standard] trial", "prompt": "BEADS_ACTOR=survey-w12 run-client.py"}
+        self.assertEqual(capacity.hook_decision(brief, full)[0], False)
+        self.assertIn("holds a reservation", capacity.hook_decision(brief, full)[1])
+        self.assertTrue(capacity.hook_decision(dict(brief, prompt="BEADS_ACTOR=other run-client.py"), full)[0])
 
 
 class IdleSamples(unittest.TestCase):

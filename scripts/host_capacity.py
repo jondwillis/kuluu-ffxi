@@ -12,6 +12,12 @@ Launches admitted recently count as busy cores until the samples can show them.
 Without the counters, the gate falls back to the 1-minute load and the load limit.
 An actor (BEADS_ACTOR) that runs one client may start one client of the other kind without idle room,
 to finish its pair. It may not start a second client of the same kind that way.
+A coordinator can reserve a paired slot for a named worker actor before it dispatches the worker.
+A reservation counts as busy cores and memory for every other actor and for the dispatch slot count.
+The reserving actor's own launches of the reserved kinds are admitted at once, with the "reserved" rule.
+A launch turns its reserved kind into a real client, so nothing counts twice.
+A reservation stays while the actor's clients exit between scenario groups.
+It ends by `release`, or by its TTL (default 90 min). `reserve` again renews it.
 The gate does not keep the host quiet for a timing measurement; other sessions still run.
 `run-client.py` and `run-reference.py` call `admit()` before they start a client.
 `build_slots.py` calls `wait_for_build()` before a compilation takes a slot.
@@ -20,6 +26,9 @@ Each admission appends a line to `admissions.jsonl` in the registry directory, w
   python3 scripts/host_capacity.py            # status: clients, idle cores, memory, free paired slots
   python3 scripts/host_capacity.py --json     # the same status as JSON
   python3 scripts/host_capacity.py check kuluu  # exit 0 if a Kuluu client fits now, 75 if not
+  python3 scripts/host_capacity.py reserve --actor survey-x-w12 --pair --ttl 90m  # exit 75 when no slot is free now
+  python3 scripts/host_capacity.py release --actor survey-x-w12
+  python3 scripts/host_capacity.py reservations [--json]
   python3 scripts/host_capacity.py hook       # Claude Code PreToolUse hook on Agent (context only)
 
 Environment overrides, per host:
@@ -72,6 +81,8 @@ KULUU_ARGS = re.compile(r"(^|/)kuluu(\s|$).*\splay(\s|$)")
 REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantasy XI(\s|$)")
 REGISTERED_GRACE_S = 120
 ADMISSIONS = "admissions.jsonl"
+RESERVATION_SUFFIX = ".reservation"  # not *.json: registered_clients reads those as launch records
+ACTOR_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 # A compilation waits until this many cores of room are left.
 BUILD_CPU = 1.0
 
@@ -271,6 +282,45 @@ def registered_clients(directory):
     return records
 
 
+def reservation_path(directory, actor):
+    return directory / f"{actor}{RESERVATION_SUFFIX}"
+
+
+def read_reservations(directory, now):
+    """Read live reservations: actor -> {kinds, at, expires}. Expired or unreadable ones are removed."""
+    found = {}
+    for path in directory.glob(f"*{RESERVATION_SUFFIX}"):
+        try:
+            entry = json.loads(path.read_text())
+            actor, kinds, expires = str(entry["actor"]), list(entry["kinds"]), float(entry["expires"])
+            if expires <= now or not kinds or any(kind not in COST for kind in kinds):
+                raise ValueError("expired")
+        except (OSError, ValueError, KeyError, TypeError):
+            path.unlink(missing_ok=True)
+            continue
+        found[actor] = {"kinds": sorted(set(kinds)), "at": entry.get("at", now), "expires": expires}
+    return found
+
+
+def unfilled(kinds, running):
+    """Reserved kinds that the actor does not run yet. `running` lists the kinds of the actor's live clients."""
+    return [kind for kind in kinds if kind not in running]
+
+
+def reserved_for(state, exclude=""):
+    """(cores, memory in MB) held by the unfilled reservations of every actor except `exclude`."""
+    cpu = memory = 0.0
+    for actor, entry in (state.get("reservations") or {}).items():
+        if actor != exclude:
+            cpu += sum(COST[kind]["cpu"] for kind in entry["unfilled"])
+            memory += sum(COST[kind]["memory_mb"] for kind in entry["unfilled"])
+    return cpu, memory
+
+
+def holds_reservation(state, kind, actor):
+    return bool(actor) and kind in ((state.get("reservations") or {}).get(actor) or {}).get("unfilled", [])
+
+
 def measure(directory=None):
     directory = directory or registry_directory()
     config = settings()
@@ -292,7 +342,10 @@ def measure(directory=None):
     for entry in records.values():
         if entry.get("actor"):
             actors.setdefault(entry["actor"], []).append(entry.get("kind", "kuluu"))
-    state = {**config, "clients": counts, "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
+    reservations = {}
+    for actor, entry in read_reservations(directory, now).items():
+        reservations[actor] = {**entry, "unfilled": unfilled(entry["kinds"], actors.get(actor, []))}
+    state = {**config, "clients": counts, "reservations": dict(sorted(reservations.items())), "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
              "pending_load": round(pending_load(records.values(), now), 2),
              "available_mb": memory, "actors": {actor: sorted(kinds) for actor, kinds in sorted(actors.items())},
              "idle_cores": idle, "idle_detail": idle_detail}
@@ -315,9 +368,13 @@ def idle_room(state):
     return state["idle_cores"] - state.get("pending_load", 0.0) - state.get("idle_reserve", 2.0)
 
 
-def cpu_room(state):
-    """Cores a new client may take: idle by the counters, or under the load limit when the host has no counters."""
-    return load_room(state) if state.get("idle_cores") is None else idle_room(state)
+def cpu_room(state, actor=""):
+    """Cores a new client may take: idle by the counters, or under the load limit when the host has no counters.
+
+    Cores reserved for other actors are not free. The `actor`'s own reservation is.
+    """
+    room = load_room(state) if state.get("idle_cores") is None else idle_room(state)
+    return room - reserved_for(state, actor)[0]
 
 
 def cpu_rule(state):
@@ -348,16 +405,20 @@ def decision(state, kind, actor=""):
     """Return (refusal, rule): why a client of `kind` does not fit now, or None and the rule that admits it.
 
     The rule is "idle" (idle cores by the counters), "load" (under the load limit, without counters),
-    or "pair" (finishes a pair).
+    "pair" (finishes a pair), or "reserved" (the actor holds a reservation for this kind).
     """
     cost = COST[kind]
-    if cost["cpu"] <= cpu_room(state) + 1e-9:
+    if holds_reservation(state, kind, actor):
+        return None, "reserved"
+    if cost["cpu"] <= cpu_room(state, actor) + 1e-9:
         rule = cpu_rule(state)
     elif finishes_pair(state, kind, actor):
         rule = "pair"
     else:
         return cpu_shortfall(state, cost["cpu"]), None
     memory = state["available_mb"]
+    if memory is not None:
+        memory -= reserved_for(state, actor)[1]
     if memory is not None and memory - cost["memory_mb"] < state["reserve_mb"]:
         return (f"available memory {memory} MB minus {cost['memory_mb']} MB is below the "
                 f"{state['reserve_mb']} MB reserve"), None
@@ -395,7 +456,7 @@ def paired_slots(state):
     if state["available_mb"] is None:
         return max(0, by_load)
     pair_memory = COST["kuluu"]["memory_mb"] + COST["reference"]["memory_mb"]
-    by_memory = int((state["available_mb"] - state["reserve_mb"]) // pair_memory)
+    by_memory = int((state["available_mb"] - reserved_for(state)[1] - state["reserve_mb"]) // pair_memory)
     return max(0, min(by_load, by_memory))
 
 
@@ -476,6 +537,71 @@ def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, envi
         time.sleep(poll)
 
 
+def parse_ttl(text):
+    """Seconds from `90m`, `2h`, `45s`, or a bare number of seconds."""
+    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([smh]?)\s*", str(text))
+    if not match:
+        raise ValueError(f"bad TTL {text!r}: use 90m, 2h, or 300s")
+    seconds = float(match.group(1)) * {"": 1, "s": 1, "m": 60, "h": 3600}[match.group(2)]
+    if seconds <= 0:
+        raise ValueError("TTL must be positive")
+    return seconds
+
+
+def reserve(actor, kinds, ttl_s, *, directory=None, stream=sys.stderr):
+    """Reserve one slot per kind for `actor` if they fit now. Return 0, or EX_TEMPFAIL when they do not.
+
+    The actor's own reservation and live clients do not count against the request. A repeat call renews the TTL.
+    """
+    if not ACTOR_NAME.match(actor or ""):
+        raise ValueError("reserve needs --actor with letters, digits, dot, dash or underscore")
+    directory = directory or registry_directory()
+    kinds = sorted(set(kinds))
+    with locked(directory):
+        state = measure(directory)
+        wanted = unfilled(kinds, state["actors"].get(actor, []))
+        cpu = sum(COST[kind]["cpu"] for kind in wanted)
+        memory = sum(COST[kind]["memory_mb"] for kind in wanted)
+        reason = None
+        if cpu > cpu_room(state, actor) + 1e-9:
+            reason = cpu_shortfall(state, cpu)
+        elif state["available_mb"] is not None and \
+                state["available_mb"] - reserved_for(state, actor)[1] - memory < state["reserve_mb"]:
+            reason = f"available memory {state['available_mb']} MB cannot hold {memory} MB more above the reserve"
+        if reason:
+            print(f"host capacity: no room to reserve {'+'.join(kinds)} for {actor}: {reason}. "
+                  "Dispatch non-client work instead.", file=stream, flush=True)
+            return EX_TEMPFAIL
+        now = time.time()
+        entry = {"actor": actor, "kinds": kinds, "at": now, "expires": now + ttl_s}
+        temporary = directory / f"{actor}{RESERVATION_SUFFIX}.{os.getpid()}"
+        temporary.write_text(json.dumps(entry))
+        temporary.replace(reservation_path(directory, actor))
+    print(f"host capacity: reserved {'+'.join(kinds)} for {actor} for {ttl_s / 60:.0f} min", file=stream, flush=True)
+    return 0
+
+
+def release(actor, *, directory=None, stream=sys.stderr):
+    """Drop `actor`'s reservation. Its running clients are not touched. Returns True when one existed."""
+    if not ACTOR_NAME.match(actor or ""):
+        raise ValueError("release needs --actor with letters, digits, dot, dash or underscore")
+    directory = directory or registry_directory()
+    with locked(directory):
+        path = reservation_path(directory, actor)
+        existed = path.exists()
+        path.unlink(missing_ok=True)
+    print(f"host capacity: {'released the reservation of' if existed else 'no reservation for'} {actor}",
+          file=stream, flush=True)
+    return existed
+
+
+def reservation_text(state):
+    now = time.time()
+    return "; ".join(f"{actor} holds {'+'.join(entry['unfilled']) or 'nothing unfilled'} "
+                     f"(reserved {'+'.join(entry['kinds'])}, {max(0, entry['expires'] - now) / 60:.0f} min left)"
+                     for actor, entry in (state.get("reservations") or {}).items())
+
+
 def summary(state):
     memory = "unknown" if state["available_mb"] is None else f"{state['available_mb'] / 1024:.1f} GiB"
     pending = state.get("pending_load", 0.0)
@@ -489,7 +615,8 @@ def summary(state):
         cpu += f", reserve {state.get('idle_reserve', 2.0):g}"
     return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients; "
             f"load {state['load1']}{recent} on {state['cpus']} CPUs ({cpu}); available memory {memory} "
-            f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s).")
+            f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s)."
+            + (f" Reserved: {reservation_text(state)}." if state.get("reservations") else ""))
 
 
 # A worker prompt that names one of these launches clients. `queue-ok` in the description accepts a queue.
@@ -502,10 +629,15 @@ def hook_decision(tool_input, state):
     text = summary(state)
     if paired_slots(state) > 0:
         return False, text
+    names = str(tool_input.get("prompt") or "") + " " + str(tool_input.get("description") or "")
+    holder = next((actor for actor in (state.get("reservations") or {}) if actor in names), None)
+    if holder:
+        return False, text + f" The worker names {holder}, which holds a reservation, so its launches are admitted."
     launches = bool(CLIENT_PROMPT.search(str(tool_input.get("prompt") or "")))
     if launches and QUEUE_OK not in str(tool_input.get("description") or ""):
         return True, (text + " This worker launches clients and would queue for up to 15 min, then exit 75. "
-                      "Dispatch non-client work now (bead-cycle skill, Subagents). "
+                      "Dispatch non-client work now (bead-cycle skill, Subagents), or reserve a slot first "
+                      "(host_capacity.py reserve --actor <actor> --pair) and name the actor in the brief. "
                       f"To queue anyway, add {QUEUE_OK} to the description.")
     return False, text + (" A worker that launches clients will queue in run-client.py/run-reference.py. "
                           "Prefer non-client work or wait for a running worker to finish (bead-cycle skill, Subagents).")
@@ -529,10 +661,29 @@ def hook():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", nargs="?", choices=("status", "check", "hook"), default="status")
+    parser.add_argument("action", nargs="?", choices=("status", "check", "hook", "reserve", "release", "reservations"),
+                        default="status")
     parser.add_argument("kind", nargs="?", choices=tuple(COST), default="kuluu")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--actor", help="reserve/release: the worker actor (the worker's BEADS_ACTOR)")
+    parser.add_argument("--pair", action="store_true", help="reserve: one Kuluu and one reference client")
+    parser.add_argument("--kind", dest="kinds", action="append", choices=tuple(COST),
+                        help="reserve: one client kind (repeatable)")
+    parser.add_argument("--ttl", default="90m", help="reserve: lifetime, such as 90m or 2h (default 90m)")
     args = parser.parse_args()
+    if args.action in ("reserve", "release"):
+        if not args.actor:
+            parser.error(f"{args.action} needs --actor")
+        kinds = list(args.kinds or []) + (list(COST) if args.pair else [])
+        if args.action == "reserve" and not kinds:
+            parser.error("reserve needs --pair or --kind")
+        try:
+            if args.action == "release":
+                release(args.actor)
+                return 0
+            return reserve(args.actor, kinds, parse_ttl(args.ttl))
+        except ValueError as error:
+            parser.error(str(error))
     if args.action == "hook":
         try:
             hook()
@@ -540,6 +691,12 @@ def main():
             pass
         return 0
     state = measure()
+    if args.action == "reservations":
+        if args.json:
+            print(json.dumps(state.get("reservations") or {}))
+        else:
+            print(reservation_text(state) or "no reservations")
+        return 0
     if args.action == "check":
         reason = refusal(state, args.kind, os.environ.get("BEADS_ACTOR", ""))
         print(reason or f"a {args.kind} client fits")
