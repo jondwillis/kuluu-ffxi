@@ -72,7 +72,12 @@ def selected(actor, args):
 
 def last_next_check(notes):
     found = NEXT_CHECK.findall(notes or "")
-    return " ".join(found[-1].split())[:300].rstrip(".") if found else None
+    if not found:
+        return None
+    text = " ".join(found[-1].split())
+    if len(text) <= 300:
+        return text.rstrip(".")
+    return text[:300].rsplit(" ", 1)[0].rstrip(".,;:") + " [...]"
 
 
 def live_signs(issue, actor, now, grace, leases, clients, processes):
@@ -208,6 +213,22 @@ def parse_worktrees(text):
     return entries
 
 
+IGNORED_NOISE = ("__pycache__", "target/", ".DS_Store", ".pytest_cache")
+
+
+def worktree_state(status):
+    """Split `git status --porcelain --ignored` into (dirty, ignored paths that may hold evidence)."""
+    dirty, kept = False, []
+    for line in status.splitlines():
+        if line.startswith("!!"):
+            path = line[3:].strip()
+            if not any(noise in path for noise in IGNORED_NOISE):
+                kept.append(path)
+        elif line.strip():
+            dirty = True
+    return dirty, kept
+
+
 def inspect_worktrees(root, runner, busy):
     rows = []
     entries = parse_worktrees(runner(["git", "worktree", "list", "--porcelain"], cwd=root).stdout)
@@ -223,10 +244,11 @@ def inspect_worktrees(root, runner, busy):
         log = runner(["git", "log", "-1", "--format=%cI%x09%s", head], cwd=root).stdout.strip()
         date, _, subject = log.partition("\t")
         branch = entry.get("branch", "").removeprefix("refs/heads/") or "detached"
+        dirty, ignored = worktree_state(runner(["git", "status", "--porcelain", "--ignored"], cwd=path).stdout)
         rows.append({
             "path": entry["worktree"], "branch": branch, "ahead": ahead,
             "unique": sum(1 for line in cherry if line.startswith("+")), "date": date[:10],
-            "clean": not runner(["git", "status", "--porcelain"], cwd=path).stdout.strip(),
+            "clean": not dirty, "ignored": ignored,
             "locked": "locked" in entry,
             "busy": any(cwd == path or cwd.startswith(path + os.sep) for cwd in busy),
             "hint": " ".join([branch] + sorted(set(BEAD_ID.findall(subject)))), "subject": subject[:80],
@@ -251,9 +273,15 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print):
         kind = "unmerged" if row["unique"] else "equivalent"
         out(f"  {kind} {row['path']}  [{row['branch']}]  ahead {row['ahead']}, {row['unique']} patches not in main  "
             f"last {row['date']}  {'clean' if row['clean'] else 'DIRTY'}{'  busy' if row['busy'] else ''}"
-            f"{'  locked' if row['locked'] else ''}  owner {row['hint']}  \"{row['subject']}\"")
+            f"{'  locked' if row['locked'] else ''}{'  ignored files: ' + ', '.join(row['ignored'][:3]) if row['ignored'] else ''}  owner {row['hint']}  \"{row['subject']}\"")
     candidates = merged + (equivalent if args.include_equivalent else [])
-    removable = [r for r in candidates if r["clean"] and not r["locked"] and not r["busy"]]
+    removable = [r for r in candidates if r["clean"] and not r["locked"] and not r["busy"]
+                 and not r["ignored"]]
+    held = [r for r in candidates if r["clean"] and r["ignored"]]
+    if held:
+        out(f"Kept for ignored files (artifacts may exist nowhere else; a human decides): {len(held)}")
+        for row in held:
+            out(f"  ignored files {row['path']}: {', '.join(row['ignored'][:3])}")
     out(f"Clean, unlocked, unused, and merged{' or equivalent' if args.include_equivalent else ''}: {len(removable)}")
     failed = 0
     for row in removable:

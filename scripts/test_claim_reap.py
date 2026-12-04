@@ -123,7 +123,7 @@ class WorktreesTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.paths = {}
-        for name in ("merged", "equiv", "stranded", "dirty", "busy"):
+        for name in ("merged", "equiv", "stranded", "dirty", "busy", "evid"):
             path = Path(self.tmp.name) / name
             path.mkdir()
             self.paths[name] = str(path.resolve())
@@ -144,11 +144,14 @@ class WorktreesTest(unittest.TestCase):
         elif command[:2] == ["git", "rev-list"]:
             out = "0" if command[-1].endswith("..merged") else "2"
         elif command[:2] == ["git", "cherry"]:
-            out = {"equiv": "- x\n", "merged": ""}.get(command[-1], "+ x\n- y\n")
+            out = {"equiv": "- x\n", "evid": "- x\n", "merged": ""}.get(command[-1], "+ x\n- y\n")
         elif command[:2] == ["git", "log"]:
             out = "2026-11-20T10:00:00+00:00\tFix kuluu-next-abc.1 thing"
         elif command[:2] == ["git", "status"]:
             out = " M f" if cwd == self.paths["dirty"] else ""
+            out += "!! __pycache__/\n!! target/\n"
+            if cwd == self.paths["evid"]:
+                out += "!! artifacts/zdd.74-c7a1/\n"
         return SimpleNamespace(returncode=0, stdout=out, stderr="")
 
     def report(self, **over):
@@ -184,6 +187,18 @@ class WorktreesTest(unittest.TestCase):
         self.report(prune_merged=True, include_equivalent=True)
         for name in ("stranded", "dirty", "busy"):
             self.assertNotIn(self.paths[name], self.removed())
+
+    def test_ignored_artifacts_keep_the_worktree_and_noise_does_not(self):
+        text = self.report(prune_merged=True, include_equivalent=True)
+        self.assertNotIn(self.paths["evid"], self.removed())
+        self.assertIn("artifacts/zdd.74-c7a1", text)
+        self.assertIn(self.paths["equiv"], self.removed())
+
+    def test_next_check_cut_at_word_boundary_with_marker(self):
+        text = "Next check: " + "word " * 100
+        got = claim_reap.last_next_check(text)
+        self.assertTrue(got.endswith(" [...]"))
+        self.assertEqual(claim_reap.last_next_check("Next check: short."), "short")
 
 
 if __name__ == "__main__":
