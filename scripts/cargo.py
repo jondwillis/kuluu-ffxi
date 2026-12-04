@@ -6,7 +6,7 @@ import sys
 
 from build_cache import environment as cache_environment
 from build_slots import session as slot_session
-from target_hygiene import ROOT, managed_session
+from storage_hygiene import ROOT, managed_session
 from cargo_provenance import ProvenanceError, source_session
 
 

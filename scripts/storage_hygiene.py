@@ -246,15 +246,15 @@ def automatic(arguments=()):
         from build_storage import run
         result = run(apply=True, arguments=arguments)
         if result["removed_bytes"]:
-            print(f"target hygiene: reclaimed {result['removed_bytes'] / GIB:.1f} GiB of cache", file=sys.stderr)
+            print(f"storage hygiene: reclaimed {result['removed_bytes'] / GIB:.1f} GiB of cache", file=sys.stderr)
         if result.get("budget_coverage_unproven"):
-            print("target hygiene: budget coverage unproven; protected caches were skipped; inspect the storage report", file=sys.stderr)
+            print("storage hygiene: budget coverage unproven; protected caches were skipped; inspect the storage report", file=sys.stderr)
         elif result["limits_unmet"]:
-            print(f"target hygiene: limits unmet; {result['free_after'] / GIB:.1f} GiB free; inspect the storage report", file=sys.stderr)
+            print(f"storage hygiene: limits unmet; {result['free_after'] / GIB:.1f} GiB free; inspect the storage report", file=sys.stderr)
     except subprocess.CalledProcessError as error:
-        print(f"target hygiene: skipped (metadata or filesystem query exited {error.returncode})", file=sys.stderr)
+        print(f"storage hygiene: skipped (metadata or filesystem query exited {error.returncode})", file=sys.stderr)
     except (OSError, ValueError, subprocess.SubprocessError, Busy) as error:
-        print(f"target hygiene: skipped ({error})", file=sys.stderr)
+        print(f"storage hygiene: skipped ({error})", file=sys.stderr)
 
 
 def gib_bytes(value):
@@ -292,7 +292,7 @@ def incremental_main():
                           cap=gib_bytes(args.incremental_cap_gib),
                           min_free=gib_bytes(args.min_free_gib), example_days=args.examples_days)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        parser.exit(1, f"target hygiene: {error}\n")
+        parser.exit(1, f"storage hygiene: {error}\n")
     print(json.dumps(result, indent=2))
 
 

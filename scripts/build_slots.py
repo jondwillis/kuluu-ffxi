@@ -8,7 +8,7 @@ import sys
 import time
 
 import build_storage as storage
-import target_hygiene as hygiene
+import storage_hygiene as hygiene
 
 DEFAULT_SLOTS = 2
 TIMES = "build-times.jsonl"

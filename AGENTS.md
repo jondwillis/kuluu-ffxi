@@ -65,7 +65,7 @@ Load the skill or doc for the work at hand. Each one is the single home of its r
 - [client-plugins](.agents/skills/client-plugins/SKILL.md): Bevy `Plugin` and `PluginGroup` composition, baseline and enhanced profiles, and exclusive ownership.
 - [beads](.agents/skills/beads/SKILL.md): task writing, including the architecture that client-behavior Beads carry in `design`.
 - [bead-cycle](.agents/skills/bead-cycle/SKILL.md) and its [environment](.agents/skills/bead-cycle/references/environment.md): survey and implement loops, re-trial queues, leases, workers, and hosts.
-- [Kuluu hosts](docs/hosts.md), [shared storage policy](docs/target-hygiene.md), and [source-comment policy](docs/comment-policy.md).
+- [Kuluu hosts](docs/hosts.md), [shared storage policy](docs/storage-hygiene.md), and [source-comment policy](docs/comment-policy.md).
 - `.beads/PRIME.md`: how to resume, record evidence, and keep Beads memories small.
 
 ## Development

@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import sys
 
-# Storage ownership stays with target_hygiene.py and build leases, so every kache feature
+# Storage ownership stays with storage_hygiene.py and build leases, so every kache feature
 # that deletes or redirects Cargo output is off. Executable caching runs dsymutil on each
 # link, which costs minutes for the client binary.
 SETTINGS = {

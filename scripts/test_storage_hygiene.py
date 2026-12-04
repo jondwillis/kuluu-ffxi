@@ -13,7 +13,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-import target_hygiene as hygiene
+import storage_hygiene as hygiene
 
 
 @unittest.skipUnless(os.name == "posix", "POSIX file locks")

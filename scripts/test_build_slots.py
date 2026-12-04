@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import build_slots as slots
-import target_hygiene as hygiene
+import storage_hygiene as hygiene
 
 
 class BuildSlots(unittest.TestCase):

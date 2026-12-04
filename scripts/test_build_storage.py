@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import build_storage as storage
 import lease
-import target_hygiene as hygiene
+import storage_hygiene as hygiene
 
 
 class StoragePolicy(unittest.TestCase):
@@ -685,9 +685,34 @@ print('granted', flush=True)
                 self.assertEqual(payload['ProcessType'], 'Standard')
                 self.assertEqual(payload['Nice'], 10)
                 self.assertEqual(payload['StandardOutPath'], '/dev/null')
-                self.assertIn('bootstrap', run.call_args_list[-2].args[0])
+                self.assertTrue(any('bootstrap' in call.args[0] for call in run.call_args_list))
                 storage.launchagent('remove', self.state)
                 self.assertFalse(Path(result['installed']).exists())
+
+    def test_install_replaces_an_agent_installed_under_the_old_name(self):
+        response = subprocess.CompletedProcess([], 0, stdout='registered')
+        directory = self.root / 'Library/LaunchAgents'
+        directory.mkdir(parents=True)
+        legacy = directory / 'com.kuluu.target-hygiene.plist'
+        legacy.write_bytes(plistlib.dumps({'Label': 'com.kuluu.target-hygiene'}))
+        with patch.object(storage.sys, 'platform', 'darwin'), patch.object(Path, 'home', return_value=self.root):
+            with patch.object(storage.subprocess, 'run', return_value=response) as run:
+                result = storage.launchagent('install', self.state)
+        self.assertFalse(legacy.exists())
+        self.assertEqual(plistlib.loads(Path(result['installed']).read_bytes())['ProgramArguments'][1].split('/')[-1],
+                         'storage_hygiene.py')
+        labels = [call.args[0][2].split('/')[-1] for call in run.call_args_list if call.args[0][1] == 'bootout']
+        self.assertIn('com.kuluu.target-hygiene', labels)
+        bootstrap = next(i for i, call in enumerate(run.call_args_list) if call.args[0][1] == 'bootstrap')
+        legacy_stop = next(i for i, call in enumerate(run.call_args_list)
+                           if call.args[0][1:3] == ['bootout', f'gui/{os.getuid()}/com.kuluu.target-hygiene'])
+        self.assertGreater(legacy_stop, bootstrap)
+
+    def test_old_script_name_still_runs_the_same_front_door(self):
+        shim = Path(__file__).with_name('target_hygiene.py')
+        result = subprocess.run([sys.executable, str(shim), '--help'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn('--no-artifacts', result.stdout)
 
 
 @unittest.skipUnless(shutil.which('cargo') and shutil.which('git'), 'Git and Cargo required')

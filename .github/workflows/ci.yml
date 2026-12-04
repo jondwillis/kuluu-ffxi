@@ -40,7 +40,7 @@ jobs:
       - name: Build safeguard runner tests
         run: python3 -m unittest discover -s scripts -p test_build_safeguards.py
       - name: Target hygiene safety tests
-        run: python3 -m unittest discover -s scripts -p test_target_hygiene.py
+        run: python3 -m unittest discover -s scripts -p test_storage_hygiene.py
       - name: Shared build storage safety tests
         run: python3 -m unittest discover -s scripts -p test_build_storage.py
       - name: Fixture restore SQL safety tests

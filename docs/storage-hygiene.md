@@ -106,7 +106,7 @@ No whole-workspace `cargo clean` or dependency eviction by file age is used.
 
 ## One sweep for caches and artifacts
 
-`scripts/target_hygiene.py` is the single front door. The hourly job and a direct `--apply` run tier artifacts in the same sweep.
+`scripts/storage_hygiene.py` is the single front door. The hourly job and a direct `--apply` run tier artifacts in the same sweep.
 Both use the same reserve, the same emergency headroom, the same maintenance lock, and the same report.
 The sweep takes these steps in order and stops as soon as free space reaches the target:
 
@@ -219,7 +219,7 @@ Check both filesystems before selecting a storage action:
 
 ```sh
 df -h / /Volumes/Sidecar
-python3 scripts/target_hygiene.py
+python3 scripts/storage_hygiene.py
 python3 scripts/lease.py list
 git worktree list --porcelain
 ```
@@ -278,14 +278,14 @@ Record the worktree, preserved changes and evidence, checks, and resulting free 
 Report without creating configuration, receipts, logs, or maintenance locks:
 
 ```sh
-python3 scripts/target_hygiene.py
+python3 scripts/storage_hygiene.py
 ```
 
 Apply the policy or override thresholds for one invocation:
 
 ```sh
-python3 scripts/target_hygiene.py --apply
-python3 scripts/target_hygiene.py --cap-gib 100 --target-gib 80 --min-free-gib 60
+python3 scripts/storage_hygiene.py --apply
+python3 scripts/storage_hygiene.py --cap-gib 100 --target-gib 80 --min-free-gib 60
 ```
 
 Foreground and background maintenance read `artifacts/target-hygiene/config.json` in the primary Git checkout.
@@ -311,8 +311,8 @@ Keep justified auxiliary outputs below an enrolled `target*` root and remove the
 The previous incremental-only policy remains available for narrow troubleshooting:
 
 ```sh
-python3 scripts/target_hygiene.py --incremental-only
-python3 scripts/target_hygiene.py --incremental-only --apply --examples-days 3
+python3 scripts/storage_hygiene.py --incremental-only
+python3 scripts/storage_hygiene.py --incremental-only --apply --examples-days 3
 ```
 
 That compatibility mode retains its previous 32 GiB free-space default and never evicts dependency artifacts.
@@ -323,9 +323,9 @@ It does not enforce the shared output budget.
 Install or remove the hourly job:
 
 ```sh
-python3 scripts/target_hygiene.py --install-launchagent
-python3 scripts/target_hygiene.py --remove-launchagent
-launchctl print gui/$(id -u)/com.kuluu.target-hygiene
+python3 scripts/storage_hygiene.py --install-launchagent
+python3 scripts/storage_hygiene.py --remove-launchagent
+launchctl print gui/$(id -u)/com.kuluu.storage-hygiene
 ```
 
 The job uses the existing Python interpreter and workspace script, without copying or renaming executable artifacts.
@@ -335,6 +335,22 @@ The job includes the artifact step. It needs `/opt/homebrew/bin` on its `PATH` f
 Standard streams go to `/dev/null`; the two structured reports provide bounded operational logs.
 Removing the job leaves configuration and reports available for inspection.
 The job requires this workspace and interpreter to remain at their installed paths.
+
+## Names from before the rename
+
+This tool was `target_hygiene.py`, and its LaunchAgent was `com.kuluu.target-hygiene`.
+Some old names stay because linked worktrees run their own copies of these scripts.
+Old and new copies must keep sharing one lock and one state directory until every worktree has the new name.
+
+| Old name | Status |
+| --- | --- |
+| `scripts/target_hygiene.py` | A shim that runs `storage_hygiene.py`. An installed LaunchAgent keeps working through it. |
+| `com.kuluu.target-hygiene` | `--install-launchagent` replaces it with `com.kuluu.storage-hygiene` after the new job loads. |
+| `artifacts/target-hygiene/` | Kept. It holds the configuration, receipts, reports, and maintenance lock. |
+| `.target-hygiene.lock` | Kept. It is the global lock in each target directory. |
+
+On each host, run `python3 scripts/storage_hygiene.py --install-launchagent` once.
+Remove the shim and rename the state directory and lock after every host and worktree uses the new name.
 
 ## Source provenance
 
@@ -372,7 +388,7 @@ The guard keeps the whole-workspace check that fails with "Sources changed durin
 ## Verification and provenance
 
 ```sh
-python3 -m unittest discover -s scripts -p test_target_hygiene.py
+python3 -m unittest discover -s scripts -p test_storage_hygiene.py
 python3 -m unittest discover -s scripts -p test_build_storage.py
 python3 -m unittest discover -s scripts -p test_build_slots.py
 python3 -m unittest discover -s scripts -p test_build_cache.py
@@ -382,7 +398,7 @@ Fixtures verify real Cargo build locks, cold rebuilds, preserved runnable output
 Additional cases cover discovery, protected paths, symlinks, accounting, receipts, configuration, and LaunchAgent lifecycle.
 This is host build tooling and has no executable game-reference counterpart.
 
-The original incremental strategy and its source identities remain recorded in `target-hygiene-sources.json`.
+The original incremental strategy and its source identities remain recorded in `storage-hygiene-sources.json`.
 The shared storage policy extends that strategy to compiled intermediates.
 Cargo's [global cache collection](https://doc.rust-lang.org/cargo/reference/config.html#global-caches) does not manage compiled build artifacts.
 The [build-cache documentation](https://doc.rust-lang.org/cargo/reference/build-cache.html) describes the intermediate layout as internal.

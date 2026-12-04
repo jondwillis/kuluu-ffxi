@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 
-import target_hygiene as hygiene
+import storage_hygiene as hygiene
 
 ROOT = hygiene.ROOT
 
@@ -34,7 +34,8 @@ def shared_root(workspace):
 
 PRIMARY = shared_root(ROOT)
 STATE = PRIMARY / 'artifacts/target-hygiene'
-LABEL = 'com.kuluu.target-hygiene'
+LABEL = 'com.kuluu.storage-hygiene'
+LEGACY_LABELS = ('com.kuluu.target-hygiene',)
 INTERMEDIATES = ('incremental', 'deps', '.fingerprint', 'build')
 DEFAULTS = {'cap_gib': 100, 'target_gib': 80, 'min_free_gib': 60,
             'incremental_cap_gib': 16,
@@ -668,19 +669,30 @@ def run(*, apply=False, arguments=None, state=STATE, overrides=None, artifacts=F
 def launchagent(action, state=STATE):
     if sys.platform != 'darwin':
         raise ValueError('LaunchAgent management requires macOS')
-    path = Path.home() / 'Library/LaunchAgents' / (LABEL + '.plist')
     domain = f'gui/{os.getuid()}'
+    directory = Path.home() / 'Library/LaunchAgents'
+    path = directory / (LABEL + '.plist')
+
+    def unload(label):
+        unloaded = subprocess.run(['launchctl', 'bootout', domain + '/' + label], capture_output=True)
+        if unloaded.returncode and not subprocess.run(['launchctl', 'print', domain + '/' + label], capture_output=True).returncode:
+            raise ValueError(f'LaunchAgent {label} is still loaded; its plist was retained')
+        (directory / (label + '.plist')).unlink(missing_ok=True)
+
+    def retire_legacy():
+        # A job installed under an earlier name would run beside the new one.
+        for legacy in LEGACY_LABELS:
+            unload(legacy)
+
     if action == 'remove':
-        unloaded = subprocess.run(['launchctl', 'bootout', domain + '/' + LABEL], capture_output=True)
-        if unloaded.returncode and not subprocess.run(['launchctl', 'print', domain + '/' + LABEL], capture_output=True).returncode:
-            raise ValueError('LaunchAgent is still loaded; its plist was retained')
-        path.unlink(missing_ok=True)
+        retire_legacy()
+        unload(LABEL)
         return {'removed': str(path)}
     config = configuration(state)
     state.mkdir(parents=True, exist_ok=True)
     write_json(state / 'config.json', config)
     # CPU niceness preserves responsiveness without throttling metadata I/O into timeouts.
-    payload = {'Label': LABEL, 'ProgramArguments': [sys.executable, str(PRIMARY / 'scripts/target_hygiene.py'), '--apply', '--background'],
+    payload = {'Label': LABEL, 'ProgramArguments': [sys.executable, str(PRIMARY / 'scripts/storage_hygiene.py'), '--apply', '--background'],
                'WorkingDirectory': str(PRIMARY), 'StartInterval': 3600, 'RunAtLoad': False,
                'EnvironmentVariables': {'PATH': str(Path.home() / '.cargo/bin') + ':/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'},
                'StandardOutPath': '/dev/null', 'StandardErrorPath': '/dev/null', 'ProcessType': 'Standard', 'Nice': 10}
@@ -689,6 +701,7 @@ def launchagent(action, state=STATE):
     subprocess.run(['launchctl', 'bootout', domain + '/' + LABEL], capture_output=True)
     subprocess.run(['launchctl', 'bootstrap', domain, str(path)], check=True)
     status = subprocess.run(['launchctl', 'print', domain + '/' + LABEL], check=True, capture_output=True, text=True)
+    retire_legacy()
     return {'installed': str(path), 'status': status.stdout}
 
 
@@ -714,7 +727,7 @@ def main():
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         if args.background:
             save_report(STATE, {'error': str(error), 'time': time.time(), 'limits_unmet': True})
-        parser.exit(1, f'target hygiene: {error}\n')
+        parser.exit(1, f'storage hygiene: {error}\n')
     print(json.dumps(result, indent=2))
 
 
