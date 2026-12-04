@@ -22873,6 +22873,21 @@
     "movement: Convex wall contact: hold W 1.1 and 2.3 yalm clear of the zone 232 wall edge (from 56.4 and 55.2, -93.84): no kick",
     "movement: Zone 232 start at (51.8, -93.84) after !pos: hold W to walk out"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window header: own name colour on a self target (T7 self follow-up)",
+   "basis": "Residual of the T7 self header icon row after survey-a0a0-w71 left the name colour unconfirmed.",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-5hv6",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "synthetic-provider (packet-injection): fixture header-icon-0x037-self-t7; self target by /target <me>",
+   "state": "scored 2026-12-04 survey-a0a0-w73 (local slot 1, docs/lock-bundle-ak76-bauw-paired-observations-20261204-w73.json): different, needs-fix kuluu-next-5hv6; reference blue in all states, Kuluu white until the injected 0x037",
+   "residual_of": "world-render: Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
+   "scorecard_rows": [
+    "hud: Target window header: own name colour on a self target, with and without the new-adventurer flag (synthetic provider, T7 self)"
+   ]
   }
  ]
 }

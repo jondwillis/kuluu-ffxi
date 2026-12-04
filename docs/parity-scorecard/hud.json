@@ -352,6 +352,16 @@
    "evidence": "docs/lock-bundle-ak76-bauw-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 1 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveyref and Surveynat; survey-a0a0-w71; frames build/w71 (git-ignored)",
    "identity": "november",
    "reason": "Both clients show the red '?' header glyph before, 0.8 s after and 2 s after the injected 0x037 with pkt 0x2C b31 and pkt 0x38 b3 set; neither shows a GM glyph. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w71)"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header: own name colour on a self target, with and without the new-adventurer flag (synthetic provider, T7 self)",
+   "status": "different",
+   "bead": "kuluu-next-5hv6",
+   "evidence": "docs/lock-bundle-ak76-bauw-paired-observations-20261204-w73.json p1-p4; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 1 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveyref and Surveynat; survey-a0a0-w73; frames build/w73 (git-ignored)",
+   "identity": "november",
+   "reason": "Reference draws the own name blue in every state (fresh, setNewPlayer false and true). Kuluu draws it white and turns it blue only after the injected 0x037. Self falls to the PC row in name_color_choice. No remaster rationale. (survey-a0a0-w73)",
+   "reason_class": "needs-fix"
   }
  ]
 }
