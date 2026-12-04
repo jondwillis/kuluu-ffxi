@@ -1,0 +1,38 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w20",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8) on local slot 0, placed with fixture aman-trove-horlais-139",
+  "evidence_dir": "artifacts/survey-a0a0-w20/ (git-ignored)",
+  "limits": "Single screenshots and chat logs, no 30 fps bursts, no packet taps. Chests only reach a client within about 50 yalms: stand next to them with !exec player:setPos (area 1 near -397.5,94.3,-75; area 2 near -157.5,-25.8,108). Kuluu chest Talk went through the agent action command; the reference could not Talk to a chest by key. Effective enhancement settings not dumped. Area 2 spawned 9 of 10 chests."
+ },
+ "scenarios": [
+  {
+   "scenario": "A.M.A.N. Trove: time-up warnings 0:00:30 and 0:00:10 and expulsion line after !setbattlefieldtime 1 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "reason": "Both clients print Time left (0:00:30), Time left (0:00:10), then 'Your time in the battlefield is up! Now exiting...' and land outside the arena. Kuluu attaches the character name as sender on the Time left lines; the reference control log shows none (log-API view, not scored)."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: Terminal Coffer open by Talk: arena tier line and 'You find X in the Terminal Coffer' pool lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "reason": "Reference: noise tier line (mode 121), 'You find an antidote in the Terminal Coffer.', 'obtains an antidote.'. Kuluu: same line texts and modes 121 and 127 for potion and antidote. Item count and tier word differ because the fixture rolls items per open and Kuluu had already opened a chest (synTier consumed); texts match. Coffer model open glow seen in the reference only (Kuluu frame faced away)."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "reason": "Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: open a chest with Enter on the target (chest as a mob-class actor, chest open animation, chest tier line) (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.22.4",
+   "reason": "Reference: Enter on a chest at 2 yalms opens the friendly-target Commands menu (Magic, Abilities, Trust, Items); no Talk and no open. The Terminal Coffer (NPC) opens on Enter. Kuluu: agent Talk action on a chest gives the tier line. The fixture is the suspect (chests are mob-class with allegiance PLAYER). Hint lines 7994-8001, chest look change (gold, rainbow), mimic reveal and Ka-thwack could not run. Follow-up fixture Bead filed."
+  }
+ ]
+}

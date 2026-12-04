@@ -15970,7 +15970,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "blocked: fixture 2026-12-04 (survey-a0a0-w8): no chest mobs reach the clients. survey-a0a0-w16 2026-12-04: the image loads zone 139 from data/zones/horlais_peak/mobs.yaml, which lists the chests (17347035-099), so no mob SQL is needed; aman_trove.lua now spawns chests by id when the battlefield group lists none and logs the count; rerun B4-B9 from snapshot trove-chests (kuluu-next-wn9a). Timer box row scored different (ucg3.18). | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
+   "state": "scored partial 2026-12-04 (survey-a0a0-w20, docs/lock-bundle-4y3c-paired-observations-w20-20261204.json): Terminal Coffer tier and pool lines matched; win clear-time lines different (undecided); chest Talk missing: the reference cannot Talk to the mob-class chests (kuluu-next-f6s0.27.22.4). Residual: chest open animation, tier-line sizes, hints, final chest look, mimic, Ka-thwack, pool order, gil line.",
    "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -15987,9 +15987,11 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "content: A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Terminal Coffer open by Talk: arena tier line and 'You find X in the Terminal Coffer' pool lines (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: open a chest with Enter on the target (chest as a mob-class actor, chest open animation, chest tier line) (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-wn9a"
+   "needs": "kuluu-next-f6s0.27.22.4"
   },
   {
    "family": "chat",
@@ -22286,7 +22288,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-04 (survey-a0a0-w8). B9 (a fresh orb could not be re-added: Mars orb is Rare/Ex and delItem did not clear it; fixture sql_staging now clears the Rare flag on the private database, wn9a), B8 win exit (needs chests and coffer) and B12/B13 not run.",
+   "state": "open: residual 2026-12-04 (survey-a0a0-w20): time-up expulsion paired matched, win exit lines paired different (undecided, f6s0.27.22.2). Residual: Waughroon and Balga entry menu rows (B12, B13).",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -22302,9 +22304,11 @@
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
-   "scorecard_rows": [],
-   "residual_of": "content: A.M.A.N. Trove: enter a battlefield and choose whether to exit",
-   "needs": "kuluu-next-wn9a"
+   "scorecard_rows": [
+    "content: A.M.A.N. Trove: time-up warnings 0:00:30 and 0:00:10 and expulsion line after !setbattlefieldtime 1 (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "residual_of": "content: A.M.A.N. Trove: enter a battlefield and choose whether to exit"
   },
   {
    "family": "audio",

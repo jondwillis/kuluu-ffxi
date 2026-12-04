@@ -31298,6 +31298,46 @@
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w18-20261203.json g2-absolute-level; artifacts/survey-a0a0-w18/ (git-ignored); ref 4cb22de plus draw-log c99668e game 30261102_0 baseline, Kuluu sha256 880095df --graphics-profile saved, local lock server slot 4, MacBookPro.lan, load 7 to 12, Surveysixr/Surveysixn",
    "identity": "november",
    "reason": "survey-a0a0-w18 2026-12-03, synthetic provider (not LSB-produced behaviour): same !pos and camera pitch, weather 1. Ground band mean luminance Kuluu over reference 0.90 at noon and 0.95 at midnight; upper hill band 0.87 and 0.96. Kuluu luminance was the same at two zoom steps, so the ratio holds without a read focal. Midnight over noon: reference 0.60, Kuluu 0.64. The noon upper band sits at the tolerance edge; Kuluu saved graphics settings against the reference baseline were not itemised."
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: time-up warnings 0:00:30 and 0:00:10 and expulsion line after !setbattlefieldtime 1 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "reason_class": null,
+   "reason": "Both clients print Time left (0:00:30), Time left (0:00:10), then 'Your time in the battlefield is up! Now exiting...' and land outside the arena. Kuluu attaches the character name as sender on the Time left lines; the reference control log shows none (log-API view, not scored).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer open by Talk: arena tier line and 'You find X in the Terminal Coffer' pool lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "reason_class": null,
+   "reason": "Reference: noise tier line (mode 121), 'You find an antidote in the Terminal Coffer.', 'obtains an antidote.'. Kuluu: same line texts and modes 121 and 127 for potion and antidote. Item count and tier word differ because the fixture rolls items per open and Kuluu had already opened a chest (synTier consumed); texts match. Coffer model open glow seen in the reference only (Kuluu frame faced away).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "reason_class": "undecided",
+   "reason": "Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: open a chest with Enter on the target (chest as a mob-class actor, chest open animation, chest tier line) (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.22.4",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Enter on a chest at 2 yalms opens the friendly-target Commands menu (Magic, Abilities, Trust, Items); no Talk and no open. The Terminal Coffer (NPC) opens on Enter. Kuluu: agent Talk action on a chest gives the tier line. The fixture is the suspect (chests are mob-class with allegiance PLAYER). Hint lines 7994-8001, chest look change (gold, rainbow), mimic reveal and Ka-thwack could not run. Follow-up fixture Bead filed.",
+   "identity": "november"
   }
  ]
 }
