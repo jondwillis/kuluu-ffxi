@@ -1,0 +1,162 @@
+{
+ "schema": "kuluu.lock-bundle-vw15-paired-observations/1",
+ "date": "2026-12-04",
+ "actor": "survey-vw15-w36",
+ "bundle": "kuluu-next-vw15",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini); local server slot 1 (xi-local-1, image 3177d4f6, LSB 73e01519), ports 57441/57440/57011/57012, released",
+  "game": "30261102_0",
+  "reference": {
+   "root": "reference/xi-on-anything",
+   "pin": "4cb22de1",
+   "profile": "baseline",
+   "pid": 8806,
+   "control_port": 54331,
+   "character": "Surveyfour (char 15, account xssv4ref1114)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu",
+   "sha256": "6875403a873a9bd43babfffcfb3897c62d95cce8e353b98f481ebb348aadc2b1",
+   "repo_head": "df9ce3a1",
+   "menu_profile": "baseline",
+   "graphics_profile": "saved",
+   "pid": 9343,
+   "character": "Surveyfoun (char 16, account xssv4nat1114)"
+  },
+  "load": "host load 7 to 11 during the hold; no timing claim rests on this run. Both launches queued about 10 min at the capacity gate."
+ },
+ "read_only_checks": {
+  "chocobet_schedule": "scripts/globals/hobbies/chocobo_racing/schedule.lua: PERIOD 900, OFFSET 1848287, BETS_CLOSE 47, START 359, END 555; slot time is GetSystemTime() (the Earth clock). !addtime SetTimeOffset shifts it, so race timing needs the natural clock (C0).",
+  "chocobet_counter_rule": "betting.lua sellingRace(color): a counter sells the race raceNoForColor(color) until its slot start +47 s; a counter is closed about half of the time (observed closed for two slots, about 30 min, then open).",
+  "chocobet_ticket_exdata": "betting.lua setExData({raceId, raceGrade, racePairingL, racePairingR, quills}); reference ticket extra F4403E1001000000... staged for Kuluu with !exec local t=player:addItem({id=2479}) t:setExData({raceId=147700,raceGrade=15,racePairingL=0,racePairingR=1,quills=1}) and read back byte-identical (SQL char_inventory.extra).",
+  "contest_before": "fishing_contest: status 3, criteria 0, measure 0, fishid 4469, starttime 1794966690, nextstagetime 1796387074; entries 0. Restored by SQL before release (identical). Saved at artifacts/vw15-w36/contest-before.txt"
+ },
+ "blocks": {
+  "B6_airship_clock_source": {
+   "status": "paired",
+   "evidence": "artifacts/vw15-w36/talk-b6-*.json (git-ignored)",
+   "samples": {
+    "b6-louis-s1": {
+     "fire_unix": 1796386843.1,
+     "reference": [
+      "The airship will arrive in about 2 hours (6 minutes in Earth time)."
+     ],
+     "kuluu": [
+      "The airship will arrive in about 2 hours (6 minutes in Earth time)."
+     ]
+    },
+    "b6-louis-s2": {
+     "fire_unix": 1796386882.0,
+     "reference": [
+      "The airship will arrive in about 2 hours (5 minutes in Earth time)."
+     ],
+     "kuluu": [
+      "The airship will depart in less than an hour (1 minute in Earth time)."
+     ]
+    },
+    "b6-bodaway-s1": {
+     "fire_unix": 1796386986.3,
+     "reference": [
+      "The airship will depart in less than an hour (1 minute in Earth time)."
+     ],
+     "kuluu": [
+      "The airship will depart in less than an hour (1 minute in Earth time)."
+     ]
+    },
+    "b6-bodaway-s2": {
+     "fire_unix": 1796387019.0,
+     "reference": [
+      "The airship will arrive in about 3 hours (8 minutes in Earth time)."
+     ],
+     "kuluu": [
+      "The airship will arrive in about 3 hours (8 minutes in Earth time)."
+     ]
+    },
+    "b6-majjih-s1b": {
+     "fire_unix": 1796387268.2,
+     "reference": [
+      "The next flight will arrive in less than an hour (1 minute in Earth time)."
+     ],
+     "kuluu": [
+      "The next flight will arrive in less than an hour (1 minute in Earth time)."
+     ]
+    },
+    "b6-majjih-s2b": {
+     "fire_unix": 1796387307.2,
+     "reference": [
+      "The next flight is now arriving."
+     ],
+     "kuluu": [
+      "The next flight will depart in less than an hour (1 minute in Earth time)."
+     ]
+    }
+   },
+   "result": "Louis (San d'Oria) and Majjih (Kazham): after !addtime without a zone change the reference text keeps the zone-in clock phase (Louis '2 hours (5 minutes)' arrival; Majjih 'now arriving'), Kuluu follows server param 0 (Louis 'depart ... 1 minute'; Majjih 'depart ... 1 minute'). At the zone-in sample both match. Bodaway (Bastok, param 0 in both) matches at both samples (control). Confirms the 0x83 difference (f6s0.30.6.2); needs-fix.",
+   "gm_clock": "C0 !addtime 0, C2 !addtime N from the reference only, two zone hops, !pos twice per zone"
+  },
+  "B2_chocobet": {
+   "status": "partly paired",
+   "clerk": "Laujaquetemps actor 17064070 index 134, race No. 147700 (C4)",
+   "paired": [
+    "open counter pages 212: intro, race line, weather line, 6-row menu (Visit the paddock, See a list of the chocobos, Check the toteboard, Purchase a chocobet ticket, Get an explanation, Quit): same text and rows",
+    "entrant list: reference draws the 8-row card, Kuluu prints the line only (stored row f6s0.27.45)",
+    "pair selection: first list Entry No. 1 to 8; second list omits the chosen entry (Entry No. 2 first) in both; quote 'You have selected Entries No. 1 and No. 2. This pairing will pay back 50000 gil on each quill.' in both (empty pool); 'Proceed?' Yes/No in both",
+    "closed counter after the bets close (+47 s): 'I'm sorry, sir, but we are currently not accepting chocobets.' in both",
+    "redeem a losing ticket (race ended +555 s): 'You wish to inquire ...', 'The results ... top two chocobos were No. 2 and No. 5', 'Unfortunately, this is what we call a losing ticket ...', 'Would you like me to process your chocobet ticket?', 'Have your ticket processed?' Yes/Not now; Yes removes the ticket silently in both"
+   ],
+   "reference_only": [
+    "quill entry: 1000 gives 'You can only purchase up to 999 quills on a single chocobet ticket.'; 0 gives 'Are you having second thoughts?' then 'Cancel your bet?' (Yes, this doesn't feel right... / No, no, no! Let it ride!); 1 gives '1 quill brings your total to 100 gil. Would you care to proceed?'; Yes gives 'Best of luck! Thank you for your patronage.' and one ticket 2479 (extra F4403E10 01...)"
+   ],
+   "kuluu_blocked": "Kuluu cancels the event at the quill number entry (event_ended right after 'How many quills would you like to purchase?'): kuluu-next-yxn4.7. Kuluu ticket staged with exdata equal to the reference ticket, so only the redeem path was paired.",
+   "not_run": [
+    "winner Collect path (one pair, loser only)",
+    "Keep and Dispose branch rows beyond the single Yes, please answer",
+    "ticket item help text (B2.7)",
+    "second slot (B2.8)"
+   ],
+   "evidence": "artifacts/vw15-w36/ref/b2-*.png, artifacts/vw15-w36/kuluu/b2-*.png, talk-b2-4-closed.json"
+  },
+  "B1_chenon": {
+   "status": "reference only (yxn4.50 open); Kuluu unpaired",
+   "stage_note": "The contest row is read when the map server loads Selbina: SQL status changes need a map container restart (docker restart xi-local-1-map-1, 21 s) and a relogin. At status 3 (before) Chenon says 'We are currently preparing to release results.' and 'We are not accepting entries now, and the ranking board is unavailable.' Status 2 was not reached.",
+   "reference": [
+    "status 4 menu: Please select one... View ranking board., Ask about rules., View award history. (more rows below)",
+    "'View the ranking board?' Yes/No after 'I am preparing the ranking board... Please wait a moment...'",
+    "c2s 0x04B (24 bytes) on the ranking choice: 4b0c47000d00020400000000...  (one record: payload 0d 00 02 04 then zeros)",
+    "s2c 0x04D fragments of 212 bytes with 0x04D header 4d6adf00 0101020496ba126b 80040000 + offset + 0xb4: seven fragments captured; the board window lists 100-row style rows with rank, name and score; tap files artifacts/vw15-w36/tap-c2s-04B.json and tap-s2c-04D.json"
+   ],
+   "restore": "fishing_contest row restored to the saved values, entries and history rows deleted; verified equal to contest-before.txt"
+  },
+  "B4_port_jeuno_berth": {
+   "status": "partly run; boundary and missed boarding unpaired",
+   "paired": "Avijit estimate on the natural clock at t=304 s: both 'The flight bound for San d'Oria will arrive in about 4 hours (9 minutes in Earth time).' (Kuluu nums[0]=304)",
+   "problems": [
+    "!pos with a zone argument re-zones even in the same zone: the berth teleport must be '!pos -81 11.4473 116' without the zone",
+    "the reference lost its connection (FFXI-4001 timeout at 04:42) during a zone-in under load and was re-logged through the lobby",
+    "the model 'docked window = t 0 to 181 s' of the run sheet was not confirmed: at the sampled edge the ship was visible away from the berth and no boarding event fired in the reference; boundary samples not completed"
+   ],
+   "not_run": [
+    "B4.3 eligibility boundary",
+    "B4.4 missed boarding and ashore event 10014",
+    "B4.5 landing announcements"
+   ]
+  },
+  "B5_zone47_door": {
+   "status": "entered, door state not isolated",
+   "result": "!zone 47 works in both clients (Open sea route to Mhaura). At Vana'diel 23:57 and 0:16 the visible interior doors are closed in both frames. Door _1b0 was not located; no door state changed in either client. Gap 684 stays open.",
+   "evidence": "artifacts/vw15-w36/ref/b5-s1-ref-*.png, artifacts/vw15-w36/kuluu/b5-s1-k-*.png"
+  },
+  "B3_cs104_music": {
+   "status": "unpaired",
+   "cause": "The pinned reference exposes no music or volume state; the earlier runs used reference root /Volumes/Kuluu/src/xi-ref-audio with silent-sound patches and a cs104 marks file that is not in this checkout. Not run."
+  }
+ },
+ "cleanup": {
+  "kuluu": "/shutdown typed in the client, exited",
+  "reference": "/shutdown through the control port did not exit in 5 min; killed PID 8806 (owned, found via the leased control port 54331). The account may be marked logged in on the released local server only.",
+  "server": "local 1 lock release: stack removed",
+  "leases": "released kuluu-keydrive-port:9731, reference-port:54331, account:sv4ref1114, account:sv4nat1114, active:survey-vw15-w36"
+ },
+ "stray_commands": "One '!delitem 0' (invalid id, rejected) was sent to the reference in the first Chenon step."
+}
