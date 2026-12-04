@@ -118,6 +118,43 @@ class StoragePolicy(unittest.TestCase):
         self.assertFalse(idle.parent.exists())
         self.assertTrue((recent / 'app').exists() or recent.exists())
 
+    def test_artifact_tiering_runs_before_profiles_are_retired(self):
+        self.reserve_config()
+        idle = self.profile('target/idx-old/debug', rank=0)
+        old = time.time() - 7200
+        for path in [idle, *idle.iterdir()]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        calls = []
+        def tier(target, apply):
+            calls.append((target, apply))
+            return {'planned_bytes': 2 ** 60}
+        report = storage.sweep(self.entries, config=self.config, state=self.state, apply=False, artifact_phase=tier)
+        self.assertEqual(calls, [(report['free_target_bytes'], False)])
+        self.assertEqual(report['artifacts'], {'planned_bytes': 2 ** 60})
+        self.assertEqual(report['retired_profiles'], [])
+
+    def test_artifact_tiering_is_not_called_without_pressure(self):
+        self.profile()
+        calls = []
+        storage.sweep(self.entries, config=self.config, state=self.state, apply=False,
+                      artifact_phase=lambda target, apply: calls.append(target) or {})
+        self.assertEqual(calls, [])
+
+    def test_only_the_background_front_door_tiers_artifacts(self):
+        with patch.object(storage, 'discover', return_value=([], [], [])), \
+             patch.object(storage, 'sweep', return_value={'skipped': []}) as sweep:
+            storage.run(apply=False, state=self.state)
+            storage.run(apply=False, state=self.state, artifacts=True)
+            storage.run(apply=False, state=self.state, artifacts=True, overrides={'artifact_tiering': False})
+        phases = [call.kwargs['artifact_phase'] for call in sweep.call_args_list]
+        self.assertIsNone(phases[0])
+        self.assertTrue(callable(phases[1]))
+        self.assertIsNone(phases[2])
+
+    def test_invalid_artifact_settings_are_refused(self):
+        with self.assertRaises(ValueError):
+            storage.configuration(self.state, {'artifact_minutes': -1})
+
     def test_leased_or_running_profile_is_not_retired(self):
         self.reserve_config()
         leased = self.profile('target/idx-leased/debug', rank=0)

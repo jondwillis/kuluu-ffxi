@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-04",
+ "worker": "survey-5ef9-w86",
+ "bead": "kuluu-next-f6s0.30.6",
+ "server": "private local lock server (synthetic_provider local lock, xi-local, image digests equal lock server), host MacBookPro; server:lock was held by survey-4ce9-w56",
+ "identities": {
+  "reference": "baseline profile, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, characters xssv3ref1114 Surveythrr (pid 35495)",
+  "kuluu": "target/debug/kuluu built Dec 3 15:50 local time (stale, sha256 prefix 2a6aab7ef57de075), default minimal-ui profile, Surveythrn (pid 35497, relaunched once for the agent socket)"
+ },
+ "fixture": "Both characters staged by SQL on the private database to Port Bastok (zone 236) 2.56 yalms from Bodaway (event 45, actor 17743895, index 23). Private database discarded at lock release.",
+ "cases": [
+  {
+   "id": "bastok-bodaway-depart-soon",
+   "clock": "Vana'diel about 01:07 (natural lock-server clock)",
+   "reference": "Bodaway: The airship will depart soon. (chat lines, string 7239 text)",
+   "kuluu": "Bodaway: The airship will depart soon. event_para 45, param 0 = 170 s (inside the last 60 s before departure threshold 173)",
+   "result": "same text",
+   "scored": true
+  },
+  {
+   "id": "bastok-bodaway-arrive-soon",
+   "clock": "!addtime set Vana'diel 06:02",
+   "reference": "not captured: the reference had targeted the other character (both PCs stood at one point), Enter opened the command menu instead of talking",
+   "kuluu": "Bodaway: The airship will arrive soon. param 0 = 4",
+   "result": "unpaired (Kuluu only)",
+   "scored": false
+  }
+ ],
+ "failure": "After the Kuluu character moved with !pos the reference client returned to the title screen; the run stopped at that point. Both clients ended: Kuluu by /shutdown, reference by kill of its own PID 35495 (it ignored /shutdown at the title screen). Kuluu client exited (no process left).",
+ "residuals": [
+  "Bastok docked departure interval, arrival interval, wrap; Bruno; Windurst, San d'Oria, Kazham terminals; Aigneis fixed redirect",
+  "Reference target selection: stage the two characters at different positions so Enter selects the NPC"
+ ],
+ "next_window": "Any time on a lock server: Bastok phases repeat every 6 Vana'diel hours (about 54 real minutes); clock set with !addtime."
+}

@@ -164,6 +164,16 @@ class ArtifactStore(unittest.TestCase):
         self.assertEqual(os.stat(directory / 'script.sh').st_mode & 0o777, before['script.sh']['mode'])
         self.assertEqual(sorted(p.name for p in self.artifacts.iterdir() if p.name != '.index'), ['case'])
 
+    def test_archive_accepts_a_hard_link(self):
+        directory = self.make()
+        os.link(directory / 'sub' / 'data', directory / 'sub' / 'twin')
+        old = time.time() - 30 * 86400
+        for path in [directory, *directory.rglob('*')]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        store.archive('case', 'first')
+        store.fetch('case')
+        self.assertEqual((directory / 'sub' / 'twin').read_bytes(), (directory / 'sub' / 'data').read_bytes())
+
     def test_archive_refuses_a_directory_that_changes_while_packing(self):
         directory = self.make()
         real = store.pack
@@ -177,6 +187,42 @@ class ArtifactStore(unittest.TestCase):
         self.assertEqual([p.name for p in root.iterdir() if p.name.startswith('case')], [])
         self.assertFalse(directory.is_symlink())
         self.assertIsNone(store.load_entry('case'))
+
+    def small_plan(self):
+        real = store.plan
+        return patch.object(store, 'plan', lambda **kw: real(min_bytes=0, **kw))
+
+    def test_tier_until_reports_an_unavailable_tier_without_raising(self):
+        self.make()
+        self.volumes['first'] = False
+        result = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+        self.assertIn('not mounted', result['unavailable'])
+        self.assertFalse((self.artifacts / 'case').is_symlink())
+
+    def test_tier_until_plans_without_changing_anything_and_archives_when_applied(self):
+        self.make('one')
+        self.make('two')
+        with self.small_plan():
+            planned = store.tier_until(2 ** 60, apply=False, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+            self.assertEqual(sorted(planned['directories']), ['one', 'two'])
+            self.assertFalse((self.artifacts / 'one').is_symlink())
+            done = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=2, minutes=5)
+        self.assertEqual(done['archived'], 2)
+        self.assertEqual(done['failed'], [])
+        self.assertTrue((self.artifacts / 'one').is_symlink() and (self.artifacts / 'two').is_symlink())
+
+    def test_tier_until_stops_starting_directories_after_its_deadline(self):
+        self.make('one')
+        with self.small_plan(), patch.object(store.time, 'monotonic', side_effect=[0, 10 ** 9, 10 ** 9]):
+            done = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=1, minutes=1)
+        self.assertEqual(done['archived'], 0)
+        self.assertFalse((self.artifacts / 'one').is_symlink())
+
+    def test_tier_until_reports_a_busy_store(self):
+        self.make()
+        with store.store_lock(), self.small_plan():
+            result = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+        self.assertIn('another artifact_store', result['unavailable'])
 
     def test_adopt_indexes_an_existing_link(self):
         remote = Path(self.tiers[1]['mount']) / 'old' / 'case'

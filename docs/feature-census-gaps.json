@@ -10426,10 +10426,14 @@
     "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
     "survey_2026_12_01_h8": "lock-server (!addtime): fixture transport-timekeeper-clock, bundle kuluu-next-3uul; Bodaway 45, Bruno 364, Majjih 261, Shey 303, Kameel 193, Martin 628, Louis 763, Nazar 703 (Port Bastok and Kazham scripts exist in LSB 73e01519). Recipe: Bead comment on kuluu-next-f6s0.30.6 (survey-485f-h8, 2026-12-01).",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 5]: Lock server: !addtime and transport-timekeeper-clock fixture; talk to the airship attendants at each Vana'diel time window (remaining terminals, docked, imminent). Evidence: Requires server:lock lease for clock.",
-    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: New static finding: attendant text is a pure function of event param 0 (Kuluu VM on the pinned DATs). Per-terminal phases differ, so the registry sample set 12/144/432/792/852 misses branches; spec lists per-terminal branch starts and sample params. Overlay with chosen param 0 needs no clock (ship movement does). Bead f6s0.30.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: New static finding: attendant text is a pure function of event param 0 (Kuluu VM on the pinned DATs). Per-terminal phases differ, so the registry sample set 12/144/432/792/852 misses branches; spec lists per-terminal branch starts and sample params. Overlay with chosen param 0 needs no clock (ship movement does). Bead f6s0.30.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "survey_2026_12_04_w86": "Private local lock server run: Bastok Bodaway departure-soon paired and matched; arrival-soon Kuluu only (reference targeted the other PC); reference then dropped to the title screen, run stopped. Next: stage the two characters at different spots, any 6-Vana'diel-hour phase window (about 54 real min) via !addtime. docs/transport-paired-observations-survey-5ef9-w86-20261204.json"
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows.",
-   "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0"
+   "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0",
+   "scorecard_rows": [
+    "transport: Port Bastok Bodaway: departure soon report"
+   ]
   },
   {
    "family": "transport",
@@ -13845,12 +13849,11 @@
    "owner_bead": "kuluu-next-558",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "scenario": "Tmp badge on the Auction detail card",
    "basis": "Residual after survey-5ef9-w46 paired the Aug part on the Auction card 2026-12-03.",
    "existing_row": null,
-   "residual_of": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
-   "reachability": "Not reachable by design on these surfaces. A GM route exists (!addtempitem, paired on the Items window by zdd.58), but the Shop sell, Auction sell, Delivery send, Check and Equipment lists read inventory, equipment or remote-equipment rows, not the temporary container.",
-   "state": "excluded 2026-12-04",
+   "reachability": "Paired: !addtempitem 5431 1 on both clients, Auction Sell list; the list never shows the temporary item.",
+   "state": "scored 2026-12-04 (survey-5ef9-w82)",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
@@ -13859,7 +13862,11 @@
     "triaged": "survey-5ef9-w27 2026-12-03"
    },
    "reason": "Static research (docs/item-badge-research-20261202.md, 0x1013f600 section and delivery notes): the Tmp mode is set only when the detail window carries container 3. The five cards pass container byte 0 or an equipment slot, so Tmp never applies on them. The Tmp badge itself is paired on the Items card (scorecard row 'Temporary items listed first in the Items window with the Tmp badge'). Not live-observed on the five cards (survey-5ef9-w82 chose the static conclusion rather than a GM staging trial).",
-   "evidence": "docs/delivery-paired-observations-survey-5ef9-w82-20261204.json"
+   "evidence": "docs/delivery-paired-observations-survey-5ef9-w82-20261204.json",
+   "scorecard_rows": [
+    "delivery: Auction sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge"
+   ],
+   "residual_of": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards"
   },
   {
    "family": "delivery",
@@ -14103,14 +14110,21 @@
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
-   "state": "open: survey-5ef9-w56 2026-12-03 harness works on game windows (raise fix); world cases paired; menu row, unfocused and outside-window pointer not yet captured",
+   "state": "scored 2026-12-04 (survey-5ef9-w84): menu row focused (different, needs-fix lg9.18.5), help bar and ground with menu open, unfocused and outside-window OS icon matched; in-frame sprite differences stay under kuluu-next-lg9.18",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (screen capture with cursor)",
     "staging": "Pointer over a menu row, with the window unfocused, and just outside the window on both clients; use scripts/pointer_window.py (raise fixed 2026-12-03) and capture. Keyboard Size Full; reference main menu key is numpad- under Full.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "input: Mouse pointer: OS pointer icon over an open menu row in the focused game window",
+    "input: Mouse pointer: OS pointer icon over the help bar and open ground while the main menu is open",
+    "input: Mouse pointer: OS pointer icon over a menu row while the game window is unfocused",
+    "input: Mouse pointer: OS pointer icon when the pointer is outside the game window"
+   ],
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json"
   },
   {
    "family": "input",
@@ -18397,7 +18411,7 @@
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
    "reachability": "xi-trial, no lock: !instance 7300, then !exec player:getInstance():setLocalVar('stageComplete',1), !pos 420 0 -340 73, choose Yes; on floor 2 talk to the Socket and Slot NPCs. Instance time limit can be shortened per instance with !exec player:getInstance():setTimeLimit(1000) (verified survey-5ef9-w72; no lock needed).",
-   "state": "open: residual split 2026-12-04 (survey-5ef9-w72); the countdown lines of the original gap are matched; not yet trialled.",
+   "state": "scored 2026-12-04 survey-5ef9-w88: matched (1 row).",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
@@ -18406,7 +18420,11 @@
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
     "staging": "Floor 2 via stageComplete; talk to Socket/Slot. Countdown no longer needs 90 minutes: setTimeLimit(1000) on the instance."
-   }
+   },
+   "scorecard_rows": [
+    "content: Salvage: floor 2 Socket and Slot NPC talk lines 7454 and 7455"
+   ],
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w88-20261204.json; artifacts/survey-5ef9-w88/ (git-ignored)"
   },
   {
    "family": "content",
@@ -18418,7 +18436,7 @@
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
    "reachability": "xi-trial: give the other cell items, use each in the instance in both clients.",
-   "state": "open: partly scored 2026-12-04 survey-5ef9-w72 (Cumulus, Radiatus, Undulatus, Nimbus matched; Castellanus reference line recorded, Kuluu line scrolled out of the frame).",
+   "state": "scored 2026-12-04 survey-5ef9-w88: all twelve cells matched (1 row).",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
@@ -18427,7 +18445,11 @@
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
     "staging": "!additem each cell (ids 5365 to 5384; offsets in items/*_cell.lua); instance entry already adds the five effects; use inside the instance. Stratus/Cirrocumulus/Virga/Pannus/Fractus/Congestus use Encumbrance/Impairment/Omerta/Debilitation bits. Capture Kuluu chat from the agent socket before the use."
-   }
+   },
+   "scorecard_rows": [
+    "content: Salvage: Castellanus, Stratus, Cirrocumulus, Virga, Pannus, Fractus, Congestus, Velum, Pileus, Mediocris, Humilus and Spissatus cell uses print their restriction-removed lines"
+   ],
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w88-20261204.json; artifacts/survey-5ef9-w88/ (git-ignored)"
   },
   {
    "family": "content",
@@ -18540,7 +18562,7 @@
    "existing_row": null,
    "residual_of": "trust: Trust dismissal messages and model despawn on battlefield entry",
    "reachability": "xi-trial Waughroon Shrine Beyond Infinity with a Trust out; attach the Kuluu agent socket before the menu choice; character alive (the earlier run died to Atori-Tutori and a GM revive did not clear the dead state).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "state": "scored 2026-12-03 (survey-5ef9-w83): chat lines and post-exit Trust count matched | Earlier: open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
    "triage": {
     "fixture_group": "job-combat-gm",
     "discovered": "2026-12-03 survey-19ec-tr1 split",
@@ -18548,7 +18570,11 @@
     "lane": "xi-trial",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: Waughroon Shrine (144) Beyond Infinity, KI 2053 + quest 3/137, BC_Entrance -339.6 104.3 -260.3; save keyitems/quests first; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
     "staging": "Summon Shantotto, enter Beyond Infinity, capture chat in both clients; leave and count Trusts."
-   }
+   },
+   "scorecard_rows": [
+    "trust: Trust battlefield entry: chat lines on entry (level restriction, Soul Gem, key item loss, clearance, time limit, no dismissal line)",
+    "trust: Trust count after leaving the battlefield: Solo party row and no Trust model"
+   ]
   },
   {
    "family": "trust",
@@ -21015,7 +21041,8 @@
    },
    "scorecard_rows": [
     "config: Auto-Disconnect: zoning restarts the full idle period"
-   ]
+   ],
+   "needs": "kuluu-next-lg9.18.10"
   },
   {
    "family": "config",
@@ -21026,15 +21053,16 @@
    "basis": "Residual of 'Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning' after survey-5ef9-w47 paired the zoning half (2026-12-03).",
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
-   "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
-   "state": "open: survey-5ef9-w47 2026-12-03 no non-dialog cutscene event id found; event 70 shows a dialog line and event 71 zones; fixture Bead kuluu-next-x9pd",
+   "reachability": "Client-local: event 73 (!exec player:startEvent(73)) in Port Bastok with the timer near its warning; see docs/config-local-paired-observations-survey-5ef9-w81-20261204.json.",
+   "state": "open: survey-5ef9-w81 2026-12-03 fixture found: event 73 in Port Bastok (zone 236) is a camera and fade event with no text, no zoning, about 12 s, ends itself; reference half run (Auto-Disconnect 10 min, event at T0+241 s: warning at T0+792.9 s = event end plus 540 s, so the period restarts at the event end); Kuluu half failed (transport stalled, no server packets for 60 s at T0+391 s, before the warning), rerun needed; fixture Bead kuluu-next-x9pd",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "needs": "kuluu-next-lg9.18.10"
   },
   {
    "family": "config",
@@ -21702,8 +21730,11 @@
    "basis": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of the own-party icon pairing (survey-5ef9-w65)",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-04 (survey-5ef9-w85): covered by existing paired rows, no new trial; Kuluu draws a name label only for a held own-party member in both ON and OFF (needs-fix, kuluu-next-vxne.31)",
+   "scorecard_rows": [
+    "config: Party Icon Display ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
+    "config: Party Icon Display ON with a held other-party alliance member: no lower-left member panel"
+   ],
    "reachability": "LSB trial: xi-trial Bastok Mines, same alliance-three-client fixture; Trialdk in the viewer's party with Protect and Shell by !addeffect, held with F2",
    "family": "party",
    "scenario": "Own-party member held by F2 with status effects: lower-left panel icons with Party Icon Display ON and OFF",
@@ -21714,7 +21745,8 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable",
     "discovered": "2026-12-04 survey-5ef9-w65 (split)"
-   }
+   },
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w85-20261204.json"
   },
   {
    "family": "craft",
@@ -21760,7 +21792,7 @@
    "basis": "survey-5ef9-w77 2026-12-04 side note while pairing the La Theine pond: Kuluu HUD clock read 5:32 when the reference read 6:00 in the same real minute; not investigated. Earlier clock Bead kuluu-next-920f (day orb after relog) is closed.",
    "existing_row": null,
    "reachability": "Both clients on one server read the same server time. Compare the two HUD clocks and the server time (!gettime) at several instants; also after a relog and after a zone change.",
-   "state": "open: discovered 2026-12-04 (survey-5ef9-w77); not trialled.",
+   "state": "scored 2026-12-04 (survey-5ef9-w87): matched in 6 paired samples across login, a Vana hour spacing, a zone change and a Kuluu relog; the w77 5:32 versus 6:00 did not reproduce",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -21768,7 +21800,47 @@
     "staging": "Pair on xi-trial in any zone; read both HUD clocks and server time at 3+ instants spaced a Vana hour apart; record the offset.",
     "triaged": "survey-5ef9 coordinator 2026-12-04"
    },
-   "owner_bead": "kuluu-next-lg9.18.9"
+   "owner_bead": "kuluu-next-lg9.18.9",
+   "scorecard_rows": [
+    "ui: HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant"
+   ],
+   "evidence": "docs/hud-clock-paired-observations-survey-5ef9-w87-20261204.json"
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Tmp badge on the Shop, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w82 paired the Auction part 2026-12-04.",
+   "existing_row": null,
+   "residual_of": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "reachability": "Staging works: !addtempitem 5431 1 (both clients print 'Obtained: Dusty potion.'). Needs, per card: Shop sell list at a shop NPC (a !gotoname target of a shop NPC in Southern San d'Oria); Delivery send list inside the Mog House (temporary rows may be listed there); Check needs a second logged-in character checking the staged one (equipment only); Equipment card never lists container 3 per static research. Static research (docs/item-badge-research-20261202.md) predicts no Tmp on any of them.",
+   "state": "open: residual split 2026-12-04 (survey-5ef9-w82); Auction part paired and matched.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!addtempitem 5431 1 on a leased pair, then open each list.",
+    "triaged": "survey-5ef9-w82 2026-12-04"
+   }
+  },
+  {
+   "family": "content",
+   "owner_bead": "kuluu-next-f6s0.27.73",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Salvage: Kuluu prints \"The device doesn't respond...\" once after the first floor 1 to floor 2 transfer",
+   "basis": "Residual of survey-5ef9-w88 floor 2 trial 2026-12-04: one Kuluu-only line after the Yes transfer; the reference printed nothing. Two later transfers printed nothing extra.",
+   "existing_row": null,
+   "residual_of": "content: Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
+   "reachability": "xi-trial, no lock: !instance 7300, setLocalVar('stageComplete',1), !pos 420 0 -340 73, Yes; watch Kuluu chat for 10 s after arrival. Suspect a stale floor-1 position sent after the server setPos; reason class undecided until reproduced.",
+   "state": "open: undecided; one observation, not reproduced (survey-5ef9-w88).",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-04 survey-5ef9-w88"
+   }
   }
  ]
 }

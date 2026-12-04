@@ -104,6 +104,38 @@ Planned bytes include stale objects, superseded layouts, and pressure cleanup wi
 The pressure-phase total is also reported separately. Estimates do not establish APFS clone savings.
 No whole-workspace `cargo clean` or dependency eviction by file age is used.
 
+## One sweep for caches and artifacts
+
+`scripts/target_hygiene.py` is the single front door. The hourly job and a direct `--apply` run tier artifacts in the same sweep.
+Both use the same reserve, the same emergency headroom, the same maintenance lock, and the same report.
+The sweep takes these steps in order and stops as soon as free space reaches the target:
+
+1. Stale objects and superseded layouts.
+2. Incremental caches, then intermediates of idle Cargo profiles.
+3. Artifact directories. This runs `artifact_store.tier_until`, which archives idle directories to the tier.
+4. Retirement of whole idle Cargo profiles.
+
+Step 3 comes before step 4 because tiering keeps every byte and costs no rebuild.
+It runs only when free space is below the target after step 2. It uses the same target as steps 2 and 4.
+The directories it moves pass the same checks as `artifact_store.py`: idle time, tracked files, leases, and open handles.
+
+Settings in `artifacts/target-hygiene/config.json`:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `artifact_tiering` | `true` | Set `false` to leave artifacts alone. |
+| `artifact_tier` | `kuluu` | Tier that receives the archives. |
+| `artifact_idle_hours` | `6` | A directory must be idle this long. |
+| `artifact_jobs` | `2` | Directories packed at the same time. |
+| `artifact_minutes` | `60` | No new directory starts after this time. Running jobs finish first. |
+
+The Cargo wrapper never runs step 3, because packing takes minutes and a build must not wait for it.
+`--no-artifacts` skips step 3 for one run. A report-only run plans step 3 and changes nothing.
+The report holds an `artifacts` object. It lists archived bytes, failures with reasons, and blocked directories.
+When the tier is not mounted or another `artifact_store.py` run holds its lock, `artifacts.unavailable` gives the reason.
+The sweep then goes on to step 4, so a missing volume can still end in retired Cargo profiles.
+Free space stays below the reserve in that case, so `limits_unmet` is true.
+
 ## Discovery and safety
 
 The tool discovers Git worktrees from explicitly configured repository sources.
@@ -299,6 +331,7 @@ launchctl print gui/$(id -u)/com.kuluu.target-hygiene
 The job uses the existing Python interpreter and workspace script, without copying or renaming executable artifacts.
 It lowers CPU priority without applying macOS background I/O throttling.
 It runs hourly while the user session is available. It does not start a sweep during installation.
+The job includes the artifact step. It needs `/opt/homebrew/bin` on its `PATH` for `zstd`, which the job sets.
 Standard streams go to `/dev/null`; the two structured reports provide bounded operational logs.
 Removing the job leaves configuration and reports available for inspection.
 The job requires this workspace and interpreter to remain at their installed paths.

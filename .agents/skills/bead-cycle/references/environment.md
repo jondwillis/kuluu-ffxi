@@ -75,6 +75,8 @@ python3 scripts/lease.py release --all                                # every le
 - Lower the Kuluu frame cap for checks that do not depend on timing.
 - Format your own Rust files with `rustfmt --edition 2021`. `cargo fmt` rewrites other sessions' files.
 - Disk: the [shared storage policy](../../../../docs/target-hygiene.md) covers Sidecar offload and worktree retirement.
+  The hourly hygiene job tiers idle artifacts when free space falls below the reserve. Mount Kuluu so it can.
+  Run `python3 scripts/target_hygiene.py --apply` to act at once.
   Preserve active sessions and evidence. Record the recovery and the next verification check in Beads.
 
 ## Pacing and limits

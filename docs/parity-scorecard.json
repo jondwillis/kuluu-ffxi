@@ -30603,6 +30603,102 @@
    "reason_class": "needs-fix",
    "reason": "Reference header shows the item icon and 'A box key made by the original leader of the Order of Orvail.'; Kuluu shows only 'Shabi' as the title. Same item-description mechanism as yxn4.71.",
    "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired 2026-12-04 (survey-5ef9-w82), xi-trial chars 20 (reference) and 21 (Kuluu) on accounts sv6ref1114/sv6nat1114, reference pin 4cb22de baseline port 54582, Kuluu /tmp/w82/kuluu sha 2a6aab7e, game 30261102_0; !addtempitem 5431 1 on both (both printed 'Obtained: Dusty potion.', Kuluu inventory event container 3 slot 1); Auction counter 1 Sell list scrolled to the end in the reference, top and bottom in Kuluu: no Dusty potion row in either; docs/delivery-paired-observations-survey-5ef9-w82-20261204.json; frames artifacts/survey-5ef9-w82 ref-03..09, kul-03, kul-04 (git-ignored)",
+   "identity": "november"
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust battlefield entry: chat lines on entry (level restriction, Soul Gem, key item loss, clearance, time limit, no dismissal line)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.51",
+   "evidence": "docs/job-combat-paired-observations-survey-5ef9-w83-20261204.json; artifacts/survey-5ef9-w83/ (git-ignored)",
+   "identity": "november",
+   "reason": "Same seven lines in the same order in both clients; no dismissal line either side (survey-5ef9-w83)."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust count after leaving the battlefield: Solo party row and no Trust model",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.51",
+   "evidence": "docs/job-combat-paired-observations-survey-5ef9-w83-20261204.json; artifacts/survey-5ef9-w83/ (git-ignored)",
+   "identity": "november",
+   "reason": "Party row Solo and no Trust model after exit in both (survey-5ef9-w83)."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over an open menu row in the focused game window",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18.5",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case menu_row_focused; artifacts/mouse-pointer-w84/menu-crops.png (untracked). Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui built 2026-12-03; Bastok Mines main menu open; real OS pointer via scripts/pointer_window.py, screencapture -C, no occluders.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the OS arrow plus an in-frame ring sprite over the Items row. Kuluu shows the OS pointing hand and no in-frame sprite. The hand request comes from UI hover in kuluu-render/src/cursor.rs; the sprite is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over the help bar and open ground while the main menu is open",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case help_bar_and_ground_with_menu; artifacts/mouse-pointer-w84/menu-crops.png, ref-m1.png, kul-m1.png (untracked). Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui built 2026-12-03; Bastok Mines main menu open; real OS pointer via scripts/pointer_window.py, screencapture -C, no occluders. The reference's in-frame sprite is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over a menu row while the game window is unfocused",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case unfocused; artifacts/mouse-pointer-w84/unfocused.png (untracked). Finder frontmost, game window topmost. Both clients show the OS arrow; the in-frame sprite difference is tracked by kuluu-next-lg9.18.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon when the pointer is outside the game window",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case outside_window; artifacts/mouse-pointer-w84/outside.png (untracked). The OS owns the pointer outside the window and shows its arrow over the other application on both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bodaway: departure soon report",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-survey-5ef9-w86-20261204.json case bastok-bodaway-depart-soon",
+   "identity": "november",
+   "reason": "Both clients print 'The airship will depart soon.' at the same natural phase; Kuluu param 0 170 s. Executables: stale Kuluu build recorded in the observation file."
+  },
+  {
+   "family": "ui",
+   "scenario": "HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.18.9",
+   "evidence": "docs/hud-clock-paired-observations-survey-5ef9-w87-20261204.json",
+   "reason": "Kuluu HUD clock and the reference /clock reading agree within 1 Vana minute at 6 instants over 8 real minutes, after a zone change and after a Kuluu relog; both match the Vana formula on the host clock. No drift or reset. Reference draws no HUD clock widget; its reading is the /clock chat line.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w88-20261204.json; artifacts/survey-5ef9-w88/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Salvage: Castellanus, Stratus, Cirrocumulus, Virga, Pannus, Fractus, Congestus, Velum, Pileus, Mediocris, Humilus and Spissatus cell uses print their restriction-removed lines",
+   "reason": "Both print '<name> uses a <cell>.' then the same restriction line for all twelve cells, in the same order (survey-5ef9-w88). Castellanus in Kuluu: Head/Neck equipment restriction removed."
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w88-20261204.json; artifacts/survey-5ef9-w88/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Salvage: floor 2 Socket and Slot NPC talk lines 7454 and 7455",
+   "reason": "After the Yes transfer both clients print 'You hear a ragged sighing from beneath the floor...' for Socket and 'You hear a scuttering sound from beneath the floor...' for Slot (survey-5ef9-w88)."
   }
  ]
 }

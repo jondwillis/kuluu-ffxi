@@ -1,0 +1,8 @@
+{
+ "title": "Alliance three-client: own-party F2 panel with Party Icon Display ON and OFF, resolved from existing pairs (survey-5ef9-w85)",
+ "date": "2026-12-04",
+ "worker": "survey-5ef9-w85",
+ "launches": "none",
+ "result": "No new trial. The gap's two halves are already paired. Own-party peer ON/OFF/ON in one party: docs/party-two-client-paired-observations-20261201.json case party_icon_display_peer_panel (reference panel with name and Protect/Refresh icons appears, hides with OFF, returns; Kuluu name label only in all states). Own-party F2 inside an alliance with ON: docs/alliance-three-client-paired-observations-20261202.json case party-icon-alliance-peer (artifacts/survey-al1/pi_on_f2_r_s.png reference panel with icons; kon_f2_bl.png Kuluu name label, no icons). Kuluu draws the label for any held member regardless of the option (artifacts/survey-e1c4-xx k3), so the OFF alliance case adds no mechanism beyond vxne.31 (panel) and nuba (allied gate). No new row, Bead or difference.",
+ "fixture_state": "no characters staged, no DB changes, no leases taken, no PIDs started"
+}
