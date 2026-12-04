@@ -1,0 +1,132 @@
+{
+ "survey": "survey-4ce9-w46",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-f6s0.28.22",
+ "gaps": [
+  "npc: Ancestry Moogle: exchange eligible gender-specific equipment"
+ ],
+ "inputs": {
+  "server": "shared trial server (xi-trial), not the lock server",
+  "fixture_group": "vendor-exchange",
+  "accounts": "svref1111 (char 9 Surveyref, reference) and svnat1111 (char 10 Surveynat, Kuluu); Hume males, gmlevel 5",
+  "location": "Port Bastok (zone 236), Ancestry Moogle index 367 (actor 17744239) near (52,8.5,-221); GM !pos 52 8.5 -223.5 236. Index 167 is Alib-Mufalib, a different NPC.",
+  "staging": "GM !additem of female Dancer's Tiara 16139 into slot 30 on both characters (bag full, 30/30); Judge's Bow as ineligible item; !delitem 485 for the one-free-slot mixed trial. Both characters used identical items.",
+  "server_script": "scripts/globals/ancestry_moogle.lua onTrade: swaps opposite-gender Dancer's/Maxixi piece (id-1 male, id+1 female) via npcUtil.giveItem, no event; ineligible items are returned unconfirmed.",
+  "restoration": "Inventory and positions of chars 9 and 10 restored from a pre-run dump. char_inventory row count, quantity sum and itemId sum match the dump (9: 35/6648/328235; 10: 34/8677/337568); positions match; sessions confirmed offline before restoring."
+ },
+ "paths": {
+  "talk_not_eligible": {
+   "reference": "Ancestry Moogle : Welcome to the Race Change service, kupo! / Ancestry Moogle : Please check the official website for more details regarding our service.",
+   "kuluu": "identical two lines",
+   "verdict": "matched",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-talk-after.png",
+    "artifacts/survey-4ce9-w46/k-talk-1.png",
+    "artifacts/survey-4ce9-w46/k-talk-2.png"
+   ]
+  },
+  "cancel": {
+   "reference": "Trade window Cancel returns to Commands menu with Trade highlighted; no chat text; no inventory change.",
+   "kuluu": "identical",
+   "verdict": "matched",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-c1-list-tiara.png",
+    "artifacts/survey-4ce9-w46/ref-c2-selected.png",
+    "artifacts/survey-4ce9-w46/ref-c3-after-cancel.png",
+    "artifacts/survey-4ce9-w46/k-c0-trade-open.png",
+    "artifacts/survey-4ce9-w46/k-c1-list-tiara.png",
+    "artifacts/survey-4ce9-w46/k-c2-selected.png",
+    "artifacts/survey-4ce9-w46/k-c3-after-cancel.png"
+   ]
+  },
+  "ineligible_item": {
+   "reference": "Judge's Bow traded; window closes to Commands menu with Trade highlighted; no chat text; item kept.",
+   "kuluu": "identical",
+   "verdict": "matched",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-i1-ok.png",
+    "artifacts/survey-4ce9-w46/ref-i2-after-ok-1.png",
+    "artifacts/survey-4ce9-w46/ref-i3-after-ok-2.png",
+    "artifacts/survey-4ce9-w46/k-i1-ok.png",
+    "artifacts/survey-4ce9-w46/k-i2-after-ok-1.png",
+    "artifacts/survey-4ce9-w46/k-i3-after-ok-2.png"
+   ],
+   "kuluu_events": "artifacts/survey-4ce9-w46/k-i-events.txt"
+  },
+  "full_bag_eligible": {
+   "reference": "\"You cannot obtain the dancer's tiara.\\nCome back after sorting your inventory.\" (log_mode 142); tiara kept; no 16138 created.",
+   "kuluu": "identical text and result",
+   "verdict": "matched",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-f1-ok.png",
+    "artifacts/survey-4ce9-w46/ref-f2-after-ok-1.png",
+    "artifacts/survey-4ce9-w46/ref-f3-after-ok-2.png",
+    "artifacts/survey-4ce9-w46/k-f1-ok.png",
+    "artifacts/survey-4ce9-w46/k-f2-after-ok-1.png",
+    "artifacts/survey-4ce9-w46/k-f3-after-ok-2.png"
+   ],
+   "kuluu_events": "artifacts/survey-4ce9-w46/k-f-events.txt"
+  },
+  "eligible_mixed_with_ineligible_one_free_slot": {
+   "reference": "Tiara and Judge's Bow traded together: 16139 became 16138, line 'Obtained: Dancer's tiara.'; Judge's Bow handled as ineligible (not consumed).",
+   "kuluu": "identical: 'Obtained: Dancer's tiara.' (log_mode 142), 16138 added, 16139 removed.",
+   "verdict": "matched",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-m1-staged.png",
+    "artifacts/survey-4ce9-w46/ref-m2-ok.png",
+    "artifacts/survey-4ce9-w46/ref-m3-after-ok-1.png",
+    "artifacts/survey-4ce9-w46/ref-m4-after-ok-2.png",
+    "artifacts/survey-4ce9-w46/k-m1-staged.png",
+    "artifacts/survey-4ce9-w46/k-m2-ok.png",
+    "artifacts/survey-4ce9-w46/k-m3-after-ok-1.png",
+    "artifacts/survey-4ce9-w46/k-m4-after-ok-2.png"
+   ],
+   "kuluu_events": "artifacts/survey-4ce9-w46/k-m-events.txt"
+  },
+  "inspection": {
+   "reference": "not reachable",
+   "kuluu": "not reachable",
+   "verdict": "unreachable on the stock shared server: the upstream script has no inspection event and the overlay that would add one requires the lock server, which this survey must not use.",
+   "frames": []
+  }
+ },
+ "reference": "Trade flows, text and results as listed per path; item detail for Dancer's Tiara shows '[Head]All ♀'.",
+ "kuluu": "Trade flows, text and results as listed per path; item detail for Dancer's Tiara shows '[Head]Hume/Elvaan/Tarutaru/Mithra'.",
+ "differences": [
+  {
+   "what": "Item detail race line for Dancer's Tiara in the trade picker",
+   "reference": "[Head]All ♀",
+   "kuluu": "[Head]Hume/Elvaan/Tarutaru/Mithra",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-c2-selected.png",
+    "artifacts/survey-4ce9-w46/k-c2-selected.png"
+   ]
+  },
+  {
+   "what": "Picker scroll position after an item is selected",
+   "reference": "list stays at the chosen item",
+   "kuluu": "list resets to the top",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-m1-staged.png",
+    "artifacts/survey-4ce9-w46/k-m1-staged.png"
+   ]
+  },
+  {
+   "what": "Commands menu chrome",
+   "reference": "title 'Commands', no page hint",
+   "kuluu": "'Commands 1/2' and '- : page' hint (known, presentation)",
+   "frames": [
+    "artifacts/survey-4ce9-w46/ref-c3-after-cancel.png",
+    "artifacts/survey-4ce9-w46/k-c3-after-cancel.png"
+   ]
+  }
+ ],
+ "verdict": "Every reachable behavior (talk, cancel, ineligible, full bag, mixed trade, eligible exchange receipt) matches in text and result. Three presentation or detail differences remain; inspection is unreachable.",
+ "proposed_reason_class": {
+  "item_detail_race_line": "needs-fix",
+  "picker_scroll_after_select": "undecided",
+  "commands_menu_page_chrome": "intentional (remaster-presentation)",
+  "inspection": "undecided (needs lock server or retail evidence)"
+ },
+ "reasoning": "Server script returns ineligible items and fails with message 142 on a full bag in both clients with identical text. The race text in the item detail pane is reference data (all-female marker) that Kuluu replaces with an enumerated race list, which changes information content. The LSB script is not retail proof, so matched rows rest on the pinned reference behaving the same on this server."
+}
