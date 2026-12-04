@@ -807,6 +807,25 @@
    "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-timeout; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04",
    "reason": "Reference 3.63 s mean (3.50, 3.61, 3.70, 3.69; n=4), Kuluu 3.63 s (3.64, 3.65, 3.59, 3.62; n=4). The w73 reference value of 4.51 s (n=2) is not reproduced.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Galka",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json cases Galka-nobite, -giveup, -timeout; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference means no-bite 3.74, give-up 3.61, timeout 3.66 s; Kuluu 3.69, 3.82, 3.76 s; all within 0.25 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Galka",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Galka-linebreak; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference 5.03 s (n=3), Kuluu 3.80 s (n=3). Same as Tarutaru M: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

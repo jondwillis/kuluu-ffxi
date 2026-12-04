@@ -606,7 +606,7 @@
    "scenario": "Mog Cowboy event 72 trade: confirm query 'Trade 2 brands for a jug of miracle milk?', option 601 and exchange lines (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.18",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72; identities in that file",
    "identity": "november"
   }
  ]

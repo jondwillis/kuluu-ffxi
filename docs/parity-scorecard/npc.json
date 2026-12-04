@@ -2823,7 +2823,7 @@
    "scenario": "Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)",
    "status": "different",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); identities in that file",
    "identity": "november",
    "reason": "Reference draws a bottom-left 3-row window with scroll bar and green item names for the prize list and the confirm prompt. Kuluu draws a centred untitled 10-row window at once with no item highlight, while the same build draws the Dremi vorseal list in the 3-row window. The item-row menu path is a residual of yxn4.82; the highlight belongs to yxn4.10 and yxn4.84.",
    "reason_class": "needs-fix"
@@ -2833,7 +2833,7 @@
    "scenario": "Dremi vorseal purchase list: 3-row scrolling window, row order, Next page and page 2 (vsScen 8) (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.2",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 8 (shots/d8m2.png, d8p2.png, d8p3.png, d8p4.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 8 (shots/d8m2.png, d8p2.png, d8p3.png, d8p4.png); identities in that file",
    "identity": "november"
   },
   {
@@ -2841,7 +2841,7 @@
    "scenario": "Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.2",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 10; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 10; identities in that file",
    "identity": "november"
   },
   {
@@ -2849,7 +2849,7 @@
    "scenario": "Shiftrix (Reisenjima) vsScen 3: six introduction lines with 'Man' and the What would you like to do? menu rows (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.2",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; identities in that file",
    "identity": "november"
   },
   {
@@ -2887,6 +2887,30 @@
    "identity": "november",
    "scenario": "Ajahkeem event 10104 unlock scene (synS 4): 'It...it's you!' and event 10106 writer line (synS 5)",
    "reason": "Both clients print Ajahkeem : \"It...it's you!\" for event 10104 and the same writer line 'The market is saturated with biographies...' for the 10106 path. Presets 1 to 3 (event 10105) also showed the writer line in both clients in this hold, so the exchange menu was not reached here (the w52 hold reached it). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vsStatus: glows 7835, status icon, wanes 7829",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Dremi vsStatus",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Dremi vsScen 13 and vsScen 14",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix event 20071: two lines and event end",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.15",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Stinknix event 20071",
+   "identity": "november"
   }
  ]
 }

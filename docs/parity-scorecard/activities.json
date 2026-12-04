@@ -217,7 +217,7 @@
    "scenario": "Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.5",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 421 to 428; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 421 to 428; identities in that file",
    "identity": "november"
   },
   {
@@ -225,7 +225,7 @@
    "scenario": "Chocobo race desk: Alangriche events 429 and 450 end silently and release the player (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.8.6",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 429 and 450; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 429 and 450; identities in that file",
    "identity": "november",
    "reason": "Reference ends both silent events and starts event 421 on the next Talk. Kuluu emits event_start and never ends the event; later Talks start nothing until a zone reload.",
    "reason_class": "needs-fix"
@@ -256,6 +256,14 @@
    "identity": "november",
    "scenario": "Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
    "reason": "Both print 'This mineral vein is rank 1. It seems possible to obtain something from it 2 more times.' then the three-row query with the cursor on Multiple excavations.; Nothing ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Hot and Cold: event 901 marker and dig lines 8646 to 8657",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Hot and Cold field",
+   "identity": "november"
   }
  ]
 }
