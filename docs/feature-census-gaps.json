@@ -22162,7 +22162,26 @@
    "residual_of": "nameplate: NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
    "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712 variants (name marker byte, readable name, DAT-record id)",
    "reason": "Inject 0x00E variants that change only the name bytes and marker, then compare the nameplate label on both clients against the research rule.",
-   "state": "open: split 2026-12-04 survey-ak76-w21: V1 to V5 paired and scored in docs/parity-scorecard/nameplate.json (V1, V3 matched; V2, V4, V5 needs-fix under kuluu-next-n2df.19); V6 door kind showed no actor on either client; rules B and C, empty DAT name and name length not fixtured. Evidence docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | Earlier: open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
+   "state": "scored 2026-12-04 survey-ak76-w48 (local server slot 1, burst capture 25 to 35 fps): rules B and C matched with the 0x18 marker; without the marker, empty DAT name and rule D name length different, needs-fix (kuluu-next-n2df.19). Door kind and a clean full-length reference label split to a residual gap. Evidence docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | Earlier: open: split 2026-12-04 survey-ak76-w21: V1 to V5 paired and scored in docs/parity-scorecard/nameplate.json (V1, V3 matched; V2, V4, V5 needs-fix under kuluu-next-n2df.19); V6 door kind showed no actor on either client; rules B and C, empty DAT name and name length not fixtured. Evidence docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | Earlier: open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
+   "scorecard_rows": [
+    "nameplate: Injected s2c 0x00E long-name rules B and C: look kind 1, SendFlg 0x57, 0x18 marker, name at 0x44, ActIndex 2032 and 1000 (variants B and C, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E long name at 0x44 without the 0x18 marker, look kind 1, SendFlg 0x57 (rules B and C, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E static id whose zone NPC-list record has an empty name, plain name 'Turner' at 0x34 (variant E0, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E rule D rename with a 16 or 22 byte name at 0x35 (variants D16 and D22, synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-ak76.1",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "s2c 0x00E residual: door-kind name and the full-length reference label for a 24 byte rule D name",
+   "basis": "Residual of 's2c 0x00E name variants residual' after survey-ak76-w48 scored B, C, empty DAT name and rule D length.",
+   "existing_row": null,
+   "residual_of": "nameplate: Injected s2c 0x00E rule D rename with a 16 or 22 byte name at 0x35 (variants D16 and D22, synthetic provider, not LSB-produced behaviour)",
+   "reachability": "synthetic-provider: w48 packets (render of turnclip-0x00e-spawn-2712 extended to 96 bytes)",
+   "reason": "Place the actor where its label is not under the self plate (the camera faces east; two tries to the north and south of the player went off screen) and capture the whole reference label for a 24 byte name. Door kind (look kind 2) drew no actor on either client in w21.",
+   "state": "open: split 2026-12-04 survey-ak76-w48; reference shows at least 15 characters (22 by label width), Kuluu 14; door-kind actor not drawn on either client.",
    "needs": "kuluu-next-ak76"
   },
   {
