@@ -9663,7 +9663,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research docs/orvail-odyssey-segment-research-20261202.md (df519358); number input yxn4.7, segment balance kuluu-next-f6s0.27.10.1, blank-row ids kuluu-next-yxn4.69; exchange trial kuluu-next-f6s0.28.14.1; Sheol award line 7249 not producible on LSB 73e01519",
+   "state": "scored 2026-12-03 (survey-4ce9-w52, 9a1e2f18): currency half paired; line 7249 is retail-only (separate gap)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -9687,7 +9687,12 @@
    "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Rabao ??? 17789079 events 2000-2010, menu 2001 (12176, 12208, 12274, 12275), explanation 2006 (12209/12210); 12280 award line is server zone text; balance from 0x118. Fixtures currency-mog-segments-0x118, battle-msg-824-moogle-segments. Missing row for the segment menu and award line.",
    "observation_2026_12_02": "survey-e1c4-zz22 static 2026-12-02 via Kuluu event VM on retail bytecode; not observed in the reference yet. | zz79 static (docs/retail-only-candidates-research-zz79-20261202.md (zz79, 86463b06)): not retail-only. Text is Sheol overlay dialog id 7249 or Gaol 7252 (Num0 award, Num1 total); 0x00A ZoneSubNo 1019-1026 selects the overlay tables (dialog 68530-68537). Synthetic route: mark zone 298 or 279 instanced, instance_list row overlay_id 1019, !instance, then messageSpecial (bundle kuluu-next-4y3c). Retail-only part after the text trial: trigger, amount and order against battle message 824 (split it then).",
-   "needs": "kuluu-next-jo28"
+   "needs": "kuluu-next-jo28",
+   "alias_sample": "npc: Mog Segment currency row (6789), its help text and the 824 award line text",
+   "scorecard_rows": [
+    "npc: Mog Segment currency row (6789), its help text and the 824 award line text",
+    "npc: Mog Segment award line colour (mode 127)"
+   ]
   },
   {
    "family": "content",
@@ -10249,7 +10254,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w12: vrScen 4-8 (wait/Esc, double up, hold, bust, collect) not run in the 2026-12-03 hold; still waiting.",
+   "state": "scored 2026-12-03 (survey-4ce9-w52, 9a1e2f18)",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
@@ -10270,10 +10275,14 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Lucky Roll: Play states the roll and the shared running total",
     "npc: Venture Roll: draw ending prints seat totals and 'The game has ended in a draw!'",
-    "npc: Venture Roll: game countdown clock shown top-left from the start reply"
+    "npc: Venture Roll: game countdown clock shown top-left from the start reply",
+    "npc: Venture Roll: table wait line, double up, bust, hold fast and abort flow for vrScen 4 to 8",
+    "npc: Venture Roll: own win pays 1200 gil with the winner line; die dropped line after the roll",
+    "npc: Venture Roll: totals and the words venture roll are highlighted magenta"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; generic event menus (event DAT 6065, actors 17780925-17780927, events 10073-10075, dialog DAT 6665 9606-9634).",
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-9mxi",
+   "alias_sample": "npc: Venture Roll: table wait line, double up, bust, hold fast and abort flow for vrScen 4 to 8"
   },
   {
    "family": "map",
@@ -13194,7 +13203,7 @@
    "owner_bead": "kuluu-next-f6s0.27.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/adventuring-fellow-points-summon-research-20261202.md, zz46 97dba866); paired trial kuluu-next-f6s0.27.51.1 open in lock bundle kuluu-next-43ya",
+   "state": "scored 2026-12-03 (survey-4ce9-w52, 9a1e2f18)",
    "reason": "The official update says time with a fellow accumulates points that can buy items. Observe balance, earning, exchange quote, confirmation, refusal, cancellation and inventory delta in the pinned client; do not infer the event route from retail notes.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -13226,7 +13235,13 @@
    ],
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Currencies page via 0x113 (0x10099640), fixture currency-fellow-points-0x113; exchange is zone 243 event 10105, fixture ajahkeem-fellow-points-10104-10106.",
    "observation_2026_12_02": "2026-12-02 survey-e1c4: no points-gained client text exists (server-chosen); trial kuluu-next-f6s0.27.51.1",
-   "needs": "kuluu-next-43ya"
+   "needs": "kuluu-next-43ya",
+   "alias_sample": "npc: Adventuring Fellow Points: Ajahkeem pages, menu rows, insufficient-points refusal and Are you sure prompt",
+   "scorecard_rows": [
+    "npc: Adventuring Fellow Points: Ajahkeem pages, menu rows, insufficient-points refusal and Are you sure prompt",
+    "npc: Adventuring Fellow Points: balance 0 refuses the first pick and the Currencies row shows 500 with its help text",
+    "npc: Adventuring Fellow Points: item list shows 3 rows with a scroll bar, green names and an item help box"
+   ]
   },
   {
    "family": "content",
@@ -14571,7 +14586,7 @@
    "owner_bead": "kuluu-next-f6s0.28.15",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-03 (survey-4ce9-w52, 9a1e2f18)",
    "evidence": "Pinned 30261102_0 ROM/21/54.DAT actor block and official update crosswalk in kuluu-next-f6s0.28.15; no paired purchase trial. The current local handler publishes seven older goods and item_basic has no Celestite-named row. This is provider evidence only; pinned item IDs, actual stock and retail price remain unverified. See kuluu-next-f6s0.28.15.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -14586,10 +14601,13 @@
     "vendor: Vendor Buy confirmation menu",
     "vendor: Vendor: gil and inventory result of one purchase and one sale",
     "vendor: Vendor refusal with insufficient gil: shop window state after Enter",
-    "vendor: Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client"
+    "vendor: Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client",
+    "npc: Stinknix: shop rows, prices, grey unaffordable row, quantity picker and Buy/Cancel prompt",
+    "npc: Stinknix event 20070 uses a cutscene camera on the speakers"
    ],
    "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): zone 245 actor 17780841, event 20070 empty, 20071 lines 10999/11000; generic shop window.",
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-9mxi",
+   "alias_sample": "npc: Stinknix: shop rows, prices, grey unaffordable row, quantity picker and Buy/Cancel prompt"
   },
   {
    "family": "vendor",
@@ -21704,6 +21722,23 @@
     "provider": "xi-trial",
     "discovered": "2026-12-04 survey-5ef9-w73",
     "staging": "Same sv3 pair and Selbina fixture; set char_look.race for both chars offline (5 Tarutaru M done), restore from the before dump; kill-free runs, about 1.5 h per race."
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix: Celestite event 20071 (synS 2) in Kuluu",
+   "basis": "Split from the Stinknix gap by survey-4ce9-w52",
+   "reachability": "Long cutscene; end it with agent end_event in Kuluu and repeated !pos in the reference.",
+   "owner_bead": "kuluu-next-f6s0.28.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "Stinknix: Celestite stock, purchase and refusal",
+   "needs": "kuluu-next-9mxi",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
    }
   }
  ]

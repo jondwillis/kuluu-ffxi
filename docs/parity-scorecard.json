@@ -23728,7 +23728,7 @@
    "scenario": "Venture Roll: primary roll, double up, hold fast and results lines name each seat",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.13.2",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-results-winner (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-results-winner (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc) | survey-4ce9-w52 2026-12-03 (9a1e2f18): reproduced for vrScen 5 to 8; Kuluu prints empty seat names and omits the four primary-roll lines; countdown box 0:30/0:16/0:09 absent.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints empty seat names (\"'s final total is 8!\", 'The winner is !', ' holds fast.') where the reference prints Longnameone, Seat Two etc.; the 0x05D string slots and 0xB4 sub 04 are not implemented (f6s0.27.13.2). Also covers venture-double-up and venture-join-wait-start."
@@ -26960,7 +26960,7 @@
    "scenario": "Venture Roll: game countdown clock shown top-left from the start reply",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.13.4",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-countdown-clock; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/w4; kuluu/w4,w5",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-countdown-clock; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/w4; kuluu/w4,w5 | survey-4ce9-w52 2026-12-03 (9a1e2f18): reproduced for vrScen 5 to 8; Kuluu prints empty seat names and omits the four primary-roll lines; countdown box 0:30/0:16/0:09 absent.",
    "reason_class": "needs-fix",
    "reason": "The reference shows a boxed countdown clock (0:57) at the top-left of the screen while the primary roll and Double up? query are open. Kuluu shows none. This is the 0xB4 sub 0A/0B/0C event timer window tracked in f6s0.27.13.4. Kuluu also did not show the 'primary roll is N!' lines in the visible log in this run (same missing seat-name path).",
    "identity": "november"
@@ -30414,6 +30414,106 @@
    "identity": "november",
    "evidence": "docs/item-storage-paired-observations-survey-5ef9-w78-20261204.json; artifacts/survey-5ef9-w78/{v4.png,v5.png,before.sql,after.sql}",
    "reason": "Paired on xi-trial: after the GM warp both keep all five Fighter's pieces, 5000 gil and the key item blob unchanged, set no claim and offer no retrieval on the next talk. Disconnect before finish was not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow Points: Ajahkeem pages, menu rows, insufficient-points refusal and Are you sure prompt",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow Points: balance 0 refuses the first pick and the Currencies row shows 500 with its help text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow Points: item list shows 3 rows with a scroll bar, green names and an item help box",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference scrolls 3 rows with an item help box; Kuluu shows all 8 rows in one tall window, white names, no help box. Information (help box) is missing; same mechanism as yxn4.82.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: table wait line, double up, bust, hold fast and abort flow for vrScen 4 to 8",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: own win pays 1200 gil with the winner line; die dropped line after the roll",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text, order and flow match in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: totals and the words venture roll are highlighted magenta",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference highlights totals magenta; Kuluu prints plain white. Emphasis carries information; fix with the seat-name text work.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix: shop rows, prices, grey unaffordable row, quantity picker and Buy/Cancel prompt",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.15",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Matched on the shop (synS 0); gil differs by fixture only.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix event 20070 uses a cutscene camera on the speakers",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.15.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference frames the speakers; Kuluu keeps the ordinary camera and shows a black first frame. See kuluu-next-f6s0.28.15.1.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Segment currency row (6789), its help text and the 824 award line text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.10",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text matches; colour is a separate row.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Segment award line colour (mode 127)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.10.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference white, Kuluu yellow. See kuluu-next-f6s0.27.10.2.",
+   "identity": "november"
   }
  ]
 }
