@@ -2073,7 +2073,7 @@
    "owner_bead": "kuluu-next-1yjl.76",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: w42 paired only the unpartied observer with Spore, Frogkick-class melee and skill-ready lines; party samples (modes 25/26) and status and defeat lines not run",
+   "state": "open: reference half done in party state (rows 30-35 hide none of readies, uses, status, miss, hit, defeat lines); Kuluu Chat Filters page not driven; per-row target still unisolated",
    "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
    "scorecard_rows": [],
    "triage": {

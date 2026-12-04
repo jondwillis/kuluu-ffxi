@@ -1,0 +1,92 @@
+{
+ "bead": "kuluu-next-zm81 and kuluu-next-1yjl.76",
+ "worker": "survey-0a90-w17",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 0 (lock baseline), ports 57431,57430,57001,57002",
+  "reference": "/Volumes/Kuluu/src/xi-ref-audio pin 4cb22de1 + sound diagnostics patches, --silent-audio, FFXI_SOUND_LOG=1, baseline, game 30261102_0, control port 54320 (the audio build also serves chat_log)",
+  "kuluu": "target/debug/kuluu (built 15:10 local), --sound with private audio.json master 0.0 bgm/sfx unmuted, saved Reference Minimum 30 FPS profile, RUST_LOG=info; audio::bgm transition lines give the played track",
+  "pair": "Surveyref (char 9) / Surveynat (char 10), West Ronfaure 147 -49.7 116; held Forest Funguar 17187262 (w14 recipe via hold.sh)"
+ },
+ "party_formation": "Kuluu party_invite then reference /join formed the party once; after a Kuluu relogin the invite was refused ('cannot invite') and reference '/pcmd add Surveynat' plus Kuluu party_respond accepted worked.",
+ "audio_17_reference_observer_kuluu_fights": {
+  "fight_start_kuluu": "23:35:59",
+  "steps": [
+   [
+    "observer 2.5 yd",
+    "music103 opens 23:36:03.998 (zone 109 before)"
+   ],
+   [
+    "30.89 yd",
+    "103 kept"
+   ],
+   [
+    "44.66 yd",
+    "103 kept"
+   ],
+   [
+    "45.66 yd (move 23:36:45.7)",
+    "109 opens 23:36:47.526 (+1.8 s)"
+   ],
+   [
+    "60.85 yd",
+    "109"
+   ],
+   [
+    "back at 2.5 yd (move 23:37:13.0)",
+    "103 opens 23:37:15.031 (+2.0 s)"
+   ]
+  ]
+ },
+ "audio_17_kuluu_observer_reference_fights": {
+  "steps": [
+   [
+    "2.5 yd, reference engage",
+    "transition 109 -> slot3 103 at 23:38:20.47"
+   ],
+   [
+    "31.89 yd",
+    "103 kept"
+   ],
+   [
+    "44.69 yd",
+    "103 kept"
+   ],
+   [
+    "44.98 yd",
+    "103 kept"
+   ],
+   [
+    "45.28 yd (move ~23:40:16.8)",
+    "party_claim_near false 23:40:17.388, transition to 109"
+   ],
+   [
+    "45.76, 46.74, 61.58 yd",
+    "109"
+   ],
+   [
+    "back at 2.5 yd",
+    "103 again 23:40:30.59"
+   ]
+  ],
+  "flip_latency": "Kuluu flips 0.1 to 0.6 s after the move; the reference opens the new track 1.8 to 2.0 s after the move."
+ },
+ "audio_18_solo_control": {
+  "kuluu_nonparty_observer": "Reference fighter kicked Surveynat at 23:40:52.9: Kuluu leaves 103 for zone 109 at once and stays 109 at 2.5 and 31.89 yd while the reference keeps fighting (never 101 or 103).",
+  "reference_nonparty_observer": "Kuluu fights solo (Kuluu plays slot 2 track 101 at 23:42:11); the non-party reference observer keeps zone 109 at 2.5 and 30.89 yd (no music open).",
+  "extra": "Reference fighter after the kick (party of one) played slot 2 track 101 at 23:40:54.75 and returned to 109 at 23:41:46 on disengage."
+ },
+ "audio_18_boundary": "Reference keeps 103 at 44.66 yd and swaps at 45.66 yd (w17 earlier: swaps at 45.016). Kuluu keeps 103 at 44.98 yd and swaps at 45.28 yd. Same 45 yd limit within 0.3 yd.",
+ "config_97_foes_rows_30_35_party_state": {
+  "row_numbering": "1-based rows in Config > Chat Filters: 30 Special actions started on/by foes, 31 Special action effects on/by foes, 32 Attacks by foes, 33 Missed attacks by foes, 34 Attacks evaded by foes, 35 Damage taken by foes, 36 Special actions started on/by others. Path: menu key, 11 Down, Right, 5 Up, Enter (Config), Chat Filters, 29 Down. Config remembers its cursor between opens.",
+  "state": "Surveyref and Surveynat in one party (reference /pcmd add, Kuluu party_respond); Surveynat fights the held Forest Funguar; Surveyref observes. Sequence: !mobskill 309 twice, then setUnkillable(false) so Surveynat defeats it.",
+  "reference_baseline_rows_off": "modes 105 readies Spore, 107 'uses Spore. Surveynat is paralyzed.', 63 'uses Spore. No effect on Surveynat.', 33 foe miss, 25 party melee hits, 37 'Surveynat defeats the Forest Funguar.', 121 'You find a sleepshroom'",
+  "reference_rows_30_35_all_on": "the same modes 105,107,63,33,25,37,121 present; nothing hidden (screenshot shows the six rows ON; applied on leaving the screen)",
+  "kuluu": "ChatFilterPolicy battle_row_bit maps only modes 20,21,25,26,28,29,32,33 to bits 6-17; rows 30-35 (bits 24-29) have no consumer, so nothing hides. Kuluu draws all of these lines (screenshot build/survey-0a90-w17/shots/k1.jpg, filters default). The Kuluu Config > Chat Filters page could not be opened over key-drive in this run (menu key reached no menu), so the Kuluu rows-ON half is code-level, not UI-paired.",
+  "verdict": "not scored: reference hides none of the party-state status, hit/miss and defeat lines with rows 30-35 ON, Kuluu has no consumer, but the Kuluu UI half is unpaired and what each row targets stays unisolated"
+ },
+ "restore": "Reference rows 30-35 toggled back OFF and verified by screenshot; mob defeated; both clients ended with /shutdown; local 0 lock release; leases and reservation released.",
+ "scratch": "build/survey-0a90-w17/ (stepsA.txt, stepsB.txt, seq_base.json, seq_on6.json, kul.log, ref.log)"
+}

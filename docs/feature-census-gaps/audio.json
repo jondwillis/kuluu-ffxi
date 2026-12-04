@@ -368,13 +368,16 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored: 2026-12-04 survey-0a90-w17 paired, matched; latency row different/undecided",
    "residual_of": "audio: Party battle music for a party-claimed monster inside and beyond 45 yalms",
    "triage": {
     "fixture_group": "party-two-client",
     "provider": "client-local"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "audio: Party battle music track by observer distance from a party-claimed monster: 103 inside 45 yd, zone 109 beyond, 103 on return (reference observer and Kuluu observer)",
+    "audio: Party battle music switch latency after the observer crosses 45 yd"
+   ],
    "bundle": "kuluu-next-obdg.2",
    "blocker_note": "needs a held mob and a Kuluu audio log; both exist, the observer steps were not run"
   },
@@ -387,13 +390,15 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored: 2026-12-04 survey-0a90-w17 paired, matched",
    "residual_of": "audio: Party battle music for a party-claimed monster inside and beyond 45 yalms",
    "triage": {
     "fixture_group": "party-two-client",
     "provider": "client-local"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "audio: Party battle music solo control: observer outside the party keeps the zone track while another player fights"
+   ],
    "bundle": "kuluu-next-obdg.2",
    "blocker_note": "needs a held mob; solo control and boundary steps were not run in the w17 hold"
   }

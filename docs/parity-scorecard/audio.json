@@ -332,6 +332,36 @@
    "reason_class": null,
    "reason": "Reference: music103 (party battle, slot 3) at 2.5 and 31.04 yd, music109 (zone) at 45.016, 47.01 and 61.0 yd, music103 again on return. Kuluu: party_claim_near true at 32.04 and 44.60 yd, false at 45.57 yd and beyond. Both agree on a 45 yd limit within about 0.5 yd. The Kuluu half is the signal, not the played track (residual gap).",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music track by observer distance from a party-claimed monster: 103 inside 45 yd, zone 109 beyond, 103 on return (reference observer and Kuluu observer)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu target/debug/kuluu --sound master 0.0 audio::bgm transitions, survey-0a90-w17 2026-12-04",
+   "reason_class": null,
+   "reason": "Reference 103 at 2.5, 30.89, 44.66 yd; 109 at 45.66 and 60.85 yd; 103 on return. Kuluu transitions: 103 at 2.5, 31.89, 44.69, 44.98 yd; 109 at 45.28, 45.76, 46.74, 61.58 yd; 103 on return. Same tracks and the same 45 yd limit within 0.3 yd.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music solo control: observer outside the party keeps the zone track while another player fights",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu target/debug/kuluu --sound master 0.0 audio::bgm transitions, survey-0a90-w17 2026-12-04",
+   "reason_class": null,
+   "reason": "Reference non-party observer keeps 109 at 2.5 and 30.89 yd while Kuluu fights (fighter plays 101). Kuluu non-party observer returns to 109 on being kicked and keeps it at 2.5 and 31.89 yd while the reference fights.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music switch latency after the observer crosses 45 yd",
+   "status": "different",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu target/debug/kuluu --sound master 0.0 audio::bgm transitions, survey-0a90-w17 2026-12-04",
+   "reason_class": "undecided",
+   "reason": "Reference opens the new track 1.8 s (to 109) and 2.0 s (back to 103) after the move; Kuluu flips 0.1 to 0.6 s after. Onset gap over 100 ms; cause not isolated (reference client mob-distance update versus Kuluu signal).",
+   "identity": "november-instrumented-audio"
   }
  ]
 }
