@@ -626,6 +626,33 @@
    "identity": "november",
    "scenario": "Mog Cowboy event 72 trade: refusal with too few brands (synCost 2, 1 card), option 701 (synthetic provider, leg L)",
    "reason": "Row 2 option 701 and the line 'Refused: 2 Bovine Brand Cards needed.' are identical in both clients; the card stays in the bag."
+  },
+  {
+   "family": "vendor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.18",
+   "evidence": "docs/lock-bundle-9mxi-legL2-paired-observations-20261204.json; identities in that file",
+   "identity": "november",
+   "scenario": "Mog Cowboy event 72 trade: prize row 8 (vaquero hat), option 1301 and exchange lines (synthetic provider, leg L2)",
+   "reason": "Both clients show the mount-time cap text, then 'Event 72 ended with option 1301.', the exchange line and 'Obtained: Fire crystal.'"
+  },
+  {
+   "family": "vendor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.18",
+   "evidence": "docs/lock-bundle-9mxi-legL2-paired-observations-20261204.json; identities in that file",
+   "identity": "november",
+   "scenario": "Mog Cowboy event 72 trade: prize row 9 (FES gobbiedial key), confirm 'Trade 10 brands for an FES gobbiedial key?', option 1401 and exchange lines (synthetic provider, leg L2)",
+   "reason": "Both clients print the key prize text, the same 10-brand confirm query with No thanks / Giddy-up!, option 1401 and the exchange lines."
+  },
+  {
+   "family": "vendor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.18",
+   "evidence": "docs/lock-bundle-9mxi-legL2-paired-observations-20261204.json; identities in that file",
+   "identity": "november",
+   "scenario": "Mog Cowboy event 72 trade: Not now cancel returns option 0 with no exchange (synthetic provider, leg L2)",
+   "reason": "Kuluu Enter on the first row 'Not now.' prints 'Event 72 ended with option 0.' and no exchange; the card stays. The reference result (option 0, no exchange) was recorded in leg L."
   }
  ]
 }
