@@ -18781,7 +18781,7 @@
     "discovered": "2026-12-03 survey-19ec-tr1 split",
     "provider": "needs-lock-server-overlay",
     "lane": "xi-survey",
-    "route_w21": "Summon a Trust (lock-server overlay that skips the city zone check, per basis), then enter the Mog House door in both clients; compare dismissal lines and despawn."
+    "route_w21": "Summon a Trust (lock-server overlay that skips the city zone check, per basis), then enter the Mog House door in both clients; compare dismissal lines and despawn. Update w50: no overlay needed; a visible GM level 3 bypasses the city check in xi.trust.canCast. Runsheet docs/trust-mog-house-dismissal-runsheet-survey-a0a0-w50-20261204.md."
    },
    "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
    "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); f6s0.51 is this gap's owner, so the dependency was circular. | Earlier: open",
