@@ -10426,10 +10426,14 @@
     "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
     "survey_2026_12_01_h8": "lock-server (!addtime): fixture transport-timekeeper-clock, bundle kuluu-next-3uul; Bodaway 45, Bruno 364, Majjih 261, Shey 303, Kameel 193, Martin 628, Louis 763, Nazar 703 (Port Bastok and Kazham scripts exist in LSB 73e01519). Recipe: Bead comment on kuluu-next-f6s0.30.6 (survey-485f-h8, 2026-12-01).",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 5]: Lock server: !addtime and transport-timekeeper-clock fixture; talk to the airship attendants at each Vana'diel time window (remaining terminals, docked, imminent). Evidence: Requires server:lock lease for clock.",
-    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: New static finding: attendant text is a pure function of event param 0 (Kuluu VM on the pinned DATs). Per-terminal phases differ, so the registry sample set 12/144/432/792/852 misses branches; spec lists per-terminal branch starts and sample params. Overlay with chosen param 0 needs no clock (ship movement does). Bead f6s0.30.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: New static finding: attendant text is a pure function of event param 0 (Kuluu VM on the pinned DATs). Per-terminal phases differ, so the registry sample set 12/144/432/792/852 misses branches; spec lists per-terminal branch starts and sample params. Overlay with chosen param 0 needs no clock (ship movement does). Bead f6s0.30.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "survey_2026_12_04_w86": "Private local lock server run: Bastok Bodaway departure-soon paired and matched; arrival-soon Kuluu only (reference targeted the other PC); reference then dropped to the title screen, run stopped. Next: stage the two characters at different spots, any 6-Vana'diel-hour phase window (about 54 real min) via !addtime. docs/transport-paired-observations-survey-5ef9-w86-20261204.json"
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows.",
-   "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0"
+   "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0",
+   "scorecard_rows": [
+    "transport: Port Bastok Bodaway: departure soon report"
+   ]
   },
   {
    "family": "transport",

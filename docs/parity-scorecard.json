@@ -30663,6 +30663,15 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case outside_window; artifacts/mouse-pointer-w84/outside.png (untracked). The OS owns the pointer outside the window and shows its arrow over the other application on both clients.",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bodaway: departure soon report",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6",
+   "evidence": "docs/transport-paired-observations-survey-5ef9-w86-20261204.json case bastok-bodaway-depart-soon",
+   "identity": "november",
+   "reason": "Both clients print 'The airship will depart soon.' at the same natural phase; Kuluu param 0 170 s. Executables: stale Kuluu build recorded in the observation file."
   }
  ]
 }
