@@ -1,0 +1,32 @@
+{
+ "record": "Re-trial group R1 (chat log, channels, emotes), survey-0a90-w12, 2026-12-04, Bead kuluu-next-j0ul",
+ "identity": {
+  "kuluu": "main a35352bf, target/debug/kuluu sha256 ef214ef3eae17abe273e6987b4f632bd52874d13ebb0db20b5284d4640e299e4, minimal-ui, 15 FPS cap, character Surveythrn (sv3nat1114), zone 106 North Gustaberg, xi-trial",
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, character Surveythrr (sv3ref1114), same zone and spot; the reference half of each row reuses the cited reference observation",
+  "scratch": "build/survey-0a90-w12/ (not tracked): kf1_kuluu.png, kf2_kuluu.png, kl_kuluu.png, a1_k.png..b3_k.png, kuluu.log"
+ },
+ "cases": {
+  "F_and_Enter": {
+   "inputs": "key f; key enter on Kuluu with the log holding the zone lines",
+   "kuluu": "kf1/kf2: log keeps its bottom-left row block, no 'Log Window' title, no help line, no tab strip, no full-height log.",
+   "result": "different (rows 0v2r F, Enter, tab strip, numpad +, PageUp/Down, Link menu, per-tab filters stay different; no source for a tab strip, link menu or title exists on main, git grep of 'Warn Player', 'Thumbs Up', 'Log Window' title strings)"
+  },
+  "slash_text": {
+   "inputs": "slash_line.py kuluu: /point, /aim (no ranged weapon), /jobemote, /aj hello, /assistj hello, /ae hi",
+   "kuluu": "kl_kuluu.png: 'Surveythrn points.' (reference names the direction); 'Surveythrn readies his weapon.' for /aim with no ranged weapon (reference 'Failed to execute command.'); '>> /jobemote' then '...A command error occurred.' (matches the reference text now); '/assistj: not supported yet' and '/assiste: not supported yet' for the long forms and for /aj and /ae.",
+   "result": "/jobemote half now matches; /point and /aim halves still differ; Assist send path still absent"
+  },
+  "observer_aim_point": {
+   "inputs": "reference Surveythrr sends /aim x4 and /point x2 while Kuluu Surveythrn is the observer at the same spot; Kuluu kuluu.log lists inbound 0x05A",
+   "kuluu": "Two 0x05A packets arrived (the two /point sends); the Kuluu observer printed 'Surveythrr points.' The four unarmed reference /aim sends delivered no 0x05A, so this fixture gives no observer /aim case.",
+   "result": "observer /aim rows not re-scored: needs a performer with bow and ammo (or the Galka Trialdr fixture) to make the packet exist"
+  }
+ },
+ "not_run": [
+  "kg6z Auto-Translate Items: Kuluu has no picker (git grep finds only the decoder), Tab is CycleTarget; not driven live.",
+  "Window 2 untouched default Resize Time: needs a minutes-long fresh-launch read; not run.",
+  "Targeted /wave <t> turn and observer heading: both characters stand on one spot; no displaced pair was provisioned.",
+  "Local avatar race 5 (Tarutaru): no race 5 fixture character in the registry.",
+  "Speaker panel pinned Tell: not driven."
+ ]
+}

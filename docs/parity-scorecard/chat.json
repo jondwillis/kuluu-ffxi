@@ -43,9 +43,9 @@
    "scenario": "F opens Log Window mode with title and help line",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Reference F opens Log Window mode with the title 'Log Window' and the help line 'Press the confirm button to display full-screen log window.'; Kuluu grows the log with a yellow outline and shows no title or help line.",
+   "reason": "Reference F opens Log Window mode with the title 'Log Window' and the help line 'Press the confirm button to display full-screen log window.'; Kuluu grows the log with a yellow outline and shows no title or help line. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu F unchanged: no title or help line (kf1).",
    "identity": "october"
   },
   {
@@ -53,9 +53,9 @@
    "scenario": "Enter in Log Window mode opens the full-screen log with a tab strip",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Reference Enter opens a full-height log with a tab strip (Window 1, Say, Tell, Party, ...); Kuluu grows the log to about 24 rows with no tab strip.",
+   "reason": "Reference Enter opens a full-height log with a tab strip (Window 1, Say, Tell, Party, ...); Kuluu grows the log to about 24 rows with no tab strip. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu Enter unchanged: no tab strip or full-height log (kf2).",
    "identity": "october"
   },
   {
@@ -170,10 +170,10 @@
    "scenario": "Chat log scroll-back with Page Up/Page Down and return to the newest line",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference PageUp/PageDown do nothing in Log Window mode and the full log (Up scrolls one line, Left/Right jump to oldest/newest); Kuluu PageUp scrolls 8 rows and PageDown returns to newest."
+   "reason": "Reference PageUp/PageDown do nothing in Log Window mode and the full log (Up scrolls one line, Left/Right jump to oldest/newest); Kuluu PageUp scrolls 8 rows and PageDown returns to newest. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code)."
   },
   {
    "family": "chat",
@@ -224,10 +224,10 @@
    "scenario": "Full-screen log: tab strip switches between channel views",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference full-screen log has a Window 1/Say/Tell/Part/Link/Assist/Unity/Shout tab strip (Left/Right/Tab did not change it, Left/Right jump to oldest/newest); Kuluu expanded log is a tall panel with no tab strip."
+   "reason": "Reference full-screen log has a Window 1/Say/Tell/Part/Link/Assist/Unity/Shout tab strip (Left/Right/Tab did not change it, Left/Right jump to oldest/newest); Kuluu expanded log is a tall panel with no tab strip. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code)."
   },
   {
    "family": "chat",
@@ -263,9 +263,9 @@
    "scenario": "Full-screen log: numpad + advances the channel tab",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "identity": "november",
-   "reason": "Reference numpad + steps to the next channel tab; numpad -, PageUp/PageDown, Home/End and Ctrl/Shift+Right do nothing. Kuluu has no tab strip and numpad + does nothing. Re-trial 2026-12-01 (survey-e1c4-xr): reference numpad + also resets the Up line cursor to the newest line; Kuluu numpad + x10 changes nothing and keeps the scroll after Up x3.",
+   "reason": "Reference numpad + steps to the next channel tab; numpad -, PageUp/PageDown, Home/End and Ctrl/Shift+Right do nothing. Kuluu has no tab strip and numpad + does nothing. Re-trial 2026-12-01 (survey-e1c4-xr): reference numpad + also resets the Up line cursor to the newest line; Kuluu numpad + x10 changes nothing and keeps the scroll after Up x3. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code).",
    "reason_class": "needs-fix"
   },
   {
@@ -506,9 +506,9 @@
    "scenario": "Full-screen log: Enter on a player's line opens the Link character menu (Tell, Request, Cancel Request, Copy to Clipboard, Search, Target, Warn Player, Thumbs Up, Mute Player)",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 7; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 7; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "identity": "november",
-   "reason": "The reference opens menu charlnk titled Link with the speaker name and nine rows, each with a help line (last three dimmed on a non-mentor account); Tell leaves a /tell draft, Target sets the target and stays, Request to a solo player prints the red mode-123 refusal, Search opens Search Results. Kuluu does nothing on Enter.",
+   "reason": "The reference opens menu charlnk titled Link with the speaker name and nine rows, each with a help line (last three dimmed on a non-mentor account); Tell leaves a /tell draft, Target sets the target and stays, Request to a solo player prints the red mode-123 refusal, Search opens Search Results. Kuluu does nothing on Enter. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code).",
    "reason_class": "needs-fix"
   },
   {
@@ -553,9 +553,9 @@
    "scenario": "Full-screen log: each channel tab filters the log to its channel, and system lines appear only on Window 1",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Reference tab order Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout, then wrap; each tab shows only its channel and system lines show only on Window 1. Kuluu's expanded log has no tabs, so it cannot filter.",
+   "reason": "Reference tab order Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout, then wrap; each tab shows only its channel and system lines show only on Window 1. Kuluu's expanded log has no tabs, so it cannot filter. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code).",
    "identity": "november"
   },
   {
@@ -789,9 +789,9 @@
    "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are still echoed and delivered with no warning line",
    "status": "missing",
    "bead": "kuluu-next-1yjl.35",
-   "evidence": "docs/two-client-social-paired-observations-20261202.json#B_assist",
+   "evidence": "docs/two-client-social-paired-observations-20261202.json#B_assist; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Reference sender and xi-trial behaved as observed (no warning); Kuluu cannot send Assist lines in the w35 binary, so the paired sender half is missing.",
+   "reason": "Reference sender and xi-trial behaved as observed (no warning); Kuluu cannot send Assist lines in the w35 binary, so the paired sender half is missing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu prints '/assistj: not supported yet'; the sender half is still missing.",
    "identity": "november"
   },
   {
@@ -911,9 +911,9 @@
    "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
    "status": "missing",
    "bead": "kuluu-next-1yjl.35",
-   "evidence": "docs/two-client-social-assist-reference-receiver-20261202.json#cases.A_reference_receiver; frames artifacts/survey-social2/ref1/a_recv.png, ref2/a_recv.png (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "evidence": "docs/two-client-social-assist-reference-receiver-20261202.json#cases.A_reference_receiver; frames artifacts/survey-social2/ref1/a_recv.png, ref2/a_recv.png (ref 4cb22de baseline, game 30261102_0, xi-trial); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Reference accepts /aj and /ae, echoes 'Name(J) : text' (219/221) and the other reference prints it as mode 220/222 in blue. Kuluu has no Assist send path, so the pair is missing.",
+   "reason": "Reference accepts /aj and /ae, echoes 'Name(J) : text' (219/221) and the other reference prints it as mode 220/222 in blue. Kuluu has no Assist send path, so the pair is missing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu prints '/assistj: not supported yet' and '/assiste: not supported yet' for /aj and /ae; no send path.",
    "identity": "november"
   },
   {

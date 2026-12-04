@@ -413,9 +413,9 @@
    "scenario": "Emote text variants: /point direction, /aim without a ranged weapon, /jobemote with no argument",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-point, emo-k-point, emo-r-aim, emo-k-aim, emo-r-jobemote, emo-k-jobemote (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-point, emo-k-point, emo-r-aim, emo-k-aim, emo-r-jobemote, emo-k-jobemote (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "identity": "november",
-   "reason": "Reference '/point' prints 'points east.' or 'points south.' by facing; Kuluu 'points.'. Reference '/aim' with no ranged weapon prints 'Failed to execute command.' on sender and observer; Kuluu 'X readies his weapon.'. Reference bare '/jobemote' prints '...A command error occurred.'; Kuluu prints nothing.",
+   "reason": "Reference '/point' prints 'points east.' or 'points south.' by facing; Kuluu 'points.'. Reference '/aim' with no ranged weapon prints 'Failed to execute command.' on sender and observer; Kuluu 'X readies his weapon.'. Reference bare '/jobemote' prints '...A command error occurred.'; Kuluu prints nothing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): /jobemote now prints '...A command error occurred.' like the reference; /point still prints 'points.' with no direction and /aim without a ranged weapon still prints 'readies his weapon.'.",
    "reason_class": "needs-fix"
   },
   {

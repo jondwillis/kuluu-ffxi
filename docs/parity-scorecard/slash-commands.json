@@ -1567,9 +1567,9 @@
    "scenario": "/aim with no argument, outdoors",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /aim; October MNK1 sweep in docs/command-sweep-20261111.json.",
+   "evidence": "docs/slash-command-november-retrial-observations.json, /aim; October MNK1 sweep in docs/command-sweep-20261111.json.; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "In the November standing solo trial, the reference prints 'Failed to execute command.' and Kuluu prints 'readies his weapon.'. The October MNK1 trial separately recorded the same wording without a ranged weapon.",
+   "reason": "In the November standing solo trial, the reference prints 'Failed to execute command.' and Kuluu prints 'readies his weapon.'. The October MNK1 trial separately recorded the same wording without a ranged weapon. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu still prints 'readies his weapon.' with no ranged weapon.",
    "identity": "november"
   },
   {
