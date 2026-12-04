@@ -71,9 +71,9 @@ class ReapTest(unittest.TestCase):
         self.assertEqual(self.reap()[0], lease.EXIT_USAGE)
 
     def test_live_owner_is_left_alone_and_stale_owner_is_released(self):
-        self.lease("acquire", "build:x", "--owner", "survey-a-w1", "--ttl", "10h")
+        self.lease("acquire", "build:x", "--owner", "survey-a-w1", "--ttl", "30m")
         self.assertIn("no dead owners", self.reap("--owner", "survey-a-w1", later=60)[1])
-        code, text = self.reap("--owner", "survey-a-w1", later=3600)
+        code, text = self.reap("--owner", "survey-a-w1", later=1500)
         self.assertEqual(code, 0)
         self.assertIn("released build:x", text)
         self.assertNotIn("build:x", self.state())
@@ -89,8 +89,21 @@ class ReapTest(unittest.TestCase):
         self.lease("acquire", "build:a", "--owner", "survey-a0a0-w7", "--ttl", "10h")
         self.lease("acquire", "build:b", "--owner", "survey-a0a0", "--ttl", "10h")
         self.lease("acquire", "build:c", "--owner", "survey-b1b1-w1", "--ttl", "10h")
-        self.reap("--owner-prefix", "survey-a0a0-w")
+        self.reap("--owner-prefix", "survey-a0a0-w", "--grace", "0s")
         self.assertEqual(sorted(self.state()), ["build:b", "build:c"])
+
+    def test_long_ttl_lease_of_a_silent_worker_is_not_reaped_before_expiry(self):
+        self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "2h")
+        self.assertIn("no dead owners", self.reap("--owner", "w1", later=1500)[1])
+        self.assertIn("build:x", self.state())
+
+    def test_waiting_queue_entry_is_alive_while_its_heartbeat_is_current(self):
+        now = time.time()
+        state = {"queue:server:lock:w1": {"owner": "w1", "ttl": 7200, "enqueued_at": now - 1800,
+                                          "acquired": now - 1800, "expires": now + 60}}
+        self.assertEqual(lease_reap.dead_owners(state, "w1", None, 1200, now), {})
+        state["queue:server:lock:w1"]["expires"] = now - 5
+        self.assertEqual(lease_reap.dead_owners(state, "w1", None, 1200, now), {"w1": ["queue:server:lock:w1"]})
 
     def test_grace_zero_reaps_a_fresh_lease(self):
         self.lease("acquire", "build:x", "--owner", "w1", "--ttl", "10h")

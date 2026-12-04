@@ -4,10 +4,11 @@ A worker that dies, for example on an API usage limit, keeps its leases until th
 Its local server and its clients keep running too. This module finds such owners, stops what
 they left, and releases their leases.
 
-An owner counts as dead when its newest heartbeat is older than the grace period. A lease
-records `beat` when it is acquired, renewed, or refreshed with `lease.py beat`. A lease from
-an older copy of lease.py has no `beat`, so its `acquired` time stands in. `--grace 0s` calls
-the owner dead now; use it only when the caller knows that the owner stopped.
+An owner counts as dead when every lease of it is dead. A lease is dead when its TTL has passed.
+A lease with a TTL of 30 min or less is also dead when its `beat` is older than the grace
+period. A lease records `beat` when it is acquired, renewed, or refreshed with `lease.py beat`.
+A queue entry is alive while its waiter heartbeat (`expires`) is in the future. `--grace 0s`
+calls the owner dead now; use it only when the caller knows that the owner stopped.
 
 Order of work for each dead owner on this host:
 1. List the owner's clients. The admission records of host_capacity.py link a client PID to the
@@ -37,6 +38,8 @@ CLIENT_BOUND = ("account:", "reference-port:")
 SHUTDOWN_ROUTE = ("send `/shutdown` in the game chat: `chat_send` on the reference control port, "
                   "or the Kuluu command line")
 DURATION = re.compile(r"(\d+)([smhd])\Z")
+HEARTBEAT_TTL_MAX = 30 * 60
+QUEUE_PREFIX = "queue:"  # lease.py names queue entries queue:<lock>:<owner>
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 
 
@@ -58,22 +61,45 @@ def add_arguments(parser):
     parser.add_argument("--wait", type=float, default=20, help="Seconds to wait for terminated clients to exit.")
 
 
-def beat_of(lease):
-    """Newest sign of life recorded in a lease or queue entry."""
-    ttl = lease.get("ttl") or 0
-    return max(lease.get("beat") or 0, lease.get("acquired") or 0, lease.get("enqueued_at") or 0,
-               (lease.get("expires", 0) - ttl) if ttl else 0)
+def beat_of(name, lease, now):
+    """Newest sign of life in a lease, or None when the lease has no heartbeat to judge.
+
+    A queue entry keeps its waiter heartbeat in `expires`: a future `expires` means the waiter
+    is alive now. A lease from an older copy of lease.py has no `beat`, so no heartbeat applies.
+    """
+    if name.startswith(QUEUE_PREFIX):
+        return min(lease.get("expires") or 0, now)
+    return lease.get("beat")
+
+
+def lease_dead(name, lease, grace, now):
+    """True when the lease shows no life. `--grace 0s` calls every matching lease dead.
+
+    Otherwise a lease is dead when its TTL has passed. A lease that opted into heartbeats with a
+    short TTL, as the docs ask of workers, is also dead when its newest heartbeat is older than
+    `grace`. A long-TTL lease may belong to a worker that never renews, so only expiry ends it.
+    """
+    if grace == 0 or (lease.get("expires") or 0) < now:
+        return True
+    beat = beat_of(name, lease, now)
+    return (beat is not None and not name.startswith(QUEUE_PREFIX)
+            and (lease.get("ttl") or lease["expires"] - beat) <= HEARTBEAT_TTL_MAX and now - beat > grace)
+
+
+def idle_of(state, names, now):
+    beats = [b for b in (beat_of(n, state[n], now) for n in names) if b is not None]
+    return now - max(beats) if beats else 0
 
 
 def dead_owners(state, owner, prefix, grace, now):
-    """Return {owner: [lease names]} for matching owners whose newest heartbeat is older than `grace`."""
+    """Return {owner: [lease names]} for matching owners whose leases all show no life."""
     owned = {}
     for name, lease in state.items():
         who = lease.get("owner", "")
         if (owner is not None and who == owner) or (prefix and who.startswith(prefix)):
             owned.setdefault(who, []).append(name)
     return {who: sorted(names) for who, names in owned.items()
-            if grace == 0 or now - max(beat_of(state[n]) for n in names) > grace}
+            if all(lease_dead(n, state[n], grace, now) for n in names)}
 
 
 def server_command(name, owner, python=sys.executable):
@@ -112,7 +138,7 @@ def plan(L, args, now=None, running=None, host=None):
             here = [n for n in names if n not in foreign]
             plans.append({
                 "owner": owner,
-                "idle": now - max(beat_of(state[n]) for n in names),
+                "idle": idle_of(state, names, now),
                 "foreign": foreign,
                 "servers": [n for n in here if server_command(n, owner)],
                 "others": [n for n in here if not server_command(n, owner)],

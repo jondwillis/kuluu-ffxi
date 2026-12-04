@@ -42,7 +42,9 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   The registry holds identities only. Each entry's `fixture` note describes its character state.
 - Release a dead owner's lease with `--force`, and record it in Beads.
 - Every acquire and renew records a heartbeat `beat`. Workers take `--ttl 30m` and renew at each sample or step.
+  Pass the TTL again on renew: `python3 scripts/lease.py renew <resource> --ttl 30m`. A bare renew resets it to 2 h.
   A dead worker's lease then ends in 30 min, not 2 h.
+- A worker in a long wait runs `lease.py beat` at least every 15 min. A silent worker looks dead to `reap`.
 - `lease.py reap` handles dead owners; [Pacing and limits](#pacing-and-limits) gives the procedure.
 - Empty pair pool: run `python3 scripts/provision_trial_pair.py --pairs 2` (pre-authorized; `--dry-run` previews).
   It clones a level 99 character into new accounts, writes private credential files, and adds registry entries.
@@ -95,7 +97,8 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - After an API usage-limit outage, a crash, or any worker death, reap before you redispatch:
   `python3 scripts/lease.py reap --owner-prefix <coordinator>-w --dry-run`, then run it without `--dry-run`.
   It needs `--owner` or `--owner-prefix`, so it never reaps a live coordinator.
-  An owner is dead when its newest heartbeat is older than `--grace` (default 20 min). `--grace 0s` skips the wait.
+  A lease is dead when its TTL has passed, or when its TTL is 30 min or less and its heartbeat is older than `--grace` (default 20 min).
+  A queue waiter is alive while its queue heartbeat is current. `--grace 0s` skips the wait.
   Use `--grace 0s` only for an owner that you know has stopped.
 - The reaper acts in this order:
   1. It lists the owner's clients by PID, taken from the admission records, with the `/shutdown` route.

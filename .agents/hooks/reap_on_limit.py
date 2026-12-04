@@ -8,7 +8,7 @@ Claude Code runs this from two hook events:
   `error` (the error type) and `error_details`. This hook acts on `billing_error`, and on
   `rate_limit` only when the text names a usage or spend limit, so a brief 429 does nothing.
 - `SubagentStop`, whose input has `agent_transcript_path`. It carries no error field, so the hook
-  reads the end of the transcript for the limit message.
+  reads the last transcript record for the limit error line.
 
 A subagent's actor comes from the `BEADS_ACTOR=` and `--owner` words in its own transcript. A
 `StopFailure` without a subagent transcript reaps every worker of this session's actor
@@ -26,7 +26,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LIMIT_TEXT = re.compile(r"spend limit|usage limit|monthly limit|weekly limit|billing", re.IGNORECASE)
+LIMIT_TEXT = re.compile(r"spend limit|usage limit|monthly limit|weekly limit", re.IGNORECASE)
+# The API error line that ends a worker, for example "hit your monthly spend limit".
+LIMIT_ERROR = re.compile(r"hit your [\w ]{0,30}limit|API Error[^\n]{0,200}limit", re.IGNORECASE)
 ACTOR = re.compile(r"(?:BEADS_ACTOR=|--owner[ =])([A-Za-z][\w.-]*-w\d+)\b")
 TAIL_BYTES = 40_000
 
@@ -49,6 +51,12 @@ def tail(path: str | None) -> str:
         return ""
 
 
+def died_on_limit(path: str | None) -> bool:
+    """True when the last transcript record is the limit error, not text that merely mentions it."""
+    lines = [line for line in tail(path).splitlines() if line.strip()]
+    return bool(lines) and bool(LIMIT_ERROR.search(lines[-1]))
+
+
 def worker_actors(path: str | None) -> list[str]:
     try:
         text = Path(path or "").read_text(errors="replace")
@@ -63,7 +71,7 @@ def reap_arguments(event: dict, environ=os.environ) -> list[list[str]]:
     coordinator = environ.get("BEADS_ACTOR", "")
     if event.get("hook_event_name") == "SubagentStop":
         path = event.get("agent_transcript_path")
-        if not LIMIT_TEXT.search(tail(path)):
+        if not died_on_limit(path):
             return []
         return [["--owner", actor, *common] for actor in worker_actors(path) if actor != coordinator]
     if not is_limit(event):

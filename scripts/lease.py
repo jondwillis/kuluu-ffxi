@@ -283,7 +283,7 @@ def grant(state, resources, owner, ttl, note):
     now = time.time()
     for resource in resources:
         state[resource] = {
-            "owner": owner, "note": note, "acquired": now, "expires": now + ttl, "beat": now,
+            "owner": owner, "note": note, "acquired": now, "expires": now + ttl, "beat": now, "ttl": ttl,
             # KULUU_LEASE_PID names a longer-lived launcher, such as the shell in scripts/goal.
             "host": socket.gethostname(), "pid": int(os.environ.get("KULUU_LEASE_PID") or os.getppid()),
         }
@@ -635,6 +635,7 @@ def renew(args):
                 return EXIT_HELD
             lease["beat"] = time.time()
             lease["expires"] = lease["beat"] + args.ttl
+            lease["ttl"] = args.ttl
             print(f"renewed {name}")
     return 0
 

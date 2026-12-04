@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Verify when the reap_on_limit hook runs the lease reaper."""
 
+import importlib
 import importlib.util
+import json
 import tempfile
 from pathlib import Path
 import unittest
@@ -49,6 +51,12 @@ class ReapOnLimit(unittest.TestCase):
 
     def test_subagent_that_finished_normally_is_left_alone(self):
         path = self.transcript("BEADS_ACTOR=survey-a0a0-w66 python3 scripts/lease.py release --all\ndone")
+        self.assertEqual(hook.reap_arguments({"hook_event_name": "SubagentStop", "agent_transcript_path": path}, {}), [])
+
+    def test_finished_worker_that_mentions_billing_or_limits_is_left_alone(self):
+        text = ("BEADS_ACTOR=survey-a0a0-w66 done. mentions billing address UI and the weekly limit docs; "
+                "work complete")
+        path = self.transcript(text + "\n" + json.dumps({"type": "assistant", "text": text}))
         self.assertEqual(hook.reap_arguments({"hook_event_name": "SubagentStop", "agent_transcript_path": path}, {}), [])
 
 
