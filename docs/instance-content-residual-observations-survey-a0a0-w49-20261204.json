@@ -1,0 +1,63 @@
+{
+ "worker": "survey-a0a0-w49",
+ "date": "2026-12-04",
+ "group": "trial-instance-content",
+ "beads": ["kuluu-next-f6s0.27.73", "kuluu-next-f6s0.27.58"],
+ "label": "local lock-server copy (synthetic provider baseline, slot 3, GM commands); not shared xi-trial state",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, control port 54370; second launch on the audio root /Volumes/Kuluu/src/xi-ref-audio with --silent-audio and FFXI_SOUND_LOG=1",
+  "kuluu": "target/debug/kuluu (main 6b9ceaa7 plus other sessions' uncommitted work) via scripts/run-client.py, minimal-ui, key-drive 54371, agent socket under build/synthetic-provider/w49",
+  "characters": "Shadecheck charid 7 (reference), Shadenative charid 8 (Kuluu); local slot database discarded on release",
+  "runsheet": "docs/instance-content-residual-runsheet-survey-a0a0-w49-20261204.md"
+ },
+ "salvage_device_line": {
+  "fixture": "!changejob RDM 75; !instance 7300; setLocalVar('stageComplete',1); !pos 420 0 -340 73; Up, Enter on 'Use the device?'; !zone 230 between runs",
+  "runs": [
+   "Run 1 (first instance, 14 s after entry): both clients moved to floor 2 start (420, -0.5, 20.46). Neither printed any line after the transfer.",
+   "Run 2 (3 s after entry): same result, no extra line in either client.",
+   "Run 3 (0.5 s after entry): the transfer did not happen on either side (reference stayed at 420,0,-340); no extra line in Kuluu.",
+   "Run 4 (8 s after entry): both moved to floor 2; no extra line."
+  ],
+  "result": "Not reproduced in three completed transfers (Kuluu chat watched 6 s after the teleport plus the 14 s menu window). w88 saw it once, after twelve cell uses and with a cleared inventory; this run used no cells. Total: one occurrence in six completed Kuluu transfers across both workers (w88: one of three; here: zero of three; one more run aborted).",
+  "decision": "undecided; keep the row open. Next variant: replay the w88 order (twelve cell uses first) on a local slot."
+ },
+ "maze_tabula": {
+  "fixture": "!additem 28704 (R01) and 28672 (M01); !exec player:learnMazeVoucher(0); !exec for i=0,8 do player:learnMazeRune(i) end. Both items are opened from Items, Enter (Use/Drop menu), Enter on Use.",
+  "reference": [
+   "R01 view only: Use opens a window titled Tabula with an empty list pane, the 5x5 grid with two blocked cells and no help line. Enter and arrow keys do nothing; Escape returns to the Items list. No rune or voucher list appears.",
+   "Rotation key: Minus on the main keyboard row ('-' in the control key list, not numpad-) rotates the held rune tile; a second press turns it back to the vertical two-cell shape. Home, End, PageUp/Down, Space, letters, digits, F-keys, numpad 0-9 and the other punctuation keys do not rotate it. Held tiles stay held; the confirm key then places the rotated tile.",
+   "Rotation sound: the first '-' opened se000015.spw (play hash 3a7428bc); the second press replayed the same buffer.",
+   "Error sound: Enter with the held tile over the blocked cell plays the confirm buffer (hash 168a2cb0) and then a second buffer from se000004.spw (hash fa122492), both times (2 of 2). Enter on free cells plays only the confirm buffer. Cursor moves play hash 319aae17.",
+   "Voucher list shows 'Maze Voucher 01' with the help text 'Sanitization Team Alpha'; rune list shows the Type row and runes 001-008 (help 'The rune reads \"Aquan.\"...')."
+  ],
+  "kuluu": "'/item \"Maze Tabula R01\" <me>' and the M01 form each print 'Unable to use item.'. No picker, no view and no sound; Kuluu ignores s2c 0x0AD (as on 2026-12-03).",
+  "limits": "Kuluu half is the refusal line only. The sounds are identified by file and buffer hash from the reference sound log, not by listening."
+ },
+ "scoring": [
+  {
+   "scenario": "Salvage: Kuluu extra 'The device doesn't respond...' after the first floor transfer (not reproduced in three local transfers)",
+   "status": "different",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-f6s0.27.73"
+  },
+  {
+   "scenario": "Maze Tabula R01 opens the view-only tabula (empty list, grid, no help line)",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.27.58.4"
+  },
+  {
+   "scenario": "Maze tabula held rune: the Minus key rotates it with se000015",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.27.58.4"
+  },
+  {
+   "scenario": "Maze tabula: confirm over a blocked cell plays the error buffer from se000004",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.27.58.4"
+  }
+ ],
+ "evidence": "artifacts/survey-a0a0-w49/ (git-ignored): r*.png, m*.png, q_*.png, s*.png, ref2.log (sound log), keyev.json, run_*.json"
+}

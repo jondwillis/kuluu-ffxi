@@ -2244,6 +2244,46 @@
    "reason_class": "needs-fix",
    "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu adds a third '.'-only row. Screenshots r_B13_menu.png and k_B13_menu.png.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu printed the line once after a first transfer (survey-5ef9-w88); three later local transfers printed nothing in either client. One occurrence is not enough to call a Kuluu defect or a timing artefact, so the question stays open until it reproduces. Decided needs-fix (survey-a0a0, 2026-12-04): Kuluu printed a line the reference never printed in the same w88 order. The order-specific repro (12 cell uses before the first transfer) is the Bead's first acceptance check."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Tabula R01 opens the view-only tabula (empty list, grid, no help line)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Use on R01 opens the Tabula window with an empty list pane and the 5x5 grid with two blocked cells; Enter and arrows do nothing and Escape returns to Items. Kuluu: '/item' prints 'Unable to use item.' and no view exists."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze tabula held rune: the Minus key rotates it with se000015",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the main-row Minus key rotates the held two-cell rune tile and plays se000015.spw; a second press turns it back. Kuluu: no picker and no rotation."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze tabula: confirm over a blocked cell plays the error buffer from se000004",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: confirm over the blocked cell plays the confirm buffer then a buffer from se000004.spw, and places nothing (2 of 2); a free cell plays only the confirm buffer. Kuluu: no picker and no sound."
   }
  ]
 }

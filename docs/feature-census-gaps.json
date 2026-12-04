@@ -18786,7 +18786,10 @@
     "route_w21": "Summon a Trust (lock-server overlay that skips the city zone check, per basis), then enter the Mog House door in both clients; compare dismissal lines and despawn. Update w50: no overlay needed; a visible GM level 3 bypasses the city check in xi.trust.canCast. Runsheet docs/trust-mog-house-dismissal-runsheet-survey-a0a0-w50-20261204.md."
    },
    "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
-   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); f6s0.51 is this gap's owner, so the dependency was circular. | Earlier: open",
+   "state": "scored 2026-12-04 survey-a0a0-w50: paired on a local lock server with visible GM level 3 (no overlay); both clients remove the Trust silently on Mog House entry",
+   "scorecard_rows": ["trust: Trust dismissal on Mog House entry (visible GM level 3 lets a Trust be called in Southern San d'Oria): silent removal, Solo party row"],
+   "resolution_evidence": "docs/trust-mog-house-paired-observations-survey-a0a0-w50-20261204.json",
+   "reason": "Closed: matched in a paired trial.",
    "basis": "Every Mog House door zone is a city and xi-trial refuses Trust magic there; zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door in both clients."
   },
   {
@@ -21840,7 +21843,13 @@
    "owner_bead": "kuluu-next-f6s0.27.58",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual after the 4y3c chunk 3 L1 trial (2026-12-03); detail on kuluu-next-f6s0.27.58.7",
+   "state": "scored 2026-12-04 survey-a0a0-w49: reference R01 view, Minus rotation key and blocked-cell error sound observed; Kuluu has no picker (3 rows missing, needs-fix)",
+   "scorecard_rows": [
+    "content: Maze Tabula R01 opens the view-only tabula (empty list, grid, no help line)",
+    "content: Maze tabula held rune: the Minus key rotates it with se000015",
+    "content: Maze tabula: confirm over a blocked cell plays the error buffer from se000004"
+   ],
+   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json",
    "residual_of": "content: Maze Monger runes and vouchers",
    "reachability": "shared server, Maze Tabula item path (630ec1d9 fixture)",
    "reason": "Branches of the Maze gap not yet paired.",
@@ -22302,10 +22311,10 @@
    "confidence": "exists",
    "scenario": "Salvage: Kuluu prints \"The device doesn't respond...\" once after the first floor 1 to floor 2 transfer",
    "basis": "Residual of survey-5ef9-w88 floor 2 trial 2026-12-04: one Kuluu-only line after the Yes transfer; the reference printed nothing. Two later transfers printed nothing extra.",
-   "existing_row": null,
+   "existing_row": "content: Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
    "residual_of": "content: Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
    "reachability": "xi-trial, no lock: !instance 7300, setLocalVar('stageComplete',1), !pos 420 0 -340 73, Yes; watch Kuluu chat for 10 s after arrival. Suspect a stale floor-1 position sent after the server setPos; reason class undecided until reproduced.",
-   "state": "open: undecided; one observation, not reproduced (survey-5ef9-w88).",
+   "state": "open: undecided; one observation (survey-5ef9-w88), not reproduced in three local transfers (survey-a0a0-w49 2026-12-04). Next: replay the w88 order with twelve cell uses before the first transfer.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
