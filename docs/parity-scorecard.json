@@ -31030,11 +31030,11 @@
    "family": "nameplate",
    "scenario": "Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-ak76.1",
+   "bead": "kuluu-next-n2df.19",
    "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t697 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Reproduced in Bastok Markets with turnclip-0x00e-spawn-2712 (reference Target/plate 'NPC', Kuluu 'Turner'). Cause unknown: reference may ignore the packet name for this actor class or the fixture lacks a name flag. Question: what does the reference show for a 0x00E with the name flag set? Needs the research in kuluu-next-ak76.1 before needs-fix."
+   "reason_class": "needs-fix",
+   "reason": "Reference rule (docs/npc-0x00e-name-selection-research-20261204-w12.json, handler f_1009b550): for ActIndex below 0x400 the plain name at 0x34 is ignored; the name comes from the zone NPC-list record with the same id, else 'NPC'. Only a 0x01 marker at 0x34 makes the packet name (0x35) win. Kuluu takes the wire name when the DAT has no record. The rule differs on real server data too (custom static NPCs without a DAT record, marker renames of DAT NPCs), so this is not a fixture artefact."
   }
  ]
 }

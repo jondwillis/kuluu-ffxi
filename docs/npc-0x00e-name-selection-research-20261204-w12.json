@@ -1,0 +1,63 @@
+{
+  "identities": {
+    "date": "2026-12-04",
+    "worker": "survey-a0a0-w12",
+    "bead": "kuluu-next-ak76.1",
+    "method": "Static research. Read the instruction comments of the generated translation and the data of the identified binary. Behavior is described below; no code is reproduced.",
+    "reference": "pin 4cb22de1, November root build/reference-november/generated (build.json build 2026-11-02), FFXiMain.retail.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (equals reference/baseline.json)",
+    "game_data": "build/game-installs/30261102_0 (game 30261102_0)",
+    "note": "reference/xi-on-anything/generated holds build 2026-09-03 (FFXiMain f2245d1c...). The handler sits at the same address there, but only the November tree was used for the rule below."
+  },
+  "locators": {
+    "handler_registration": "0x1009443c pushes the s2c 0x00E handler 0x1009b550 (all/funcs_010.c)",
+    "handler": "f_1009b550, all/funcs_010.c; name block 0x1009b666..0x1009b7b5",
+    "actindex_gate": "f_1009ceb0 (called at 0x1009b573)",
+    "npc_list_lookup": "f_1008a930: search of the loaded zone NPC list by embedded id",
+    "npc_list_loader": "0x10095380..0x100953fe: file id choice and table load into globals 0x10489010 (records) and 0x10481c98 (count)",
+    "bounded_copy": "f_100dde40: copy of a packet name field, bounded by length and by the packet's declared size",
+    "set_name": "f_10093430: stores the chosen name on the actor (24 bytes plus terminator); skips the store when an actor word at +0x210 is nonzero",
+    "fallback_string": "VA 0x1035cb44 in FFXiMain.retail.dll and FFXiMain.unpacked.dll reads 'NPC' then NUL"
+  },
+  "contract": {
+    "packet_offsets": "Offsets are packet-relative, header included: UniqueNo u32 @0x04, ActIndex u16 @0x08, SendFlg u8 @0x0A, look kind = u16 @0x30 & 7, name fields @0x34, @0x35 and @0x44. Packet size in bytes = (u16 @0x00 >> 9) * 4.",
+    "acceptance": [
+      "SendFlg 0: the packet is ignored.",
+      "The packet is processed only for ActIndex below 0x400 or in 0x700..0x8FF. ActIndex 0x400..0x6FF and 0x900 and above are ignored entirely."
+    ],
+    "name_selection_in_order": [
+      "A. Look kind 0, 1, 5, 6 or 7, SendFlg bit 0x08, ActIndex 0x700 or above: name is the packet field at 0x34, at most 15 bytes and never past the packet end.",
+      "B. Look kind 1, SendFlg bit 0x40, ActIndex 0x700 or above: name is the packet field at 0x44, with the same bounds.",
+      "C. Look kind 1, SendFlg bit 0x40, ActIndex below 0x400, byte 0x44 above 0x20: name is the packet field at 0x44, with the same bounds.",
+      "D. ActIndex below 0x400, SendFlg bit 0x08, byte 0x34 equal to 0x01, byte 0x35 above 0x20: name is the text from 0x35 (up to 24 bytes, stops at NUL).",
+      "E. Otherwise, for ActIndex below 0x400: name is the zone NPC-list record whose embedded id equals UniqueNo (first 24 bytes of the 28-byte name). An empty record name is used as is. With no matching record the name is 'NPC'.",
+      "F. Otherwise (ActIndex 0x700..0x8FF without A or B): the name is unchanged."
+    ],
+    "re_resolution": "The name block runs on every accepted 0x00E, not only when SendFlg bit 0x08 is set. A static actor renamed by rule D returns to its DAT name, or to 'NPC', on the next update without bit 0x08 or the 0x01 marker.",
+    "packet_name_ignored_for_static_ids": "For ActIndex below 0x400 the field at 0x34 is never read as a name unless byte 0x34 is the 0x01 marker. A plain name at 0x34 is ignored.",
+    "npc_list_file_id": "Zone below 0x100: zone + 6720. Zone 0x100 and above: zone + 86235. A second argument in 1000..1299 selects 0x1055F + that value instead. Record count = file size / 32. Each record: name 28 bytes, embedded id u32 at +0x1C. Kuluu ffxi-dat/src/npc_names.rs uses the same two bases."
+  },
+  "fixture_application": {
+    "fixture": "turnclip-0x00e-spawn-2712 (scripts/synthetic-provider/registry.json)",
+    "values": "UniqueNo 17740776 (0x010EB3E8), ActIndex 1000 (0x3E8), SendFlg 0x1F, look kind 0, name 'Turner' at 0x34 (byte 0x34 = 'T').",
+    "dat_check": "Zone 235 NPC list = file id 6955, ROM/27/44.DAT, 436 records, embedded ids 0x010EB002..0x010EB1B9. No record carries 0x010EB3E8.",
+    "result": "ActIndex is below 0x400 and byte 0x34 is not 0x01, so rule E applies. No record matches, so the reference shows 'NPC'. This matches the w6 and w10 observations."
+  },
+  "kuluu_comparison": {
+    "source": "kuluu-session/src/session/mod.rs CHAR_NPC branch (NpcNameResolver lookup, then wire name), ffxi-proto/src/decode/entity.rs PosHead::try_extract_name, ffxi-dat/src/npc_names.rs record_name",
+    "rule": "DAT record by id first for every ActIndex. Otherwise the wire name: 0x44 long name when bit 0x40, marker byte 0x18 = 0x01 and body longer than 0x44; else 0x35 or 0x34 when bit 0x08. No ActIndex gate, no 'NPC' fallback. Empty or non-printable DAT names fall back to the wire name.",
+    "differences": [
+      "Static ActIndex with no DAT record and a plain name at 0x34: reference 'NPC', Kuluu wire name (this trial).",
+      "Static ActIndex with a DAT record and a 0x01-marker name at 0x35: reference packet name, Kuluu DAT name.",
+      "Static rename followed by an update without bit 0x08: reference reverts to DAT name or 'NPC', Kuluu keeps the rename.",
+      "Dynamic ActIndex with look kind 2, 3 or 4 and bit 0x08: reference keeps the previous name, Kuluu takes the wire name.",
+      "DAT record with an empty name: reference empty name, Kuluu wire name.",
+      "0x00E with ActIndex 0x400..0x6FF or 0x900 and above, or SendFlg 0: reference ignores the packet, Kuluu applies it.",
+      "Rule D name length: reference up to 24 bytes, Kuluu 16."
+    ]
+  },
+  "uncertain": [
+    "Meaning of the actor word at +0x210 that blocks the name store.",
+    "Meaning of the second loader argument range 1000..1299 (file id 0x1055F + value).",
+    "Rules A to F are static reading. Paired variants V1 to V6 in kuluu-next-n2df.19 confirm them live."
+  ]
+}
