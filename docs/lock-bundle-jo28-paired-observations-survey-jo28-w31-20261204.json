@@ -1,0 +1,23 @@
+{
+ "bundle": "kuluu-next-jo28",
+ "runsheet": "docs/lock-bundle-jo28-runsheet-20261204.md",
+ "actor": "survey-jo28-w31",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "JonathaMini8044.lan",
+ "identities": "reference pin 4cb22de baseline, game 30261102_0, lock server image 3177d4f6 on local slot 0 (xi-local); Kuluu target/debug/kuluu sha256 7c1886cff6db0f9a3386a0d28d7beb1ea1926dbcc2c23a2496cc7c30b42db847 at repo HEAD 5d11a986; reference Surveyfour (char 15), Kuluu Surveyfoun (char 16).",
+ "result": "No row scored. J2 stopped at the first fixture failure: the odyssey-gaol-amplifier-line-7259 route (instance_list row with overlay_id 1025 in zone 298, then !instance) crashes the map server. J1 and J3 not run (fixture stop rule); J4 skipped by order.",
+ "legs": {
+  "J2": "Both clients logged in at the Rabao pose (!pos set offline, map restarted, 0 'Cannot open file'). Inserted instance_list row 29801 (synthetic_gaol, zone 298, entrance 247, overlay_id 1025). First attempt: map had cached instance_list at start, so '!instance 29801' gave 'createInstance: Invalid instanceID' (row needs a map restart; both clients were shut down, map restarted, relaunched). Second attempt after restart: '!zone 298' then '!instance 29801' printed 'Creating instance: 29801' and the map server crashed: 'instance_loader.cpp:48: Invalid zone for instanceid: 29801' followed by a stack trace in instanceutils::CheckInstance. Zone 298 (Walk of Echoes [P1]) is not an instance zone in this LSB build; the instance zones in instance_list are 55, 56, 60, 63, 66, 69, 73-77, 93, 129, 259, 287. The Rabao Talk and Gaol sub-menu steps were not re-run: kuluu-next-jo28.1 is still open and w55 already paired them.",
+  "J1": "Not run (stop rule). Needs two characters per side, so four clients.",
+  "J3": "Not run (stop rule; also optional: runs only if Kuluu changed under kuluu-next-ucg3.20.1).",
+  "J4": "Skipped by task order."
+ },
+ "fixture_failure": {
+  "fixture": "odyssey-gaol-amplifier-line-7259",
+  "cause": "registry route names zone 298 (alternative 279) for the instance row; neither is an instance zone, so instance_loader rejects it and the map aborts (not a clean error).",
+  "untested_repair": "Point overlay_id 1025 at an existing instance row instead: UPDATE instance_list SET overlay_id=1025 WHERE instanceid=12900 (Ghoyus Reverie, zone 129) or 25900 (Rala Waterways U, zone 259), restart map, !zone <instance zone>, !instance <id>, then !exec player:messageSpecial(7259, 6608, 0). LSB sends ZoneSubNo from overlay_id, which selects dialog table 1025 (file 68536). The zone's own dialog then is not used for 7259. Untested.",
+  "client_shutdown_note": "Kuluu /shutdown works only through typed input (key / then text 'shutdown' then Return) and needs a live server; sent through the agent socket chat it did nothing. With the map dead both clients ignored /shutdown, so the two owned PIDs (reference 2752, Kuluu 2754, found by their leased control and key-drive ports) were sent SIGTERM and exited."
+ },
+ "scorecard": "no change",
+ "release": "local 0 lock release, then lease.py release --all: server removed, no xi-local container left, leases released."
+}
