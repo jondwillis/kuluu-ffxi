@@ -9511,7 +9511,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-4ce9-w56 2026-12-03 ran synS 1 and 2; both show identical output in both clients and no query 7413, so the p0 item does not change the display. Query 7413 and the shore state after collection are not producible by the overlay.",
+   "state": "open: survey-a0a0-w53 2026-12-04 swept the reference with synE 1065 and item 4466 in each of p1 to p7 (synS 0; p0 was run by survey-4ce9-w56): every slot gives the same menu sequence and text as synS 1, no query 7413 and no Posthaste line (synthetic provider, local slot 0, reference only; docs/lock-bundle-mog-garden-provider-survey-a0a0-w53-20261204.json). Reaching 7413 needs a parameter mapping from the event script, not another item slot. Earlier: open: survey-4ce9-w56 2026-12-03 ran synS 1 and 2; both show identical output in both clients and no query 7413, so the p0 item does not change the display. Query 7413 and the shore state after collection are not producible by the overlay.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9524,7 +9524,7 @@
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-flotsam-1065 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1065 on actor 17924150 with p0 item-to-dispose presets. The shore line after collection needs server day-state and is not producible. Live paired trial pending."
    },
    "scorecard_rows": [],
-   "needs": "kuluu-next-43ya"
+   "needs": "kuluu-next-f6s0.24.21"
   },
   {
    "family": "activities",

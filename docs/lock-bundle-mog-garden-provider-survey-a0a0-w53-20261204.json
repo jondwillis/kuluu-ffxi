@@ -1,0 +1,11 @@
+{
+ "identity": {"date": "2026-12-04", "worker": "survey-a0a0-w53", "host": "MacBookPro.lan", "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock copy, slot 0", "reference": "build/reference-november baseline, control port 54860, Shadecheck", "kuluu": "launched, not used for the sweep",
+  "evidence_dir": "artifacts/survey-a0a0-w53/ (git-ignored)"},
+ "method": "Reference only. !pos 10.722 1.5 -18.4 280, reveal !exec, synE 1065 with synP<k> = 4466, repeated control target until the event opened, Enter through pages and the Pick it up./Leave it be. query.",
+ "sweep": {"slots_tested": [1,2,3,4,5,6,7], "result": "identical menu sequence (rem4li2, query, pick, end) and text 'Something has washed ashore.' for every slot; no query 7413, no Posthaste line"},
+ "conclusion": "Query 7413 is not reached by an item id in p1 to p7 (p0 by survey-4ce9-w56). The parameter mapping is unknown. Catch award and shore state need server day-state the overlay cannot produce. No Kuluu difference found, no row changed.",
+ "gaps_touched": ["Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection"],
+ "needs_change": "needs set to kuluu-next-f6s0.24.21 (overlay parameter mapping)",
+ "setup_notes": "run-reference needs --reference-root build/reference-november. The control target call starts the event after 1 to 3 s and needs a recent !pos; retry until menu is non-empty."
+}
