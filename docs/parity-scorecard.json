@@ -30395,6 +30395,16 @@
    "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.fresh_default",
    "reason_class": "needs-fix",
    "reason": "After an explicit edit to level 2 the reference shrinks at 4-5 s per row like Kuluu, so only the untouched default differs. Candidate reference defect; needs a fresh-launch read before and after an edit. Decided needs-fix 2026-12-04: the baseline profile shows the slow interval on a fresh launch, so Kuluu matches the observable default (50 s then 30 s per row) unless a cause such as a reference defect is isolated; owner 0v2r.3 isolates it with a fresh launch reading the Window 2 interval before and after one edit."
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): Kuluu rendered facing follows the slide tangent",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/movement-wall-paired-observations-survey-5ef9-w75-20261204.json (survey-5ef9-w75; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS self_facing trace; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference heading peaks 0.80 and settles 0.45-0.46 rad while sliding on in 3 of 3 runs. Kuluu rendered yaw peaks 0.8-0.98 with it, then falls to about -0.1 and, stuck at (121.7,81.4), ends at 1.59, -0.72 and -0.53 rad in the three runs. No reversal over 1 rad in either client. The facing difference follows from the slide path sticking, tracked under 0cy.11; the 90-degree, request-yaw and seam cases were not run.",
+   "identity": "november"
   }
  ]
 }

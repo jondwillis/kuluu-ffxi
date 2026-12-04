@@ -2,7 +2,7 @@
  "bead": "kuluu-next-0cy.13",
  "actor": "survey-5ef9-w75",
  "recorded": "2026-12-04",
- "result": "Partial. Reference leg for Case A collected (3 runs with a48/ae8 heading). Kuluu leg blocked: key-drive W never moved the character, so no paired rows scored.",
+ "result": "Paired. Case A rendered facing scored different/needs-fix (owner kuluu-next-0cy.11). Cases B, C, request yaw and seam kick stay a residual on kuluu-next-0cy.13.",
  "identities": {
   "host": "MacBookPro.lan, load about 24, 4.7 idle cores",
   "game": "30261102_0",
@@ -54,7 +54,96 @@
   "Camera set with camera_view.py look-rot 0 on both sides.",
   "End points vary run to run (133.8,74.7 to 141.7,68.3) under host load with frame counts 204-244 for the same 6 s hold: the slide continues past the curve, so end point depends on achieved frame rate. Heading peaks 0.79-1.49 rad then settles 0.45-0.84; earlier w31 runs peaked 0.8 and settled 0.44. Unstable under load; re-run on a quieter host."
  ],
- "kuluu_setup_failure": "Kuluu key-drive {\"key\":\"w\",\"down\":true} (with and without modifiers, 3 attempts, 8 s, persistent connection) left published_self_pose and self_facing trace unchanged (moving=false). Screenshot shows the character in zone with normal render. input_mode was world. Launch used --graphics-profile saved; w31 used minimal-ui. Not retried with the minimal-ui profile because the task says stop at the first setup failure. Suspect: saved profile or unfocused window ignores synthetic keyboard, or a client input state fault.",
  "cleanup": "Kuluu /shutdown via key-drive, PID 93467 exited; reference /shutdown, PID 93466 exited; both confirmed with kill -0. No forced kills.",
- "rows": []
+ "rows": [
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): Kuluu rendered facing follows the slide tangent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-0cy.11"
+  }
+ ],
+ "attempt_2": {
+  "actor": "survey-5ef9-w75 (retry on coordinator request)",
+  "identities": {
+   "host": "MacBookPro.lan, load 25 at launch",
+   "game": "30261102_0",
+   "reference": "build/reference-november baseline, PID 21521, port 54590, FFXI_MOTIONLOG set; first reference launch (PID 15691) lacked it, so its camera was unset and its 3 runs (ref2-r*) are discarded",
+   "kuluu": "target/debug/kuluu, minimal-ui profile (default), key-drive 54591, PID 15692, RUST_LOG self_facing=trace",
+   "accounts": "sv4ref1114 Surveyfour (charid 15), sv4nat1114 Surveyfoun (charid 16); xi-trial"
+  },
+  "fixture": "chars rows 15 and 16 staged to zone 230 (109.2,0,86.0) rot 0; before-dump artifacts/survey-5ef9/w75/chars2-before.sql; position columns restored and verified.",
+  "cause_of_first_failure": "Kuluu key-drive W moved the character at once under the minimal-ui profile (109.2 to 115.7 in 1.5 s). The saved graphics profile run in attempt 1 did not move.",
+  "frame_rate_note": "Load was above 20, so only frame-rate-independent quantities are scored: heading peak and settle, rendered yaw swing, stick or slide, reversal count.",
+  "reference": {
+   "ref3-r1": {
+    "frames": 219,
+    "end_xy": [
+     130.8958,
+     76.3988
+    ],
+    "end_heading": 0.44904,
+    "peak_heading": 0.798,
+    "raw": "artifacts/survey-5ef9/w75/ref3-r1.json"
+   },
+   "ref3-r2": {
+    "frames": 227,
+    "end_xy": [
+     131.8208,
+     75.6627
+    ],
+    "end_heading": 0.46251,
+    "peak_heading": 0.796,
+    "raw": "artifacts/survey-5ef9/w75/ref3-r2.json"
+   },
+   "ref3-r3": {
+    "frames": 213,
+    "end_xy": [
+     129.7811,
+     76.7294
+    ],
+    "end_heading": 0.46107,
+    "peak_heading": 0.805,
+    "raw": "artifacts/survey-5ef9/w75/ref3-r3.json"
+   }
+  },
+  "kuluu": {
+   "kul2-r1": {
+    "end_xy": [
+     121.59,
+     81.34
+    ],
+    "rendered_yaw_peak": 0.79,
+    "rendered_yaw_end": 1.589,
+    "yaw_min": -0.238,
+    "raw": "artifacts/survey-5ef9/w75/kul2-r1.json and kul2-r1-trace.log",
+    "published_heading_byte": 0
+   },
+   "kul2-r2": {
+    "end_xy": [
+     121.76,
+     81.65
+    ],
+    "rendered_yaw_peak": 0.977,
+    "rendered_yaw_end": -0.723,
+    "yaw_min": -0.723,
+    "raw": "artifacts/survey-5ef9/w75/kul2-r2.json and kul2-r2-trace.log",
+    "published_heading_byte": 0
+   },
+   "kul2-r3": {
+    "end_xy": [
+     121.84,
+     81.65
+    ],
+    "rendered_yaw_peak": 0.903,
+    "rendered_yaw_end": -0.53,
+    "yaw_min": -0.53,
+    "raw": "artifacts/survey-5ef9/w75/kul2-r3.json and kul2-r3-trace.log",
+    "published_heading_byte": 0
+   }
+  },
+  "reading": "Reference: heading peaks 0.80 and settles 0.45-0.46 rad while the character slides on to (129.8-131.8, 75.7-76.7); no reversal over 1 rad. Kuluu: rendered yaw rises to about 0.8-0.98 with the reference, then falls to about -0.1 and, once the character is stuck at (121.6-121.8, 81.3-81.7), keeps turning to a different final yaw in each run (1.59, -0.72, -0.53). No step over 1 rad within 3 frames in any run. Published heading byte stays 0 in all runs.",
+  "not_run": "90-degree tangent (Case B), held-W request yaw, and the zone 232 seam kick (Case C) were not run."
+ }
 }

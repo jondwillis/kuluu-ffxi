@@ -20035,14 +20035,14 @@
   },
   {
    "family": "movement",
-   "scenario": "Convex wall contact: Kuluu rendered facing, 90-degree tangent, request yaw and seam kick at the zone 230 fountain",
-   "basis": "Residual of the fountain slide trial (survey-f8a8-w31).",
+   "scenario": "Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims",
+   "basis": "Residual of the fountain slide trial (survey-f8a8-w31). Rendered facing paired in survey-5ef9-w75.",
    "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "reachability": "Client-local. Start (109.2, 0, 86.0) heading 0 in zone 230 as in the scored rows; zone 232 stepped rims (stand -4.23,-8,22.36 rot 118) are a second site.",
    "owner_bead": "kuluu-next-0cy.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: next trial collects the Kuluu kuluu_render::self_facing trace in the same runs, a start that meets the rim beyond 90 degrees from the request, the reference camera yaw, and a seam site.",
+   "state": "open: next trial starts the request more than 90 degrees from the rim tangent, reads the reference camera yaw, and walks a seam site. Rendered facing is paired (docs/movement-wall-paired-observations-survey-5ef9-w75-20261204.json).",
    "triage": {
     "fixture_group": "movement-wall",
     "provider": "client-local",
