@@ -810,6 +810,25 @@
   },
   {
    "family": "craft",
+   "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Mithra",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json cases Mithra-nobite, -giveup, -timeout; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference means no-bite 3.61, give-up 3.64, timeout 3.69 s; Kuluu 3.62, 3.51, 3.59 s; all within 0.25 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Mithra",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Mithra-linebreak; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference 9.50 s (n=11), Kuluu 7.44 s (n=6). Same as Tarutaru M: Kuluu uses the status 62 release time. Host load 13-17 inflated later samples on both clients (no-bite controls 7.5-9 s against 3.6 s); the reference stayed above its control (5.04 and 5.36 s clean, n=2) and Kuluu stayed at its control. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
    "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Galka",
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.4",
