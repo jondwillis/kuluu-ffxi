@@ -1473,7 +1473,8 @@
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json"
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
+   "needs": "kuluu-next-bxoa"
   },
   {
    "family": "world-render",
