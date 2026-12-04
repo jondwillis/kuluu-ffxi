@@ -1,0 +1,63 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w38",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-43ya",
+  "leg": "E",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 0 (ports 57431/57430/57001/57002)",
+  "reference": "reference-november pin, baseline, control port 54850, character Surveyfivr",
+  "kuluu": "target/debug/kuluu, key-drive 54851, agent socket, character Surveyfivn",
+  "evidence_dir": "artifacts/survey-a0a0-w38/ (git-ignored); screen locked, reference control 'capture' frames (XIF1 raw) and Kuluu agent events"
+ },
+ "net_acceptance_finding": "Coastal_Fishing_Net overlay passes the traded item id as p0. Event 1004 accepts a real bait: Little worm (17396) with p1 0 gives the baited line; p1 4466 gives the already-baited line, query and baited line. Earlier refusals came from non-bait items or from synT reset to 0 by a rezone (!pos clears local vars).",
+ "reference_trade_note": "reference_trade.py needs --pos for the target to take, and !pos clears synT. Send '!exec player:setLocalVar(synT,N)' about 19 s after the script starts (after the rezone, before OK). Event text arrives only after extra Enter presses and the control chat_log does not hold it: read the chat box from control 'capture'. Kuluu npc_trade offer slot is the inventory slot (little worm slot 12).",
+ "scenarios": [
+  {
+   "id": "net-trade-synT1",
+   "result": "match",
+   "detail": "both 'You baited the net with a little worm.'"
+  },
+  {
+   "id": "net-trade-synT2",
+   "result": "match",
+   "detail": "both 'You have already baited the net with a spicy cracker. Use a little worm instead?', query 'Use a little worm?' Yes./No., Yes gives the baited line"
+  },
+  {
+   "id": "net-talk-synS1-raise",
+   "result": "match",
+   "detail": "both 'This net is rank 2.', 'Raise the net?' Yes./No.; Yes ends with no line (no catch awarded by the overlay)"
+  },
+  {
+   "id": "pond-trade-synT1-2",
+   "result": "match",
+   "detail": "same lines as the net in both clients"
+  },
+  {
+   "id": "furrow-trade-synT1",
+   "result": "match",
+   "detail": "both 'Plant a little worm in your garden?' + warning, query 'Plant the little worm?', 'You have planted a little worm.'"
+  },
+  {
+   "id": "furrow-trade-synT3",
+   "result": "match",
+   "detail": "both 'Fertilize the furrow with the little worm?' + warning, query 'Use the little worm?', 'You have fertilized the furrow with a little worm.'"
+  },
+  {
+   "id": "grove-trade-synT1",
+   "result": "match",
+   "detail": "first (17924132) and second (17924133) grove: 'You fertilized this spot with a little worm.'"
+  },
+  {
+   "id": "vein-trade-synT1",
+   "result": "match",
+   "detail": "'You poured a little worm on the vein.'"
+  }
+ ],
+ "not_run": [
+  "p0-zero refusal presets (furrow synT 2 and 4, grove, vein synT 2, pond synT 3)",
+  "second pond: no actor 17924148 in the published data (GetNPCByID warns it does not exist)",
+  "Garden furniture"
+ ]
+}
