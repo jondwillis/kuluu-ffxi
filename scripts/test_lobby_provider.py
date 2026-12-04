@@ -244,15 +244,18 @@ class LocalAnswers(unittest.TestCase):
         self.assertEqual(lp.header(reply), (0x20, 0x03))
         out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster(
             [upstream_entry(10, 0x10, "Shadecheck"), empty_entry(12)]), view()))
-        self.assertEqual([(e["content_id"], e["name"], e["world_id"], e["world_name"]) for e in out],
-                         [(10, "Shadecheck", 0, "Upstream"), (12, "Newborn", 2, "Two")])
+        # The new row logs in as Shadecheck, so it carries Shadecheck's ids (Profile.wire_ids).
+        self.assertEqual([(e["content_id"], e["char_id"], e["name"], e["world_id"], e["world_name"]) for e in out],
+                         [(10, 0x10, "Shadecheck", 0, "Upstream"), (10, 0x10, "Newborn", 2, "Two")])
         self.assertEqual(out[1]["raw"][0x2C:0x8C], info)  # the info block goes back where the client read it
         self.assertEqual([e["content_id"] for e in profile.data_list(
             [{"content_id": 10, "char_id": 0x10, "world_id": 0}, {"content_id": 12, "char_id": 0, "world_id": 0}])],
             [10, 12])
-        select = c2s(0x07, 0x58, [(0x1C, "<I", 12), (0x24, "s", "Newborn")])
-        forward, _ = provider.answer_c2s(select, {})
-        self.assertEqual(struct.unpack_from("<I", forward, 0x1C)[0], 10)
+        for sent in (12, 10):  # the fixture-side key, and the aliased id that the roster now carries
+            select = c2s(0x07, 0x58, [(0x1C, "<I", sent), (0x24, "s", "Newborn")])
+            forward, _ = provider.answer_c2s(select, {})
+            self.assertEqual(struct.unpack_from("<I", forward, 0x1C)[0], 10)
+            self.assertEqual(lp.text(forward[0x24:0x34]), "Shadecheck")
 
     def test_kuluu_shaped_create_uses_fixture_world(self):
         provider = lp.Provider(lp.validate({
@@ -265,7 +268,7 @@ class LocalAnswers(unittest.TestCase):
         out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), view()))
         created = out[1]
         self.assertEqual((created["content_id"], created["char_id"], created["name"], created["world_name"]),
-                         (900901, 0xF00901, "Kuluuborn", "Two"))
+                         (10, 0x10, "Kuluuborn", "Two"))  # select_as "@first": Shadecheck's ids
         self.assertEqual(created["race"], 7)
         self.assertEqual(created["raw"][0x38], 4)  # packet +0x3C lands at entry +0x38
         self.assertEqual(created["raw"][0x50], 0x5A)  # bytes past Kuluu's 0x10 info bytes keep the template
@@ -711,9 +714,9 @@ class Loopback(unittest.IsolatedAsyncioTestCase):
         await self.exchange(key, view_reader, view_writer, c2s(0x21, 0x90, [(0x1C, "<I", 12), (0x30, "<H", 3)]))
         roster = await self.exchange(key, view_reader, view_writer, c2s(0x1F, 0x2C))
         self.assertEqual([(e["name"], e["content_id"]) for e in lp.decode_roster(roster)],
-                         [("Shadecheck", 10), ("Freshname", 900201), ("Newborn", 12)])
+                         [("Shadecheck", 10), ("Freshname", 10), ("Newborn", 10)])
         handoff = await self.exchange(key, view_reader, view_writer,
-                                      c2s(0x07, 0x58, [(0x1C, "<I", 12), (0x24, "s", "Newborn")]))
+                                      c2s(0x07, 0x58, [(0x1C, "<I", 10), (0x24, "s", "Newborn")]))
         self.assertEqual(lp.header(handoff), (0x48, 0x0B))
         self.assertEqual(struct.unpack_from("<I", handoff, 0x20)[0], key.value)
         commands = [struct.unpack_from("<I", p, 8)[0] for p in self.upstream.view_seen]
@@ -729,7 +732,8 @@ class LsbOrderUpstream(FakeUpstream):
 
     def __init__(self, rosters):
         super().__init__()
-        self.rosters = rosters  # account -> upstream roster entries
+        self.rosters = rosters  # account -> upstream roster entries; LSB sets content id == char id
+        self.pending = {}  # account -> charid of the map session that the 0x0B prepared
         self.data_writers = {}  # session hash -> data writer
         self.accounts = {}  # session hash -> future account from the 0xA1
 
@@ -765,16 +769,35 @@ class LsbOrderUpstream(FakeUpstream):
                          for e in entries]))
                     await data_writer.drain()
                     reply = bytes(lp.encode_roster(entries))
+                elif command == 0x24:
+                    reply = lp.encode_worlds([{"id": 0x20, "name": "Trial"}])
                 elif command == 0x07:
-                    reply = lp.build(0x0B, 0x48)
-                    struct.pack_into("<I", reply, 0x1C, struct.unpack_from("<I", packet, 0x1C)[0])
-                    reply[0x24:0x34] = packet[0x24:0x34]
+                    reply = self.select(packet, self.account_for(ident).result())
+                    if reply is None:
+                        writer.close()  # view_session.cpp closes the socket on a mismatched name
+                        return
                 else:
                     continue
                 writer.write(bytes(lp.seal(reply)))
                 await writer.drain()
         except (asyncio.IncompleteReadError, ConnectionError):
             writer.close()
+
+    def select(self, packet, account):
+        """LSB 73e01519: 0x07 +0x1C is the charid, +0x24 the name; the 0x0B names the charid and its DB name.
+
+        data_session.cpp 0xA2 also inserts the accounts_sessions row that the map 0x00A must match by charid.
+        """
+        charid = struct.unpack_from("<I", packet, 0x1C)[0]
+        name = lp.text(packet[0x24:0x24 + 15])
+        owned = {lp.decode_entry(e)["char_id"]: lp.decode_entry(e)["name"] for e in self.rosters[account]}
+        if owned.get(charid) != name:
+            return None
+        self.pending[account] = charid
+        reply = lp.build(0x0B, 0x48)
+        struct.pack_into("<II", reply, 0x1C, charid, charid & 0xFFFF)
+        lp.put_text(reply, 0x24, name)
+        return reply
 
 
 class LsbOrderLoopback(unittest.IsolatedAsyncioTestCase):
@@ -847,6 +870,159 @@ class LsbOrderLoopback(unittest.IsolatedAsyncioTestCase):
         rewrites = [json.loads(line) for line in self.log.getvalue().splitlines()]
         self.assertEqual(sorted(r["select_as"] for r in rewrites if r["ev"] == "rewrite" and r["cmd"] == "0x07"),
                          ["Surveythrn", "Surveythrr"])
+
+
+class ReferenceShape:
+    """The reference: 0x07 from the roster entry; the map 0x00A UniqueNo is the entry char id.
+
+    Live evidence (survey-2xn8-w38): the map logged 0x00A for 15728897 (0xF00101), Otherworld's entry char id,
+    while the 0x0B named charid 7.
+    """
+
+    @staticmethod
+    def select(entry, name):
+        return c2s(0x07, 0x58, [(0x1C, "<I", entry["content_id"]), (0x20, "<H", entry["char_id"] & 0xFFFF),
+                                (0x24, "s", name)])
+
+    @staticmethod
+    def map_id(entry, handoff):
+        return entry["char_id"]
+
+
+class KuluuShape:
+    """Kuluu: the slot char_id is entry +0x00 (kuluu-session parse_view_chr_info2).
+
+    read_lpkt_next_login rejects a 0x0B whose +0x1C differs, and the map 0x00A sends the same id (map_client.rs).
+    """
+
+    @staticmethod
+    def select(entry, name):
+        ident = entry["content_id"]
+        return c2s(0x07, 0x58, [(0x1C, "<I", ident), (0x20, "<I", ident & 0xFFFF), (0x24, "s", name)])
+
+    @staticmethod
+    def map_id(entry, handoff):
+        got = struct.unpack_from("<I", handoff, 0x1C)[0]
+        if got != entry["content_id"]:
+            raise AssertionError(f"lpkt_next_login char_id {got:#x} != requested {entry['content_id']:#x}")
+        return entry["content_id"]
+
+
+class MapLoginLoopback(LsbOrderLoopback):
+    """Each client shape selects an added row; its map login id must be the charid LSB prepared.
+
+    The map 0x00A is UDP and does not pass the provider, so only the roster ids can make it match.
+    """
+
+    async def roster(self, *clients):
+        for client in clients:
+            reader = await self.send_view(client, c2s(0x26, 0x98))
+            self.assertEqual(lp.header(await asyncio.wait_for(read_ixff(reader), 5))[1], 0x05)
+        for client in clients:
+            await self.send_view(client, c2s(0x1F, 0x2C))
+        for client in clients:
+            await self.answer_01(client)
+        for client in clients:
+            client["roster"] = {e["name"]: e for e in lp.decode_roster(
+                await asyncio.wait_for(read_ixff(client["view"][0]), 5))}
+
+    async def enter(self, client, shape, row, name=None):
+        entry = client["roster"][row]
+        reader = await self.send_view(client, shape.select(entry, name or row))
+        handoff = await asyncio.wait_for(read_ixff(reader), 5)
+        self.assertEqual(lp.header(handoff)[1], 0x0B)
+        return shape.map_id(entry, handoff), self.upstream.pending[client["account"]]
+
+    async def test_reference_then_kuluu_enter_otherworld(self):
+        ref = await self.client(1010, bytes(range(0x40, 0x50)))
+        kul = await self.client(1011, bytes(range(0x60, 0x70)))
+        await self.roster(ref, kul)
+        self.assertEqual(await self.enter(ref, ReferenceShape, "Otherworld"), (14, 14))
+        self.assertEqual(await self.enter(kul, KuluuShape, "Otherworld"), (24, 24))
+
+    async def test_kuluu_then_reference_enter_otherworld(self):
+        ref = await self.client(1010, bytes(range(0x40, 0x50)))
+        kul = await self.client(1011, bytes(range(0x60, 0x70)))
+        await self.roster(kul, ref)
+        self.assertEqual(await self.enter(kul, KuluuShape, "Otherworld"), (24, 24))
+        self.assertEqual(await self.enter(ref, ReferenceShape, "Otherworld"), (14, 14))
+        records = [json.loads(line) for line in self.log.getvalue().splitlines()]
+        self.assertEqual(sorted(r["char_id"] for r in records if r["ev"] == "handoff"), [14, 24])
+
+    async def test_renamed_row_enters_after_local_rename(self):
+        # L1.4: rename Renameme locally, then select it under the new name.
+        for shape, account, ident, real in ((ReferenceShape, 1010, bytes(range(0x40, 0x50)), 14),
+                                            (KuluuShape, 1011, bytes(range(0x60, 0x70)), 24)):
+            with self.subTest(shape=shape.__name__):
+                client = await self.client(account, ident)
+                await self.roster(client)
+                entry = client["roster"]["Renameme"]
+                rename = c2s(0x28, 0x44, [(0x1C, "<I", entry["content_id"]), (0x24, "s", "Freshname")])
+                reply = await asyncio.wait_for(read_ixff(await self.send_view(client, rename)), 5)
+                self.assertEqual(lp.header(reply)[1], 0x03)
+                self.assertEqual(await self.enter(client, shape, "Renameme", "Freshname"), (real, real))
+
+    async def test_real_row_select_is_forwarded_unchanged(self):
+        kul = await self.client(1011, bytes(range(0x60, 0x70)))
+        await self.roster(kul)
+        self.assertEqual(await self.enter(kul, KuluuShape, "Surveythrn"), (24, 24))
+        self.assertEqual(lp.text(self.upstream.view_seen[-1][0x24:0x34]), "Surveythrn")
+        self.assertFalse(any(json.loads(line)["ev"] == "rewrite" and json.loads(line).get("cmd") == "0x07"
+                             for line in self.log.getvalue().splitlines()))
+
+
+class AliasedIds(unittest.TestCase):
+    def provider(self, log=None, **edits):
+        fx = lp.load_fixture(FIXTURES / "roster-states.json")
+        fx["accounts"]["*"]["replies"].update(edits.pop("replies", {}))
+        for add in fx["accounts"]["*"]["roster"]["add"]:
+            add.update(edits)
+        provider = lp.Provider(fx, log=log)
+        roster = lp.decode_roster(provider.rewrite_s2c(
+            lp.encode_roster([upstream_entry(7, 7, "Shadecheck"), empty_entry(12)]), view()))
+        return provider, {e["name"]: e for e in roster}
+
+    def test_select_as_rows_carry_the_real_ids(self):
+        _, rows = self.provider()
+        self.assertEqual({name: (e["content_id"], e["char_id"]) for name, e in rows.items() if name != " "},
+                         {"Shadecheck": (7, 7), "Otherworld": (7, 7), "Renameme": (7, 7), "Racechange": (7, 7)})
+        self.assertEqual(rows[" "]["content_id"], 12)
+
+    def test_alias_off_or_local_select_keeps_fixture_ids(self):
+        for edits in ({"alias_ids": False}, {"replies": {"select": 7}}):
+            with self.subTest(edits=edits):
+                _, rows = self.provider(**edits)
+                self.assertEqual((rows["Otherworld"]["content_id"], rows["Otherworld"]["char_id"]),
+                                 (900101, 0xF00101))
+
+    def test_unresolved_source_keeps_fixture_ids(self):
+        provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"))
+        rows = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([empty_entry(12)]), view()))
+        self.assertEqual([e["content_id"] for e in rows if e["name"] == "Otherworld"], [900101])
+
+    def test_select_on_shared_id_picks_the_row_by_name(self):
+        provider, _ = self.provider()
+        forward, _ = provider.answer_c2s(c2s(0x07, 0x58, [(0x1C, "<I", 7), (0x24, "s", "Racechange")]), view())
+        self.assertEqual(lp.text(forward[0x24:0x34]), "Shadecheck")
+        real = c2s(0x07, 0x58, [(0x1C, "<I", 7), (0x24, "s", "Shadecheck")])
+        self.assertEqual(provider.answer_c2s(real, view()), (real, None))
+
+    def test_rename_on_shared_id_renames_the_flagged_row(self):
+        provider, _ = self.provider()
+        _, reply = provider.answer_c2s(c2s(0x28, 0x44, [(0x1C, "<I", 7), (0x24, "s", "Freshname")]), view())
+        self.assertEqual(lp.header(reply)[1], 0x03)
+        rows = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(7, 7, "Shadecheck")]), view()))
+        self.assertEqual([(e["name"], e["rename_required"]) for e in rows],
+                         [("Shadecheck", False), ("Otherworld", False), ("Freshname", False), ("Racechange", False)])
+
+    def test_delete_on_shared_id_is_logged_as_ambiguous(self):
+        log = io.StringIO()
+        provider, _ = self.provider(log=log)
+        _, reply = provider.answer_c2s(c2s(0x14, 0x34, [(0x1C, "<I", 7)]), view())
+        self.assertEqual(lp.header(reply)[1], 0x03)
+        records = [json.loads(line) for line in log.getvalue().splitlines() if '"alias_ambiguous"' in line]
+        self.assertEqual(records[0]["candidates"], ["Shadecheck", "Otherworld", "Renameme", "Racechange"])
+        self.assertEqual(records[0]["chose"], 7)
 
 
 if __name__ == "__main__":
