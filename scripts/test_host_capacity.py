@@ -10,7 +10,7 @@ import host_capacity as capacity
 
 
 def state(kuluu=0, reference=0, load1=1.0, pending_load=0.0, available_mb=8000, actors=None, cpus=8, idle_cores=None):
-    return {"cpus": cpus, "load_limit": 1.5, "load_ceiling": 2.0, "idle_reserve": 2.0, "reserve_mb": 1536,
+    return {"cpus": cpus, "load_limit": 1.5, "idle_reserve": 2.0, "reserve_mb": 1536,
             "clients": {"kuluu": kuluu, "reference": reference}, "pending_load": pending_load,
             "load1": load1, "available_mb": available_mb, "actors": actors or {}, "idle_cores": idle_cores}
 
@@ -24,32 +24,18 @@ class Admission(unittest.TestCase):
         self.assertIsNone(capacity.refusal(state(load1=11.5), "reference"))
         self.assertIn("load", capacity.refusal(state(load1=11.5), "kuluu"))
 
-    def test_idle_cpus_admit_a_launch_that_a_high_load_reading_would_refuse(self):
-        self.assertIn("no CPU sample", capacity.refusal(state(load1=14), "kuluu"))
-        self.assertEqual(capacity.decision(state(load1=14, idle_cores=3.5), "kuluu"), (None, "idle"))
-        self.assertIn("only 2.5 cores are idle", capacity.refusal(state(load1=14, idle_cores=2.5), "kuluu"))
+    def test_idle_cores_decide_whatever_the_load_reads(self):
+        self.assertEqual(capacity.decision(state(load1=40, idle_cores=3.5), "kuluu"), (None, "idle"))
+        self.assertIn("only 2.5 cores are idle", capacity.refusal(state(load1=1, idle_cores=2.5), "kuluu"))
         self.assertIsNotNone(capacity.refusal(state(load1=14, idle_cores=3.5, pending_load=1.0), "kuluu"))
-        self.assertEqual(capacity.paired_slots(state(load1=14, idle_cores=4.2)), 1)
-        self.assertIn("4.2 cores idle by sample", capacity.summary(state(load1=14, idle_cores=4.2)))
+        self.assertEqual(capacity.paired_slots(state(load1=30, idle_cores=6.0)), 2)
+        self.assertIn("6 cores idle", capacity.summary(state(load1=30, idle_cores=6.0)))
+        self.assertIsNone(capacity.build_refusal(state(load1=30, idle_cores=3.5)))
+        self.assertIn("less than 1 core", capacity.build_refusal(state(load1=1, idle_cores=2.5)))
 
-    def test_above_the_ceiling_idle_samples_admit_nothing(self):
-        loaded = state(load1=17, idle_cores=6.0)
-        self.assertIn("above the ceiling 16", capacity.refusal(loaded, "reference"))
-        self.assertEqual(capacity.paired_slots(loaded), 0)
-        self.assertIn("above the ceiling 16", capacity.build_refusal(loaded))
-        self.assertIn("above the ceiling 16", capacity.summary(loaded))
-
-    def test_the_idle_share_comes_from_the_last_top_report(self):
-        report = ("CPU usage: 5.0% user, 5.0% sys, 90.0% idle\nx\nCPU usage: 33.2% user, 31.3% sys, 35.5% idle\n"
-                  "CPU usage: 10.0% user, 10.0% sys, 80.0% idle\n")
-        with patch.object(capacity.sys, "platform", "darwin"), \
-                patch.object(capacity.subprocess, "run") as run:
-            run.return_value.stdout = report
-            self.assertAlmostEqual(capacity.idle_cores(10), 3.55)
-            run.return_value.stdout = report.split("CPU usage: 10.0%")[0]
-            self.assertIsNone(capacity.idle_cores(10))
-            run.return_value.stdout = "no report"
-            self.assertIsNone(capacity.idle_cores(10))
+    def test_without_counters_the_load_limit_decides(self):
+        self.assertIn("no CPU counters", capacity.refusal(state(load1=14), "kuluu"))
+        self.assertEqual(capacity.decision(state(load1=1), "kuluu"), (None, "load"))
 
     def test_recent_launches_count_before_the_load_shows_them(self):
         self.assertIsNone(capacity.refusal(state(load1=10), "kuluu"))
@@ -130,6 +116,51 @@ class Admission(unittest.TestCase):
                 self.assertRaises(SystemExit) as exit_:
             capacity.admit("kuluu", wait=0, environment={}, stream=open("/dev/null", "w"))
         self.assertEqual(exit_.exception.code, capacity.EX_TEMPFAIL)
+
+
+class IdleSamples(unittest.TestCase):
+    """Snapshots are (idle, total) ticks on 10 CPUs, so a 0.6 idle share is 6 cores."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.directory = Path(self.temporary.name)
+        self.now = 1000.0
+        self.slept = 0.0
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def sample(self, readings):
+        readings = iter(readings)
+
+        def sleep(seconds):
+            self.slept += seconds
+            self.now += seconds
+        return capacity.idle_cores(10, self.directory, snapshot=lambda: next(readings),
+                                   clock=lambda: self.now, sleep=sleep)
+
+    def test_empty_history_takes_two_fresh_samples(self):
+        self.assertEqual(self.sample([(0, 0), (60, 100), (110, 200)]), (5.0, {"short": 5.0}))
+        self.assertEqual(self.slept, 4.0)
+
+    def test_recent_snapshots_stand_in_for_fresh_samples(self):
+        self.sample([(0, 0), (60, 100), (120, 200)])
+        self.now += 3.0
+        self.assertEqual(self.sample([(180, 300)]), (6.0, {"short": 6.0}))
+        self.assertEqual(self.slept, 4.0)
+
+    def test_the_last_minute_can_lower_the_reading(self):
+        self.sample([(0, 0), (20, 100), (40, 200)])
+        self.now += 30.0
+        idle, detail = self.sample([(140, 1000), (230, 1100), (320, 1200)])
+        self.assertEqual(detail, {"short": 9.0, "minute": 2.7})
+        self.assertEqual(idle, 2.7)
+
+    def test_counter_reset_is_ignored_and_no_counters_give_none(self):
+        self.sample([(500, 1000), (560, 1100), (620, 1200)])
+        self.now += 3.0
+        self.assertEqual(self.sample([(0, 0), (70, 100), (140, 200)])[0], 7.0)
+        self.assertEqual(capacity.idle_cores(10, self.directory, snapshot=lambda: None), (None, {}))
 
 
 if __name__ == "__main__":

@@ -1,28 +1,30 @@
 #!/usr/bin/env python3
-"""Admit Kuluu and reference client launches by this host's load and free memory.
+"""Admit Kuluu and reference client launches by this host's idle cores and free memory.
 
-The gate has no fixed client count. A launch waits while the expected load is above the host limit,
+The gate has no fixed client count. A launch waits while too few cores are idle,
 or while the launch would leave too little memory.
-The expected load is the 1-minute load, plus the launch, plus recent launches that the load does not show yet.
-The load average can read far above the CPU use. When it is over the limit but under the ceiling,
-the gate samples the CPUs twice and admits the launch if enough cores were idle in both samples.
-Above the ceiling the gate admits no new pair, whatever the samples show.
-An actor (BEADS_ACTOR) that runs one client may start one client of the other kind above the load limit,
+Idle cores come from the kernel's cumulative CPU tick counters, not from the load average.
+On macOS the load average can read twice the CPU count while most cores are idle.
+Each measurement appends a counter snapshot to a host-local history in the registry directory.
+The gate trusts the lowest idle share of the last two short samples and of the last minute.
+Snapshots that other checks took recently stand in for fresh samples, so most checks do not wait.
+Launches admitted recently count as busy cores until the samples can show them.
+Without the counters, the gate falls back to the 1-minute load and the load limit.
+An actor (BEADS_ACTOR) that runs one client may start one client of the other kind without idle room,
 to finish its pair. It may not start a second client of the same kind that way.
 The gate does not keep the host quiet for a timing measurement; other sessions still run.
 `run-client.py` and `run-reference.py` call `admit()` before they start a client.
 `build_slots.py` calls `wait_for_build()` before a compilation takes a slot.
 Each admission appends a line to `admissions.jsonl` in the registry directory, with the rule that admitted it.
 
-  python3 scripts/host_capacity.py            # status: clients, load, memory, free paired slots
+  python3 scripts/host_capacity.py            # status: clients, idle cores, memory, free paired slots
   python3 scripts/host_capacity.py --json     # the same status as JSON
   python3 scripts/host_capacity.py check kuluu  # exit 0 if a Kuluu client fits now, 75 if not
   python3 scripts/host_capacity.py hook       # Claude Code PreToolUse hook on Agent (context only)
 
 Environment overrides, per host:
-  KULUU_LOAD_LIMIT         highest expected load per logical CPU before launches wait (default 1.0)
-  KULUU_LOAD_CEILING       load per logical CPU above which idle samples admit nothing (default 2.0)
-  KULUU_IDLE_RESERVE       idle cores to keep after a launch that the load limit alone would refuse (default 2)
+  KULUU_IDLE_RESERVE       idle cores to keep after a launch (default 2)
+  KULUU_LOAD_LIMIT         expected load per logical CPU, used only without CPU counters (default 1.0)
   KULUU_MEMORY_RESERVE_MB  memory to keep available after a launch (default 1536)
   KULUU_CAPACITY_WAIT      seconds a launch waits for room before it fails (default 900)
   KULUU_CAPACITY=off       skip the gate (record why in the Bead)
@@ -30,6 +32,8 @@ Environment overrides, per host:
 
 import argparse
 import contextlib
+import ctypes
+import ctypes.util
 import fcntl
 import json
 import math
@@ -52,9 +56,18 @@ COST = {
     "kuluu": {"cpu": 1.3, "memory_mb": 600},
     "reference": {"cpu": 0.25, "memory_mb": 300},
 }
-# The 1-minute load is an exponential average. A client admitted `age` seconds ago is still missing
-# from it by the share exp(-age / LOAD_AVERAGE_S).
-LOAD_AVERAGE_S = 60.0
+# A client admitted `age` seconds ago still counts as pending by the share exp(-age / RAMP_S).
+# The minute-long idle window, and the 1-minute load in the fallback, show a new client over about this time.
+RAMP_S = 60.0
+# Idle samples: SAMPLES consecutive intervals of at least SAMPLE_S, ending now and inside the last SHORT_WINDOW_S,
+# and one interval over LONG_WINDOW_S that is at least MIN_LONG_S long. HISTORY_S bounds the snapshot file.
+SAMPLE_S = 2.0
+SAMPLES = 2
+SHORT_WINDOW_S = 15.0
+LONG_WINDOW_S = 60.0
+MIN_LONG_S = 20.0
+HISTORY_S = 180.0
+CPU_HISTORY = "cpu-ticks.history"  # not *.json: registered_clients reads those as launch records
 KULUU_ARGS = re.compile(r"(^|/)kuluu(\s|$).*\splay(\s|$)")
 REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantasy XI(\s|$)")
 REGISTERED_GRACE_S = 120
@@ -85,7 +98,6 @@ def settings(environment=os.environ):
     return {
         "cpus": cpus,
         "load_limit": float(environment.get("KULUU_LOAD_LIMIT", 1.0)),
-        "load_ceiling": float(environment.get("KULUU_LOAD_CEILING", 2.0)),
         "idle_reserve": float(environment.get("KULUU_IDLE_RESERVE", 2.0)),
         "reserve_mb": int(environment.get("KULUU_MEMORY_RESERVE_MB", 1536)),
     }
@@ -113,40 +125,107 @@ def available_memory_mb():
     return pages * page // (1024 * 1024)
 
 
-def idle_cores(cpus, sample_s=2, samples=2):
-    """The fewest cores idle in `samples` consecutive short samples, or None when the host cannot report it.
+# libc and the host port, looked up once: each mach_host_self() call adds a port right.
+_MACH = {}
 
-    Measured on the MacBook, 2026-12-02: the 1-minute load read 43 on 10 CPUs while 35% of the CPU was idle.
-    One sample can catch a brief lull, so the gate trusts the lowest of several.
-    """
+
+def cpu_snapshot():
+    """Cumulative CPU ticks of all cores as (idle, total), or None when the host cannot report them."""
     try:
         if sys.platform == "darwin":
-            text = subprocess.run(["top", "-l", str(samples + 1), "-n", "0", "-s", str(sample_s)], check=True,
-                                  capture_output=True, text=True, timeout=samples * sample_s + 20).stdout
-            shares = re.findall(r"^CPU usage:.*?([\d.]+)% idle", text, re.MULTILINE)
-            # The first report covers the time since boot; each later one covers one sample.
-            if len(shares) < samples + 1:
+            if "libc" not in _MACH:
+                libc = ctypes.CDLL(ctypes.util.find_library("c"))
+                libc.mach_host_self.restype = ctypes.c_uint
+                _MACH["libc"], _MACH["host"] = libc, libc.mach_host_self()
+            # HOST_CPU_LOAD_INFO: user, system, idle and nice ticks.
+            info, count = (ctypes.c_uint * 4)(), ctypes.c_uint(4)
+            if _MACH["libc"].host_statistics(_MACH["host"], 3, info, ctypes.byref(count)) != 0:
                 return None
-            return min(float(share) for share in shares[1:]) / 100 * cpus
-        idle = []
-        previous = cpu_ticks()
-        for _ in range(samples):
-            time.sleep(sample_s)
-            current = cpu_ticks()
-            total = sum(current) - sum(previous)
-            if total <= 0:
-                return None
-            idle.append((current[3] - previous[3]) / total * cpus)
-            previous = current
-        return min(idle)
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+            return info[2], sum(info)
+        with open("/proc/stat") as stat:
+            ticks = [int(value) for value in stat.readline().split()[1:]]
+        return ticks[3], sum(ticks)
+    except (OSError, AttributeError, ValueError, IndexError):
         return None
 
 
-def cpu_ticks():
-    """The aggregate counters of /proc/stat: user, nice, system, idle, and the rest."""
-    with open("/proc/stat") as stat:
-        return [int(value) for value in stat.readline().split()[1:]]
+def idle_share(older, newer):
+    """The idle share of the CPU between two snapshots, or None when the counters did not advance."""
+    total = newer["total"] - older["total"]
+    if total <= 0 or newer["idle"] < older["idle"]:
+        return None
+    return (newer["idle"] - older["idle"]) / total
+
+
+def read_history(directory):
+    try:
+        entries = json.loads((directory / CPU_HISTORY).read_text())
+        return sorted((entry for entry in entries if {"at", "idle", "total"} <= entry.keys()), key=lambda e: e["at"])
+    except (OSError, ValueError, AttributeError, TypeError):
+        return []
+
+
+def write_history(directory, history):
+    """Replace the history file in one rename. Concurrent writers may drop a snapshot, which costs a sample."""
+    temporary = directory / f"{CPU_HISTORY}.{os.getpid()}"
+    try:
+        temporary.write_text(json.dumps(history))
+        temporary.replace(directory / CPU_HISTORY)
+    except OSError:
+        temporary.unlink(missing_ok=True)
+
+
+def idle_cores(cpus, directory, *, snapshot=cpu_snapshot, clock=time.time, sleep=time.sleep):
+    """The fewest idle cores over recent short samples and the last minute, as (cores, detail), or (None, {}).
+
+    Measured on the MacBook (M1 Max, 10 CPUs), 2026-12-03: load 22.7 while 64-71% of the CPU was idle.
+    One sample can catch a brief lull, so the gate trusts the lowest share.
+    """
+    def take():
+        reading = snapshot()
+        if reading is None:
+            return None
+        history.append({"at": clock(), "idle": reading[0], "total": reading[1]})
+        return history[-1]
+
+    now = clock()
+    history = [entry for entry in read_history(directory) if 0 <= now - entry["at"] <= HISTORY_S]
+    latest = take()
+    if latest is None:
+        return None, {}
+    short = []
+    newer = latest
+    for older in reversed(history[:-1]):
+        if latest["at"] - older["at"] > SHORT_WINDOW_S or len(short) == SAMPLES:
+            break
+        if newer["at"] - older["at"] >= SAMPLE_S:
+            share = idle_share(older, newer)
+            if share is None:
+                break
+            short.append(share)
+            newer = older
+    while len(short) < SAMPLES:
+        sleep(SAMPLE_S)
+        previous = history[-1]
+        if take() is None:
+            break
+        share = idle_share(previous, history[-1])
+        if share is None:
+            break
+        short.append(share)
+    detail = {}
+    if short:
+        detail["short"] = round(min(short) * cpus, 1)
+    end = history[-1]
+    window = [entry for entry in history if MIN_LONG_S <= end["at"] - entry["at"] <= LONG_WINDOW_S]
+    if window:
+        share = idle_share(window[0], end)
+        if share is not None:
+            detail["minute"] = round(share * cpus, 1)
+    write_history(directory, history)
+    if not detail:
+        return None, {}
+    return min(detail.values()), detail
 
 
 def running_clients():
@@ -207,6 +286,7 @@ def measure(directory=None):
         counts[kind] += 1
     client_cpu = sum(COST[kind]["cpu"] * count for kind, count in counts.items())
     load1 = os.getloadavg()[0]
+    idle, idle_detail = idle_cores(config["cpus"], directory)
     memory = available_memory_mb()
     actors = {}
     for entry in records.values():
@@ -215,49 +295,43 @@ def measure(directory=None):
     state = {**config, "clients": counts, "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
              "pending_load": round(pending_load(records.values(), now), 2),
              "available_mb": memory, "actors": {actor: sorted(kinds) for actor, kinds in sorted(actors.items())},
-             "idle_cores": None}
-    if load_room(state) < COST["kuluu"]["cpu"] and not over_ceiling(state):
-        # The samples take about four seconds, so take them only when they can change the answer.
-        idle = idle_cores(config["cpus"])
-        state["idle_cores"] = None if idle is None else round(idle, 1)
+             "idle_cores": idle, "idle_detail": idle_detail}
     return state
 
 
 def pending_load(records, now):
     """Load that admitted clients will add but the 1-minute average does not show yet."""
-    return sum(COST[entry.get("kind", "kuluu")]["cpu"] * math.exp(-max(0.0, now - entry.get("at", 0)) / LOAD_AVERAGE_S)
+    return sum(COST[entry.get("kind", "kuluu")]["cpu"] * math.exp(-max(0.0, now - entry.get("at", 0)) / RAMP_S)
                for entry in records)
 
 
 def load_room(state):
-    """Cores of load left under the limit, after the load now and the pending launches."""
+    """Cores of load left under the limit, after the load now and the pending launches. Used without counters."""
     return state["load_limit"] * state["cpus"] - state["load1"] - state.get("pending_load", 0.0)
 
 
-def over_ceiling(state):
-    """True when the 1-minute load is above the ceiling, where idle samples no longer admit launches."""
-    return state["load1"] > state.get("load_ceiling", 2.0) * state["cpus"]
-
-
 def idle_room(state):
-    """Idle cores left above the reserve after the pending launches; 0 without a CPU sample or over the ceiling."""
-    idle = state.get("idle_cores")
-    if idle is None or over_ceiling(state):
-        return 0.0
-    return idle - state.get("pending_load", 0.0) - state.get("idle_reserve", 2.0)
+    """Idle cores left above the reserve after the pending launches."""
+    return state["idle_cores"] - state.get("pending_load", 0.0) - state.get("idle_reserve", 2.0)
 
 
 def cpu_room(state):
-    """Cores a new client may take: under the load limit, or idle by direct sample when the load reads high."""
-    return max(load_room(state), idle_room(state))
+    """Cores a new client may take: idle by the counters, or under the load limit when the host has no counters."""
+    return load_room(state) if state.get("idle_cores") is None else idle_room(state)
 
 
-def idle_reason(state):
-    """Why the idle samples did not admit a launch."""
-    if over_ceiling(state):
-        return f"it is above the ceiling {state.get('load_ceiling', 2.0) * state['cpus']:g}"
-    idle = state.get("idle_cores")
-    return "no CPU sample" if idle is None else f"only {idle:g} cores are idle"
+def cpu_rule(state):
+    return "load" if state.get("idle_cores") is None else "idle"
+
+
+def cpu_shortfall(state, cost):
+    """Why `cost` more cores do not fit now."""
+    pending = state.get("pending_load", 0.0)
+    if state.get("idle_cores") is None:
+        return (f"no CPU counters, and load {state['load1']} plus {pending + cost:.2f} for this and recent launches "
+                f"exceeds {state['load_limit'] * state['cpus']:g} ({state['load_limit']:g} per CPU on {state['cpus']} CPUs)")
+    return (f"only {state['idle_cores']:g} cores are idle, less than {pending + cost:.2f} for this and recent launches "
+            f"plus the {state.get('idle_reserve', 2.0):g}-core reserve")
 
 
 def finishes_pair(state, kind, actor):
@@ -273,20 +347,16 @@ def finishes_pair(state, kind, actor):
 def decision(state, kind, actor=""):
     """Return (refusal, rule): why a client of `kind` does not fit now, or None and the rule that admits it.
 
-    The rule is "load" (under the load limit), "idle" (idle cores by sample), or "pair" (finishes a pair).
+    The rule is "idle" (idle cores by the counters), "load" (under the load limit, without counters),
+    or "pair" (finishes a pair).
     """
     cost = COST[kind]
-    if cost["cpu"] <= load_room(state) + 1e-9:
-        rule = "load"
-    elif cost["cpu"] <= idle_room(state) + 1e-9:
-        rule = "idle"
+    if cost["cpu"] <= cpu_room(state) + 1e-9:
+        rule = cpu_rule(state)
     elif finishes_pair(state, kind, actor):
         rule = "pair"
     else:
-        pending = state.get("pending_load", 0.0)
-        return (f"load {state['load1']} plus {pending + cost['cpu']:.2f} for this and recent launches exceeds "
-                f"{state['load_limit'] * state['cpus']:g} ({state['load_limit']:g} per CPU on {state['cpus']} CPUs), "
-                f"and {idle_reason(state)}"), None
+        return cpu_shortfall(state, cost["cpu"]), None
     memory = state["available_mb"]
     if memory is not None and memory - cost["memory_mb"] < state["reserve_mb"]:
         return (f"available memory {memory} MB minus {cost['memory_mb']} MB is below the "
@@ -303,14 +373,14 @@ def build_refusal(state):
     """Why a compilation should wait, or None when the host has a core of room under the limit or idle."""
     if BUILD_CPU <= cpu_room(state) + 1e-9:
         return None
-    return (f"load {state['load1']} plus {state.get('pending_load', 0.0):.2f} from recent launches leaves less than "
-            f"{BUILD_CPU:g} core under {state['load_limit'] * state['cpus']:g}, and {idle_reason(state)}")
+    return f"less than {BUILD_CPU:g} core of room: {cpu_shortfall(state, 0.0)}"
 
 
 def log_admission(directory, record, state, rule):
     """Append one admission with the rule and the readings behind it. A failed write never blocks a launch."""
     entry = {**record, "rule": rule, "load1": state["load1"], "pending_load": state.get("pending_load"),
-             "idle_cores": state.get("idle_cores"), "clients": state["clients"]}
+             "idle_cores": state.get("idle_cores"), "idle_detail": state.get("idle_detail"),
+             "clients": state["clients"]}
     try:
         with open(directory / ADMISSIONS, "a", encoding="utf-8") as log:
             log.write(json.dumps(entry) + "\n")
@@ -319,7 +389,7 @@ def log_admission(directory, record, state, rule):
 
 
 def paired_slots(state):
-    """Paired workers (one Kuluu and one reference client) that fit under the load limit and in memory."""
+    """Paired workers (one Kuluu and one reference client) that fit in the idle cores and in memory."""
     pair_cpu = COST["kuluu"]["cpu"] + COST["reference"]["cpu"]
     by_load = int((cpu_room(state) + 1e-9) // pair_cpu)
     if state["available_mb"] is None:
@@ -411,12 +481,14 @@ def summary(state):
     pending = state.get("pending_load", 0.0)
     recent = f" plus {pending:g} from recent launches" if pending >= 0.05 else ""
     idle = state.get("idle_cores")
-    sampled = "" if idle is None else f", {idle:g} cores idle by sample"
-    if over_ceiling(state):
-        sampled += f", above the ceiling {state['load_ceiling'] * state['cpus']:g}"
+    if idle is None:
+        cpu = f"no CPU counters, load limit {state['load_limit'] * state['cpus']:g}"
+    else:
+        windows = ", ".join(f"{name} {cores:g}" for name, cores in (state.get("idle_detail") or {}).items())
+        cpu = f"{idle:g} cores idle" + (f" ({windows})" if windows else "")
+        cpu += f", reserve {state.get('idle_reserve', 2.0):g}"
     return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients; "
-            f"load {state['load1']}{recent} on {state['cpus']} CPUs "
-            f"(limit {state['load_limit'] * state['cpus']:g}{sampled}); available memory {memory} "
+            f"load {state['load1']}{recent} on {state['cpus']} CPUs ({cpu}); available memory {memory} "
             f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s).")
 
 

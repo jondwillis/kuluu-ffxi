@@ -253,25 +253,26 @@ Compare variants in alternating runs of one binary. Baseline CPU on one scene ca
 ### Host capacity
 
 `scripts/run-client.py` and `scripts/run-reference.py` call `scripts/host_capacity.py` before they start a client.
-The gate reads the host's load and free memory. It has no fixed client count.
+The gate reads the host's idle cores and free memory. It has no fixed client count.
 A launch waits while either of these holds:
 
-- The expected load is above `KULUU_LOAD_LIMIT` per CPU, which defaults to 1.0.
-  The expected load is the 1-minute load, plus this client, plus recent launches that the load does not show yet.
-  A Kuluu client counts as 1.3 cores and a reference client as 0.25.
-  The load average can read far above the CPU use. Over the limit, the gate samples the CPUs twice for two seconds each.
-  It admits the launch if `KULUU_IDLE_RESERVE` cores (default 2) stay idle after it in both samples.
-  Above `KULUU_LOAD_CEILING` per CPU (default 2.0), the samples admit nothing.
+- Fewer than `KULUU_IDLE_RESERVE` cores (default 2) would stay idle after this client and recent launches.
+  A Kuluu client counts as 1.3 cores and a reference client as 0.25. Recent launches fade out over about a minute.
+  Idle cores come from the kernel's CPU tick counters, not the load average.
+  On the MacBook the load reads 20 or more while 6–7 of 10 cores are idle.
+  The gate takes the lowest idle share of two 2-second samples and of the last minute.
+  It keeps counter snapshots in `cpu-ticks.history` beside the launch records. Recent snapshots replace fresh samples.
+  Without counters it falls back to the 1-minute load and `KULUU_LOAD_LIMIT` per CPU (default 1.0).
 - Available memory after the launch would fall below `KULUU_MEMORY_RESERVE_MB`, which defaults to 1536.
 
 A waiting launch prints a `host capacity:` line each minute. After `KULUU_CAPACITY_WAIT` seconds (default 900) it exits 75.
-An actor (`BEADS_ACTOR`) that runs one client may start one client of the other kind above the load limit, to finish its pair.
+An actor (`BEADS_ACTOR`) that runs one client may start one client of the other kind without idle room, to finish its pair.
 A second client of the same kind gets no exemption. Shut down the old Kuluu client before you relaunch it.
 Each admission prints the rule that admitted it and appends it to `admissions.jsonl` beside the launch records.
 `scripts/cargo.py` compilations wait the same way for one core of room before they take a build slot.
 After `KULUU_CAPACITY_WAIT` they build with one job. Test binaries get `RUST_TEST_THREADS` equal to the job count.
 Set `KULUU_CAPACITY=off` only for a measured reason, and record it in the Bead.
-Tune the load limit per host in its environment. Record the host and the settings with CPU or timing measurements.
+Tune the idle reserve per host in its environment. Record the host and the settings with CPU or timing measurements.
 The gate does not keep the host quiet. Builds and other sessions still run, so check frame pacing in a timing trial before you trust it.
 
 ## Shut down owned clients
