@@ -12,8 +12,9 @@ use kuluu_render::hud::dialog::RawEventFrameDiagnosticsPlugin;
 
 use super::{
     camera_trace, debug_heights, dev_diagnostics, entity_list_hud,
-    frame_capture::FrameSequenceCapturePlugin, key_drive::KeyDrivePlugin, particle_census,
-    perf_hud, screenshot, target_list_hud, AppPhase,
+    frame_capture::FrameSequenceCapturePlugin, key_drive::KeyDrivePlugin,
+    motion_trace::MotionTracePlugin, particle_census, perf_hud, screenshot, target_list_hud,
+    AppPhase,
 };
 
 /// Every diagnostics plugin. Disable members to omit their instrumentation.
@@ -31,6 +32,7 @@ impl PluginGroup for ClientDiagnosticsPlugins {
             .add(HudDiagnosticsPlugin::new(OnEnter(AppPhase::InGame)))
             .add(CameraTracePlugin)
             .add(CaptureFacilitiesPlugin)
+            .add(MotionTracePlugin)
             .add(FrameSequenceCapturePlugin::from_environment())
             .add(KeyDrivePlugin::from_environment())
             .add(RawEventFrameDiagnosticsPlugin)
@@ -343,6 +345,7 @@ mod tests {
         assert!(without_dev_hud.enabled::<DeveloperOverlaysPlugin>());
         assert!(all.enabled::<CameraTracePlugin>());
         assert!(all.enabled::<CaptureFacilitiesPlugin>());
+        assert!(all.enabled::<MotionTracePlugin>());
         assert!(all.enabled::<FrameSequenceCapturePlugin>());
         assert!(all.enabled::<KeyDrivePlugin>());
         assert!(!all.enabled::<RawEventFrameDiagnosticsPlugin>());

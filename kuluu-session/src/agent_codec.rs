@@ -112,6 +112,39 @@ async fn particle_census(
     }
 }
 
+/// Apply one `motion_trace` op to the shared recorder. The window host fills
+/// the recorder, so this never waits for a frame.
+fn motion_trace(
+    cmd: &AgentCommand,
+    debug_ctrl: Option<&crate::debug_control::SharedDebugControl>,
+) -> Option<serde_json::Value> {
+    let AgentCommand::MotionTrace {
+        op,
+        ids,
+        capacity,
+        keep,
+    } = cmd
+    else {
+        return None;
+    };
+    let error = |message: &str| {
+        serde_json::to_value(AgentEvent::Error {
+            message: message.into(),
+        })
+    };
+    let reply = match debug_ctrl.map(|ctrl| ctrl.lock()) {
+        None => error("motion_trace needs the window host (FFXI_AGENT_LISTEN)"),
+        Some(Err(_)) => error("motion_trace: debug control lock poisoned"),
+        Some(Ok(mut ctrl)) => {
+            serde_json::to_value(
+                ctrl.motion_trace()
+                    .apply(*op, ids.clone(), *capacity, *keep),
+            )
+        }
+    };
+    Some(reply.unwrap_or_default())
+}
+
 async fn read_commands<R, W>(
     reader: R,
     cmd_tx: mpsc::Sender<AgentCommand>,
@@ -133,6 +166,11 @@ where
             Ok(cmd) => {
                 if let AgentCommand::ParticleCensus { id } = &cmd {
                     let reply = particle_census(id.as_deref(), debug_ctrl.as_ref()).await;
+                    let mut w = writer.lock().await;
+                    emit_json(&mut *w, &reply).await?;
+                    continue;
+                }
+                if let Some(reply) = motion_trace(&cmd, debug_ctrl.as_ref()) {
                     let mut w = writer.lock().await;
                     emit_json(&mut *w, &reply).await?;
                     continue;
@@ -434,6 +472,57 @@ mod tests {
         assert!(reply["message"]
             .as_str()
             .is_some_and(|m| m.contains("window host")));
+    }
+
+    #[tokio::test]
+    async fn motion_trace_reads_what_the_window_host_pushed() {
+        use crate::motion_trace::{MotionTraceActor, MotionTraceLayer, MotionTraceSample};
+        let ctrl = crate::debug_control::DebugControl::new_shared();
+        let start = census_round_trip(
+            "{\"cmd\":\"motion_trace\",\"op\":\"start\",\"ids\":[17]}\n",
+            Some(Arc::clone(&ctrl)),
+        )
+        .await;
+        assert_eq!(start["type"], "motion_trace");
+        assert_eq!(start["active"], true);
+        assert_eq!(start["ids"][0], 17);
+        ctrl.lock().unwrap().motion_trace().push(MotionTraceSample {
+            host_s: 1.5,
+            frame: 90,
+            actors: vec![MotionTraceActor {
+                id: 17,
+                stage: None,
+                layers: vec![MotionTraceLayer {
+                    slot: 1,
+                    clip: "aa01".into(),
+                    frame: 4.0,
+                    extent: 10.0,
+                    custom_extent: false,
+                    loops_completed: 2,
+                    loop_limit: None,
+                    finished: false,
+                    blending: false,
+                }],
+            }],
+        });
+        let read = census_round_trip(
+            "{\"cmd\":\"motion_trace\",\"op\":\"read\"}\n",
+            Some(Arc::clone(&ctrl)),
+        )
+        .await;
+        assert_eq!(read["samples"][0]["frame"], 90);
+        let layer = &read["samples"][0]["actors"][0]["layers"][0];
+        assert_eq!(layer["loops_completed"], 2);
+        let clock =
+            census_round_trip("{\"cmd\":\"motion_trace\",\"op\":\"clock\"}\n", Some(ctrl)).await;
+        assert!(clock["host_s"].as_f64().is_some());
+        assert_eq!(clock["samples"].as_array().map(Vec::len), Some(0));
+    }
+
+    #[tokio::test]
+    async fn motion_trace_without_a_window_host_is_an_error_event() {
+        let reply = census_round_trip("{\"cmd\":\"motion_trace\",\"op\":\"clock\"}\n", None).await;
+        assert_eq!(reply["type"], "error");
     }
 
     #[tokio::test]

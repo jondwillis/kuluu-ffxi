@@ -23,6 +23,7 @@ pub struct DebugControl {
     census_seq: u64,
     census_filter: Option<[u8; 4]>,
     census_reply: Option<ParticleCensusReply>,
+    motion_trace: crate::motion_trace::MotionTraceRecorder,
 }
 
 /// The window host's answer to one `particle_census` socket command.
@@ -132,6 +133,11 @@ impl DebugControl {
         if reply.seq == self.census_seq {
             self.census_reply = Some(reply);
         }
+    }
+
+    /// The `motion_trace` buffer. The window host pushes samples and the socket decoder reads them.
+    pub fn motion_trace(&mut self) -> &mut crate::motion_trace::MotionTraceRecorder {
+        &mut self.motion_trace
     }
 
     /// Take the answer to request `seq`, once the window host has posted it.

@@ -25,6 +25,7 @@ pub mod local_menu;
 pub mod lobby_client;
 pub mod lobby_wire;
 pub mod map_client;
+pub mod motion_trace;
 pub mod net_health;
 pub mod pol_inhouse;
 pub mod reactor;

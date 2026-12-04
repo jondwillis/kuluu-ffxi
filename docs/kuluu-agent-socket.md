@@ -77,6 +77,7 @@ Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
 | `emote` | `emote_id`,`mode`,`param`,`target_id`,`target_index` (last two may be null) | see source |
 | `screenshot` | `path` (default null) | `{"cmd":"screenshot","path":"/tmp/f.png"}` |
 | `particle_census` | `id` (default null) | `{"cmd":"particle_census","id":"wata"}` |
+| `motion_trace` | `op` (`start`, `read`, `stop`, `clock`); `ids`, `capacity`, `keep` optional | `{"cmd":"motion_trace","op":"start","ids":[17203367]}` |
 | `disconnect` | none | `{"cmd":"disconnect"}` |
 
 Other commands exist for shops, auction house, bazaar, linkshell, fishing, delivery box, mog house, config flags and search.
@@ -110,6 +111,29 @@ The window host answers on its next frame with one line:
 - Kuluu loads one copy of a zone generator that the DAT holds twice. The reference runs both.
 - Without the window host, or with no answer in 3 s, the reply is an `error` event.
 - The reference counterpart is `scripts/reference_particle_census.py`. See the reference-client skill.
+
+### Motion trace
+
+`motion_trace` records each traced actor's motion playback once per frame, after the pose update. It changes nothing.
+The decoder answers at once with one `{"type":"motion_trace",...}` line; it does not wait for a frame.
+
+- `start` clears the buffer and records the server ids in `ids`, or every actor. `capacity` defaults to 4096 samples.
+- `read` returns the buffered samples and drains them. Add `"keep":true` to leave them.
+- `stop` ends recording. Buffered samples stay readable.
+- `clock` returns only `host_s`, the host monotonic clock that stamps every sample.
+
+```json
+{"type":"motion_trace","op":"read","host_s":812.4,"active":true,"ids":[17203367],"capacity":4096,"dropped":0,
+ "samples":[{"host_s":812.38,"frame":48711,"actors":[{"id":17203367,
+  "stage":{"clip":"aa1?","loop_limit":1,"unlimited":false},
+  "layers":[{"slot":1,"clip":"aa11","frame":12.5,"extent":93.0,"custom_extent":false,
+   "loops_completed":0,"loop_limit":1,"finished":false,"blending":true}]}]}]}
+```
+
+- `layers` has the newest clip in each occupied coordinator slot. `extent` is the frame where `frame` wraps or completes.
+- `stage` is the completion motion that a routine Motion stage started, or null.
+- A full buffer drops its oldest sample and counts it in `dropped`.
+- `scripts/motion_trace.py kuluu` reads it into the shared trace shape. `scripts/motion_trace.py reference` is the reference counterpart.
 
 ## Key-drive commands
 
@@ -191,5 +215,5 @@ Use Minimum graphics at 30 FPS for UI checks. See the verify skill.
 ## Known limits
 
 - Tab target cycling picks the nearest entity, often another player. Use `action` with an id.
-- Agent `screenshot`, `particle_census` and `debug_*` commands need the window host. Prefer key-drive for capture.
+- Agent `screenshot`, `particle_census`, `motion_trace` and `debug_*` commands need the window host. Prefer key-drive for capture.
 - Commands sent while the agent is paused are dropped without a reply.
