@@ -29429,6 +29429,44 @@
    "reason": "Neither client team-colours the minimap PC dot; checked at 2.4 and 8 yalms (survey-5ef9-w11)."
   },
   {
+   "family": "nameplate",
+   "scenario": "Ballista team glyph on a remote plate for codes 0x22..0x27",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w6.json; artifacts/ohhb-w6/ (git-ignored)",
+   "identity": "november",
+   "reason": "Injected 0x00D allegiance 0x22..0x27 (local lock server, synthetic provider): the plate glyph colour is red for 0x22 0x24 0x26 and blue for 0x23 0x25 0x27 in both clients. Reference shows it after 0.3 to 0.9 s, Kuluu at once; the lag is inside the tolerance and not scored (survey-a0a0-w6)."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Ballista codes 0x29..0x2B draw no glyph on a remote plate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w6.json; artifacts/ohhb-w6/ (git-ignored)",
+   "identity": "november",
+   "reason": "Neither client draws a plate glyph for injected allegiance 0x29, 0x2A or 0x2B (survey-a0a0-w6)."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Injected team code recolours the plate name, Target window name and header icon (0x22..0x27)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.25",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w6.json; artifacts/ohhb-w6/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference recolours the plate name and the Target window name to the team colour and draws a header icon after a 0x00D allegiance update; Kuluu draws the plate glyph but leaves both names white and draws no header icon (survey-a0a0-w6). Real !setallegiance 2..6 already matched, so only the 0x00D update path differs."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Allegiance 8 and 9 marker glyph on the plate and the Target window header",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.26",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w6.json; artifacts/ohhb-w6/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a small crossed-weapon glyph before the plate name and at the right of the Target header for injected allegiance 8 and 9; Kuluu draws nothing on either (survey-a0a0-w6)."
+  },
+  {
    "family": "world-render",
    "scenario": "North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space",
    "status": "different",

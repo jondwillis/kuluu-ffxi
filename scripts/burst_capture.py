@@ -12,12 +12,19 @@ the reference (control `chat_send`) and then to Kuluu (agent `chat` command). It
 the line on each side to keep injected state alive when the server overwrites it.
 Output: the capture_windows.py files plus DIR/burst.json with the send stamps and, per window,
 the frames from 0.5 s before to `--window` seconds after the first send. Offsets are frame t_mono minus that side's send stamp.
+`--kuluu-keydrive PORT` also runs capture_keydrive.py on the Kuluu FFXI_KEY_DRIVE port from the same
+moment and reports it as window `keydrive` (same t_mono clock, 10 to 16 fps). Every window gets a
+`freshness` entry: frames are hashed, and `stale` is true when the frames after the send are
+byte-identical while the frame rate looks normal. ScreenCaptureKit can freeze a Kuluu window after an
+in-session zone change, so a high fps alone does not prove fresh content.
 The helper is stopped and no process stays behind, also on error.
 """
-import argparse, json, os, signal, socket, subprocess, sys, time
+import argparse, hashlib, json, os, signal, socket, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAPTURE = os.path.join(HERE, "capture_windows.py")
+KEYDRIVE = os.path.join(HERE, "capture_keydrive.py")
+KEYDRIVE_LABEL = "keydrive"
 
 
 def first_frame_ready(out, labels):
@@ -52,6 +59,34 @@ def analyze(frames, stamp, before=0.5, after=3.0):
             "frames": near}
 
 
+def file_digest(path):
+    """SHA-1 of a frame file, or None when it is missing."""
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha1(f.read()).hexdigest()
+    except OSError:
+        return None
+
+
+def freshness(frames, directory, min_frames=4, min_fps=5.0, digest=file_digest):
+    """Content-change summary of the post-send frames in `frames` (each with `file` and `offset_s`).
+
+    Counts a change whenever a frame hash differs from the previous one. `effective_fps` is
+    changes per second over the post-send span. `stale` is true when at least `min_frames` frames
+    arrived at `min_fps` or more but none differs from the first, the frozen-surface signature.
+    A static scene gives the same result, so compare with another source before blaming the capture.
+    """
+    post = [f for f in frames if f.get("offset_s", 0) >= 0]
+    hashes = [digest(os.path.join(directory, f["file"])) for f in post]
+    known = [(f, h) for f, h in zip(post, hashes) if h]
+    changes = sum(1 for (_, a), (_, b) in zip(known, known[1:]) if a != b)
+    span = known[-1][0]["offset_s"] - known[0][0]["offset_s"] if len(known) > 1 else 0
+    nominal = (len(known) - 1) / span if span > 0 else 0
+    return {"hashed": len(known), "unique": len(set(h for _, h in known)), "changes": changes,
+            "effective_fps": changes / span if span > 0 else 0,
+            "stale": len(known) >= min_frames and nominal >= min_fps and changes == 0}
+
+
 def ref_send(port, line):
     """Run `line` through the reference control `chat_send`; returns the reply."""
     with socket.create_connection(("127.0.0.1", port), timeout=10) as s:
@@ -83,6 +118,7 @@ def run(args):
            "--scale", str(args.scale), *targets]
     os.makedirs(args.out, exist_ok=True)
     proc = subprocess.Popen(cmd)
+    kd = None
     sends = []
     try:
         deadline = time.monotonic() + args.ready_timeout
@@ -90,26 +126,39 @@ def run(args):
             if proc.poll() is not None or time.monotonic() > deadline:
                 sys.exit("capture did not produce a first frame for every window")
             time.sleep(0.05)
+        if args.kuluu_keydrive:
+            kd_seconds = args.lead + args.window + 1.0
+            kd = subprocess.Popen([sys.executable, KEYDRIVE, "--port", str(args.kuluu_keydrive),
+                                   "--out", os.path.join(args.out, KEYDRIVE_LABEL), "--fps", str(args.keydrive_fps),
+                                   "--seconds", str(kd_seconds)])
         time.sleep(args.lead)
         t0 = time.monotonic()
         for off in send_schedule(0.0, args.resend_every, args.resend_count):
             time.sleep(max(0.0, t0 + off - time.monotonic()))
+            kul_line = args.kuluu_line or args.line
             for side, fn in (("ref", lambda: ref_send(args.ref_port, args.line)),
-                             ("kuluu", lambda: kuluu_send(args.agent_socket, args.line))):
+                             ("kuluu", lambda: kuluu_send(args.agent_socket, kul_line))):
                 if not (args.ref if side == "ref" else args.kuluu):
                     continue
                 stamp = time.monotonic()
                 fn()
-                sends.append({"side": side, "send_mono": stamp, "done_mono": time.monotonic(), "line": args.line})
+                sends.append({"side": side, "send_mono": stamp, "done_mono": time.monotonic(), "line": args.line if side == "ref" else kul_line})
         proc.wait(timeout=max(1.0, args.seconds + 20))
+        if kd:
+            kd.wait(timeout=60)
     finally:
+        if kd and kd.poll() is None:
+            kd.kill()
         if proc.poll() is None:
             proc.send_signal(signal.SIGINT)
             try:
                 proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 proc.kill()
-    return sends, {"ref": ref_label, "kuluu": kul_label}
+    labels = {"ref": ref_label, "kuluu": kul_label}
+    if args.kuluu_keydrive:
+        labels["keydrive"] = KEYDRIVE_LABEL
+    return sends, labels
 
 
 def write_report(out, sends, labels, window):
@@ -117,9 +166,22 @@ def write_report(out, sends, labels, window):
         cap = json.load(f)
     report = {"sends": sends, "window_s": window, "windows": {}}
     for side, label in labels.items():
-        firsts = [s["send_mono"] for s in sends if s["side"] == side]
-        if label and firsts and label in cap["captures"]:
-            report["windows"][label] = analyze(cap["captures"][label]["frames"], firsts[0], 0.5, window)
+        firsts = [s["send_mono"] for s in sends if s["side"] == ("kuluu" if side == "keydrive" else side)]
+        if not (label and firsts):
+            continue
+        if side == "keydrive":
+            path = os.path.join(out, label, "timestamps.json")
+            if not os.path.exists(path):
+                continue
+            with open(path) as f:
+                frames = [x for x in json.load(f)["frames"] if x.get("t_file_mono") is not None]
+        elif label in cap["captures"]:
+            frames = cap["captures"][label]["frames"]
+        else:
+            continue
+        w = analyze(frames, firsts[0], 0.5, window)
+        w["freshness"] = freshness(w["frames"], os.path.join(out, label))
+        report["windows"][label] = w
     with open(os.path.join(out, "burst.json"), "w") as f:
         json.dump(report, f, indent=1)
     return report
@@ -133,6 +195,7 @@ def main(argv=None):
     ap.add_argument("--kuluu", help="label=spec window target of Kuluu, e.g. kul=pid:456")
     ap.add_argument("--agent-socket", help="Kuluu FFXI_AGENT_LISTEN Unix socket path you own")
     ap.add_argument("--line", required=True, help="GM line, e.g. '!inject synthetic/x.bin'")
+    ap.add_argument("--kuluu-line", help="line for Kuluu when it differs from --line (each side injects its own remote ids)")
     ap.add_argument("--seconds", type=float, default=6.0, help="capture length")
     ap.add_argument("--lead", type=float, default=1.0, help="seconds of capture before the send")
     ap.add_argument("--window", type=float, default=3.0, help="seconds after the send kept in burst.json")
@@ -141,6 +204,8 @@ def main(argv=None):
     ap.add_argument("--ready-timeout", type=float, default=90)
     ap.add_argument("--resend-every", type=float, default=0.0, help="repeat the line every S seconds")
     ap.add_argument("--resend-count", type=int, default=0, help="number of repeats")
+    ap.add_argument("--kuluu-keydrive", type=int, help="Kuluu FFXI_KEY_DRIVE port: also record a key-drive screenshot leg")
+    ap.add_argument("--keydrive-fps", type=float, default=30, help="requested key-drive rate; the client sets the real one")
     a = ap.parse_args(argv)
     if a.ref and a.ref_port is None or a.kuluu and not a.agent_socket:
         ap.error("--ref needs --ref-port and --kuluu needs --agent-socket")
@@ -149,8 +214,12 @@ def main(argv=None):
     sends, labels = run(a)
     rep = write_report(a.out, sends, labels, a.window)
     for label, w in rep["windows"].items():
+        fr = w["freshness"]
+        if fr["stale"]:
+            print(f"WARNING {label}: frames after the send are identical (stale surface); fps is not evidence")
         print(f'{label}: {w["frames_before"]} frames before, {w["frames_after"]} after, '
-              f'{w["after_fps"]:.1f} fps, max gap {w["max_gap_after_s"]*1000:.0f} ms')
+              f'{w["after_fps"]:.1f} fps, max gap {w["max_gap_after_s"]*1000:.0f} ms, '
+              f'{fr["effective_fps"]:.1f} changing fps, stale={fr["stale"]}')
     return 0
 
 

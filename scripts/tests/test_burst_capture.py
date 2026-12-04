@@ -78,6 +78,50 @@ class BurstCaptureTests(unittest.TestCase):
             u.close()
         self.assertEqual(got["k"], {"cmd": "chat", "kind": 0, "text": "!inject y"})
 
+    def _frames(self, d, contents):
+        out = []
+        for i, c in enumerate(contents):
+            Path(d, f"f{i}.jpg").write_bytes(c)
+            out.append({"file": f"f{i}.jpg", "t_mono": 100.0 + i / 30, "offset_s": i / 30})
+        return out
+
+    def test_freshness_flags_frozen_frames(self):
+        with tempfile.TemporaryDirectory() as d:
+            fr = bc.freshness(self._frames(d, [b"same"] * 30), d)
+        self.assertTrue(fr["stale"])
+        self.assertEqual((fr["unique"], fr["changes"]), (1, 0))
+
+    def test_freshness_fresh_frames(self):
+        with tempfile.TemporaryDirectory() as d:
+            fr = bc.freshness(self._frames(d, [bytes([i]) for i in range(30)]), d)
+        self.assertFalse(fr["stale"])
+        self.assertAlmostEqual(fr["effective_fps"], 30, delta=1.5)
+
+    def test_freshness_few_or_missing_frames_not_stale(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(bc.freshness(self._frames(d, [b"a"] * 2), d)["stale"])
+            frames = self._frames(d, [b"a"] * 10)
+            for f in frames:
+                os.remove(os.path.join(d, f["file"]))
+            fr = bc.freshness(frames, d)
+        self.assertEqual(fr["hashed"], 0)
+        self.assertFalse(fr["stale"])
+
+    def test_write_report_keydrive_leg(self):
+        with tempfile.TemporaryDirectory() as d:
+            json.dump({"captures": {"kul": {"frames": []}}}, open(f"{d}/capture.json", "w"))
+            os.makedirs(f"{d}/keydrive")
+            kd = []
+            for i in range(20):
+                Path(d, "keydrive", f"f{i}.png").write_bytes(bytes([i]))
+                kd.append({"file": f"f{i}.png", "t_mono": 101.0 + i / 12, "t_file_mono": 101.1 + i / 12})
+            kd.append({"file": "gone.png", "t_mono": 102.9, "t_file_mono": None})
+            json.dump({"frames": kd}, open(f"{d}/keydrive/timestamps.json", "w"))
+            rep = bc.write_report(d, [{"side": "kuluu", "send_mono": 101.0}],
+                                  {"ref": None, "kuluu": "kul", "keydrive": "keydrive"}, 3.0)
+        self.assertEqual(rep["windows"]["keydrive"]["frames_after"], 20)
+        self.assertFalse(rep["windows"]["keydrive"]["freshness"]["stale"])
+
     def test_write_report(self):
         with tempfile.TemporaryDirectory() as d:
             json.dump({"captures": {"ref": {"frames": FRAMES}, "kul": {"frames": FRAMES}}}, open(f"{d}/capture.json", "w"))
