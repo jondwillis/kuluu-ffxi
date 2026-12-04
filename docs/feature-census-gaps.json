@@ -9588,7 +9588,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-04 survey-a0a0-w60 from 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. The catch or disposal and the shore state after end parameter 1 or 2 are the server's onEventFinish work; the overlay produces neither (leg G decode, docs/lock-bundle-43ya-legG-runsheet-20261204.md). Needs a server-side shim or an LSB script for the Flotsam actor before a paired trial.",
+   "state": "scored 2026-12-04 survey-a0a0-w80 (docs/lock-bundle-43ya-legH-paired-observations-survey-a0a0-w80-20261204.json): matched on synthetic provider onEventFinish overlay (not LSB-produced behaviour); both clients receive the same server output. Earlier: open: split 2026-12-04 survey-a0a0-w60 from 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. The catch or disposal and the shore state after end parameter 1 or 2 are the server's onEventFinish work; the overlay produces neither (leg G decode, docs/lock-bundle-43ya-legG-runsheet-20261204.md). Needs a server-side shim or an LSB script for the Flotsam actor before a paired trial.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no",
@@ -9597,8 +9597,10 @@
     "provider": "synthetic-provider (server-side script needed)",
     "client_contract": "Event 1065 ends with parameter 1 (Pick it up.) or 2 (Posthaste); the server then awards or discards and updates the shore."
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-f6s0.24.8.1",
+   "scorecard_rows": [
+    "activities: Mog Garden flotsam shore state after Pick it up. (end parameter 1): Obtained line, actor hidden",
+    "activities: Mog Garden flotsam shore state after Posthaste (end parameter 2): no Obtained line, actor hidden"
+   ],
    "residual_of": "activities: Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection"
   },
   {
@@ -9610,7 +9612,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-04 survey-a0a0-w77. Event 1005 choice 0 ends with 0 and the server awards the catch in onEventFinish; the overlay has no finish handler. Needs the onEventFinish overlay, then a paired Obtained line and net scene (docs/lock-bundle-43ya-legH-runsheet-20261204.md).",
+   "state": "scored 2026-12-04 survey-a0a0-w80 (docs/lock-bundle-43ya-legH-paired-observations-survey-a0a0-w80-20261204.json): matched on synthetic provider onEventFinish overlay (not LSB-produced behaviour); both clients receive the same server output. Earlier: open: split 2026-12-04 survey-a0a0-w77. Event 1005 choice 0 ends with 0 and the server awards the catch in onEventFinish; the overlay has no finish handler. Needs the onEventFinish overlay, then a paired Obtained line and net scene (docs/lock-bundle-43ya-legH-runsheet-20261204.md).",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no",
@@ -9619,8 +9621,9 @@
     "provider": "synthetic-provider (server-side script needed)",
     "client_contract": "Event 1005 Yes ends with parameter 0; the server then awards a catch."
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-f6s0.24.8.1",
+   "scorecard_rows": [
+    "activities: Mog Garden coastal fishing net catch after Raise the net (synReward 4306, end parameter 0): net scene then Obtained line"
+   ],
    "residual_of": "activities: Mog Garden: collect a saltwater catch from the coastal fishing net"
   },
   {
