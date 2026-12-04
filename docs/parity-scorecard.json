@@ -31338,6 +31338,35 @@
    "reason_class": "needs-fix",
    "reason": "Reference: Enter on a chest at 2 yalms opens the friendly-target Commands menu (Magic, Abilities, Trust, Items); no Talk and no open. The Terminal Coffer (NPC) opens on Enter. Kuluu: agent Talk action on a chest gives the tier line. The fixture is the suspect (chests are mob-class with allegiance PLAYER). Hint lines 7994-8001, chest look change (gold, rainbow), mimic reveal and Ka-thwack could not run. Follow-up fixture Bead filed.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "scenario": "Motion stage clip mode and loop count: injected NPC walk clip on direction change (wlk0 second half, loop limit 1)",
+   "status": "different",
+   "bead": "kuluu-next-1wdz",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays wlk0 with clip_mode second_half and loop limit 1 on each dir change; Kuluu plays idl0 only."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "scenario": "Motion stage loop count: idle eye blink layer (eye3, loop limit 1)",
+   "status": "different",
+   "bead": "kuluu-next-ji98",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts eye3 with loop limit 1 about every 3 to 4 s; Kuluu has no eye3 layer."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "scenario": "Motion stage loop count: idle clip loops without limit (idl0 period about 2 s)",
+   "status": "matched",
+   "bead": "kuluu-next-4kep",
+   "notes": "Both clients loop idl0 with no limit about every 2 s (reference 1.95 s, Kuluu 2.0 s); frame units differ (24 vs 60 extent) but the period agrees."
   }
  ]
 }
