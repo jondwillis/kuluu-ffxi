@@ -1,0 +1,29 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w61",
+  "bead": "kuluu-next-f6s0.21.4",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local server slot 0 (ports 57431,57430,57001), MacBookPro",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54761, c2s tap reference_packet_tap.py install --direction c2s --ids 0x05B --payload",
+  "kuluu": "target/debug/kuluu saved graphics profile, RUST_LOG=warn,map_packet=trace KULUU_TRACE_OUT_IDS=0x05B, hidden window",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), coordinator-moogle-talk-404 synPreset 3 (p0 3277573: 50 plaudits, p2 1966120 Limit 40 Gold 30, p3 10, p6 7)"
+ },
+ "results": {
+  "L0": "Personal Rewards: (50 pl.), Limit 40+, Gold 30+, Silver 10+: same. Limit list is available (no unav.): 500 exemplar points, 500 EXP, 3 job points, Old case +1, Back: same rows.",
+  "update_bits": "Selecting a row sends c2s 0x5B with update flag (word at +12 = 0x0001c9): exemplar option 2, EXP option 1, job points option 4. Reference and Kuluu bytes identical apart from sequence (ref 5b0a..c9900f01 02000000 c9000100 f9009401; EXP 01000000; JP 04000000). Older note EXP 3 and the static prediction 3/2/1/4 are wrong: exemplar 2, EXP 1, job points 4.",
+  "finish_bits": "Reference Yes sends finish 0x5B option = row | Limit tier 1<<6 | 1<<16: exemplar 0x00010042, EXP 0x00010043, job points 0x00010044 (row 2, 3, 4). Kuluu EXP Yes sent 0x00010043 (same). Kuluu cancel (Escape) sends option 0x40000000 on a finish.",
+  "prompts": "Reference prompts: 'Receive 500 exemplar points?', 'Receive 500 EXP?' Yes./No. cursor No, preceded by chat lines 'The amount of exemplar points/experience points/job points you earn from plaudits will change.' and a pink 'Receiving this reward will render you unable to receive another reward from this category.' Kuluu EXP and job prompts match (cursor No, text substituted; chat lines white). Kuluu exemplar prompt shows raw 'Receive {Num}' / 'exemplar points?' / '{Selection}Yes.' with cursor on Yes, and its Yes sent no finish packet and returned to the Limit list."
+ },
+ "differences": [
+  "Exemplar claim prompt in Kuluu: raw {Num}/{Selection} placeholders, cursor Yes, Yes sends no 0x5B finish. needs-fix, Bead kuluu-next-f6s0.21.4.6.",
+  "Chat colour: reference prints the category line in pink; Kuluu white. Same family as the item-name colour, Bead kuluu-next-f6s0.21.4.5.",
+  "Kuluu draws lists as a centred panel; reference bottom-left menu. Presentation, inside tolerance."
+ ],
+ "not_run": [
+  "Kuluu job points Yes finish (cursor left on No)",
+  "Reference and Kuluu Old case +1 row claim",
+  "deeds row (hidden by the script)"
+ ],
+ "frames": "build/w61 r_a..r_e4, k_a..k_y2 local not committed"
+}

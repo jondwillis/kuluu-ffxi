@@ -15,6 +15,7 @@
 -- Staged personal-rewards presets (kuluu-next-f6s0.21.4, layout decoded from the zone 249 event file):
 --   !exec player:setLocalVar('synPreset', 1)  30 plaudits; Limit 40+ (unavailable), Gold 30+, Silver 10+; nothing received
 --   !exec player:setLocalVar('synPreset', 2)  as 1 with the Silver tier already received (p1 bit 2)
+--   !exec player:setLocalVar('synPreset', 3)  50 plaudits, Limit 40+ available, Gold 30+, Silver 10+; nothing received
 --   !exec player:setLocalVar('synPreset', 0)  clear; back to the zero steps
 -- A preset makes every Talk start event 404 with the same parameters. synE and synP0..synP7 take priority.
 -- p0 = round | phase << 8 | plaudits << 16, p1 = received tier bits (0 Limit, 1 Gold, 2 Silver),
@@ -23,10 +24,11 @@
 ---@type TNpcEntity
 local entity = {}
 
--- 1966853 = 5 + 3 * 256 + 30 * 65536; 1966120 = 40 + 30 * 65536
+-- 1966853 = 5 + 3 * 256 + 30 * 65536; 3277573 = 5 + 3 * 256 + 50 * 65536; 1966120 = 40 + 30 * 65536
 local presets = {
     [1] = { 404, { 1966853, 0, 1966120, 10, 0, 0, 7, 0 } },
     [2] = { 404, { 1966853, 4, 1966120, 10, 0, 0, 7, 0 } },
+    [3] = { 404, { 3277573, 0, 1966120, 10, 0, 0, 7, 0 } },
 }
 
 local steps = {

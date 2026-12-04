@@ -22796,7 +22796,23 @@
    "residual_of": "quests-roe: Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows",
    "reachability": "synthetic-provider (event overlay): needs a synPreset 3 with plaudits at or above the Limit threshold (p0 bits 16-31 >= 40) so the exemplar, EXP and job point rows are claimable; launch Kuluu with KULUU_TRACE_OUT_IDS=0x05B to capture its c2s bytes.",
    "reason": "Claim each of exemplar, EXP and job point rows with Yes on both clients and compare the c2s 0x5B option bits (deeds 3, exemplar 2, EXP 1, job points 4 versus older note EXP 3); capture Kuluu's item-row 0x5B (reference 0x10085 Gold, 0x100c5 Silver).",
-   "state": "open: item-row option layout confirmed in the reference; update bit order not reachable with presets 1 and 2 (survey-a0a0-w57 2026-12-04)"
+   "state": "scored survey-a0a0-w61 2026-12-04 (local slot 0, docs/lock-bundle-ak76-paired-observations-20261204-w61.json): update bits exemplar 2, EXP 1, job points 4 and Kuluu c2s bytes identical; finish option row|1<<6|1<<16 (EXP matches); exemplar prompt defect Bead kuluu-next-f6s0.21.4.6",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout Limit-available personal rewards via Coordinator Moogle event 404 (synthetic): Limit list rows, update and finish c2s 0x5B option bits for exemplar, EXP and job point rows (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: Limit-available job point and Old case +1 Yes claim finish c2s 0x5B in Kuluu",
+   "basis": "Residual of 'Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes' (survey-a0a0-w61 2026-12-04): Kuluu job point and Old case +1 Yes finishes were not captured.",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes",
+   "reachability": "synthetic-provider (event overlay): fixture coordinator-moogle-talk-404 synPreset 3; launch Kuluu with RUST_LOG=warn,map_packet=trace KULUU_TRACE_OUT_IDS=0x05B; press Up to move the cursor to Yes before Enter.",
+   "reason": "Reference finish options are job points 0x00010044 (seen); capture the Old case +1 finish in the reference and both clients' job point and Old case Yes finishes. Exemplar needs Bead kuluu-next-f6s0.21.4.6 first.",
+   "state": "open"
   }
  ]
 }

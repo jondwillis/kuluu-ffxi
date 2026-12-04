@@ -34,6 +34,7 @@ Provenance: every row is Method "DAT bytecode and text read, not executed". The 
 | N1 | Limit list | same | `(unav.)`, EXP 400, exemplar 400, job points 3, Old case +1, Back |
 | N2 | Gold list, pick EXP and No, then Yes | same | amounts 300, 300, 2, item 9089; confirm `Receive 300 EXP?`; the Yes sends the update |
 | N3 | Silver list, item row | same | item 9168 x3 confirm 8426; then the Yes |
+| N5 | Preset 3 (p0 3277573: 50 plaudits, p2 1966120, p3 10, p6 7), open the Limit list | `synPreset` 3 | Limit available: exemplar 500, EXP 500, job points 3 or more, Old case +1 row; claim a row, read `xi.packets.last(true,0x5b)`. Kuluu: launch with `KULUU_TRACE_OUT_IDS=0x05B` |
 | N4 | Preset 2, open Silver list | `synPreset` 2 | Silver heading shows `(rcvd.)` and the claim refuses with 8420 |
 
 Not run: overall reward claim (paired, `kuluu-next-f6s0.27.32`), plaudit rankings, key-item and deed rows (hidden by the script).
@@ -44,4 +45,5 @@ Not run: overall reward claim (paired, `kuluu-next-f6s0.27.32`), plaudit ranking
 2. `local 1 place Surveythrr coordinator-moogle-talk-404` and the same for Surveythrn, both offline.
 3. Reference: `run-reference.py --reference-profile baseline --accept-agreement` with `--server-ports 57441,57440,57011`. Kuluu: `run-client.py --menu-profile baseline --graphics-profile saved` with `--server-ports 57441,57440,57011,57012`.
 4. `!exec GetNPCByID(17797321):setStatus(0)`, then `!exec player:setLocalVar('synPreset', 1)` on both. Talk. Run N0 to N3. For N4 set `synPreset` 2 and Talk again. Capture screenshots through the control port and key-drive. Read the option with `xi.packets.last(true,0x5b)` after each Yes.
-5. Cleanup: `!exec player:setLocalVar('synPreset', 0)`, stop clients by PID, `local 1 lock release`, release leases.
+5. N5: `!exec player:setLocalVar('synPreset', 3)` on both, Talk, Personal rewards, Limit. Pick each exemplar, EXP and job point row with Yes, then No, and compare option bits 0-5 (3, 2, 1, 4 predicted) and the Limit rows.
+6. Cleanup: `!exec player:setLocalVar('synPreset', 0)`, stop clients by PID, `local 1 lock release`, release leases.

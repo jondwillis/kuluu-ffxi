@@ -398,6 +398,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows an item description pane (name and text) above the list on item rows and prints the item name in green in the row, the prompt and the chat line; Kuluu prints white text and no description pane."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout Limit-available personal rewards via Coordinator Moogle event 404 (synthetic): Limit list rows, update and finish c2s 0x5B option bits for exemplar, EXP and job point rows (synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w61.json (survey-a0a0-w61, local server slot 0, synthetic provider (not LSB-produced behaviour), fixture coordinator-moogle-talk-404 synPreset 3, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu with KULUU_TRACE_OUT_IDS=0x05B); run sheet docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md; frames build/w61 local not committed",
+   "identity": "november",
+   "reason": "Limit list rows, prompts for EXP and job points, and c2s 0x5B update bits match (exemplar 2, EXP 1, job points 4) and EXP finish matches (0x00010043; reference exemplar 0x00010042, job points 0x00010044). Kuluu exemplar prompt shows raw {Num}/{Selection}, cursor Yes, and its Yes sends no finish. Category warning line is pink in the reference, white in Kuluu (Bead .5). Kuluu job point Yes finish not captured.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.4.6"
   }
  ]
 }

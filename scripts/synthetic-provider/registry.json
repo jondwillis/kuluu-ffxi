@@ -12851,7 +12851,7 @@
       "limits": "No claim state, plaudit ranking or reward. Reward amounts that need the parameter extension stay zero; a reply may be needed.",
       "probe_variant": "The phase-bit to Check or Receive wording map, the amount parameters of the overall-reward query and the result option are undecoded; every nonzero parameter is an arbitrary probe.",
       "staged_variant": {
-        "setter": "!exec player:setLocalVar('synPreset', 1) (all tiers unreceived) or 2 (Silver received); 0 clears. Then Talk.",
+        "setter": "!exec player:setLocalVar('synPreset', 1) (all tiers unreceived), 2 (Silver received) or 3 (50 plaudits, Limit 40 available, nothing received); 0 clears. Then Talk.",
         "start_params": "p0 1966853 (round 5, phase flags 3, 30 plaudits), p1 0 or 4, p2 1966120 (Limit 40, Gold 30), p3 10 (Silver), p6 7",
         "layout": "p0 bits 0-7 round, 8-10 phase, 16-31 plaudit total; p1 bits 0-5 received tier bits (0 Limit, 1 Gold, 2 Silver); p2 bits 0-15 Limit threshold, 16-31 Gold threshold; p3 bits 0-15 Silver threshold; p6 bit 1 shows the exemplar row, bit 2 the job point row. Decoded from the zone 249 event file ROM/21/58.DAT actor 17797321 event 404 (docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md).",
         "expected": "8416 Personal Rewards: (30 pl.), Limit 40+, Gold 30+, Silver 10+. Limit list marked unav.; Gold and Silver open lists with exemplar, EXP, job point and one item row each (Old case +1 for Limit); no deeds row."
