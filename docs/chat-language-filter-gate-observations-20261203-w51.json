@@ -1,0 +1,146 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-4ce9-w51",
+ "date": "2026-12-03",
+ "beads": [
+  "kuluu-next-vxne.51",
+  "kuluu-next-vxne.37",
+  "kuluu-next-vxne.9.4",
+  "kuluu-next-udw2"
+ ],
+ "question": "Why did survey-f8a8-w101 see '?????' for 'bitch' in shout and yell with Chat Language Filter ON, while survey-4ce9-w49 saw the same word unmasked on the pinned reference with the same game folder?",
+ "inputs": {
+  "host": "JonathaMini8044",
+  "server": "xi-trial (shared). No GM commands, no lock-server work.",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_profile": "launcher baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement), 1280x720, no texture or DAT overrides",
+  "game_folders": {
+   "with_dictionary": "artifacts/survey-f8a8/w101/pg/30261102_0 (the w101 and w49 folder). Its sibling PlayOnlineViewer/data/dic/vulgar2.dic has sha256 d0f945deb34902c76297bb237878933123e435333265a2c2491b5d7f22df4e69 (retail Viewer 1.18.00n).",
+   "baseline": "build/game-installs/30261102_0 (reference/baseline.json). It has no PlayOnlineViewer sibling, so no vulgar2.dic."
+  },
+  "reference_builds": {
+   "pin": "reference/xi-on-anything at 4cb22de1, clean tree; build/runtime.json commit 4cb22de1, version 0.2.40; executable sha256 6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "w101": "/Volumes/Kuluu/src/xi-ref-w101 at commit 34d136d (pin 4cb22de plus virtual-gamepad e6a08e3 and quit-source-log 34d136d) with an uncommitted change to runtime/portable/gamecore_files.c; build/runtime.json commit 34d136db; executable sha256 6766ce510f9206324443e64edab40163ef7256420780741b8e4b678cda2c9248 (built 2026-12-03 07:28, one minute after the source change)"
+  },
+  "kuluu_binary": "target/debug/kuluu sha256 b582b56758c32606.. (built 2026-12-03 17:48; repo HEAD 95174482 at launch), minimal-ui Reference Minimum, 15 FPS, isolated settings, KULUU_WINDOW_HIDDEN=1. Used as the sender, and as a receiver in one check.",
+  "characters": "reference Surveyfivr (17, acc sv5ref1114, accid 1014), Kuluu Surveyfivn (18, acc sv5nat1114, accid 1015), both in Bastok Mines (234) about 6 yalms apart",
+  "config": "Chat Language Filter read back with scripts/reference_readback.py --option 0x18 on every reference leg: value 0 (ON, the default). Option 0x18 = 0 is ON per docs/config-langfilter-autodisconnect-static-research-20261203.md.",
+  "sender_and_inputs": "Kuluu agent socket chat command, about 3.2 s apart, the same four lines per leg with the leg tag: kind 1 '<tag> shout bitch test', kind 1 '<tag> shout test fuck test', kind 1 '<tag> shout hello test' (control), kind 0 '<tag> say test fuck test'.",
+  "artifacts": "artifacts/survey-4ce9-w51/ (git-ignored): legA/legB/legC-chatlog.json (control chat_log), legA/legB/legC.png and *_chat.png crops, kuluu-recv.txt, refA/refB/refC.log, kuluu.log, before.sql and after.sql"
+ },
+ "source_evidence": {
+  "role": "Host platform-layer C read as evidence for this gate only; nothing copied into Kuluu.",
+  "pinned_host": "reference/xi-on-anything/runtime/portable/gamecore_files.c at 4cb22de1 (sha256 19c3f14d..9043): gamecore slot 362 (dictionary open, table offset 0x5a8) returns its argument unchanged and slot 363 (mask, offset 0x5ac) returns 0 and never writes the string. The section header names the filter as 'off (the retail default)'. So the plain pin can never mask, whatever the dictionary, Config value or channel.",
+  "w101_host": "The xi-ref-w101 working-tree diff is byte-identical to scripts/reference-patches/idle-activity-dic-mask.patch (diff sha256 ccd9e8680c56ceb30d9d6b4cf8a9072f05720f2fa13636f57efc6359dd849604, 332 changed lines, the kuluu-next-udw2 patch). It implements slot 1148 (idle activity) and slots 362/363 (decrypt vulgar2.dic, mask matched words with the mask byte). w101's identity line calls it 'idle patch 74bae67'; that patch also carries the profanity mask.",
+  "dictionary_path": "Slot 127 maps file id 0xc to data\\dic\\vulgar2.dic under the guest PlayOnlineViewer root. survey-8409-q traced a FindFirstFileA miss for that path on the baseline install.",
+  "game_side": "FFXiMain chooses whether to call the mask (Config option 0x18, chat mode class, game phase 0x60/0x70) per survey-485f-h11 (vxne.9.4 and vxne.9.5 comments). This run did not re-derive that path; it changed only the build and the game folder."
+ },
+ "observations": {
+  "A_pin_with_dictionary": {
+   "build": "pin",
+   "game_folder": "with_dictionary",
+   "filter": "ON (0x18 = 0)",
+   "reference_received": [
+    "mode 10 'Surveyfivn : w51A shout bitch test'",
+    "mode 10 'Surveyfivn : w51A shout test fuck test'",
+    "mode 10 'Surveyfivn : w51A shout hello test'",
+    "mode 9 'Surveyfivn : w51A say test fuck test'"
+   ],
+   "result": "No mask. Reproduces w49.",
+   "frame": "artifacts/survey-4ce9-w51/legA_chat.png"
+  },
+  "B_w101_with_dictionary": {
+   "build": "w101",
+   "game_folder": "with_dictionary",
+   "filter": "ON (0x18 = 0)",
+   "reference_received": [
+    "mode 10 'Surveyfivn : w51B shout ????? test'",
+    "mode 10 'Surveyfivn : w51B shout test ???? test'",
+    "mode 10 'Surveyfivn : w51B shout hello test'",
+    "mode 9 'Surveyfivn : w51B say test ???? test'"
+   ],
+   "result": "Body masked with one '?' per letter, sender intact, control line plain. Reproduces w101 and extends it to say.",
+   "frame": "artifacts/survey-4ce9-w51/legB_chat.png"
+  },
+  "C_w101_baseline_game": {
+   "build": "w101",
+   "game_folder": "baseline (no vulgar2.dic)",
+   "filter": "ON (0x18 = 0)",
+   "reference_received": [
+    "mode 10 'Surveyfivn : w51C shout bitch test'",
+    "mode 10 'Surveyfivn : w51C shout test fuck test'",
+    "mode 10 'Surveyfivn : w51C shout hello test'",
+    "mode 9 'Surveyfivn : w51C say test fuck test'"
+   ],
+   "result": "No mask. The patched host needs the dictionary file.",
+   "frame": "artifacts/survey-4ce9-w51/legC_chat.png"
+  },
+  "K_kuluu_receives": {
+   "setup": "During leg C the reference sent '/sh w51K shout test fuck test' with control chat_send.",
+   "kuluu_received": "agent chat_line channel shout, sender Surveyfivr, text 'w51K shout test fuck test' (unmasked)",
+   "result": "Kuluu applies no mask. This matches the w49 observation and the vxne.37 static contract. Kuluu's game folder (baseline) also has no vulgar2.dic."
+  },
+  "control_log_note": "Control chat_log text starts 'urveyfivn: ...' on every leg. The rendered frame shows 'Surveyfivn : ...', so the dropped first letter is a chat_log formatting artifact, not part of the mask."
+ },
+ "gate": {
+  "found": true,
+  "summary": "Two gates in series. (1) Reference host build: the plain pin stubs gamecore slots 362/363, so nothing is ever masked. Only a build with idle-activity-dic-mask.patch (udw2) runs the mask. (2) Dictionary file: the patched build masks only when data\\dic\\vulgar2.dic exists under the mapped PlayOnlineViewer root. The baseline game folder has none. Config option 0x18 was ON in all legs, and channel did not matter for say and shout.",
+  "explains_conflict": "w101 ran the patched build with the dictionary folder: gates 1 and 2 open, so masked. w49 ran the plain pin with the same dictionary folder: gate 1 closed, so unmasked. The word, sender class and channel were not the cause.",
+  "original_behaviour": "The original polcore 1.18.00n slots 362/363 mask (survey-485f-h11 static research and Unicorn emulation; udw2 compared the patch matcher with the original slots over 5456 strings with 0 differences). So the pinned stub is a reference defect, and the patched build is the fidelity reference for this feature.",
+  "remaining_unknown": [
+   "Game-side gate on option 0x18 OFF was not rerun here (survey-19ec-ud3 already recorded OFF plain on the patched build).",
+   "Yell (mode 11) was not rerun; Bastok Mines was used, and w101's yell result rests on the same patched build.",
+   "Whether retail ships the Viewer with vulgar2.dic in every install is not established; the local retail Viewer 1.18.00n has it."
+  ]
+ },
+ "proposed_rescoring": {
+  "note": "Proposals only. This worker did not edit docs/parity-scorecard.json or the census registers.",
+  "rows": [
+   {
+    "scenario": "Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept",
+    "current": "different, needs-fix (kuluu-next-vxne.37)",
+    "proposed": "different, needs-fix (unchanged)",
+    "reasoning": "The mask is reproduced on the pin plus idle-activity-dic-mask.patch with vulgar2.dic (leg B). That build reproduces the original polcore slots. Kuluu still shows the body unmasked (leg K). Add the gate to the row: reference build must carry the udw2 patch and a mounted vulgar2.dic; the plain pin never masks."
+   },
+   {
+    "scenario": "Chat Language Filter ON masks profanity in received chat bodies with the sender name intact",
+    "current": "different, needs-fix (kuluu-next-vxne.37)",
+    "proposed": "different, needs-fix (unchanged)",
+    "reasoning": "Its evidence already names the patched build and the dictionary namespace. Leg B confirms say and shout on a second build with the same patch. Add 'gate: udw2 host patch plus vulgar2.dic' to the row text."
+   },
+   {
+    "scenario": "Chat Language Filter ON masks a dictionary term in whole-line server messages (modes 13-16 and 28), unlike the unmasked mode 17",
+    "current": "different, needs-fix (kuluu-next-vxne.37)",
+    "proposed": "different, needs-fix (unchanged)",
+    "reasoning": "Recorded on the patched build with the dictionary namespace, so it is consistent with this gate. Not rerun here."
+   },
+   {
+    "scenario": "Chat Language Filter toggle changes only lines received afterwards",
+    "current": "missing, needs-fix (kuluu-next-vxne.37)",
+    "proposed": "missing, needs-fix (unchanged); name the build",
+    "reasoning": "Masking only happens on the patched build, so the retroactivity observation must come from that build. Record the build in the row."
+   },
+   {
+    "scenario": "Chat Language Filter ON masks a dictionary term in another player's search comment",
+    "current": "missing, needs-fix (kuluu-next-zdd.7.4)",
+    "proposed": "missing, needs-fix (unchanged); name the build",
+    "reasoning": "Same gate; the reference half needs the patched build and the dictionary."
+   },
+   {
+    "scenario": "Chat Language Filter ON leaves the tested English profanity unchanged",
+    "current": "matched (kuluu-next-vxne.9.4)",
+    "proposed": "different, intentional, reference-defect; or retire as superseded",
+    "reasoning": "This row records the plain pin, where slots 362/363 are stubs (and the 2026-11-28 run had no dictionary either). Leg A shows the stub keeps the pin unmasked even with the dictionary. The original client masks, so this pin behaviour is a translation-host defect, not the target. Kuluu should follow the original (the needs-fix rows above), so this row should not stay as a matched target."
+   },
+   {
+    "scenario": "Chat Language Filter OFF shows the profanity unchanged in say, tell, emote and linkshell",
+    "current": "matched (kuluu-next-vxne.9.4)",
+    "proposed": "matched (unchanged)",
+    "reasoning": "OFF is plain on every build, and Kuluu shows plain text. Not rerun here."
+   }
+  ],
+  "baseline_setting": "For any Chat Language Filter reference trial: launch --reference-root with a build that carries scripts/reference-patches/idle-activity-dic-mask.patch (for example /Volumes/Kuluu/src/xi-ref-w101 or /Users/jon/src/xi-ref-idlemask), and a --game folder whose sibling PlayOnlineViewer/data/dic holds vulgar2.dic d0f945de..4e69. The plain pin and the baseline game folder each disable the mask."
+ },
+ "restore": "No fixture was staged and no GM command was sent. Config values are launch-local. After both clients exited: no accounts_sessions rows for accid 1014 and 1015; chars 17 and 18 at the same zone and position. A full charid dump diff shows only login effects: char_effects, char_recast and chars timestamps, char_history chat counters, and char_flags.disconnecting for char 18 from a stale 1 to 0 after the clean logout. Each client was shut down with /shutdown and its PID exit confirmed before the leases were released."
+}
