@@ -71,6 +71,7 @@ python3 scripts/lease.py release --all                                # every le
 
 - `python3 scripts/host_capacity.py` shows clients, load, memory, and free paired-worker slots. The [verify skill](../../verify/SKILL.md#host-capacity) gives the limits.
 - `scripts/run-client.py` and `scripts/run-reference.py` wait for room, by default up to 15 min, then exit 75.
+- Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
 - `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
   It lowers job counts while clients run. Avoid concurrent builds during CPU or timing measurements.
 - Reuse a target with its `build:<path>` lease. Never rebuild a target while a client runs from it; launch with `scripts/run-client.py --executable`.
@@ -81,6 +82,25 @@ python3 scripts/lease.py release --all                                # every le
   The hourly hygiene job tiers idle artifacts when free space falls below the reserve. Mount Kuluu so it can.
   Run `python3 scripts/storage_hygiene.py --apply` to act at once.
   Preserve active sessions and evidence. Record the recovery and the next verification check in Beads.
+
+### Host reservations
+
+A reservation holds client slots for one worker actor, so its later launches do not queue. It is host-local.
+
+- Coordinator: `python3 scripts/host_capacity.py reserve --actor <actor> --pair --ttl 90m`. Use `--kind kuluu` or `--kind reference` for one client.
+  Exit 75 means no slot is free now. Dispatch non-client work. Put `<actor>` in the worker brief as its `BEADS_ACTOR`.
+- A reservation counts as busy cores and memory for every other actor, for `check`, and for the free-slot count.
+- The reserving actor's launches of the reserved kinds pass at once, with the `reserved` rule in `admissions.jsonl`.
+  A running client replaces its reserved kind, so nothing counts twice.
+- The reservation stays when the worker's clients exit, so it can relaunch between scenario groups.
+  It ends at `release` or when its TTL ends. A repeat `reserve` renews the TTL.
+  The coordinator sets `--ttl` above the expected worker run time.
+  Before a relaunch, the worker runs `BEADS_ACTOR=<actor> python3 scripts/host_capacity.py reserve --actor <actor> --pair` when the TTL may have passed.
+- Worker: prefix every launch, `check`, and `release` command with `BEADS_ACTOR=<actor>`. Admission matches the reservation to that variable.
+  Confirm the reservation with `host_capacity.py reservations`.
+- Worker: run `python3 scripts/host_capacity.py release --actor <actor>` at hand-back. Release does not stop clients.
+  Never stage a local server before your reservation exists or `host_capacity.py check` passes.
+- `host_capacity.py reservations [--json]` lists them. `host_capacity.py hook` lets a worker that names a reserved actor through at 0 slots.
 
 ## Pacing and limits
 
