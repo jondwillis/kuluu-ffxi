@@ -898,6 +898,15 @@
    "scenario": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
    "evidence": "docs/pol-stub-handle-paired-observations-w56-20261204.json ; artifacts/w56-pol/",
    "reason": "Reference shows 'Error code: POL-0001' after Yes. Kuluu is a direct LSB client with no PlayOnline content layer, so the state does not exist. Host-only boundary, as for the sign-in panel."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: world switch control on the roster (none in the reference)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w41-20261204.json (L1.2; frames artifacts/survey-2xn8-w41 l1-ref-row1, l1-ref-row4, l1-kul-row1; two-world roster-states.json provider fixture at 27caa2a5, local server slot 0, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "identity": "november",
+   "reason": "Tab, Left, Right and Up on the reference roster only move the cursor; no world switch control opens. Kuluu's Select character panel has no such control either. Both offer none."
   }
  ]
 }

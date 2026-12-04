@@ -6575,7 +6575,7 @@
    "existing_row": null,
    "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
    "reachability": "xi-trial has one world; request 0x21 forwards to it. Needs a provider that answers 0x21 and 0x22 for a fake world (kuluu-next-q8gx).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not producible on the single-world xi-trial; waits for kuluu-next-q8gx.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not producible on the single-world xi-trial; waits for kuluu-next-q8gx. | survey-2xn8-w41 2026-12-04: reference reaches the world stage (both worlds) and the Gold World Pass stage on the two-worlds provider; Enter there shows FFXI-3322 with no 0x22 at the provider (and the same with no provider). Creation not completed; see kuluu-next-f6s0.32.15.",
    "needs": "kuluu-next-q8gx",
    "triage": {
     "fixture_group": "lobby-roster",
@@ -6627,15 +6627,17 @@
    "existing_row": null,
    "residual_of": "lobby: Character list with several characters: switch character and world",
    "reachability": "The reference has no world switch control on the roster (h28); a synthetic multi-world lobby provider is required to observe either client (kuluu-next-q8gx).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for kuluu-next-q8gx.",
-   "needs": "kuluu-next-q8gx",
+   "state": "scored 2026-12-04 (survey-2xn8-w41): paired on the two-world roster-states.json provider fixture (27caa2a5). Neither client has a world switch control on the roster (reference keys only move the cursor). Row lobby: Character list: world switch control on the roster (none in the reference), matched.",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider",
     "reachable_on_xi_trial": "no until a synthetic lobby provider exists",
     "staging": "Two-world roster; attempt the switch in both clients.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "lobby: Character list: world switch control on the roster (none in the reference)"
+   ]
   },
   {
    "family": "lobby",
