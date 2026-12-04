@@ -232,8 +232,8 @@
    "existing_row": null,
    "residual_of": "instances: Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision",
    "reachability": "retail-only: the lock image has no Conflict handler, so no server decides which Sprint or Scout request is refused; only a retail server or a custom handler does.",
-   "reason": "Observe which server decision prints 7389 versus 7390 after /sprint and /scout with Petra 0 and 3.",
-   "state": "open: split survey-a0a0-w51 2026-12-04; text display paired with injection, decision logic unobservable here"
+   "reason": "Unknown input: the retail map server's Petra-held decision for c2s 0x01A actions 0x16/0x17 under allegiance 3. Supplying capture: a retail Ballista match packet log of /sprint and /scout with and without a Petra.",
+   "state": "retail-only: survey-0a90 2026-12-04: the client text for 7389/7390 is paired with injection (parent); which /sprint and /scout request states a real Ballista server refuses is server logic LSB lacks (no Conflict handler). | Earlier: open: split survey-a0a0-w51 2026-12-04; text display paired with injection, decision logic unobservable here"
   }
  ]
 }

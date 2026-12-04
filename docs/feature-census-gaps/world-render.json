@@ -1362,7 +1362,7 @@
    "needs": "kuluu-next-fk50.99",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-03: triggers identified statically (survey-4ce9-w39, docs/negative-life-generator-triggers-20261203.md); the parent was split into a dis1 branch and a b164 branch (residual gaps). | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.5.3 to the trigger-trace Bead kuluu-next-dwfc.5.17. | Earlier: partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
+   "state": "partial: folded residual 'Negative-life generator dis1 (North Gustaberg bonfire 1 heat haze, zone-load auto-run) ends on its first update' back into this gap (survey-0a90 2026-12-04, census depth/blocker rule): open: 2026-12-03 survey-4ce9-w43: Kuluu never creates dis1-dis5 (kind 0x22 is dropped by ParticleGeneratorDef::parse; zone 0x22 dispatch is kuluu-next-fk50.99; dis1's negative life 32788 is dwfc.5.3, order recorded on fk50.99) | open: 2026-12-03 survey-4ce9-w42 (docs/effects-particle-census-paired-observations-20261203-w42.json): reference census dis1 = 1 node, 0 particles, dis2 control 1 particle (matches static research); Kuluu census lists no dis1-dis5 rows (kuluu-next-dwfc.12.1). Stills inconclusive (character stood on the fire; quadav walked in) | survey-5ef9-w38 2026-12-03: dis1 bonfire 1 and dis2 control bonfire 2 on xi-trial (sv3 pair, chars 13/14, game 30261102_0, ref pin 4cb22de). Frames at 0/10/60 s in both clients. Reference shows no heat haze at either bonfire, so the control cannot show the expected dis2 haze and the route cannot separate dis1 from dis2. Kuluu 60 s frame at bonfire 1 shows no visible haze; at bonfire 2 the Kuluu camera was inside the character after !pos, no verdict. Unscored; needs an observation that makes dis2 haze visible in the reference (different camera angle, daylight, or a pixel diff of the dist mesh region). | Earlier: open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire) | Earlier: partial 2026-12-03: triggers identified statically (survey-4ce9-w39, docs/negative-life-generator-triggers-20261203.md); the parent was split into a dis1 branch and a b164 branch (residual gaps). | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.5.3 to the trigger-trace Bead kuluu-next-dwfc.5.17. | Earlier: partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -1372,21 +1372,6 @@
    "scorecard_rows": [
     "world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side"
    ]
-  },
-  {
-   "family": "world-render",
-   "owner_bead": "kuluu-next-dwfc.5.3",
-   "priority": 3,
-   "confidence": "exists",
-   "scenario": "Negative-life generator dis1 (North Gustaberg bonfire 1 heat haze, zone-load auto-run) ends on its first update",
-   "residual_of": "world-render: Negative-life particle generators end on their first update",
-   "state": "open: 2026-12-03 survey-4ce9-w43: Kuluu never creates dis1-dis5 (kind 0x22 is dropped by ParticleGeneratorDef::parse; zone 0x22 dispatch is kuluu-next-fk50.99; dis1's negative life 32788 is dwfc.5.3, order recorded on fk50.99) | open: 2026-12-03 survey-4ce9-w42 (docs/effects-particle-census-paired-observations-20261203-w42.json): reference census dis1 = 1 node, 0 particles, dis2 control 1 particle (matches static research); Kuluu census lists no dis1-dis5 rows (kuluu-next-dwfc.12.1). Stills inconclusive (character stood on the fire; quadav walked in) | survey-5ef9-w38 2026-12-03: dis1 bonfire 1 and dis2 control bonfire 2 on xi-trial (sv3 pair, chars 13/14, game 30261102_0, ref pin 4cb22de). Frames at 0/10/60 s in both clients. Reference shows no heat haze at either bonfire, so the control cannot show the expected dis2 haze and the route cannot separate dis1 from dis2. Kuluu 60 s frame at bonfire 1 shows no visible haze; at bonfire 2 the Kuluu camera was inside the character after !pos, no verdict. Unscored; needs an observation that makes dis2 haze visible in the reference (different camera angle, daylight, or a pixel diff of the dist mesh region). | Earlier: open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire)",
-   "reachability": "xi-trial solo: !pos 500 -2 618 106, step back ~5 yalms, camera on bonfire 1 (500.05,0.06,618.28); frames at 0/10/60 s; control bonfire 2 at !pos 180 2 255 106 (dis2 haze expected)",
-   "triage": {
-    "fixture_group": "effects-particle",
-    "provider": "client-local"
-   },
-   "needs": "kuluu-next-fk50.99"
   },
   {
    "family": "world-render",
@@ -2181,11 +2166,12 @@
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-04 survey-a0a0-w6 for allegiance 8 and 9 (burst capture): different, needs-fix kuluu-next-f6s0.27.2.26. D3 split to its own gap; D5 is kuluu-next-hyg2. Evidence docs/lock-bundle-ak76-paired-observations-20261204-w6.json | Earlier: open: partly observed survey-5ef9-w60 2026-12-03 (w54 hold): allegiance 8/9 plates (rendered ap-8, ap-9; !setallegiance 8/9 not tried) showed no plate at 0.8 s and the server state at 1.6 s in the reference; Kuluu draws no glyph for 8 or 9. D3 BallistaInfo bi0..bi7 at allegiance 6: reference stayed the green Griffons glyph (injection overwritten), Kuluu drew the same emblem; the alleg2-seek case differs but the reference injection was lost. Header 0xA9 not captured. No row; needs kuluu-next-ohhb. D5 split to its own gap (kuluu-next-hyg2). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: w10 did not stage allegiance 8/9 or the D3/D5 nameplate states; allegiance needs an injected 0x00D/0x037 value Harness built (kuluu-next-ohhb, survey-5ef9-w61 2026-12-04, unit-tested, live run pending): python3 scripts/burst_capture.py --out DIR --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject ...' [--resend-every 0.5 --resend-count 6]; burst.json gives frames at 30 fps around each send. Needs stays until its first live run.",
+   "state": "partial: allegiance 8/9 scored; folded residual 'Target window header icon: NPC away sub-values 5, 6 and 7 for the header and nameplate (D5)' back into this gap (survey-0a90 2026-12-04, census depth/blocker rule): open: split survey-5ef9-w60 2026-12-03; D5 not run in the w54 hold; fixtures kuluu-next-hyg2 | Earlier: scored 2026-12-04 survey-a0a0-w6 for allegiance 8 and 9 (burst capture): different, needs-fix kuluu-next-f6s0.27.2.26. D3 split to its own gap; D5 is kuluu-next-hyg2. Evidence docs/lock-bundle-ak76-paired-observations-20261204-w6.json | Earlier: open: partly observed survey-5ef9-w60 2026-12-03 (w54 hold): allegiance 8/9 plates (rendered ap-8, ap-9; !setallegiance 8/9 not tried) showed no plate at 0.8 s and the server state at 1.6 s in the reference; Kuluu draws no glyph for 8 or 9. D3 BallistaInfo bi0..bi7 at allegiance 6: reference stayed the green Griffons glyph (injection overwritten), Kuluu drew the same emblem; the alleg2-seek case differs but the reference injection was lost. Header 0xA9 not captured. No row; needs kuluu-next-ohhb. D5 split to its own gap (kuluu-next-hyg2). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: w10 did not stage allegiance 8/9 or the D3/D5 nameplate states; allegiance needs an injected 0x00D/0x037 value Harness built (kuluu-next-ohhb, survey-5ef9-w61 2026-12-04, unit-tested, live run pending): python3 scripts/burst_capture.py --out DIR --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject ...' [--resend-every 0.5 --resend-count 6]; burst.json gives frames at 30 fps around each send. Needs stays until its first live run.",
    "residual_of": "world-render: Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
    "scorecard_rows": [
     "nameplate: Allegiance 8 and 9 marker glyph on the plate and the Target window header"
-   ]
+   ],
+   "needs": "kuluu-next-hyg2"
   },
   {
    "family": "world-render",
@@ -2227,20 +2213,6 @@
     "provider": "reachable",
     "reachable_on_xi_trial": "yes: docs/sgqb-spray-gate-research-20261203.md finds no time, weather or event gate; the generators emit whenever the camera eye is within 30 yalms. No server state change is needed."
    }
-  },
-  {
-   "family": "world-render",
-   "owner_bead": "kuluu-next-bobe",
-   "priority": 3,
-   "confidence": "exists",
-   "scenario": "Target window header icon: NPC away sub-values 5, 6 and 7 for the header and nameplate (D5)",
-   "basis": "Residual of 'Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
-   "existing_row": null,
-   "residual_of": "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
-   "reachability": "",
-   "reason": "Inject s2c 0x00E with NPC away sub-values 5/6/7 and compare the target header and nameplate on both clients.",
-   "state": "open: split survey-5ef9-w60 2026-12-03; D5 not run in the w54 hold; fixtures kuluu-next-hyg2",
-   "needs": "kuluu-next-hyg2"
   },
   {
    "family": "world-render",

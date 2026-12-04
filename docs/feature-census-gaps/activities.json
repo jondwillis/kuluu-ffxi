@@ -156,8 +156,7 @@
     "npc: Chocobo raising: egg and chick scene model",
     "npc: Chocobo raising: naming flow word lists and completion",
     "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)"
-   ],
-   "needs": "kuluu-next-f6s0.27.7.4"
+   ]
   },
   {
    "family": "activities",
