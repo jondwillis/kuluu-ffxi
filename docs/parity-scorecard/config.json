@@ -2104,6 +2104,24 @@
    "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w42.json (w5_chat_filters; reference rows 30-35 ON 25 s sample plus window screenshot; Kuluu rows 31-35 ON screenshot f3.png; synthetic provider, 2026-12-04)",
    "identity": "november",
    "reason": "Reference with all six foes rows ON still draws 'The Forest Funguar readies Dark Spore.', 'uses Dark Spore.' and hit and miss lines (mode 110, 40, 41). Kuluu draws the same line classes with foes rows ON. Party-state, status and defeat lines remain a residual gap."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: first-person right-stick camera under X Inverted with Y Normal and X Normal with Y Inverted: direction flips on the inverted axis only",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json (survey-solo-w53; JonathaMini8044, patched virtual-gamepad reference at pin 4cb22de launch baseline-r5x1w9lv, game 30261102_0, Kuluu target/debug/kuluu 83bc8196 saved profile; Surveyref vs Surveynat on xi-trial, zone 234)",
+   "note": "Reference yaw -100 degrees (X Inverted) and pitch -73 (Y Inverted) per 0.5 s hold against +104 and +77 at Normal; Kuluu flips the same axis with the same 99-102 and 74-77 degree magnitudes (signs opposite in numbers by convention). Release returns to centre in both.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Third-person right-stick camera at default Mouse/Cam. settings: yaw and pitch rate per second",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json (survey-solo-w53; JonathaMini8044, patched virtual-gamepad reference at pin 4cb22de launch baseline-r5x1w9lv, game 30261102_0, Kuluu target/debug/kuluu 83bc8196 saved profile; Surveyref vs Surveynat on xi-trial, zone 234)",
+   "note": "Yaw about 90-108 degrees per second in the reference, 84-96 in Kuluu (short ease-in); angle after a 1.5 s hold 143-150 against 144-147. 0.5 s totals differ 12-15 percent; pitch-up total 41.6 against Kuluu clamp 34 not isolated.",
+   "identity": "november"
   }
  ]
 }

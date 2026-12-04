@@ -19243,14 +19243,37 @@
    "owner_bead": "kuluu-next-lg9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-04 (survey-solo-w3). Next: set first-person X/Y Normal/Inverted in Config > Mouse/Cam. of both clients (page order in docs/config-page-observations.md), tilt the right stick in first person, and read camera deltas as in the scored rows. First-person mouse drag needs a driver that engages in first person.",
+   "state": "scored 2026-12-04 (survey-solo-w53): mixed first-person X/Y stick and third-person stick rate paired and matched; first-person mouse drag split to a residual gap. See docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
    "residual_of": "config: Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and stick camera rate per second",
    "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
-   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-f8a8-w28"
+   },
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: first-person right-stick camera under X Inverted with Y Normal and X Normal with Y Inverted: direction flips on the inverted axis only",
+    "config: Third-person right-stick camera at default Mouse/Cam. settings: yaw and pitch rate per second"
+   ]
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad first-person mouse drag under first-person X/Y Normal/Inverted (reference and Kuluu)",
+   "basis": "Residual after survey-solo-w53 paired the mixed first-person X/Y stick camera 2026-12-04.",
+   "existing_row": null,
+   "reachability": "client-local; needs a pointer driver that posts drag input in first person: the host shell has no PostEvent permission and Kuluu key-drive cursor drags do not engage in first person",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-04 (survey-solo-w53). Static: options 139-141 are shared by keys, stick and drag in the reference (kuluu-next-lg9.5 note 2026-12-01), and the 2026-11-06 reference drag trial found first-person drag follows the first X/Y options.",
+   "residual_of": "config: Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and third-person stick rate per second",
+   "reason": "Drag in first person under each first-person X/Y choice in both clients and compare view deltas. Needs an in-process pointer injection for the reference and a first-person-capable key-drive cursor drag in Kuluu.",
+   "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "discovered": "2026-12-04 survey-solo-w53 (split)"
    },
    "scorecard_rows": []
   },

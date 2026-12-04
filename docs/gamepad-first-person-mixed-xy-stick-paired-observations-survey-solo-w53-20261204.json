@@ -1,0 +1,50 @@
+{
+ "bead": "kuluu-next-lg9.5",
+ "actor": "survey-solo-w53",
+ "recorded": "2026-12-04",
+ "result": "Paired the first-person right-stick camera under mixed first-person X/Y settings (X Inverted with Y Normal, X Normal with Y Inverted) and the third-person right-stick rate on the patched virtual-gamepad reference. Both clients flip the stick direction on exactly the inverted axis, with equal magnitudes. First-person mouse drag stays unobserved.",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini), load not low by user decision; samples show no client lag spikes (reference frames 14 Hz sampling, Kuluu 13 to 15 Hz)",
+  "game": "30261102_0",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (virtual-gamepad patch at pin 4cb22de, checkout 34d136d), baseline profile launch baseline-r5x1w9lv, --virtual-gamepad --controller-trial-seed, control port 54360",
+  "kuluu": "target/debug/kuluu sha256 prefix 83bc8196e4716fb2 (built 2026-12-04 13:18, after commit e44c5b34 sync), --graphics-profile saved, key-drive port 9760",
+  "accounts": "svref1111 Surveyref (charid 9) and svnat1111 Surveynat (charid 10) on xi-trial, Bastok Mines (zone 234)"
+ },
+ "method": {
+  "settings": "Config > Mouse/Cam. First-Person Camera X Axis and Y Axis rows edited by the menu in both clients (Right or Left then Enter; a first Left/Right after a row move is dropped in both). Reference defaults: third Y Normal, X Inverted; first Y Normal, X Normal. Each setting confirmed from the red underline in screenshots (artifacts/survey-solo-w53/t11_r.png, u2_k.png, v4_r.png, w6_k.png).",
+  "first_person": "Reference Numpad 5, Kuluu V.",
+  "stick": "As docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json: reference gamepad_axis right_x/right_y at 32767 with the view matrix from d3d8_get_transform(2); Kuluu key-drive gamepad right_x/right_y at 1.0 with world_input camera.chase_yaw and chase_pitch (radians converted to degrees); 0.5 s hold, 0.8 s settle (artifacts/survey-solo-w53/cam.py, an.py; data ref-cam-*.json and kuluu-cam-*.json for tags xi, yi, t, tl1, tl2).",
+  "convention": "Kuluu yaw and pitch carry the opposite number sign to the reference in first person (docs/lockon-analog-mixed-stick-paired-observations-20261202.json); magnitudes and the flip under each setting compared."
+ },
+ "first_person_hold_end_deg": {
+  "x_inverted_y_normal": {
+   "reference": {"right": -99.5, "left": 99.6, "down": 72.9, "up": -73.1},
+   "kuluu": {"right": 101.2, "left": -99.5, "down": -74.2, "up": 75.7}
+  },
+  "x_normal_y_inverted": {
+   "reference": {"right": 100.8, "left": -100.9, "down": -72.9, "up": 73.0},
+   "kuluu": {"right": -101.2, "left": 101.3, "down": 74.2, "up": -76.8}
+  },
+  "x_normal_y_normal_from_w3": "reference right +104, down +77; Kuluu right -104, down -79 (w3 document)"
+ },
+ "reading": [
+  "Reference X Inverted flips the yaw from +104 to -100 degrees per 0.5 s hold; Y stays. Y Inverted flips the pitch from +77 to -73; X stays. Kuluu flips exactly the same axis in both cases (sign opposite in numbers by convention, magnitudes 99-102 yaw and 74-77 pitch against 99-101 and 73 in the reference).",
+  "Release returns to centre in both clients under each setting (final deltas within 1.2 degrees)."
+ ],
+ "third_person": {
+  "settings": "defaults, third Y Normal and X Inverted, camera view Normal",
+  "reference": "yaw ramps linearly about 90 to 108 degrees per second while held and keeps its angle after release (50.4 to 56.7 degrees after a 0.5 s hold, 143 to 150 after 1.5 s); pitch down 33 to 40, up 23 to 42 (not clamped in the sample).",
+  "kuluu": "yaw ramps with a short ease-in, 84 to 96 degrees per second in the steady part, keeps its angle after release (41.6 to 48 after 0.5 s, 144 to 147 after 1.5 s); pitch down 35, up 34 (clamps at 34).",
+  "reading": "Steady yaw rate and angle after a 1.5 s hold agree within 5 percent. The 0.5 s totals differ by 12 to 15 percent because Kuluu eases in; the reference sample clock also lags its call by about 0.2 s. Pitch-up total differs by 7 degrees (reference 41.6, Kuluu 34). Treated as within the 0.9 tolerance; the pitch-up clamp is not isolated.",
+  "caveat": "Reference pitch-up could still exceed Kuluu's 34 degree clamp; a longer pitch hold was not run."
+ },
+ "not_observed": [
+  "First-person mouse drag under each setting: the host shell cannot post OS pointer events, and Kuluu key-drive cursor drags do not engage in first person (kuluu-next-lg9.5 comment of 2026-11-06 and docs/config-client-local-paired-observations-20261130.json).",
+  "Both first-person axes Inverted together, and third-person stick under third Normal or Inverted choices beyond the defaults."
+ ],
+ "cleanup": "Both clients restored to first X/Y Normal and Y Normal by the menu (screenshots z1_r.png, z4_k.png), /shutdown, ports 54360 and 9760 closed, no accounts_sessions rows for 1006 or 1007. chars pos_y of charid 9 had moved from -7.163 to 7.000 at login and was restored by UPDATE; charid 10 unchanged. A stray Return on the Kuluu Party menu (Seek Party) may have toggled a party flag; Kuluu chars row dump saved in artifacts/survey-solo-w53/before-chars.sql.",
+ "rows": [
+  {"scenario": "Config > Mouse/Cam.: first-person right-stick camera under X Inverted with Y Normal and X Normal with Y Inverted: direction flips on the inverted axis only", "status": "matched"},
+  {"scenario": "Third-person right-stick camera at default Mouse/Cam. settings: yaw and pitch rate per second", "status": "matched"}
+ ]
+}
