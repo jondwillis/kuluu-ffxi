@@ -907,6 +907,65 @@
    "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w41-20261204.json (L1.2; frames artifacts/survey-2xn8-w41 l1-ref-row1, l1-ref-row4, l1-kul-row1; two-world roster-states.json provider fixture at 27caa2a5, local server slot 0, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
    "identity": "november",
    "reason": "Tab, Left, Right and Up on the reference roster only move the cursor; no world switch control opens. Kuluu's Select character panel has no such control either. Both offer none."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title banner lit or dim by expansion mask",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S3, S5; frames artifacts/survey-2xn8-w44 s3-ref-1, s5-ref-1, s3-kul-2, s5-kul-2; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "With the account mask 0x0FF7 the reference dims the Treasures of Aht Urhgan banner and lights the rest; Kuluu has no title banners and shows only the Server expansions line, which omits that name."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title banner RoZ gate (banners k=4..6)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S5; frames s5-ref-1, s5-kul-2; reference words I=0x0FFF R=0x0FFD; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "With 0x0FFD (Rise of the Zilart absent) the reference also dims the three banners gated on it (Crystalline Prophecy, Moogle Kupo d'Etat, Shantotto Ascension). Kuluu omits only Rise of the Zilart from its line and still lists the three."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Select Character at mask 0x1FFF (one uninstalled expansion bit): no notice box in either client",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.13",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w41-20261204.json (L4 s7; frames s7-ref-roster, s7-kul-roster2; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour) ; docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json",
+   "identity": "november",
+   "reason": "The reference went straight to the roster with all eleven banners lit and no 0xD7 box, contrary to the static expectation; Kuluu also shows no box. Mask 0x3FFF (S8) was not run."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby errors 3214 and 3215 at character select",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S10; frames s10-ref-err, s10d-ref-err, s10-kul-2, s10c-kul-2; provider log lp-s10b/lp-s10d; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows 'Error code: FFXI-3214 Expansion pack area not registered.' and 'FFXI-3215 ... not installed.' with one OK, then the title menu with Select Character highlighted. Kuluu waits on the data-port ack after 0x07, never reads the view 0x04 error, and after 20 s shows a 'server did not respond' box."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby errors 3214 and 3215 at login",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S11; frames s11a-ref-err, s11a-kul-1, s11b-ref-err, s11b-kul-1; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the FFXI-3214 and FFXI-3215 boxes with the ROM sentence and one OK. Kuluu shows 'server rejected the client version with loginErrors code 214 (unknown)'; the code names for table indexes 24 and 25 are missing. The after-OK exit is already scored intentional."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Search comment 0x0E0 carries the account expansion mask under a staged mask",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.16",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S13; reference packet tap c2s read, Kuluu KULUU_TRACE_OUT_IDS=0x0E0; mask 0x0FF7, features 0xFD; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference sends +0x8C 0x0FF7 (account mask) and +0x8B 0x08; Kuluu sends 0x0FFF and 0x01 as constants."
   }
  ]
 }

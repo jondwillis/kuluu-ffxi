@@ -1,0 +1,84 @@
+{
+ "worker": "survey-2xn8-w44",
+ "date": "2026-12-04",
+ "bundle": "kuluu-next-2xn8",
+ "label": "synthetic provider (not LSB-produced behaviour); local server slot 0 on the Mac mini (JonathaMini8044), image 3177d4f6, acquired with --settings login-servmes-0x04d-one-fragment; lobby provider at 27caa2a5, fixtures build/lobby-provider/s1,s2,s3,s5.json (two-worlds.json with login masks 0x0FFF, 0x0001, 0x0FF7, 0x0FFD; features 0xFD) and scripts/lobby-provider/lobby-error.json",
+ "pins": {
+  "reference": "4cb22de1 baseline profile",
+  "game": "30261102_0",
+  "kuluu_head": "main at hub sync 2026-12-04 (debug target)"
+ },
+ "host_note": "The host stayed above load 6 for most of the session (other sessions). Runner queues ran to 15 min several times (exit 75 twice, relaunched). Nothing here is timing evidence.",
+ "result": "L4: s3, s5, S10, S11, S12 (partial), S13 run. L5 run and matched. L2, L3 skipped (blocked on kuluu-next-f6s0.32.15), L6 skipped (patched reference tree not built).",
+ "observations": {
+  "S3_mask_0x0FF7": {
+   "reference": "Title: banner k=2 (Treasures of Aht Urhgan) dim, the other ten lit; Select Character screen, no 0xD7 box. Control-port words read with xi.memory: [0x10457B44] I=0x0FFF, [0x10457B48] R=0x0FF7.",
+   "kuluu": "No title banners (Sign-in screen then Select character panel). The 'Server expansions' line lists ten names and omits Treasures of Aht Urhgan.",
+   "frames": "s3-ref-1, s3-ref-2, s3-kul-1, s3-kul-2",
+   "status": "banners differ (Kuluu draws none); the mask is honoured in the Kuluu list line"
+  },
+  "S5_mask_0x0FFD": {
+   "reference": "Title: banners k=0 (Rise of the Zilart), k=4, 5, 6 (Crystalline Prophecy, Moogle Kupo d'Etat, Shantotto Ascension) dim; the others lit. R=0x0FFD, I=0x0FFF. No 0xD7 box.",
+   "kuluu": "No banners. The line omits only Rise of the Zilart and still lists the three RoZ-gated names.",
+   "frames": "s5-ref-1, s5-ref-2, s5-kul-1, s5-kul-2",
+   "status": "differ: RoZ gate (k=4..6 dim when RoZ is absent) is not modelled in Kuluu"
+  },
+  "S10_select_error_214_215": {
+   "reference": "Select the added row Refused, Yes at 'Log in with \"Refused\"?': 'Error code: FFXI-3214 / Expansion pack area not registered.' and 'Error code: FFXI-3215 / Expansion pack area not installed.' with one OK. After OK the title menu returns with Select Character highlighted.",
+   "kuluu": "After Enter on Refused the screen says 'Selecting Refused...', then after 20 s 'Couldn't enter world: lobby select: lobby 0x02 ack (data): server did not respond within 20s' with 'Back to characters'; back on the roster. Same for 214 and 215. Provider log: local 0x07 reply error code 214/215 on content_id 900501. Kuluu reads only the data-port ack after 0x07 and does not read the view-port 0x04 error.",
+   "frames": "s10-ref-confirm, s10-ref-err, s10-ref-after, s10-kul-1, s10-kul-2, s10-kul-after, s10c-kul-2, s10d-ref-err",
+   "status": "differ (needs-fix)",
+   "note": "A provider restart between codes gave FFXI-3101 on the reference (stale lobby connection); 215 was rerun on a fresh launch. Existing rows for codes 208, 206, 305, 308 say Kuluu prints 'lobby select: server refused ...'; the 214/215 timeout path is new and may be a view versus data port question for the provider reply (not isolated)."
+  },
+  "S11_login_error_214_215": {
+   "reference": "Login screen box 'Error code: FFXI-3214 / Expansion pack area not registered.' and FFXI-3215 'not installed.'; after OK the reference application exits (control port closed).",
+   "kuluu": "'Login failed: opening lobby: lobby login: server rejected the client version with loginErrors code 214 (unknown)' and the same for 215, with 'Back to login'.",
+   "frames": "s11a-ref-err, s11a-kul-1, s11b-ref-err, s11b-kul-1",
+   "status": "differ (needs-fix, text and code name); after-OK exit versus login form is already scored intentional"
+  },
+  "S12_relog_accumulation": {
+   "reference": "Fresh launch with s2 (R=0x0001). At the roster Escape returns to the title; Select Character reuses the cached list and makes no new lobby login (provider log has no session from the reference after a swap to the 0x0FFF fixture; R stays 0x0001). The title Back row exits the application. There is no in-process relogin path, so R accumulation across a relogin is not reachable from the title UI.",
+   "kuluu": "Back to login then Enter opens a new lobby session; the Select character line then lists all ten names for the 0x0FFF fixture (no accumulation concept).",
+   "frames": "s12-ref-1..5, s12-kul-1..4",
+   "status": "unpaired: reference cannot relog in one process (Back exits); not scored"
+  },
+  "S13_search_comment_0x0E0": {
+   "reference": "/seacom 1 hello then /seacomup under s3: c2s 0x0E0, 152 bytes, +0x8B 0x08, +0x8C u32 0x0FF7, +0x90 u32 0x0FFF, +0x94 0x73 (reference_packet_tap c2s read).",
+   "kuluu": "Same commands: +0x8B 0x01, +0x8C 0x0FFF, +0x90 0x0FFF, +0x94 0x73 (KULUU_TRACE_OUT_IDS=0x0E0, map_packet trace).",
+   "status": "differ (needs-fix): +0x8C does not follow the account mask; +0x8B differs (earlier LSB-default reference runs showed 0x01; here 0x08 under features 0xFD, hypothesis: derived from the feature mask)",
+   "bead": "kuluu-next-f6s0.32.16"
+  },
+  "L5_login_0x04D": {
+   "reference": "At zone-in: '=== Area: Valkurm Dunes ===', purple '<<< Welcome to Kuluuone! >>>', purple 'Synthetic notice: the server will be taken down for maintenance in 30 minutes. Please log out in time.' (chat_log mode 200 for both). Once per login. /servmes prints the Welcome line and the notice again (seq 5 and 6).",
+   "kuluu": "Same three lines in the same order and colours at zone-in. /servmes prints '/servmes: not supported yet' (existing row slash-commands: /servmes with no argument).",
+   "frames": "l5-ref-1, l5-ref-2, l5-kul-2, s13-ref-zone, s13-kul-zone",
+   "status": "login notice matched; /servmes re-fetch differs (already a needs-fix row on kuluu-next-1yjl.6)"
+  }
+ },
+ "gaps_scored": [
+  {
+   "gap": "Server maintenance notice: login-time 0x04D SERVER_MESSAGE shown after login",
+   "status": "matched",
+   "row": "session: Login-time 0x04D server message (one fragment) printed once after login"
+  },
+  {
+   "gap": "Expansion entitlement and update notices in the lobby",
+   "status": "scored, residual gaps split",
+   "rows": [
+    "lobby: Title banner lit or dim by expansion mask",
+    "lobby: Title banner RoZ gate (banners k=4..6)",
+    "lobby: Lobby errors 3214 and 3215 at select",
+    "lobby: Lobby errors 3214 and 3215 at login",
+    "lobby: Search comment 0x0E0 carries the account expansion mask under a staged mask"
+   ]
+  }
+ ],
+ "not_run": {
+  "L2": "blocked on kuluu-next-f6s0.32.15 (reference FFXI-3322)",
+  "L3": "blocked on the same creation stage",
+  "L6": "patched reference tree not built",
+  "S1_S4_S6_S8_S9": "optional masks and feature-mask icons not run; split into a residual gap",
+  "two_fragment_0x04D": "next hold"
+ },
+ "cleanup": "Clients ended by /shutdown (both ended) or SIGTERM by leased-port PID; providers stopped by PID"
+}

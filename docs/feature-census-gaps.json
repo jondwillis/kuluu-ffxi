@@ -6668,7 +6668,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static mask and notice rules recorded (docs/lobby-expansion-notices-research-20261202.md); staged paired trial queued on kuluu-next-f6s0.32.13",
+   "state": "scored 2026-12-04 (survey-2xn8-w44): banner dim by mask (s3, s5 incl. RoZ gate), no 0xD7 box at 0x1FFF, lobby errors 3214 and 3215 at select and login, and the search comment 0x0E0 masks paired on the lobby provider (docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json). The reference has no in-process relogin (Back exits), so mask accumulation across a relogin is not observable from the title UI. Optional masks S4, S6, S8 and the feature-mask icons split to a residual gap.",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "unknown: LSB account expansion flags (accounts.expansions) and ENABLE_* settings; entitlement denial needs a disposable account with expansions cleared.",
@@ -6687,7 +6687,14 @@
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331.",
    "observation_2026_12_02": "survey-e1c4-yq static: 0x05 masks drive 11 lit/dim banners and one 0xD7 not-installed box; LSB masks are server-wide (explains survey-8409-m); no news feature in FFXiMain.",
-   "needs": "kuluu-next-2xn8"
+   "scorecard_rows": [
+    "lobby: Title banner lit or dim by expansion mask",
+    "lobby: Title banner RoZ gate (banners k=4..6)",
+    "lobby: Select Character at mask 0x1FFF (one uninstalled expansion bit): no notice box in either client",
+    "lobby: Lobby errors 3214 and 3215 at character select",
+    "lobby: Lobby errors 3214 and 3215 at login",
+    "lobby: Search comment 0x0E0 carries the account expansion mask under a staged mask"
+   ]
   },
   {
    "family": "macros",
@@ -21577,10 +21584,12 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: not injectable on the lock server (no fixture or login setting); needs the fixture Bead. | survey-4ce9 2026-12-03: fixtures login-servmes-0x04d-one-fragment and -two-fragments built (65d75547, f6s0.32.3.3); route: settings-overlay via lock acquire --settings, one fixture per hold; needs a live paired login in lock bundle kuluu-next-2xn8",
+   "state": "scored 2026-12-04 (survey-2xn8-w44): paired on a local lock server held with --settings login-servmes-0x04d-one-fragment; both clients print the same area, Welcome and notice lines once at zone-in (row session: Login-time 0x04D server message (one fragment) printed once after login). The two-fragment join waits for a hold with login-servmes-0x04d-two-fragments.",
    "residual_of": "session: Server maintenance or shutdown warning messages",
-   "needs": "kuluu-next-2xn8",
-   "reachability": "synthetic-provider: needs the login-time fixture"
+   "reachability": "synthetic-provider: needs the login-time fixture",
+   "scorecard_rows": [
+    "session: Login-time 0x04D server message (one fragment) printed once after login"
+   ]
   },
   {
    "family": "status",
@@ -22979,6 +22988,24 @@
    },
    "reachability": "reachable on xi-trial: see triage.staging",
    "needs": "kuluu-next-obdg.2"
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32.13",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Lobby expansion masks 0x07FF, 0x0FDF and 0x3FFF and feature-mask icons (Mog Wardrobe, feature bit0)",
+   "basis": "Residual of 'lobby: Expansion entitlement and update notices in the lobby' after the paired masks were scored (survey-2xn8-w44 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "lobby: Expansion entitlement and update notices in the lobby",
+   "reachability": "lobby provider fixtures with login expansions 0x07FF, 0x0FDF, 0x3FFF and features 0x00, 0x01, 0xFC (docs/lobby-expansion-notices-research-20261202.md S4, S6, S8, S9); reference words readable with xi.memory at 0x10457B44 and 0x10457B48.",
+   "state": "open: optional masks not run; banners differ for every mask run so far, so these add icon and box detail only.",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "staging": "Provider run per fixture, both clients, screenshot the title and Select Character.",
+    "triaged": "survey-2xn8-w44 2026-12-04"
+   }
   }
  ]
 }
