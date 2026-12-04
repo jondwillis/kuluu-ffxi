@@ -327,6 +327,15 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.27.19.1"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: two-item cup Trade to Michaela starts event 404 greeting and choice menu (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 2 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w39; docs/lock-bundle-9mxi-legK-paired-observations-20261204.json",
+   "identity": "november",
+   "reason": "Reference two-slot Trade (reference_trade.py rows 32+33 and 33+34, frames unavailable on a locked screen so row identity is by position only) and Kuluu npc_trade [[13,1],[16,1]] and [[13,1],[20,1]] all start event 404: greeting, 'Furthermore, by handing in both...', Receive/Hear/Quit menu. Combine and engraving settlement and the mythril row in the reference list not located."
   }
  ]
 }

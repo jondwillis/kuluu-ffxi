@@ -1,0 +1,18 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-9mxi-legK-runsheet-20261204.md",
+ "actor": "survey-a0a0-w39",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro (local server slot 2, image 3177d4f6)",
+ "identities": "reference pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w35/kuluu --menu-profile baseline --fps-cap 15, chars Surveythrr (reference) and Surveythrn (Kuluu), 2026-12-04",
+ "frames": "none: screen locked, reference has no capture command; chat text and Kuluu events in artifacts/survey-a0a0-w39 (git-ignored)",
+ "members": [
+  {
+   "id": "Michaela multi-item Trade (zone 70, actor 17064140, index 204)",
+   "inputs": "!additem 303 x2 and 304 on both. Reference: scripts/reference_trade.py --index 204 --slot 32 --slot 33 (and 33 34) --pos '-319.4 0 -527 70'; the script handled two slots (after a pick: Right, Enter, Down to row, Enter; then Right x3, Enter). Single rows 34 and 32 also gave 404; rows 31 and 30 gave no 404 text. Kuluu: npc_trade offer [[13,1],[16,1]] and [[13,1],[20,1]].",
+   "reference": ["Both pairs: event 404 greeting, 'Furthermore, by handing in both your trophy and matching stand...', then the query menu."],
+   "kuluu": ["Both offers: event 404 nums [303,304,305,0,0,0,0,0], greeting text and menu; no 405."],
+   "verdict": "matched for the multi-item Trade start. Reference list row identity is by position only (no frames), the mythril row was not located, so a mixed-pair 405 difference stays covered by f6s0.27.19.1. Combine and engraving settlement not observed. Kuluu fall-without-stopping bug (f6s0.27.19.2) not seen this run."
+  }
+ ]
+}
