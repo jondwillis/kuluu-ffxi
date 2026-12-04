@@ -15755,11 +15755,11 @@
     "triaged": "survey-5ef9-w5 2026-12-03"
    },
    "scorecard_rows": [
-    "Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
-    "Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)"
+    "content: Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
@@ -15943,11 +15943,11 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
-    "A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
@@ -15975,7 +15975,7 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)"
    ],
    "needs": "kuluu-next-wn9a"
   },
