@@ -17330,7 +17330,7 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. Unreached: anim/sub effects, 30-yalm walk-away, one game hour wait, efon/efof/pop0/dead replay. | Earlier: open",
+   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. Unreached: anim/sub effects, 30-yalm walk-away, one game hour wait, efon/efof/pop0/dead replay. | Earlier: open | survey-a0a0-w29 2026-12-04: in-place 2423 to 2424 and 2422 paired; Kuluu keeps the old amber generator at 3 s and 8 s (row world-render: Temenos ??? marker in-place model change ...).",
    "scorecard_rows": [
     "world-render: Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
     "world-render: Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)"
@@ -21397,10 +21397,12 @@
    "owner_bead": "kuluu-next-fk50.46.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: w54 hold survey-5ef9-w60 2026-12-03: both clients register the ??? actor; neither showed a sparkle at 3 s or 8 s for 2423, the 2424 and 2422 in-place changes, 2423-anim1 or despawn (furnace filled the Kuluu view). Unpaired; re-hold with the camera facing (590,62) at close range (kuluu-next-ak76). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "state": "scored survey-a0a0-w29 2026-12-04 (local slot 2, docs/lock-bundle-ak76-paired-observations-20261204-w29.json, camera at (591,60) two yalms from the marker): reference swaps amber for blue (2424) and green (2422); Kuluu shows the new colour with the amber generator still running at 3 s and 8 s; anim1 and despawn match (different needs-fix, kuluu-next-fk50.46.3). Earlier: open: w54 hold survey-5ef9-w60 2026-12-03: both clients register the ??? actor; neither showed a sparkle at 3 s or 8 s for 2423, the 2424 and 2422 in-place changes, 2423-anim1 or despawn (furnace filled the Kuluu view). Unpaired; re-hold with the camera facing (590,62) at close range (kuluu-next-ak76). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
    "reason": "Inject marker-gate-0x00e models 2424 and 2422 and an in-place 2423 to 2424 change; record sparkle colour and targeting on both clients.",
    "residual_of": "world-render: Temenos Limbus: display the updated color for ??? markers",
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "world-render: Temenos ??? marker in-place model change 2423 to 2424 and 2422 replaces the sparkle colour (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "npc",
@@ -21906,8 +21908,10 @@
    "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
    "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode1, -mode2-scoreboard, !setallegiance 2; HUD only, no match engine",
    "reason": "Inject a remote FlammeFlg and compare the glyph on both clients.",
-   "state": "open: split survey-5ef9-w60 2026-12-03; C1.4 not run in the w54 hold; static 0x00D self fixtures wipe the reference player, so use a live base",
-   "needs": "kuluu-next-ak76"
+   "state": "scored survey-a0a0-w29 2026-12-04 (local slot 2, docs/lock-bundle-ak76-paired-observations-20261204-w29.json): reference glyph blue shield, then red flame on 0x067 FlammeFlg=1, shield again on 0; Kuluu keeps its green lion shield and ignores 0x067 (different needs-fix). Side observation: the bi6 glyph and name colour differ too (blue shield vs green lion shield). Earlier: open: split survey-5ef9-w60 2026-12-03; C1.4 not run in the w54 hold; static 0x00D self fixtures wipe the reference player, so use a live base",
+   "scorecard_rows": [
+    "content: Ballista remote FlammeFlg: s2c 0x067 flips the remote plate glyph 0xA3 to the flame 0xA5 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",

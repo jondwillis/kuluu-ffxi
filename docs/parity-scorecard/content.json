@@ -2214,6 +2214,16 @@
    "reason_class": "needs-fix",
    "reason": "Before a reopen the reference coffer rests closed; Kuluu shows the open pose with the pink interior until the next open event. Not checked on a fresh coffer or after a zone reload.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Ballista remote FlammeFlg: s2c 0x067 flips the remote plate glyph 0xA3 to the flame 0xA5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w29.json c1_4_flammeflg | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 (built 2026-12-03, repo HEAD a5f94867), survey-a0a0-w29 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: remote plate glyph is a blue shield after the 0x00D bi6 fixture, a red flame after 0x067 FlammeFlg=1 and the shield again after FlammeFlg=0. Kuluu keeps its green lion-shield glyph and ignores the 0x067 FlammeFlg."
   }
  ]
 }

@@ -1,0 +1,36 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w29",
+  "lock_bundle": "kuluu-next-ak76",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 2 on MacBookPro, released ('local server removed')",
+  "reference": "pin 4cb22de1 baseline, port 54360, PID 56276, game 30261102_0, Surveyref (charid 9, index 1024)",
+  "kuluu": "target/debug/kuluu sha256 ace4017267e78474 (mtime 2026-12-03), PID 58296, key-drive 54361, agent /tmp/w29.sock, Surveynat (charid 10, index 1025)",
+  "capture": "screen was locked, so window capture gave 0 frames; frames are reference control capture (xi_mcp t_screenshot) and Kuluu key-drive screenshots, about 0.4 s each, paired by sequence not by time",
+  "host_load": "12 to 19 on 10 CPUs",
+  "runsheet": "docs/lock-bundle-ak76-runsheet-20261204-w29.md"
+ },
+ "c1_4_flammeflg": {
+  "scenario": "zone 104 Jugner Forest, allegiance 3 on both, observer at -594/-582 and remote 6 yalms ahead; fixtures rendered per observer with live ids (ref sees nat id 10 idx 1025, Kuluu sees ref id 9 idx 1024): nameplate-0x00d-remote-alleg6-bi6, ballista-0x067-flammeflg-remote-set, ballista-0x067-flammeflg-remote-clear",
+  "reference": "bi6: small blue shield glyph before the remote plate name (blue name); set: the glyph becomes a red flame (0xA5); clear: the blue shield again. Three shots per step all agree.",
+  "kuluu": "bi6 (and the allegiance-3 baseline): a green lion-shield glyph and green name on the remote; set and clear leave the glyph unchanged (no flame).",
+  "verdict": "different, needs-fix: Kuluu does not apply s2c 0x067 FlammeFlg to the remote plate glyph. Side observation, not scored: the BallistaInfo 6 plate glyph and name colour also differ (blue shield vs green lion shield); the open residual 'Plate marker precedence: BallistaInfo bi0..bi7 and seeking against allegiance 6 and 2' covers it.",
+  "frames": [
+   "artifacts/ak76-w29/A-sheet.png",
+   "artifacts/ak76-w29/B-sheet.png"
+  ]
+ },
+ "b4_temenos": {
+  "scenario": "zone 37, both at (591,60), ??? 16929269 index 501 at (590,62): marker-gate-0x00e-std-2423-s0, sparkle-0x00e-2424-s0, -2422-s0, sparkle-0x00e-2423-anim1, sparkle-0x00e-despawn; shots 3 s and 8 s after each",
+  "reference": "2423 amber sparkle; 2424 in place: blue only (dim by 8 s); 2422: green only; 2423-anim1: amber; despawn: gone. The old colour never stays.",
+  "kuluu": "2423 amber sparkle (matches); 2424 in place: blue sparkles plus the amber generator still running at 3 s and 8 s; 2422: green plus white/amber remains; anim1: amber; despawn: gone.",
+  "verdict": "spawn colour, anim1 and despawn match; in-place model change differs: Kuluu keeps the previous model's generators (kuluu-next-fk50.46.3).",
+  "frames": [
+   "artifacts/ak76-w29/S-sheet-r.png",
+   "artifacts/ak76-w29/S-sheet-k.png"
+  ]
+ },
+ "restoration": "allegiance 1 restored on both before the zone 37 block; lock release reset the database",
+ "artifact_note": "artifacts/ is git-ignored"
+}

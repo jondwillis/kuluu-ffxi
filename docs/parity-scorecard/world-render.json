@@ -2325,6 +2325,16 @@
    "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w18.json m1_families.buta; artifacts/w18/buta-ref-idle vs buta-kul-idle, buta2-ref-idle (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main binary sha256 60ec49d0, saved graphics profile, local lock server slot 0 Mac mini (synthetic provider, not LSB-produced behaviour), survey-obdg2-w18 2026-12-04",
    "identity": "november",
    "reason": "Same buffalo calf model id 2920 (dark fur, head-down stance) in both clients while held and engaged; the reference first framing hid the mob behind the character and the chat window, so it was retaken at 4.2 yalms; distance and camera differ within tolerance. Melee and locomotion animation of the calf are not isolated and stay in the residual gap."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos ??? marker in-place model change 2423 to 2424 and 2422 replaces the sparkle colour (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w29.json b4_temenos | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 (built 2026-12-03, repo HEAD a5f94867), survey-a0a0-w29 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the amber sparkle is replaced by blue (2424) and green (2422) with no amber left at 3 s or 8 s. Kuluu shows the new colour with the old amber generator still running at 3 s and 8 s. Spawn colour 2423, anim1 and despawn match."
   }
  ]
 }
