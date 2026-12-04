@@ -6534,7 +6534,7 @@
    "existing_row": null,
    "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
    "reachability": "lobby_provider.py two-worlds fixture lists two worlds; name text was lost on retry, so type the name before the world stage.",
-   "state": "scored 2026-12-04 (survey-a0a0-w48): reference world stage with two worlds captured; Kuluu has no world field. Row in docs/parity-scorecard/access.json (missing, needs-fix, kuluu-next-7m8.27.1).",
+   "state": "scored 2026-12-04 (survey-a0a0-w48): reference world stage with two worlds captured; Kuluu has no world field. Row in docs/parity-scorecard/lobby.json (missing, needs-fix, kuluu-next-7m8.27.1).",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider",
