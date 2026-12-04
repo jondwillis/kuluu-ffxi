@@ -1,0 +1,29 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "worker": "survey-a0a0-w68",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "runsheet": "docs/lock-bundle-obdg2-legN-runsheet-20261204.md",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 0, ports 57431,57430,57001,57002, released with checksum-verified reset",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, --reference-root build/reference-november, control port 54300, window 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-04 02:31, --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 9731, agent socket FFXI_AGENT_LISTEN=auto (an explicit /tmp path did not bind in this sandbox; auto under TMPDIR did)",
+  "pair": "Surveyref (reference, svref1111) / Surveynat (Kuluu, svnat1111)",
+  "capture": "reference control screenshot and Kuluu key-drive screenshot (screen locked); single frames, no timed bursts"
+ },
+ "ahriman": {
+  "result": "not reachable by id in West Ronfaure",
+  "detail": "!mobhere 17187373 and !spawnmob for each of 17187365 to 17187381 all answered 'Invalid mob ID.' in the reference role. No ahriman id found; family needs a zone with mob rows (not guessed)."
+ },
+ "skeleton": {
+  "id": "17187084 Enchanted_Bones, West Ronfaure (17187040 also spawns)",
+  "staging": "!pos 147 -49.7 116 100; !spawnmob; five-argument setPos +2.4,-0.8 (no !mobhere needed); NO_MOVE + setUnkillable + updateEnmity in one line; reference /attack <t> after the auto target, Kuluu agent engage target_id 17187084; !mobskill 478 (Hell Slash).",
+  "idle": "engaged-hold pose (the mob casts Blind/Bind/Water/Stone while held): same skeleton model in both, bare bones, hooded scythe-less pose with a reaching stance. Frames artifacts/w68/skel-ref-idle.png, skel-kul-idle.png (git-ignored).",
+  "melee": "both: mob hits and misses, player hits (reference 18 and critical 25, Kuluu 177 to 186). Kuluu draws damage popups and a target ring; frames skel-ref-melee1/2, skel-kul-melee1/2.",
+  "action": "both print 'The Enchanted Bones readies Hell Slash.' then 'uses Hell Slash' (reference 7 damage, Kuluu 'but misses'; hit chance, not a client difference). Kuluu frames skel-kul-act1..3 show the swing; reference skel-ref-act1..3. Distinct action animation not isolated in single frames.",
+  "locomotion": "not captured (held mob; chase not run)"
+ },
+ "not_run": "swing timing dwfc.4.15 (timed frames, skipped as instructed); W1 Weapon Effect, W2, W4 vpad, W5 chat filters, other families (yagudo, evil weapon, antlion, slime) for budget.",
+ "cleanup": "mob despawned, both clients ended by own PID, local 0 lock release, leases released"
+}

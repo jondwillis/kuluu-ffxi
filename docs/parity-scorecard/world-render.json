@@ -2373,6 +2373,24 @@
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w39-20261204.json g11-cloud-uv-30fps; artifacts/survey-8nbt-w39/g11-suny, g11-clod; ref 4cb22de game 30261102_0 baseline, Kuluu d5e8de1c sha256 59512f93, local slot 1 LSB 73e01519",
    "reason": "survey-8nbt-w39 2026-12-04, synthetic provider (not LSB-produced behaviour): drift speed under clod over suny is 1.76 in the reference and 1.64 in Kuluu, within 7 percent, so both clients weight the two canopy layers alike. The overall speed stays different (needs-fix dwfc.8.6).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skeleton (West Ronfaure Enchanted Bones 17187084): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legN-paired-observations-20261204-w68.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w68 2026-12-04",
+   "identity": "november",
+   "reason": "Same skeleton model and reaching stance at about 2.4 yalms in both views; the mob casts and swings in both. Camera differs slightly, within tolerance."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skeleton: melee and Hell Slash (mobskill 478) lines",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legN-paired-observations-20261204-w68.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w68 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies and uses Hell Slash with hit or miss lines and player hit lines. The Hell Slash swing animation itself is not isolated in single frames and locomotion was not captured; both stay in the family residual gap."
   }
  ]
 }
