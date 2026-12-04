@@ -21817,7 +21817,7 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)",
-   "state": "open",
+   "state": "open: survey-a0a0-w66 2026-12-04 could not run, shim image xi-survey-shim:73e01519 absent on this host (build-image needs a full LSB build); stack staged without it.",
    "owner_bead": "kuluu-next-f6s0.27.59",
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
    "needs": "kuluu-next-4y3c",
@@ -21830,12 +21830,14 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Coalition assignment journal and Delve/Skirmish entry menus (Task Delegator 2007, Forri-Porri 7600)",
-   "state": "open",
+   "state": "scored 2026-12-04 (survey-a0a0-w66, docs/lock-bundle-4y3c-paired-observations-w66-20261204.json): Coalition journal pages differ (Kuluu Quests not available, needs-fix zdd.26.3); Ceizak Delve fracture 5501 prompts matched. Task Delegator and Forri-Porri matched earlier (w53).",
    "owner_bead": "kuluu-next-f6s0.27.59",
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
-   "needs": "kuluu-next-4y3c",
    "reachability": "synthetic-provider coalition-task-delegator-2007, delve-forri-porri-7600",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "content: Quests > Coalition: Current and Completed Assignments pages (zone 256, empty state) (synthetic provider, not LSB-produced behaviour)",
+    "content: Delve fracture entry prompts at the Ceizak ??? (event 5501): 8032 pulse, 8033 Now what?, 8034 expend, 8035 Have at it?, 8000 considering, 7997 busy (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",

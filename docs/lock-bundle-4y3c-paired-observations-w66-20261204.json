@@ -1,0 +1,26 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w66",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour); stack staged without the shim image; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8), private copies xsjwref1102 and xsjwnat1102",
+  "evidence_dir": "artifacts/survey-a0a0-w66/ (git-ignored)",
+  "limits": "Locked screen: control-port and key-drive screenshots, no timed frames. Kuluu menu opens with key '-'. Colonization member (gap 874) not run: xi-survey-shim:73e01519 is absent on this host and build-image needs a full LSB build; shim enable refused."
+ },
+ "scenarios": [
+  {
+   "scenario": "Quests > Coalition: Current and Completed Assignments pages (zone 256, empty state) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.26.3",
+   "reason_class": "needs-fix",
+   "reason": "Reference Quests opens Current and Completed, and Left from the first page wraps to 'Coalition: Current Assignments' (No current quests.) and 'Coalition: Completed Assignments' (No completed quests.). Kuluu Quests row prints 'This command is not available yet.' on highlight and on Enter. Screenshots r_q2, r_q3, k_p2, k_q_enter."
+  },
+  {
+   "scenario": "Delve fracture entry prompts at the Ceizak ??? (event 5501): 8032 pulse, 8033 Now what?, 8034 expend, 8035 Have at it?, 8000 considering, 7997 busy (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Same line order, same rows (Use / Do nothing, Delve into the depths. / Hold on.), same default cursor on Hold on., same 8000 then 7997 lines in both clients. Kuluu draws a speaker-name header and a centred panel; the reference draws a lower-left panel (layout within tolerance). Screenshots r_dv2, r_dv4, r_dv8, k_dv2, k_dv4, k_dv7."
+  }
+ ]
+}
