@@ -1,0 +1,38 @@
+{
+ "survey": "survey-5ef9-w81",
+ "date": "2026-12-03",
+ "fixture_group": "config-client-local",
+ "beads": [
+  "kuluu-next-x9pd",
+  "kuluu-next-vxne.9.5",
+  "kuluu-next-vxne.49"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1 + idle-activity-dic-mask.patch, /Users/jon/src/xi-ref-idlemask 74bae67, run-reference.py --reference-root /Users/jon/src/xi-ref-idlemask --game artifacts/survey-unch94-filter/namespace/game --accept-agreement, baseline profile launches/baseline-oxaz6ujn, control port 54300, PID 11125",
+  "kuluu": "target/debug/kuluu (mtime 2026-12-03 15:50, not rebuilt), run-client.py --graphics-profile saved, HOME=artifacts/survey-5ef9-w81/khome (client-config.json char 14 auto_disconnect 0 = 10 min), FFXI_KEY_DRIVE 55810, FFXI_AGENT_LISTEN /tmp/kuluu-w81.sock",
+  "server": "xi-trial; pair sv3ref1114/sv3nat1114 (chars 13 Surveythrr reference, 14 Surveythrn Kuluu), both moved with !zone 236 to Port Bastok"
+ },
+ "fixture_search": {
+  "method": "Listed the event ids of the Port Bastok event DAT (scripts/event_dat_blocks.py, ROM/21/45.DAT, no bytecode printed). Ran !exec player:startEvent(N) on Kuluu alone for the zone-level block ids 60, 72 and 73, reading agent events for dialog.",
+  "results": {
+   "60": "event_dialog with a menu 'Go where?' (not a cutscene).",
+   "72": "cutscene_started, a forced_move to a fixed position, ended after about 1 s, no dialog, no scheduler or camera cue (a teleport-style jump).",
+   "73": "cutscene_started, cues PlayerControl lock, two Scheduler effects, CameraLock true, then fade cues, CameraLock false, cutscene_ended about 12 s later; no event_dialog, no zoning, no position change. Reference: no chat line; frames e73_1..6 show a camera pan over the harbor with an airship, a dark fade, then the normal view (artifacts/survey-5ef9-w81/e73_m.png)."
+  },
+  "chosen": "73"
+ },
+ "trials": [
+  {
+   "id": "cutscene-73",
+   "gap": "Config > Global: Auto-Disconnect during a non-dialog cutscene (camera or movie event)",
+   "inputs": "Auto-Disconnect 10 min on both (reference set through the Config UI, red underline read back in m8c.png). T0 20:14:49.9 PST = left click on both. At T0+241.1 s !exec player:startEvent(73) on both.",
+   "reference": "No dialog line. Warning 'Auto-disconnect in 60 seconds.' at T0+792.9 s (20:28:02.8), 'Executing auto-disconnect.' at T0+853.8 s, ending dialog 'There was no input within set time...' (r_endc.png). The warning is 540 s after about T0+252.9 s, the end of the 12 s event: the full period restarts when the cutscene ends, as for the dialog event 70 (w47).",
+   "kuluu": "cutscene_started 20:18:59, event_start 20:19:09, cutscene_ended 20:19:12 (about T0+262 s), no dialog. The client then lost server packets: last inbound at 20:21:21 (T0+391 s), forced disconnect 'no server packets for 60s' at 20:22:16, map server logged 'Clearing map server session' for the character at 20:21:41. No idle-disconnect warning logged. The first launch at 20:05 failed the same way about 60 s after login.",
+   "result": "unpaired: Kuluu half failed on a transport stall, not on the idle timer. Reference half is a stored half for the rerun. Expected Kuluu result by the vxne.49 mechanism (period continues through the event) is not observed and not scored."
+  }
+ ],
+ "residual": "Rerun the Kuluu half with event 73 once the transport stall is understood; compare Kuluu warning time against reference event end plus 540 s.",
+ "cleanup": "Reference ended through its OK dialog (PID 11125 confirmed exited). Kuluu first PID 2811 was killed by its own PID after the stalled login (broker also by PID); second Kuluu PID 7024 sat at the launcher after the forced disconnect, key-drive /shutdown and Enter did not end it, and it was killed by its own PID; both confirmed exited. accounts_sessions rows for accid 1010 and 1011 were absent afterwards.",
+ "restore": "Before-dump artifacts/survey-5ef9-w81/before.sql (mariadb-dump of every table with a charid column, charids 13 and 14). chars position columns reset with artifacts/survey-5ef9-w81/restore.sql (zone 106 and prior coordinates), char_flags.disconnecting reset to 0. Remaining differences from the before-dump are login-save timestamps in char_effects and char_recast and char_history playtime.",
+ "artifacts": "artifacts/survey-5ef9-w81/ (cs73.log, agent.events, agent-fail1.events, kuluu2.log, e73_*.png, m8c.png, r_endc.png)"
+}

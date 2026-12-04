@@ -21040,8 +21040,8 @@
    "basis": "Residual of 'Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning' after survey-5ef9-w47 paired the zoning half (2026-12-03).",
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
-   "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
-   "state": "open: survey-5ef9-w47 2026-12-03 no non-dialog cutscene event id found; event 70 shows a dialog line and event 71 zones; fixture Bead kuluu-next-x9pd",
+   "reachability": "Client-local: event 73 (!exec player:startEvent(73)) in Port Bastok with the timer near its warning; see docs/config-local-paired-observations-survey-5ef9-w81-20261204.json.",
+   "state": "open: survey-5ef9-w81 2026-12-03 fixture found: event 73 in Port Bastok (zone 236) is a camera and fade event with no text, no zoning, about 12 s, ends itself; reference half run (Auto-Disconnect 10 min, event at T0+241 s: warning at T0+792.9 s = event end plus 540 s, so the period restarts at the event end); Kuluu half failed (transport stalled, no server packets for 60 s at T0+391 s, before the warning), rerun needed; fixture Bead kuluu-next-x9pd",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
