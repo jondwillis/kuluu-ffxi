@@ -197,8 +197,9 @@ Store credentials in an ignored private JSON file with `user` and `password`; us
 Never print passwords or pass them through command arguments.
 Stop on an already-logged-in error. Preserve other clients and shared containers.
 
-Trials that change server time (`!addtime`), need zone interaction, or need no other players run on the lock server (`xi-survey`, ports 59xxx).
-Never run them on `xi-trial`. Take the lock with `python3 scripts/synthetic_provider.py lock acquire` and free it with `lock release`.
+Trials that change server time (`!addtime`), need zone interaction, or need no other players run on an isolated server. Never run them on `xi-trial`.
+Start an ephemeral local server with `python3 scripts/synthetic_provider.py local any lock acquire`, and free it with `local N lock release`.
+Use the shared lock server (`xi-survey`, ports 59xxx, `lock acquire`) only when no host can start a local server.
 The bead-cycle skill, section Shared resources, gives the classification. See [the synthetic provider](../../../docs/synthetic-provider.md).
 Wait for logs, ports, and processes with `scripts/wait_for.py --timeout SECONDS --pid PID`. Do not write until-loops or sleep loops.
 

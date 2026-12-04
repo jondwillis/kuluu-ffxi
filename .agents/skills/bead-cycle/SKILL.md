@@ -72,11 +72,15 @@ Classify each trial before you start it, by what it changes:
   Lua overlays, synthetic packets, timing and packet-order trials, and database edits beyond your fixture are lock-server work too.
 
 Never run lock-server work on the shared server. It changes the state that other sessions' trials depend on.
-Lock holds are exclusive and serialized, so hold time is the scarcest resource in survey work:
+Run it on an isolated server: an ephemeral local server, or the shared lock server.
 
-- Group trials that share one acquisition into lock bundles, and attach a new lock trial to a matching bundle.
+- Start a local server first. Each worker or bundle takes its own slot, so sessions do not wait for each other.
+- Use the shared lock server only when no host with a free paired slot can start a local server.
+- Do not queue for `server:lock` while a local server can start. A gap that waits for a lock hold is reachable.
+- Host memory and disk decide how many local servers run. The acquire guards refuse when a host is full.
+- Group trials that share one starting state into lock bundles, and attach a new lock trial to a matching bundle.
 - Prepare each bundle as a checked runsheet with non-client workers before you acquire. Then run every ready member in one hold.
-- While the lock is held or queued, run another bundle on a private lock copy if a host can run one and has a free paired slot.
+- Release each server when its bundle ends. Record the server, its slot, and the host with the evidence.
 
 Kuluu clients, reference clients, and builds share each host's cores and memory. An overloaded host slows every client and spoils timing evidence.
 Launch clients through the gated runners. They wait for room and exit 75 when none appears; treat 75 as a queue, not a failure.

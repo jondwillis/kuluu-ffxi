@@ -10,7 +10,7 @@ Do not widen the closure scope of a Bead that another session holds or has lande
 Resolve open questions in docs/parity-scorecard.json: verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
 Delegate independent work and batch verification by fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
 Close gaps as bead-cycle "Closing gaps" describes. Dispatch paired workers only from reachable groups, one fixture group each.
-Spend lock holds as bead-cycle "Shared resources" describes: checked runsheets, one dense hold, and a private copy while the lock is busy.
+Run lock-server work as bead-cycle "Shared resources" describes: checked runsheets, and one ephemeral local server per worker or bundle before the shared lock.
 While workers run, keep free slots and your own time filled as bead-cycle "Keep the session busy" describes.
 Close open census gaps before you advance an unaudited discovery surface. Take residual gaps and gaps nearest to closure first. Reuse existing scenario rows and Beads.
 Record every gap you discover. Trial a new finding in the same run when the worker's fixture reaches it.

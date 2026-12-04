@@ -56,8 +56,9 @@ python3 scripts/lease.py release --all                                # every le
 - GM command gotchas and server staging recipes: [trial server and GM notes](../../../../docs/trial-server-gm-notes.md).
 - Lock bundles are Beads with label `lock-bundle`. Members are bundle children or Beads linked with `bd dep add <bundle> <member> -t tracks`.
   A `tracks` link keeps the member's parent and does not block. `scripts/next_batch.py` lists bundles and tags them `[lock]`.
-- Private lock copy: `python3 scripts/synthetic_provider.py local lock acquire`, and `local lock release` to remove it.
-  Use it only when `server:lock` is held or queued and the host has a free paired slot. Hold it for one bundle.
+- Local servers: `python3 scripts/synthetic_provider.py local any lock acquire` starts an ephemeral lock-server copy in the first free slot.
+  It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
+  A host runs up to 8 slots. Each stack needs about 3 GiB of Docker VM memory. The memory and disk guards refuse when a host is full.
   It refuses on the host that serves the shared servers. [The synthetic provider](../../../../docs/synthetic-provider.md#local-server) gives ports and limits.
 - Reference control port: no owner check. Leasing `reference-port:<port>` also tests the real port.
   A port stays busy for about 60 s after its reference exits. Wait, or take another port.
