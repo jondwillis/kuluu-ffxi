@@ -1,0 +1,20 @@
+{
+ "worker": "survey-5ef9-w78",
+ "date": "2026-12-04",
+ "bead": "kuluu-next-f6s0.24.11.1",
+ "identity": "xi-trial shared server; pair jwref1102 char 7 Shadecheck (reference, pin 4cb22de, game 30261102_0, baseline profile, --accept-agreement) and jwnat1102 char 8 Shadenative (Kuluu debug build target/debug/kuluu, minimal-ui 30 FPS, key-drive 9778). Both level 99 gmlevel 5 in Northern San d'Oria (231), standing on Taulenne (id 17723655 index 263).",
+ "fixture": "Fighter's set 12511, 12638, 13961, 14214, 14089 in bag slots 20-24 on both characters, 5000 gil, no [eventStorage] char_vars. Before-dump artifacts/survey-5ef9-w78/before.sql; after restore a fresh dump is byte-identical (diff empty).",
+ "inputs": {
+  "reference": "control target index 263; Commands (numpad minus) > Trade > fill five slots from the item list (Fighter's Mask..Calligae) > OK; event 772 claim text 'Very well, sir. When you wish to have your armor returned...' shown; then chat_send '!pos 0 0 0 230'.",
+  "kuluu": "agent npc_trade offer slots 20-24; event_dialog 772 with the same claim text; then agent chat '!pos 0 0 0 230'."
+ },
+ "cases": [
+  {
+   "scenario": "Taulenne: GM warp during open event 772 before it finishes keeps the five pieces and grants no claim slip",
+   "status": "matched",
+   "result": "Both clients showed the identical event 772 text, then the GM warp closed the event and completed the zone change to 230 (cutscene_ended in Kuluu; menu empty in the reference). After zone-in in both: all five pieces still in char_inventory slots 20-24, gil 5000, chars.keyitems byte-identical to the before-dump (no claim slip), no [eventStorage] var. Back at Taulenne (!zone 231, !gotoname) both print only the greeting and 'How may I be of service today?' with no retrieval offer.",
+   "note": "The server removes items and sets the claim only in onEventFinish, which the warp prevented. One earlier reference attempt pressed OK with four pieces (Right from slot 4 reaches OK); it produced no storage dialogue and kept all items, consistent with the matched incomplete-set row."
+  }
+ ],
+ "cleanup": "Both clients exited by their own control (reference /shutdown, Kuluu key-drive /shutdown), PIDs 29545 (game), 29764 (launcher), 29542 (Kuluu) confirmed gone with kill -0; DB restored from dump; account and reference-port leases released."
+}

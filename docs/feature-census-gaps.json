@@ -16195,8 +16195,8 @@
    "reachability": "LSB trial, one character with a five-piece set",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
-   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run.",
+   "state": "scored 2026-12-04",
+   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run. | survey-5ef9-w78 2026-12-04: GM warp during open event 772 paired; five pieces, gil and key items unchanged in both, no claim. Disconnect before finish not run.",
    "triage": {
     "fixture_group": "item-storage",
     "provider": "reachable-with-staging",
@@ -16232,7 +16232,8 @@
    },
    "scorecard_rows": [
     "npc: GM forced warp during an open event closes the event and completes the zone change",
-    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue",
+    "npc: Taulenne: GM warp during open event 772 before it finishes keeps the five pieces and grants no claim slip"
    ],
    "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The player is locked during event 772, so only a GM warp or disconnect can zone out; deposit retention is server state."
   },
@@ -17476,7 +17477,7 @@
    "owner_bead": "kuluu-next-dwfc.5.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-03 (survey-5ef9-w35) decennial dress (MId 332) equips on a Hume F fixture in both clients and idle frames match; selector table 2 reach still unshown (no run frames). Needs: a run/walk pair capture on char_look race 2 (set by DB, restore after) | Earlier: partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open | survey-f8a8-w57 2026-12-02: equipped pink dress paired matched when idle; no item identified that selects table 2, so the selector stays unreached | 2026-12-03 survey-4ce9: needs removed; harness Bead kuluu-next-vtd2 closed (item use and equip drivers exist).",
+   "state": "partial: 2026-12-03 (survey-5ef9-w76) dress equip and idle skirt render paired within tolerance on a Hume F fixture after freeing bag slots; run pose with selector 2 still unshown (Up key hold moved neither client; needs a working movement drive or a moving scene, e.g. follow or /walk path). | Earlier: partial: 2026-12-03 (survey-5ef9-w35) decennial dress (MId 332) equips on a Hume F fixture in both clients and idle frames match; selector table 2 reach still unshown (no run frames). Needs: a run/walk pair capture on char_look race 2 (set by DB, restore after) | Earlier: partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open | survey-f8a8-w57 2026-12-02: equipped pink dress paired matched when idle; no item identified that selects table 2, so the selector stays unreached | 2026-12-03 survey-4ce9: needs removed; harness Bead kuluu-next-vtd2 closed (item use and equip drivers exist).",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
@@ -19362,7 +19363,13 @@
     "staging": "Same fixture as the closed trial: Multi-window Vertical, /s lines from a second client, per-frame timestamps; see docs/log-window-idle-shrink-default-paired-observations-20261203.json. xi-trial, one pair.",
     "discovered": "2026-12-03 survey-19ec-sp2 (split)"
    },
-   "state": "open"
+   "state": "scored 2026-12-04 survey-5ef9-w74: reference Window 2 follows its Resize Time slider (min about 3 s per row, level 2 about 4-5 s, max 32 s then 30 s per row); Kuluu matches at min, level 2 and max. Untouched fresh default of the reference stays slow (undecided, kuluu-next-0v2r.3). Evidence docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json",
+   "scorecard_rows": [
+    "chat: Window 2 idle shrink at minimum Resize Time: about 3 s per row on the reference, about 2.5 s per row in Kuluu",
+    "chat: Window 2 idle shrink at maximum Resize Time (slider edited): first row lost about 32 s after the last line, then one row per 30 s on both clients",
+    "chat: Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients",
+    "chat: Window 2 untouched default Resize Time: reference interval stays slow (about 50 s then 30 s per row) until the slider is edited; Kuluu follows the level-2 formula"
+   ]
   },
   {
    "family": "world-render",
@@ -20029,14 +20036,14 @@
   },
   {
    "family": "movement",
-   "scenario": "Convex wall contact: Kuluu rendered facing, 90-degree tangent, request yaw and seam kick at the zone 230 fountain",
-   "basis": "Residual of the fountain slide trial (survey-f8a8-w31).",
+   "scenario": "Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims",
+   "basis": "Residual of the fountain slide trial (survey-f8a8-w31). Rendered facing paired in survey-5ef9-w75.",
    "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "reachability": "Client-local. Start (109.2, 0, 86.0) heading 0 in zone 230 as in the scored rows; zone 232 stepped rims (stand -4.23,-8,22.36 rot 118) are a second site.",
    "owner_bead": "kuluu-next-0cy.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: next trial collects the Kuluu kuluu_render::self_facing trace in the same runs, a start that meets the rim beyond 90 degrees from the request, the reference camera yaw, and a seam site.",
+   "state": "open: next trial starts the request more than 90 degrees from the rim tangent, reads the reference camera yaw, and walks a seam site. Rendered facing is paired (docs/movement-wall-paired-observations-survey-5ef9-w75-20261204.json).",
    "triage": {
     "fixture_group": "movement-wall",
     "provider": "client-local",
@@ -20103,7 +20110,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-5ef9-w10: rod break and other-race part runnable on xi-trial now (runsheet docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md); monster and fsh7-9 need provider kuluu-next-f6s0.29.19 — split on the next pair",
+   "state": "partial 2026-12-04 (survey-5ef9-w73): Tarutaru M paired: no-bite 62 matched, give-up 62 differs (undecided), rod break 60 differs (needs-fix dwfc.2.5); timeout on Kuluu, other races, monster and fsh7-9 residual | Earlier: open | 2026-12-03 survey-5ef9-w10: rod break and other-race part runnable on xi-trial now (runsheet docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md); monster and fsh7-9 need provider kuluu-next-f6s0.29.19 — split on the next pair",
    "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
@@ -20111,7 +20118,13 @@
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-fish1",
     "staging": "xi-trial: more fights with a leased non-Hume character; rare results need a provider to force them."
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a no-bite result (status 62), Tarutaru M",
+    "craft: Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
+    "craft: Fishing: release delay after a line break (status 60), Tarutaru M"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json"
   },
   {
    "family": "craft",
@@ -20122,7 +20135,7 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-04 (survey-5ef9-w73): matched, Kuluu killed at status 62 + 1.2 s arrives idle after relogin and casts | Earlier: open",
    "reason": "Kill the Kuluu client in status 62, wait out the relogin block (12-15 min), relog and recast; reference done.",
    "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
    "triage": {
@@ -20130,7 +20143,11 @@
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-fish1",
     "staging": "One leased Kuluu char; kill own pid at status 62 plus 1.2 s; relogin after the server block ends; fixture as survey-fish1."
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing cleanup: client killed in the release phase (status 62) arrives idle after relogin and casts again"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json"
   },
   {
    "family": "status",
@@ -21668,6 +21685,25 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable",
     "discovered": "2026-12-04 survey-5ef9-w65 (split)"
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing release delay: timeout result on Kuluu for Tarutaru M and other races (Galka, Mithra, Elvaan)",
+   "basis": "survey-5ef9-w73 fishing pair 2026-12-04, docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Run fight timeouts on Kuluu for Tarutaru M (reference 4.51 s, n=2), and the same three results on Galka, Mithra and Elvaan; more give-up samples for the 0.74 s difference.",
+   "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-04 survey-5ef9-w73",
+    "staging": "Same sv3 pair and Selbina fixture; set char_look.race for both chars offline (5 Tarutaru M done), restore from the before dump; kill-free runs, about 1.5 h per race."
    }
   }
  ]
