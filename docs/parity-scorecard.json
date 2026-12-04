@@ -30726,6 +30726,35 @@
    "identity": "november",
    "scenario": "Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query",
    "reason": "Both print 'Something has washed ashore.' then a two-row query with the cursor on Pick it up.; Pick it up ends the event with no further line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer chat line for a received /aim from a performer with a bow and ammo: 'readies his weapon.' in both clients",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
+   "reason": "Same text; reference observer prints it in mode 15, Kuluu prints the emote line.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow-aim pose with the bow prop, Kuluu raises an arm without a drawn bow",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
+   "reason": "Reference observer shows a drawn bow held out for about 2 s (cap_c2, cap_c4b obs frames). The Kuluu observer plays emote 96 with the bow item id as param and shows a raised, extended arm without a visible drawn bow (w28 m_a1c.png).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer /aim refusal depends only on the performer's ranged weapon and ammo, not the observer's: reference prints 'Failed to execute command.' and draws nothing with the observer wearing bow and ammo; Kuluu draws the aim pose and prints 'readies his weapon.'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
+   "reason": "Reference c1, c3 and c5 give the failure line and no motion for a performer without bow or without ammo, with or without an observer bow. Kuluu observer plays emote 96 in every combination (w28 a0-a2).",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

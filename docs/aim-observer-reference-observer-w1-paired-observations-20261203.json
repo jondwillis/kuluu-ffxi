@@ -1,0 +1,39 @@
+{
+ "identity": {
+  "worker": "survey-social-w1",
+  "date": "2026-12-03",
+  "host": "JonathaMini8044.lan",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "reference baseline, two reference clients (control ports 54310 performer, 54312 observer), root reference/xi-on-anything",
+  "server": "shared xi-trial, Bastok Mines zone 234, observer 4 yalms from performer",
+  "characters": {"performer": "Surveyfivr (charid 17, account sv5ref1114)", "observer": "Surveysevr (charid 22, account sv7ref1114)"},
+  "equipment": "Judge's Bow (17174) in both inventories. Performer ammo Wooden Arrow (17318, added by !additem 17318 99). Observer ammo Judge's Arrow (17326, already held). Performer unequipped with !exec player:unequipItem(2) and (3).",
+  "restore": "char_inventory and char_equip rows of charids 17 and 22 restored from artifacts/survey-social-w1/db/before*.sql (git-ignored); row counts match (inventory 35 and 36, equip 1 and 3). Positions moved to Bastok Mines by !pos and left there.",
+  "kuluu_half": "Reused from docs/two-client-social-paired-observations-20261203-w28.json case a (Kuluu observer, reference performer, same pin and game, same server). No Kuluu client ran in this session.",
+  "evidence": "artifacts/survey-social-w1/res_c*.json, obs_sheet.png, cap_c*/obs/*.jpg (git-ignored)"
+ },
+ "cases": [
+  {
+   "id": "reference_observer_aim_matrix",
+   "gap": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot)",
+   "owner": "kuluu-next-1yjl.13",
+   "trials": [
+    {"id": "c1", "performer": "no bow, no ammo", "observer": "no bow, no ammo", "performer_line": "mode 121 'Failed to execute command.'", "observer_line": "mode 121 'Failed to execute command.'", "observer_motion": "none"},
+    {"id": "c2", "performer": "Judge's Bow and Wooden Arrow", "observer": "no bow", "performer_line": "mode 7 'readies his weapon.'", "observer_line": "mode 15 'Surveyfivr readies his weapon.'", "observer_motion": "bow-draw aim pose with a drawn bow prop, held about 2 s"},
+    {"id": "c4b", "performer": "bow and ammo", "observer": "bow and Judge's Arrow", "performer_line": "mode 7 readies line", "observer_line": "mode 15 readies line", "observer_motion": "same bow-draw pose as c2"},
+    {"id": "c3", "performer": "no bow, no ammo", "observer": "bow and ammo", "performer_line": "mode 121 'Failed to execute command.'", "observer_line": "mode 121 'Failed to execute command.'", "observer_motion": "none"},
+    {"id": "c5", "performer": "bow without ammo", "observer": "bow and ammo", "performer_line": "mode 121 'Failed to execute command.'", "observer_line": "mode 121 'Failed to execute command.'", "observer_motion": "not framed; the line is the failure"},
+    {"id": "c6", "performer": "/slap, untargeted", "observer": "bow and ammo", "performer_line": "mode 7 'slaps his own face.'", "observer_line": "mode 15 'Surveyfivr slaps his own face.'", "observer_motion": "none visible on the reference observer"}
+   ],
+   "result": "In the reference the observer's result follows the performer's ranged weapon and ammo only: a performer without both makes the observer print 'Failed to execute command.' and draw nothing, whatever the observer wears. A performer with bow and ammo makes the observer print 'readies his weapon.' and draw a bow-draw pose. Reference /slap draws no arm motion on the observer.",
+   "kuluu": "From w28: Kuluu observer prints 'readies his weapon.' and plays emote 96 in every combination, including a performer with no bow; with a bow the pose is a raised arm and no drawn bow prop is visible in the crops (artifacts/survey-4ce9-w28/m_a1c.png); Kuluu received /slap is emote 17 and an arm extension.",
+   "comparison": [
+    {"scenario": "Observer chat line for a received /aim from a performer with a bow and ammo: 'readies his weapon.'", "status": "matched", "reason": "Same wording in both clients."},
+    {"scenario": "Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow pose with the bow prop, Kuluu raises an arm without a drawn bow", "status": "different", "reason_class": "needs-fix", "bead": "kuluu-next-1yjl.13"},
+    {"scenario": "Observer /aim with the performer lacking a bow or ammo: refusal does not depend on the observer's ranged slot", "status": "different", "reason_class": "needs-fix", "bead": "kuluu-next-1yjl.13", "note": "Existing rows cover the performer-without-bow case; c3 adds that an observer bow changes nothing in the reference."}
+   ],
+   "residual": "A Kuluu performer's /aim seen by a reference observer (what Kuluu sends with and without a bow) is unobserved."
+  }
+ ]
+}
