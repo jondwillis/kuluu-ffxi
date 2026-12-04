@@ -320,7 +320,7 @@ The census is not yet checked live (kuluu-next-dwfc.12).
 The host posts those only from SDL events. Injected keys therefore act on the world, even when `xi.chat.input()` reports open.
 Typing state is `xi_chat_typing` (chat state 4 or 5); `chat_input` sets the buffer and never opens the line.
 Until the host has a typed text command (`kuluu-next-e4n2`), push SDL key and text events through the `lua` command.
-Use `artifacts/parity-survey-61fc/g1/rtext.py` for text and `rseq.py` for scancodes (Tab 43, Enter 40, Backspace 42).
+Use `scripts/reference_text.py --port P text|keys ...` for text and scancodes (Tab 43, Enter 40, Backspace 42); live check pending (kuluu-next-e4n2).
 Open the line with `RTEXT_KEYS=1 rtext.py <trial> '/p '`, then `rseq.py <trial> tab` opens menu `fep`.
 Observe `state` after each step. Close menus first; a menu can stop the line from opening.
 For the Kuluu half of a paired trial, drive the client through its sockets. See [the Kuluu agent socket reference](../../../docs/kuluu-agent-socket.md).
