@@ -30265,6 +30265,24 @@
    "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case party-own-member-effect-icons; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
    "reason": "A same-party member with Protect and Shell shows no icons in the Party rows on either client with Party Icon Display ON (default on both) and OFF.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w72-20261204.json; artifacts/survey-5ef9-w72/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Salvage: Cumulus, Radiatus, Undulatus and Nimbus cell uses print their restriction-removed lines",
+   "reason": "Both print '<name> uses a <cell>.' then Body equipment restriction removed., Hands equipment restriction removed., Ranged Weapon/Ammo restriction removed. and AGI Down removed. (survey-5ef9-w72). Reference Castellanus: Head/Neck equipment restriction removed.; Kuluu Castellanus line not in frame."
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w72-20261204.json; artifacts/survey-5ef9-w72/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Salvage: time-limit countdown lines 'Time remaining' at 10 and 5 minutes and 60, 30, 10 seconds",
+   "reason": "Both print the five lines in order (10 minutes, 5 minutes, 60, 30, 10 seconds) with the same text, on an instance whose limit was shortened by setTimeLimit(1000) (survey-5ef9-w72). The failure line afterwards is the existing different row."
   }
  ]
 }

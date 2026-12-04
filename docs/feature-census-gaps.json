@@ -18367,12 +18367,12 @@
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Salvage: 100-minute time-limit countdown lines 7432/7433 and the floor 2 Socket and Slot lines",
-   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "scenario": "Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
+   "basis": "Residual after survey-5ef9-w72 scored the countdown lines 2026-12-04.",
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
-   "reachability": "xi-trial nyzul-salvage-instance recipe; hold the instance to the 10- and 5-minute and final-second warnings (about 90 minutes of pair time), or shorten the limit with a lock-server overlay; visit the floor 2 Socket and Slot NPCs.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "reachability": "xi-trial, no lock: !instance 7300, then !exec player:getInstance():setLocalVar('stageComplete',1), !pos 420 0 -340 73, choose Yes; on floor 2 talk to the Socket and Slot NPCs. Instance time limit can be shortened per instance with !exec player:getInstance():setTimeLimit(1000) (verified survey-5ef9-w72; no lock needed).",
+   "state": "open: residual split 2026-12-04 (survey-5ef9-w72); the countdown lines of the original gap are matched; not yet trialled.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
@@ -18380,7 +18380,7 @@
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
-    "staging": "Enter Salvage in both clients; wait for countdown lines; talk to Socket/Slot on floor 2."
+    "staging": "Floor 2 via stageComplete; talk to Socket/Slot. Countdown no longer needs 90 minutes: setTimeLimit(1000) on the instance."
    }
   },
   {
@@ -18388,12 +18388,12 @@
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Salvage: cell uses other than Incus (Castellanus, Undulatus, Cumulus, Radiatus, Nimbus and others)",
-   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "scenario": "Salvage: cell uses not yet paired (Stratus, Cirrocumulus, Virga, Pannus, Fractus, Congestus, Velum, Pileus, Mediocris, Humilus, Spissatus) and the Castellanus line in Kuluu",
+   "basis": "Residual after survey-5ef9-w72 paired Cumulus, Radiatus, Undulatus and Nimbus cells 2026-12-04.",
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
    "reachability": "xi-trial: give the other cell items, use each in the instance in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "state": "open: partly scored 2026-12-04 survey-5ef9-w72 (Cumulus, Radiatus, Undulatus, Nimbus matched; Castellanus reference line recorded, Kuluu line scrolled out of the frame).",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
@@ -18401,7 +18401,7 @@
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
-    "staging": "!additem each cell; use inside the instance."
+    "staging": "!additem each cell (ids 5365 to 5384; offsets in items/*_cell.lua); instance entry already adds the five effects; use inside the instance. Stratus/Cirrocumulus/Virga/Pannus/Fractus/Congestus use Encumbrance/Impairment/Omerta/Debilitation bits. Capture Kuluu chat from the agent socket before the use."
    }
   },
   {
