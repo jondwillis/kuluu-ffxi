@@ -11692,7 +11692,7 @@
    "owner_bead": "kuluu-next-f6s0.27.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: field flow decoded statically (event 901 params, dig lines, attendant gates) in docs/chocobo-hot-and-cold-research-20261203.md; fixture hotcold-field-jugner-901 awaits a paired trial in lock bundle kuluu-next-9mxi. Earlier: alias rule 2026-12-02, alias 2026-12-01",
+   "state": "partial: field flow decoded statically (event 901 params, dig lines, attendant gates) in docs/chocobo-hot-and-cold-research-20261203.md; fixture hotcold-field-jugner-901 awaits a paired trial in lock bundle kuluu-next-9mxi. Earlier: alias rule 2026-12-02, alias 2026-12-01 | survey-4ce9-w50 2026-12-03: Keturah menu part paired and matched; field part still waits for leg I",
    "evidence": "The paired November trials cover only the attendant introduction and three-map prerequisite refusal. They do not cover field marker placement, dig feedback, fatigue or hunt termination. Start with the existing eligible-field fixture request in kuluu-next-f6s0.27.4; include cancellation/disconnect cleanup if the field event starts. | h7 2026-12-01: Gap evidence already says so.",
    "triage": {
     "fixture_group": "chocobo-raising-synthetic",
@@ -18655,7 +18655,7 @@
    "owner_bead": "kuluu-next-f6s0.27.31",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-03 (survey-4ce9-w50, 50b078cb); step 2 query frame in Kuluu unrun, repair after f6s0.63",
    "reason": "Reach the Smithy Moogle by ordinary Talk with an eligible weapon and Moogle Iris; record the preview list, refusals and item/Iris changes on both clients. Needs LSB handler support or a settlement overlay.",
    "residual_of": "npc: Smithy Moogle: reforge confirmation query (synthetic event 1059)",
    "triage": {
@@ -18667,7 +18667,12 @@
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Fixture smithy-moogle-talk-1057 starts the Talk events; trade replies need the probe variants. Bead kuluu-next-f6s0.27.31 in lock bundle kuluu-next-9mxi.",
     "route_w83": "survey-f8a8-w83 2026-12-03: settlement is producible as a synthetic route. Moogle Iris is item 9949 in the image. Overlay smithy-moogle-talk-1057 with synSettle 1 validates the traded weapon against a probe set (20663, 21540) and an Iris in the bag, starts 1059 (valid) or 1058 p0 0 (invalid), prints the option the client returns, and on the yes option (synYes, default 1) consumes the Trade and one Iris and gives synReward. Stage with !additem 9949 2 and !additem 20663. Retail eligibility and reward are unknown. Bundle kuluu-next-9mxi."
    },
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-9mxi",
+   "alias_sample": "npc: Smithy Moogle: valid weapon plus Moogle Iris gives event 1059, any other trade gives event 1058, with identical settle lines",
+   "scorecard_rows": [
+    "npc: Smithy Moogle: valid weapon plus Moogle Iris gives event 1059, any other trade gives event 1058, with identical settle lines",
+    "npc: Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)"
+   ]
   },
   {
    "family": "craft",
@@ -21634,15 +21639,18 @@
    "owner_bead": "kuluu-next-f6s0.28.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-03 (survey-4ce9-w50, 50b078cb); rejection variants matched earlier by w46",
    "residual_of": "Ancestry Moogle: exchange eligible gender-specific equipment",
    "needs": "kuluu-next-9mxi",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "npc: Ancestry Moogle inspection: eligible one-item and two-item trade lists \"I can take the following\" then \"That should cover it!\""
+   ],
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
-   "family": "npc"
+   "family": "npc",
+   "alias_sample": "npc: Ancestry Moogle inspection: eligible one-item and two-item trade lists \"I can take the following\" then \"That should cover it!\""
   },
   {
    "basis": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json",

@@ -30283,6 +30283,46 @@
    "identity": "november",
    "scenario": "Salvage: time-limit countdown lines 'Time remaining' at 10 and 5 minutes and 60, 30, 10 seconds",
    "reason": "Both print the five lines in order (10 minutes, 5 minutes, 60, 30, 10 seconds) with the same text, on an instance whose limit was shortened by setTimeLimit(1000) (survey-5ef9-w72). The failure line afterwards is the existing different row."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah event 550 rules dialogue and review Yes/No loop",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Same text and order; chat log height differs (remaster-presentation within tolerance).",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah gated refusals (missing maps, existing wildgrass, wildgrass cooldown, no chocobo)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Identical text for every gated branch.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle inspection: eligible one-item and two-item trade lists \"I can take the following\" then \"That should cover it!\"",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Same lines and item highlighting in the same order (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: valid weapon plus Moogle Iris gives event 1059, any other trade gives event 1058, with identical settle lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text and flow match (synthetic provider); Kuluu floor fall after event end is the existing movement row.",
+   "identity": "november"
   }
  ]
 }
