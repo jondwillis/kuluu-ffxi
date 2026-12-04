@@ -3960,12 +3960,14 @@
     "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
     "static_triage_2026_12_01": "case a. The client decides spam itself. s2c 0x017 handler 0x100e37a0 sends kinds 1, 0x1A, 0x22 and 0x23 to matcher 0x100da5e0 when config 0xCE is 1 (drop) or 2 (replace with category 9 message 0x159). The matcher compares sender and text with the local files prohibited.txt and allowed.txt. No Attr bit marks spam; Tell (kind 3) is never matched. Recipe (lock server, bundle kuluu-next-ak76): 1) put prohibited.txt with the token kuluuspamprobe in the client user-data folder; 2) set the Shout/Yell spam row to 1 and read it back; 3) inject chat-shout-control, chat-shout-spam-rule-match, chat-tell-spam-rule-match; 4) repeat with the row at 2 and at 0. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved.",
-    "survey_2026_12_03_w59": "Reference half done: toggling both spam rows ON and closing the page changes chatfilters_2 by +6144 (word bits 11/12). Kuluu half not run. Suppression of flagged spam still needs a flag source. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json"
+    "survey_2026_12_03_w59": "Reference half done: toggling both spam rows ON and closing the page changes chatfilters_2 by +6144 (word bits 11/12). Kuluu half not run. Suppression of flagged spam still needs a flag source. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json",
+    "survey_2026_12_04_w64": "Kuluu half done: rows OFF fresh, both ON gives chatfilters_2 +6144, chatfilters_1 unchanged; row matched. Residual (flagged-spam suppression) needs a flag source and stays here. docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json"
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only.",
    "scorecard_rows": [
     "config: Config > Chat Filters: Say ON/Hold sends the chat filter state to the server",
-    "config: Config page Chat Filters opens with reference fields"
+    "config: Config page Chat Filters opens with reference fields",
+    "config: Config > Chat Filters: Tell spam and Shout/Yell spam rows open OFF on a fresh profile and both ON changes chatfilters_2 by +6144 with chatfilters_1 unchanged"
    ],
    "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): spam rows 48/49 (labels 192/193, DAT 55650) are filter bits 41/42 in config slot 0x33 (word bits 11/12), sent in c2s 0x0DB byte 0x11 bits 3/4 and restored by s2c 0x0B4 (handler 0x100e4f90). The client never tests bits 41/42; the 0x017 chat handler does not read the word, so deciding 'flagged' and suppressing spam is server data. The client part is the generic config-to-server path the two rows show. Optional check: toggle each spam row and capture 0x0DB byte 0x11."
   },
@@ -20624,8 +20626,10 @@
    "basis": "docs/alliance-map-party-icon-trial-20261203.json",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-03 survey-19ec-al1",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-04",
+   "scorecard_rows": [
+    "config: Config > Misc. 3: Party Icon Display opens ON on a fresh baseline profile"
+   ],
    "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
    "family": "config",
    "scenario": "Config Misc. 3 Party Icon Display default value on a clean baseline profile",
@@ -20636,7 +20640,8 @@
     "fixture_group": "config-pages",
     "provider": "reachable",
     "discovered": "2026-12-03 survey-19ec-al1 (split)",
-    "survey_2026_12_03_w59": "Reference half done: fresh baseline launch shows Party Icon Display ON. Kuluu half not run (host overload, kernel panic). Needs: Kuluu fresh-profile reading. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json"
+    "survey_2026_12_03_w59": "Reference half done: fresh baseline launch shows Party Icon Display ON. Kuluu half not run (host overload, kernel panic). Needs: Kuluu fresh-profile reading. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json",
+    "survey_2026_12_04_w64": "Kuluu half done: fresh baseline profile opens Misc. 3 with Party Icon Display ON, equal to the reference. Row matched. docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json"
    }
   },
   {

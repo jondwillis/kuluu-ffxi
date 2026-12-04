@@ -30199,6 +30199,24 @@
    "reason_class": null,
    "reason": "Both clients show the cast and recovery lines and no popup.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display opens ON on a fresh baseline profile",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.20",
+   "evidence": "docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json; reference reading docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json (pin 4cb22de, game 30261102_0, baseline profile); Kuluu target/debug/kuluu sha256 2a6aab7e minimal-ui fps 15 baseline menus; Surveynat, Bastok Mines, xi-trial, 2026-12-04; frames artifacts/w64/",
+   "identity": "november",
+   "reason": "Reference fresh baseline launch opens Misc. 3 with Party Icon Display ON, as do the earlier w97 and al1 readings; the earlier OFF reading is not reproduced. Kuluu on a fresh profile opens with ON, and the other Misc. 3 defaults agree."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Tell spam and Shout/Yell spam rows open OFF on a fresh profile and both ON changes chatfilters_2 by +6144 with chatfilters_1 unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json; reference reading docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json (pin 4cb22de, game 30261102_0, baseline profile); Kuluu target/debug/kuluu sha256 2a6aab7e minimal-ui fps 15 baseline menus; Surveynat, Bastok Mines, xi-trial, 2026-12-04; frames artifacts/w64/",
+   "identity": "november",
+   "reason": "Both clients list 'Tell messages deemed spam' then 'Shout/Yell messages deemed spam' OFF on a fresh profile. Enter on each sets ON; closing the page changes chars.chatfilters_2 by +6144 (bits 11 and 12) in both and leaves chatfilters_1 unchanged."
   }
  ]
 }

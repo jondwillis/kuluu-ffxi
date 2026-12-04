@@ -1,0 +1,15 @@
+{
+ "worker": "survey-5ef9-w64",
+ "date": "2026-12-04",
+ "pair": "svref1111 / svnat1111 (Surveynat, charid 10), xi-trial; only the Kuluu half was run",
+ "reference": "recorded observation docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json (pin 4cb22de, game 30261102_0, baseline profile, w59 launch baseline-d151h5qy)",
+ "kuluu": "target/debug/kuluu sha256 2a6aab7e (built 2026-12-03 15:50, repo 005b4688 sources), scripts/run-client.py --menu-profile baseline --fps-cap 15, minimal-ui, KULUU_TRACE none; fresh isolated profile; frames artifacts/w64/kuluu-misc3.png, kuluu-spam-off.png, kuluu-spam-on.png",
+ "cases": {
+  "party_icon_default_kuluu": "Config > Misc. 3 (page 2 of Commands, Config, 8th category) opens with Party Icon Display ON underlined; also Weapon Effect ON, Style Lock Normal, Area Display ON, Target Expressions ON, Timer Display ON, Furniture Camera Collision ON. Equals the reference reading (ON, same other defaults).",
+  "spam_rows_kuluu": "Chat Filters rows 'Tell messages deemed spam' and 'Shout/Yell messages deemed spam' sit after 'Campaign-Related Data' and before 'Job-specific emote' in both clients; both OFF on a fresh profile. Enter on each sets ON. Closing the page changed chars.chatfilters_2 from 0 to 6144 (bits 11 and 12) and chatfilters_1 stayed 0 (DB read via mariadb, charid 10). Reference delta is +6144 with chatfilters_1 unchanged."
+ },
+ "kuluu_ui_notes": "Key-drive on this build: {key:'-',down/up} opens Commands (hold about 0.2 s, 0.6 s gap; the 'minus' name is not mapped); the Enter key opens the chat input menu, not Commands; Left/Right/'-' flip Commands pages. Config is page 2 row 7; Misc. 3 is category 8.",
+ "restore": "chars 10 chatfilters_2 reset to 0 and verified; full-row dump diff before/after shows only playtime and last-save timestamps (artifacts/w64/chars10-dump.sql, chars10-after.sql). accounts_sessions row accid 1007 (stale after the kernel panic, no live client) cleared before launch and after shutdown.",
+ "cleanup": "Kuluu PID 35815 shut down with /shutdown; exit confirmed (wait_for --pid-exit, kill -0 fails).",
+ "residual": "Suppression of flagged spam stays unobserved: the client never reads bits 11/12 and the trial server sets no spam marker (kuluu-next-1yjl.20)."
+}
