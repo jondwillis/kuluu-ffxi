@@ -4005,7 +4005,7 @@
    "scenario": "Camera framing on return from Mog House 2F to 1F",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.13",
-   "evidence": "artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png, 2026-11-14, Kuluu 27a2f450806fcb38; docs/survey-aabd-w2-paired-observations-20261201.json",
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png, 2026-11-14, Kuluu 27a2f450806fcb38; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): off-axis 2F to 1F arrival framing matched (behind, offset 0) but pre-transition poses were unmatched; row not changed.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "The paired arrival frames show the reference from behind with the fireplace ahead. Kuluu shows the player in profile with the side wall ahead. The reference still shows Downloading data; compare settled frames and measure yaw before attributing the difference to a reset rule. Survey-aabd-w2: 2F to 1F early window matched; difference stays until a full paired return."
@@ -8015,7 +8015,7 @@
    "scenario": "Camera heading after leaving the Mog House",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.14",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png; earlier: artifacts/survey-housing54/ref-rotated.png; artifacts/survey-housing54/ref-exit-b.png; artifacts/survey-8409-q/housing54b/rotated.png; artifacts/survey-8409-q/housing54b/settled.png; kuluu-next-f6s0.24.14; artifacts/survey-housing55/ref-arrival.png; artifacts/survey-8409-q/housing55/arrival.png; docs/survey-aabd-w2-paired-observations-20261201.json",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png; earlier: artifacts/survey-housing54/ref-rotated.png; artifacts/survey-housing54/ref-exit-b.png; artifacts/survey-8409-q/housing54b/rotated.png; artifacts/survey-8409-q/housing54b/settled.png; kuluu-next-f6s0.24.14; artifacts/survey-housing55/ref-arrival.png; artifacts/survey-8409-q/housing55/arrival.png; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): fourth reproduction, numeric yaw: reference keeps the 2.74 rad camera-minus-heading offset across the exit; Kuluu resets to 0 (behind the actor).",
    "reason_class": "needs-fix",
    "reason": "Paired November Area you entered from and explicit Northern San d’Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row. Survey-aabd-w2 reproduced the exit-orientation difference a third time (reference retains profile, Kuluu resets to rear).",
    "identity": "november"
@@ -19997,7 +19997,7 @@
    "family": "housing",
    "scenario": "Mog House 1F to 2F arrival after rotating the camera to profile",
    "status": "different",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png; docs/survey-aabd-w2-paired-observations-20261201.json",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): 1F to 2F reset to behind in both clients this run; the c8a2 Kuluu profile retention did not reproduce. Kept different pending a re-check on .24.13.1.",
    "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle). Survey-aabd-w2 did not reproduce Kuluu profile retention on 1F to 2F; saw rear view and a silently dropped zone change chat line. Static 2026-12-01 (survey-e1c4-xq): the reference resets the camera behind the actor's facing on every zone-in (0x10084210 called unconditionally from the player spawn). Kuluu's reset_interaction_flags_on_zone_change (kuluu/src/view_native/input.rs) reads the heading before the zone-in heading lands (yaw_for_heading(0) = -1.571), so the result depends on timing.",
    "reason_class": "needs-fix",
    "identity": "november",
