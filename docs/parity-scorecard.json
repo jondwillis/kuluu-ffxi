@@ -30179,6 +30179,26 @@
    "reason_class": "needs-fix",
    "reason": "The reference keeps the allied marker and list entry for at least 20 s after the peer leaves the alliance while the Map stays open, and drops them on reopen. Kuluu removes the marker within about 6 s. Same mechanism as the open-time snapshot in kuluu-next-rvly.34.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Screen hides own Cure cast-result and recovery lines in the log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "docs/config-damage-display-paired-observations-20261203-w48.json (survey-4ce9-w48, 55bf2cd1; reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps only 'starts casting Cure' in Screen; Kuluu still prints 'casts Cure.' and 'recovers 33 HP.'. No remaster rationale.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Log shows self Cure cast and recovery lines with no popup",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "docs/config-damage-display-paired-observations-20261203-w48.json (survey-4ce9-w48, 55bf2cd1; reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Both clients show the cast and recovery lines and no popup.",
+   "identity": "november"
   }
  ]
 }
