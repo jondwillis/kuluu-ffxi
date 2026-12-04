@@ -83,6 +83,22 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+    -- Synthetic shore state, not LSB-produced: LSB has no flotsam script. Event 1065 end parameter 1
+    -- awards synReward (default 4306) with npcUtil.giveItem, parameter 2 (Posthaste) discards, and either hides
+    -- the actor. synHide 0 keeps the actor visible for a repeat. Wait ends with 0x40000000 and changes nothing.
+    if csid ~= 1065 or (option ~= 1 and option ~= 2) then
+        return
+    end
+    if option == 1 then
+        local reward = player:getLocalVar('synReward')
+        if reward == 0 then
+            reward = 4306
+        end
+        npcUtil.giveItem(player, reward)
+    end
+    if player:getLocalVar('synHide') ~= 1 then
+        npc:setStatus(xi.status.DISAPPEAR)
+    end
 end
 
 return entity

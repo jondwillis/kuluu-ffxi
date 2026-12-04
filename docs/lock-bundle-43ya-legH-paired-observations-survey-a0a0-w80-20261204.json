@@ -1,0 +1,23 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w80",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-43ya",
+  "leg": "H",
+  "bead": "kuluu-next-f6s0.24.8.1",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 0 (ports 57431/57430/57001/57002), acquired and released by survey-a0a0-w80",
+  "reference": "build/reference-november baseline, control port 54880, character Surveyref",
+  "kuluu": "target/debug/kuluu, key-drive 54881, agent socket, character Surveynat",
+  "evidence_dir": "artifacts/survey-a0a0-w80/ (git-ignored); screen locked, reference control screenshots and chat_log, Kuluu agent events and key-drive screenshots"
+ },
+ "server_note": "The onEventFinish handlers in Coastal_Fishing_Net.lua (event 1005, end 0) and Flotsam.lua (event 1065, end 1 award, end 2 discard, synHide) are synthetic server behaviour. Both clients receive the same server output, so the client-side comparison is valid; it says nothing about retail catch tables or shore rules.",
+ "method_note": "Characters saved first (artifacts/survey-a0a0-w80/chars_before.txt); the private database is reset by lock release. Surveynat's bag was full (31 rows), so 3 rows were deleted with player:delItem to give both clients free slots; the first Kuluu run printed 'You cannot obtain the giant donko. Come back after sorting your inventory.' (full-bag refusal). A hidden Flotsam actor is global server state: reveal with the !exec before each client's run. Reference control 'target' needed a self-target first and several tries (Enter on a failed target opens /tell).",
+ "scenarios": [
+  {"id": "net-1005-yes-obtained", "member": 1, "result": "match", "detail": "synS 1, Talk, Enter, Yes. Both: 'This net is rank 2.', 'Raise the net?' Yes./No. with cursor on Yes., then the net scene fades to black for about 2 s and returns, and 'Obtained: Giant donko.' prints after the scene. The net actor stays in place afterwards in both."},
+  {"id": "flotsam-end1-award", "member": "2 and 4", "result": "match", "detail": "synS 1, synU 2, Pick it up. (reply p0 zero, end parameter 1). Both print 'Obtained: Giant donko.' and the flotsam sparkle disappears. The actor can no longer be targeted or talked to in either client."},
+  {"id": "flotsam-end2-discard", "member": 3, "result": "match", "detail": "synU 3, Pick it up., Posthaste (end parameter 2). Both: 'Dispose of the spicy cracker?' then the event ends with no Obtained line and the sparkle gone."}
+ ],
+ "notes": "The reference control entity list still reports Flotsam (index 54) after DISAPPEAR while Kuluu emits entity_removed; neither client can target it, so no visible difference. Sky and time of day differ between the windows (daylight in the reference, dusk in Kuluu), unrelated to this leg. Member 4 (end parameter 1) is reached through the zero reply, the same path as member 2."
+}

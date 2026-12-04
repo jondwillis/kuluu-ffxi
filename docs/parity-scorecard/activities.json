@@ -540,6 +540,33 @@
    "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
    "identity": "november",
    "reason": "After the race end (+555 s) both print the status inquiry line, 'The top two chocobos were No. 2 and No. 5', the losing-ticket line, the process prompt and a Yes, please / Not now, thank you query; answering Yes removes the ticket silently in both. Winner Collect path unpaired (the one staged pair lost)."
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8.1",
+   "evidence": "docs/lock-bundle-43ya-legH-paired-observations-survey-a0a0-w80-20261204.json; artifacts/survey-a0a0-w80/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden coastal fishing net catch after Raise the net (synReward 4306, end parameter 0): net scene then Obtained line",
+   "reason": "Both play the net scene (fade to black and back) then print 'Obtained: Giant donko.'; the net stays in place. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w80)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8.1",
+   "evidence": "docs/lock-bundle-43ya-legH-paired-observations-survey-a0a0-w80-20261204.json; artifacts/survey-a0a0-w80/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam shore state after Pick it up. (end parameter 1): Obtained line, actor hidden",
+   "reason": "Both print 'Obtained: Giant donko.' and the flotsam sparkle disappears; the actor cannot be targeted afterwards. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w80)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8.1",
+   "evidence": "docs/lock-bundle-43ya-legH-paired-observations-survey-a0a0-w80-20261204.json; artifacts/survey-a0a0-w80/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam shore state after Posthaste (end parameter 2): no Obtained line, actor hidden",
+   "reason": "Both end after Posthaste with no Obtained line and the sparkle gone; the actor cannot be targeted afterwards. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w80)"
   }
  ]
 }

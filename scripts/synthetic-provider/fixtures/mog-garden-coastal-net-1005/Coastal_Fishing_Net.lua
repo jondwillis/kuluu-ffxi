@@ -85,6 +85,16 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+    -- Synthetic award, not LSB-produced: LSB has no net script. Event 1005 end parameter 0 is Yes to
+    -- "Raise the net?". Award follows the server rule of npcUtil.giveItem (Obtained line, refuses on full bag).
+    if csid ~= 1005 or option ~= 0 then
+        return
+    end
+    local reward = player:getLocalVar('synReward')
+    if reward == 0 then
+        reward = 4306
+    end
+    npcUtil.giveItem(player, reward)
 end
 
 return entity

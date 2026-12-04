@@ -7,7 +7,7 @@ Screen is locked: control-port screenshots and key-drive screenshots matched by 
 
 Members (match gaps by scenario text):
 - [x] Q1 (done w66, slot 1) "Coalition assignment journal and Delve/Skirmish entry menus (Task Delegator 2007, Forri-Porri 7600)": open Quests > Coalition Current and Completed in both clients (zone 256), delve-fracture-ceizak-5501 in zone 261.
-- [ ] Q2 (not run: shim image absent on this host) "Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)": needs `shim enable colonization-0x071-mode3`. The image xi-survey-shim:73e01519 is absent on this host; try `shim enable` first and record the refusal if it still refuses.
+- [ ] Q2 (not run: shim image absent on this host) "Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)": needs `shim enable colonization-0x071-mode3`. The image xi-survey-shim:73e01519 was built on this host in w70 (image 547d31a92cb9); stage with `XI_SURVEY_SHIM_IMAGE=xi-survey-shim:73e01519` on `lock acquire`, then `shim enable colonization-0x071-mode3`.
 Steps Q1: `!zone 256`; reference main menu Quests, page to Coalition; same in Kuluu; screenshot each. `!zone 261`, `!pos 276 0 -129 261`, Talk to the ??? (event 5501), choices Use, Delve; screenshot each prompt in both clients.
 Cleanup: `local 1 lock release`; stop clients by PID; release leases.
 

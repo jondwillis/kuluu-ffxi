@@ -2391,6 +2391,126 @@
    "evidence": "docs/lock-bundle-obdg2-legN-paired-observations-20261204-w68.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w68 2026-12-04",
    "identity": "november",
    "reason": "Both print readies and uses Hell Slash with hit or miss lines and player hit lines. The Hell Slash swing animation itself is not isolated in single frames and locomotion was not captured; both stay in the family residual gap."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family yagudo (West Sarutabaruta Yagudo Initiate 17248409): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "same black-feathered Yagudo body and stance at about 2.4 yalms in both views"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family antlion (Attohwa Chasm Hunter Antlion 16805992): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "same spider-like body and claw stance in both views"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family evil weapon (Batallia Downs Evil Weapon 17207635): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "same red-black hunched body in both views"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ahriman (Beaucedine Glacier Bat Eye 17231898, model 264): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "same one-eyed winged body in both views; Kuluu camera frames the mob slightly farther, within tolerance"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family slime (Castle Oztroja Ooze 17396050): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "same black blob body in both views"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family yagudo: melee and Sweep (mobskill 620) lines and effect",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies Sweep with hit or miss lines and player hit lines; the red slash spray and sparks show in both frames. Locomotion not captured; it stays in the family residual gap."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family antlion: melee and Sand Blast dust effect",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "Both mobs swing at the player, and the dust cloud draws in both. Locomotion not captured."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family antlion: Sand Blast (mobskill 275) ready line text",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.1",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "Reference prints 'readies Sandblast.', Kuluu prints 'readies Sand Blast.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family evil weapon: melee and Smite of Rage (mobskill 513) ready line",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies Smite of Rage with mob attack and player hit lines. The action pose differs in single frames, scored separately."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family evil weapon: Smite of Rage action pose (raised arms)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.2",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "The reference frame at about 1.2 s after the ready line shows both arms raised; Kuluu frames at 0.7 s steps show only a spark. Single frames, so a dense paired capture decides.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ahriman: melee and Hypnosis (mobskill 550) lines",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies Hypnosis, the mob casts Drain, and hit and critical hit lines appear in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family slime: melee and Fluid Toss (mobskill 432) ready line",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "Both print readies Fluid Toss and miss or hit lines for mob and player."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family slime: Fluid Toss bubble burst effect",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.2",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "identity": "november",
+   "reason": "The reference frame about 1.2 s after the ready line shows a bubble burst around the player; Kuluu frames at the same delay show the tendril pose and no bubbles. Single frames, so a dense paired capture decides.",
+   "reason_class": "needs-fix"
   }
  ]
 }

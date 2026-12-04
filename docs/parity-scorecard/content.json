@@ -2312,6 +2312,16 @@
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w66-20261204.json (identity block in file)",
    "identity": "november",
    "reason": "Same line order, same rows (Use / Do nothing, Delve into the depths. / Hold on.), same default cursor on Hold on., same 8000 then 7997 lines in both clients. Kuluu draws a speaker-name header and a centred panel; the reference draws a lower-left panel (layout within tolerance). Screenshots r_dv2, r_dv4, r_dv8, k_dv2, k_dv4, k_dv7."
+  },
+  {
+   "family": "content",
+   "scenario": "Colonization page fields supplied by s2c 0x071 mode 3 (Coalition Rank nibbles, Bayld)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.13",
+   "evidence": "docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json; artifacts/survey-a0a0-w75/ (r_col1, k_col1, k_col2, r_col_noshim, tap1.json)",
+   "reason_class": "needs-fix",
+   "reason": "Reference 0x071 mode 3 (204 bytes) draws the Coalition Rank box (packed nibbles 2-7 at payload offset 16) and the Bayld value (last dword, 123456). Eight middle dwords draw nothing visible. Kuluu receives 0x071 but draws no rank box, no Bayld value and no marker labels. Reference keeps the page without a new packet when the shim is off.",
+   "identity": "november"
   }
  ]
 }
