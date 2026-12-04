@@ -42,7 +42,9 @@ The account is not known when the view connection starts. The order on LSB is:
 4. LSB sends the data 0x03 list and the view 0x20 roster.
 
 So the 0x20 is the first view packet after the account is known.
-Evidence for steps 3 and 4: the reference sends 0xA1 only as an answer to 0x01.
+Evidence for steps 3 and 4: LSB `73e01519` `src/login/view_session.cpp` case 0x1F writes the data 0x01.
+`src/login/data_session.cpp` case 0xA1 writes the 0x148 data list, then the view roster.
+The reference sends 0xA1 only as an answer to 0x01.
 In the w30 and w34 provider logs, each `session` line comes 16 to 122 ms before its 0x20.
 The data 0x03 and view 0x20 rewrites come within 1 ms of each other.
 The provider resolves the account from the hash when each server or client view packet passes (`Provider.resolve_account`).
