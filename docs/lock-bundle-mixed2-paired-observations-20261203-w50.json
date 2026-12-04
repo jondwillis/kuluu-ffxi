@@ -1,0 +1,65 @@
+{
+  "bundle": "kuluu-next-9mxi",
+  "runsheet": "docs/lock-bundle-mixed2-runsheet-20261203.md",
+  "leg": "B",
+  "actor": "survey-4ce9-w50",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "host": "JonathaMini8044.lan",
+  "result": "all three members run and paired in one lock hold (about 17:58 to 18:47); text and flow matched, two Kuluu-side differences recorded",
+  "frames": "artifacts/survey-4ce9-w50/ (local only; /artifacts/ is gitignored, 352 MB). Pair images pair-k*.png (448), pair-a*.png (552), pair-s*.png (692); reference chat logs ref/*-reflog*.json; client logs logs/ref.log and logs/kul.log.",
+  "members": [
+    {
+      "id": "448 Keturah menus (zone 234)",
+      "verdict": "matched in dialogue text, gating order and menu flow; presentation differences within tolerance",
+      "observed": [
+        "Event 550 rules dialogue (about 20 pages) has the same text and order in both clients.",
+        "Rules prompt 'Do you need to review the rules?' with Yes/No: both clients show it, and Yes repeats the chocograph pages.",
+        "Gated branches seen in both with identical text: missing the three area maps, existing Tandjana wildgrass ('We're not allowed to give adventurers more than one'), wildgrass cooldown ('let your chocobo rest'), and no chocobo ('You don't have a chocobo you can call').",
+        "Menu pair frames: pair-k1-p1..p22, pair-k2-p1..p40, pair-k2-nothing, pair-k3-q6, pair-k3-no, pair-k4-q5, pair-k5-t1."
+      ],
+      "differences": [
+        {"what": "Chat window size and menu anchor differ (reference Window 2 is small and the prompt sits at its top left; Kuluu shows a taller log).", "reason_class": "intentional", "intent": "remaster-presentation", "note": "Same rows, order and placement; scalable layout."}
+      ],
+      "harness_notes": "A stray Return after event end opened /tell in the reference and looped the rules menu in Kuluu. Escape (reference) and agent end_event (Kuluu) closed them. This is driver behaviour, not a parity row."
+    },
+    {
+      "id": "552 Ancestry Moogle inspection (zone 236, B22)",
+      "verdict": "matched in dialogue text and inspection lines",
+      "observed": [
+        "Greeting lines, 'Let me see if you have any.', 'Items held by NPCs or stored with storage slips are ineligible.' and 'Let's get down to business, kupo.' appear in the same order in both clients.",
+        "Eligible trade of one item ('Your dancer's tiara.') and of two items ('Your dancer's casaque.', 'Your dancer's tights.') gives 'I can take the following:' followed by the item lines and 'That should cover it!' in both clients.",
+        "Item names are highlighted in both. Pair frames: pair-a1-p2..p5, pair-a1-t1, pair-a2-p3..p5, pair-a2-yes, pair-a3-y2/y3, pair-a4-y2/y3, pair-a5-y2/y3."
+      ],
+      "differences": [
+        {"what": "Chat log height and clock/compass widget placement differ.", "reason_class": "intentional", "intent": "remaster-presentation", "note": "Rows and order match."}
+      ],
+      "unobserved": "Rejection branches beyond the ineligible-items notice were not varied in this hold. Follow-up trade variants can reuse fixture ancestry-moogle-talk-479-480."
+    },
+    {
+      "id": "692 Smithy Moogle (zone 237, f6s0.27.31)",
+      "verdict": "matched for steps 1, 2, 4, 5, 6 (text and flow); one repeated needs-fix",
+      "observed": [
+        "Steps compared: opening dialogue (pair-s1-t1), query (pair-s2-a), weapon trade and settle (pair-s4-a/q/y/z), second trade (pair-s5-a), rejection trade (pair-s6-a). Reference-only frames under ref/tb-*, s4-ok, s5-ok, s6-ok.",
+        "Valid weapon plus Moogle Iris gives event 1059 with the weapon; any other trade gives event 1058 (p0 0). Both clients print the same event-end and settle lines."
+      ],
+      "differences": [
+        {"what": "Kuluu player falls through the floor after each event end (repeat of the known f6s0.63 row).", "reason_class": "needs-fix", "note": "Worked around by re-posing with !pos, which re-zones and clears local vars, so synSettle was set again each time."},
+        {"what": "Kuluu query frame for step 2 was not captured.", "reason_class": "undecided", "note": "Evidence gap, not a difference. Text matched from the chat logs."}
+      ],
+      "harness_notes": "Agent end_event reports option 1073741824 in Kuluu. This is a harness artifact and not a client difference."
+    }
+  ],
+  "timeline": [
+    "hub sync, host_capacity, pre-stage, then leases alone (pair, ports, server:lock), then lock acquire.",
+    "First launch waited about 2 minutes in the capacity gate and succeeded (no exit 75).",
+    "448 Keturah, then 552 Ancestry Moogle, then 692 Smithy Moogle, all in the same hold.",
+    "Cleanup: selectors reset, own PIDs 26725 and 26726 exited, lock released with 'checksum verified', all leases released."
+  ],
+  "fixtures_changed": "Private lock database only: characters moved to zones 234, 236, 237; local vars synS, synI, synU, synSettle, synE, synYes set by player:setLocalVar; test items added and deleted on the Kuluu character. Reset by lock release.",
+  "leases_released": true,
+  "unrun": [
+    "552 rejection and mixed-eligibility trade variants",
+    "692 Kuluu step 2 query frame"
+  ],
+  "retry": "Re-pair 692 step 2 after the f6s0.63 floor fall is fixed. Scorecard and census rows are not edited here."
+}
