@@ -1,0 +1,33 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "worker": "survey-a0a0-w74",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "runsheet": "docs/lock-bundle-obdg2-legO-runsheet-20261204.md",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 0, ports 57431,57430,57001,57002, released (lock release, reset verified); chars rows saved first in artifacts/w74/chars-save.txt (git-ignored), reset by release",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, --reference-root build/reference-november, control port 54300, window 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-04 02:31, sha256 362d1e9b3601da55..., commit 9a3cf948 tree, --graphics-profile saved, FFXI_AGENT_LISTEN=auto, key-drive 9731",
+  "pair": "Surveyref (reference) / Surveynat (Kuluu), WAR 99, GM lines 2.2 to 3 s apart",
+  "capture": "reference control screenshot, Kuluu key-drive screenshot; single frames about 1 s apart, no timed bursts"
+ },
+ "id_lookup": "Ids read from build/lsb-server/data/zones/<zone>/mobs.yaml at 73e01519. West Ronfaure Pyracmon (ahriman model 264) has no region and is not loaded; Bat_Eye in Beaucedine Glacier uses the same model 264, skeleton ahri.",
+ "recipe": "!pos to a region vertex (z y order x y z zone), !spawnmob (already spawned for region mobs), NO_MOVE + NO_DESPAWN, setUnkillable + clearPath + setHP(max), five-argument setPos to 2.4,-0.8 (view shot at 4,-1.5), lookAt, reference /targetnpc + /attack <t>, Kuluu agent engage target_id, updateEnmity, !mobskill. Other character parked in Bastok Mines 234.",
+ "families": {
+  "yagudo": {"id": 17248409, "zone": "West Sarutabaruta 115", "model": "Yagudo Initiate model 580", "skill": "620 Sweep", "frames": "artifacts/w74/yagu-{ref,kul}-*", "model_pose": "matched: same black-feathered Yagudo, same engaged stance", "melee": "matched: both mobs swing and miss or hit, player hits 177 to 180 in the reference", "action": "matched: both print 'readies Sweep'; red slash spray and sparks in both frames"},
+  "antlion": {"id": 16805992, "zone": "Attohwa Chasm 7", "model": "Hunter Antlion model 1347", "skill": "275 Sand Blast", "frames": "artifacts/w74/anti-{ref,kul}-*", "model_pose": "matched: same spider-like body, claw pose", "melee": "matched: mob and player swings in both", "action": "effect matched (dust cloud in both); ready line differs: reference 'Sandblast', Kuluu 'Sand Blast' (kuluu-next-w7r7.1)"},
+  "evil_weapon": {"id": 17207635, "zone": "Batallia Downs 105", "model": "Evil Weapon model 451, list 110", "skill": "513 Smite of Rage (the runsheet said none; it is in mob_skill_lists 110)", "frames": "artifacts/w74/evil-{ref,kul}-*", "model_pose": "matched: same red-black hunched body", "melee": "matched: both mobs attack, player hits", "action": "ready line 'readies Smite of Rage' matches; reference frame shows raised arms, Kuluu frames do not (single frames, kuluu-next-w7r7.2)"},
+  "ahriman": {"id": 17231898, "zone": "Beaucedine Glacier 111", "model": "Bat Eye, model 264", "skill": "550 Hypnosis", "frames": "artifacts/w74/ahri-{ref,kul}-*", "model_pose": "matched: same one-eyed ahriman body with wings; Kuluu framing differs (mob farther back)", "melee": "matched: hits and critical hit lines in both", "action": "matched: both print 'The Bat Eye readies Hypnosis'; the mob also casts Drain in both"},
+  "slime": {"id": 17396050, "zone": "Castle Oztroja 151", "model": "Ooze model 292, list 229", "skill": "432 Fluid Toss", "frames": "artifacts/w74/slim-{ref,kul}-*", "model_pose": "matched: same black blob", "melee": "matched: mob and player attacks in both", "action": "ready line matches; reference shows a bubble burst, Kuluu frames do not (single frames, kuluu-next-w7r7.2)"}
+ },
+ "not_run": {
+  "locomotion": "not captured for these families (held mobs)",
+  "dwfc.4.15": "skipped: needs timed frames",
+  "W1": "Weapon Effect needs a per-job glowing weapon and a Config toggle driver for both clients; not run",
+  "W2": "run by w23 (docs/lock-bundle-obdg2-paired-observations-20261204-w23.json); not repeated",
+  "W4": "needs the xi-ref-vpad reference build and a virtual gamepad, not the november root; not run",
+  "W5": "needs the Config menu driver for both clients; not run"
+ },
+ "cleanup": "Kuluu pid 12019 and reference pid 9721 ended, local 0 lock release, all leases released"
+}
