@@ -7121,7 +7121,10 @@
    "basis": "Residual after survey-5ef9-w49 paired the visible nameplates 2026-12-03.",
    "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
    "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w49); visible plates already scored, packet bytes not captured."
+   "state": "scored: matched 2026-12-04 (survey-5ef9-w79 evidence, closed by survey-allegiance-w13 2026-12-03 as a stale state): reference payload tap and Kuluu map_packet trace show byte 0x23 (GM level) and byte 0x29 (team) equal for every staged allegiance 1,4,5,6 and GM level 0,4,5,6 combination; the plate difference is the client selector (kuluu-next-f6s0.27.2.24). Evidence docs/trial-allegiance-paired-observations-survey-5ef9-w79-20261204.json.",
+    "scorecard_rows": [
+     "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
+    ]
   },
   {
    "family": "nameplate",
