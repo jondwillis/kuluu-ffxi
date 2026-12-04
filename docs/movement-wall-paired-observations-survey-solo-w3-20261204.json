@@ -1,0 +1,185 @@
+{
+ "bead": "kuluu-next-0cy.13",
+ "actor": "survey-solo-w3",
+ "recorded": "2026-12-04",
+ "result": "Paired at Port San d'Oria (zone 232), two rim sites, 7 runs per client. Slide path end positions match within 2 yalm (0.2-0.7 in 6 of 7 runs). Camera follows the slide in both clients. Rendered facing differs when the slide leaves the request by a wide angle (b2, c1, c2); that stays needs-fix on kuluu-next-0cy.11. Zone 230 fountain, a clean seam-kick isolation and a held-W request yaw independent of the camera were not run.",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini), load about 4-10",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference": "reference/xi-on-anything pin 4cb22de, build runtime 0.2.40, app exe sha256 prefix 6ae8f8fe2e209fee, baseline profile launch baseline-3nkpl9ev, control port 54340, FFXI_MOTIONLOG set, 1280x720 windowed, 30 FPS",
+  "kuluu": "target/debug/kuluu sha256 prefix b84b64d87f242dbe (built 2026-12-03 17:48, older than HEAD faf4e549; last client-source commit touching kuluu or kuluu-render is f11070c0, so the build may predate it), --graphics-profile saved, key-drive 54341, agent socket, RUST_LOG kuluu_render::self_facing=trace",
+  "server": "xi-trial",
+  "accounts": "sv6ref1128 not used; sv6ref1114 Surveysixr (charid 20) reference, sv6nat1114 Surveysixn (charid 21) Kuluu"
+ },
+ "fixture": "Both characters moved with '!pos X H Y 232' (GM, leased accounts only). Before-dump artifacts/survey-solo-w3/before-chars.sql and before-pos.txt (zone 100). Position columns pos_zone, pos_rot, pos_x, pos_y, pos_z restored by UPDATE and verified; no session rows left.",
+ "method": {
+  "reference": "control 'state' player position x, y (ground plane), z (height) and heading in radians, about 14 Hz; FFXI_MOTIONLOG for the camera eye. Camera set with scripts/camera_view.py reference --pitch 0 --look-rot R --motionlog.",
+  "kuluu": "key-drive world_input published_self_pose and camera.chase_yaw at about 48 Hz; camera set by key-drive {camera:{pitch:0,yaw}} with yaw = -pi/2 - R*2pi/256. Rendered yaw from the self_facing trace in artifacts/survey-solo-w3/kul.log, windowed to the hold plus 2 s.",
+  "inputs": "!pos to site, 3 s wait, camera, 1 s idle, hold W 5 s, release, 2 s tail. Sites: A and b from (55.58, -93.84, height -12) with R 64 (A, three runs), 80 (b1) and 48 (b2); c from (-4.67, 22.36, height -8) with R 118 (two runs). Start x -4.67 not -4.23 because the server placed both clients there.",
+  "driver_note": "Another persistent key-drive connection blocks scripts/camera_view.py kuluu; the runner sets the camera on its own connection instead."
+ },
+ "runs": {
+  "a1": {
+   "ref_end_xy_h": [
+    57.91,
+    -117.36,
+    -14
+   ],
+   "kul_end_xy_h": [
+    57.49,
+    -116.82,
+    -13.5
+   ],
+   "ref_end_heading_rad": 0.857,
+   "kul_rendered_yaw_end_rad": 0.719,
+   "ref_samples": 119,
+   "kul_samples": 386,
+   "end_distance_yalm": 0.68,
+   "facing_end_diff_rad": 0.14
+  },
+  "a2": {
+   "ref_end_xy_h": [
+    57.84,
+    -117.14,
+    -13.75
+   ],
+   "kul_end_xy_h": [
+    57.49,
+    -116.9,
+    -13.5
+   ],
+   "ref_end_heading_rad": 0.657,
+   "kul_rendered_yaw_end_rad": 0.846,
+   "ref_samples": 120,
+   "kul_samples": 371,
+   "end_distance_yalm": 0.42,
+   "facing_end_diff_rad": 0.19
+  },
+  "a3": {
+   "ref_end_xy_h": [
+    57.8,
+    -117.3,
+    -13.75
+   ],
+   "kul_end_xy_h": [
+    57.48,
+    -116.99,
+    -13.75
+   ],
+   "ref_end_heading_rad": 0.912,
+   "kul_rendered_yaw_end_rad": 0.99,
+   "ref_samples": 118,
+   "kul_samples": 281,
+   "end_distance_yalm": 0.45,
+   "facing_end_diff_rad": 0.08
+  },
+  "b1": {
+   "ref_end_xy_h": [
+    49.97,
+    -115.3,
+    -12
+   ],
+   "kul_end_xy_h": [
+    48.04,
+    -114.87,
+    -12.0
+   ],
+   "ref_end_heading_rad": -3.079,
+   "kul_rendered_yaw_end_rad": 2.821,
+   "ref_samples": 117,
+   "kul_samples": 167,
+   "end_distance_yalm": 1.98,
+   "facing_end_diff_rad": 0.38
+  },
+  "b2": {
+   "ref_end_xy_h": [
+    58.39,
+    -108.63,
+    -12
+   ],
+   "kul_end_xy_h": [
+    58.26,
+    -108.76,
+    -12.0
+   ],
+   "ref_end_heading_rad": -0.482,
+   "kul_rendered_yaw_end_rad": 2.595,
+   "ref_samples": 104,
+   "kul_samples": 219,
+   "end_distance_yalm": 0.18,
+   "facing_end_diff_rad": 3.08
+  },
+  "c1": {
+   "ref_end_xy_h": [
+    -12.91,
+    18.13,
+    -8
+   ],
+   "kul_end_xy_h": [
+    -12.67,
+    17.83,
+    -8.0
+   ],
+   "ref_end_heading_rad": -2.363,
+   "kul_rendered_yaw_end_rad": 1.459,
+   "ref_samples": 112,
+   "kul_samples": 310,
+   "end_distance_yalm": 0.38,
+   "facing_end_diff_rad": 2.46
+  },
+  "c2": {
+   "ref_end_xy_h": [
+    -12.92,
+    18.14,
+    -8
+   ],
+   "kul_end_xy_h": [
+    -12.75,
+    17.81,
+    -8.0
+   ],
+   "ref_end_heading_rad": -2.37,
+   "kul_rendered_yaw_end_rad": 1.99,
+   "ref_samples": 118,
+   "kul_samples": 279,
+   "end_distance_yalm": 0.37,
+   "facing_end_diff_rad": 1.92
+  }
+ },
+ "findings": [
+  "Slide path: end positions of the two clients differ by 0.4-0.7 yalm in A (3 runs), 0.2 in b2, 0.4 in c (2 runs) and 2.0 in b1. Both stop at the same step-down rim (height -14 vs -13.5 to -13.75 in A).",
+  "Camera: both cameras turn during the slide (reference eye-to-player yaw -1.17 to -1.51 in b2 and -2.88 to -2.68 in c1; Kuluu chase_yaw changes 0.25-0.37 rad), so a held W re-aims with the camera in both.",
+  "Rendered facing: in A the reference heading settles 0.66-0.91 rad and Kuluu rendered yaw 0.72-0.99 (within 0.2 rad). In b2 the reference ends at -0.48 and Kuluu at 2.60 (3.08 rad apart), in c the reference is reproducible at -2.36/-2.37 and Kuluu ends 1.46 and 1.99 rad, 2.5 and 1.9 rad apart and 0.5 rad apart from each other. Heading read after release, so release-turn variance (0cy.11) is part of it.",
+  "Published heading: Kuluu's published heading byte holds the held-W request (64 = 1.571 rad) and ends equal to it, while the reference heading follows the slide (0.66-0.91 rad). This is the existing published-heading row.",
+  "Not isolated: the seam kick (no sample rate above 14 Hz in the reference; the lateral step is under one frame of the 30 Hz position) and the zone 230 fountain >90 degree case."
+ ],
+ "cleanup": "Reference /shutdown and Kuluu /shutdown sent; both control and key-drive ports closed, no survey6 processes left, accounts_sessions rows absent.",
+ "rows": [
+  {
+   "scenario": "Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84, view rotation 64): slide path and end position",
+   "status": "matched",
+   "note": "end positions within 0.7 yalm in 3 of 3 runs"
+  },
+  {
+   "scenario": "Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84) at view rotations 80 and 48: slide path and end position",
+   "status": "matched",
+   "note": "end positions within 2.0 yalm (b1) and 0.2 yalm (b2)"
+  },
+  {
+   "scenario": "Hold W along the Port San d'Oria second rim (zone 232, from -4.67, 22.36, view rotation 118): slide path and end position",
+   "status": "matched",
+   "note": "end positions within 0.4 yalm in 2 of 2 runs"
+  },
+  {
+   "scenario": "Hold W into the Port San d'Oria step rims (zone 232): camera yaw turns with the slide",
+   "status": "matched",
+   "note": "both cameras turn 0.2-0.4 rad during the slide"
+  },
+  {
+   "scenario": "Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-0cy.11"
+  }
+ ]
+}
