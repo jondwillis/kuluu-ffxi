@@ -30555,6 +30555,56 @@
    "reason": "Reference shows 3317 for an expired unused row. Kuluu cannot enter a pass."
   },
   {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle (Rabao 247): talk, query rows, item list header and Gaol and Atonement sub-menu text",
+   "status": "matched",
+   "bead": "kuluu-next-jo28",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text and order match (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle exchange row asks for a quantity with the Enter number prompt",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens 'Enter number:' and returns to the item list; Kuluu prints 'Cutscene error: event 2001 in zone 247 stalled at 0x71 (offset 6407, unsupported opcode); cancelled.'",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle Gaol line names the item (Moglophones II)",
+   "status": "different",
+   "bead": "kuluu-next-jo28.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the item name; Kuluu prints ' are designed...' with the name missing.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key trade query, Purchase it and No thanks, purchase line and come-back-tomorrow line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Text and flow match (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key trade query shows an item header with icon and description",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.71",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference header shows the item icon and 'A box key made by the original leader of the Order of Orvail.'; Kuluu shows only 'Shabi' as the title. Same item-description mechanism as yxn4.71.",
+   "identity": "november"
+  },
+  {
    "family": "delivery",
    "scenario": "Auction sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge",
    "status": "matched",
