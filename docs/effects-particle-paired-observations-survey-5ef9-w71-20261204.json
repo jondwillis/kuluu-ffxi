@@ -1,0 +1,55 @@
+{
+ "bead": "survey-5ef9-w71 (effects-particle paired trials; owner kuluu-next-dwfc.5.13, dwfc.5.12, dwfc.4.6, ohhb)",
+ "date": "2026-12-04",
+ "worker": "survey-5ef9-w71",
+ "identity": {
+  "host": "MacBookPro.lan, load 14 to 19 on 10 CPUs during the run (another worker's Kuluu client ran too)",
+  "server": "xi-trial. GM commands on the two leased characters only.",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de, run-reference.py --reference-profile baseline --accept-agreement, character Surveythrr (charid 13), control port 54471 (leased), PID 8898",
+  "kuluu": "target/debug/kuluu sha256 2a6aab7ef57de075ec51d0f44f9e545074536f4383ea84c30ee377e547d7ef73, run-client.py --menu-profile baseline --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, character Surveythrn (charid 14), key-drive 55471, agent socket /tmp/w71.sock, PID 5996",
+  "fixture": "Both characters !changejob RDM 99, !mp 2000, !addspell 43/48/53/54, !additem 4250 x3, 5769 x3, 5883 x2. Stacked at !pos 147 -49.7 116 100 West Ronfaure (no rotation argument: the fifth !pos argument is a player name). One cast at a time, the other character idle at the same spot. Vana time about 19:00 to 22:00 (dusk to night).",
+  "camera": "scripts/camera_view.py: reference --pitch -0.1 --look-rot 64 (open loop, no motionlog), Kuluu --pitch -0.1 --look-rot 64 (readback pitch 0.080, yaw -3.1416, requested 0.1). Distance is NOT matched: Kuluu has no zoom control. The Kuluu avatar fills about 40% of frame height; the reference avatar about 9%. Heights are therefore compared in avatar-height units, not pixels.",
+  "capture": "Reference: scripts/burst_capture.py (ref only, capture_windows by pid) measured 36.0, 32.7 and 33.3 fps in burst.json (after_fps), max gap 34 to 35 ms. Kuluu: scripts/burst_capture.py on the Kuluu window returned stale 'Downloading data.' frames at 34.9 fps (window capture does not show the live render), so Kuluu used capture_keydrive.py (GPU readback) at 14 to 17.6 fps, max gap 103 to 136 ms. Item use in Kuluu: agent use_item (container 0, slot, item_no, target_id 14, target_index 1024); a slash line sent through the agent chat command does not run. Kuluu spell: agent action cast_magic.",
+  "db": "artifacts/survey-5ef9/w71/db/before.sql (dump of every charid table for 13 and 14); restore by DELETE and re-INSERT of the char tables plus a chars UPDATE of pos_*; after2.sql re-dump equals before.sql except chars playtime, last_logout and lastupdate. accounts_sessions has no row for 13 or 14."
+ },
+ "ohhb_live_check": {
+  "burst_json_reference_fps": [35.98, 32.7, 33.3],
+  "kuluu_window_path": "failed: stale loading frames (scripts/capture_windows.py on the Kuluu window), 34.9 fps of an unchanging 'Downloading data.' frame. Use capture_keydrive.py for Kuluu.",
+  "result": "burst_capture.py arms, sends and writes burst.json at about 33 to 36 fps for a reference window; its Kuluu half does not work on this host."
+ },
+ "crackler": {
+  "item": "4250 (ROM/136/79.DAT hana, generator tex5, y track base -2.0)",
+  "result": "different",
+  "reference": "Rocket rises from the right hand, burst at head height, a '2' glyph near the head, then 'Congratulations!' about one avatar height above the head with sparks around it.",
+  "kuluu": "Rocket and '2' glyph appear at foot height beside the avatar; 'Congratulations!' text lands at floor level, below the feet, with a large blue spark burst far above in the same frames.",
+  "relative_height": "text about 2 avatar heights above the feet in the reference, about 0 at Kuluu",
+  "dirs": ["artifacts/survey-5ef9/w71/crk_ref", "artifacts/survey-5ef9/w71/crk_kuld4"],
+  "sheets": ["artifacts/survey-5ef9/w71/sh2.png", "artifacts/survey-5ef9/w71/sh7.png"],
+  "limits": "Camera distance unmatched; one run per side; Kuluu 15.7 fps."
+ },
+ "popper": {
+  "item": "5769 (ROM/226/39.DAT hana, generator oya1, y track base -2.0)",
+  "result": "different",
+  "reference": "White burst at the avatar, then 'Congratulations!' at about head height with sparks, then gone.",
+  "kuluu": "Blue star burst far above the avatar and a very large 'Congratulations!' at floor level below the feet.",
+  "dirs": ["artifacts/survey-5ef9/w71/pop_ref", "artifacts/survey-5ef9/w71/pop_kul"],
+  "sheets": ["artifacts/survey-5ef9/w71/sp1.png", "artifacts/survey-5ef9/w71/sp2.png"],
+  "limits": "Camera distance unmatched; one run per side; Kuluu 17.1 fps. The text size difference partly comes from the camera difference."
+ },
+ "shell_hexagram_curve": {
+  "result": "unscored (still residual)",
+  "reference": "Orange hexagram visible 19 frames, 0.56 s at 33 fps; width 88 px grows to 108 px at 0.24 to 0.30 s and falls to 76 px (0.70 to 1.0 to 0.70 of peak).",
+  "kuluu": "Orange mask visible 13 frames, 0.67 s at 17.6 fps; width falls monotonically 1160 to 736 px (1.0 to 0.63 of peak) with no growth phase captured.",
+  "why_unscored": "Both masks use colour thresholds tuned per client, Kuluu frames are 17 fps and the cameras differ in distance, so the growth phase could be missed. The 0.11 s duration difference is within the Kuluu frame gap of 0.10 to 0.14 s.",
+  "dirs": ["artifacts/survey-5ef9/w71/shell_ref", "artifacts/survey-5ef9/w71/shell_kul"],
+  "next": "needs Kuluu frames at 30 fps or more (host load) and an identical camera distance."
+ },
+ "not_attempted": {
+  "kuluu-next-dwfc.4.6": "Blink or Stoneskin element crop: same Kuluu 15 fps limit as the Shell run; not run.",
+  "kuluu-next-dwfc.4.7": "abilities 332, 333, 335, 337 need job staging beyond RDM (not run).",
+  "kuluu-next-dwfc.4.4": "La Theine spray sway waits on the census frame fix (needs dwfc.12).",
+  "kuluu-next-dwfc.5.3": "waits on the trigger trace (needs dwfc.5.17)."
+ },
+ "cleanup": "Reference PID 8898 exited after /shutdown; the first reference launch (PID 4355, wrong character name, stayed at character select) exited after /shutdown. Kuluu PID 5996 ignored an agent-chat /shutdown and exited after the key-drive /shutdown. No process was killed."
+}

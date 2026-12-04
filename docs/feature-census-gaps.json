@@ -17657,7 +17657,7 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2 (15-21 fps; curve not fitted)",
+   "state": "open: 2026-12-04 survey-5ef9-w71 retried: reference 33 fps via burst_capture; Kuluu only 17.6 fps via capture_keydrive (window capture returns stale frames); hexagram masks not comparable, unscored. Needs Kuluu at 30 fps or more and matched camera distance. | Earlier: open: residual of survey-5ef9-w2 (15-21 fps; curve not fitted)",
    "residual_of": "Eased keyframe tracks (track flags & 0xF nonzero) on effect fades, for example ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da",
    "triage": {
     "fixture_group": "effects-particle",
@@ -17692,7 +17692,7 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2 (not run); reachable on xi-trial with GM spell/item staging",
+   "state": "partial: 2026-12-04 survey-5ef9-w71 (docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json): Crackler and Popper paired, different/needs-fix on dwfc.5.13 (text at floor level in Kuluu, head height in the reference; camera distance unmatched, no Kuluu zoom control). Holy II, Quake and Phantom Roll still open. | Earlier: open: residual of survey-5ef9-w2 (not run); reachable on xi-trial with GM spell/item staging",
    "residual_of": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
    "triage": {
     "fixture_group": "effects-particle",
@@ -18072,12 +18072,13 @@
    "owner_bead": "kuluu-next-f6s0.30.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w72 2026-12-02: boarding and ride timeline paired; the 0x3E spline interpolation inside the departure and arrival cutscenes, airship routes and cabin and route-chart rows are not paired (needs: kuluu-next-f6s0.30.1)",
+   "state": "open: survey-f8a8-w72 2026-12-02: boarding and ride timeline paired; the 0x3E spline interpolation inside the departure and arrival cutscenes, airship routes and cabin and route-chart rows are not paired (needs: kuluu-next-f6s0.30.1) | survey-5ef9-w69 2026-12-04: second Selbina to Mhaura crossing; ship has no 0x00E entity in zone 221 (client-side path), no reference ride frame could be captured (capture_windows wrote no frames); needs a reference screenshot route, docs/ferry-paired-observations-survey-5ef9-w69-20261204.json (needs: kuluu-next-f6s0.30.1)",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h72 (FM-C5)",
-    "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md."
+    "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md.",
+    "staging": "Reference frames during the 900 s ride: scripts/pointer_window.py capture --pid <ref pid> --out f.png (screencapture -l, topmost-checked; capture_windows.py wrote zero frames for pid targets in w69); Kuluu: capture_keydrive.py at the same instants."
    },
    "scorecard_rows": [],
    "residual_of": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura"
@@ -18366,12 +18367,12 @@
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Salvage: 100-minute time-limit countdown lines 7432/7433 and the floor 2 Socket and Slot lines",
-   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "scenario": "Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
+   "basis": "Residual after survey-5ef9-w72 scored the countdown lines 2026-12-04.",
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
-   "reachability": "xi-trial nyzul-salvage-instance recipe; hold the instance to the 10- and 5-minute and final-second warnings (about 90 minutes of pair time), or shorten the limit with a lock-server overlay; visit the floor 2 Socket and Slot NPCs.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "reachability": "xi-trial, no lock: !instance 7300, then !exec player:getInstance():setLocalVar('stageComplete',1), !pos 420 0 -340 73, choose Yes; on floor 2 talk to the Socket and Slot NPCs. Instance time limit can be shortened per instance with !exec player:getInstance():setTimeLimit(1000) (verified survey-5ef9-w72; no lock needed).",
+   "state": "open: residual split 2026-12-04 (survey-5ef9-w72); the countdown lines of the original gap are matched; not yet trialled.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
@@ -18379,7 +18380,7 @@
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
-    "staging": "Enter Salvage in both clients; wait for countdown lines; talk to Socket/Slot on floor 2."
+    "staging": "Floor 2 via stageComplete; talk to Socket/Slot. Countdown no longer needs 90 minutes: setTimeLimit(1000) on the instance."
    }
   },
   {
@@ -18387,12 +18388,12 @@
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Salvage: cell uses other than Incus (Castellanus, Undulatus, Cumulus, Radiatus, Nimbus and others)",
-   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "scenario": "Salvage: cell uses not yet paired (Stratus, Cirrocumulus, Virga, Pannus, Fractus, Congestus, Velum, Pileus, Mediocris, Humilus, Spissatus) and the Castellanus line in Kuluu",
+   "basis": "Residual after survey-5ef9-w72 paired Cumulus, Radiatus, Undulatus and Nimbus cells 2026-12-04.",
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
    "reachability": "xi-trial: give the other cell items, use each in the instance in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "state": "open: partly scored 2026-12-04 survey-5ef9-w72 (Cumulus, Radiatus, Undulatus, Nimbus matched; Castellanus reference line recorded, Kuluu line scrolled out of the frame).",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
@@ -18400,7 +18401,7 @@
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
-    "staging": "!additem each cell; use inside the instance."
+    "staging": "!additem each cell (ids 5365 to 5384; offsets in items/*_cell.lua); instance entry already adds the five effects; use inside the instance. Stratus/Cirrocumulus/Virga/Pannus/Fractus/Congestus use Encumbrance/Impairment/Omerta/Debilitation bits. Capture Kuluu chat from the agent socket before the use."
    }
   },
   {
@@ -19408,7 +19409,7 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2 (12-26 fps under load could not separate scroll from shape differences); crop one element",
+   "state": "open: 2026-12-04 survey-5ef9-w71 not run: Kuluu frames limited to 15 to 18 fps (capture_keydrive) with load 14 to 19; needs a quiet host. | Earlier: open: residual of survey-5ef9-w2 (12-26 fps under load could not separate scroll from shape differences); crop one element",
    "residual_of": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
    "triage": {
     "fixture_group": "effects-particle",
@@ -20161,10 +20162,10 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
-    "staging": "Bastok Mines (234) at x 46 y -68.2 hit a wall at x 43.5; choose a start with 6 yalms behind the character. Gamepad input needs the virtual-gamepad reference: --reference-root /Users/jon/src/xi-ref-vpad (exe sha256 75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb). Launch: python3 scripts/run-reference.py --reference-root /Users/jon/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed. Live stick check pending.",
+    "staging": "Bastok Mines (234) at x 46 y -68.2 hit a wall at x 43.5; choose a start with 6 yalms behind the character. Gamepad input needs the virtual-gamepad reference: --reference-root /Users/jon/src/xi-ref-vpad (exe sha256 75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb). Launch: python3 scripts/run-reference.py --reference-root /Users/jon/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed. Live stick check pending. survey-5ef9-w70 2026-12-04: virtual-gamepad reference live check passed. West Ronfaure (147,116) has no targetable NPC or mob and the reference cannot target a PC; use a zone with a passive NPC in open ground, or the lock server with !spawnmob.",
     "discovered": "2026-12-02 survey-f8a8-w28"
    },
-   "needs": "kuluu-next-lg9.18.7"
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",

@@ -6,7 +6,10 @@ The entry lists the tiers that hold a verified copy. artifacts/<name> becomes a 
 to the first available tier, so existing paths keep working. `relink` fails over
 between tiers when a volume comes or goes.
 
-Commands: status, plan, init, offload, replicate, adopt, relink, fetch.
+Commands: status, plan, init, offload, archive, replicate, adopt, relink, fetch.
+
+`archive` packs a directory into one name.tar.zst on a tier. One large sequential write
+beats many small SMB writes, and the link points at the archive file. `fetch` unpacks it.
 """
 import argparse
 import contextlib
@@ -20,6 +23,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -32,6 +36,7 @@ ARTIFACTS = build_storage.PRIMARY / 'artifacts'
 INDEX_NAME = '.index'
 MARKER = '.kuluu-tier-id'
 PARTIAL = '.partial'
+ARCHIVE = '.tar.zst'
 DEFAULT_TIERS = [
     {'name': 'kuluu', 'mount': '/Volumes/Kuluu', 'root': '/Volumes/Kuluu/src/kuluu/artifacts/.store'},
     {'name': 'sidecar', 'mount': '/Volumes/Sidecar', 'root': '/Volumes/Sidecar/kuluu-artifacts'},
@@ -284,10 +289,31 @@ def copy_verified(source, destination, manifest):
     os.rename(partial, destination)
 
 
+def copy_archive(source, destination, sha256):
+    """Copy one archive file to a partial path, check its hash, then rename it into place."""
+    if destination.exists() or destination.is_symlink():
+        fail(f'destination exists: {destination}')
+    partial = destination.with_name(destination.name + PARTIAL)
+    shutil.copyfile(source, partial)
+    if hash_file(partial) != sha256:
+        partial.unlink()
+        fail(f'archive copy does not match its hash: {destination.name}')
+    os.rename(partial, destination)
+
+
+def unpack(archive, staged):
+    staged.mkdir()
+    with subprocess.Popen(['zstd', '-dc', '-q', str(archive)], stdout=subprocess.PIPE) as zstd:
+        tar = subprocess.run(['tar', '-xpf', '-', '--strip-components', '1', '-C', str(staged)], stdin=zstd.stdout)
+        zstd.stdout.close()
+    if tar.returncode or zstd.returncode:
+        fail(f'could not unpack {archive.name}')
+
+
 def best_path(entry, config):
     for tier in config['tiers']:
         path = entry['tiers'].get(tier['name'])
-        if path and tier_available(tier, config) is None and Path(path).is_dir():
+        if path and tier_available(tier, config) is None and Path(path).exists():
             return Path(path)
     return None
 
@@ -321,7 +347,13 @@ def offload(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before),
              'tiers': {tier_name: str(destination)}, 'created': time.time()}
     save_entry(entry, before)
-    retired = source.with_name(name + '.offloading')
+    retire_local(source, destination)
+    return entry
+
+
+def retire_local(source, destination):
+    """Replace the local directory with a link to its verified copy; undo the link when it does not resolve."""
+    retired = source.with_name(source.name + '.offloading')
     os.rename(source, retired)
     try:
         os.symlink(destination, source)
@@ -339,6 +371,95 @@ def offload(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
         except OSError:
             # Finder can write a .DS_Store into the directory while it is deleted. The verified copy is already live.
             time.sleep(2)
+
+
+def touched_since(path, started_ns):
+    """True when any file or directory under path changed after started_ns. Reads only metadata."""
+    for directory, dirs, names in os.walk(path, followlinks=False):
+        for name in dirs + names + ['.']:
+            st = os.lstat(os.path.join(directory, name))
+            if max(st.st_mtime_ns, st.st_ctime_ns) > started_ns:
+                return True
+    return False
+
+
+def manifest_from_archive(archive, name):
+    """Stream an archive through its hash check and return the manifest of its contents."""
+    entries = {}
+    with subprocess.Popen(['zstd', '-dc', '-q', str(archive)], stdout=subprocess.PIPE) as proc:
+        with tarfile.open(fileobj=proc.stdout, mode='r|') as tar:
+            for member in tar:
+                relative = os.path.normpath(member.name)
+                if relative == name:
+                    continue
+                if not relative.startswith(name + os.sep):
+                    fail(f'unexpected path in archive: {member.name}')
+                relative = relative[len(name) + 1:]
+                if member.isdir():
+                    entries[relative] = {'type': 'dir'}
+                elif member.issym():
+                    entries[relative] = {'type': 'link', 'target': member.linkname}
+                elif member.isreg():
+                    digest, size = hashlib.sha256(), 0
+                    handle = tar.extractfile(member)
+                    for block in iter(lambda: handle.read(4 << 20), b''):
+                        digest.update(block)
+                        size += len(block)
+                    entries[relative] = {'type': 'file', 'size': size, 'sha256': digest.hexdigest()}
+                else:
+                    fail(f'unsupported archive member: {member.name}')
+        proc.stdout.read()
+    if proc.returncode:
+        fail(f'zstd could not read {archive}')
+    return entries
+
+
+def pack(source, archive):
+    """Write source as a zstd tar. Level 3 skips incompressible PNG data quickly and shrinks logs and raw frames."""
+    environment = {**os.environ, 'COPYFILE_DISABLE': '1'}
+    with open(archive, 'wb') as out:
+        tar = subprocess.Popen(['tar', '--no-xattrs', '-cf', '-', '-C', str(source.parent), source.name],
+                               stdout=subprocess.PIPE, env=environment)
+        zstd = subprocess.run(['zstd', '-T0', '-3', '-q'], stdin=tar.stdout, stdout=out)
+        tar.stdout.close()
+        if tar.wait() or zstd.returncode:
+            fail(f'could not pack {source.name}')
+
+
+def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
+    config = load_config()
+    tier = tier_named(config, tier_name)
+    reason = tier_available(tier, config)
+    if reason:
+        fail(reason)
+    reason = eligible(name, idle_hours=idle_hours)
+    if reason:
+        fail(f'{name}: {reason}')
+    source = ARTIFACTS / name
+    started = time.time_ns()
+    before = manifest_of(source)
+    if shutil.disk_usage(tier['root']).free < total_bytes(before) * 1.05:
+        fail(f'{tier_name} has too little free space for {name}')
+    destination = Path(tier['root']) / (name + ARCHIVE)
+    if destination.exists() or destination.is_symlink():
+        fail(f'destination exists: {destination}')
+    partial = destination.with_name(destination.name + PARTIAL)
+    partial.unlink(missing_ok=True)
+    try:
+        pack(source, partial)
+        if comparable(manifest_from_archive(partial, name)) != comparable(before):
+            fail(f'{name}: the archive does not match its manifest')
+        if touched_since(source, started):
+            fail(f'{name} changed while it was packed; the local directory is kept')
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
+    os.rename(partial, destination)
+    entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before), 'format': 'tar.zst',
+             'archive_bytes': destination.stat().st_size, 'archive_sha256': hash_file(destination),
+             'tiers': {tier_name: str(destination)}, 'created': time.time()}
+    save_entry(entry, before)
+    retire_local(source, destination)
     return entry
 
 
@@ -357,10 +478,14 @@ def replicate(name, tier_name='sidecar'):
     if source is None:
         fail(f'{name}: no tier with a copy is available')
     manifest = load_manifest(name)
-    if shutil.disk_usage(tier['root']).free < entry['bytes'] * 1.05:
+    if shutil.disk_usage(tier['root']).free < entry.get('archive_bytes', entry['bytes']) * 1.05:
         fail(f'{tier_name} has too little free space for {name}')
-    destination = Path(tier['root']) / name
-    copy_verified(source, destination, manifest)
+    if entry.get('format') == 'tar.zst':
+        destination = Path(tier['root']) / (name + ARCHIVE)
+        copy_archive(source, destination, entry['archive_sha256'])
+    else:
+        destination = Path(tier['root']) / name
+        copy_verified(source, destination, manifest)
     entry['tiers'][tier_name] = str(destination)
     save_entry(entry)
     return entry
@@ -402,7 +527,13 @@ def fetch(name):
     if shutil.disk_usage(ARTIFACTS).free < entry['bytes'] * 1.05:
         fail('not enough local free space')
     staged = ARTIFACTS / (name + '.fetching')
-    copy_verified(source, staged, manifest)
+    if entry.get('format') == 'tar.zst':
+        shutil.rmtree(staged, ignore_errors=True)
+        unpack(source, staged)
+        if comparable(manifest_of(staged, workers=8)) != comparable(manifest):
+            fail(f'{name}: the unpacked directory does not match its manifest; kept for inspection: {staged}')
+    else:
+        copy_verified(source, staged, manifest)
     for relative, item in manifest.items():
         if 'mode' in item:
             os.chmod(staged / relative, item['mode'])
@@ -448,7 +579,7 @@ def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
     return sorted(rows, key=lambda row: -row['bytes'])
 
 
-def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=()):
+def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=(), move=None):
     """Offload the largest idle directories, `jobs` at a time, until the local free target is met.
 
     Small files make one SMB copy latency-bound, so concurrent copies raise throughput.
@@ -471,7 +602,7 @@ def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=()):
                 return outcome
             pending[0] += row['bytes']
         try:
-            entry = offload(row['name'], tier_name, idle_hours=idle_hours)
+            entry = (move or offload)(row['name'], tier_name, idle_hours=idle_hours)
             outcome = {'name': row['name'], 'offloaded': entry['bytes']}
         except (RuntimeError, OSError, subprocess.SubprocessError) as error:
             outcome = {'name': row['name'], 'failed': str(error)}
@@ -506,12 +637,12 @@ def main(argv=None):
     sub.add_parser('init').add_argument('tier')
     planner = sub.add_parser('plan')
     planner.add_argument('--idle-hours', type=float, default=IDLE_HOURS)
-    for name in ('offload', 'replicate'):
+    for name in ('offload', 'archive', 'replicate'):
         command = sub.add_parser(name)
         command.add_argument('names', nargs='*')
-        command.add_argument('--tier', default='kuluu' if name == 'offload' else 'sidecar')
+        command.add_argument('--tier', default='sidecar' if name == 'replicate' else 'kuluu')
         command.add_argument('--idle-hours', type=float, default=IDLE_HOURS)
-        if name == 'offload':
+        if name != 'replicate':
             command.add_argument('--until-free-gib', type=float, help='offload largest idle directories until this much is free')
             command.add_argument('--jobs', type=int, default=1, help='directories to copy at the same time')
             command.add_argument('--exclude', action='append', default=[], help='directory to leave in place, such as one a live session writes')
@@ -529,10 +660,12 @@ def main(argv=None):
                     result = init_tier(args.tier)
                 elif args.command == 'relink':
                     result = relink()
-                elif args.command == 'offload' and args.until_free_gib:
-                    result = offload_until(args.until_free_gib, args.tier, args.idle_hours, args.jobs, args.exclude)
-                elif args.command == 'offload':
-                    result = [offload(n, args.tier, idle_hours=args.idle_hours) for n in args.names]
+                elif args.command in ('offload', 'archive') and args.until_free_gib:
+                    result = offload_until(args.until_free_gib, args.tier, args.idle_hours, args.jobs, args.exclude,
+                                           move=archive if args.command == 'archive' else offload)
+                elif args.command in ('offload', 'archive'):
+                    move = archive if args.command == 'archive' else offload
+                    result = [move(n, args.tier, idle_hours=args.idle_hours) for n in args.names]
                 elif args.command == 'replicate':
                     result = [replicate(n, args.tier) for n in args.names]
                 elif args.command == 'adopt':

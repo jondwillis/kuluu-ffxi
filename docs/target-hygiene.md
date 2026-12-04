@@ -170,6 +170,8 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 - It then hashes the source again. The local directory is deleted only after the link resolves to the verified copy.
 - SMB does not keep file modes, so verification ignores them and `fetch` restores them from the manifest.
 - `relink` switches a link to the next available tier. When no tier is available the link dangles, and `status` and `relink` name the volumes to mount.
+- `archive` packs a directory into one `NAME.tar.zst` on a tier and links `artifacts/NAME` to that file. It takes the same `--tier`, `--until-free-gib`, `--jobs`, and `--exclude` options as `offload`. One large sequential write is far faster than many small SMB writes. Zstd saves only about 25%, because most bytes are PNG.
+- The archive is verified by streaming it back through the hash manifest. An archived directory is not browsable. Run `fetch NAME` to unpack and verify it, and `replicate` copies the archive file to another tier.
 - `--exclude NAME` leaves a directory in place, such as one a live session writes. A directory that changes during its copy stays local, and its copy becomes a `.partial` that `rsync --delete` tops up on the next run.
 - `--until-free-gib` skips a directory that does not fit in the tier instead of stopping, and the tool never fills a tier. Sidecar filled up in practice, so use Kuluu for the large directories.
 - Raise the file-descriptor limit (`ulimit -n 20000`) before a run with `--jobs 4`; rsync fails with "Too many open files" otherwise.

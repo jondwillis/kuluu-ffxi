@@ -1,0 +1,35 @@
+{
+ "worker": "survey-5ef9-w72",
+ "date": "2026-12-04",
+ "group": "trial-instance-content",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, control port 54472",
+  "kuluu": "target/debug/kuluu (built 2026-12-03 15:50) via scripts/run-client.py, baseline menu, hidden window",
+  "server": "xi-trial (shared, no lock)",
+  "characters": "reference Shadecheck charid 7 (jwref1102), Kuluu Shadenative charid 8 (jwnat1102)"
+ },
+ "fixture": "!changejob RDM 75; !instance 7300; !additem 5366 5367 5368 5371 5379; /item each; !exec player:getInstance():setTimeLimit(1000) (per-instance, limit in seconds). Restored by UPDATE of chars pos, char_stats hp/mp/mhflag/mjob/mlvl, char_jobs rdm and chars.eminence (char 8) from artifacts/survey-5ef9-w72/before.sql; fresh dump identical except timestamps and playtime.",
+ "observations": [
+  "Cells: reference and Kuluu print the same use line and restriction line for Cumulus (Body), Radiatus (Hands), Undulatus (Ranged Weapon/Ammo), Nimbus (AGI Down removed). Reference Castellanus line 'Head/Neck equipment restriction removed.'; Kuluu Castellanus line not captured.",
+  "Countdown: setTimeLimit(1000) at 18:16:51 gave 10 minutes at about 18:21:15, 5 minutes about 18:26, then 60, 30, 10 seconds about 18:30 to 18:31. Both clients print 'Time remaining: N minutes/seconds (Earth time).' in the same order.",
+  "Expiry: reference prints 'The mission has failed. Leaving area.' and the Area line; Kuluu again prints 'Mission objective completed. Unlocking Rune of Release (K-10).' (existing row, kuluu-next-yxn4.96).",
+  "Kuluu /shutdown took over a minute to exit the process (exited by itself; no kill). Reference exited on /shutdown (pid 3391)."
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Salvage: cell uses other than Incus",
+   "result": "matched for four cells",
+   "reason_class": null
+  },
+  {
+   "gap_scenario": "Salvage: 100-minute time-limit countdown lines 7432/7433",
+   "result": "matched",
+   "reason_class": null
+  }
+ ],
+ "not_attempted": [
+  "Socket and Slot floor 2 lines: not part of the two reachable-with-staging gaps taken here; split as its own gap",
+  "Other gaps in group (Hall capacity, Nyzul, Einherjar, Limbus, Maze tabula): need other staging, lock server or audio capture; not run"
+ ],
+ "evidence": "artifacts/survey-5ef9-w72/{ref,kuluu}/ (git-ignored), kul_count.log, ref chat_log seq 41-65"
+}
