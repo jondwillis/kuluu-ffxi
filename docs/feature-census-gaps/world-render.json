@@ -1786,7 +1786,10 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Flarelet use: aura peak colour sample (0x1A spread)"
+   ]
   },
   {
    "family": "world-render",
