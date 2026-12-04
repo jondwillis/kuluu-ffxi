@@ -40,7 +40,7 @@ Files: `scripts/commands/<name>.lua`. Permission is the `cmdprops.permission` va
 Id forms (all through `!exec`, bytes in the table below). `player:` calls need the caller to be the engaged character.
 No command makes a mob passive by itself. A mob that is not engaged and has no roam region stays put. Hold it with `NO_MOVE`.
 
-- Place: `!exec local m=GetMobByID(ID);local p=player;m:setPos(p:getXPos()+4,p:getYPos(),p:getZPos(),128)` (4 yalms east, rotation 128 faces the player, same convention as `look-rot` in `camera_view.py`; read back and correct if the model faces away).
+- Place: superseded by the section 8 place line. The old line put the mob 4 yalms east, which is behind the player unless the heading is 0, and beyond melee range (survey-obdg2-w6).
 - Hold and protect: `!exec local m=GetMobByID(ID);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)`
 - Release hold: `!exec GetMobByID(ID):setMobMod(xi.mobMod.NO_MOVE,0)`
 - Engage on the caller: `!exec GetMobByID(ID):updateEnmity(player)`
@@ -58,7 +58,10 @@ GM line lengths (ids are 8 digits). Limit 130 bytes; w98 saw 129 rejected and 11
 | `!despawnmob 17187262` | 20 |
 | `!mobskill 308 17187262` | 22 |
 | `!getid` | 6 |
-| place line | 101 |
+| place line (section 8) | 110 |
+| heading readback (section 8) | 54 |
+| face line (section 8) | 50 |
+| facing and distance check (section 8) | 115 |
 | hold and protect | 89 |
 | engage | 47 |
 | release hold | 57 |
@@ -79,7 +82,7 @@ Wait 3 s, then read `chat_log` (reference) or the agent socket `chat_line` (Kulu
 3. `!pos` takes four arguments `x y z zone`; a fifth is read as a player name. The recipe spot `!pos 147 -49.7 116 100` is open ground in West Ronfaure. `!pos -126 -62 340` and `285` are void.
 4. `!mobhere` puts the mob on the character. Offset it with the place line, or the camera sits inside the model.
 5. After a zone change a mob must be spawned again. `!mobhere` spawns it by itself.
-6. Reference `Unable to see` on a target in a tree line or behind the player (w97): place the mob 4 yalms ahead, camera facing it (`scripts/camera_view.py ... --look-rot 0`), target with `/targetnpc`, then check with `!getid` that the id matches before the trial.
+6. Reference `Unable to see` on a target in a tree line or behind the player (w97). Superseded: place, target and engage with section 8. "4 yalms east" is not "ahead", and 4 yalms is out of melee range.
 7. Natural mobs near the spot may aggro. Stay in the recipe spot; it had no actor besides the player in w3.
 8. Kuluu `/shutdown` over key-drive can time out. End an owned pid with SIGTERM only after the 45 s wait; record the forced exit.
 9. After killing a Kuluu client, wait about 100 s before relaunching the same character (FFXI-3201).
@@ -92,7 +95,7 @@ Wait 3 s, then read `chat_log` (reference) or the agent socket `chat_line` (Kulu
 - Pair: one `sv*` pair (`python3 scripts/lease.py acquire --pool pair --note kuluu-next-obdg.2`). The lock server holds private copies named `xs<login>`. Also lease one reference port and one key-drive port.
 - Job: both characters `!changejob WAR 10` for the swing step so the engaged melee is slow and readable and the same on both sides. Record main-hand and delay readback. Use WAR 99 for the family steps if the mob is level 35 or higher.
 - Own-role pairing (batches 3 to 5): the mob is engaged on one character at a time. Run the reference character's fight with the Kuluu character parked in another zone (`!pos 387 41.014 290 107`), then the reverse. Each client frames its own character fighting. Use the same camera distance and bearing on both clients.
-- Mob placement: the character at the recipe spot, the mob 4 yalms east.
+- Mob placement: the character at the recipe spot, the mob 2.5 yalms ahead along the character's heading (section 8). Not 4 yalms east.
 - Kuluu build: current main, `python3 scripts/cargo.py build`, record the commit and the SHA-256 of `target/debug/kuluu`. Do not rebuild while a client runs; launch with `scripts/run-client.py --executable`.
 
 ## 1. Before the hold
@@ -146,12 +149,12 @@ Run the reference role first, then the Kuluu role. Waits are real seconds.
 
 1. Both clients zoned to the family zone; the observer character parked in zone 107 (`!pos 387 41.014 290 107`). Active character at the recipe spot (`!pos 147 -49.7 116 100` in West Ronfaure).
 2. `!spawnmob ID`. Read the answer. If `Invalid mob ID.`, apply the neighbour probe, then stop the family.
-3. `!mobhere ID`, wait 3 s, then the place line (4 yalms east), wait 3 s, then the hold and protect line, wait 3 s.
+3. `!mobhere ID`, wait 3 s, then the hold and protect line, wait 3 s, then the section 8 place line (2.5 yalms ahead), wait 3 s.
 4. Camera: `python3 scripts/camera_view.py reference --port <P> --pitch 0 --look-rot 0 --motionlog <file>` and the `kuluu` form with `--port <key-drive port>`. Read both poses back and use the reference value on Kuluu if it clamps.
 5. Record the received model look and skeleton: reference `entities` for the id, Kuluu agent `world_input` or entity query. Compare against the inventory model index. A family is identified by the skeleton symbol in the table, not by the name.
 6. Idle: unengaged, held, 8 s capture. Reference `scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" --fps 30 --seconds 8 --scale 0.5`; Kuluu `scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 10 --seconds 8` or the visible-window route in section 3.
 7. Locomotion (walk or run): release the hold, engage (`updateEnmity`), then walk the active character 12 yalms west with the keys for 3 s so the mob chases. Capture 10 s. Re-hold the mob afterwards and replace it with the place line. If the mob refuses to move, record that as the result (mob AI), not as a client difference.
-8. Melee: place the mob, hold it, engage it, `/targetnpc`, `!getid` (must print the id), `/attack <t>`. Capture 12 s (at least three swings). Auto-attack stays on.
+8. Melee: section 8 steps 4 to 9 (heading readback, place ahead, face, check, `/targetnpc`, `!getid`, `/attack <t>`). Capture 12 s (at least three swings). Auto-attack stays on.
 9. Family action: with the mob engaged, `!mobskill SKILL ID`, or the force skill line with TP 3000. Burst capture 6 s at 30 fps, started 1 s before the line is sent. Read the chat log lines (readies, damage) in both clients.
 10. Clear: the clear line, `!despawnmob ID`, wait 3 s. For the second role, repeat from step 1 with the roles swapped. Observer parking changes with the roles.
 
@@ -165,7 +168,7 @@ Use the first family that spawned (a low-level WR mob: Wild Rabbit 17186866 or F
 weapon change. Reference at the baseline 30 FPS (`fps_divisor 2`), Kuluu `fps_cap 30`.
 
 1. Fixture as in section 2, steps 1 to 5, mob held and unkillable, auto-attack off for the mob (`setAutoAttackEnabled(false)`) so only the player swings.
-2. Engage the mob, `/targetnpc`, `!getid`, `/attack <t>`. Let it run 20 s per client (about five swings at hand-to-hand delay). Record the weapon delay.
+2. Place, target and engage with section 8 steps 4 to 9. Let it run 20 s per client (about five swings at hand-to-hand delay). Record the weapon delay.
 3. Reference: capture 30 fps from the window and, in the same helper process, run the per-frame Lua observer used for Howling
    (`artifacts/survey-8409-d/howl/observer.lua` pattern): entity fields and every 0x028 with the player as actor, stamped with `xi.clock`.
    33 fps alone is proven for the reference (sf1).
@@ -256,3 +259,65 @@ Steps added after the family steps. All use the held mob at the recipe spot (sec
 Also the earlier hold-level note: run `kuluu-next-ktv1` first. Its acceptance (mob held in reach for 60 s) gates W1 to W5. When the map server crashes, move on and record the cause (pitfall 10).
 
 Checker `scripts/runsheet_check.py docs/lock-bundle-obdg2-runsheet-20261203.md kuluu-next-obdg.2`, 2026-12-04: every Bead exists. The sheet cites `artifacts/survey-8409-d/howl/observer.lua` as a pattern. That file is not in Git (artifacts stay out of Git), so a worker must rebuild the per-frame observer from the Howling evidence in `docs/` or recapture it on the host that holds it.
+
+## 8. Melee targeting recipe for the held mob (survey-ktv1-w9, 2026-12-04; file-only, not run)
+
+Why survey-obdg2-w6 failed (comment on `kuluu-next-ktv1`): the mob was not in front of the character, and 4 to 5.4 yalms is out of melee range.
+This recipe does not turn the character. It puts the mob where the character already faces, at a distance inside melee range.
+Every server fact below was read in `build/lsb-server` at `73e01519`, the source of the lock and local server image. LSB Lua paths are relative to its `scripts` folder.
+
+### Server rules (LSB 73e01519)
+
+| Rule | Value | Source |
+| --- | --- | --- |
+| Engage refusal order | claim, then 30 yalm "lose sight", then facing ("Unable to see"), then range ("out of range") | `src/map/entities/char_entity.cpp` `CCharEntity::CanAttack` |
+| Facing | `facing(player, mob, 64)`: the bearing to the mob is within 31 rotation units (under 45 degrees) of the player's rotation | `src/common/utils.cpp` `facing`, `infront`, `facingAngle` |
+| Player rotation | The last `dir` byte in the client's 0x015 position packet. The server does not turn the player to its target | `src/map/packets/c2s/0x015_pos.cpp` |
+| Melee range | 3D origin distance at most player hitbox + 2.0 + mob hitbox | `src/map/entities/battle_entity.cpp` `GetMeleeRange` |
+| Hitboxes | Forest Funguar 1.2 (`hitbox: 12`); Hume, Elvaan, Mithra 0.4; Tarutaru 0.3; Galka 0.8 | `data/zones/west_ronfaure/mobs.yaml` `Forest_Funguar`; `src/map/utils/charutils.cpp` `SetRaceHitbox` |
+| Range for this pair | 3.6 yalms (Hume, Elvaan, Mithra), 3.5 (Tarutaru), 4.0 (Galka). w6 was refused at 5.4, as these predict | as above |
+| Rotation byte | 0 is +x; 64 is -z. A point ahead at distance d is `x + d*cos(r*pi/128)`, `z - d*sin(r*pi/128)` | `src/common/utils.cpp` `worldAngle`; LSB `utils/utils.lua` `utils.getNearPosition` |
+| `!pos` heading | `!pos` always calls `setPos(x, y, z, 0)`. It sends 0x05B with `dir` 0 and resets the camera. The reference-client skill says it "sets no rotation"; the script disagrees | LSB `commands/pos.lua` lines 118 and 120; `src/map/packets/s2c/0x05b_wpos.h` |
+| Why `!spawnmob` says "already spawned" | LSB 73e01519 spawns field mobs from `data/zones/*/mobs.yaml`. 17187262 is a live Forest Funguar (region `se_445`, level 5 to 6). `!mobhere` moves it | `data/zones/west_ronfaure/mobs.yaml` entry `17187262` |
+
+Mob target index: 17187262 minus zone base 17186816 (16777216 + 100 x 4096) is 446.
+
+### Client facts and open points
+
+- Reference: the arrow keys orbit the camera only (`scripts/camera_view.py`). The character turns only when it moves, so no key or camera command sets its heading. Do not use keys.
+- Reference `/targetnpc` selected an enemy, and Attack confirmed at 2.5 yalms (`docs/quick-commands-observations.json` `target_contexts`; older pin `feca21f`, South Gustaberg). Its eligibility rule (view cone, occlusion, distance floor) has no recorded specification. w6 saw no selection for a mob behind the character or inside about 3.5 yalms at an unrecorded bearing.
+- Kuluu `/targetnpc` picks the nearest non-PC entity with no view test (`kuluu/src/view_native/slash_commands.rs` `cycle_npc`). A nearer natural mob would win, so `!getid` stays the guard.
+- Kuluu takes the heading from a 0x05B for its own character (`kuluu-session/src/session/mod.rs`, `s2c::WPOS`). Whether the reference takes `dir` from 0x05B is unverified. Step 4 below reads it back.
+
+### Window
+
+- Distance: 2.5 yalms, origin to origin, same y. Allowed 1.6 to 3.4 (above the touching hitboxes, 0.1 below the Tarutaru range).
+- Bearing: 16 rotation units (22.5 degrees) off the heading. The offset moves the mob 0.96 yalm sideways so the character model does not hide it from the camera. The facing cone allows 31.
+- Checked for all 256 headings with the LSB `worldAngle` formula: the facing difference is 16 for every heading.
+
+### Lines (fighter only; `slash_line.py`, one line per 3 s or more)
+
+1. `!pos 147 -49.7 116 100`. Wait 5 s. This resets the camera behind the character.
+2. `!mobhere 17187262` (17 bytes). Wait 3 s.
+3. Hold and protect, within 10 s of step 2: `!exec local m=GetMobByID(17187262);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)` (89 bytes). Wait 3 s.
+4. Heading readback: `!exec player:printToPlayer('rot '..player:getRotPos())` (54 bytes). Record `rot R`.
+   Cross-check the client: reference `game_lua` `xi.game.entity(1024,'Heading')` (recomp notes, observation techniques); Kuluu agent `world_input` heading.
+   R is 0 if the client took the `!pos` heading. Any other value is the client's own heading, which is still correct for step 5. Do not move after this step.
+5. Place ahead: `!exec local p=player:getPos();GetMobByID(17187262):setPos(utils.getNearPosition(p,2.5,(p.rot+16)*math.pi/128))` (110 bytes). Wait 3 s.
+6. Mob faces the character: `!exec GetMobByID(17187262):lookAt(player:getPos())` (50 bytes). Wait 3 s.
+7. Gate: `!exec local m=GetMobByID(17187262);player:printToPlayer(player:checkDistance(m)..' '..tostring(player:isFacing(m)))` (115 bytes).
+   It must print about `2.5 true`. `isFacing` calls the same `facing(…, 64)` as `CanAttack`. If it prints `false`, the heading changed: repeat steps 4 to 7.
+8. `/targetnpc`, wait 2 s, then `!getid`. It must print `Forest Funguar's ID is: 17187262`.
+   If the reference selects nothing: use the control `target` call with index 446 (as in `docs/combat-gm-paired-observations-20261201.json`, index 274). Record that `/targetnpc` failed with the gate true.
+   If Kuluu selects another entity: agent `{"cmd":"set_cursor_target","zone_id":100,"target_index":446}`.
+9. `/attack <t>`. Expect status 1 (engaged) and swing lines, with no "Unable to see" (facing) or "out of range" (distance) line. Hold 60 s for the `kuluu-next-ktv1` acceptance.
+10. Roles swap: `!despawnmob 17187262`, park the first fighter in zone 107, and repeat steps 1 to 9 on the other character. `!mobhere` spawns the mob again.
+
+Optional explicit heading (not needed above): `!exec local p=player;p:setPos(p:getXPos(),p:getYPos(),p:getZPos(),R)` (68 bytes) sends 0x05B with `dir` R and resets the camera. Use it only after step 4 has shown the client takes `dir`.
+
+### Next check (one local-slot hold, reference fighter first)
+
+Run steps 1 to 9 on the reference, then on Kuluu. Record R, the client heading, the step 7 output, the step 8 path, and the step 9 lines.
+Pass: step 7 prints `true` and a distance under 3.4, `!getid` prints 17187262, and the fight holds 60 s with no refusal line in each client.
+If the reference `/targetnpc` still selects nothing while step 7 is true, the cause is client-side eligibility. Record the motion-log camera eye and the `game_entities` row for index 446, continue with the control target, and create a reference-research Bead for the `/targetnpc` rule.
+Then run W1 to W5 and the section 2 melee steps with these lines.
