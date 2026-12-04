@@ -1,0 +1,23 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w32",
+  "lock_bundle": "kuluu-next-ak76",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 0, released",
+  "reference": "pin 4cb22de1 baseline, port 54380, PID 83971, Surveyref",
+  "kuluu": "target/debug/kuluu, PID 84354, key-drive 54381, agent /tmp/w32.sock, Surveynat",
+  "capture": "screen locked: reference t_screenshot and Kuluu key-drive screenshot, one pair about 0.65 s apart, paired by sequence not time"
+ },
+ "look_change_shimmer": {
+  "scenario": "Bastok Markets 235: turnclip-0x00e-spawn-2712, then turnclip-0x00e-dir32 rendered with model 1534 at offset 50 (SendFlg 0x01 only), 6 sample pairs",
+  "reference": "label NPC; the actor keeps model 2712 in sample 0, is absent in sample 1, faint new model (red robed) in sample 2, solid in sample 3.",
+  "kuluu": "label Turner; sample 0 already shows a dim new model, solid by sample 1; no cyan shimmer visible at this sampling, no absent sample.",
+  "verdict": "not scorable: end state (model 1534 drawn) agrees; whether the reference vanish gap and Kuluu fade-in differ in timing needs frames below 0.2 s, which the locked screen does not give. Kuluu cyan first-frame shimmer was not reproduced. Timed scenario skipped.",
+  "frames": ["artifacts/ak76-w32/sheet-r.png", "artifacts/ak76-w32/sheet-k.png", "artifacts/ak76-w32/crop0.png"]
+ },
+ "not_run": {
+  "brenner": "f6s0.27.12.1 has no open census gap naming ak76 (gaps scored w103); Bead f6s0.27.12.1.1 (zone text 7587) is a Kuluu bug, no hold needed.",
+  "mog_tablet": "gaps 577, 578, 783 do not name ak76; f6s0.27.36.1 needs a zone 100 tablet NPC, not a packet injection."
+ }
+}
