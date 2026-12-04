@@ -9704,7 +9704,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: survey-4ce9-w55 2026-12-03 (96a7002e) Pilgrim Moogle menus and text paired; Amplifier use after purchase and line 7259 (zone 298 instance) unrun",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -9734,7 +9734,9 @@
     "npc: One dialogue line shown at a time",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "status: Status icons with countdown appear for ailments and enhancements"
+    "status: Status icons with countdown appear for ailments and enhancements",
+    "npc: Pilgrim Moogle (Rabao 247): talk, query rows, item list header and Gaol and Atonement sub-menu text",
+    "npc: Pilgrim Moogle exchange row asks for a quantity with the Enter number prompt"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve.",
    "needs": "kuluu-next-9mxi"
@@ -14382,7 +14384,7 @@
    "owner_bead": "kuluu-next-f6s0.28.14",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: 2026-12-02 survey-e1c4 zz65: Shabi offer, purchase scored; refusal silent on the reference but Kuluu refusal choice unconfirmed; Rabao Mog Segment exchange not run. Earlier: partial: static research docs/orvail-odyssey-segment-research-20261202.md (df519358); blank-row menu ids kuluu-next-yxn4.69; paired trial kuluu-next-f6s0.28.14.1 (9mxi)",
+   "state": "partial: survey-4ce9-w55 2026-12-03 purchase paired; one-per-hour refusal needs overlay purchase state (kuluu-next-9mxi)",
    "evidence": "Pinned resource identifies Shabi actor 17826177 and event 5300. A zero-parameter synthetic trial reached a final line in both clients, but local provider assigns that actor ID to Rewardox and packet/name source is unproven. No actor-bound purchase or hourly refusal is established. See kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -14403,7 +14405,8 @@
     "npc: Shabi Orvail Box Key purchase: success lines and gil debit (synthetic provider)",
     "npc: Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
     "npc: Shabi offer menu: item-description pane beside the rows (synthetic provider)",
-    "npc: Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')"
+    "npc: Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')",
+    "npc: Shabi Orvail Box Key trade query, Purchase it and No thanks, purchase line and come-back-tomorrow line"
    ],
    "needs": "kuluu-next-9mxi"
   },
