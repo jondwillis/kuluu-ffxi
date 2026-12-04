@@ -2671,7 +2671,7 @@
    "owner_bead": "kuluu-next-f6s0.27.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): event 420 lines paired; events 421 to 429 and 450 and the 0x073/0x074 race packets not run (kuluu-next-f6s0.27.8.5)",
+   "state": "scored 2026-12-04 survey-a0a0-w2 (9mxi leg G, docs/lock-bundle-9mxi-legG-paired-observations-20261204.json): events 421 to 428 matched; events 429 and 450 differ (Kuluu never ends the silent event, needs-fix kuluu-next-f6s0.27.8.6). Race registration result and race start have no provider (residual gap). Earlier: partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): event 420 lines paired; events 421 to 429 and 450 and the 0x073/0x074 race packets not run (kuluu-next-f6s0.27.8.5)",
    "triage": {
     "fixture_group": "chocobo-racing-synthetic",
     "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
@@ -2688,10 +2688,11 @@
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved.",
    "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)",
-   "needs": "kuluu-next-9mxi",
    "scorecard_rows": [
     "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
-    "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour"
+    "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
+    "activities: Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
+    "activities: Chocobo race desk: Alangriche events 429 and 450 end silently and release the player (synthetic provider)"
    ]
   },
   {
@@ -9410,7 +9411,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: bait line (synS 2) and Trade (synT) not run in w89; the catch is not producible by the overlay (no award). Next check is runsheet Z280 step 5.",
+   "state": "open: survey-4ce9-w56 2026-12-03 paired the bait line (synS 2: 'A spicy cracker is being used as bait.' then Raise the net?) matched (docs/lock-bundle-mixed2-paired-observations-20261203-w56.json, scored 2026-12-04 by survey-a0a0-w2). Trade presets synT 1 to 3 and the catch are not run (no reference trade driver; no award).",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9465,7 +9466,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: synS 2 (query 7413) not run in w89; shore state after collection not producible. Next check is runsheet Z280 step 6.",
+   "state": "open: survey-4ce9-w56 2026-12-03 ran synS 1 and 2; both show identical output in both clients and no query 7413, so the p0 item does not change the display. Query 7413 and the shore state after collection are not producible by the overlay.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9489,7 +9490,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). Growth and creature selection effects are not producible. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
@@ -9509,7 +9510,8 @@
     "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075.",
-   "needs": "kuluu-next-43ya"
+   "needs": "kuluu-next-43ya",
+   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)"
   },
   {
    "family": "activities",
@@ -9520,7 +9522,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). The cheer row (8616/8617) and the update round trip were not reachable with presets 1 and 3; synS 2, 4 and 5 not run. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
@@ -9540,7 +9542,8 @@
     "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1075 cheer row with a generic event-update reply (s2c 0x05C), lines 8614-8628. No scorecard row yet covers the 0x05C event update itself.",
-   "needs": "kuluu-next-43ya"
+   "needs": "kuluu-next-43ya",
+   "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)"
   },
   {
    "family": "mog-house",
@@ -11646,7 +11649,7 @@
    "owner_bead": "kuluu-next-f6s0.27.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
+   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Residuals: 'A monster appears!' line channel and order, Return to Home Point default cursor after death, Affi 7483 refusal, gfRefuse 2, rdS 1 and Status > Currencies 2 not run. Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
@@ -11670,7 +11673,10 @@
     "npc: Affi event 9701 main menu rows",
     "content: Geas Fete: success lines (Zi'Tah ??? key item accepted)",
     "content: Geas Fete: refusal without the key item",
-    "npc: Escha - Zi'Tah Grimslight event 900 with zero params prints 'You are unable to procure anything.'"
+    "npc: Escha - Zi'Tah Grimslight event 900 with zero params prints 'You are unable to procure anything.'",
+    "content: Geas Fete: Grimslight key item grant and 'You are unable to procure anything.' line (synthetic provider)",
+    "content: Geas Fete: ??? Proffer list opens as a long list, Commence battle? Yes/No and refusal reopens the list (synthetic provider)",
+    "content: Geas Fete: Yes lines (key item and trinket removal, 30 minute limit, silt 100 and beads 5 receipts) (synthetic provider)"
    ],
    "needs": "kuluu-next-9mxi"
   },
@@ -11682,7 +11688,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
+   "state": "partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Residual: vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 12 status, Shiftrix zone 291, vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
@@ -11706,7 +11712,10 @@
     "content: Affi: Tribulens key item price line and default choice",
     "content: Affi: insufficient silt refusal",
     "content: Affi: area blessings query window",
-    "content: Register of Deeds: notorious monster star rows"
+    "content: Register of Deeds: notorious monster star rows",
+    "npc: Dremi vsScen 1 first-visit lines, query rows and explanations (synthetic provider)",
+    "npc: Dremi vorseal purchase list: 3-row scrolling window, row order, Next page and page 2 (vsScen 8) (synthetic provider)",
+    "npc: Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)"
    ],
    "needs": "kuluu-next-9mxi"
   },
@@ -11718,7 +11727,7 @@
    "owner_bead": "kuluu-next-f6s0.27.16",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research docs/domain-invasion-research-20261202.md; paired trial kuluu-next-f6s0.27.16.2 on lock bundle jo28",
+   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring w56): text lines matched in order in both clients (row 'Domain Invasion: participation, elvorseal, evaluation, points, critical mass and Unity notice text lines (synthetic provider)'). The fence posts differ (existing row 'Objective area fence', needs-fix kuluu-next-ucg3.20.1). Phase help rows and gauges are scored under the 0x075 rows. Earlier: partial: static research docs/domain-invasion-research-20261202.md; paired trial kuluu-next-f6s0.27.16.2 on lock bundle jo28",
    "evidence": "Square Enix December 2019 update documents admission, the encounter sequence and redemption. The exact gauge and rendered contracts still need pinned observation.; Square Enix December 2019 update evidence establishes the feature lead, but no paired pinned-client row exists; the trial NPC registry lacks the required agents and the redemption fixture is not staged.",
    "triage": {
     "fixture_group": "escha-provider",
@@ -11751,7 +11760,10 @@
    },
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): objective fence s2c 0x075 (0x10098e90); zone text generic; di-* fixtures and unity-tabulation-begin-7041 exist.",
    "observation_2026_12_02": "survey-e1c4-zz15 static (pin 4cb22de, game 30261102_0): elvorseal 603, shared Affi/Dremi/Shiftrix script, teleport sites, Zurim tiers; Kuluu skips 0xD4 sub-case 3 rows (kuluu-next-yxn4.66).",
-   "needs": "kuluu-next-jo28"
+   "needs": "kuluu-next-jo28",
+   "scorecard_rows": [
+    "content: Domain Invasion: participation, elvorseal, evaluation, points, critical mass and Unity notice text lines (synthetic provider)"
+   ]
   },
   {
    "family": "equipment",
@@ -14973,7 +14985,7 @@
    "owner_bead": "kuluu-next-f6s0.28.18",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: brand count line and prize query paired; prize selection and award not producible",
+   "state": "partial 2026-12-04 survey-a0a0-w2: prize pick (row 2), confirm query, option 601 and exchange lines paired matched; prize list layout and item highlight differ (needs-fix kuluu-next-yxn4.82, yxn4.10, yxn4.84). Not run: the other prize rows and the refusal with too few cards (the brand card is single-possession, so 12 cards cannot be staged). Earlier: partial: brand count line and prize query paired; prize selection and award not producible",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -14991,9 +15003,10 @@
    "scorecard_rows": [
     "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
     "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)",
-    "vendor: Mog Cowboy prize query 'Trade in for a prize?': row text and wait-for-advance order (synthetic provider)"
-   ],
-   "needs": "kuluu-next-9mxi"
+    "vendor: Mog Cowboy prize query 'Trade in for a prize?': row text and wait-for-advance order (synthetic provider)",
+    "vendor: Mog Cowboy event 72 trade: confirm query 'Trade 2 brands for a jug of miracle milk?', option 601 and exchange lines (synthetic provider)",
+    "npc: Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)"
+   ]
   },
   {
    "family": "vendor",
@@ -22037,6 +22050,88 @@
     "triaged": "survey-5ef9 2026-12-03",
     "note_w11": "The pose is wrong, not a client block. Pick a pose from the zone water mesh. Add 9wsn/73is to needs only if no floored pose exists."
    }
+  },
+  {
+   "family": "activities",
+   "basis": "Square Enix March 2007 Chocobo Racing update",
+   "reachability": "Alangriche is in chocobo_circuit/npcs.yaml (17063941) but no Alangriche.lua exists, and no Official/Private race registration code exists upstream. Needs a private handler on pinned events 420-429/450.",
+   "owner_bead": "kuluu-next-f6s0.27.8",
+   "priority": 3,
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "chocobo-racing-synthetic",
+    "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "event-overlay",
+    "client_contract": "Pinned events 420-429/450 contain the racing dialogue (earlier comment). The registration conditions need decoding of those events' params.",
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.8; bundle kuluu-next-9mxi",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: s2c 0x074 chocobo list fixture (f6s0.27.8.1) plus a Lua event overlay for Alangriche events 420-429 and 450; walk registration, Official and Private race menus. Evidence: LSB packet 0x074 exists; no race-registration script in LSB, so event overlay needed.",
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture alangriche-talk-420-429-450 plus cr074/cr069 fixtures; registration result has no provider, so capture dialogue and menus only. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+   },
+   "scenario": "National Chocobo Races: Official and Private Race registration result and race start",
+   "existing_row": null,
+   "state": "retail-only",
+   "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
+   "scorecard_rows": [],
+   "residual_of": "activities: National Chocobo Races: registration, Official Race and Private Race",
+   "reason": "Events 429 and 450 end silently in both clients. The race registration result and start come from server race packets that no synthetic fixture produces; the pinned DATs hold no text for them. Needs a retail capture of the race start sequence."
+  },
+  {
+   "family": "vendor",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "The candidate actor 17187573 in west_ronfaure/npcs.yaml is an ordinary 'Moogle' (script Moogle, model 82). It is not a Mog Cowboy, which explains why it never appeared. No Cowboy or bovine string exists upstream.",
+   "owner_bead": "kuluu-next-f6s0.28.18",
+   "priority": 4,
+   "confidence": "verify existence",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "kuluu_state": "absent beyond generic event path",
+    "client_contract": "Retail lead only: https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html. The first step is resolving the Mog Cowboy actor from pinned NPC-name data.",
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.18; bundle kuluu-next-9mxi",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Lua event overlay for Mog Cowboy (no LSB script). Evidence: No LSB script.",
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture mog-cowboy-talk-71-78 on a plain Moogle actor; award not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
+   },
+   "scenario": "Mog Cowboy: other prize rows, refusal with too few brand cards and the 12-brand count line",
+   "existing_row": null,
+   "state": "open: the brand card (item 2677) is single-possession, so the overlay needs a count probe (synthetic p0) to stage more than one; not run",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
+   "scorecard_rows": [],
+   "needs": "kuluu-next-f6s0.28.18"
+  },
+  {
+   "family": "content",
+   "basis": "Square Enix May and June 2015 updates and the pinned November Zi’Tah actor archive ROM/332/109.DAT.",
+   "reachability": "LSB upstream: no Grimslight script and no geas, tribulens or grisly logic.",
+   "owner_bead": "kuluu-next-f6s0.27.18",
+   "priority": 3,
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
+    "staging": "Provider with Geas Fete dispatch.",
+    "kuluu_state": "absent",
+    "provider": "event-overlay (admission); not-yet-producible (encounter, rewards)",
+    "client_contract": "Pinned ROM/332/106.DAT 7708-7714 vocabulary and the ROM/332/104.DAT actor entries (prior notes); the event-to-text link is unidentified.",
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.18; bundle kuluu-next-9mxi",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-9mxi Geas Fete event fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b, bundle kuluu-next-9mxi.",
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi hold step G. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "route_w83": "survey-f8a8-w83 2026-12-03: payout is producible. Overlays Zi_qm, Ru_qm_tribulens and Reis_qm take gfReward 2: after the success lines they call addCurrency escha_silt (gfSilt, default 100) and escha_beads (gfBeads, default 5), the same call the image's bead_pouch item uses, and print 7713 and 7715 with the real totals. Stage a start balance with !addcurrency escha_silt N. Reopen Status > Currencies 2 to read the totals. Amounts are probes; mob-kill award is not staged. Bundle kuluu-next-9mxi."
+   },
+   "scenario": "Geas Fete: 'A monster appears!' line channel and order and Return to Home Point default cursor after death",
+   "existing_row": null,
+   "state": "open: survey-4ce9-w56 2026-12-03 saw a mode 142 line in the reference and a say-channel line in Kuluu with a different order, and a Return to Home Point? cursor on Yes (reference) against No (Kuluu), one sample each; needs one clean re-run with a listener started before Talk and no death",
+   "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27",
+   "scorecard_rows": [],
+   "needs": "kuluu-next-9mxi"
   }
  ]
 }

@@ -1,0 +1,42 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-9mxi-legG-runsheet-20261204.md",
+ "actor": "survey-a0a0-w2",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro (local server slot 0, project xi-local, image 3177d4f6)",
+ "identities": "reference pin 4cb22de1 baseline profile, game 30261102_0, reference char Shadecheck (xsjwref1102, control 54700); Kuluu build/w2/kuluu sha256 e98b0c43eedc6f5915a470f99077e3b94c1c0ede3816de8c83facfcd4048e49f (built 2026-12-03 21:30 from main af897571 plus other sessions' uncommitted edits in ffxi-event and kuluu-session), char Shadenative (xsjwnat1102, key-drive 54701, agent socket), --menu-profile baseline. Reference frames 1280x720; Kuluu 2560x1600 resized to 1280x720.",
+ "frames": "artifacts/survey-a0a0-w2/shots (pair_*.png, git-ignored); logs artifacts/survey-a0a0-w2/logs; Kuluu agent events artifacts/survey-a0a0-w2/kn-events.jsonl",
+ "members": [
+  {"id": "Alangriche events 421 to 428 (zone 70, actor 17063941, index 5)",
+   "inputs": "!pos -499.454 0 -371.542 70 twice; syntheticEvent set per step; Talk; Return through each page; answer prompts with the default row.",
+   "reference_and_kuluu": ["421: two refusal lines (advanced-racer service area) identical.", "422: 'Ah, it says here that you are a member of the San d'Oria racing team.', affiliation lines, 'Join this team?' Yes./No. with cursor on No, 'Understood...' line identical.", "423: 'Ah, so you have brought items for your chocobo.', 'What do we have here...', 'Alright, <name>, I will store these in our safe.' identical (name resolved in both).", "424: 'So you wish to register a chocobo.', query 'Register ?' Yes./No. (cursor No), 'Very well.' identical in text, title and rows.", "425: holding-prize line identical. 426: three CRA Classics lines identical.", "427: 'Hello! What might I interest you in today?' then query '(You have 0 chocobucks.)' with rows Chocobo registration, Item confirmation, Official race (0 chocobucks), Rule confirmation, Nothing: the reference draws a 3-row bottom-left window with a scroll bar and scrolls to Nothing; Kuluu draws the same 3-row window with scroll; row order and end identical (frames pair_e427.png, pair_e427b.png).", "428: welcome line then 'I am sorry, but there are no races scheduled at the moment.' identical."],
+   "differences": [],
+   "verdict": "matched for 421 to 428"},
+  {"id": "Alangriche events 429 and 450 (silent events)",
+   "inputs": "syntheticEvent 9 (429) or 10 (450), Talk, wait 12 s; then syntheticEvent 1 and Talk again. Run twice.",
+   "reference": ["No dialogue appears. The next Talk starts event 421 and prints its welcome line."],
+   "kuluu": ["event_start for the event id (1610940845 for 429, 1610940866 for 450), no dialog and no event_ended. The next Talk starts no event (no event_start in 10 s); the server logs 'already triggered' for a repeated start. A zone reload (!pos) clears it."],
+   "differences": [{"what": "Kuluu never ends a silent event; the reference ends it and releases the player.", "proposed_reason_class": "needs-fix", "bead": "kuluu-next-f6s0.27.8.6", "reasoning": "Deterministic on two events and two runs; blocks all later NPC interaction until zone reload."}],
+   "verdict": "different (needs-fix)"},
+  {"id": "Mog Cowboy event 72 (zone 100, actor 17187573, index 757; synAward 1; 1 card in the bag because the item is single-possession)",
+   "inputs": "Talk; Down to the second row ('A jug of miracle milk (2 brands).'); Return; 'No thanks.' / 'Giddy-up!'; choose Giddy-up.",
+   "reference": ["'Moogle : You've got yerself 1 bovine brand, pardner.' then query 'Trade in for a prize?' in a bottom-left 3-row window with scroll bar and green item names; the prize text; confirm query 'Trade 2 brands for a jug of miracle milk?' (item name green) No thanks./Giddy-up!; '[synthetic provider] Event 72 ended with option 601.', 'Exchanged 1 Bovine Brand Cards for item 4096.', 'Obtained: Fire crystal.'"],
+   "kuluu": ["Same count line (singular resolved), same 10 prize rows with resolved '(N brands)' text, same prize text, confirm query rows, option 601 and lines. The prize list is a centred untitled 10-row window drawn at once; item names are not highlighted."],
+   "differences": [{"what": "Prize list layout (reference bottom-left 3 rows with scroll bar, Kuluu centred 10 rows) and green item-name highlight.", "proposed_reason_class": "needs-fix", "bead": "kuluu-next-yxn4.82 and kuluu-next-yxn4.10", "reasoning": "Same mechanism as the open menu-window bug. The same build draws the Dremi vorseal list in the standard 3-row window, so this item-row menu path is a residual of yxn4.82."}],
+   "verdict": "exchange flow matched (option 601, lines); prize list presentation different (needs-fix, existing Beads). Count line plural with 12 brands not re-run (card count 1)."},
+  {"id": "445 Dremi vsScen 8 and 10 (zone 289, actor 17961711, index 751)",
+   "inputs": "vsScen 8 and vsReset 1: Talk, seven Returns through the first-visit lines, Receive vorseals, scroll to the last rows and Next page. vsScen 10: Check vorseal effects.",
+   "reference_and_kuluu": ["Vorseal list: 'Which do you choose? (200000 silt)' in a 3-row bottom-left window with scroll bar in both; same rows at the same scroll positions (rows 1-3, INT+/Occ./Killer+, Rare Enemy+/Luck+/Next page) and Next page opens page 2 (No vorseals for now, Regen+, Refresh+) in both.", "Effects: 'Sure thing. Here's a breakdown of all your vorseals' current effects.' identical. The five effect pages (HP+ ... Acc.++ seals) were read in Kuluu only; the reference does not log them in the chat log and the key sequence lost sync before a frame."],
+   "differences": [],
+   "verdict": "vsScen 8 list and page 2 matched; vsScen 10 lead line matched, effect pages unpaired (residual). vsScen 12 not run."},
+  {"id": "Not run", "notes": ["362 trade presets (no reference trade driver)", "444 Affi, gfRefuse 2, rdS 1, Status > Currencies 2", "445 vsScen 12, Shiftrix zone 291", "Chocobet clerk 0x073/0x074 (Kuluu has no decode)", "591 self knockback"]}
+ ],
+ "harness_notes": [
+  "The reference shows event text and menus about 10 s after Kuluu; paired key counts lose sync when Return is pressed on a timer. Gate each Return on the reference menu state.",
+  "Reference target works only after Escape and a 1 s wait before Return; one attempt in three was dropped silently.",
+  "Kuluu showed repeated 'Map markers: save failed (rename ... markers.json.tmp ...)' lines in the chat window (kuluu-next-bx7b). They displaced older log lines in frames but hid no scored line; text was read from the agent stream and the reference chat_log."
+ ],
+ "fixtures_changed": "Private local database only: positions of chars 7 and 8, local vars syntheticEvent, synAward, vsScen, vsReset, item 2677 and the Fire crystal. Removed by local lock release.",
+ "clients_exited": "reference PID 75218 and Kuluu PID 71401 killed by own PID and confirmed exited.",
+ "leases_released": ["account:jwref1102", "account:jwnat1102", "reference-port:54700", "kuluu-keydrive-port:54701", "local-server slot 0 (local lock release)"]
+}

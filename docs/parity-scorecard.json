@@ -30866,6 +30866,108 @@
    "evidence": "docs/world-zones-pond-rain-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 102)",
    "note": "Both clients draw a flat dark pond surface in rain; basin crop mean RGB differs by under 4 percent (57.5/56.5/55.3 against 59.8/58.7/57.3). Scroll not readable.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Grimslight key item grant and 'You are unable to procure anything.' line (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: ??? Proffer list opens as a long list, Commence battle? Yes/No and refusal reopens the list (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444 (pair-f444-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
+   "identity": "november",
+   "reason": "Reference opens the Proffer list as the 3-row bottom-left window with scroll bar; Kuluu showed about 14 rows at once under a '???' title in the w56 build. Rows, order, Commence battle? prompt (cursor on No) and refusal reopen match. The 2026-12-04 build e98b0c43 draws the Dremi vorseal list in the 3-row window, so re-trial this list on a current build before closing yxn4.82.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Yes lines (key item and trinket removal, 30 minute limit, silt 100 and beads 5 receipts) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03; text and counts identical, speaker-line mode and first-line order are a residual",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.9",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json members 364 and 365 (pair-e364s1-*, pair-e365s3-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vsScen 1 first-visit lines, query rows and explanations (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 445 (pair-d445r-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: participation, elvorseal, evaluation, points, critical mass and Unity notice text lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 446 (logs/di1.kev); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 421 to 428; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk: Alangriche events 429 and 450 end silently and release the player (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.8.6",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 429 and 450; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november",
+   "reason": "Reference ends both silent events and starts event 421 on the next Talk. Kuluu emits event_start and never ends the event; later Talks start nothing until a zone reload.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Mog Cowboy event 72 trade: confirm query 'Trade 2 brands for a jug of miracle milk?', option 601 and exchange lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.18",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november",
+   "reason": "Reference draws a bottom-left 3-row window with scroll bar and green item names for the prize list and the confirm prompt. Kuluu draws a centred untitled 10-row window at once with no item highlight, while the same build draws the Dremi vorseal list in the 3-row window. The item-row menu path is a residual of yxn4.82; the highlight belongs to yxn4.10 and yxn4.84.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vorseal purchase list: 3-row scrolling window, row order, Next page and page 2 (vsScen 8) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 8 (shots/d8m2.png, d8p2.png, d8p3.png, d8p4.png); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member 445 vsScen 10; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w2/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w2 2026-12-04",
+   "identity": "november"
   }
  ]
 }
