@@ -1,0 +1,44 @@
+{
+ "survey": "survey-5ef9-w69",
+ "date": "2026-12-04",
+ "host": "MacBookPro.lan",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de, baseline profile, launch baseline-4eu112fb, control port 54300, pid 54121",
+  "kuluu": "target/debug/kuluu pid 61986, saved graphics profile, agent socket /tmp/kuluu-w69.sock, key-drive 9769",
+  "game": "30261102_0",
+  "server": "shared xi-trial, natural clock, no lock"
+ },
+ "characters": {
+  "reference": "Shadecheck charid 7 (acc 1004)",
+  "kuluu": "Shadenative charid 8 (acc 1005)",
+  "staging": "chars position set to Selbina 8.0 -2.1 -64.0 by SQL while offline; !addkeyitem 101 after login"
+ },
+ "timeline_unix": {
+  "dock_cycle": "(unix-1009810800) mod 1152; docked 960..1152",
+  "departure": 1796349168,
+  "humilitie_all_aboard": "1796349166 in both clients",
+  "kuluu_zoning_start_to_221": 1796349217,
+  "reference_in_221_approx": 1796349231,
+  "kuluu_leaves_221": 1796350117,
+  "reference_in_249_by": 1796350165,
+  "kuluu_ride_s": 900,
+  "reference_ride_s_approx": 905
+ },
+ "findings": [
+  "Both clients boarded again inside cuboid 485 and rode 221 to 249; ride length within the earlier 900 s vs 903 s result.",
+  "Reference s2c 0x00E tap with payload during the whole ride in zone 221 shows no ship entity: only one deck mob (id 0x10dd009, 141 records) moves. The ship path is therefore client-side kind 0x3E playback; no packet-level spline sample exists on either client.",
+  "Kuluu key-drive frames in 221 exist (artifacts/survey-5ef9-w69/kcap, 82 frames at 0.1 fps) and the first frame k-221-a.png shows the cabin, compass drawn and '(?-?)' clock; the reference has no frame of the ride: scripts/capture_windows.py wrote zero frames for pid targets (empty cap dirs, empty log) and the control port has no screenshot command.",
+  "Kuluu departure-to-zoning lag was about 49 s from the dock departure in this run (zone_changed 349217 vs departure 349168), the reference about 63 s by tap time; both are inside one 0x00A latency band, not scored."
+ ],
+ "rows_added": [],
+ "result": "unpaired: spline interpolation, backdrop motion and cabin rows need a reference screenshot route during the ride",
+ "needs": "reference ride frames (game_screenshot over the MCP/control route or a working capture_windows target) during the next 900 s ride; capture the same instants on Kuluu with scripts/capture_keydrive.py",
+ "cleanup": {
+  "reference": "/shutdown, pid 54121 exited (kill -0 fails)",
+  "kuluu": "first launch pid 54164 exited itself/killed (no socket env), second pid 56809 killed by own PID after select refused 201 (session lingering), third pid 61986 /shutdown, exited",
+  "stray_helpers": "own capture_windows pid 70489 and pollers killed by PID",
+  "restore": "gen_restore.py before.sql for charids 7,8 accids 1004,1005; accounts_sessions rows deleted; fresh dump identical to before.sql",
+  "artifacts": "artifacts/survey-5ef9-w69/"
+ }
+}

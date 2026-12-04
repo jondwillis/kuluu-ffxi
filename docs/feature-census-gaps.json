@@ -18072,7 +18072,7 @@
    "owner_bead": "kuluu-next-f6s0.30.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w72 2026-12-02: boarding and ride timeline paired; the 0x3E spline interpolation inside the departure and arrival cutscenes, airship routes and cabin and route-chart rows are not paired (needs: kuluu-next-f6s0.30.1)",
+   "state": "open: survey-f8a8-w72 2026-12-02: boarding and ride timeline paired; the 0x3E spline interpolation inside the departure and arrival cutscenes, airship routes and cabin and route-chart rows are not paired (needs: kuluu-next-f6s0.30.1) | survey-5ef9-w69 2026-12-04: second Selbina to Mhaura crossing; ship has no 0x00E entity in zone 221 (client-side path), no reference ride frame could be captured (capture_windows wrote no frames); needs a reference screenshot route, docs/ferry-paired-observations-survey-5ef9-w69-20261204.json (needs: kuluu-next-f6s0.30.1)",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
