@@ -41,7 +41,7 @@ Id forms (all through `!exec`, bytes in the table below). `player:` calls need t
 No command makes a mob passive by itself. A mob that is not engaged and has no roam region stays put. Hold it with `NO_MOVE`.
 
 - Place: superseded by the section 8 place line. The old line put the mob 4 yalms east, which is behind the player unless the heading is 0, and beyond melee range (survey-obdg2-w6).
-- Hold and protect: `!exec local m=GetMobByID(ID);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)`
+- Hold and protect: superseded by section 8 hold A and hold B (survey-ktv1-w14). A field mob moved out of its roam region is despawned within about 20 s unless `NO_DESPAWN` is set. Send both before the mob is moved.
 - Release hold: `!exec GetMobByID(ID):setMobMod(xi.mobMod.NO_MOVE,0)`
 - Engage on the caller: `!exec GetMobByID(ID):updateEnmity(player)`
 - Silence the mob's own swings if a pure idle-while-engaged pose is wanted (as in the Howling timing, survey-8409-d): `!exec GetMobByID(ID):setAutoAttackEnabled(false)`
@@ -62,7 +62,13 @@ GM line lengths (ids are 8 digits). Limit 130 bytes; w98 saw 129 rejected and 11
 | heading readback (section 8) | 54 |
 | face line (section 8) | 50 |
 | facing and distance check (section 8) | 115 |
-| hold and protect | 89 |
+| hold A, NO_MOVE and NO_DESPAWN (section 8) | 103 |
+| hold B, unkillable and clearPath (section 8) | 70 |
+| face and clearPath (section 8) | 74 |
+| mob state readback (section 8) | 113 |
+| mobmod readback (section 8) | 114 |
+| server-side engage `!exec player:engage(446)` | 24 |
+| hold and protect (old, do not use) | 89 |
 | engage | 47 |
 | release hold | 57 |
 | clear | 90 |
@@ -81,7 +87,7 @@ Wait 3 s, then read `chat_log` (reference) or the agent socket `chat_line` (Kulu
 2. Saved graphics profile with an isolated HOME that already holds `Library/Application Support/kuluu` (an absent folder floods the log with `markers.json save failed`, kuluu-next-bx7b). Use `graphics.json` with fps_cap 30, vsync false, and `KULUU_UNFOCUSED_CONTINUOUS=1` (sf1). Never share a HOME between two Kuluu clients.
 3. `!pos` takes four arguments `x y z zone`; a fifth is read as a player name. The recipe spot `!pos 147 -49.7 116 100` is open ground in West Ronfaure. `!pos -126 -62 340` and `285` are void.
 4. `!mobhere` puts the mob on the character. Offset it with the place line, or the camera sits inside the model.
-5. After a zone change a mob must be spawned again. `!mobhere` spawns it by itself.
+5. After a zone change a mob must be spawned again. Use `!spawnmob`, then section 8 hold A and B. A spawn resets every mobmod (`CalculateMobStats` calls `restoreMobModifiers`), so send the hold lines again after each spawn.
 6. Reference `Unable to see` on a target in a tree line or behind the player (w97). Superseded: place, target and engage with section 8. "4 yalms east" is not "ahead", and 4 yalms is out of melee range.
 7. Natural mobs near the spot may aggro. Stay in the recipe spot; it had no actor besides the player in w3.
 8. Kuluu `/shutdown` over key-drive can time out. End an owned pid with SIGTERM only after the 45 s wait; record the forced exit.
@@ -149,7 +155,7 @@ Run the reference role first, then the Kuluu role. Waits are real seconds.
 
 1. Both clients zoned to the family zone; the observer character parked in zone 107 (`!pos 387 41.014 290 107`). Active character at the recipe spot (`!pos 147 -49.7 116 100` in West Ronfaure).
 2. `!spawnmob ID`. Read the answer. If `Invalid mob ID.`, apply the neighbour probe, then stop the family.
-3. `!mobhere ID`, wait 3 s, then the hold and protect line, wait 3 s, then the section 8 place line (2.5 yalms ahead), wait 3 s.
+3. Do not use `!mobhere`. Send section 8 hold A, then hold B, then the place line (2.5 yalms ahead), then the face line, 3 s apart.
 4. Camera: `python3 scripts/camera_view.py reference --port <P> --pitch 0 --look-rot 0 --motionlog <file>` and the `kuluu` form with `--port <key-drive port>`. Read both poses back and use the reference value on Kuluu if it clamps.
 5. Record the received model look and skeleton: reference `entities` for the id, Kuluu agent `world_input` or entity query. Compare against the inventory model index. A family is identified by the skeleton symbol in the table, not by the name.
 6. Idle: unengaged, held, 8 s capture. Reference `scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" --fps 30 --seconds 8 --scale 0.5`; Kuluu `scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 10 --seconds 8` or the visible-window route in section 3.
@@ -260,7 +266,10 @@ Also the earlier hold-level note: run `kuluu-next-ktv1` first. Its acceptance (m
 
 Checker `scripts/runsheet_check.py docs/lock-bundle-obdg2-runsheet-20261203.md kuluu-next-obdg.2`, 2026-12-04: every Bead exists. The sheet cites `artifacts/survey-8409-d/howl/observer.lua` as a pattern. That file is not in Git (artifacts stay out of Git), so a worker must rebuild the per-frame observer from the Howling evidence in `docs/` or recapture it on the host that holds it.
 
-## 8. Melee targeting recipe for the held mob (survey-ktv1-w9, 2026-12-04; file-only, not run)
+## 8. Melee targeting recipe for the held mob (survey-ktv1-w9, 2026-12-04; corrected by survey-ktv1-w14; file-only, not run)
+
+Status: survey-obdg2-w12 ran the w9 lines. The gate and `/targetnpc` passed, then `/attack` gave "You cannot attack that target." (msg 446).
+The w14 subsection below gives the cause and replaces the w9 lines. Use the w14 lines.
 
 Why survey-obdg2-w6 failed (comment on `kuluu-next-ktv1`): the mob was not in front of the character, and 4 to 5.4 yalms is out of melee range.
 This recipe does not turn the character. It puts the mob where the character already faces, at a distance inside melee range.
@@ -277,7 +286,7 @@ Every server fact below was read in `build/lsb-server` at `73e01519`, the source
 | Hitboxes | Forest Funguar 1.2 (`hitbox: 12`); Hume, Elvaan, Mithra 0.4; Tarutaru 0.3; Galka 0.8 | `data/zones/west_ronfaure/mobs.yaml` `Forest_Funguar`; `src/map/utils/charutils.cpp` `SetRaceHitbox` |
 | Range for this pair | 3.6 yalms (Hume, Elvaan, Mithra), 3.5 (Tarutaru), 4.0 (Galka). w6 was refused at 5.4, as these predict | as above |
 | Rotation byte | 0 is +x; 64 is -z. A point ahead at distance d is `x + d*cos(r*pi/128)`, `z - d*sin(r*pi/128)` | `src/common/utils.cpp` `worldAngle`; LSB `utils/utils.lua` `utils.getNearPosition` |
-| `!pos` heading | `!pos` always calls `setPos(x, y, z, 0)`. It sends 0x05B with `dir` 0 and resets the camera. The reference-client skill says it "sets no rotation"; the script disagrees | LSB `commands/pos.lua` lines 118 and 120; `src/map/packets/s2c/0x05b_wpos.h` |
+| `!pos` heading | `!pos x y z` calls `setPos(x, y, z, 0)` and sends 0x05B with `dir` 0. `!pos x y z zone` calls `setPos(x, y, z, 0, zone)`: a full zone change, also into the current zone (w14 correction). The reference-client skill says it "sets no rotation"; the script disagrees | LSB `commands/pos.lua` lines 118 and 120; `src/map/lua/lua_base_entity.cpp` `setPos`; `src/map/packets/s2c/0x05b_wpos.h` |
 | Why `!spawnmob` says "already spawned" | LSB 73e01519 spawns field mobs from `data/zones/*/mobs.yaml`. 17187262 is a live Forest Funguar (region `se_445`, level 5 to 6). `!mobhere` moves it | `data/zones/west_ronfaure/mobs.yaml` entry `17187262` |
 
 Mob target index: 17187262 minus zone base 17186816 (16777216 + 100 x 4096) is 446.
@@ -295,7 +304,7 @@ Mob target index: 17187262 minus zone base 17186816 (16777216 + 100 x 4096) is 4
 - Bearing: 16 rotation units (22.5 degrees) off the heading. The offset moves the mob 0.96 yalm sideways so the character model does not hide it from the camera. The facing cone allows 31.
 - Checked for all 256 headings with the LSB `worldAngle` formula: the facing difference is 16 for every heading.
 
-### Lines (fighter only; `slash_line.py`, one line per 3 s or more)
+### w9 lines (superseded by the w14 lines below; kept as the record of the w12 run)
 
 1. `!pos 147 -49.7 116 100`. Wait 5 s. This resets the camera behind the character.
 2. `!mobhere 17187262` (17 bytes). Wait 3 s.
@@ -315,9 +324,72 @@ Mob target index: 17187262 minus zone base 17186816 (16777216 + 100 x 4096) is 4
 
 Optional explicit heading (not needed above): `!exec local p=player;p:setPos(p:getXPos(),p:getYPos(),p:getZPos(),R)` (68 bytes) sends 0x05B with `dir` R and resets the camera. Use it only after step 4 has shown the client takes `dir`.
 
-### Next check (one local-slot hold, reference fighter first)
+### w9 next check (superseded by the w14 next check)
 
 Run steps 1 to 9 on the reference, then on Kuluu. Record R, the client heading, the step 7 output, the step 8 path, and the step 9 lines.
 Pass: step 7 prints `true` and a distance under 3.4, `!getid` prints 17187262, and the fight holds 60 s with no refusal line in each client.
 If the reference `/targetnpc` still selects nothing while step 7 is true, the cause is client-side eligibility. Record the motion-log camera eye and the `game_entities` row for index 446, continue with the control target, and create a reference-research Bead for the `/targetnpc` rule.
 Then run W1 to W5 and the section 2 melee steps with these lines.
+
+### w14 correction: msg 446 and the drifting mob (survey-ktv1-w14, 2026-12-04; read in LSB `73e01519`, not run)
+
+Server path for msg 446 on `/attack`. The 0x01A Attack handler calls `PAI->Engage(EntityId(GetEntity(ActIndex)))` (`src/map/packets/c2s/0x01a_action.cpp`).
+`CPlayerController::Engage` calls `CCharEntity::IsValidTarget(target, TARGET_ENEMY)`, then `applyTargetRestrictions` (`src/map/entities/char_entity.cpp`).
+It sends msg 446 when `CTargetFind::getValidTarget` returns null (`src/map/ai/helpers/targetfind.cpp`). That happens when one of these is true:
+
+| Condition | Source | Our lines |
+| --- | --- | --- |
+| ActIndex is 0 or names no mob, PC, pet or trust | `CBaseEntity::GetEntity`, `EntityId::resolveEntity` | not ours; a client-side target index fault |
+| Player and mob battle ids differ | `getValidTarget`; mob `Spawn` sets 0; only battlefields set it | not touched |
+| Confrontation effects differ | `CMobEntity::ValidTarget` | not touched |
+| Mob `isDead()`: HP 0, status DISAPPEAR (2), or state `CDeathState` (action 22) or `CDespawnState` (action 24) | `src/map/entities/battle_entity.cpp` `isDead` | yes, see the cause below |
+| Allegiances equal, or not both at most player (1) | `CBattleEntity::ValidTarget` | not touched: field mob 0, player 1 |
+
+Not causes: `setUnkillable` (it only stops HP at 1), `NO_MOVE`, and `updateEnmity` (mob-side engage).
+A claim by another player gives msg 12 (already claimed). Facing and range are checked later in `CanAttack` and give other lines.
+
+Cause of w12 run 1 (read from source, to be confirmed by step 13 below):
+Forest Funguar 17187262 is a region mob (`se_445`, x -125 to 9, z -535 to -429, `data/zones/west_ronfaure/regions.yaml`). The recipe spot is about 600 yalms outside it.
+In `CMobController::DoRoamTick`, an idle mob checks home once `ROAM_COOL` (default 20 s, `src/map/utils/mobutils.cpp`) has passed since its last action. A moved mob checks at the next tick.
+`IsFarFromHome()` is true outside the region. `CMobEntity::CanRoamHome()` returns false when `NO_MOVE` is above 0, and for every region mob.
+Then, unless `NO_DESPAWN` is set, the mob is despawned and set to respawn in 60 s inside its region.
+In w12, the w9 lines took about 20 s from `!mobhere` to `/attack`. The mob was despawning or gone when `/attack` arrived.
+w6 held the mob for 60 s because its `updateEnmity` engaged the mob. An engaged mob runs the combat tick, not the roam tick. The w9 lines sent no `updateEnmity` before `/attack`.
+
+Cause of the w12 run 2 drift:
+- Stale roam path. `CPathFind::FollowPath` does not check `NO_MOVE`, and Lua `setPos` does not clear the path. A roam path started before the hold continues from the new spot toward its old waypoints. The w12 readback (127.6, 58.8) is on the line from the spot toward `se_445`.
+- Despawn and respawn, as above. A spawn (also `!mobhere` on a despawned mob) resets every mobmod (`CalculateMobStats` calls `restoreMobModifiers`), so an earlier hold is lost.
+- `getCurrentAction` returns 16 whenever the state stack is empty. A despawned mob also reads 16, so action 16 alone does not prove the mob is alive.
+
+What keeps the mob still: `NO_MOVE` 1 stops new roam, home and chase paths. `NO_DESPAWN` 1 stops the far-from-home and off-navmesh despawn. `clearPath()` ends a path in progress.
+`setSpawn` does not help a region mob: `DistanceFromHome` measures from the region, not from `m_SpawnPoint`. `!spawnmob` without a despawn time sets no despawn timer.
+
+### w14 lines (fighter only; `slash_line.py`, one line per 3 s or more; every line at most 115 bytes)
+
+1. In zone 100: `!pos 147 -49.7 116` (18 bytes). This sends 0x05B with `dir` 0 and no zone change.
+   From another zone: `!pos 147 -49.7 116 100` (23 bytes), a full zone change. Wait for the zone-in to finish. Then wait 5 s.
+2. `!spawnmob 17187262` (18). Both `Spawned Forest_Funguar 17187262.` and `Mob is already spawned` are good. The mob stays in `se_445`. Do not use `!mobhere`.
+3. Hold A (103): `!exec local m=GetMobByID(17187262);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setMobMod(xi.mobMod.NO_DESPAWN,1)`
+4. Hold B (70): `!exec local m=GetMobByID(17187262);m:setUnkillable(true);m:clearPath()`
+5. Mobmod readback (114): `!exec local m=GetMobByID(17187262);player:printToPlayer(m:getMobMod(65)..' '..m:getMobMod(17)..' '..m:getStatus())`
+   It must print `1 1 0` (`no_move` 65 and `no_despawn` 17 in `data/enums/mob_mod.yaml`; status 0 is normal). Otherwise repeat steps 3 to 5.
+6. Heading readback (54), as w9 step 4. Do not move after this step.
+7. Place (110), as w9 step 5.
+8. Face (74): `!exec local m=GetMobByID(17187262);m:clearPath();m:lookAt(player:getPos())`
+9. Gate (115), as w9 step 7. It must print about `2.5 true`.
+10. State readback (113): `!exec local m=GetMobByID(17187262);player:printToPlayer(m:getStatus()..' '..m:getCurrentAction()..' '..m:getHP())`
+    It must print `0 16 <HP above 0>`. Status 2, action 22 or action 24 means dead or despawning: go back to step 2.
+11. `/targetnpc`, wait 2 s, then `!getid`. It must print `Forest_Funguar's ID is: 17187262`. Fallbacks as in w9 step 8.
+12. `/attack <t>`. Pass: engaged, swing lines, no refusal line, held 60 s. After the engage, `!exec GetMobByID(17187262):updateEnmity(player)` (47) makes the mob fight back.
+13. If step 12 gives msg 446 while step 10 is good: send step 10 again, then `!exec player:engage(446)` (24).
+    `CLuaBaseEntity::engage` runs the same server path with index 446. If it engages, the client sent another target index or refused by itself; record it as client-side.
+    If it also gives msg 446, record `!exec player:printToPlayer(GetMobByID(17187262):getBattleID()..' '..player:getBattleID())` (89) and the step 5 and 10 output.
+
+Cleanup: the clear line (90), then `!despawnmob 17187262`. The next spawn resets the mobmods. `lock release` resets the database, not the running map process.
+Role swap: despawn, park the first fighter in zone 107, and repeat steps 1 to 12 on the other character. The spawn resets the mobmods, so send hold A and B again.
+
+### w14 next check (one local-slot hold, reference fighter first, then Kuluu)
+
+1. Steps 1 to 10. Then wait 30 s (more than `ROAM_COOL` 20 s) and send steps 9 and 10 again. Both must still pass. This confirms the despawn cause and the fix.
+2. Steps 11 to 12. Record the step 5, 6, 9 and 10 output, the targeting path, the step 12 lines, and the time from step 2 to step 12.
+3. Pass: as in the w9 next check, plus the 30 s recheck. On msg 446, run step 13 and record which branch it took.
