@@ -127,6 +127,17 @@ A reservation holds client slots for one worker actor, so its later launches do 
   2. It stops the owner's local servers and the lock server through `synthetic_provider.py ... lock release`.
   3. It releases the remaining leases. An `account:` or `reference-port:` lease stays while a client of the owner runs.
   Exit 3 means something remains: a client, a failed server stop, or a lease recorded on another host. Run it there.
+- After the lease reap, reap the claims and report the worktrees. Run each as a dry run first, then with the apply flag:
+  `python3 scripts/claim_reap.py claims --owner-prefix <coordinator>-w`, then add `--apply`.
+  `python3 scripts/claim_reap.py worktrees`, then add `--prune-merged` (`--include-equivalent` also takes clean trees whose patches main holds).
+  - `claims` returns an `in_progress` Bead to open when its worker actor (`*-w<digits>`) has no live lease, client, or process.
+    It also needs no Bead update within `--grace` (default 2 h). It never touches a human, a session actor, or an unassigned claim.
+  - Liveness covers this host only. On a multi-host hub, dry-run on each host or raise `--grace` before `--apply`.
+  - `worktrees --prune-merged` keeps any worktree with ignored files, such as `artifacts/*`. A human removes those.
+  - The note records the old assignee, the reason, and the last `Next check:` text. Read it before you redispatch.
+  - Pass `--bd-dir <main checkout>` from a linked worktree that cannot reach the Beads database.
+  - `worktrees` lists trees with commits that main lacks, with an owner hint, last commit date, and clean state. It removes nothing without `--prune-merged`.
+    It never forces a removal and never deletes a branch. Merge or discard the unmerged trees by hand.
 - Claude Code: `.agents/hooks/reap_on_limit.py` runs the reaper on `StopFailure` (`billing_error`, or `rate_limit` with a
   usage-limit text) and on `SubagentStop` when the worker transcript ends in a limit message.
   Whether `StopFailure` fires for a subagent turn is unconfirmed; `SubagentStop` covers it.
