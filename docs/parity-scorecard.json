@@ -30383,22 +30383,30 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
-   "status": "different",
-   "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case R2",
-   "reason": "Reference 3.48 s (n=3), Kuluu 4.22 s (n=2); about 0.74 s apart, small samples. Re-measure with more samples before a fix. Decided needs-fix 2026-12-04: Kuluu's release delay is a per-race constant while the reference stays at a fixed value on both races tried (line-break row, same Bead), so the give-up path shares the mechanism; the owner re-measures give-up with more samples in its acceptance.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-giveup; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04. Earlier: docs/fishing-paired-observations-survey-5ef9-w73-20261204.json case R2",
+   "reason": "Reference 3.87 s mean (3.70, 4.22, 3.70; n=3), Kuluu 3.57 s (3.59, 3.63, 3.50; n=3); 0.3 s apart at 0.04 s resolution. The w73 difference (0.74 s, n=3 vs 2) came from small samples and a coarser clock.",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Tarutaru M",
    "status": "different",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case R2",
-   "reason": "Reference 5.15 s (n=3), Kuluu 4.25 s (n=2). Kuluu delay changes with race (3.5 s Hume M) while the reference stays near 5.2-5.3 s.",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04. Earlier: docs/fishing-paired-observations-survey-5ef9-w73-20261204.json case R2",
+   "reason": "Reference 5.00 s mean (5.26, 4.81, 4.94; n=3), Kuluu 3.63 s (3.57, 3.62, 3.70; n=3); 1.4 s apart at 0.04 s resolution. Kuluu releases after the same time as a status 62 result; the reference follows the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a fight timeout (status 62), Tarutaru M",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-timeout; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04",
+   "reason": "Reference 3.63 s mean (3.50, 3.61, 3.70, 3.69; n=4), Kuluu 3.63 s (3.64, 3.65, 3.59, 3.62; n=4). The w73 reference value of 4.51 s (n=2) is not reproduced.",
+   "identity": "november"
   },
   {
    "family": "chat",

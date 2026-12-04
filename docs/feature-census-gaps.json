@@ -20354,7 +20354,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-04 (survey-5ef9-w73): Tarutaru M paired: no-bite 62 matched, give-up 62 differs (undecided), rod break 60 differs (needs-fix dwfc.2.5); timeout on Kuluu, other races, monster and fsh7-9 residual | Earlier: open | 2026-12-03 survey-5ef9-w10: rod break and other-race part runnable on xi-trial now (runsheet docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md); monster and fsh7-9 need provider kuluu-next-f6s0.29.19 — split on the next pair",
+   "state": "partial 2026-12-04 (survey-fish-w16): Tarutaru M paired: no-bite, give-up and timeout 62 matched, line break 60 differs (needs-fix dwfc.2.5); other races and monster/fsh7-9 split to residual gaps | Earlier: partial 2026-12-04 (survey-5ef9-w73)",
    "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
@@ -20366,9 +20366,13 @@
    "scorecard_rows": [
     "craft: Fishing: release delay after a no-bite result (status 62), Tarutaru M",
     "craft: Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
-    "craft: Fishing: release delay after a line break (status 60), Tarutaru M"
+    "craft: Fishing: release delay after a line break (status 60), Tarutaru M",
+    "craft: Fishing: release delay after a fight timeout (status 62), Tarutaru M"
    ],
-   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json"
+   "evidence": [
+    "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
+    "docs/fishing-paired-observations-survey-fish-w16-20261204.json"
+   ]
   },
   {
    "family": "craft",
@@ -22011,21 +22015,65 @@
   },
   {
    "family": "craft",
-   "scenario": "Fishing release delay: timeout result on Kuluu for Tarutaru M and other races (Galka, Mithra, Elvaan)",
+   "scenario": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
    "basis": "survey-5ef9-w73 fishing pair 2026-12-04, docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
-   "reason": "Run fight timeouts on Kuluu for Tarutaru M (reference 4.51 s, n=2), and the same three results on Galka, Mithra and Elvaan; more give-up samples for the 0.74 s difference.",
+   "state": "scored 2026-12-04 (survey-fish-w16)",
+   "reason": "Paired on Tarutaru M: timeout 3.63 s on both clients (n=4 each); give-up now matched (n=3 each); line break differs, needs-fix dwfc.2.5. Other races split to their own residual gap.",
    "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-04 survey-5ef9-w73",
     "staging": "Same sv3 pair and Selbina fixture; set char_look.race for both chars offline (5 Tarutaru M done), restore from the before dump; kill-free runs, about 1.5 h per race."
+   },
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a fight timeout (status 62), Tarutaru M",
+    "craft: Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
+    "craft: Fishing: release delay after a line break (status 60), Tarutaru M"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Galka, Mithra and Elvaan",
+   "basis": "split by survey-fish-w16 2026-12-04 from the Tarutaru M timeout gap",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Tarutaru M is paired (Kuluu release delay stayed near 3.6 s on Hume M and Tarutaru M; the reference line break stayed near 5 s on both). Run the same four results on Galka, Mithra and Elvaan to see whether either client depends on race.",
+   "residual_of": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-04 survey-fish-w16",
+    "staging": "sv3 pair, Selbina fixture; offline UPDATE char_look.race (3 Elvaan M, 7 Mithra, 8 Galka), rod equip row (inv slot 11 to equip slot 2), skill 48 row, bait 60; harness in artifacts/survey-fish-w16 (agent-socket timing on Kuluu, 40 ms state poll on the reference); about 20 casts per race for 3 of each result; restore by UPDATE from the before dump. A level 1 char (sv5 char 18) did not keep the rod equipped; use sv3."
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing release delay: rod break, monster and fsh7-9 results",
+   "basis": "split by survey-fish-w16 2026-12-04; static research docs/fishing-gap-research-20261202.md",
+   "existing_row": null,
+   "reachability": "needs a lock-server fishing result provider",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "needs": "kuluu-next-f6s0.29.19",
+   "reason": "No way to force rare results on xi-trial; the line-break (status 60) case is paired on Tarutaru M and Hume M. Monster and fsh7-9 results need the provider.",
+   "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lock-server",
+    "discovered": "2026-12-04 survey-fish-w16"
    }
   },
   {

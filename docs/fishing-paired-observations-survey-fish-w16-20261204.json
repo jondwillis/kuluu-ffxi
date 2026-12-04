@@ -1,0 +1,43 @@
+{
+ "title": "Fishing: release delay by result on Tarutaru M, paired re-measure with frame-resolution timing",
+ "date": "2026-12-04",
+ "actor": "survey-fish-w16",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline (reference/xi-on-anything), game 30261102_0; Kuluu target/debug/kuluu (main b0caa957 base, built 2026-12-03 21:39 on Mac mini JonathaMini8044), run-client minimal-ui 30 FPS; xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396 qty 60; skill 48 row 20.0; sv3 pair (acc 1010/1011, chars 13 ref and 14 Kuluu), char_look.race 5 (Tarutaru M) for both; survey-fish-w16",
+  "fixture": "before dump artifacts/survey-fish-w16/before3.sql; restore3.sql applied by UPDATE for chars and DELETE+INSERT for charid tables after both clients exited; after3.sql equals before3.sql except accounts_sessions rows (verified with diff). First fixture tried, sv5 pair (acc 1014/1015), had char 18 at level 1 job 23 and the rod stayed unequipped; sv5 restored identically (after.sql) and the pair released. sv3 chars 13/14 were then used.",
+  "clients": "Kuluu PIDs 28353 (sv5, /shutdown, exited), 33214 and the second sv3 launch (/shutdown, exited); reference one launch on control port 54316 (/shutdown, exited). No kill used on a client.",
+  "method": "Kuluu: agent-socket events (self_server_status 56/57/60/62/0, fishing_*), key-drive /fish and Escape or Enter 3.0 s after the status 57 event; delay = status 60 or 62 event to status 0 event on one monotonic clock. Reference: control port state poll every 40 ms (player.status), chat_send /fish, xi.input.inject Esc or Enter 150 ms hold 3.0 s after status 57. Resolution about 0.04 s on both sides. Harness scripts were run from artifacts/survey-fish-w16 (cyc.py, kkeys.py, refloop.py, refkeys.py); not committed.",
+  "host": "JonathaMini8044.lan (Mac mini)"
+ },
+ "cases": [
+  {
+   "id": "R3-timeout",
+   "gap": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "reference": "status 62 to idle after fight timeout: 3.50, 3.61, 3.70, 3.69 s (mean 3.63, n=4); fight 57 to 62 about 30.8 s",
+   "kuluu": "status 62 to idle after fight timeout ('You lost your catch.'): 3.64, 3.65, 3.59, 3.62 s (mean 3.63, n=4)",
+   "verdict": "matched. The earlier reference timeout of 4.51 s (n=2, survey-5ef9-w73, 25 Hz poll with a wider spread) is not reproduced; this run finds no difference."
+  },
+  {
+   "id": "R3-nobite",
+   "gap": "control for R3-timeout",
+   "reference": "no-bite 62 to idle 3.71 s (n=2 in this run; w73 3.94 s, n=18)",
+   "kuluu": "no-bite 3.50-3.71 s (n=9, mean 3.6)",
+   "verdict": "matched (consistent with the w73 row)."
+  },
+  {
+   "id": "R3-giveup",
+   "gap": "Fishing release delay: give-up (Esc, status 62), Tarutaru M, more samples",
+   "reference": "3.70, 4.22, 3.70 s (mean 3.87, n=3)",
+   "kuluu": "3.59, 3.63, 3.50 s (mean 3.57, n=3)",
+   "verdict": "matched: 0.3 s apart. The w73 give-up difference (3.48 vs 4.22, n=3 vs 2) came from small samples and a different timing method."
+  },
+  {
+   "id": "R3-linebreak",
+   "gap": "Fishing release delay: line break (Enter in fight, status 60), Tarutaru M, more samples",
+   "reference": "5.26, 4.81, 4.94 s (mean 5.00, n=3)",
+   "kuluu": "3.57, 3.62, 3.70 s (mean 3.63, n=3)",
+   "verdict": "differs 1.4 s: the reference releases after a longer line-break motion, Kuluu uses the same release time as a status 62 result. Reason class needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table)."
+  }
+ ],
+ "not_run": "Galka, Mithra and Elvaan (other races); monster and fsh7-9 results (need kuluu-next-f6s0.29.19)."
+}
