@@ -44,6 +44,10 @@ class ScanPatternTest(unittest.TestCase):
             self.assertTrue(hub_push.BLOCKED_PATHS.search(path), path)
         for path in ["scripts/goal", "docs/parity-scorecard.json", "kuluu-render/src/hud/mod.rs"]:
             self.assertFalse(hub_push.BLOCKED_PATHS.search(path), path)
+        for path in ["target/.metadata_never_index", "build/.metadata_never_index", "artifacts/.metadata_never_index"]:
+            self.assertTrue(hub_push.ALLOWED_MARKERS.fullmatch(path), path)
+        for path in ["target/x/.metadata_never_index", "target-perf/.metadata_never_index", "scripts/.metadata_never_index"]:
+            self.assertFalse(hub_push.ALLOWED_MARKERS.fullmatch(path), path)
 
 
 
