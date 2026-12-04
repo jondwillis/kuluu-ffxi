@@ -1,0 +1,28 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w33",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu, survey-a0a0-w33 2026-12-04",
+  "characters": "reference Surveythrr (charid 13), Kuluu Surveythrn (charid 14) on local slot 0, fixtures aman-trove-waughroon-144 and zone 146 by !zone",
+  "evidence_dir": "artifacts/survey-a0a0-w33/ (git-ignored)",
+  "limits": "Locked screen: reference control-port screenshots and Kuluu key-drive screenshots, no timed frames, no packet taps. Reference Trade driven through the menu: numpad- opens the main menu, Trade is row 8, Enter, pick item, move right to OK, Enter. Effective enhancement settings not dumped."
+ },
+ "scenarios": [
+  {
+   "scenario": "A.M.A.N. Trove: Waughroon Shrine Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.97",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu lists None, A.M.A.N. Trove (Mars)., and a third '.'-only row. Same defect as the Horlais row. Screenshots r_B12_menu.png and k_B12_menu.png."
+  },
+  {
+   "scenario": "A.M.A.N. Trove: Balga's Dais Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.97",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu adds a third '.'-only row. Screenshots r_B13_menu.png and k_B13_menu.png."
+  }
+ ]
+}
