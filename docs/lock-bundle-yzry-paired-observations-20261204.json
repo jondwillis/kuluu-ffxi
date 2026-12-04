@@ -1,0 +1,43 @@
+{
+  "actor": "survey-yzry-w25",
+  "date": "2026-12-04",
+  "bundle": "kuluu-next-yzry",
+  "label": "synthetic provider (not LSB-produced behaviour); lock server GM command",
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "server": "local slot 0 (xi-local), ports 57431,57430,57001,57002; image 3177d4f6",
+  "build": {"kuluu_commit": "7a4af23f", "kuluu_sha256": "35ccd13948d70f7e16093b000e0bb869506ba9977a787fe9d42ea3e59524b5a9", "reference": "4cb22de1 baseline profile"},
+  "pair": {"reference": "jwref1102 Shadecheck (charid 7)", "kuluu": "jwnat1102 Shadenative (charid 8)"},
+  "load": "host load average 14 to 17 during every trial (another worker held a second pair and slot); no timing taken",
+  "legs": {
+    "Y3": {"bead": "kuluu-next-dwfc.7.7", "gap": "Self knockback: movement lock and displacement on the knocked-back player", "result": "not run: fixture failure", "paired": false},
+    "Y1": {"bead": "kuluu-next-f6s0.19.2", "result": "not run: stopped at the Y3 fixture failure"},
+    "Y2": {"bead": "kuluu-next-f6s0.19", "result": "not run: stopped at the Y3 fixture failure"},
+    "Y4": {"bead": "kuluu-next-dwfc.4.15", "result": "not run: host load above 6"},
+    "Y5": {"bead": "kuluu-next-zm81.6", "result": "not run: host load above 6"}
+  },
+  "Y3_findings": [
+    "Tunnel Worm 17186834 spawns with despawnmob then mobhere (reply 'Mob state changed to: Spawned.'). It is not drawn in Kuluu, and Kuluu engage and action attack are refused by the server ('Character is not engaged.').",
+    "`!mobskill 424 17186834` was sent five times with the worm spawned (once with the worm engaged by melee: it hit for 1 and cast Stone, no skill). The reference chat log showed no readies or skill line, Kuluu pose polling at 30 Hz showed no knockback displacement (runs kul-run1..7 in artifacts/survey-yzry-w25/yzry/Y3), and the map log shows no error. mobskill.lua only sets TP and calls useMobAbility(skill) on the mob, which needs an engaged target.",
+    "`!exec` with updateClaim and addEnmity on the worm produced no worm action; `!exec` itself works (player:printToPlayer replied). The worm read back later: Tunnel_Worm hp 24 at server x -278.88, not at the sender position -252.",
+    "The reference character at level 1 (`!setplayerlevel 1`) was killed by an aggressive Orcish Fodder at the fixture spot. The run sheet's `!immortal` step (G35) was not sent; add it before any level 1 leg.",
+    "A packet tap on the reference (reference_packet_tap.py, 0x028 with payload) caught only the worm melee and Stone actions about 4.9 s after the mobskill line; no skill or knockback action."
+  ],
+  "fixture_corrections": [
+    "Run sheet Y-3 `!pos -252 317 -57 100` puts height 317 (GM y is height). Ground height is about -34: use `!pos -252 -34 -57 100`. Kuluu pose y and z are swapped against GM y and z.",
+    "Kuluu baseline: key-drive `w` walks (about 5 yalm/s); `numpad8` and `Up` did not move the character. Reference: `numpad8` and `w` both walk. Arrow Left turns the Kuluu camera.",
+    "Reference control chat_send takes {\"line\": text}; {\"text\": ...} is silently ignored. The map server drops lines over 136 bytes.",
+    "`!pos` reloads the zone for the sender; a control chat_send within about 10 s is dropped. Wait 12 s before the next GM line.",
+    "Reference `/shutdown` after the reference character was defeated did not exit within 40 s; it exited on SIGTERM to its own PID 75273.",
+    "`lease.py release --all` also releases local-server; run `local N lock release` before it. A later `local N lock release` then refuses and needs --force.",
+    "Kuluu draws repeated 'Map markers: save failed (rename ... Application Support/kuluu/markers.json.tmp ...)' lines in the chat log on this host; the directory is missing."
+  ],
+  "tools": "artifacts/survey-yzry-w25/yzry/tools (y3.py pose recorder, setup.sh, kgm.py agent GM sender); local, not committed",
+  "cleanup": {
+    "kuluu_pid_76204": "exited on /shutdown",
+    "reference_pid_75273": "exited on SIGTERM (own PID)",
+    "leases_released": ["account:jwref1102", "account:jwnat1102", "reference-port:54300", "kuluu-key-drive:54860", "local-server"],
+    "local_slot_0_stack": "NOT removed: lease.py release --all freed the local-server lease first, then `local 0 lock release` refused; --force and `local 0 lock reap` were denied by the permission classifier. The xi-local-* containers still run with no lease.",
+    "db_restore": "not needed: the local database is discarded at stack removal"
+  },
+  "scorecard_census": "no row or gap edited; gap 635 stays open (needs kuluu-next-yzry)"
+}
