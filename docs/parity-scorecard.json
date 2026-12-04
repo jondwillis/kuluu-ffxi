@@ -29916,6 +29916,16 @@
    "evidence": "Live paired trial 2026-12-03 (survey-5ef9-w47), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 in the private namespace artifacts/survey-unch94-filter/namespace (Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015). Config > Global set in the reference UI (Chat Language Filter ON, Auto-Disconnect 10, red underline read back); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu binary: target/debug/kuluu was rebuilt at 15:50 PST (sha256 2a6aab7e..ef73) after the trial client started, so the run-time binary hash is unrecorded. Artifacts artifacts/survey-5ef9-w47/ (trialA.log, trialB.log, agent.events, agentA.events, kuluu.log, kuluu2.log, ref.log) and docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json. !zone 234 at T0+240 s: reference warning T0+788.1 s (zone end T0+247.2 s), Kuluu warning T0+785.0 s (in_zone T0+244.9 s); no warning at T0+541 on either.",
    "identity": "november",
    "reason": "Both clients restart the full 10 min period when zoning ends, within 3 s."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer: OS pointer icon over open ground and the player in the game window",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18.5",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w56-20261203.json cases os_arrow_world_empty and os_arrow_over_actor; artifacts/mouse-pointer-w56/os-crops.png and os-crops2.png (untracked). Real OS pointer via scripts/pointer_window.py, screencapture -C, both windows topmost with no occluders. Reference pin 4cb22de baseline, Kuluu target/debug/kuluu, North Gustaberg, Keyboard Size Full.",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the OS arrow at every point tried, including over the player model. Kuluu shows the OS pointing hand over open ground and over the player, and the arrow only over a distant hill. Cause not traced; the hand request comes from HoveredEntity or UI hover in kuluu-render/src/cursor.rs.",
+   "identity": "november"
   }
  ]
 }

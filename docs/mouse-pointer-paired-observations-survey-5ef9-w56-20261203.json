@@ -1,0 +1,40 @@
+{
+ "worker": "survey-5ef9-w56",
+ "date": "2026-12-03",
+ "host": "MacBookPro.lan",
+ "beads": [
+  "kuluu-next-lg9.18",
+  "kuluu-next-lg9.18.1",
+  "kuluu-next-lg9.18.2",
+  "kuluu-next-lg9.18.5",
+  "kuluu-next-vxne.33",
+  "kuluu-next-vxne.21.1"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de, build/reference-november, baseline profile, game 30261102_0, character Surveythrr (account sv3ref1114), control port 54320, PID 77740",
+  "kuluu": "target/debug/kuluu saved graphics profile, character Surveythrn (account sv3nat1114), key-drive 54350, PID 78090",
+  "server": "shared xi-trial, North Gustaberg",
+  "settings": "Keyboard Size Full on both; Screen Edge Panning ON on both; Kuluu third-person axes Y and X Inverted (fixture), reference Y Normal X Inverted as read from its panel"
+ },
+ "harness": {
+  "live_check": "scripts/pointer_window.py check and move --dry-run on both game windows exited 0 with no occluders on the reference; on the Kuluu window check exited 2 and named the reference window as occluder (correct refusal).",
+  "defect": "raise_pid used only NSRunningApplication.activateWithOptions_, which did not bring the Kuluu window to the front on this host (activationPolicy 0, isActive False after the call). System Events 'set frontmost' did. Fixed in scripts/pointer_window.py: always also run the System Events raise; the occluder check still gates every post.",
+  "post_fix": "check, move, edge and capture succeeded on both windows, alternating, exit 0."
+ },
+ "cases": {
+  "os_arrow_world_empty": "different: reference OS arrow at content (1000,500) and (1200,200),(150,450); Kuluu OS pointing hand at (1100,500),(150,450),(1100,520); Kuluu arrow only at (1200,200) over the distant hill.",
+  "os_arrow_over_actor": "different: reference arrow over the player torso and head (640,380),(640,300); Kuluu hand at (610,380),(640,300). Reference also draws a small in-frame sprite beside the arrow on empty ground.",
+  "os_arrow_menu_unfocused_outside": "not paired: pointer over a menu row, unfocused window and outside the window were not captured in this run.",
+  "edge_pan_reference_real_pointer": "observed on reference with real OS pointer and Keyboard Size Full, Edge ON: top edge held 1.0 s tilts the view from the horizon to near the upper clamp (sky only); left edge held 0.5 s rotated yaw by roughly 40 to 60 degrees by compass; right edge held 0.5 s returned to the starting view (frame difference to start 1.8 baseline noise). Earlier note that the reference does not pan under injected motion does not apply to real OS pointer events.",
+  "edge_pan_kuluu_real_pointer": "no pan observed: chase yaw unchanged to 1e-4 rad for left and right edge holds of 2.0 s; chase pitch unchanged for top and bottom holds of 0.5 and 1.5 s (Edge ON confirmed in the Config panel). Confounded: the Kuluu fixture has both third-person axes Inverted, and Kuluu admits the edge only with Normal axes (row Screen Edge Panning with Inverted third-person axes, kuluu-next-vxne.21.1). Pitch rates not paired.",
+  "edge_pan_focus_loss_reference": "observed: with the pointer held at the left edge of the reference window and then a second client raised so the reference lost focus, successive reference frames still differed at the panning level (mean abs gray difference 9.6 to 11.2 against 1.8 at rest) and the pan continued after the reference was raised again with no pointer event. The reference does not stop panning on focus loss in this run. Kuluu not paired (no pan with Inverted axes).",
+  "kuluu_camera_setter_note": "key-drive {camera:{pitch:0.25}} followed by world_input read back 0.0 or 0.457 on alternating tries, so pitch set-points were not reliable; edge trials compared before and after reads only.",
+  "reference_menu_keys_full": "With Keyboard Size Full the control key 'minus' no longer opens the main menu; 'numpad-' does. Arrow keys pitch and turn the camera, so menu navigation with Down in a closed state tilts the view."
+ },
+ "cleanup": {
+  "kuluu": "/shutdown through key-drive text; PID 78090 exited (kill -0 failed within 5 s).",
+  "reference": "/shutdown via control chat_send printed 'unloaded control' but PID 77740 stayed running for over 60 s with no control (known addon-unload-before-parse behavior). Ended with kill 77740 (own PID, no pkill -f against clients); exited. The account may stay logged in until the server times out.",
+  "pkill_note": "One pkill -f on this worker's own poll script path (/tmp/w56/poll.py) matched no client; no client was pattern-killed."
+ },
+ "artifacts": "artifacts/mouse-pointer-w56/ (os-ref-*.png, os-kul-*.png, os-crops.png, os-crops2.png, r-pan-*.png, f0-f5.png, k-*.png)"
+}

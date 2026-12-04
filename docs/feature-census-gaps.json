@@ -4732,12 +4732,12 @@
    "existing_row": null,
    "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
    "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
-   "state": "open: survey-5ef9-w45 2026-12-03 reference session reads Keyboard Size Compact 2 (edge suppressed); needs Full on both clients, helper scripts/pointer_window.py now exists",
+   "state": "open: survey-5ef9-w56 2026-12-03 reference pans with a real OS pointer under Full + Edge ON (top tilts to the clamp inside 1.0 s, left/right yaw, and it keeps panning after focus loss); Kuluu not paired because its fixture has Inverted third-person axes (needs Normal on both clients, kuluu-next-vxne.21.1); reference pitch values need FFXI_MOTIONLOG launch",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
-    "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
+    "staging": "Set both clients' third-person axes to Normal, Keyboard Size Full, Edge ON. Launch the reference with FFXI_MOTIONLOG for numeric pitch (scripts/camera_view.py). Real pointer at top and bottom edges via pointer_window.py edge; raise another window, then refocus without moving the pointer.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
@@ -14068,17 +14068,17 @@
    "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "OS arrow visibility over the game window on both clients",
-   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "scenario": "OS arrow visibility over menus, unfocused and outside the game window on both clients",
+   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03). survey-5ef9-w56 2026-12-03 scored the open-ground and player cases (row 'Mouse pointer: OS pointer icon over open ground and the player in the game window', different, kuluu-next-lg9.18.5); menu rows, unfocused and outside-window cases remain.",
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
-   "state": "open: survey-5ef9-w45 2026-12-03 capture hit foreign windows on the shared desktop; helper kuluu-next-lg9.18.2 built, game-window check pending",
+   "state": "open: survey-5ef9-w56 2026-12-03 harness works on game windows (raise fix); world cases paired; menu row, unfocused and outside-window pointer not yet captured",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (screen capture with cursor)",
-    "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
+    "staging": "Pointer over a menu row, with the window unfocused, and just outside the window on both clients; use scripts/pointer_window.py (raise fixed 2026-12-03) and capture. Keyboard Size Full; reference main menu key is numpad- under Full.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
