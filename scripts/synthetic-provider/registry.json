@@ -16288,7 +16288,6 @@
       "id": "transport-timekeeper-clock",
       "kind": "gm-command",
       "census_gaps": [
-        "Airship timetable attendants: remaining terminals, docked departure and imminent reports",
         "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau"
       ],
       "owner_bead": "kuluu-next-f6s0.30.6",
@@ -27982,15 +27981,6 @@
       "fixture_kind": "gm-command",
       "fixture": "airship-berth-clock-jeuno",
       "route": "Image Avijit and berth scripts; shift the lock-server clock with !addtime."
-    },
-    {
-      "scenario": "Airship timetable attendants: remaining terminals, docked departure and imminent reports",
-      "family": "transport",
-      "owner_bead": "kuluu-next-f6s0.30.6",
-      "fixture_group": "transport-schedules",
-      "fixture_kind": "gm-command",
-      "fixture": "transport-timekeeper-clock",
-      "route": "Image attendant scripts exist for Port Bastok, Kazham, Port Windurst and Port San d'Oria; shift the clock."
     },
     {
       "scenario": "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau",
