@@ -1,0 +1,118 @@
+{
+ "worker": "survey-4ce9-w42",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-dwfc.12",
+ "identity": {
+  "server": "xi-trial shared, no world-state commands",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_launch": "scripts/run-reference.py --reference-root reference/xi-on-anything (default root build/reference-november absent on this host), port 54342, account sv4ref1114 Surveyfour",
+  "kuluu": "target/debug/kuluu built by scripts/cargo.py build from main f11070c0 (exe mtime 13:41), account sv4nat1114 Surveyfoun, FFXI_AGENT_LISTEN=/tmp/k42.sock, saved graphics profile",
+  "staging": "GM !pos 4-argument form (this server's !pos sets no rotation), sent once per client, >=3 s apart",
+  "frames": "artifacts/survey-4ce9-w42/ (t1, t2-b1-a, t2-b1, t2-b2) plus census dumps kul-*.jsonl and ref-*.json"
+ },
+ "harness_live_check": {
+  "passed": true,
+  "detail": "Both census commands answered live at La Theine, North Gustaberg bonfires 1 and 2. The reference script's pins and signatures passed and returned nodes, running and live_particles per id with no error. Kuluu returned 26 wata rows. Both list the same 26 wata ids. Nonzero live_particles on wta2, wta3, wta4 and wta6 in both. Reference first_particle_local is an integrated vector; frame still unestablished."
+ },
+ "gaps": [
+  {
+   "gap": "Zeruhn Mines river far-tile fade band (op 0x2E near 80, far 100 yalms) and La Theine waterfall spray",
+   "owner": "kuluu-next-fk50.15.3",
+   "inputs": "!pos 379.45 51.86 294.24 102 (about 10 yalms from emitter wta4 at 369.794 51.375 296.825), census id wata and all ids, both clients, same session about 60 s after zone-in, rain weather present.",
+   "reference": "wata: 26 rows, 2 nodes per generator for 24 ids, 1 node for wta6. live_particles: wta4 16, wta3 16, wta2 16, wta6 17, all other wata ids 0 (outside range). Rows for other directories include rain, aotr, aose, entr, z_wa, izum, zcry, rott.",
+   "kuluu": "wata: 26 rows, 1 instance per id. live_particles: wta4 8, wta3 8, wta2 8, wta6 16-17 across two reads, all other wata ids 0 and emitting 0. Same ids, same emitters (origin matches the recorded 369.794 51.375 296.825 for wta4).",
+   "counts": {
+    "wta4": {
+     "reference": 16,
+     "kuluu": 8
+    },
+    "wta3": {
+     "reference": 16,
+     "kuluu": 8
+    },
+    "wta2": {
+     "reference": 16,
+     "kuluu": 8
+    },
+    "wta6": {
+     "reference": 17,
+     "kuluu": "16-17"
+    },
+    "others_wata": {
+     "reference": 0,
+     "kuluu": 0
+    }
+   },
+   "verdict": "different",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Per-generator live counts of 8 per instance are equal in both clients for every wata generator that is live. The reference holds two nodes (two instances) for 24 of 25 wata ids and one node for wta6, while Kuluu holds one instance per id. So the reference shows twice the spray density on wta2/3/4, which is the duplicate-density hypothesis from the w36 survey. It is not yet known whether the second node is a second zone-DAT chunk (a duplicate load of the same effect), a differently parented clone, or an intended doubled emitter. The second node's origin was not read (the script reports no origin), and no frames separate the two. Sway was not measured: first_particle_local frames are unestablished, so positions are not comparable. Frames under t1 show rain and scenery only and do not decide the question visually. Next step: extend the reference census to report per-node origin and count the second node's elements, then decide needs-fix for dwfc.4.4 (halved density) or intentional if the second node is a duplicate load defect (reference-defect).",
+   "frames": [
+    "artifacts/survey-4ce9-w42/t1/ref/f000003.jpg",
+    "artifacts/survey-4ce9-w42/t1/kul/f000003.jpg"
+   ],
+   "census_files": [
+    "kul-wata-1.jsonl",
+    "ref-wata-1.json",
+    "kul-all-1.jsonl",
+    "ref-all-1.json"
+   ]
+  },
+  {
+   "gap": "Negative-life particle generators end on their first update",
+   "owner": "kuluu-next-dwfc.5.3",
+   "inputs": "!pos 500 -2 618 106 (character stands on bonfire 1, 500.05 0.06 618.28; no step back), census id dis1 and taki at about 40 s and 130 s after zone-in; frames at 0, 10, 60 s (t2-b1). Control !pos 180 2 255 106 (bonfire 2 at 180.30 2.10 257.84), id dis2, frame t2-b2.",
+   "reference": "dis1 (dir taki): 1 node, running 1, live_particles 0 at both reads. Bonfire 1 siblings: fir1 3, kas1 1, smf1 4, sma1 4, tkb1 1. Bonfire 2 control: dis2 live_particles 1 near the fire. Rows dis1..dis5 all exist and run.",
+   "kuluu": "No dis1 row (id dis1 and dir taki query): the census lists no dis1..dis5 generator at all, not even the control dis2 near bonfire 2. Bonfire 1 siblings listed: fir1 3, kas1 1, smf1 4, sma1 4, all emitting. No tkb or sef rows either.",
+   "counts": {
+    "dis1": {
+     "reference": 0,
+     "kuluu": "absent"
+    },
+    "dis2_control": {
+     "reference": 1,
+     "kuluu": "absent"
+    },
+    "fir1": {
+     "reference": 3,
+     "kuluu": 3
+    },
+    "kas1": {
+     "reference": 1,
+     "kuluu": 1
+    },
+    "smf1": {
+     "reference": 4,
+     "kuluu": 4
+    },
+    "sma1": {
+     "reference": 4,
+     "kuluu": 4
+    }
+   },
+   "verdict": "unverified",
+   "proposed_reason_class": "undecided",
+   "reasoning": "The reference side matches the static research: dis1 runs but never holds an element, while the control dis2 holds one, so bonfire 1 has no haze element in the reference. The Kuluu side cannot test the growth claim: its census has no row for any distortion (kind 0x22) generator, dis2 included, so either Kuluu never instantiates distortion generators or the census omits them. That is a census-coverage gap, not evidence of growing haze. The visual frames are inconclusive: both characters stand on the fire, a Young Quadav walked into the view during the 60 s capture in both clients, and neither client shows clear haze by eye. Frames at 0 and 10 s were taken but not compared in detail. Next step: find out whether Kuluu spawns kind 0x22 generators (kuluu-next-dwfc.5.3 or a census patch), then repeat with the camera 5 yalms back along the view axis once the area is clear.",
+   "frames": [
+    "artifacts/survey-4ce9-w42/t2-b1/ref/f000000.jpg",
+    "artifacts/survey-4ce9-w42/t2-b1/ref/f000290.jpg",
+    "artifacts/survey-4ce9-w42/t2-b1/ref/f001740.jpg",
+    "artifacts/survey-4ce9-w42/t2-b1/kul/f000000.jpg",
+    "artifacts/survey-4ce9-w42/t2-b1/kul/f000392.jpg",
+    "artifacts/survey-4ce9-w42/t2-b1/kul/f002320.jpg",
+    "artifacts/survey-4ce9-w42/t2-b2/kul/f000031.jpg"
+   ],
+   "census_files": [
+    "kul-dis1-0.jsonl",
+    "ref-dis1-0.json",
+    "kul-dis1-1.jsonl",
+    "ref-dis1-1.json",
+    "kul-dis2-0.jsonl",
+    "ref-dis2-0.json",
+    "kul-all-dis.jsonl",
+    "ref-taki-0.json"
+   ]
+  }
+ ],
+ "notes": "capture_windows.py ignored --fps 0.1 and recorded about 30 fps; frames were pruned to 3 per client by timestamp for t2-b1. The t2-b2 frames were not pruned (an rm was denied by a safety check). Other workers' characters were near bonfire 2 (Surveythrn)."
+}
