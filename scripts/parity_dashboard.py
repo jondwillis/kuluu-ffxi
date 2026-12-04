@@ -17,6 +17,7 @@ import webbrowser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import parity_scorecard  # noqa: E402
+import scorecard_store  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = pathlib.Path(__file__).with_name('parity_dashboard.html')
@@ -33,9 +34,9 @@ def load_beads():
 
 def scorecard_history(current, current_gaps):
     gap_path = "docs/feature-census-gaps.json"
-    path = 'docs/parity-scorecard.json'
+    path = scorecard_store.SHARD_DIR
     log = subprocess.check_output(
-        ['git', 'log', '--first-parent', '--reverse', '--format=%cs %H', '--', path, gap_path],
+        ['git', 'log', '--first-parent', '--reverse', '--format=%cs %H', '--', path, scorecard_store.LEGACY_FILE, gap_path],
         cwd=ROOT, text=True)
     days = {}
     for line in log.splitlines():
@@ -44,8 +45,7 @@ def scorecard_history(current, current_gaps):
     history = []
     previous = {}
     for label, revision in [*days.items(), ('Working tree', None)]:
-        rows = current if revision is None else json.loads(subprocess.check_output(
-            ['git', 'show', f'{revision}:{path}'], cwd=ROOT))['rows']
+        rows = current if revision is None else scorecard_store.load_at(revision, ROOT)['rows']
         gaps = current_gaps
         if revision:
             exists = subprocess.check_output(['git', 'ls-tree', '--name-only', revision, gap_path], cwd=ROOT)
@@ -63,7 +63,7 @@ def scorecard_history(current, current_gaps):
 
 
 def build(out):
-    scorecard = json.loads((ROOT / 'docs/parity-scorecard.json').read_text())
+    scorecard = scorecard_store.load(root=ROOT)
     gaps_path = ROOT / 'docs/feature-census-gaps.json'
     gaps = json.loads(gaps_path.read_text())['gaps'] if gaps_path.exists() else []
     commit = subprocess.run(

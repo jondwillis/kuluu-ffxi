@@ -1,0 +1,433 @@
+{
+ "rows": [
+  {
+   "family": "map",
+   "scenario": "Map: title, zone name, grid cell and side menu rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: side menu skin and cursor",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.11",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l) ; Kuluu re-trial 2026-11-24 artifacts/rvly.13-c7a1/r1/ws1.png at daeee18e ; Kuluu re-trial 2026-11-24 artifacts/rvly.14-c7a1/r1/17-widescan-open.png at 1b18ddd8 ; Paired trial 2026-11-24 artifacts/z9kp-c7a1/pairs/01-map.png: pill button rows, brown focus pill and pointer match (kuluu-next-rvly.11)",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: own position marker",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.15",
+   "evidence": "artifacts/survey-f643-btl/tracking/ref-map.png and artifacts/d5xd-c7a1/w2/map1.png ; paired re-trial 2026-11-24 artifacts/rvly.15-c7a1/ref vs kuluu (pin 4cb22de baseline; Kuluu 327d8375): bead and facing wedge with blink; chat log follows its idle timer under Map",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: populated chat log under ordinary Map",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.15",
+   "evidence": "artifacts/survey-f643-btl/tracking/ref-map.png and artifacts/d5xd-c7a1/w2/map1.png ; paired re-trial 2026-11-24 artifacts/rvly.15-c7a1/ref vs kuluu (pin 4cb22de baseline; Kuluu 327d8375): bead and facing wedge with blink; chat log follows its idle timer under Map",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: field list, focus and chat visibility",
+   "status": "different",
+   "bead": "kuluu-next-8nzq.1",
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs",
+   "reason_class": "needs-fix",
+   "reason": "In the West Ronfaure fixture the reference highlights the first creature, omits Planar Rift and omits level suffixes. Kuluu highlights Planar Rift, adds level suffixes and collapses the chat log.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map > Change Map: region groups with counts, short names and Current Area",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cm2.png, ref1/cm3.png ; Kuluu artifacts/map-retrial-mini-20261130/04-change.png, 05-sandoria.png",
+   "reason": "Re-trial: Change Map opens a lower-left 'Change Map' list with Current Area (Area), San d'Oria [4], Ronfaure [2], Zulkheim [3], Norvallen [1]; the help label reads 'Search by Area' and the Map submenu stays. San d'Oria opens Southern, Northern, Port San d'Oria and Chateau d'Oraguille with short names, as the reference w9 notes. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map preview of a chosen map keeps the Map menu",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/cm4.png ; Kuluu artifacts/map-retrial-mini-20261130/06-preview.png",
+   "reason": "Re-trial: choosing Northern San d'Oria shows that map with its title while the Map submenu stays with focus on Change Map, as the reference cm4. Current Area floor selection stays unobserved. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map title zone name punctuation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference map title reads 'San d'Oria-Jeuno Airship'; Kuluu drops the apostrophe ('San dOria-Jeuno Airship').",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: name typed in the slot row after placing the marker",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/mp7.png, ref1/mp8.png, nat1/mp9.png ; Kuluu scratchpad map/09-fix.png, 10-named.png, 11-set-menu.png",
+   "reason": "Re-trial: after Markers starts the placement cursor and Enter fixes it, the name is typed in the slot-1 row with a text cursor and Enter saves it (KT in the row and beside the bead), as the reference mp7/mp8. Name entry starts with the slot's earlier name when one exists; the reference fixture had none. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: empty slot submenu Mark (dim) / Markers / Change Name",
+   "status": "matched",
+   "evidence": "November ref-sh16/nat-sh15, ref-sh50/nat-sh50 (Kuluu ca7b284b099aa9c5); artifacts/parity-survey-61fc/w9/notes.md and pairs/mp4.png ; Kuluu scratchpad map/03-slot-menu.png, 14-slot-menu-again.png",
+   "reason": "Re-trial: Markers lists ten slots; Enter on an empty slot opens Mark (inert), Markers and Change Name beside the list, as the reference. Default focus on the disabled Mark row differs and stays with the separate row 'Map: empty marker slot menu default focus skips disabled Mark' (kuluu-next-z9kp.1). Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: placement cursor, Enter fixes the marker, then name entry",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-h, mp-i vs nat-sh50/mp-o ; Kuluu scratchpad map/08-markers-row.png, 09-fix.png",
+   "reason": "Re-trial: the empty-slot menu's Markers row starts a pink placement bead that arrows move; Enter fixes it and opens name entry in the slot row, as the reference mp-h/mp-i. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: set slot submenu Check / Delete / Change Name; Check centres; Delete has no confirm",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50/mp-k, mp-l, mp-m ; Kuluu artifacts/map-retrial-mini-20261130/14-setsub.png, 16-checked.png, 18-deleted.png",
+   "reason": "Re-trial: on a set slot Enter opens Check, Delete and Change Name. Check recentres the map on the marker (clamped at the map edge) and returns to the slot list; Delete removes it at once with no confirm and dims the slot icon, as the reference mp-k..mp-m. Both clients reopened the placed slot on Delete after choosing placement from the second row. The December reference trial also retained Check and Change Name after each action. See docs/sandoria-map-marker-interaction-observations.md and kuluu-next-7m8.20.4. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list in a town: rows and order",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh104/nat-sh104 pairs/ws-a.png: same ten names in the same order; frame skin is kuluu-next-d5xd",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan help bar zone name with an apostrophe",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.13",
+   "evidence": "Reference ref-sh104/ws-a.png shows Southern San d'Oria; Kuluu artifacts/rvly.13-c7a1/r1/ws1.png shows Ru'Lude Gardens. Both visibly retain an apostrophe; locations differ and the Kuluu identity receipt has no source_commit.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: zoom in/out (PageUp/PageDown)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e11 (ref1/mk_pageup.png, nat1/mk_pageup.png)",
+   "identity": "november-instrumented-audio",
+   "reason": "Same zoom steps on PageUp/PageDown"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: pan with numpad 8/2/4/6 and W/A/S/D",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.1",
+   "evidence": "artifacts/parity-survey-61fc/g4/ref1/mk_*.png and artifacts/rvly.1-c7a1/r1 (reference live trial 2026-11-23); artifacts/rvly.1-c7a1/n1, n3 (Kuluu 8ec7eb7b)",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-23 after 8ec7eb7b: numpad 8/2/4/6 and W/A/S/D pan the map in the reference directions at about 15 px per frame (reference 15 px/frame at any zoom), stopping at the edge, while the character stays still; the character walks again after the map closes."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: refusal with no map for the zone (You do not possess a map)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.2",
+   "evidence": "artifacts/rvly.2-c7a1/t1/b-nomap.png, c-hasmap.png; artifacts/parity-survey-61fc/g4/pairs/nomap_65010.png, hasmap_65045.png; new Garlaige frames in artifacts/map-568a and kuluu-next-ucg3.13",
+   "identity": "november-instrumented-audio",
+   "reason": "The original paired check matched the named ownership message and NO MAP surface. The later paired trial at (-128,0,380) confirms both show (G-6) with and without key item 402. The missing key gates the map sheet, and both display the corresponding corridor sheet after granting it. The Kuluu-owned stamp was within presentation tolerance."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: floor change in multi-floor zones (automatic sub-map by position)",
+   "status": "matched",
+   "bead": "kuluu-next-y646",
+   "evidence": "artifacts/y646-c7a1/notes.md and t1/{west,east,westmap,eastmap}.png; artifacts/parity-survey-61fc/g4/pairs/map2f_65432.png; artifacts/map-568a/paired-boundary.png and ref-boundary frames",
+   "identity": "november-instrumented-audio",
+   "reason": "The original (K-8) sheet comparison matches. In the boundary walk the reference changes from the west corridor network to the east circular room without zoning, as in the stored Kuluu walk. Both clock labels remain (J-8)."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Change Map picker (Search by Area region list)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.3",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/chmap_65063.png, chmap2_65088.png); Kuluu a86cde91 artifacts/rvly.3-c7a1/s2/b-regions.png, c-scrolled.png, s3/d-areas.png",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial 2026-11-23 after a86cde91: Change Map lists Current Area then the owned-map regions with counts (San d'Oria [4], Ronfaure [2], Zulkheim [3], Norvallen [1], ...) in the reference order, then the region's areas with short names; choosing returns to the Map menu with Change Map focused."
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: Track menu (Track / Remote Scan)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12 (pairs/ws3_65268.png)",
+   "identity": "november-instrumented-audio",
+   "reason": "Same two-row menu after picking a creature"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: tracking presentation (map closes, compass arrow, name beside clock)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.4",
+   "evidence": "docs/wide-scan-tracking-observations-20261120.json; Kuluu 4ff9d734 artifacts/rvly.4-c7a1/t1/tr1.png, mv1-3.png, c-mv*.png",
+   "identity": "november",
+   "reason": "Within tolerance: re-trial 2026-11-23 after 4ff9d734. Track closes the map and shows a cyan arrow on the compass rim with the tracked name after the clock coordinates, turning with the camera, as in the reference. Kuluu's arrow is a larger teardrop where the reference draws a small upright triangle (kuluu-next-rvly.8)."
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: tracking a living actor out of local view and back, and clearing a true despawn",
+   "status": "different",
+   "bead": "kuluu-next-rvly.16",
+   "evidence": "docs/wide-scan-tracking-observations-20261120.json; Kuluu b115f7ed artifacts/rvly.8-c7a1/t3/prompt.png, no.png, yes3.png vs artifacts/survey-f643-btl/tracking/ref-rescan.png",
+   "reason": "Both clients retained tracking past 151 yalms and upon returning to about 31 yalms. The reference kept its named cyan arrow and asked before rescanning. Kuluu kept its nameless magenta marker and immediately listed creatures. In the separate nearby despawn test only the reference cleared tracking. Re-trial 2026-11-23 after 4ff9d734: Kuluu now names the target with a cyan arrow; retention past 151 yalms, the return, the nearby-despawn clear and the reference's stop-tracking prompt on rescan were not re-run and the prompt is not implemented (kuluu-next-rvly.8). Re-trial 2026-11-23 after b115f7ed: the stop-tracking prompt on rescan now matches (bottom-left window, wrapped question, Yes | No with No default; No keeps tracking, Yes clears and lists). Retention, return and the nearby-despawn clear still need a paired re-trial (kuluu-next-rvly.12). Re-trial 2026-11-24 after 8cdf3869: Kuluu clears name and arrow after a nearby !despawnmob (artifacts/rvly.12-c7a1/t1/dsp2.png) and a new Track works (tr1.png), but a frame at +4 s still showed tracking against the reference's ~3 s; clear timing, the 30-yalm threshold, retention and return need a paired trial (kuluu-next-rvly.16).",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: current-area request outside mapped collision in Garlaige with its key item",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.6",
+   "evidence": "artifacts/map-568a/ref-no-row-{clock,late,repeat}.png (reference); artifacts/rvly.6-c7a1/t2/pink.png (Kuluu 32465b66)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-23 after 2ff64b61 and 32465b66: at Garlaige (1900,0,1900) with KI 402 and clock (?-?), two /map commands leave Kuluu in the world and print one pink 'There is no map for this area.' each, as in the reference."
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.52",
+   "evidence": "artifacts/city-map-markers-568a/trial.json and paired-marker-labels.json",
+   "identity": "november",
+   "reason": "Both clients retained the same ordered names after the accepted tour. There were five markers for Southern San d’Oria, five for Northern San d’Oria and two for Port San d’Oria."
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.52",
+   "evidence": "artifacts/city-map-markers-568a/trial.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "When advancing the Northern San d’Oria step, the reference continued the tour dialogue and displayed the landmark list. Kuluu opened the manual Name entry prompt."
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie refuses landmark annotation without the San d’Oria area map",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.52",
+   "evidence": "artifacts/city-map-markers-568a/trial.json and r-refusal.png/k-refusal.png.",
+   "identity": "november",
+   "reason": "With key item 385 absent, both name the required map, give no tour choice and return to the world. Key-item styling is scored separately."
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie’s missing-map refusal: key-item case and color",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.10",
+   "evidence": "artifacts/city-map-markers-568a/trial.json and r-refusal.png/k-refusal.png. ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: empty marker slot menu default focus skips disabled Mark",
+   "status": "different",
+   "bead": "kuluu-next-z9kp.1",
+   "evidence": "Paired current trial at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain SHA-256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; Surveyref charid 9 and Surveynat charid 10, both West Ronfaure zone 100 at (-432,-50.24,368), first slot empty. Reference frame artifacts/parity-survey-ad08/ref-marker-slot-menu-repeat.png selects Markers. Kuluu source 361bef1c3fa2d9d36cbe6109a06828c60a38b624, executable SHA-256 490e944410c585b244d1be68345b97b9bf45f84e200ebf86722befe0ca4ceefa, baseline menu profile, Reference Minimum 30 FPS, UI scale 1; artifacts/parity-survey-ad08/kuluu-marker-slot-menu-repeat.png selects Mark, and kuluu-empty-mark-action.png shows Confirm leaves the menu unchanged. No marker or settings were changed.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "On an empty slot, the reference skips disabled Mark and focuses Markers. Kuluu focuses the disabled Mark row; Confirm is inert, so opening placement needs an extra Down input."
+  },
+  {
+   "family": "map",
+   "scenario": "Compass radar shows a same-party member dot and recolours it after leaving",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.26",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-8409-k/cases/map-move-k, map-leave-r",
+   "identity": "november",
+   "reason": "Pink party dot in both, blue after leaving; positions consistent."
+  },
+  {
+   "family": "map",
+   "scenario": "Plain Map shows no party member marker",
+   "status": "different",
+   "bead": "kuluu-next-rvly.28",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-8409-k/cases/fmap2-r, fmap2-k",
+   "identity": "november",
+   "reason": "Reference plain Map draws only the own marker; Kuluu draws a cyan member dot.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "map",
+   "scenario": "Map Markers lists in-zone party members and draws their marker",
+   "status": "missing",
+   "bead": "kuluu-next-rvly.28",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-8409-k/cases/fmap2-k/r-markers.png, artifacts/survey-8409-k/k1/kmk1.png",
+   "identity": "november",
+   "reason": "Reference Markers lists the member with a blue square icon and draws it; Kuluu Markers rows are empty.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "map",
+   "scenario": "Manual map marker persists across a zone change and logout/login",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.25",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'map: Map markers: persistence'; frames artifacts/survey-8409-n/{ref,kul}/o04-named.png, p01-relog-mk.png, p02-port-mk.png, p05-return-mk.png",
+   "identity": "november",
+   "reason": "The 'Home' marker stays in slot 1 after Port San d'Oria and back and after relog in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie's repeated landmark tour: landmarks stay out of the ten Markers slots and the manual marker keeps slot 1",
+   "status": "different",
+   "bead": "kuluu-next-rvly.29",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'map: City landmark annotation'; frames artifacts/survey-8409-n/{ref,kul}/o10-after-tour.png, p01-relog-mk.png, p05-return-mk.png",
+   "identity": "november",
+   "reason": "Reference Markers lists only 'Home' and draws landmarks as map dots; Kuluu fills slots 2-6 with ItemDepository, Melody Minstrel, Weather Report, Traveling Bard and Reputation.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie's tour farewell resolves the player-gender alternative (milord)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/ | corroborated by docs/yxn4-41-gender-retrial-observations-20261202.json (survey-e1c4-zz68, Kuluu f07cd481, artifacts/zz68/)",
+   "identity": "november",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
+  },
+  {
+   "family": "map",
+   "scenario": "Bastok Mines opening event map: zoom, focus, dialogue and side menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.40",
+   "evidence": "docs/bastok-opening-map-observations.md, December 2 paired trial. artifacts/implement-d353-map/ref-map-settled-a.png, calibrated-event-{a,b,after-line,after-close}.png and live-opening-fit.txt.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Bastok Mines opening event map: Arva marker and roster colors",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.20.6",
+   "evidence": "November reference ref-map-settled-b.png and Kuluu joint-event-b.png show a light green Arva dot, a light green first roster slot and dark green empty slots. At matched 1280 × 720 scale, the player marker comparison shows pale pink occupied dots and dark crimson empty slots. See docs/bastok-opening-map-observations.md. Kuluu executable SHA-256 0759133fff607c64eb7e43ce89400fa36432b1b57da17c7f3476b359228b20f3.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Bastok player map: first-open magnification and edge after acquiring the map",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.20.5",
+   "evidence": "docs/ordinary-map-zoom-observations.md (44750d56); reference 4cb22de, game 30261102_0. Kuluu binary 0759133f, source 169c1422 with 5c11c4ae and 4237aee6; artifacts/implement-d353-map/joint-{ordinary,post-event}-{1,2}-settled.png and joint-{min,save-max,reopen-max}-settled.png.",
+   "reason": "At saved zoom 1750, both clients clamp the eastern edge at both positions. Three landmarks move 0,+35 pixels before and after the event. The largest origin residual at 1750 is 4.4 pixels at the interior. Minimum then maximum zoom retains the focus established by clamping, within nine vertical pixels at maximum. A fresh process restores 4000. Preserve its 16:10 viewport aspect and account for the changed player position when comparing the reopened view.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Arva's Bastok Mines map tour opens Port Bastok centered on Gwinar with the foreign marker roster",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.20.8",
+   "identity": "november",
+   "evidence": "Arva event 603, parameter eight set to 1, current-area option. Baseline reference 4cb22de1 and Kuluu 3b4a6cb2, game 30261102_0, 1280 × 720 equivalent. Both open Bastok Mines, uncover the world, then magnify Port Bastok and show Gwinar in slot four. Sheet fits 4.375 vs 4.376 px/texel; Gwinar at (504.3,360.3) vs (501.8,361.7). Ordinary Change Map retained the whole sheet. docs/port-bastok-event-map-observations.md; artifacts/implement-d353-map/arva-foreign-settled.png and calibrated-arva-foreign-settled.png."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws a marker for each allied-party member and tells it from the own-party dot",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.5",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m1_r, m6_r, m3_k, m6_k",
+   "reason": "Both clients draw one marker per allied member and keep them apart from the red own-party dot. Glyph differences are scored in the next row; positions and cleanup remain in the residual census gap.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map allied-party marker glyph and colour",
+   "status": "different",
+   "bead": "kuluu-next-ido5",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m6_r, m6_k",
+   "reason_class": "needs-fix",
+   "reason": "Reference allied marker is a small blue-grey elongated pin; Kuluu draws a cyan round dot the size of the own-party dot. Own-party red dots match. Fix in kuluu-next-ido5. Routed 2026-12-03 from survey Bead kuluu-next-rvly.5 to implementation Bead kuluu-next-ido5.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Compass radar draws allied-party member dots in the same tint as own-party dots",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.5",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case compass-ally-dots; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ c3_comp",
+   "reason": "Both clients show three pink dots for the own-party member and two allied members, with green NPC dots; allied members are not recoloured apart from the party in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker position against the peer's live position at open",
+   "status": "matched",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-position; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason": "Reference and Kuluu place the allied marker at the peer's position at open. The offsets agree within 3 px at 1280x720 for two peer positions. Glyph and colour stay under kuluu-next-ido5.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker visibility until the Markers list is entered",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-visibility; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no allied marker on open; entering Markers lists the peer and draws it. Kuluu draws it on open. Fix in kuluu-next-rvly.34.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker update while the Map stays open",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-update; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference marker holds its open-time position for 20 s after the peer moves and updates on reopen. Kuluu moves it live after about 3.7 s. Fix in kuluu-next-rvly.34.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker after the peer leaves the alliance",
+   "status": "matched",
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-cleanup-leave; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "reason": "After the peer leaves, neither client shows a marker or a Markers row once the Map shows the new state.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker removal while the Map stays open",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case map-ally-removal-while-open, with docs/alliance-map-party-icon-trial-20261203.json case map-ally-cleanup-leave for the Kuluu half; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 30 FPS; Bastok Mines, xi-trial, 2026-12-03 (survey-5ef9-w58)",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the allied marker and list entry for at least 20 s after the peer leaves the alliance while the Map stays open, and drops them on reopen. Kuluu removes the marker within about 6 s. Same mechanism as the open-time snapshot in kuluu-next-rvly.34.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: own-party member marker before the Markers list is entered",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-own-party-visibility-kuluu, with docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case map-own-party-visibility-reference; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no own-party marker on open and lists the member by name with a blue square after Markers is entered. Kuluu draws a cyan teardrop on open and its Markers list rows are empty. No remaster rationale; glyph and colour stay under kuluu-next-ido5.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker when the peer changes zone while the Map stays open",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-ally-zone-change; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the allied marker and list row for at least 12 s after the peer zones out while the Map stays open, and drops them on reopen. Kuluu removes the marker within 3 s. Same open-time snapshot mechanism as kuluu-next-rvly.34.",
+   "identity": "november"
+  }
+ ]
+}

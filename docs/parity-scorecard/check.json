@@ -1,0 +1,14 @@
+{
+ "rows": [
+  {
+   "family": "check",
+   "scenario": "Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) C1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Check window opened (timer injection arrived: 0x0c9 packet logged) with equipment grid and 'View Wares' button but no chevron row; header reads 'Lv.75 Warrior'. The chat line was not visible (log hidden); not scored for the line."
+  }
+ ]
+}

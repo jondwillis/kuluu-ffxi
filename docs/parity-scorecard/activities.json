@@ -1,0 +1,269 @@
+{
+ "rows": [
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: item found",
+   "status": "matched",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dig-found.png, artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "identity": "november",
+   "reason": "Re-trial: 'Obtained: Little worm.' through the zone ITEM_OBTAINED message, as the reference dig line."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: no-dig area refusal",
+   "status": "different",
+   "bead": "kuluu-next-yqoc",
+   "evidence": "artifacts/survey-f643/dig/{gatehouse,field}-{ref,kuluu}.png, gatehouse-packets.json, field-packets.json, effective-settings.json; kuluu-next-yqoc; earlier stocked trial in artifacts/parity-survey-61fc/w8/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "West Ronfaure, same zone and no greens: the reference refused at the gatehouse with “You cannot dig here.” Zero outgoing action packets. Outdoors it sent one and displayed the no-greens message. Kuluu displayed the no-greens message at both positions."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: nothing found line",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/d1.png; reference artifacts/parity-survey-61fc/w8/notes.md",
+   "identity": "november",
+   "reason": "Zone message 7269 in West Ronfaure (injected with messageSpecial) prints 'You dig and you dig, but find nothing.' as in the reference. A real chocobo dig was not run; install 30261102_0 used."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah’s introductory choice in Bastok Mines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "artifacts/survey-f643/keturah/natural-prompt-{ref,kuluu}.png, natural-prompt-state.json and effective-settings.json; November 4cb22de1, Kuluu 10e78103",
+   "identity": "november",
+   "reason": "Both display “Square your love?” above the log with “Let’s play.” selected and “Not today.” second. The comparison covers this choice window."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.10",
+   "evidence": "artifacts/survey-f643/keturah/next-{ref,kuluu}.png, next-log.json, natural-prompt-{ref,kuluu}.png and effective-settings.json; see kuluu-next-f6s0.27.4 ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: Michaela event 404 greeting and choices (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-04-menu.png vs nat-14-menu404.png",
+   "reason": "Same greeting, three choices and default 'Hear the details'.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: Michaela event 405 engraving text with zero item parameters (synthetic provider)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-09-405b.png vs nat-04-end405.png",
+   "reason": "Text and default 'No, thank you' match, but the reference leaves the item-name slots empty where Kuluu prints '.'.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.56"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+   "status": "missing",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case circuit-spectator",
+   "reason": "Reference starts event 210 at race start with the announcer close-up, the race scene, commentary and the finishing order with the per-quill winnings line; Kuluu shows nothing for the whole race window.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.5.1"
+  },
+  {
+   "family": "activities",
+   "scenario": "Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-1p9h",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mi2-404-a.png, mi2-404-c.png, mi-405_*.png; kuluu nat-mi-404-2.png, nat-mi-405-5.png",
+   "reason": "Text of event 405 (stand explanation, CS gold/mythril/bronze list, lost-stand warning) matches. Event 404 menu 'What will you do? Receive a trophy stand / Hear the details / Quit' matches with default on 'Hear the details'. Kuluu adds a '~Current Standings~ Team San d'Oria/Bastok/Windurst: ???' block after the greeting that the reference omits. needs-fix. The gap 'combine same-type race trophies into one display' is not reachable with Talk or startEvent and stays open.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "scenario": "Blazing Buffaloes: event 76 with no catches prints 'Feelin' a bit tuckered out? You ain't caught yerself a single buffalo yet.' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.34",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_s11b.png",
+   "reason": "Identical text in both clients (fixture step 11); neither shows a follow-up menu.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Blazing Buffaloes: event 76 herd list (p6=1 p7=2) prints 'Cow [Herd1]' and 'Bull [Herd1].' (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.62",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_s10b.png; Kuluu chat_line events in artifacts/survey-485f/w12/events.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You've wrangled yerself the following buffalo, pardner:' then 'Cow [Herd1]' and 'Bull [Herd1].' Kuluu prints the first line then two empty lines. Probe parameters are arbitrary. Cows, herding and Cattlepult remain not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.33",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_z3.png; reference chat_log lines seq 189, 191, 193",
+   "reason": "Both clients print 'The fire crystal responds! Target and /slap it to disarm!', 'Disarm successful! (30 left.) You receive 3 points for a total of 10.' and 'An Agent Moogle has spotted you!' with the item name highlighted in Kuluu. Timed traps, /stare and the energy bar are not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.35",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case A ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason": "Same two-line text in mode 142, same Costume icon and duration, treat consumed in both. The costume model is a separate row (status: Costume: creature model).",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: trading an already traded treat says only 'Thank you...'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.35",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case B ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason": "Both clients print 'Thank you...' with no costume and no reward.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: reward branch prints 'Here, take this...' then 'Obtained: Horror head.' and adds Horror Head when wearing Pumpkin Head",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.35",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case C ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason": "Same two messages in the same order and the same item (13917) in both inventories. The 33 percent roll landed on different treats, so lines were compared per branch. Trick Staff to Treat Staff upgrade not produced.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: /equip and /item <t> are refused while the Costume effect is active ('That command cannot be performed while wearing a costume.')",
+   "status": "different",
+   "bead": "kuluu-next-m6m8",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case D ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason_class": "needs-fix",
+   "reason": "The reference refuses both commands with a mode 123 line and changes nothing. Kuluu equips normally under Costume and prints no refusal for /item. Reference behaviour with a client rule, so it must be matched.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah event 546 pitch pages up to 'VCS officials have been spending...'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case keturah-546-pages; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/kt1f,ku1-ku12; kuluu/kt1f,ku1-ku12",
+   "identity": "november",
+   "reason": "Both clients print the same 9 pages in the same order after 'Hey you! Yeah, I'm talking to you.' through 'VCS officials have been spending the past few weeks burying chests...'. Events 547 to 550 were not run."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case alangriche-420; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/ch1,cs1e2,cy10,cw; kuluu/ch1,cs1e2,cz,cy10",
+   "identity": "november",
+   "reason": "Both clients print 'Welcome to the Chocobo Racing Association's (CRA) San d'Oria branch.' and 'This service desk is here to accommodate our beginning and intermediate racers.'. The reference opens 'What do you say?' with Tell me more, Sign me up and Not today. Tell me more prints the same history pages in both ('Why not!?' to 'And that's why I'm here...') and then Kuluu opens 'What would you like to know?'. The Kuluu 'What do you say?' frame was not captured because Kuluu lagged one step. Events 421 to 429 and 450 were not run."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah event 550 rules dialogue and review Yes/No loop",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Same text and order; chat log height differs (remaster-presentation within tolerance).",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah gated refusals (missing maps, existing wildgrass, wildgrass cooldown, no chocobo)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w50.json (survey-4ce9-w50, 50b078cb; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Identical text for every gated branch.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden furrow (rank 3, spicy cracker, synS 1): Talk then query 'What will you do?' with Inspect the garden / Uproot everything / Absolutely nothing",
+   "reason": "Both clients print the rank line and the harvest-time line '1 hour and 31 minutes (Earth time)'. The three-row query opens bottom left above the chat with the cursor on the first row, and Absolutely nothing ends the event with no chat line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden coastal fishing net (rank 2): Talk then 'Raise the net?' Yes./No. query",
+   "reason": "Both print 'This net is rank 2.' then a two-row query with the cursor on Yes.; Yes ends the event with no further line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json; artifacts/survey-w89/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query",
+   "reason": "Both print 'Something has washed ashore.' then a two-row query with the cursor on Pick it up.; Pick it up ends the event with no further line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 421 to 428; identities in that file",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk: Alangriche events 429 and 450 end silently and release the player (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.8.6",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 429 and 450; identities in that file",
+   "identity": "november",
+   "reason": "Reference ends both silent events and starts event 421 on the next Talk. Kuluu emits event_start and never ends the event; later Talks start nothing until a zone reload.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+   "reason": "Both print the rank line then a two-row query with the cursor on Yes.; No ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+   "reason": "Both print 'This grove of trees is rank 2. You can harvest from it 3 more times.' then the three-row query with the cursor on Multiple prunings.; Nothing ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+   "reason": "Both print 'This mineral vein is rank 1. It seems possible to obtain something from it 2 more times.' then the three-row query with the cursor on Multiple excavations.; Nothing ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Hot and Cold: event 901 marker and dig lines 8646 to 8657",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Hot and Cold field",
+   "identity": "november"
+  }
+ ]
+}

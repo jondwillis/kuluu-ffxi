@@ -1,0 +1,20 @@
+{
+ "rows": [
+  {
+   "family": "gathering",
+   "scenario": "Excavation point: examine message and pickaxe trade result line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.42",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/ex11.png, nat1/events.jsonl ; Kuluu re-trial 2026-11-24 artifacts/f6s0.42-c7a1/kuluu-talk.png and kuluu-dig.png at 5450dabc through Tab and Commands > Trade: 'if you have a pickaxe.' and 'You dig up a little worm, but your pickaxe breaks in the process.' match the reference wording; the dug item differs by server roll (kuluu-next-f6s0.42)",
+   "identity": "november"
+  },
+  {
+   "family": "gathering",
+   "scenario": "Excavation Point: normal target access for Commands > Trade",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.42",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/events.jsonl ; Paired trial 2026-11-24 artifacts/f6s0.42-c7a1 (ref-front-tab*.png, kuluu-tab-point.png, kuluu-trade-pickaxe.png): both clients Tab-select the in-view point and Commands > Trade accepts the pickaxe; post-!pos camera facing differs (kuluu-next-f6s0.50)",
+   "identity": "november"
+  }
+ ]
+}

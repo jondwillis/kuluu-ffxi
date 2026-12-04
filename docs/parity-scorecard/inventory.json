@@ -1,0 +1,14 @@
+{
+ "rows": [
+  {
+   "family": "inventory",
+   "scenario": "Unfinished Escutcheon item detail: Craftsmanship percent on page 1, penalty and craftsmanship-upgrade objective on page 2",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.14",
+   "evidence": "docs/escutcheon-detail-paired-20261202.json; November reference 4cb22de1 and Kuluu d2c2e1eb, cases S1, S2, S3 and S15.",
+   "reason_class": null,
+   "reason": "Percentage, augmented badges, both detail pages, page turn, same-slot refresh and the ordinary shield control agree.",
+   "identity": "november"
+  }
+ ]
+}

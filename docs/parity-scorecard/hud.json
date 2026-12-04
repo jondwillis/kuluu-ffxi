@@ -1,0 +1,348 @@
+{
+ "rows": [
+  {
+   "family": "hud",
+   "scenario": "Compass clock, day icon and day change",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p96-day-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass clock line inside the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/q05-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference time only; Kuluu adds the grid label '(I-7)'.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Moon phase on the HUD (no icon in either)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p03-clock-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather icon placement near the compass",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p16-walktoggle-crop.png; artifacts/parity-survey-e366/g8/n1/wx4.png; artifacts/parity-survey-20261111/sheets/wz0.png (rain); artifacts/parity-survey-61fc/g4/pairs/wx9b_66199.png (Sand Storm)",
+   "reason_class": "needs-fix",
+   "reason": "Reference icon above the compass; Kuluu text chip right of the clock.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot key with windows visible: file and log line",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.1",
+   "evidence": "artifacts/screenshot-census-568a/trial.json, album-visible.png, album-chat-visible.json and kuluu-user-visible.png; earlier w3 p18-shotkey-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "With windows visible, reference PrintScreen leaves the album and log unchanged. Kuluu writes a host PNG and displays a host capture notice.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather indicator for rain, snow and thunder",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; re-observed 2026-12-01 survey-485f-w20 in Pashhow Marshlands rain: docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; ref 4cb22de baseline, game 30261102_0, Kuluu main 244b903f saved profile; frames artifacts/survey-485f/w20/ref/z109r.png, kuluu/z109k.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws only a small rain icon above the compass. Kuluu draws a bordered chip with the word Rain right of the clock. Same difference as Auroras in Nyzul, so the chip is general, not zone specific.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "No weather indicator in fog",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots for nearby mobs and players",
+   "status": "different",
+   "bead": "kuluu-next-d9g",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
+   "reason_class": "needs-fix",
+   "reason": "In the West Ronfaure capture, the reference compass shows red dots for nearby actors. Kuluu shows one blue dot. This frame does not establish the distance fade rule.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label on an upper floor",
+   "status": "matched",
+   "bead": "kuluu-next-ajou",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/c1.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label on open ground (Beaucedine F-6)",
+   "status": "matched",
+   "bead": "kuluu-next-ajou",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/c2-crop.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather indicator for Gloom and Blizzards",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the weather icon above the compass with no text for Gloom and Blizzards; Kuluu draws a text chip beside the clock.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label in Lower Jeuno (I-6)",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh103/nat-sh102 pairs/lj-b.png, lj-e.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label in Southern San d'Oria ground level (M-5)",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh104/nat-sh104 pairs/td-a.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label in Garlaige Citadel (multi-map dungeon)",
+   "status": "matched",
+   "bead": "kuluu-next-y646",
+   "evidence": "artifacts/y646-c7a1/notes.md, artifacts/y646-c7a1/t1; artifacts/parity-survey-61fc/w10/pairs/gc1-clock.png",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-y646, 7d8b7382): Kuluu reads (G-6) at the Treasure Coffer -127.756 0 379.906, as the reference gc1-clock.png."
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot key with windows hidden: album file and save confirmation",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.1",
+   "evidence": "artifacts/screenshot-census-568a/trial.json, album-hidden.png, album-chat-hidden.json and kuluu-user-hidden.png.",
+   "reason_class": "needs-fix",
+   "reason": "With windows hidden and a writable album, the reference writes a 512×382 JPEG and reports Screenshot saved. (1/200). Kuluu writes a host PNG without an album count.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot write failure notice",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.1",
+   "evidence": "artifacts/screenshot-census-568a/trial.json, ref-chat.json, kb-after-failure.png and k-baseline.log.",
+   "reason_class": "needs-fix",
+   "reason": "With the reference album directory missing, it showed Cannot save screenshot. Kuluu’s output filename was occupied by a directory; its host log recorded an error while game chat retained the capture-start notice. Equivalent failure branches still need pairing.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot album capacity: refuse at 200 files and resume after freeing a slot",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.1",
+   "evidence": "artifacts/screenshot-census-568a/trial.json; album-chat-at200.json, album-chat-reopen-slot.json and k-capacity-verified.log.",
+   "reason_class": "needs-fix",
+   "reason": "The reference refuses capture when its album holds 200 files and saves after one slot is freed. With the same isolated album, Kuluu saves an independent host PNG in either state and leaves the album count unchanged.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Server countdown box (hourglass and m:ss timer)",
+   "status": "missing",
+   "bead": "kuluu-next-ucg3.18",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-g-countdown | docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 01, 04, 05 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "identity": "november",
+   "reason": "Reference: !exec player:countdown(75) draws an upper-left hourglass box whose m:ss timer turns red near the end and stops at 0:00; countdown(0) leaves 0:00 showing. Kuluu draws nothing. 2026-12-01 0x075 injection: box at top left with hourglass and m:ss; red pulse below DurationWarn (60 s when 0); stays open as grey 0:00 after expiry.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info > Conquest in Lower Jeuno: help line 'This region is currently under the control of Jeuno.'",
+   "status": "different",
+   "bead": "kuluu-next-zdd.87",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region",
+   "identity": "november",
+   "reason": "Reference shows the control help line and a purple region label. Kuluu leaves the help line blank and the label white.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info > Conquest in Lower Jeuno: nation crest marker",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.11",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-cf72/s1/rm1.png shows a Jeuno crest marker (white frame, Kuluu-owned glyph) at the same place as the reference crest in artifacts/w35-pair/ref1/rm-b.png; no plain square remains. Glyph art differs, counted as remaster presentation. The purple versus white region label is tracked in kuluu-next-zdd.87, not this row.",
+   "identity": "november",
+   "reason": "Jeuno crest marker drawn with Kuluu-owned art; glyph detail within the 0.9 tolerance."
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info > Conquest in Al Taieu shows non-Conquest area notice while opening the map",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.14",
+   "identity": "november",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (nat5/al-b.png vs artifacts/survey-u86b/ref/conquest.png; control Southern San d'Oria ref5/sdo.png, nat4/sdo.png).",
+   "reason": "Both print the pink mode-123 line 'Current area is not subject to conquest.' under the map on each opening in Al Taieu, and neither prints it in Southern San d'Oria."
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info: eligible Southern San d’Oria Conquest control",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.12",
+   "evidence": "artifacts/conquest-control94/kuluu/{region,conquest,return}.png and events.jsonl; qualified reference frames and 36/36 settings on kuluu-next-zdd.23.12. Reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263.",
+   "identity": "november",
+   "reason": "Both select San d’Oria, show the same control help, show no non-Conquest notice, and return to Region Info on Escape. Kuluu chat events contain no such notice; the separate Al Taieu branch remains open."
+  },
+  {
+   "family": "hud",
+   "scenario": "Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720",
+   "status": "matched",
+   "bead": "kuluu-next-eww3",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case hud-window-sizes",
+   "identity": "november",
+   "reason": "Same anchor edges, order and proportion at 4:3, 16:9 and 21:9 in both clients."
+  },
+  {
+   "family": "hud",
+   "scenario": "Zone arrival: centred area-name banner on a walked zone line (Area Display ON and OFF)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201.json case zone-arrival-banner; artifacts/survey-c8a2/wk ref/zl-on-arrival4.png, zl-off-arrival.png vs kuluu/zl-on-arrival4.png, zl-off-arrival.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "West to East Ronfaure walked: neither client draws a centred banner with Area Display ON or OFF; both show the fade, Downloading data bar and '=== Area: East Ronfaure ===' line. ZoneFlashPlugin is enhanced-only (view_native/mod.rs). Area Display is area-of-effect delineation.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "No weather indicator in clear weather",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; West Ronfaure sunny, ref/zc.png and kuluu/k0.png under artifacts/survey-485f/w20/",
+   "reason": "Neither client shows a weather icon or chip in sunny weather.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool window, chat log and status HUD keep anchors, row order and grouping at 960x720, 1280x720 and 1680x720",
+   "status": "matched",
+   "bead": "kuluu-next-eww3",
+   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ and kul/ *-pool, *-poolwin, *-idle",
+   "reason_class": null,
+   "reason": "Anchors, row order and grouping match at all three sizes; chat-log hide after Enter then Escape matches. Residual treasure-window presentation items are a separate row.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.17",
+   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ and kul/ *-poolwin",
+   "reason_class": "needs-fix",
+   "reason": "Reference hint reads '+ :Spoils Options' with a drawn Done button; Kuluu prints 'F :Spoils Options', Done without button chrome, an extra '- : page' hint, and leaves an empty Help bar frame after Escape. Baseline must show the reference key label, button chrome and no residual Help bar frame.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.9.1",
+   "evidence": "docs/ui-quad-zone-string-resolver-static-research-20261202.md",
+   "reason_class": "needs-fix",
+   "reason": "Static whole-data comparison (138755 components, 1428 UI DATs) against reference handler 0x10120790: Kuluu atlas path splits only additive or alpha-over, wrong for 8 of 12 shipped combinations; catalogue_blend rejects 7. Flip bits 0..3 agree. Paired visual check pending: main menu gil coin, target panel body, Magic list icons, lobby windows.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) B1; docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 797 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline profile; frames artifacts/survey-4ce9-w34/{ref,kuluu}/797-*.png)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Resolved 2026-12-03 by the survey-4ce9-w34 paired capture: the reference header shows a glyph per BallistaInfo (nb0/nb5/nb7 green shield, nb1 red banner, nb2 blue emblem, nb3 yellow emblem, nb4/nb6 blue flag; nbt7 and nbt7g keep the green shield) and recolours the target name (nb1 red, nb2 blue, nb3 yellow, nb4/nb6 cyan, others green). Kuluu draws no header glyph for nb0-nb7 or nbt7g and keeps the name green; only nbt7 shows a red '?'. The earlier lock2 text described Kuluu. Missing team information with no remaster rationale, so needs-fix."
+  },
+  {
+   "family": "hud",
+   "scenario": "Brenner: Flamme burner widget from 0x0E6 mode 2 under allegiance 5 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) D1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "No widget in any of the five states under allegiance 5."
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: no flags and new-adventurer only (T1, T2, T3 with anon)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T1-T3 (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Both show no icon on a clean target and the '?' with the new-adventurer flag; anon adds no glyph and turns the name blue in both.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: self target with the new-adventurer flag (T10a)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T10a (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Both show '?' on self.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: town NPC (T11)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T11 (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Neither client draws a header icon on Zopago.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: mentor beats new adventurer (T4)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T4 (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference draws the mentor globe; Kuluu keeps '?'. Kuluu has no flag precedence table.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: away beats new adventurer, mentor, GM and anon (T5, T8, T9, T10b self)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T5, T8, T9, T10b (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference draws the away glyph in every combination, including self; Kuluu keeps '?'.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: GM glyph by visible GM level (T6a level 7, T6b level 3)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T6a, T6b (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Reference draws a grey sphere at level 7 (name pink) and a blue sphere at level 3; Kuluu keeps '?'.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "hud",
+   "scenario": "Target window header icon: placement relative to the name",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json D6 across states (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
+   "reason": "Both put the icon top-right above the name; Kuluu sits slightly right and higher. Same grouping and order, so the offset is inside the 0.9 tolerance (scored matched, not intentional).",
+   "identity": "november"
+  }
+ ]
+}

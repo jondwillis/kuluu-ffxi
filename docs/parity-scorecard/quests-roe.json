@@ -1,0 +1,309 @@
+{
+ "rows": [
+  {
+   "family": "quests-roe",
+   "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference quest window groups Current and Completed above its Records of Eminence block. Kuluu cannot open that window from Quests.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests > Current list for the home area",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "Current opens the home-region quest list in the reference. Kuluu's disabled Quests entry prevents access to the list.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests > Completed list for the home area",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "Completed opens the home-region completed quest list in the reference. Kuluu's disabled Quests entry prevents access to that history.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence > Current list with count",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference showed Current 0/30 and No current objectives, then 1/30 after acceptance. The Kuluu Quests entry was disabled in this trial.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence > Objective List categories down to objectives",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference opened Tutorial > Basics > First Step Forward. The Kuluu Quests entry was disabled.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail text, requirement and rewards",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference showed the objective name, description, requirement 0/1, non-repeatable status and rewards. The disabled Quests entry prevented reaching this detail in Kuluu.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Set objective prompt, default Yes, chat line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference focused Yes on Set objective?, reported acceptance and incremented Current. The Kuluu Quests entry was disabled.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Remove objective prompt, default No",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference focused No on Remove objective? and removed the objective when Yes was selected. Kuluu could not reach the list from its disabled Quests entry.",
+   "identity": "october"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: nation mission list, current mission and detail text",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Missions (page 2 > Missions > Nations): box 'Missions' with arrows and nation title 'San d'Oria', 'Current:' list ('Smash the Orcish Scouts' after !addmission 0 0, else 'No current missions.'), 'Completed:' list; Enter shows 'Mission Orders: Hunt Orcs lurking outside San d'Oria and bring back one of their axes.'; Right pages to 'Bastok' ('Not allowed under current allegiance.'). Kuluu Missions row is dim, no window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md (E17), g5/notes.md (journal); artifacts/survey-f643/craft/observer-journal-completed{,-detail}.png and observer-effective-settings.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata’s summary. Kuluu’s Quests entry was dimmed in the paired journal trial."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: expansion selector and journal arrow paging",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference mission categories after Nations: Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons (menu 'missionm'); paging with Left/Right arrows; titles seen: Rise of the Zilart, Chains of Promathia, Treasures of Aht Urhgan, Wings of the Goddess, Seekers of Adoulin, Rhapsodies of Vana'diel. Kuluu has no Missions window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Zilart ('No current missions.'), Promathia (Current 'Ancient Flames Beckon', Completed same), Aht Urhgan ('Land of Sacred Serpents'), Altana/Wings of the Goddess ('Cavernous Maws') lists read from the trial characters mission log; Kuluu has no Missions window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Quests region pages by Right: San d'Oria, Bastok, Windurst, Jeuno, Other Areas, Outlands, Aht Urhgan, Crystal War, Abyssea (A Journey Begins), Adoulin, Coalition (Current Assignments); detail text per quest as for A Sentry's Peril. Kuluu has no Quests window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: limited-time record notice at login",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference names the record in 'You have undertaken the limited-time Records of Eminence challenge'; Kuluu prints 'the timed record 0.'"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed record cleared line after completion",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.21",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1 chat_log seq 13-18, n3/events.jsonl)",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: completion line for a timed record",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu omits 'You have completed the following Records of Eminence objective' line."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed record in the Current list of the Quests window",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/m6.png)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Quests row is dim; the reference lists Vanquish Undead 0/20 with a bar."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Namonutice fame level 9 dialogue resolves the player-gender alternative",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/ | corroborated by docs/yxn4-41-gender-retrial-observations-20261202.json (survey-e1c4-zz68, Kuluu f07cd481, artifacts/zz68/)",
+   "identity": "november",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Conquest tally and regional control change lines after a staged weekly update: text",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.12",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Conquest'; frames artifacts/survey-8409-n/{ref,kul}/t00-cq2.png..t03-control-back.png",
+   "identity": "november",
+   "reason": "Same tally and control-change wording and order; colour and indent are the existing byma row.",
+   "reason_class": null
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: repeatable record claims print sparks, limit points and the repeat line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.21",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Records of Eminence'; frames artifacts/survey-8409-n/{ref,kul}/u00-roe1.png, u01-roe2.png",
+   "identity": "november",
+   "reason": "Record 12 twice: first-time bonus 3000 sparks (total 3000), then 1000 (total 4000), 5000 limit points and 'This objective may be repeated, and can be cancelled from the menu.' in both.",
+   "reason_class": null
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: repeatable record completion line names the objective",
+   "status": "missing",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Records of Eminence'; frames artifacts/survey-8409-n/{ref,kul}/u01-roe2.png; kpeer/events.jsonl has 0 matches",
+   "identity": "november",
+   "reason": "Reference prints 'You have completed the following Records of Eminence objective: Vanquish Multiple Enemies I.' on each claim; Kuluu drops it.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: a full bag blocks the bonus item and prints the unable-to-receive line",
+   "status": "different",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case roe-blocked-reward",
+   "reason": "Reference prints 'Unable to receive special bonus. Make room in your inventory and receive your reward from the Records of Eminence menu.' when the reward item does not fit; Kuluu printed no line in the same trigger. Bag fullness on the Kuluu side was approximate. Re-trial with an exactly full Kuluu bag (Kuluu staging used bag 55 holding 56 items).",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-0x8c.5"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: first completion with an item reward prints the special-bonus line naming the item",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case roe-blocked-reward",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.21"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests > Vana'Bout objective list with progress bars",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.4.4",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout (reference frames q1-r..q15-r) | docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (survey-f8a8-w103 2026-12-03): list repeated with orb icons and bars 1/3 and 6/1000; Kuluu missing",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the Vana'Bout objective list with progress bars. Kuluu Quests prints 'This command is not available yet.' Missing feature. zz67: reference lists slots 43-62 in a top-left window with 7 visible rows, a progress bar and count per row and state colours; Kuluu has no Quests window."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout objective detail with progress and the select-and-hold removal prompt",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (survey-f8a8-w103 2026-12-03): with fixtures 0x110 and 0x111 slots 43-62 the reference slot 43 detail shows 1/3, 1000 Spa. 5000 EXP and (Not Repeatable); the hold prompt starts on No and an early release resets the gauge. Kuluu has no Quests window.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows detail text, 1/3 progress and 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' Kuluu has no RoE window. c2s 0x10D not captured."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens Quests with Plaudits 789, Sparks 1234, Deeds 56, Unity Accolades 0, Number Completed 0; Kuluu prints 'This command is not available yet.'"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.4.3",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout; frames ref/m1-r..m4-r",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens Quests with the cursor on Current even with Vana'Bout enabled (contradicts the static prediction); Kuluu has no Quests window."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Current shows 1/30 and 'Unlocking Alter Ego Points' with a 0/1 bar. Kuluu Quests prints 'This command is not available yet.'"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.4.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens no Remove prompt for VBD rows, while slot 43 offers it. Kuluu has no Quests window."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Status page 2 > Quests with Vana'Bout 0x110/0x111 injects: Quests window with Current, Completed and the Records of Eminence block (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/v1_q_ref.png v1_k_kul.png v1_inj_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens quest00 with Current/Completed and a Records of Eminence block (Current 0/30, Objective List, Vana'Bout row dim before the inject, Plaudits, Sparks, Unity Accolades, Deeds, Number Completed). Kuluu's Quests row shows 'This command is not available yet.' and opens no window."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.4",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t2 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Quests page 2 > Vana'Bout > slot 43 detail > Remove > Yes, hold Enter about 2.5 s (gauge 46 percent at about 1.2 s) sends 8-byte c2s 0x10D 0d058a01 ab0b0000; the -removed-slot43 inject drops that row. Kuluu Quests opens no window and sends no 0x10D."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "rows": [
+  {
+   "family": "housing",
+   "scenario": "Mog House 2F to 1F return after rotating the camera to profile: settled rear view",
+   "status": "matched",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/e04-1f-b.png; artifacts/survey-c8a2/wy/kuluu/j02-1f-b.png",
+   "reason": "Both settle behind the actor facing the fireplace after leaving a profile view on 2F; Kuluu chase_yaw reset from -1.716 to -6.283. Settled framing only, not timing or numeric reference yaw.",
+   "identity": "november"
+  },
+  {
+   "family": "housing",
+   "scenario": "Mog House 1F to 2F arrival after rotating the camera to profile",
+   "status": "different",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): 1F to 2F reset to behind in both clients this run; the c8a2 Kuluu profile retention did not reproduce. Kept different pending a re-check on .24.13.1.",
+   "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle). Survey-aabd-w2 did not reproduce Kuluu profile retention on 1F to 2F; saw rear view and a silently dropped zone change chat line. Static 2026-12-01 (survey-e1c4-xq): the reference resets the camera behind the actor's facing on every zone-in (0x10084210 called unconditionally from the player spawn). Kuluu's reset_interaction_flags_on_zone_change (kuluu/src/view_native/input.rs) reads the heading before the zone-in heading lands (yaw_for_heading(0) = -1.571), so the result depends on timing.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.13.1"
+  }
+ ]
+}

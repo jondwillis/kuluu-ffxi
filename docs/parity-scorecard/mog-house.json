@@ -1,0 +1,931 @@
+{
+ "rows": [
+  {
+   "family": "mog-house",
+   "scenario": "Mog House menu: rows and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House row refused in another person's house",
+   "status": "different",
+   "bead": "kuluu-next-q9fn",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "reason_class": "needs-fix",
+   "reason": "In another person's Mog House the reference dims the Mog House row with help 'You cannot open the Mog House menu while in another person's Mog House.'; Kuluu opens the menu.",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Delivery Box chooser rows",
+   "status": "different",
+   "bead": "kuluu-next-smjg.3",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Delivery Box is a two-row menu (Receive, Send) with help 'Delivery Box | Receive items.'; Kuluu shows a dialog 'Use the delivery system.' with an extra Cancel row and an empty help bar.",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Delivery Box Receive window layout",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs chooser and job grid",
+   "status": "different",
+   "bead": "kuluu-next-smjg.4",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Change Jobs is a Main Job / Support Job menu and a two-column grid of 22 slots with 'L.n' and '???'; Kuluu shows a dialog with Main Job and Cancel, then a three-row list ('Monk Lv.2 (main)').",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Job change result: job, equipment, HP",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Job change effect and Moogle line",
+   "status": "different",
+   "bead": "kuluu-next-smjg.4",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the Moogle greeting when the chooser opens. After an accepted job change it shows a light pillar and returns to the chooser. Kuluu omitted the greeting and returned to Commands; the effect was absent in the sampled frame. Timing needs measurement.",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening chooser",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout mode and menu",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Open Mog and Close Mog toggle",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Escape returns one level in Mog House windows",
+   "status": "different",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Escape returns one level (Mog Safe to Storage chooser to Mog House menu); Kuluu's first Escape returns to Commands and the second to the world.",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Log, compass and clock visible with Mog House menus",
+   "status": "different",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the chat log, compass and clock visible with Mog House menus open; Kuluu hides all three and the log is empty after the menu closes.",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 1F area line on login to owner-staged room",
+   "status": "missing",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "reason_class": "needs-fix",
+   "reason": "On login to the owner-staged Northern San d’Oria Mog House, the reference printed '=== Area: Mog House 1F ===' and Kuluu did not. This is distinct from the later matched Southern San d’Oria town-door entry.",
+   "identity": "october"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Item move to Mog Safe and back",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.1",
+   "evidence": "Survey trials ref-sh41 and nat-sh41, 2026-11-13, November build, own Mog Houses; sheets safe and safe2. The move works in both; the route and view differ (kuluu-next-f6s0.24.1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference moves items in a two-pane Mog Safe view (safe slots left, inventory right); Kuluu uses its one-pane Items view on a 'Safe' tab.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Moogle menu rows with 2F unlocked (Open Mog, Remodel present)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Remodel: row enabled, style list, confirm and result line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.6",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
+   "reason_class": "needs-fix",
+   "reason": "With the same second-floor unlocks, the reference enables Remodel, lists house styles and confirms a choice. Kuluu keeps Remodel dim.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: Tab reaches the door from the room centre",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
+   "reason_class": "needs-fix",
+   "reason": "Reference Tab from the room centre reaches the door ('Door: / Back to Town'); Kuluu's Tab cycles only the Moogle.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: two-level destination list with exit quests done",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
+   "reason_class": "needs-fix",
+   "reason": "With exit quests done the reference opens a two-level destination list ('Which area do you want to exit to?'); Kuluu could not reach the door by Tab and offers a different 'Where to?' list.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "2F unlock cutscene Moogle lines (ten lines) after the three Mog House quest flags",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mh14.png",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "2F unlock cutscene camera framing (Moogle in view, orbit to player)",
+   "status": "different",
+   "bead": "kuluu-next-smjg.7",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mh0.png, pairs/mh7.png, pairs/mh11.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu camera points at the fireplace or floor with the Moogle out of frame; a stray yellow disc is drawn. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F room and the Change floors action",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Camera framing on return from Mog House 2F to 1F",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.13",
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png, 2026-11-14, Kuluu 27a2f450806fcb38; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): off-axis 2F to 1F arrival framing matched (behind, offset 0) but pre-transition poses were unmatched; row not changed.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The paired arrival frames show the reference from behind with the fireplace ahead. Kuluu shows the player in profile with the side wall ahead. The reference still shows Downloading data; compare settled frames and measure yaw before attributing the difference to a reset rule. Survey-aabd-w2: 2F to 1F early window matched; difference stays until a full paired return."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh4-crop.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prompt 'Where to?', extra top-level 'Mog Garden.' row, three-row scroll, no help bar, cursor kept on the last row"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Area line on floor change: '=== Area: Mog House 2F ===' and '=== Area: Mog House 1F ==='",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.7",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh14.png (reference); artifacts/f6s0.24.7-c7a1/t5/events.jsonl, g2.png, g1.png (Kuluu e85bd0d8)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-23 after e85bd0d8: going upstairs prints '=== Area: Mog House 2F ===' and back down '=== Area: Mog House 1F ===', as in the reference."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Area line on login inside the Mog House 1F",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh0.png",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Area line on Mog House entry from town ('=== Area: Mog House 1F ===')",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.7",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/mh2.png (reference); artifacts/f6s0.24.7-c7a1/t5/mh.png, events.jsonl (Kuluu e85bd0d8)",
+   "identity": "november",
+   "reason": "Re-trial 2026-11-23 after e85bd0d8: entering from Southern San d'Oria prints '=== Area: Mog House 1F ===', as in the reference."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House first-talk cutscene",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.48",
+   "evidence": "artifacts/mhcs-f6s0.18.48/ref1 (s01-s09); artifacts/mhcs-f6s0.18.48/c7a2mog/t2 (k01-k09); docs/event-mog-house-first-talk-observations.json",
+   "reason": "Kuluu 7b77fce2 paired step by step with ref1: steps 1-9 show the same subjects and framing (two-shot scale, step 7 low shot without head or own nameplate, step 9 Moogle close-up), no placeholder sphere, no ring, Target box or compass during the event, Mog menu after the last line. Remaining small differences have their own rows or Beads: item-name casing (yxn4.25), hearth flame (kuluu-next-fk50.16), taller log window.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Items list as a visitor in another Mog House: one list, no container tabs",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.101",
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png. Re-trial 2026-12-01 (implement-cf72): Kuluu ad7922e2 sha256 efca03bd, game 30261102_0, baseline, Surveynat staged as visitor (moghouse 9, zone 230, restored); artifacts/w31-items-20261201/w31-h.png, w31-i.png against ref-sh37/mh4.png.",
+   "reason": "As a visitor both show one Items list with no container tabs and no second pane; Kuluu's Item box offers Use and Drop as the reference does (zdd.37).",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Item Options box rows: Sort, Auto, Manual, Recycle Bin",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; ref-sh37 mh9 and sheet mh10c",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: clock line without a map position",
+   "status": "different",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q4; the Moogle nameplate shows in both as owner",
+   "reason_class": "needs-fix",
+   "reason": "In the Mog House the reference clock line has no map position; Kuluu prints '(I-8)' after the clock.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Main menu > Mog House list rows and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q4",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage: container list of 15 rows with dim states",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.1",
+   "evidence": "November ref-sh40/nat-sh39, Kuluu ff679b40, own Mog House, pair q5 (kuluu-next-f6s0.24.1). Earlier ref-q2/nat-q1 captures and chooser help in kuluu-next-smjg.1.",
+   "reason_class": "needs-fix",
+   "reason": "Reference Storage opens a menu list of 15 containers with dim states and help text; Kuluu opens a dialog box with three rows (Mog Safe, Mog Safe 2, Mog Case).",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Safe: two-pane view, Options rows and Moogle line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.1",
+   "evidence": "November ref-sh40 and nat-sh39, Kuluu ff679b40, own Mog House, pair q6. October ref-q2 and nat-q1, pair q06-storage-enter.png, corroborate the presentation.",
+   "reason_class": "needs-fix",
+   "reason": "Reference Mog Safe is a two-pane view titled 'Mog Safe 0/50' with Options 'Sort: Auto, Manual, Switch' and the line 'Moogle : I'll look after your items, kupo!'; Kuluu opens a one-pane Items tab with Auto, Manual, Recycle Bin.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor: Mog House row refused in another person's Mog House",
+   "status": "different",
+   "bead": "kuluu-next-q9fn",
+   "evidence": "Survey trials ref-sh38 and nat-sh38, 2026-11-13; pair n5 (kuluu-next-zdd.37); reconfirmed with a real visit through Open Mog and the visit NPC: docs/social-visitor-lsbreak-paired-observations-20261201.json A1 A2, ref V7-V9, kuluu X5k X6k; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 minimal-ui 30 FPS baseline menus; chars Surveyref/Surveynat, Southern San d'Oria, xi-trial, 2026-12-01, survey-485f-w24; frames under artifacts/survey-485f/w24/",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the Mog House row dim and Enter opens nothing and prints no line for a visitor (earlier trial recorded help 'You cannot open the Mog House menu while in another person's Mog House.'); Kuluu draws the row normally with help '- : page' and opens the full owner menu (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel). 2026-12-01 survey-e1c4-xl (artifacts/survey-e1c4-xl/): reference row dim with help 'You cannot open the Mog House menu while in another person's Mog House.'; Kuluu row not dim, opens the full Mog Menu (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel), and Layout opens the Mog Layout menu for a visitor.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: Main/Support menu and Moogle line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Change Jobs opens a 'Main Job' / 'Support Job' menu with help and prints 'Moogle : Chaaange...job! Kupopopooo!'; Kuluu shows a dialog box with 'Main Job' and 'Cancel', no Moogle line and a hidden log.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: two-column job grid with levels and ??? cells",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Main Job is a two-column grid of 22 cells with levels ('Warrior L.2') and '???' for locked jobs; Kuluu shows a one-column list of unlocked jobs only ('Warrior Lv.2').",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Delivery Box: Receive/Send menu and help",
+   "status": "different",
+   "bead": "kuluu-next-smjg.3",
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r1 (kuluu-next-f6s0.24.2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Delivery Box is a menu 'Receive', 'Send' with help 'Receive items.'; Kuluu shows a dialog box 'Use the delivery system.' with Receive, Send and an extra Cancel row.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Gardening: opens the Mog Safe / Mog Safe 2 chooser",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r3",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Layout: menu rows, help and Moogle line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Layout: camera height and hidden compass",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4 (kuluu-next-f6s0.24.2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Layout camera is lower with strong perspective and the compass is hidden; Kuluu's camera is higher and flatter and the compass stays visible.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Open Mog / Close Mog toggle: row text, help and dim Layout row",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-c",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: main job change result (job, HP/MP)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g, m45-i",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: support job change result",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m48-e",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g",
+   "reason_class": "needs-fix",
+   "reason": "After a successful job change the reference hides the player, shows bubbles and animates the Moogle for about three seconds. Kuluu changes jobs without that presentation.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: menu stays open on Main Job / Support Job after a change",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-i; Kuluu closes every menu",
+   "reason_class": "needs-fix",
+   "reason": "After a job change the reference returns to the Main Job / Support Job menu with the cursor kept; Kuluu closes every menu.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: locked Support Job shown as a dim row",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-e; Kuluu omits the row",
+   "reason_class": "needs-fix",
+   "reason": "With the support job locked the reference shows a dim 'Support Job' row that refuses Enter; Kuluu omits the row.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: Support Job grid",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m48-c2; Kuluu one-column list",
+   "reason_class": "needs-fix",
+   "reason": "Reference Support Job grid is the same 22-cell grid with the main job level in yellow; Kuluu lists one column under 'Select a support job.' and appends '(main)' to the current job.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: storage chooser Mog Safe / Mog Safe 2 and help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-c",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: furnishing list with count, help and item detail",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-d",
+   "reason_class": "needs-fix",
+   "reason": "Mog Safe opened a furnishing-only list with count, help and a detail card in the reference. Enter did nothing in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: placement grid, translucent preview and scrolling camera",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-e, m46-g",
+   "reason_class": "needs-fix",
+   "reason": "Selecting a furnishing opened a blue placement grid with a movable translucent model in the reference. Kuluu could not open the furnishing picker.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: place furniture with Enter; stored placement",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-p.png",
+   "reason_class": "needs-fix",
+   "reason": "Enter on a free reference cell placed the furnishing and its position survived re-entry. The Kuluu layout menu could not start placement.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: placed-item menu Rearrange / Remove / Layout / Remove All",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-q.png",
+   "reason_class": "needs-fix",
+   "reason": "Selecting the placed bed opened four actions in the reference. Kuluu lacked the corresponding selection and action list.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed furniture drawn in the room",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.furniture_visibility; ref room1.png; kuluu o1.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "Owner view: Kuluu draws the placed Orchestrion and Birch tree at the same room positions as the reference. The tree base is a dark slab in Kuluu and a light slab in the reference. Visitor view differs (kuluu-next-db1t). Placing furniture in Kuluu Layout is still missing (separate rows).",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view: no target box or ring for the Moogle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-b",
+   "reason_class": "needs-fix",
+   "reason": "Reference Layout view shows no target box or ring for the Moogle; Kuluu keeps both.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: flowerpot list, close pot camera and Moogle line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-d",
+   "reason_class": "needs-fix",
+   "reason": "Selecting Mog Safe under Gardening in the reference lists placed flowerpots, moves the camera to the pot and prints the Moogle's instruction. Kuluu opens no pot list.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: pot menu Examine / Plant Seeds / Exit and Examine line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m47-f.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference pot menu offers Examine, Plant Seeds and Exit. Examining an empty pot produces the Moogle's empty-pot line. Kuluu stops before the pot menu.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: seed list from the selected Mog Safe",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-h, m48-g",
+   "reason_class": "needs-fix",
+   "reason": "The reference Plant Seeds branch lists seeds from the selected Mog Safe and excludes inventory seeds. Kuluu stops before the seed picker.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Sow seeds? confirm with default No",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh48/m48-i.png",
+   "reason_class": "needs-fix",
+   "reason": "Selecting Herb Seeds opens 'Sow seeds?' with No focused in the reference. Kuluu cannot reach the planting confirmation.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: plant result line and Examine lines after sowing",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh48/m48-k.png, m48-l.png",
+   "reason_class": "needs-fix",
+   "reason": "After confirmation the reference prints the planting result. Examine identifies the planted seeds. Kuluu cannot reach either state through Gardening.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: target name lines and no HP bar",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k",
+   "reason_class": "needs-fix",
+   "reason": "Reference target box shows two lines 'Door:' / 'Back to Town' and no HP bar; Kuluu names the door 'Door: To Town' and shows an HP bar.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: 'Heading outside, kupo?' Yes / No confirm",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k; Kuluu shows a 'Where to?' list",
+   "reason_class": "needs-fix",
+   "reason": "Reference Enter on the door opens 'Moogle: Heading outside, kupo?' Yes / No with the cursor on No; Kuluu opens a 'Where to?' list with 'Stay in your room.', 'Area you entered from.', 'Mog Garden.'.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: zone to the area entered from",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-n; same position M-5",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Rent-a-Room Moogle lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/q03-rentaroom.png",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Moghancement line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints Obtained key item: Moghancement: Light. on leaving Layout after placing furniture. Kuluu opens Layout but its earlier furnishing picker was unavailable; the subsequent line needs a paired replay.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Place a mannequin through Mog House Layout",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md lines 58–64 and ref2/me11.png, ref2/mg15.png. Room-entry control in pairs/mh2.png.",
+   "reason_class": "needs-fix",
+   "reason": "The reference placed a Hume male mannequin through Mog Safe in Layout. Mannequin placement was not paired; Kuluu opens Layout, but the earlier furnishing picker was unavailable. The separate room-entry captures address furniture rendering.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: access refusal without a lease",
+   "status": "matched",
+   "bead": "kuluu-next-smjg.8",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/lk1.png; artifacts/parity-survey-61fc/g6/r6/ml1.png",
+   "identity": "november",
+   "reason": "Mog House > Storage lists Mog Locker; without a lease it opens Locker 0/0 empty window with the pink refusal line. Residual chrome (blank help bar, first-row cursor) tracked in kuluu-next-smjg.11."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: Locker bag with a staged lease opens as an empty 30-slot window",
+   "status": "matched",
+   "bead": "kuluu-next-smjg.8",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/lk4.png; artifacts/parity-survey-61fc/g8/r6/k12.png",
+   "identity": "november",
+   "reason": "With a valid lease var and locker size 30 the Locker opens as empty 0/30 with only the refusal line, as the reference (trial server refuses even with a lease). Residual chrome in kuluu-next-smjg.11. Storage chooser rows differ (Kuluu shows 3 rows) under kuluu-next-smjg.1."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: access with an unlocked lease and lease expiry",
+   "status": "matched",
+   "bead": "kuluu-next-smjg.9",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/mg7.png ex1.png; artifacts/parity-survey-61fc/g8/notes.md",
+   "identity": "november",
+   "reason": "Moogle lines match the reference text: valid until 2028/10/15 17:44:34, kupo; expired line with an Imperial bronze piece as green item span and article."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Feed Crystal list, 'Nourish the plant with this crystal?' and the fed line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c14-feed.png..c17-fed.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "identity": "november",
+   "reason": "Reference feeds a fire crystal ('Your moogle uses the fire crystal on the plant.') and drops Feed Crystal from the menu; Kuluu opens no flowerpot.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Examine growth stage lines (struggling, doing well, ready to be picked, dried)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c07-examine.png, c18-examine-fed.png, c20-mature.png, d15-driedmenu.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "identity": "november",
+   "reason": "Reference Examine prints the seed and stage lines and the STG item card; Kuluu opens no flowerpot.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c20-mature.png, c21-harvest.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "identity": "november",
+   "reason": "Reference offers Harvest at maturity with the empty-pot warning and Yes/No; result lines unobserved (map crash). Kuluu opens no flowerpot.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Dry Flowers confirm, dried line and reduced pot menu",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/d13-dry.png..d15-driedmenu.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "identity": "november",
+   "reason": "Reference 'Dry out this plant?' then 'Your moogle dries the plant in the brass flowerpot.' and menu Examine / Empty Pot / Exit; Kuluu opens no flowerpot.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Empty Pot confirm and return to Plant Seeds",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/d16-empty.png, d17-emptied.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "identity": "november",
+   "reason": "Reference 'Throw this away?' Yes empties the pot and shows Examine / Plant Seeds / Exit; Kuluu opens no flowerpot.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Placed mannequin menu Equip / Rearrange / Remove / Layout / Remove All and the Equip slot grid",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Mannequin'; frames artifacts/survey-8409-n/ref/f09-mqplaced.png..f12-mqbody.png; kul/f05-list.png, f06-list.png",
+   "identity": "november",
+   "reason": "Reference opens the mannequin menu and a Main/Sub/Range/Head/Body/Hands/Legs/Feet grid with Unequip All; Kuluu Layout has no furnishing list, so no mannequin can be placed.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Placed wall furnishing menu Rearrange / Remove / Layout / Remove All and the wall-plane Rearrange frame",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Furniture layout: rotate wall furnishing'; frames artifacts/survey-8409-n/ref/g05-clockplaced.png..g07-rearr.png",
+   "identity": "november",
+   "reason": "Reference wall clock menu has no rotate row and Rearrange draws a wall-plane frame; Kuluu cannot place furniture.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F door: Change floors returns to 1F",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Mog House return camera framing'; frames artifacts/survey-8409-n/ref/h11-2fdoormenu.png, h12-down-12.png; kul/h26-menu.png, h27-down-10.png",
+   "identity": "november",
+   "reason": "Reference returns to Mog House 1F. Kuluu's three-row 'Where to?' menu sent Change floors to Mog Garden with a server 'Error executing: stack index 2, expected string, received number' line.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle storage selector omits house-only Storage",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.18",
+   "identity": "november",
+   "evidence": "artifacts/survey-uncharted61/ref-storage.png; artifacts/survey-uncharted61/nomad/storage.png; kuluu-next-f6s0.24.17",
+   "reason_class": "needs-fix",
+   "reason": "Paired November actor-bound Mhaura trial: reference lists Mog Safe, Mog Safe 2, Mog Locker, Satchel, Sack, Case and Wardrobes 1–8. Kuluu inserts Storage between Mog Safe 2 and Mog Locker. Both select Mog Safe with the same help. The observed outside selector does not establish other Nomad menu branches."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle root service choices and focus wrap",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.19",
+   "identity": "november",
+   "evidence": "artifacts/survey-uncharted61b/ref-after-escape.png; artifacts/survey-uncharted61b/ref-root-down1.png; artifacts/survey-uncharted61b/ref-root-down6.png; artifacts/survey-uncharted61b/nomad/root.png; kuluu-next-f6s0.24.17",
+   "reason_class": "needs-fix",
+   "reason": "Paired November actor-bound Mhaura trial: reference root cycles Storage, Delivery Box and Change Jobs twice across six Down presses. Kuluu also shows Gardening, Layout, Open Mog and Remodel. This is scoped to the observed Nomad fixture; own-house services remain separate."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Patio: open eligible remodel selection",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.6",
+   "identity": "november",
+   "evidence": "artifacts/survey-8409-n/ref/h00-remodel.png; artifacts/survey-8409-n/ref/h01-patio.png; artifacts/survey-root-43/patio72/moogle.png; artifacts/survey-root-43/patio72/up.png; kuluu-next-f6s0.24.9",
+   "reason_class": "needs-fix",
+   "reason": "Stored November reference evidence shows an eligible Mog Patio selection and successful second-floor remodel. Fresh Kuluu baseline with second floor unlocked and Patio design document shows Remodel dim and cannot open the selection. The Kuluu confirmation and room result remain unobserved; use a normally granted plan for the post-fix re-trial."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin: dress a mannequin and its pose",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wr/ref/f01.png; artifacts/survey-c8a2/wr/ref/i02.png; docs/mog-house-storage-paired-observations-20261201.json case mannequin",
+   "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu Layout cannot place a mannequin, so no Equip flow exists. Dressed result and pose stay unobserved because LSB has no persistence path for them.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.3.2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wr/ref/b00.png; artifacts/survey-c8a2/wr/ref/rt_v.png; docs/mog-house-storage-paired-observations-20261201.json case wall-rotation",
+   "reason": "Reference wall Rearrange shows a wall-plane frame and 16 keyboard probes (plus 20 earlier) did not rotate the item; Kuluu cannot place a wall furnishing at all. Wall rotation is a resolved retail defect, so Kuluu must not add a rotation control unless the pinned reference shows one; placement first.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.3.2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wr/ref/r00.png; artifacts/survey-c8a2/wr/ref/r04.png; artifacts/survey-c8a2/wr/ref/w04.png; artifacts/survey-c8a2/wr/kuluu/x11.png",
+   "reason": "Reference with KI 3051 lists a fifth Mog Patio style, confirms with 'Make changes?', prints 'Your second floor has been successfully remodeled.' and the 2F becomes a brick room with grass and a flagstone path. Kuluu Remodel is not implemented (owner open); the Kuluu 2F result was not compared.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.6"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle storage: Enter on a stack of two opens the quantity step 'Set the number of items.'",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wr/ref/n03.png; artifacts/survey-c8a2/wr/ref/n04.png; artifacts/survey-c8a2/wr/kuluu/d04.png; artifacts/survey-c8a2/wr/kuluu/d06.png",
+   "reason": "Reference Mog Safe Enter on Herb Seeds x2 opens No. of Items 1/2 and moves the chosen count; Kuluu stays on the list and the server quantity stays 2. A Kuluu transfer input defect, not a Nomad-specific rule.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.1"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: a job unlocked by the server appears with its level on the next list open",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case job-unlock",
+   "identity": "november",
+   "bead": "kuluu-next-v3fs"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.8",
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json A2 and A1; ref V1-V5, kuluu W1k-W3k; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 minimal-ui 30 FPS baseline menus; chars Surveyref/Surveynat, Southern San d'Oria, xi-trial, 2026-12-01, survey-485f-w24; frames under artifacts/survey-485f/w24/",
+   "reason_class": "needs-fix",
+   "reason": "Reference Fulchia dialog lists Nothing in particular, Ask for an explanation, Visit the Mog House of a party member, then 'Whose Mog House will you visit?' with the open host. Kuluu with the reference host open (party flag 516) lists only the first two rows, so a visit needed a GM call.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json A1 A2, ref H5 H7 H8, kuluu A4k A5k D3k; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 minimal-ui 30 FPS baseline menus; chars Surveyref/Surveynat, Southern San d'Oria, xi-trial, 2026-12-01, survey-485f-w24; frames under artifacts/survey-485f/w24/",
+   "reason": "Both hosts show Open Mog, then Close Mog after Enter, with Layout dim while open; party flag of the host changed in the server table. Kuluu help text 'Close your Mog House to visitors.' was not compared with a reference frame.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor in another player's Open Mog sees the owner's placed furniture",
+   "status": "different",
+   "bead": "kuluu-next-db1t",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.furniture_visibility; ref v2_ref_b.png v3_ref.png; kuluu v1.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason_class": "needs-fix",
+   "reason": "A reference visitor sees the Kuluu owner's Orchestrion and tree. A Kuluu visitor sees an empty room in the reference owner's furnished house; the Kuluu owner of the same layout sees it. No design reason to hide the owner's furniture from visitors. One entry observed.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor exit door menu: Stay, 'Leave Mog House.', dimmed Change floors and Select an area",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.22",
+   "evidence": "docs/mog-house-visitor-door-paired-observations-20261202.json (survey-e1c4-zz39 dbfc8b78; xi-trial, pin 4cb22de, game 30261102_0, baseline; reference visitor menu from survey-485f-w24)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu visitor door is not Tab-targetable and opens the owner 'Where to?' list with Change floors enabled and no Stay row; the leave destination matches."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Host Close Mog expels the visitor to the outdoor point they entered from",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-visitor-door-paired-observations-20261202.json (survey-e1c4-zz39 dbfc8b78; xi-trial, pin 4cb22de, game 30261102_0, baseline; reference visitor menu from survey-485f-w24); reference host, Kuluu visitor; both at 157.579/163.164, party kept",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Open Mog: label flips to Close Mog with its help line and Layout dims",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Reference visitor enters a Kuluu host Open Mog House through Fulchia; host sees the visitor actor and nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Close Mog expels a reference visitor to beside Fulchia (157.579,163.164) with no extra line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor leaves through the door while the Kuluu host stays; host keeps Close Mog",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host leaves through the door: a reference visitor is expelled to beside Fulchia with only the area line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392)",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host types /logout in the Mog House: a reference visitor is expelled to beside Fulchia and the host leaves the party",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392) | re-paired docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case B2 (server logout 4.9 s, visitor at 157.579,163.164)",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Reference host leaves through the door: a Kuluu visitor is expelled to beside Fulchia with only the area line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392)",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Reference host types /logout in the Mog House: a Kuluu visitor is expelled beside Fulchia with only the area line and becomes party leader",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case B1",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Host /logout in the Mog House: reference prints no chat text or countdown; session ends in about 3-5 s",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case B2; frame artifacts/zz63/kuluu/lo1.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '/logout: requested (30s LeaveGame timer; movement or /logout off cancels)' in the Mog House; the reference prints nothing. Kuluu's logout status text treats the Mog House like the field (kuluu-next-vtci drops the native status lines)."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Open Mog: reference visitor sees the host's placed furniture (three Furniture entities, bed drawn)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-visit-speaker-panel-paired-observations-20261202.json A1",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host GM zone-out with a reference visitor inside: visitor expelled to beside Fulchia with only the area line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-visit-speaker-panel-paired-observations-20261202.json A2",
+   "identity": "november"
+  }
+ ]
+}

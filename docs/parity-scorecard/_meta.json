@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-obdg.1",
+ "method": "One row per player-visible behaviour. Goal (user, 2026-11-12): every feature of the game has a row, and every row is matched. matched means that a paired trial on the baseline profile shows the native behaviour is about 0.9 similar to the reference: same content, order, wording, states and outcomes, with about 0.1 of room for remastered presentation (owned vector art, scalable layout, higher resolution). It does not mean identical pixels. The printed ratio matched / in-scope rows is progress toward all rows matched; 0.9 is not a pass mark for that ratio. excluded rows are out of scope. coverage = non-matched in-scope rows that name an open Bead / non-matched in-scope rows. status is the observation; reason_class is the decision on a different or missing row: needs-fix (information, order, wording, states, emphasis, timing or behaviour differ, or a feature is absent), intentional (a deliberate departure beyond the tolerance, with an intent of remaster-presentation, port-addition or reference-defect and a reason that names who decided), or undecided (the recorded evidence or a human preference leaves the question open; the reason states it). Intentional rows count as settled with matched rows. A presentation-only difference inside the tolerance is scored matched with a reason that starts 'Within tolerance:'.",
+ "limits": [
+  "Seeded from one survey session; most rows rest on one trial.",
+  "Slash-command rows cover the no-argument outdoor case only; emote rows compare chat text, not motion.",
+  "Rows are not weighted by player frequency.",
+  "Reference chat text in the sweep lost a leading letter and a space to control-byte stripping; emote rows compare text with spaces removed.",
+  "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact.",
+  "Root-menu rows compare the first-level window only (rows, order, help text, placement); deeper branches are separate rows or unsurveyed.",
+  "The row set is not a complete feature list. Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal.",
+  "Rows scored on 2026-11-14 and 2026-11-15 by session survey-61fc (evidence under artifacts/parity-survey-61fc/) used reference pin 4cb22de with game 30261102_0 and four Kuluu binaries: 2b6df695 (commit f14efa8a, mostly on install 30261006_0), 61ce26fc, 27a2f450 and 27305347 (clones of implement-session builds that include uncommitted work). Each row's notes name its binary; a match is for that binary.",
+  "Muted reference trials before 2026-11-15 ran with no audio device (kuluu-next-zm81.2); audio rows rest on the instrumented reference root described in bd memory reference-audio-instrumented-root.",
+  "Some rows were observed on a private survey server with gated events enabled (bd memory survey-private-server); their evidence notes say so.",
+  "docs/feature-census-gaps.json tracks behaviours without a row and cases where an existing row covers only part of the scenario (kuluu-next-f6s0.44)."
+ ],
+ "identity": {
+  "reference_commit": "feca21f0",
+  "game": "30261006_0",
+  "reference_profile": "baseline",
+  "native_commit": "82ddb9c plus uncommitted HUD edits from another session",
+  "date": "2026-11-11",
+  "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
+ },
+ "identities": {
+  "october": {
+   "reference_commit": "feca21f0",
+   "game": "30261006_0"
+  },
+  "november": {
+   "reference_commit": "4cb22de",
+   "game": "30261102_0"
+  },
+  "november-instrumented-audio": {
+   "reference_commit": "4cb22de",
+   "game": "30261102_0",
+   "reference_app_sha256": "ab6b8cd72409654cbfebe09b56b33e5d71aba051e37e1c03c12e5f5eb0e007df",
+   "host_changes": "Null audio sink and sound logging; see g4 and w18 evidence notes."
+  },
+  "november-virtual-gamepad": {
+   "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_app_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+   "host_changes": "Virtual gamepad adapter with explicit bundled controller seed; see typed-input-gamepad-paired-observations.json."
+  },
+  "kuluu-only": {
+   "scope": "Kuluu observation or host contract with no reference capture cited."
+  },
+  "november-virtual-gamepad-34d136d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_app_sha256": "2f2139e713ed0a6a (prefix)",
+   "host_changes": "Virtual gamepad control commands (gamepad_attach, gamepad_axis, gamepad_detach) in /Volumes/Kuluu/src/xi-ref-vpad branch kuluu/virtual-gamepad-20261202 at 34d136d; baseline profile with --controller-trial-seed. See docs/lockon-analog-mixed-stick-paired-observations-20261202.json."
+  }
+ },
+ "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
+}

@@ -1,0 +1,831 @@
+{
+ "rows": [
+  {
+   "family": "craft",
+   "scenario": "Synthesis menu: Crystal Synthesis and History rows",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r03, kul k03",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: crystal list and eight-slot material window",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.6",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r04-r11, r54, kul k04-k11, k54",
+   "reason_class": "needs-fix",
+   "reason": "Rows, slots, OK/Cancel, dimming and help match. Kuluu has no quantity box for stacks (kuluu-next-zdd.23.5.5), lists items by server slot (kuluu-next-oh87), reopens the crystal list at the top, steps pages differently at the last page, draws no scrollbar and puts the crystal card under the list.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: OK with a valid recipe, result and skill lines",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.2",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
+   "reason_class": "needs-fix",
+   "reason": "Request, menu close and line order match: on success both clients print the skill line, then the product line, in one frame. Kuluu's skill line is still bright yellow and capitalised (kuluu-next-ynvc). Kuluu draws no crafter kneel or element effect (kuluu-next-zdd.23.5.2).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cast, wait and no-catch result line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f27-f32; both print \"You didn't catch anything.\"",
+   "identity": "november",
+   "reason": " | FI-C1 2026-12-02: scope is the chat lines only."
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: NPC trade window and result line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: point effect and tool prop during the motion",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws no dome at the point and a hatchet in the hand during the motion; Kuluu draws a large pale yellow half-dome and a thin vertical line instead of the tool.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: hint line item name and target release",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference hint reads 'Logging is possible here if you have a hatchet.' and then clears the target; Kuluu prints 'if you have  Hatchet.' and keeps the Target box.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing rod model and motions on the local caster",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.2",
+   "evidence": "artifacts/rtcraft/fish-self-sheet.png, artifacts/parity-survey-20261111/sheets/ff11_14.png, ff27_32.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadecheck (angler, Hume M, Willow Fishing Rod 17391 and Lugworm, ranged look 10) in Selbina zone 248 on the pier edge; fixtures restored from a before-snapshot (chars, equip, inventory, look, skills, vars). Reference half stored: pin 4cb22de, game 30261102_0, baseline (ref-sh22/23 pairs f10-f14, sheets ff11_14 and ff27_32). /fish: the rod appears in the angler's hands at the cast, stays upright while waiting, and bends in an arc during the fight, as in the reference frames; no rod outside fishing. Compared kinds and placement only; result-routine frames, rod removal timing and the shallow-water ripple were not compared, and the wait/fight HUD panel is tracked on the fishing HUD rows (kuluu-next-f6s0.29.3). Rod model and motions are within tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing rod model and motions on another player",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.2",
+   "evidence": "artifacts/rtcraft/fish-other-sheet.png, artifacts/parity-survey-20261111/sheets/ff27_32.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Observer Shadenative beside angler Shadecheck in Selbina zone 248 (same fixtures and restore as the local-caster row). Reference half stored: ref-sh22 sheet ff27_32 (observer sees the other fisher with rod raised, bent in the fight). Kuluu observer view: the other player holds the rod in a cast pose, then bends it in the fight, upright body, no tilted pose without a rod. Only cast and fight phases captured; result and removal timing not compared. Within tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing location acceptance by distance to water",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing wait state shows no panel",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "While waiting for a bite the reference showed the actor fishing without a panel. Kuluu added a waiting panel with key hints. | FI-C1 2026-12-02: the panel moved to FishingPresentationPlugin in 052d081b; re-trial with the f6s0.29.3 fix.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing bite: stamina gauge and direction cue presentation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
+   "reason_class": "needs-fix",
+   "reason": "Both clients reached a real bite. The reference placed the Fish stamina gauge and alternating silver direction cues over the actor. Kuluu showed Small Fish in a separate panel with a green gauge and key hints. The older reference capture also shows gold cues.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining through /item \"Pickaxe\" <t> on a point",
+   "status": "matched",
+   "evidence": "docs/item-named-command-retrial-20261130.json",
+   "reason": "Both resolve the owned item by name: the Pickaxe digs at the targeted point, and on self both print Unable to use item.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining point effect",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pair m2; Kuluu draws a pale blue sheet (kuluu-next-f6s0.29.1)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the mining point effect as a large pale blue sheet with sparkles; the reference frame shows no such shape.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Harvesting through /item \"Sickle\" <t> on a point",
+   "status": "matched",
+   "evidence": "Survey trials ref-sh24 (West Sarutabaruta Harvesting Point) ; Kuluu artifacts/item-harvest-mini-20261130/13-harvest.png, 17-a.png",
+   "reason": "Re-trial 2026-11-30 by mini-implement-6c30 (main b81287d2, baseline, 15 FPS, Lobbymithk with 5 Sickles, GM-staged at Harvesting Point 17248851): /target Harvesting Point then /item \"Sickle\" <t> began harvesting and printed 'You successfully harvest a clump of red moko grass!' (twice; items added), as the reference ref-sh24 accepted the named sickle.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Chocobo digging: 'You must wait longer to perform that action.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dg4.png",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Chocobo digging: 'You dig and you dig, but find nothing.'",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/rtcraft/dig-log-sheet.png, artifacts/rtcraft/g0.png, artifacts/parity-survey-61fc/w4/pairs/dg5.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative mounted (!chocobo) at La Theine Plateau -553 0 634 (zone 102) with 12 gysahl greens (inserted offline; fixtures restored from a before-snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (w4 dg4/dg5). Six /dig attempts print 'You dig and you dig, but find nothing.' (also in the log events as game_message, no zone-message placeholder) and 'You must wait longer to perform that action.' on a too-early attempt, in the same pink as the reference; a Pebble result also arrived. Text, order and colours match.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Mounted NPC talk refusal 'You cannot use that command while mounted.'",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints nothing.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Self placement at La Theine (-260, 340) while mounted",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.3",
+   "evidence": "artifacts/rtcraft/d1.png, d3.png, d5.png, g0.png, artifacts/parity-survey-61fc/w4/pairs/dg1.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative logged in at La Theine (-260, 7.5, 340) and (-553, 0, 634), mounted with !chocobo. Reference half stored: w4 dg1/dg2 plus the dd85 grounding replay (reference placement -260.45 340.51 height 3.64, stable 30 s). Kuluu draws terrain under the mount in every frame over about 40 s with no fall and no sky-only frame, and the compass reads E-4 at the reference spot. The numeric pose height was not read back in this trial; it rests on the kuluu-next-fk50.3 close evidence (within 0.04 yalm).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging point hint and tool presentation in the earlier trial",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "kuluu-next-f6s0.29.1 (ref-sh15/nat-sh15); artifacts/parity-survey-20261111/sheets/l2.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "In the earlier trial Kuluu drew a large pale dome, omitted the article in the hint ('if you have  Hatchet.') and drew no tool in the hand. A later paired quantity selector is recorded separately; it stopped before submission."
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining point",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "kuluu-next-f6s0.29.1 (ref-sh24/nat-sh24); artifacts/parity-survey-20261111/sheets/p4_7.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a large pale disc at the targeted point while the reference shows a small blue sparkle. The named tool request was accepted in the reference and rejected on an NPC target in Kuluu. The separate command-dispatch fix is tracked in kuluu-next-7m8.13.2."
+  },
+  {
+   "family": "craft",
+   "scenario": "Harvesting point hint and effect",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/hv1.png, artifacts/parity-survey-61fc/w4/pairs/hv2.png, artifacts/parity-survey-61fc/w4/pairs/hv3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu hint 'if you have  Sickle.' and a large green dome.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming kit purchase (Toh Zonikki dialogue and menu)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl2.png, artifacts/parity-survey-61fc/w4/pairs/cl3.png, artifacts/parity-survey-61fc/w4/pairs/cl4.png, artifacts/parity-survey-61fc/w4/pairs/cl5.png",
+   "reason": "Key item name colour tracked in kuluu-next-0x8c.1.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming point 'Dig here?' Yep/Nope menu and seashell line with a kit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl9.png, artifacts/parity-survey-61fc/w4/pairs/cl10.png",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming point line without a kit",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/rtcraft/j2.png, k1.png, artifacts/parity-survey-61fc/w4/pairs/cl8.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadecheck beside Clamming Point 16793991 (-307.8, -414.7) in Bibiki Bay zone 4 without the kit (fixtures restored). Reference half stored: w4 cl8. Talking to the point prints 'The area is littered with pieces of broken seashells.' in both clients. The compass grid reads C-14 in Kuluu against H-7 in the reference frame for the same point; that map-grid difference is a separate row and is not a clamming-line difference.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming dig result line ('You find a <item> and toss it into your bucket.')",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/rtcraft/k9.png, clam-log-sheet.png, artifacts/parity-survey-61fc/w4/pairs/cl11.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadecheck at the same point with Clamming Kit (!addkeyitem 511, [Clam]KitSize 50 and KitWeight 11 in char_vars; fixtures restored). Reference half stored: w4 cl9-cl11. 'Dig here? Yep. Nope.' menu at the lower left with the cursor on Yep, then 'You find a jacknife and toss it into your bucket.' with the item name in the item colour; no angler line. Same text, order and colour as the reference. The article before the item (kuluu-next-yxn4.19) shows as in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Commands > Synthesis entry (Crystal Synthesis / History)",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r03, kul k03",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Desynthesis (Lightning crystal + Bronze dagger) and its 'Synthesis failed. You lost the crystal you were using.' line",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5.8",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref h10.png vs kul kd7-result.png, kd5-result.png",
+   "reason": "Same 'Synthesis failed. You lost the crystal you were using.' line, then 'A bronze dagger was lost.' on a break and the first line only without one. The skill-line capitalisation is tracked in kuluu-next-zdd.23.5.3.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting skill-up line (\"<name>'s woodworking skill rises 0.1 points.\") and result line",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 6-7 and 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
+   "reason_class": "needs-fix",
+   "reason": "Order now matches: skill line before a success line (live, t3/n-1.png) and after a failure line (unit test a_failure_prints_before_a_later_line). Kuluu still draws the line bright yellow (255,255,51) with 'Woodworking'; the reference uses pale yellow (255,255,222) and 'woodworking' (kuluu-next-ynvc).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis refused: empty grid and wrong recipe lines",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r41/r45, kul k41/k45",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Open Crystal Synthesis while engaged",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5.8",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref c3-c7, d4-d7, e2 vs kul f4-f7, g1-g2",
+   "identity": "november",
+   "reason": "Main-menu Synthesis is lit while engaged; side menu, crystal list and window open and the request is accepted in both. Neither contextual menu has a Synthesis row. The result after an interruption is a separate row."
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: HQ result line and HQ flash",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.2",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws no synthesis effect, so the HQ flash is absent. A Kuluu HQ result was not reached (kuluu-next-zdd.23.5.8)."
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: break with material loss lines",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5.8",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref w11-result.png vs kul ka1-x-result.png",
+   "identity": "november",
+   "reason": "Both print the crystal-loss line then 'An ash log was lost.' in the same order."
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis animation: crystal colour by element and observer view",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.2",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref-anim.png, ref-obs.png, kul k20a",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference crafter kneels inside green bands, and the reference draws the same effect on the Kuluu crafter. Kuluu draws neither pose nor effect, and prints no observer result lines (kuluu-next-zdd.23.5.7)."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: line break, rod break and lost catch",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, /tmp output copied in nat-chatlog-b18.json, ref-chatlog-b18.json; pairs/f2.png",
+   "reason": "Selbina shallows, Willow rod + Little Worm, fishing skill 100, scripted /fish loop. Both print the same 'Your line breaks.', 'Your rod breaks.' (rod becomes broken rod in both) and 'You lost your catch.' lines. Monster catch was not hooked in 38 casts and stays unobserved; suggest a separate unverified row for it. Colours not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Superseded by the later paired trial on 2026-11-21 (row 'slash-commands: /fish with no argument, outdoors'): reference prints 'You cannot fish here.' in pink, Kuluu in yellow; current Kuluu still prints it as a system chat line (UI-C9 audit, docs/reference-citation-view-native-input-contracts.json). The 2026-11-15 matched result is not reproduced. Re-trial both rows together under f6s0.29.3."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: catch and release item wording",
+   "status": "matched",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, ref-chatlog-b18.json, nat-chatlog-b18.json; ref2 and nat2 identities (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging); Kuluu c4eb5aab artifacts/vvao-3cb8/v2/",
+   "reason": "Re-trial: catch, cannot-carry and release lines use the log name with its article ('a pair of rusty leggings', 'the rusty bucket'), single spaced, as the reference forms.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: monster catch",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "artifacts/parity-survey-e366t/b21 (mon-ref.log, mon2-nat.log, ref1/crab.png, nat1/nreel0.png)",
+   "reason": "Carpenters' Landing (zone 2, !pos -179.2 -1.2 -131.6), Composite Fishing Rod (17381) with Little Worm, fishing skill 100. Both clients: 'Something clamps onto your line ferociously!', 'You have a good feeling about this one!', Enter, then 'Surveyx caught a monster!' and a hostile mob (Triangle Crab in the reference, Clipper in Kuluu) spawns at the angler and attacks; both print battle lines. The Willow rod (small catches only) never yields it: 'terrible feeling' hooks end in 'You lost your catch. Whatever caught the hook was too large to catch with this rod.' Selbina has no fishing_mob rows, which is why the 38 earlier Selbina casts never hooked one. Colours not compared. Side difference: at the zone-in position Kuluu answered /fish with 'You cannot fish here.' where the reference allowed it; after walking about 3 units forward Kuluu cast normally (location check, kuluu-next-f6s0.29.3). | FI-C1 2026-12-02: scope is message order only; the spawned mob differed (Triangle Crab vs Clipper) and the Willow rod never hooked one.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: qualified proximity reminder message and continuation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.7",
+   "evidence": "docs/escutcheon-proximity-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both clients render the proximity reminder, progress question, two choices and selected continuation in order under the same qualified event replay. The natural quest route remains open."
+  },
+  {
+   "family": "craft",
+   "scenario": "Forced Escutcheon assignment replay names West Ronfaure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.7",
+   "evidence": "docs/escutcheon-proximity-observations-20261122.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "For the same replay event, the reference fills the destination with West Ronfaure. Kuluu leaves the area blank in the delivery assignment."
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild rank-up test: trade the test item and advance to Recruit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case rank-up; artifacts/survey-8409-j/cases/rankup-1, rankup-trade",
+   "identity": "november",
+   "reason": "Both show the test request, accept the Workbench trade and print 'You are now recognized as a recruit of the Carpenters' Guild.'; rank 0 to 1 in both."
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild points: contract, trade, points obtained and tally",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case guild-points; artifacts/survey-8409-j/cases/andreas-*, gp-*",
+   "identity": "november",
+   "reason": "Same contract menu and line, 'Obtained: 423 guild points.', tally 'You have 423 guild points accumulated.' and the same menu rows. The gender token difference is tracked in kuluu-next-yxn4.41."
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild image support: free support grants the imagery effect and icon",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.9",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case image-support; artifacts/survey-8409-j/cases/ramua-support, ramua-support-2",
+   "identity": "november",
+   "reason": "Both show the service menu, the support lines, 'Your woodworking skills went up ever so slightly.' and the status icon."
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild image support: advanced quote, decline, insufficient funds and paid support",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.9",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case image-support; artifacts/survey-8409-j/cases/uly-*",
+   "identity": "november",
+   "reason": "Same active-effect refusal, 30-gil quote menu, silent decline, insufficient-funds line and paid support line; gil 5000 to 4970 in both."
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild recipe advice: recipe list and required skill, crystal and materials",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.53",
+   "evidence": "docs/guild-recipe-tab-skirt-paired-observations-20261202.json",
+   "identity": "november",
+   "reason": "Orechiniel event 650 'Information on synthesis materials': reference prints the leather vest recipe lines; Kuluu stalls at unsupported op 0x8C sub 0 (offset 147) and cancels the event.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Low-skill synthesis rejection line and kept materials",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r39a, kul k39a",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging: hatchet break with an obtained item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case gathering; artifacts/survey-8409-j/cases/log3-go, log4-go",
+   "identity": "november",
+   "reason": "Both print 'You cut off a <log>, but your hatchet breaks in the process.' with green item names; the hatchet count falls by one."
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging Point relocation and reappearance after a successful cut",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case gathering; artifacts/survey-8409-j/cases/log-go1, log-reappear-t",
+   "identity": "november",
+   "reason": "After a successful cut (relocateRate 100) both clients drew and targeted the Logging Point at its new position after the respawn delay."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: ordinary fish catch line and inventory delta (Selbina, Sabiki Rig)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case fish-catch; artifacts/survey-8409-o/cases/fish/s1-*, cases/fishlog3/chat.json",
+   "identity": "november",
+   "reason": "Both print the hook and feeling lines, then '<name> caught 2 bastore sardines!' with the item highlighted, and add the sardines (x2) to inventory; both also show the other character's catch lines in order.",
+   "reason_class": null
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: bait kept on a catch and lost on a line break; lure kept on a catch",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case fish-bait-lure; docs/craft-commerce-paired-observations-20261128.json case fishing (reference line-break losses)",
+   "identity": "november",
+   "reason": "Reference and Kuluu keep Little Worm and Sabiki Rig counts on catches and drop the bait on each line break (reference 12->7 in the survey-8409-j run on the same pin and fixture; Kuluu 12->8); Kuluu removes the lure after 'Your line breaks.'",
+   "reason_class": null
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: skill level line uses the lower-case skill name",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case fish-skill-level-line; artifacts/survey-8409-o/cases/setskill/chat.json",
+   "identity": "november",
+   "reason": "Reference: \"Shadecheck's fishing skill reaches level 30.\" Kuluu: \"Shadenative's Fishing skill reaches level 30.\" (capitalised skill name). Same mechanism as ynvc's lower-case skill names.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis interrupted by an attack: interruption line only, no material-lost lines",
+   "status": "different",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref e2.png, ref/chatlog-engaged.json seq 161; kul g2.png, kul/synthesis-packets.log (0x06F result 14, broken=[16448])",
+   "reason": "The reference prints only 'Synthesis interrupted. You lost the crystal and materials you were using.' Kuluu then adds 'A bronze dagger was lost.' from the broken list.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.23.5.9"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing skill-up line",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wr/ref/sk1.png; artifacts/survey-c8a2/wr/kuluu/sk1.png; artifacts/survey-c8a2/wr/ref/chat-excerpts.txt",
+   "reason": "Reference (message 38 sent by GM, mode 129): \"Surveysevr's fishing skill rises 0.1 points.\" with a lower-case skill name; Kuluu prints \"Fishing skill rises\" capitalised. A natural skill-up was not reached in 25 casts. Same fix as the skill-level line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-ynvc"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish without bait or with non-bait ammo refuses before casting",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wr/ref/chat-excerpts.txt; artifacts/survey-c8a2/wr/kuluu/fb3.png; artifacts/survey-c8a2/wr/kuluu/fb4.png",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.29",
+   "reason": "Paired 2026-12-01; same lines, order and outcome in both clients."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish accepted at every heading (8 x 45 degrees) on a bank spot within water distance",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case A1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason": "Both clients accepted /fish at headings 0-224 at bank445; heading does not gate acceptance.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: location refusal ('You cannot fish here.') takes precedence over a missing rod or missing bait",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case A2, A3; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference on land (bank40) prints 'You cannot fish here.' (pink, mode 123) with no rod and with no bait; Kuluu prints the rod or bait refusal there because FishingGate checks gear before water. Kuluu rod/bait refusal text is pale yellow; reference is white (mode 142).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing bite gauge label when no hook-size message arrives (item hook)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case B1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference gauge title reads 'Fish' on item hooks; Kuluu panel reads 'Small Fish' (falls back to FishSize::Small). Chat lines for the item hook, lost catch and give up match.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the local character is drawn once with the rod raised",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.16",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case B2; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws two overlapping copies of the local body during the fight in 4 of 5 frames; reference draws one.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason": "Both clients: no fishing line, idle status 0 on arrival with no panel or gauge, recast accepted after return.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: GM zone change during the fight leaves no message, idle arrival and a working recast",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C2; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason": "Both clients: no give-up or lost-catch line, gauge/panel gone, idle on arrival, recast accepted.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /logout during the wait is refused ('You cannot use that command at this time.')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.86",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C3; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses (pink, mode 123) and fishing ends normally; Kuluu sends the logout and returns to character select about 8 s later.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: bite wait timer from the s2c 0x037 status-56 timer (9 s on xi-trial) to the fight response",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.3",
+   "evidence": "docs/fishing-paired-observations-20261202.json case T1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Fight response arrives 9.46-9.66 s after status 56 in the reference and 9.1-9.5 s in Kuluu (within 0.25 s). u16 width not separable: server timer stays under 256.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Enter or Esc during the bite wait ends the cast",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.4",
+   "evidence": "docs/fishing-paired-observations-20261202.json case W; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference ends the cast (status 62) 3.8 s after 56 for Enter at 1 s, and about 1.3 s after an Enter or Esc at 5 s. Kuluu ignores both and the wait runs to its normal end.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-paired-observations-20261202.json case F1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02; re-trial docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-warning-timeout (reference 29.95-30.61 s, Kuluu 30.04-30.29 s)",
+   "reason": "Reference 30.74 s to timeout message; Kuluu 30.1-30.7 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the 'You don't know how much longer' warning moment",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-warning-timeout; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known; earlier pair: docs/fishing-paired-observations-20261202.json case F2 (survey-fish1)",
+   "reason": "Re-trial with four reference samples: warning 22.95-23.57 s after the 0x115; Kuluu 23.08-23.45 s. The single 24.74 s reference sample of survey-fish1 was not repeated.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: give-up, line-break and lost-catch lines",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-paired-observations-20261202.json case F3; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Same strings for Esc, Enter and timeout in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-20261202.json case R1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference 3.2-4.3 s from status 62 to idle, Kuluu 3.6-4.0 s; the 3.25 s constant plus server turnaround stays inside 0.5 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-20261202.json case R1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference 5.31 s from status 60 to idle (two samples), Kuluu 3.50 s. Release follows the result motion, not a constant.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /logout during the fight is refused ('You cannot use that command at this time.')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.86",
+   "evidence": "docs/fishing-paired-observations-20261202.json case L1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference refuses with the mode-123 line and the fight continues; Kuluu logs out about 3 s later ('server logout state=1').",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: client killed during the wait or the fight arrives idle after relogin and casts again",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-paired-observations-20261202.json case D1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Both clients arrive in Selbina with status 0, no gauge, and /fish reaches status 56.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: player ground shadow includes the cast rod",
+   "status": "different",
+   "bead": "kuluu-next-7w8w",
+   "evidence": "docs/fishing-paired-observations-20261202.json case S1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference shadow shows the rod as a thin line while cast; Kuluu shadow omits it. Idle shadows match (no rod drawn).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: injected s2c 0x037 status 56 with timer 300 rearms the hook wait to about 300 s (u16 read)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.3",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/hook_ref_300.json, hook_ref_8.json, hook_nat_300.json, hook_nat_8.json.",
+   "reason_class": "needs-fix",
+   "reason": "Reference sent CheckHook (c2s 0x110) 310.6 s after the injected rearm with timer 300 and 8.65 s after timer 8. Kuluu ignored the injected rearm in both runs and the server reply came at about 13 to 14 s. FishingMachine::on_cast arms only from Casting or Idle, and fishing_timer is u8 in ffxi-proto decode status. Owner dwfc.2.3.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: natural customer-order Talk lines name the destination (fixture order 3581)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.7",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w6r_*.png (reference), kul_events.jsonl.",
+   "reason_class": "needs-fix",
+   "reason": "Both clients start event 3581 from Talk and show the same four lines. The reference ends the delivery line with 'Diadonour at the watch tower in West Ronfaure.'. Kuluu prints 'in .' with the zone name missing, as in the existing replay row. Owner f6s0.29.7.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: event 3581 query 'Everything okay?' and its two choices after the order lines (fixture order, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.8",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: wrapper reminder lines and away-from-customer delivery line (synthetic provider, mode 121)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.8",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored). Lines come from the overlay wrapper called directly; the synthesis hook did not fire.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: Records of Eminence placeholder names record 57 in the wrapper line (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored).",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints 'Records of Eminence: Total Successful Synthesis Attempts.'. Kuluu prints 'Records of Eminence: <record>.' with the record name unresolved. Owner 0x8c.5 (record name resolution)."
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: synthesis of the ordered item at the customer completes the order and prints the result and progress lines (synthetic provider, record 57)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.8",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w6-synthesis-at-customer; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; overlay f6s0.29.17, record 57 staged by place (f6s0.29.18)",
+   "reason": "Same wrapper, progress, result, reminder, delivery and observer synthesis lines on both clients; RoE name, skill name and cursor reset are scored on their own rows and Beads.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis request c2s 0x096 lists the materials in ascending item id whatever the grid order",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.10",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w6-synthesis-material-order; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends 635, 859, 4509 for every grid order; Kuluu sends grid order and the server refuses the recipe (result 3).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the fight gauge starts full from the 0x115 stamina (synthetic provider shim)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-fight-start; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known",
+   "reason": "Both clients receive stamina 1000, damage 200, heal 100, time 30 and start with a full gauge.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: a correct arrow press lowers fish stamina by the arrow damage and a wrong press raises it by the arrow heal (synthetic provider shim)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-arrow-scoring; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known",
+   "reason": "Reference gauge -25/26 px (about -200) and +10..13 px (about +100) per press; Kuluu fish_hp -200 and +100.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: arrows answer numpad 4 and 6 in the baseline keybinds; the arrow keys do not score",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-arrow-keys; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason": "Numpad 4/6 score and Left/Right arrow keys leave the gauge unchanged on both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: golden arrows double the damage of a correct press and quarter the heal of a wrong press at intuition 100 (synthetic provider shim)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-golden-arrows; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-golden-intuition100",
+   "reason": "Reference gold arrows -51 px (about -400) and +2..4 px (about +25); Kuluu golden arrows -400 and +25.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: client killed in the release phase (status 62) arrives idle after relogin and casts again",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case D2; reference side docs/fishing-paired-observations-20261202.json D1",
+   "reason": "Kuluu killed 1.2 s after status 62, relogin after the 15 min block: idle in Selbina, no gauge, /fish reaches status 56; the reference did the same.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a no-bite result (status 62), Tarutaru M",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main 6c3966f9 base, xi-trial Selbina bank, survey-5ef9-w73 2026-12-04 case R2",
+   "reason": "Reference 3.94 s mean (n=18), Kuluu 4.16 s mean (n=7).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-giveup; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04. Earlier: docs/fishing-paired-observations-survey-5ef9-w73-20261204.json case R2",
+   "reason": "Reference 3.87 s mean (3.70, 4.22, 3.70; n=3), Kuluu 3.57 s (3.59, 3.63, 3.50; n=3); 0.3 s apart at 0.04 s resolution. The w73 difference (0.74 s, n=3 vs 2) came from small samples and a coarser clock.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Tarutaru M",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04. Earlier: docs/fishing-paired-observations-survey-5ef9-w73-20261204.json case R2",
+   "reason": "Reference 5.00 s mean (5.26, 4.81, 4.94; n=3), Kuluu 3.63 s (3.57, 3.62, 3.70; n=3); 1.4 s apart at 0.04 s resolution. Kuluu releases after the same time as a status 62 result; the reference follows the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a fight timeout (status 62), Tarutaru M",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-timeout; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04",
+   "reason": "Reference 3.63 s mean (3.50, 3.61, 3.70, 3.69; n=4), Kuluu 3.63 s (3.64, 3.65, 3.59, 3.62; n=4). The w73 reference value of 4.51 s (n=2) is not reproduced.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Galka",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json cases Galka-nobite, -giveup, -timeout; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference means no-bite 3.74, give-up 3.61, timeout 3.66 s; Kuluu 3.69, 3.82, 3.76 s; all within 0.25 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Galka",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Galka-linebreak; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference 5.03 s (n=3), Kuluu 3.80 s (n=3). Same as Tarutaru M: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "rows": [
+  {
+   "family": "camera",
+   "scenario": "Camera framing in the Carpenters’ Landing reeds",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.1",
+   "evidence": "artifacts/parity-survey-20261111/pairs/f8.png and nat-sh23/z2b.png, z2c.png; ref-sh22/nat-sh23, 2026-11-13",
+   "reason_class": "needs-fix",
+   "reason": "In the reed sample Kuluu's camera sits inside or under the character model. The Fort Ghelsba wall sample shows similarly close framing in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera moves close when a wall is directly behind the character",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh44 and nat-sh44, 2026-11-13, November build, Fort Ghelsba; pair e1",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera heading after leaving the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.14",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png; earlier: artifacts/survey-housing54/ref-rotated.png; artifacts/survey-housing54/ref-exit-b.png; artifacts/survey-8409-q/housing54b/rotated.png; artifacts/survey-8409-q/housing54b/settled.png; kuluu-next-f6s0.24.14; artifacts/survey-housing55/ref-arrival.png; artifacts/survey-8409-q/housing55/arrival.png; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): fourth reproduction, numeric yaw: reference keeps the 2.74 rad camera-minus-heading offset across the exit; Kuluu resets to 0 (behind the actor).",
+   "reason_class": "needs-fix",
+   "reason": "Paired November Area you entered from and explicit Northern San d’Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row. Survey-aabd-w2 reproduced the exit-orientation difference a third time (reference retains profile, Kuluu resets to rear).",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera stays inside the room at a Mog House wall",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-h",
+   "reason_class": "needs-fix",
+   "reason": "At the south wall, the reference frame still showed the room interior and hid the character. Kuluu showed the reverse of the door and beams with no room interior visible.",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Down arrow pitches the camera",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-b",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Lift: chase camera kept during the ride",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l; Kuluu top-down",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the chase view during the lift ride; Kuluu's camera looks almost straight down at the bottom.",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Other-aspect FOV at 960x720, 1280x720 and 1680x720: vertical FOV and horizontal framing",
+   "status": "different",
+   "bead": "kuluu-next-fk50.90",
+   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ref*-* vs kul/kul*-*",
+   "reason_class": "needs-fix",
+   "reason": "Vertical FOV is 57.5 deg (focal 350) in both clients at all three sizes. The reference sets its aspect term to (4/3)/ratio, so its effective aspect is 0.948 x the window aspect; Kuluu uses the plain window aspect and frames about 5 percent wider horizontally. Kuluu must apply the 0.948 factor (shared with the Background Aspect Ratio level mapping, kuluu-next-vxne.6.1).",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera pulls in with its back to the Mog House door (zone geometry, history dependent)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.1",
+   "evidence": "docs/furniture-camera-collision-door-paired-observations-20261202.json door",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference horizontal eye distance near the door falls to 1.25-2.75 from a 3.0 base and varies with camera history (2.743 vs 2.305 at one spot); Kuluu keeps 4.0 at every yaw. Same zone-collision mechanism as the Mog House wall row."
+  }
+ ]
+}

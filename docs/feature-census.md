@@ -52,7 +52,11 @@ Run `python3 scripts/parity_scorecard.py --check-census` before calling Survey c
 It checks the known gap register against the parity scorecard and the Beads tracker.
 `ERROR` lines are register defects. Open gaps are remaining survey work and are counted by family and fixture group.
 The closing `SUMMARY` block holds the totals and the result. `--summary` prints only that block.
-Any script that rewrites `docs/parity-scorecard.json` must write `json.dumps(d, indent=1, ensure_ascii=False) + "\n"`. Other formats reformat the whole file.
+The scorecard is sharded by family in `docs/parity-scorecard/`. `_meta.json` holds the top-level keys. `<family>.json` holds that family's rows.
+A family shard that passes 1.5 MB splits into `<family>.2.json`, `<family>.3.json` and so on. The hub scan limits each file to 2 MB.
+To add a row, append it to the shard of its family and keep the row schema. To change a row, edit it by its `scenario` text.
+A script must read and write the scorecard through `scripts/scorecard_store.py` (`load`, `save`). It writes `json.dumps(d, indent=1, ensure_ascii=False) + "\n"`.
+`python3 scripts/shard_scorecard.py` rebuilds the shards from a monolithic `docs/parity-scorecard.json`. It does nothing when that file is gone.
 `python3 scripts/next_batch.py --mode survey` lists the open gaps as fixture-group batches.
 Use the discovery audit below to find missing candidates and reconcile their coverage.
 

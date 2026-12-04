@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Validate docs/parity-scorecard.json and print parity and Bead coverage per family.
+"""Validate the sharded scorecard in docs/parity-scorecard/ and print parity and Bead coverage per family.
 
 usage: parity_scorecard.py [--check-beads] [--check-census] [--summary] [register.json]
+
+The optional argument is a monolithic scorecard file or a shard directory. Loading goes through scorecard_store.
 
 A row's status is the observation. Its reason_class is the decision about a difference.
 A `different` row that is `intentional` is settled: it counts with matched rows, not as debt.
@@ -20,10 +22,13 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scorecard_store  # noqa: E402
+
 STATUSES = {'matched', 'different', 'missing', 'unverified', 'excluded'}
 REASON_CLASSES = {'needs-fix', 'intentional', 'undecided'}
 INTENTS = {'remaster-presentation', 'port-addition', 'reference-defect'}
-SCORECARD_PATH = 'docs/parity-scorecard.json'
+SCORECARD_PATH = scorecard_store.SHARD_DIR
 BEAD_ID = re.compile(r'\bkuluu-next-[a-z0-9]+(?:\.[0-9]+)*')
 
 
@@ -104,7 +109,7 @@ def implementation_subjects(log):
     subjects = []
     for entry in log.split('\x01')[1:]:
         subject, *files = [line for line in entry.splitlines() if line]
-        if any(name != SCORECARD_PATH for name in files):
+        if any(not scorecard_store.is_scorecard_path(name) for name in files):
             subjects.append(subject)
     return subjects
 
@@ -281,7 +286,7 @@ def main(argv):
     summary_only = '--summary' in argv
     paths = [a for a in argv if not a.startswith('--')]
     path = Path(paths[0] if paths else SCORECARD_PATH)
-    doc = json.loads(path.read_text(encoding='utf-8'))
+    doc = scorecard_store.load(path)
     errors = validate(doc)
     queue, landed = [], []
     if check_beads:

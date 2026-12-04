@@ -1,0 +1,20 @@
+{
+ "rows": [
+  {
+   "family": "world",
+   "scenario": "Beaucedine Glacier terrain, trees and daylight on zone-in",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png",
+   "identity": "november"
+  },
+  {
+   "family": "world",
+   "scenario": "Blizzard haze bands",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png",
+   "identity": "november"
+  }
+ ]
+}

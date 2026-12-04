@@ -1,0 +1,178 @@
+{
+ "rows": [
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: per-row help lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
+   "identity": "october"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Q&A row with no keyword",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
+   "identity": "october"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Adventuring Primer browser",
+   "status": "different",
+   "bead": "kuluu-next-zdd.105",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) reference r11-r42, Kuluu k10-k25",
+   "reason": "Reference: Enter on an entry opens a full-screen illustrated parchment page; Enter steps through its screens and wraps; Escape backs out. Left/Right on the title step topics with wrap and reset the cursor to row 1. Eight rows show; scrolling holds the cursor on the bottom row. Help bar empty on both lists, as in Kuluu. Kuluu: Enter on an entry and both arrows do nothing; the bottom row sits at the panel edge.",
+   "identity": "october",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Mentor Search",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.106",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference opened Search Results and reported zero mentors in the fixture. Kuluu did not open results on activation. 2026-12-01 reference: Enter opens a Search window (menu scresult, help 'Add condition to search.', Search Results (0), 'more' opens Area..Comment conditions) with no new map-server packet; Kuluu does nothing.",
+   "identity": "october"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support request list",
+   "status": "different",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) reference r44-r55, q2-q4, Kuluu k31-k43",
+   "reason": "Reference: requests 2-4 open their own question and answer pages (texts recorded in the evidence file). Escape moves the cursor to Return; Enter on Return leaves the whole tree to the Help Desk menu in one step, help bar 'Transferring to the Help Desk.' Kuluu: requests 2-4 are inert and Escape pops one level.",
+   "identity": "october",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: mentor settings",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.106",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference Config window showed mentor and new-adventurer controls with a scrollable notice. Activating Config in Kuluu left the Help Desk unchanged.",
+   "identity": "october"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Q&A row dim and inert without the retail service",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Cancel New Adventurer Status confirmation",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.106",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md and ref1/m07.png; historical Kuluu Help Desk trial artifacts/parity-survey-20261111/pairs/r18-cfg.png | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens a confirmation defaulting to No and dims the row after Yes. The historical Kuluu Help Desk Config entry did nothing; a current paired control remains required.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Q&A keyword entry without the retail service",
+   "status": "matched",
+   "bead": "kuluu-next-p67v",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-f-helpdesk-keyword",
+   "identity": "november",
+   "reason": "Both show 'You can search Q&A by typing in keywords.' and 'Please enter a keyword.', and stay inert after a typed keyword.",
+   "reason_class": null
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support request 2-4 question and answer trees",
+   "status": "different",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) q2-q4",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: request 2 asks 'What kind of problem are you experiencing?' with four answers; request 3 'Please describe the problem.' with a scrolling question list; request 4 shows technical-support text with three answers. Kuluu: requests 2-4 do nothing."
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support tree Escape and Return depth",
+   "status": "different",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) r50-r55",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: Escape inside the support tree moves the cursor to Return; Enter on Return leaves the whole tree to the Help Desk menu in one step. Kuluu: Escape pops one level."
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support list 'Downloading data ...' interstitial and hidden cursor",
+   "status": "different",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) r44-r46",
+   "reason_class": "intentional",
+   "intent": "remaster-presentation",
+   "identity": "november",
+   "reason": "Reference shows a 'Downloading data ...' header over an empty panel for a few seconds and hides the cursor until the first key while it fetches the list. Kuluu reads the same list from the local DAT (ROM/19/62.DAT), so no download phase exists; it opens at once with the cursor shown. Same rows and order; a simulated delay adds no information."
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Tell from a GM-flagged character arrives as an ordinary Tell line with no GM window",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.3",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 3; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "identity": "november",
+   "reason": "Both clients show a normal Tell line and open no window in either direction; LSB /tell does not trigger the gmtell layout."
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: !menu custom menu pick and cancel log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": null,
+   "reason": "Both clients log 'Option N Selected' and 'Test Menu Closing' on a pick and 'Test Menu Cancelled' on Escape.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window placement: left panel above the chat log with a hand cursor",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the gmtell window as a left-aligned panel above the chat log; Kuluu draws a centred event-style panel. Placement is part of the layout match.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: a kind-12 prompt from a normal sender opens a choice window",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "printToPlayer kind 12 opens a 'Survey' window with Yes and No in the reference; Kuluu prints only a grey chat line 'Surveythrr : Survey Yes No'.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: reply tell 'GMTELL(name): Question(title): Result (choice)' and 'Result (Canceled.)'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference sends the reply tell to the sender on pick and cancel; Kuluu sends nothing for a normal-sender prompt.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: four-slot queue and the slots-full invalidation tell",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens queued prompts one at a time and answers prompts 5 and 6 with 'Currently four GMTELL's have been received. This GMTELL was invalidated.'; Kuluu has no queue.",
+   "identity": "november"
+  }
+ ]
+}

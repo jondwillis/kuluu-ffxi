@@ -1,0 +1,74 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-9mxi-legI-runsheet-20261204.md",
+ "actor": "survey-a0a0-w24",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro (local server slot 0, project xi-local, image 3177d4f6)",
+ "identities": "reference pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w24/kuluu sha256 880095df864e003c0d36565ddc227b2fd992457d3d4b5f316307b0914d4c64b2 --menu-profile baseline --fps-cap 15, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), chars Surveyfour (reference) and Surveyfoun (Kuluu), survey-a0a0-w24 2026-12-04",
+ "frames": "artifacts/survey-a0a0-w24/shots (git-ignored); Kuluu agent events artifacts/survey-a0a0-w24/kn-events.jsonl",
+ "members": [
+  {
+   "id": "Dremi vsStatus 1 and 3 (zone 289, vsScen 12)",
+   "inputs": "Overlay vsStatus 1 raised map error Dremi.lua:168 addStatusEffectEx (nil in the lock image). Staged by GM instead: !addeffect 602 1 3600, !exec player:messageSpecial(7835); then delStatusEffect(602) and messageSpecial(7829).",
+   "reference_and_kuluu": [
+    "Both log 'The vorseal begins to glow softly.' (mode 142), the effect gain line, and both draw the same two icons top-left; Kuluu self_status_effects_received lists 602. Wanes: 'The power of your vorseal wanes...' mode 142 in both."
+   ],
+   "verdict": "matched (effect applied by GM, not by the overlay); overlay defect kuluu-next-wsf8"
+  },
+  {
+   "id": "Dremi vsScen 13 and vsScen 14 (nazar count 9, then 10)",
+   "inputs": "vsScen 13, vsReset 1, Talk, Receive key items, row 9 Primal nazar.",
+   "reference_and_kuluu": [
+    "Main menu has 9 rows in both (no nazar row; nazar is row 9 of the key item list). Both print the 7753 nazar introduction, 7754 and the 7755 refusal 'I figured maybe you'd have them all by now...' and return to the main menu."
+   ],
+   "verdict": "matched"
+  },
+  {
+   "id": "Dremi vsScen 14 (nazar count 10)",
+   "inputs": "vsScen 14, vsReset 1, Talk, Receive key items, row 9.",
+   "reference_and_kuluu": [
+    "Same 7753 and 7754 lines, then 'Ah, well done lad! What do you say--how's about that trinket?' and the query 'Would you like the new trinket?' with Of course! and Not right now., cursor on Not right now. in both. Of course! gives 'And there you go. Treat it well.', 'Obtained key item: Primal nazar.' (reference mode 190; Kuluu key_items_updated 2986), then the two Far East lines, then the key item list reopens."
+   ],
+   "verdict": "matched"
+  },
+  {
+   "id": "Stinknix event 20071 (synS 2, zone 245, actor 17780841)",
+   "inputs": "synS 2, Talk, Return.",
+   "reference_and_kuluu": [
+    "Both show 'You better take that big bag o' things over ta where ya keep yo' critters or wherever.' then 'Let me tell ya, if Su' an' his boy can stop goin' at each other's throats...', then the event ends without a stall; Kuluu needed no end_event."
+   ],
+   "verdict": "matched; Celestite stock unknown (fixture)"
+  },
+  {
+   "id": "Hot and Cold field (zone 104, Alexius 17203813, hotcold-field-jugner-901)",
+   "inputs": "synS 0 steps 1 to 9, synS 1, 2, 5, 3, 4 (6 ran after the log was read, not recorded). Standing 3 yalms from Alexius; GM-set unkillable.",
+   "reference_and_kuluu": [
+    "Step 1 starts event 901 {120000,400000,104,0,0,0}: map opens with one ??? marker in the same place and 'There is treasure somewhere in the vicinity of this marker...' in both.",
+    "Steps 2 to 9 print 8651 '...', 8650 'Kweh.', 8649 'Kweh!?', 8648 'Kwehhh!? (The treasure is close!)', 8647 'K-KWEHHH!!! (You're right on top of it!)', 8652 'Kweh! Kweh! Kwehhh! (You've found a treasure chest!)', 8654 fatigue, 8655 'refuses to dig any more' with the same text in both (mode 142).",
+    "synS 1: marker plus 8658 'especially sharp today' and 8659 'especially energetic today'. synS 2: second marker (slot 1) at 99912,385975 on the map in both. synS 5 jackpot 8657, synS 3 four-line burst, synS 4 fatigue and ending: same text in both."
+   ],
+   "differences": [],
+   "verdict": "matched (distance thresholds and hunt state are server rules; fixture replays lines only)",
+   "note": "The first Talk was out of range in the reference (Target out of range) and the counter syntheticEvent desynced for one step; fixed by setting syntheticEvent 1 on Kuluu and re-running steps 2 to 9 on both."
+  },
+  {
+   "id": "Michaela trade (zone 70, actor 17064140, index 204)",
+   "inputs": "Kuluu npc_trade slots 54 and 55 (two cups 303).",
+   "kuluu": [
+    "Event 404 started with the greeting text and nums [303,304,305,0,0,0,0,0]; the trophy route (p0 item, p1 count, p2 mixed) did not appear because cups are not in the overlay trophy set (307, 308). Second offer (303 with 304) produced nothing readable."
+   ],
+   "reference": [
+    "No route opened the Trade window on an NPC (see kuluu-next-17g0)."
+   ],
+   "verdict": "unpaired (blocked: kuluu-next-17g0)"
+  },
+  {
+   "id": "Mog Garden coastal net Trade (362 trade presets)",
+   "verdict": "not run: needs the reference NPC Trade driver (kuluu-next-17g0)"
+  },
+  {
+   "id": "Geas Fete Currencies 2 totals",
+   "verdict": "not run: no Status > Currencies key route for the reference was found in this hold; stays residual on gap Geas Fete: Grimslight admission..."
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "rows": [
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+Y selects an eligible nearby NPC and shows the Target box",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; artifacts/survey-f643-menu/config/r-positioned-ctrl-y and k-extra-ctrl-y/tab-control captures",
+   "reason_class": "needs-fix",
+   "reason": "At the same gate and heading, the reference selected Colmaie and displayed the Target box. Kuluu stayed untargeted, although ordinary Tab could select Colmaie.",
+   "identity": "november"
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+D and Ctrl+G with a populated or idle-hidden chat log",
+   "status": "matched",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; artifacts/survey-f643-menu/config/{r,k}-extra-{d-before,d-first,d-line,d-second,g-before,g-first,g-line,g-second,idle-0,idle-15,idle-90,idle-ctrl-d,idle-ctrl-g,idle-new}.png",
+   "reason": "Both chords preserved a populated pane and its lines on repeated input. During an idle control the pane hid in both clients, stayed hidden after either chord, and reopened for a new echo.",
+   "identity": "november"
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+A, C, K, O, Z from idle world: no additional menu or chat transition",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
+   "reason": "Paired typed chords showed no additional menu or chat transition in this idle-world fixture. Target, party, combat and text-entry branches remain unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+N toggles the visible Help/Network strip",
+   "status": "different",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json; artifacts/parity-survey-61fc/u1/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Ctrl+N shows and hides the Help bar and Network S/R box; Kuluu shows no change. The strip is drawn in the game's own chrome and the recomp host has no code for it, so it is original behaviour (Bead kuluu-next-6vlq).",
+   "identity": "november"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "rows": [
+  {
+   "family": "commands",
+   "scenario": "/anon toggle line 'Your character information is now shown.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-an02n.png",
+   "identity": "november"
+  },
+  {
+   "family": "commands",
+   "scenario": "/acmd add <name> from Kuluu",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md and pairs/c-al13n.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cannot send /acmd add and reports '/alliancecmd: not supported yet'. In the separate reciprocal path the reference sent an invitation and Kuluu joined it; inbound acceptance is not the missing operation."
+  },
+  {
+   "family": "commands",
+   "scenario": "/returntrust Shantotto with an active Trust, disengaged outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/slash-command-november-followup-observations.json",
+   "reason": "Both clients displayed Shantotto’s cyan farewell and returned the party display to Solo after the named command. This comparison covers a disengaged active Trust.",
+   "identity": "november"
+  },
+  {
+   "family": "commands",
+   "scenario": "/help sends Call for Help (and refusal line when not allowed)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.36.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/cfh-08.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu /help lists Kuluu's commands instead.",
+   "identity": "november"
+  },
+  {
+   "family": "commands",
+   "scenario": "/follow <t> with a player targeted",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.4",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '...A command error occurred.'; the reference follows."
+  }
+ ]
+}
