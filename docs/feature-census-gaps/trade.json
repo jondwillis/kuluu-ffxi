@@ -1,0 +1,65 @@
+{
+ "gaps": [
+  {
+   "family": "trade",
+   "scenario": "Trade cancelled when the partner zones or moves out of range",
+   "basis": "docs/feature-census-commerce.json unresolved.trade",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-18or",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two leased accounts."
+   },
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case trade_cancel",
+   "scorecard_rows": [
+    "trade: Trade cancelled when the partner moves out of range: line and menu state",
+    "trade: Trade cancelled when the partner zones: line colour and menu state"
+   ]
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade refused when the partner is busy or already trading",
+   "basis": "docs/feature-census-system-messages.json message.commerce (trade offer duplication)",
+   "existing_row": null,
+   "reachability": "LSB 0x032 refuses for prison, blockaid, requester or target already trading, and a target with an unanswered invite under 60s. A target that is merely in an event is not refused by LSB; only the sender is checked",
+   "owner_bead": "kuluu-next-tbel.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: three clients or partner already trading.",
+    "staging": "Partner in trade with a third character or in an event; request trade.",
+    "kuluu_state": "partial: trade.rs; refusal handling missing, so the window sticks",
+    "provider": "reachable-with-staging",
+    "client_contract": "ROM/27/76.DAT (verified): 24 'X wishes to trade with you', 26 'You cannot trade with X at this time.', 28 'cannot trade with that target', 29 'Select a target to trade with'."
+   },
+   "evidence": "No row. | w8 2026-12-01: in-event partner matched both directions. Remaining: offer to a partner already in an open trade (needs a third client); Kuluu typed /trade <name> does nothing, reference slash form not tried. | h7 2026-12-01: Gap evidence lists the same remainder.",
+   "scorecard_rows": [
+    "trade: Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
+    "trade: Trade offer to a busy partner: refusal line and no window"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client builds sysmes 26 from s2c 0x022 kinds 4, 5, 7 and 8 (and kind 1 for a pending offer) when the actor is its pending target or offerer (handler 0x10153810). The refusal is server choice; the listed rows cover both client roles.",
+   "alias_sample": "trade: Trade offer to a busy partner: refusal line and no window"
+  },
+  {
+   "family": "trade",
+   "scenario": "Player trade: choose a partial stack and publish the count to the other player",
+   "basis": "docs/player-trade-stack-observations-20261122.json",
+   "existing_row": "trade: Peer trade: choose a partial stack and publish the confirmed count",
+   "reachability": "Paired selection, removal, capacity refusal and exact reciprocal completion were recorded on the trial server.",
+   "owner_bead": "kuluu-next-tbel.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-22",
+   "scorecard_rows": [
+    "trade: Peer trade: choose a partial stack and publish the confirmed count"
+   ],
+   "evidence": "docs/player-trade-stack-observations-20261122.json; November reference/Kuluu pair starts at one, two Up presses and Enter offer three, and the peer offer slot remains unchanged before confirmation."
+  }
+ ]
+}

@@ -10,11 +10,15 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
 from contextlib import redirect_stdout
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import census_gaps_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 # The pinned LSB checkout that build-image uses; vendor/server has no git history.
@@ -439,7 +443,7 @@ class InjectCommand(unittest.TestCase):
 class Registry(unittest.TestCase):
     def test_every_no_provider_gap_is_classified(self):
         registry = provider.load_registry()
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         open_no_provider = {g['scenario'] for g in census['gaps']
                             if (g.get('triage') or {}).get('provider') == 'no-provider'}
         listed = {g['scenario'] for g in registry['gaps']}
@@ -712,7 +716,7 @@ class SeasonalEventFixtures(unittest.TestCase):
 
     def test_every_open_seasonal_gap_has_a_route_or_reason(self):
         registry = provider.load_registry()
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         open_gaps = {g['scenario'] for g in census['gaps']
                      if (g.get('triage') or {}).get('fixture_group') == 'seasonal-event-provider'
                      and not g['state'].startswith(('scored', 'alias', 'excluded'))}
@@ -929,7 +933,7 @@ class FellowAndGardenFixtures(unittest.TestCase):
         registry = provider.load_registry()
         ids = {f['id'] for f in registry['fixtures']}
         gaps = {g['scenario']: g for g in registry['gaps']}
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         groups = {g['scenario'] for g in census['gaps']
                   if (g.get('triage') or {}).get('fixture_group') in ('fellow-provider', 'mog-garden-provider')}
         for scenario in groups:
@@ -951,7 +955,7 @@ class FellowAndGardenFixtures(unittest.TestCase):
             self.assertEqual(gaps[scenario]['fixture'], 'ballista-0x0e6-mode3-rook')
 
     def test_open_provider_group_gaps_wait_for_a_lock_bundle(self):
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         groups = ('unsupported-content-provider', 'mog-garden-provider', 'fellow-provider')
         checked = 0
         for gap in census['gaps']:
@@ -963,7 +967,7 @@ class FellowAndGardenFixtures(unittest.TestCase):
 
     def test_remaining_provider_group_gaps_wait_for_a_lock_bundle_and_route_to_the_registry(self):
         registry = provider.load_registry()
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         bundles = ('kuluu-next-43ya', 'kuluu-next-4y3c', 'kuluu-next-ak76', 'kuluu-next-jo28',
                    'kuluu-next-9mxi', 'kuluu-next-2xn8')
         groups = ('vendor-exchange-synthetic', 'escha-provider', 'npc-minigames', 'quest-progression',
@@ -1132,7 +1136,7 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         registry = provider.load_registry()
         ids = {f['id'] for f in registry['fixtures']}
         gaps = {g['scenario']: g for g in registry['gaps']}
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         groups = [g for g in census['gaps']
                   if (g.get('triage') or {}).get('fixture_group') in ('vendor-exchange-synthetic', 'npc-minigames')]
         self.assertGreater(len(groups), 10)
@@ -1379,7 +1383,7 @@ class LockBundleStagingRoutes(unittest.TestCase):
                 self.assertIn(needle, text, name)
 
     def test_four_gaps_name_their_bundle(self):
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         # Open gaps still name their lock bundle.
         wanted = {
             'Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards': 'kuluu-next-9mxi',
@@ -1417,7 +1421,7 @@ class TransportAndEinherjarFixtures(unittest.TestCase):
 
     def test_fixtures_are_labelled_gm_commands_in_a_bundle(self):
         registry = provider.load_registry()
-        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        census = {g['scenario'] for g in census_gaps_store.load(root=ROOT)['gaps']}
         for item in (provider.fixture(registry, i) for i in self.IDS):
             self.assertEqual(item['kind'], 'gm-command')
             self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
@@ -1644,7 +1648,7 @@ class MobOverlayFixtures(unittest.TestCase):
 
     def test_gaps_route_to_the_fixtures_with_exact_census_strings(self):
         registry, items = self.items()
-        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        census = census_gaps_store.load(root=ROOT)
         scenarios = {g['scenario'] for g in census['gaps']}
         by_scenario = {g['scenario']: g for g in registry['gaps']}
         for fixture_id, scenario in self.GAPS.items():
@@ -2684,7 +2688,7 @@ class TurnClipFixtures(unittest.TestCase):
 
     def test_gap_routes_to_the_three_fixtures(self):
         registry = provider.load_registry()
-        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        census = {g['scenario'] for g in census_gaps_store.load(root=ROOT)['gaps']}
         self.assertIn(self.GAP, census)
         gap, = [g for g in registry['gaps'] if g['scenario'] == self.GAP]
         self.assertEqual(gap['fixtures'], self.IDS)
@@ -2728,7 +2732,7 @@ class FellowMarkerFixtures(unittest.TestCase):
 
     def test_gaps_route_to_labelled_fixtures_with_exact_census_strings(self):
         registry = provider.load_registry()
-        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        census = {g['scenario'] for g in census_gaps_store.load(root=ROOT)['gaps']}
         gaps = {g['scenario']: g for g in registry['gaps']}
         for scenario, bundle in self.GAPS.items():
             self.assertIn(scenario, census)
@@ -2971,7 +2975,7 @@ class DoorAndStyleLockFixtures(unittest.TestCase):
 
     def test_gaps_route_to_labelled_fixtures_and_bundles(self):
         registry = provider.load_registry()
-        census = {g['scenario']: g for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        census = {g['scenario']: g for g in census_gaps_store.load(root=ROOT)['gaps']}
         gaps = {g['scenario']: g for g in registry['gaps']}
         for scenario, bundle, ids in (
                 (self.DOOR_GAP, 'kuluu-next-sgqb', ['promyvion-door-0g1-open-close-exec', *self.DOOR_PACKETS]),
@@ -3105,7 +3109,7 @@ class W17Fixtures(unittest.TestCase):
 
     def test_new_fixtures_are_labelled_and_in_bundle(self):
         registry = provider.load_registry()
-        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        census = {g['scenario'] for g in census_gaps_store.load(root=ROOT)['gaps']}
         for fixture_id in ('breakga-0x028-mob-cast', 'trust-ascension-celestite-0x08f-after-register',
                            'roe-activelog-0x111-vanabout-removed-slot43', 'header-icon-0x037-self-t7'):
             item = provider.fixture(registry, fixture_id)

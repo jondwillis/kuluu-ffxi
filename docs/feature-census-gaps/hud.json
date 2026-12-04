@@ -1,0 +1,156 @@
+{
+ "gaps": [
+  {
+   "family": "hud",
+   "scenario": "Countdown messages (System Lv. 3) display",
+   "basis": "docs/feature-census-october-config-chat.json (System Lv. 3 Countdowns)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.39",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "battlefield-timer",
+    "reachable_on_xi_trial": "yes: xi_map exposes CLuaBaseEntity::countdown and GP_SERV_COMMAND_BATTLEFIELD::addCountdown; no /countdown command string exists in FFXiMain.dll"
+   },
+   "scorecard_rows": [
+    "hud: Server countdown box (hourglass and m:ss timer)"
+   ],
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-g-countdown"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info outside Conquest areas: non-Conquest message",
+   "basis": "docs/feature-census-system-messages.json message.region",
+   "existing_row": "root-menu: Root menu row Region Info: four-row list",
+   "reachability": "LSB upstream: Conquest system; a true non-Conquest area such as Al Taieu. The eligible-area control is already matched; the Al Taieu notice branch is open.",
+   "owner_bead": "kuluu-next-zdd.23.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-30",
+   "triage": {
+    "fixture_group": "solo-gm-menus",
+    "reachable_on_xi_trial": "yes: non-Conquest zones exist (e.g. Mog House, Jeuno, Al Zahbi)",
+    "provider": "reachable"
+   },
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region (Lower Jeuno is outside the Conquest regions) The linked Lower Jeuno rows show a Jeuno-control message and crest, not the non-Conquest message; true non-Conquest area remains unobserved. See kuluu-next-zdd.23.12. Paired Al Taieu map entry shows the notice in reference and none visibly in Kuluu; hidden log leaves generation uncertain. In Southern San d’Oria the reference eligible-area control showed regional control and no mode-123 warning; the Kuluu control and other zones remain open. See kuluu-next-zdd.23.12. See kuluu-next-zdd.23.14. A subsequent paired Southern San d’Oria control showed the same control help and no visible notice in both clients, but Kuluu source identity and effective reference settings remain unqualified; repeat before scoring. See kuluu-next-zdd.23.12. Source-qualified Kuluu eligible-area control agrees with the stored qualified reference, including Escape return and no emitted notice. The separate Al Taieu branch stays open. See kuluu-next-zdd.23.12.",
+   "scorecard_rows": [
+    "hud: Region Info > Conquest in Al Taieu shows non-Conquest area notice while opening the map",
+    "hud: Region Info: eligible Southern San d’Oria Conquest control"
+   ],
+   "resolution_reason": "Gap evidence says the Al Taieu branch stays open, but the Al Taieu row was paired and matched on 2026-11-30 ('Current area is not subject to conquest.' in both, absent in the San d'Oria control). Both the non-Conquest branch and the eligible control are matched.",
+   "resolution_evidence": "docs/parity-scorecard.json row (bead kuluu-next-zdd.23.14, implement-3cb8-w35, artifacts/w35-pair); artifacts/conquest-control94."
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot write failure notice",
+   "basis": "Pinned November hidden-window capture, missing reference album and unwritable Kuluu output. See artifacts/screenshot-census-568a/trial.json.",
+   "existing_row": "hud: Screenshot write failure notice",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-ucg3.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool, chat and status HUD at other aspect ratios and window sizes",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "Client-local; relaunch the reference with --window 960x720 / 1280x720 / 1680x720 (no --ui), plus a mob kill with a drop for the treasure pool.",
+   "owner_bead": "kuluu-next-eww3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-01",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "staging": "Run both clients at 4:3, 16:9 and 21:9 window sizes with a treasure pool, chat and status icons visible; compare placement.",
+    "kuluu_state": "partial: kuluu-render/src/hud regions and Rem scale (eww3.1-.3 closed); no other-aspect capture",
+    "provider": "client-local",
+    "client_contract": "The original lays out the HUD at the menu resolution (registry 0037/0038), separate from the back buffer (0001/0002). run-reference.py:388-440 sets 0037/0038 to the window size by default, so the HUD's layout space changes with window shape. UI Scale (FFXIMenuResolution), Interface Shape (--ui-aspect) and live-resize following (host/display_fit.h) are port additions, excluded from baseline (reference docs/options.md:28-29, docs/running.md:62)."
+   },
+   "evidence": "Not run: needs reference relaunches at other --window sizes.",
+   "related_rows": [
+    "hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720"
+   ],
+   "scorecard_rows": [
+    "hud: Treasure pool window, chat log and status HUD keep anchors, row order and grouping at 960x720, 1280x720 and 1680x720",
+    "hud: Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
+    "camera: Other-aspect FOV at 960x720, 1280x720 and 1680x720: vertical FOV and horizontal framing"
+   ],
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Layout matched at three sizes; Option box residue and horizontal FOV factor scored different/needs-fix.",
+   "alias_sample": "hud: Treasure pool window, chat log and status HUD keep anchors, row order and grouping at 960x720, 1280x720 and 1680x720"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot key with windows visible: file and log line",
+   "basis": "Private reference album remains empty; Kuluu creates numbered PNG. Square Enix Basic Actions guide: https://www.playonline.com/ff11newplayer/tips/en/list.html. See artifacts/screenshot-census-568a/trial.json.",
+   "existing_row": "hud: Screenshot key with windows visible: file and log line",
+   "reachability": "Two leased characters outdoors with isolated writable capture paths.",
+   "owner_bead": "kuluu-next-ucg3.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot key with windows hidden: album file and save confirmation",
+   "basis": "Reference writes JPEG and confirms count; Kuluu produces host PNG. Square Enix Basic Actions guide: https://www.playonline.com/ff11newplayer/tips/en/list.html. See artifacts/screenshot-census-568a/trial.json.",
+   "existing_row": "hud: Screenshot key with windows hidden: album file and save confirmation",
+   "reachability": "Two leased characters outdoors with isolated writable capture paths.",
+   "owner_bead": "kuluu-next-ucg3.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot album capacity: refuse at 200 files and resume after freeing a slot",
+   "basis": "November baseline reference reports 200/200, refuses the next capture and resumes after moving one fixture JPEG. See artifacts/screenshot-census-568a/trial.json.",
+   "existing_row": "hud: Screenshot album capacity: refuse at 200 files and resume after freeing a slot",
+   "reachability": "Private game fixture with writable sibling Viewer album and seeded JPEGs.",
+   "owner_bead": "kuluu-next-ucg3.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  },
+  {
+   "family": "hud",
+   "scenario": "Zone arrival: centred area-name banner on the baseline profile",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.56",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private",
+   "state": "scored 2026-12-01",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "Earlier GM-zone arrival bursts showed no centred banner in the reference with Area Display ON or OFF while Kuluu drew one (artifacts/survey-area99); the Kuluu run used a dirty tree and ZoneFlashPlugin may be enhanced-only. Needs a clean-tree baseline pair on an ordinary zone line.",
+   "triage": {
+    "fixture_group": "world-zones"
+   },
+   "scorecard_rows": [
+    "hud: Zone arrival: centred area-name banner on a walked zone line (Area Display ON and OFF)"
+   ]
+  },
+  {
+   "family": "hud",
+   "scenario": "UI quad with a non-default TexCoordFlags or BlendFactor (kind 0x31)",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: partial reader; non-default values not paired",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-dwfc.9",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h79): static whole-data comparison against the November reference handlers; flip values 0..3 agree with Kuluu; paired visual check named in the row | Earlier: open",
+   "triage": {
+    "fixture_group": "desk",
+    "provider": "none"
+   },
+   "scorecard_rows": [
+    "hud: UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)"
+   ]
+  }
+ ]
+}

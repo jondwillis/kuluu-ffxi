@@ -1,0 +1,255 @@
+{
+ "gaps": [
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: access, lease expiry and refusal",
+   "basis": "docs/storage-access-observations.json; docs/feature-census-system-messages.json message.storage",
+   "existing_row": "mog-house: Mog Locker: access refusal without a lease",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.27.8",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "mog-house: Mog Locker: access refusal without a lease",
+    "mog-house: Mog Locker: Locker bag with a staged lease opens as an empty 30-slot window",
+    "mog-house: Mog Locker: access with an unlocked lease and lease expiry"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: mog-house: Mog Locker: access refusal without a lease [matched/no difference]; artifacts/parity-survey-e366/g8/n1/lk1.png; artifacts/parity-survey-61fc/g6/r6/ml1.png | mog-house: Mog Locker: Locker bag with a staged lease opens as an empty 30-slot window [matched/no difference]; artifacts/parity-survey-e366/g8/n1/lk4.png; artifacts/parity-survey-61fc/g8/r6/k12.png | mog-house: Mog Locker: access with an unlocked lease and lease expiry [matched/no difference]; artifacts/parity-survey-e366/g8/n1/mg7.png ex1.png; artifacts/parity-survey-61fc/g8/notes.md"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
+   "basis": "docs/feature-census-menu-data.json menu-data.gardening; docs/feature-census-layout-data.json plnt1-6",
+   "existing_row": "mog-house: Gardening: plant result line and Examine lines after sowing",
+   "reachability": "LSB upstream 2026-11-29: c2s 0x0FC add/feed, 0x0FD check, 0x0FE crop, 0x0FF stop; item_flowerpot.cpp stage and timestamps in Vana'diel time; scripts/tests/systems/gardening.lua covers feeding, harvest, wilt and dry. Advance by editing the pot's TimeNextStep in the item extra or by the leased clock.",
+   "owner_bead": "kuluu-next-f6s0.24.4.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-11-30",
+   "triage": {
+    "fixture_group": "mog-house-own",
+    "reachable_on_xi_trial": "yes: gardening in LSB (flowerpots).",
+    "staging": "Planted pot from prior fixture; feed crystal; examine stages (lock-server clock (lease server:lock)); harvest; dry/abandon.",
+    "kuluu_state": "partial: Gardening menu and safe chooser only; rg finds no 0x0FC-0x0FF handling in kuluu-session or ffxi-proto",
+    "provider": "reachable",
+    "client_contract": "Examine text, feed prompts and harvest results are client strings (unobserved beyond sowing). Growth is server clock."
+   },
+   "evidence": "Plant result/Examine row covers sowing only.",
+   "scorecard_rows": [
+    "mog-house: Gardening: Feed Crystal list, 'Nourish the plant with this crystal?' and the fed line",
+    "mog-house: Gardening: Examine growth stage lines (struggling, doing well, ready to be picked, dried)",
+    "mog-house: Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
+    "mog-house: Gardening: Dry Flowers confirm, dried line and reduced pot menu",
+    "mog-house: Gardening: Empty Pot confirm and return to Plant Seeds"
+   ],
+   "resolution_reason": "Each named step (feed, stage examine, harvest, dry, abandon/empty) has a reference-observed missing/needs-fix row owned by the same Bead. Caveat: the Harvest row records the prompt and confirm only; harvest result lines were unobserved (map crash). Keep that inside kuluu-next-f6s0.24.4.1 acceptance, or leave this gap open if result lines must be census-tracked separately.",
+   "resolution_evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening' (frames artifacts/survey-8409-n/ref/c14-c21, d13-d17); rows in docs/parity-scorecard.json, bead kuluu-next-f6s0.24.4.1.",
+   "alias_sample": "mog-house: Gardening: Feed Crystal list, 'Nourish the plant with this crystal?' and the fed line"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin: dress a mannequin and its pose",
+   "basis": "docs/feature-census-menu-data.json menu-data.house-layout (mannequin gear)",
+   "existing_row": "mog-house: Place a mannequin through Mog House Layout",
+   "reachability": "LSB upstream 2026-11-29 has mannequin exdata (8 equip bytes, race, pose), costs in globals/mannequins.lua, !posemannequin and the It's Raining Mannequins quest. I found no c2s handler that dresses a placed mannequin, so stage gear via DB extra bytes or a synthetic packet.",
+   "owner_bead": "kuluu-next-f6s0.24.3.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-house-own",
+    "reachable_on_xi_trial": "yes: mannequins in LSB.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Place-a-mannequin row (missing) covers placement only. | survey-d4e1 2026-12-01 reconcile: Exact row exists: missing/needs-fix (kuluu-next-f6s0.24.3.2). Kuluu lacks mannequins by source (no draw, no layout placement). Reference dress result and pose are still unobserved, so the row reason may need a reference capture later; census-wise the gap is classified.",
+   "scorecard_rows": [
+    "mog-house: Mannequin: dress a mannequin and its pose"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle: storage and merit access outside the Mog House",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29: Nomad_Moogle.lua (Mhaura, Kazham, Norg, Rabao, Nashmau, Selbina) calls showText then sendMenu(MOOGLE) = s2c 0x02E, so all rows are the client's local Mog menu.",
+   "owner_bead": "kuluu-next-f6s0.24.17",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "item-storage",
+    "reachable_on_xi_trial": "yes: Nomad_Moogle.lua in Mhaura, Kazham, La Theine, Nashmau, etc. calls player:sendMenu(xi.menuType.MOOGLE).",
+    "staging": "Visit a Nomad Moogle; open storage and merit menus.",
+    "kuluu_state": "partial: OpenMogMenu in kuluu-session/src/session/mod.rs ~5514, local_menu.set_house",
+    "provider": "reachable",
+    "client_contract": "Which rows are live outside a house is client-decided (LSB sends no row mask; inference). BG Wiki (not proof): no Storage, Gardening or Layout. The quantity-step defect at a stack of two is a Kuluu input issue to qualify (kuluu/src/view_native/text_input/).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/nomad-moogle",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Stand outside a Mog House in Mhaura and talk to the Nomad Moogle.",
+      "Capture the menu rows (storage, merit/synthesis access) and open each; capture Mog Locker limits."
+     ],
+     "gm_commands": [
+      "!zone 249 then !pos 14.187 -15.946 62.398 (Mhaura; second Moogle at 16.950 -15.680 60.086)"
+     ],
+     "expect_observations": [
+      "Menu rows and their order",
+      "Storage access and merit menu behaviour away from the Mog House"
+     ],
+     "restore": "None: no state changed unless items are moved; restore with the before-dump if so.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
+   },
+   "evidence": "Paired actor-bound Mhaura storage selector differs; merit access and remaining menu branches remain open. See kuluu-next-f6s0.24.17 and corrective owner kuluu-next-f6s0.24.18. Paired root menu cycles three choices; Kuluu shows extra house services. Merit route remains open. See kuluu-next-f6s0.24.19. Outdoor Merit Points access was reached from Commands > Status, not the Nomad root; Kuluu remains dim. See kuluu-next-f6s0.24.17. At a paired stack of two Herb Seeds, reference Enter opened quantity selection while Kuluu remained on the list after two Enter presses; Kuluu transfer input needs qualification before a verdict. Both server stacks remained unchanged. See kuluu-next-f6s0.24.17. | h7 2026-12-01: Gap evidence already links these rows.",
+   "scorecard_rows": [
+    "mog-house: Mog House > Delivery Box: Receive/Send menu and help",
+    "mog-house: Delivery Box chooser rows",
+    "mog-house: Change Jobs chooser and job grid",
+    "mog-house: Change Jobs: Main/Support menu and Moogle line",
+    "mog-house: Nomad Moogle root service choices and focus wrap",
+    "mog-house: Nomad Moogle storage selector omits house-only Storage"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: s2c 0x02E (0x100a15f0) opens mogext (0x101d76e0), the same service menus covered by the listed rows.",
+   "alias_sample": "mog-house: Nomad Moogle storage selector omits house-only Storage"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor permissions: visiting another player's Open Mog",
+   "basis": "docs/feature-census-system-messages.json message.garden-house (visitor-related restrictions)",
+   "existing_row": "mog-house: Visitor: Mog House row refused in another person's Mog House",
+   "reachability": "LSB upstream 2026-11-29: host sets Open Mog (c2s 0x0CB), party member talks to a visit NPC (Hildith, event 488, finish option = host char id; moghouse.lua visitNpcOnEventFinish). Server refuses visitor Mog1F/Mog2F/MogGarden exits (0x05e_maprect.cpp), ignores the Moogle, locks layout while open, and shows MOG_HOUSE_NOT_OPEN for a closed house.",
+   "owner_bead": "kuluu-next-f6s0.24",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
+    "provider": "reachable"
+   },
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "mog-house: Items list as a visitor in another Mog House: one list, no container tabs",
+    "mog-house: Visitor: Mog House row refused in another person's Mog House",
+    "mog-house: Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
+    "mog-house: Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open",
+    "mog-house: Visitor exit door menu: Stay, 'Leave Mog House.', dimmed Change floors and Select an area",
+    "mog-house: Host Close Mog expels the visitor to the outdoor point they entered from",
+    "mog-house: Kuluu host Open Mog: label flips to Close Mog with its help line and Layout dims",
+    "mog-house: Reference visitor enters a Kuluu host Open Mog House through Fulchia; host sees the visitor actor and nameplate",
+    "mog-house: Kuluu host Close Mog expels a reference visitor to beside Fulchia (157.579,163.164) with no extra line",
+    "mog-house: Visitor leaves through the door while the Kuluu host stays; host keeps Close Mog"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+   "basis": "Square Enix November 10 resolved issues (https://forum.square-enix.com/ffxi/threads/64890?p=678457) treats wall-furnishing rotation as a defect. The pinned executable still needs observation.",
+   "existing_row": null,
+   "reachability": "LSB upstream 2026-11-29: 0x0fa_myroom_layout.cpp accepts rotation v 0-3 for wall placement with no wall restriction, which is consistent with the pre-fix retail defect. Stage with !additem of a wall furnishing.",
+   "owner_bead": "kuluu-next-f6s0.24.3.2",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-house-own",
+    "reachable_on_xi_trial": "yes if an eligible wall furnishing is staged (!additem).",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Existence settled for the pinned build: Square Enix Nov. 10, 2026 (JST) update thread https://forum.square-enix.com/ffxi/threads/64890?p=678457 lists as resolved \"The issue wherein furnishings placed on the wall in your Mog House could be rotated.\" Pinned game 30261102_0 predates that fix, so rotation is expected to be possible (reference-defect candidate). | survey-d4e1 2026-12-01 reconcile: Exact row exists: missing/needs-fix (kuluu-next-f6s0.24.3.2); docs/mog-house-storage-paired-observations-20261201.json notes the reference has no keyboard rotation control and Kuluu draws no wall furnishings.",
+   "scorecard_rows": [
+    "mog-house: Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+   "basis": "Square Enix plan and floor prerequisites, https://www.playonline.com/ff11/campaign/login/detail/6499.html. Prior f6s0.24.6 trial saw the ineligible row.",
+   "existing_row": "mog-house: Remodel: row enabled, style list, confirm and result line",
+   "reachability": "LSB upstream 2026-11-29: c2s 0x0CB kind Remodel with Param2 615-618 (618 = MogPatio). Patio is silently forced to the nation default without KI 3051 (item patio_design_plan_document.lua grants it). Style goes into mhflag 0x0080/0x0100, SuccessfulRemodel is pushed, and a forced rezone follows if on 2F. Remodel is refused while the house is open.",
+   "owner_bead": "kuluu-next-f6s0.24.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-house-own",
+    "reachable_on_xi_trial": "yes: item 6499 grants key item 3051 locally.",
+    "provider": "reachable"
+   },
+   "evidence": "Remodel row (missing) covers the ineligible path. Kuluu Remodel remains dim with Patio plan and second-floor unlock; paired room result remains open. See kuluu-next-f6s0.24.9.",
+   "scorecard_rows": [
+    "mog-house: Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F-to-1F return arrival framing while the loading overlay is visible",
+   "basis": "November paired floor-change capture shows different arrival framing. The newer Kuluu return capture shows settled rear framing. The reference arrival still displays its loading overlay.",
+   "existing_row": "mog-house: Camera framing on return from Mog House 2F to 1F",
+   "reachability": "Pair own houses with 2F unlocked. Start with a known off-axis camera. Record actor heading and camera framing through loading and after it clears.",
+   "owner_bead": "kuluu-next-f6s0.24.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "mog-house: Camera framing on return from Mog House 2F to 1F"
+   ],
+   "evidence": "November paired floor-change capture shows different arrival framing. The newer Kuluu return capture shows settled rear framing. The reference arrival still displays its loading overlay.; the linked row records the visible arrival difference; settled-camera timing still needs an unobscured paired capture; linked evidence: artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png, 2026-11-14, Kuluu 27a2f450806fcb38."
+  },
+  {
+   "family": "mog-house",
+   "basis": "November paired floor-change capture shows different arrival framing. The newer Kuluu return capture shows settled rear framing. The reference arrival still displays its loading overlay.",
+   "owner_bead": "kuluu-next-f6s0.24.13",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Mog House return camera framing after the loading overlay clears",
+   "reachability": "Camera is a client function of actor heading and zone-in; the server only moves the player (0x05E same-zone floor change). Needs a live capture with 2F unlocked and an off-axis camera.",
+   "state": "alias 2026-11-30",
+   "reason": "The paired difference is visible on arrival while the reference loading overlay remains. Capture unobscured settled frames and measure actor heading and camera yaw.",
+   "residual_of": "Camera framing on return from Mog House 2F to 1F",
+   "related_rows": [
+    "mog-house: Camera framing on return from Mog House 2F to 1F"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png; newer Kuluu return capture lacks a settled reference pair.",
+   "triage": {
+    "fixture_group": "mog-house-own",
+    "reachable_on_xi_trial": "yes.",
+    "staging": "2F unlocked; off-axis camera; settle after loading overlay.",
+    "kuluu_state": "partial: kuluu-render/src/camera.rs, kuluu-render/src/mog_house.rs",
+    "provider": "client-local",
+    "client_contract": "Original settle yaw is unmeasured; the reference arrival still shows its loading overlay (artifacts/parity-survey-61fc/w12/notes.md)."
+   },
+   "scorecard_rows": [
+    "mog-house: Camera framing on return from Mog House 2F to 1F"
+   ],
+   "resolution_reason": "Same behaviour and same owner Bead (kuluu-next-f6s0.24.13) as an existing needs-fix row. The settled-frame yaw measurement the gap asks for is that row's open re-trial, not a new census candidate.",
+   "resolution_evidence": "docs/parity-scorecard.json row (artifacts/parity-survey-61fc/w12/notes.md, pairs/mh14.png); kuluu-next-f6s0.24.13 'Recheck camera heading when returning to Mog House 1F'.",
+   "alias_sample": "mog-house: Camera framing on return from Mog House 2F to 1F"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Open Mog visit: visitor sees the host furniture layout; host zones out or logs out while a visitor is inside",
+   "basis": "zz57 e5ac4184 unreached branches (docs/mog-house-host-role-swap-paired-observations-20261202.json); room was empty and host exit not run",
+   "reachability": "LSB upstream 2026-11-29: host sets Open Mog (c2s 0x0CB), party member talks to a visit NPC (Hildith, event 488, finish option = host char id; moghouse.lua visitNpcOnEventFinish). Server refuses visitor Mog1F/Mog2F/MogGarden exits (0x05e_maprect.cpp), ignores the Moogle, locks layout while open, and shows MOG_HOUSE_NOT_OPEN for a closed house.",
+   "owner_bead": "kuluu-next-f6s0.24",
+   "priority": 3,
+   "confidence": "medium",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture",
+    "mog-house: Kuluu host leaves through the door: a reference visitor is expelled to beside Fulchia with only the area line",
+    "mog-house: Kuluu host types /logout in the Mog House: a reference visitor is expelled to beside Fulchia and the host leaves the party",
+    "mog-house: Reference host leaves through the door: a Kuluu visitor is expelled to beside Fulchia with only the area line"
+   ]
+  }
+ ]
+}

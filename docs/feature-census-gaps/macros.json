@@ -1,0 +1,239 @@
+{
+ "gaps": [
+  {
+   "family": "macros",
+   "scenario": "Macro execution: /wait N delays the following line; a new macro cancels a running one",
+   "basis": "docs/feature-census-macros.json unverified (wait timing, overlap, interruption); docs/feature-census-commands.json /wait",
+   "existing_row": "macros: Macro execution: /wait N delays the following line; a new macro cancels a running one",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: Ctrl/Alt+number runs the macro and its command line",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.execute-echo",
+   "existing_row": "macros: Macro execution: Ctrl+number runs the macro and its command line",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "macros: Macro execution: Alt+number runs the macro and its command line"
+   ],
+   "scorecard_rows": [
+    "macros: Macro execution: Ctrl+number runs the macro and its command line",
+    "macros: Macro execution: Alt+number runs the macro and its command line"
+   ],
+   "evidence": "docs/feature-census-macros.json unverified; observation macro.execute-echo; paired coverage recorded in artifacts/parity-survey-61fc/g7/notes.md (Ctrl+2/Ctrl+3); r1/mx1.png mx2.png; n1/mx1.png mx2.png; artifacts/parity-survey-61fc/g9/notes.md (row 1; r1/ax2.png, n1/ax2.png, pairs/m5.png)"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: six-line macro runs lines in order",
+   "basis": "docs/feature-census-macros.json unverified (multiple command lines)",
+   "existing_row": "macros: Macro execution: six-line macro runs lines in order",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro palette: holding Ctrl or Alt shows the macro bar for the active set",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.bar-open",
+   "existing_row": "macros: Macro palette: holding Ctrl or Alt shows the ten-slot bar with the set title",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "macros: Macro palette: holding Ctrl or Alt shows the ten-slot bar with the set title"
+   ],
+   "evidence": "docs/feature-census-macros.json unverified; observation macro.bar-open; paired coverage recorded in artifacts/parity-survey-61fc/g7/notes.md (palette on held Ctrl/Alt); r1/hb9.png ha1.png; n1/hb2.png ha1.png; alt-sheet.png"
+  },
+  {
+   "family": "macros",
+   "scenario": "/macro book N and /macro set N switch the active palette",
+   "basis": "November paired held-palette trial in kuluu-next-1yjl.11.6",
+   "existing_row": "slash-commands: Typed /macro book and set change the held palette and wrap sampled positive numbers",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-1yjl.11.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "slash-commands: Typed /macro book and set change the held palette and wrap sampled positive numbers"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: slash-commands: Typed /macro book and set change the held palette and wrap sampled positive numbers [different/needs-fix]; artifacts/macro-command-568a/matrix.json and kuluu-next-1yjl.11.6"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set and Ctrl+Left/Right moves the slot cursor while held",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.bar-navigation",
+   "existing_row": "macros: Macro bar navigation: Ctrl+Up/Down changes set with wrap while held",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "macros: Macro bar navigation: Ctrl+Left/Right moves the slot cursor while held (the book does not change)"
+   ],
+   "scorecard_rows": [
+    "macros: Macro bar navigation: Ctrl+Up/Down changes set with wrap while held",
+    "macros: Macro bar navigation: Ctrl+Left/Right moves the slot cursor while held (the book does not change)"
+   ],
+   "evidence": "docs/feature-census-macros.json unverified; observation macro.bar-navigation; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: Copy/Paste/Delete for a macro button and for a single line",
+   "basis": "docs/feature-census-macros.json unverified; observations macro.button-copy-paste, macro.line-copy-paste, macro.button-delete",
+   "existing_row": "macros: Macro button Options Copy and Paste transfers the slot label",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "macros: Macro button Options Copy and Paste transfers the slot label",
+    "macros: Macro editor: button Options Delete and the line Options Copy Line/Paste Line/Delete Line"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: macros: Macro button Options Copy and Paste transfers the slot label [matched/no difference]; artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png | macros: Macro editor: button Options Delete and the line Options Copy Line/Paste Line/Delete Line [matched/no difference]; artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/e8c.png e10c.png d4c.png, n2/k34.png)"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: edit a macro name and lines, save, and run the edited macro",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.field-save",
+   "existing_row": "macros: Macro editor: edit a macro name and six lines, save, reopen",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "macros: Macro editor: edit a macro name and six lines, save, reopen",
+    "macros: Macro execution: Ctrl+number runs the macro and its command line"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: macros: Macro editor: edit a macro name and six lines, save, reopen [matched/no difference]; artifacts/parity-survey-61fc/g1/notes.md (b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png; nat2/cp1c.png | macros: Macro execution: Ctrl+number runs the macro and its command line [matched/no difference]; artifacts/parity-survey-61fc/g7/notes.md (Ctrl+2/Ctrl+3); r1/mx1.png mx2.png; n1/mx1.png mx2.png"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: <t>, <me>, <st> and <stpc> in macro lines (sub-target pick from a macro)",
+   "basis": "docs/feature-census-macros.json unverified (target substitutions)",
+   "existing_row": "macros: Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "macros: Macro lines: <st> and <stpc> open a sub-target pick"
+   ],
+   "scorecard_rows": [
+    "macros: Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent",
+    "macros: Macro lines: <st> and <stpc> open a sub-target pick"
+   ],
+   "evidence": "docs/feature-census-macros.json unverified (target substitutions); exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macros persist across logout and between sessions",
+   "basis": "docs/feature-census-macros.json unverified (persistence)",
+   "existing_row": "macros: Macros persist across logout and between sessions",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "macros",
+   "scenario": "Auto-translate phrases and non-ASCII text inside macro lines",
+   "basis": "docs/feature-census-macros.json unverified (auto-translate, line byte limits)",
+   "existing_row": null,
+   "reachability": "client-local; picker route unresolved",
+   "owner_bead": "kuluu-next-3l5b",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01: Kuluu half run live; stored bytes and run output differ from the reference for the phrase and for non-ASCII; the reference picker route in the macro editor remains unresolved (Tab opens none in either client). Earlier notes kept: Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. w27 2026-12-01: reference stored bytes and run output observed for a phrase line and a non-ASCII line; Kuluu macro text encoding filed as kuluu-next-uohs. Picker route by gamepad or copy from chat draft not tried; CJK typing in Kuluu used key-drive text events only",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local macro storage; sending needs the server",
+    "provider": "client-local"
+   },
+   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "macros: Macro line with an auto-translate phrase: stored as an FD tag and sent as the phrase",
+    "macros: Non-ASCII text in a macro line: stored byte form and run result"
+   ]
+  },
+  {
+   "family": "macros",
+   "scenario": "Equip. Set applied from a macro (/equipset in a macro line) with missing items",
+   "basis": "docs/feature-census-macros.json unverified (unavailable items and failed equip reconciliation)",
+   "existing_row": "menus-level-2: /equipset 1 with a stored set: no error line",
+   "reachability": "reachable: LSB handles c2s 0x051 and 0x052; !delitem removes the piece",
+   "owner_bead": "kuluu-next-kdo9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-sg1): macro-line /equipset 1 echo paired live; both clients echo the line then print the command error (no stored set); stored-set and missing-item divergence remain covered by the typed rows (needs-fix kuluu-next-kdo9)",
+   "triage": {
+    "fixture_group": "solo-gm-items",
+    "reachable_on_xi_trial": "yes: /equipset works on LSB",
+    "provider": "reachable"
+   },
+   "evidence": "Row 'menus-level-2: /equipset 1 with a stored set: no error line' (missing/needs-fix) covers the complete set typed.",
+   "scorecard_rows": [
+    "slash-commands: /equipset with a stored set that has a missing item: plain is silent, echo prints the not-found line then 'Set #1 equipped.'",
+    "menus-level-2: /equipset 1 with a stored set: no error line"
+   ],
+   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Stored set with a missing item observed in the reference through the chat parser shared with macro lines; Kuluu has no set storage. Macro-line entry itself not run.",
+   "alias_sample": "docs/reachable-singles-paired-observations-20261202.json case_macro_equipset"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro books: rename, copy, paste and delete a book",
+   "basis": "docs/feature-census-macros.json unverified (book rename/copy/paste/delete)",
+   "existing_row": "menus-level-2: Macros: book list and book Options rows",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local"
+   },
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case macro-books",
+   "scorecard_rows": [
+    "macros: Macro books: Copy, Paste with confirmation, Change Name and Delete with confirmation"
+   ]
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro set data corruption: reset notice naming the book and set",
+   "basis": "docs/feature-census-system-messages.json message.macro-reset",
+   "existing_row": null,
+   "reachability": "client-local: truncate one mcr*.dat in an isolated USER copy",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01: reference notice observed live twice (set switch R1 and login R2); Kuluu has none. Earlier notes kept: static 2026-12-01 recipe (errors record 200). w27 2026-12-01: Kuluu shows no notice; live reference with a 10-byte mcr.dat showed no notice at login (that run had mcr.sys on another set or scrolled out; w31 R2 shows the notice at login with index 0). survey-485f-h23 static re-read: loader prints errors record 200 only for a 0-24 byte file. w31: Kuluu login-path corruption not run live; rows for missing-file and 3000-byte negative controls not run; login-path row withheld until a Kuluu login run with a 0-byte mcr.dat (reference login notice observed by w31)",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local with a corrupted macro file in an isolated USER directory",
+    "provider": "client-local"
+   },
+   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "macros: Macro set corruption: a 0 to 24 byte set file reached by /macro set prints 'Macro Book 1 Set 2 contains invalid data and has been reset.' to the chat log, clears the set and rewrites the file"
+   ]
+  }
+ ]
+}

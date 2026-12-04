@@ -1,0 +1,207 @@
+import json
+import sys
+import tempfile
+import time
+import unittest
+from argparse import Namespace
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import claim_reap  # noqa: E402
+
+
+def stamp(hours_ago):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - hours_ago * 3600))
+
+
+def issue(name, actor, hours_ago, notes="", **extra):
+    return {"id": name, "assignee": actor, "updated_at": stamp(hours_ago), "notes": notes, **extra}
+
+
+def args(**over):
+    base = dict(grace=7200, owner=None, owner_prefix=None, include_unassigned=False, apply=False, bd_dir=None)
+    return Namespace(**{**base, **over})
+
+
+class FakeBd:
+    def __init__(self, issues, fail=()):
+        self.issues, self.fail, self.calls = issues, set(fail), []
+
+    def __call__(self, command, cwd=None):
+        self.calls.append(command)
+        if command[1] == "list":
+            return SimpleNamespace(returncode=0, stdout=json.dumps(self.issues), stderr="")
+        code = 13 if command[2] in self.fail else 0
+        return SimpleNamespace(returncode=code, stdout="", stderr="guard" if code else "")
+
+
+class ClaimsTest(unittest.TestCase):
+    def run_claims(self, issues, leases=None, clients=None, processes=None, **over):
+        bd, lines = FakeBd(issues, over.pop("fail", ())), []
+        code = claim_reap.claims_command(
+            args(**over), runner=bd, leases=leases or {}, clients=clients or {}, processes=processes or [],
+            out=lines.append)
+        return code, bd, "\n".join(lines)
+
+    def writes(self, bd):
+        return [c for c in bd.calls if c[1] == "update"]
+
+    def test_dry_run_prints_command_and_writes_nothing(self):
+        code, bd, text = self.run_claims([issue("b1", "survey-x-w3", 5, "Next check: pair the rows.")])
+        self.assertEqual(code, 0)
+        self.assertEqual(self.writes(bd), [])
+        self.assertIn("would run: bd update b1 --if-assignee survey-x-w3 --status open", text)
+        self.assertIn("Last next check: pair the rows.", text)
+
+    def test_apply_reopens_with_guard_and_note(self):
+        _, bd, _ = self.run_claims([issue("b1", "survey-x-w3", 5, "Next check: pair the rows.")], apply=True)
+        (command,) = self.writes(bd)
+        self.assertEqual(command[:5], ["bd", "update", "b1", "--if-assignee", "survey-x-w3"])
+        self.assertEqual(command[command.index("--assignee") + 1], "")
+        # bd refuses --force together with --if-assignee.
+        self.assertNotIn("--force", command)
+        note = command[command.index("--append-notes") + 1]
+        self.assertIn("survey-x-w3", note)
+        self.assertIn("no live lease", note)
+        self.assertIn("pair the rows", note)
+        self.assertNotIn("..", note)
+
+    def test_live_signs_keep_the_claim(self):
+        cases = {
+            "recent update": dict(issues=[issue("b", "survey-x-w3", 0.5)]),
+            "lease": dict(issues=[issue("b", "survey-x-w3", 9)], leases={"survey-x-w3": ["account:a"]}),
+            "client": dict(issues=[issue("b", "survey-x-w3", 9)], clients={"survey-x-w3": 77}),
+            "process": dict(issues=[issue("b", "survey-x-w3", 9)], processes=["python lease.py --owner survey-x-w3"]),
+            "bead lease": dict(issues=[issue("b", "survey-x-w3", 9, lease_expires_at=stamp(-1))]),
+            "bead heartbeat": dict(issues=[issue("b", "survey-x-w3", 9, heartbeat_at=stamp(0.1))]),
+        }
+        for name, case in cases.items():
+            with self.subTest(name):
+                _, bd, text = self.run_claims(apply=True, **case)
+                self.assertEqual(self.writes(bd), [], text)
+                self.assertIn("keep b", text)
+
+    def test_humans_sessions_and_unassigned_are_not_touched(self):
+        issues = [issue("h", "jon@example.com", 99), issue("s", "survey-cr1", 99), issue("u", None, 99),
+                  issue("w", "survey-x-w3@x", 99)]
+        _, bd, _ = self.run_claims(issues, apply=True)
+        self.assertEqual(self.writes(bd), [])
+
+    def test_explicit_prefix_widens_to_sessions_but_never_humans(self):
+        issues = [issue("s", "survey-cr1", 99), issue("h", "jon@example.com", 99)]
+        _, bd, _ = self.run_claims(issues, apply=True, owner_prefix="survey-")
+        self.assertEqual([c[2] for c in self.writes(bd)], ["s"])
+        _, bd, _ = self.run_claims(issues, apply=True, owner="jon@example.com")
+        self.assertEqual(self.writes(bd), [])
+
+    def test_owner_prefix_limits_workers(self):
+        issues = [issue("a", "survey-aa-w1", 9), issue("b", "survey-bb-w1", 9)]
+        _, bd, _ = self.run_claims(issues, apply=True, owner_prefix="survey-aa-w")
+        self.assertEqual([c[2] for c in self.writes(bd)], ["a"])
+
+    def test_unassigned_reopens_only_on_flag_and_without_guard(self):
+        _, bd, _ = self.run_claims([issue("u", None, 9)], apply=True, include_unassigned=True)
+        (command,) = self.writes(bd)
+        self.assertNotIn("--if-assignee", command)
+
+    def test_failed_write_exits_3_and_reports(self):
+        code, _, text = self.run_claims([issue("b", "survey-x-w3", 9)], apply=True, fail=["b"])
+        self.assertEqual(code, 3)
+        self.assertIn("failed (exit 13", text)
+
+    def test_unreachable_bd_exits_4(self):
+        def broken(command, cwd=None):
+            return SimpleNamespace(returncode=1, stdout="", stderr="unreachable")
+        code = claim_reap.claims_command(args(), runner=broken, leases={}, clients={}, processes=[], out=lambda _: None)
+        self.assertEqual(code, 4)
+
+    def test_grace_defaults_to_two_hours_and_parses(self):
+        self.assertEqual(claim_reap.build_parser().parse_args(["claims"]).grace, 7200)
+        self.assertEqual(claim_reap.build_parser().parse_args(["claims", "--grace", "30m"]).grace, 1800)
+
+
+class WorktreesTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.paths = {}
+        for name in ("merged", "equiv", "stranded", "dirty", "busy", "evid"):
+            path = Path(self.tmp.name) / name
+            path.mkdir()
+            self.paths[name] = str(path.resolve())
+        self.root = Path(self.tmp.name) / "main"
+        self.root.mkdir()
+        self.calls = []
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def runner(self, command, cwd=None):
+        self.calls.append(command)
+        out = ""
+        if command[:3] == ["git", "worktree", "list"]:
+            out = f"worktree {self.root}\nHEAD m\nbranch refs/heads/main\n\n"
+            for name, path in self.paths.items():
+                out += f"worktree {path}\nHEAD {name}\nbranch refs/heads/b-{name}\n\n"
+        elif command[:2] == ["git", "rev-list"]:
+            out = "0" if command[-1].endswith("..merged") else "2"
+        elif command[:2] == ["git", "cherry"]:
+            out = {"equiv": "- x\n", "evid": "- x\n", "merged": ""}.get(command[-1], "+ x\n- y\n")
+        elif command[:2] == ["git", "log"]:
+            out = "2026-11-20T10:00:00+00:00\tFix kuluu-next-abc.1 thing"
+        elif command[:2] == ["git", "status"]:
+            out = " M f" if cwd == self.paths["dirty"] else ""
+            out += "!! __pycache__/\n!! target/\n"
+            if cwd == self.paths["evid"]:
+                out += "!! artifacts/zdd.74-c7a1/\n"
+        return SimpleNamespace(returncode=0, stdout=out, stderr="")
+
+    def report(self, **over):
+        lines = []
+        opts = dict(prune_merged=False, include_equivalent=False, verbose=False)
+        claim_reap.worktrees_command(Namespace(**{**opts, **over}), runner=self.runner, root=self.root,
+                                     busy={self.paths["busy"]}, out=lines.append)
+        return "\n".join(lines)
+
+    def removed(self):
+        return [c[-1] for c in self.calls if c[:3] == ["git", "worktree", "remove"]]
+
+    def test_report_lists_unmerged_with_owner_hint_and_state(self):
+        text = self.report()
+        self.assertIn("unmerged work: 3", text)
+        self.assertIn("b-dirty", text)
+        self.assertIn("DIRTY", text)
+        self.assertIn("kuluu-next-abc.1", text)
+        self.assertIn("2026-11-20", text)
+        self.assertEqual(self.removed(), [])
+
+    def test_prune_removes_only_clean_merged_without_force(self):
+        self.report(prune_merged=True)
+        self.assertEqual(self.removed(), [self.paths["merged"]])
+        self.assertTrue(all("--force" not in c and "-f" not in c for c in self.calls))
+        self.assertFalse(any(c[:2] == ["git", "branch"] for c in self.calls))
+
+    def test_equivalent_patches_prune_only_on_flag(self):
+        self.report(prune_merged=True, include_equivalent=True)
+        self.assertEqual(sorted(self.removed()), sorted([self.paths["merged"], self.paths["equiv"]]))
+
+    def test_busy_dirty_and_stranded_are_kept(self):
+        self.report(prune_merged=True, include_equivalent=True)
+        for name in ("stranded", "dirty", "busy"):
+            self.assertNotIn(self.paths[name], self.removed())
+
+    def test_ignored_artifacts_keep_the_worktree_and_noise_does_not(self):
+        text = self.report(prune_merged=True, include_equivalent=True)
+        self.assertNotIn(self.paths["evid"], self.removed())
+        self.assertIn("artifacts/zdd.74-c7a1", text)
+        self.assertIn(self.paths["equiv"], self.removed())
+
+    def test_next_check_cut_at_word_boundary_with_marker(self):
+        text = "Next check: " + "word " * 100
+        got = claim_reap.last_next_check(text)
+        self.assertTrue(got.endswith(" [...]"))
+        self.assertEqual(claim_reap.last_next_check("Next check: short."), "short")
+
+
+if __name__ == "__main__":
+    unittest.main()

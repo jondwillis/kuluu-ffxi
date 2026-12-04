@@ -1,0 +1,303 @@
+{
+ "gaps": [
+  {
+   "family": "movement",
+   "scenario": "Numpad movement and menu keys on the Full keyboard layout",
+   "basis": "docs/feature-census-bindings.json unreconciled",
+   "existing_row": "movement: Numpad movement and menu keys on the Full keyboard layout",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "movement",
+   "scenario": "Elevator/room restrictions: refusal lines",
+   "basis": "docs/feature-census-system-messages.json message.traversal",
+   "existing_row": null,
+   "reachability": "LSB levers never emit a refusal line. The Palborough _3z6.lua lever starts event 9 only when idle and at top or bottom, and is otherwise silent. The Davoi _451.lua lever has no state check. Refusal text is reachable only as forced text (!messagestandard, !messagebasic) or as client-local refusals.",
+   "owner_bead": "kuluu-next-f6s0.30",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "world-zones",
+    "reachable_on_xi_trial": "yes: elevator NPC scripts in /server/scripts/zones (e.g. Palborough_Mines/npcs/_3z6.lua, Davoi/_451.lua)",
+    "provider": "no-provider"
+   },
+   "scorecard_rows": [
+    "movement: Lever pulled again while the lift waits: no prompt, no refusal line",
+    "movement: Lever Enter opens the Pull lever prompt directly"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk off a ledge drops to lower ground",
+   "basis": "knowledge of the retail client",
+   "existing_row": "world-render: Zone-in at a below-ground position lands on the floor",
+   "reachability": "Client-local; LSB has no fall logic (it accepts the client's 0x015 position). Needs a qualified lip with a 1-5 yalm drop: record its MZB heights first. The La Theine hill route area is a suggestion.",
+   "owner_bead": "kuluu-next-0cy.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "world-zones",
+    "reachable_on_xi_trial": "yes: any zone with a ledge",
+    "provider": "client-local"
+   },
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "movement: Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run cancellation on movement, menu, target lock and chat focus",
+   "basis": "Observed R-toggle controls and documented unobserved branches in kuluu-next-47h0",
+   "existing_row": "movement: Compact keyboard: R at rest leaves auto-run off",
+   "reachability": "Client-local plus a targetable mob (West Ronfaure Forest Hare, !pos -432 -50.24 368 100). Only the target-lock branch remains unpaired.",
+   "owner_bead": "kuluu-next-3clu",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "reason": "The closed R-toggle trial established activation and toggle-off only. Movement, menu, target-lock and chat-focus cancellation remain unobserved; this follow-up owns those paired checks.",
+   "triage": {
+    "fixture_group": "movement-autorun",
+    "reachable_on_xi_trial": "yes: client-local input",
+    "provider": "client-local"
+   },
+   "evidence": "Movement, menu, chat and Heal triggers matched (movement: Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it). Blocker: target lock not paired (reference /lockon confounded; Kuluu lacks /lockon, kuluu-next-rpig).",
+   "scorecard_rows": [
+    "movement: Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it",
+    "movement: Auto-run continues when target lock engages and the heading turns to the target"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: follow the curved tangent without visible facing reversal",
+   "basis": "2026-11-17 Kuluu fountain recording and coverage limits recorded in kuluu-next-0cy.9",
+   "existing_row": "movement: Port San d’Oria flat wall: sustained head-on contact and rendered facing",
+   "reachability": "Client-local. Fountain located: zone 230 Southern San d'Oria, centre 119.94, 88.01 (kuluu-next-qi9c).",
+   "owner_bead": "kuluu-next-0cy.11",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-f8a8-w31): zone 230 Southern San d'Oria fountain walked in both clients; slide path and published heading paired; residual gap added for rendered facing, 90-degree tangent, seam kick",
+   "triage": {
+    "fixture_group": "movement-wall",
+    "reachable_on_xi_trial": "yes: fountain fixture in Port San d'Oria",
+    "provider": "client-local"
+   },
+   "evidence": "Blocker: not run; the Bead is assigned to survey-ad08 (comment only). | Needs the Port San d'Oria (zone 232) fountain basin coordinates; w5 found no site. | w31 2026-12-03: docs/convex-wall-fountain-paired-observations-20261202.json (reference slides to (134.1,74.8), heading 0.44; Kuluu sticks near (121.7,81.3) with published heading 0).",
+   "scorecard_rows": [
+    "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+    "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Sustained hold (over 0.5 s) into an NPC or monster after the 30-tick contact budget runs out",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: reference f_100a8770 blocks with a 30-tick budget and drops the move; existing Walk through rows used 300 ms holds",
+   "existing_row": null,
+   "reachability": "Solo: hold W into a town NPC and an idle field monster for 2 s in both clients; sample position and capture frames",
+   "owner_bead": "kuluu-next-f6s0.45",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-w48): town NPC and idle monster branches paired and matched (stop, about 0.55 s wait, pass through); contact distance refinement stays with f6s0.45 | Earlier: open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "movement: Sustained 2 s hold into a town NPC (Tami): stop, about 0.55 s wait, then pass through",
+    "movement: Sustained 2.5 s hold into an idle field monster (West Ronfaure Tunnel Worm): stop, about 0.55 s wait, then pass through"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "First-person Q/E and A/D turn rate",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: input.rs:182 claims the 2 deg/tick steer rate; a second rate near 94 deg/s exists at 0x100a692a; the Q and E row is third person only",
+   "existing_row": null,
+   "reachability": "Solo: enter first person, hold Q, E, A and D for 1 s each; measure heading change in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-w48): A/D matched at about 120 deg/s; Q/E different needs-fix (reference does not turn in first person) | Earlier: open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "movement: First person: A and D turn the player at about 120 deg/s",
+    "movement: First person: Compact 2 Q and E do not turn the player"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "A/D steering while auto-run is active",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: auto-run steer is 2 deg/tick in the reference (f_100a8000 family)",
+   "existing_row": null,
+   "reachability": "Solo: start auto-run with R, hold A then D for 1 s; measure heading change in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-w48): different needs-fix (reference smooth steer up to about 120 deg/s with kept heading; Kuluu 45 deg offset that reverts) | Earlier: open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "movement: Auto-run: holding A or D steers the run smoothly at up to about 120 deg/s and keeps the new heading after release"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement keys and stick held during an event or dialog do not move the player",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the reference input gate during events is not traced (dwfc.7.8)",
+   "existing_row": null,
+   "reachability": "Solo: talk to a town NPC, hold W and the stick during the dialog and after it closes; record position in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.8",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-02: keyboard branch (survey-485f-w48) and stick branch (survey-f8a8-w13) paired and matched",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "movement: Movement key held through an NPC dialog: no movement while it is open; running starts when it closes without a new press",
+    "movement: Left stick held through an NPC dialog: no movement while it is open; running starts when it closes without a new push"
+   ],
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json; docs/stick-held-through-event-paired-observations-20261202.json"
+  },
+  {
+   "family": "movement",
+   "scenario": "Floor placement over collision triangles with the second-word 0x4000 flag",
+   "basis": "FM-C1 formats audit docs/reference-citation-formats-dat-contracts.json: reference down-cast f_1016ff00 skips those triangles; existing floor rows do not say whether they cross one",
+   "existing_row": null,
+   "reachability": "Solo: find a flagged triangle statically in a zone MZB, walk over it in both clients and record player height",
+   "owner_bead": "kuluu-next-0cy",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "excluded 2026-12-02",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [],
+   "reason": "No shipped data reaches it: survey-485f-w51 scanned zones 0-300 collision and found no triangle with the second-word 0x4000 flag (docs/solo-field-render-paired-observations-20261202.json). Reopen if a shipped mesh carries it."
+  },
+  {
+   "family": "movement",
+   "scenario": "Stick input held during an event or dialog does not move the player",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the reference input gate during events is not traced (dwfc.7.8)",
+   "existing_row": null,
+   "reachability": "Solo: talk to a town NPC, hold W and the stick during the dialog and after it closes; record position in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.8",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8-w13)",
+   "reason": "Hold an analog stick during an open event on both clients and compare displacement.",
+   "residual_of": "movement: Movement keys and stick held during an event or dialog do not move the player",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "movement: Left stick held through an NPC dialog: no movement while it is open; running starts when it closes without a new push"
+   ],
+   "evidence": "docs/stick-held-through-event-paired-observations-20261202.json"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: request yaw and slide at the zone 232 stepped rims",
+   "basis": "Residual of the fountain slide trial (survey-f8a8-w31). Rendered facing paired in survey-5ef9-w75.",
+   "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "reachability": "Client-local. Start (109.2, 0, 86.0) heading 0 in zone 230 as in the scored rows; zone 232 stepped rims (stand -4.23,-8,22.36 rot 118) are a second site.",
+   "owner_bead": "kuluu-next-0cy.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-solo-w3): paired at zone 232, 7 runs per client; see docs/movement-wall-paired-observations-survey-solo-w3-20261204.json. Zone 230 fountain tangent and seam kick split to a residual gap.",
+   "triage": {
+    "fixture_group": "movement-wall",
+    "provider": "client-local"
+   },
+   "residual_of": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json",
+   "scorecard_rows": [
+    "movement: Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84, view rotation 64): slide path and end position",
+    "movement: Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84) at view rotations 80 and 48: slide path and end position",
+    "movement: Hold W along the Port San d'Oria second rim (zone 232, from -4.67, 22.36, view rotation 118): slide path and end position",
+    "movement: Hold W into the Port San d'Oria step rims (zone 232): camera yaw turns with the slide",
+    "movement: Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 150 degrees and its mirror in open ground, and the Kuluu result after the classifier change",
+   "basis": "survey-f8a8-w28 residual: the reference hit the Bastok Mines wall 1.2 s into the 150 degree trial",
+   "existing_row": null,
+   "reachability": "Solo: start at least 6 yalms from any wall, lock on, hold the stick at 150 and -150 degrees from facing for 1.0 s in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "The 150 degree reference speed was collision-limited (1.48 y/s), so only the travel angle trend is known. Re-run in open ground, then re-trial all analog angles after dwfc.7.1 lands.",
+   "residual_of": "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "staging": "Bastok Mines (234) at x 46 y -68.2 hit a wall at x 43.5; choose a start with 6 yalms behind the character. Gamepad input needs the virtual-gamepad reference: --reference-root /Users/jon/src/xi-ref-vpad (exe sha256 75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb). Launch: python3 scripts/run-reference.py --reference-root /Users/jon/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed. Live stick check pending. survey-5ef9-w70 2026-12-04: virtual-gamepad reference live check passed. West Ronfaure (147,116) has no targetable NPC or mob and the reference cannot target a PC; use a zone with a passive NPC in open ground, or the lock server with !spawnmob."
+   },
+   "bundle": "kuluu-next-obdg.2",
+   "blocker_note": "needs a start 6 yalms from a wall and a held mob or passive NPC; both can be staged"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: 90-degree tangent request at the zone 230 fountain and an isolated seam kick",
+   "basis": "Residual of the convex wall gap after survey-solo-w3 paired the zone 232 stepped rims 2026-12-04.",
+   "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "reachability": "Client-local. Zone 230 fountain start (109.2, 86.0) as in the scored rows; the seam kick needs per-frame position from the reference (Lua frame hook, as survey-5ef9-w75), not the 14 Hz control state.",
+   "owner_bead": "kuluu-next-0cy.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-a0a0-w64): zone 230 fountain head-on and 0.9 yalm offset paired; 90-degree request case scored; isolated seam kick split to a residual gap",
+   "triage": {
+    "fixture_group": "movement-wall",
+    "provider": "client-local"
+   },
+   "residual_of": "movement: Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json",
+   "scorecard_rows": [
+    "movement: Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): stop position",
+    "movement: Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): rendered facing after release",
+    "movement: Convex wall contact: 0.9 yalm off centre at the zone 230 fountain (109.2, 87.0): slide path and facing swing"
+   ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: isolated facet-seam kick at a sharp convex corner above 30 Hz",
+   "basis": "Residual of the zone 230 fountain gap after survey-a0a0-w64: the circular basin showed no kick beyond the 0.17 zigzag in either client.",
+   "existing_row": null,
+   "reachability": "Client-local. Needs a sharp facet seam (square pillar or stepped rim corner), for example the zone 232 stepped rims; per-frame position from the reference Lua frame hook.",
+   "owner_bead": "kuluu-next-0cy.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-a0a0-w65): zone 232 wall edge near x 57.5 walked in both clients; first-contact kick matches (0.32 vs 0.35); held zigzag and a start pocket differ",
+   "triage": {
+    "fixture_group": "movement-wall",
+    "provider": "client-local"
+   },
+   "residual_of": "movement: Convex wall contact: 90-degree tangent request at the zone 230 fountain and an isolated seam kick",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json",
+   "scorecard_rows": [
+    "movement: Convex wall contact: hold W into the zone 232 wall edge (from 57.5, -93.84, view rotation 64): first-contact stop and kick",
+    "movement: Convex wall contact: hold W against the zone 232 wall edge (from 57.5, -93.84) for 2 s: position while held",
+    "movement: Convex wall contact: hold W 1.1 and 2.3 yalm clear of the zone 232 wall edge (from 56.4 and 55.2, -93.84): no kick",
+    "movement: Zone 232 start at (51.8, -93.84) after !pos: hold W to walk out"
+   ]
+  }
+ ]
+}

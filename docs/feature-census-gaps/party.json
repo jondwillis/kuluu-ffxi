@@ -1,0 +1,371 @@
+{
+ "gaps": [
+  {
+   "family": "party",
+   "scenario": "Party list: member HP, MP and TP values and their colour thresholds",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Solo/party",
+   "existing_row": "party: Party list: member HP and MP values",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "party: Party list: HP numeral colour thresholds",
+    "slash-commands: /partyinfo showtp in a two-member party at 999, 1000, 1999, 2000, 2999 and 3000 TP",
+    "slash-commands: /partyinfo showtp off/on visibility on both rows in a two-member party"
+   ],
+   "scorecard_rows": [
+    "party: Party list: member HP and MP values",
+    "party: Party list: HP numeral colour thresholds",
+    "slash-commands: /partyinfo showtp in a two-member party at 999, 1000, 1999, 2000, 2999 and 3000 TP",
+    "slash-commands: /partyinfo showtp off/on visibility on both rows in a two-member party"
+   ],
+   "evidence": "knowledge of the retail client; docs/ui-menu-inventory.md Solo/party; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation timeout lines for both sides",
+   "basis": "docs/feature-census-system-messages.json message.party; Square Enix Support FAQ: Duration of a Party Invitation (90 seconds).",
+   "existing_row": "party: Invitation timeout lines",
+   "reachability": "LSB upstream (checked 2026-11-29) has no invite-expiry timer; PendingInvite is cleared only on 0x074 answer or zone removal, and s2c 0x0DE GROUP_SOLICIT_NO is declared but 'TODO: Unimplemented'. Needs a provider that sends 0x0DE, or a packet-replay fixture.",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open. | h7 2026-12-01: The row is excluded for server reasons. The gap is open only for a server that expires invites. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "no: the trial server never expires an invitation (100 s test, artifacts/parity-survey-61fc/g2/pairs/to1-crop.png)",
+    "staging": "Needs a provider that expires a pending party invitation (server message on both sides). Not reachable on the local LSB build without a server change.",
+    "kuluu_state": "partial: kuluu-session/src/state.rs party_invite is set from 0x0DC and cleared only on /join or /decline, zone change, disconnect or a roster containing self; no 0x0DE handling anywhere",
+    "provider": "synthetic-provider (fixture group-solicit-no-reason0)",
+    "client_contract": "Per XiPackets 0x00DE (RecvGroupSolicitNo), s2c 0x0DE Reason 0/1/2/>=4 zeroes the client's pending SolicitActIndex, UniqueNo and SolicitKind; Reason 3 is not documented as a reset. The pinned system-message table ROM/27/76.DAT has no expiry line (party entries are 11, 12, 21, 23, 36, 235-238, 324), and a scan of ROM DATs for 'nvitation' found none (first hit per file only). Retail expiry text and which side sees it are unverified; the 90 s figure comes from the Square Enix support FAQ."
+   },
+   "scorecard_rows": [
+    "party: Invitation decline (/decline): inviter and invitee lines",
+    "party: GROUP_SOLICIT_NO (0x0DE) reasons 0, 1, 2 and 4 keep the pending invite (synthetic provider)",
+    "party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+    "party: Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client has no invitation expiry timer. Pending flag 0x1066555e is set only by the 0x0DC handler and cleared only by window init or a local /join or /decline; 0x0DE does not clear it. ROM/27/76.DAT has no expiry line. Expiry is server behaviour; any text arrives through the generic system-message path covered by the listed rows.",
+   "alias_sample": "party: Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation decline (/decline): inviter and invitee lines",
+   "basis": "docs/feature-census-system-messages.json message.party",
+   "existing_row": "party: Invitation decline (/decline): inviter and invitee lines",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "party: Invitation decline (/decline): inviter and invitee lines"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/dc1-crop.png and dc2-crop.png; artifacts/parity-survey-61fc/g2/notes.md. Both invite directions were tested: invitee receives the invitation, decliner prints no line, inviter receives the declined line."
+  },
+  {
+   "family": "party",
+   "scenario": "Leader kicks a member (/pcmd kick) and passes leadership (/pcmd leader)",
+   "basis": "docs/feature-census-system-messages.json message.party (leader restrictions)",
+   "existing_row": "party: Leader kicks a member (/pcmd kick): lists update",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "party: Leader kicks a member (/pcmd kick): lists update",
+    "party: Leader passes leadership (/pcmd leader): leader mark moves"
+   ],
+   "evidence": "artifacts/1yjl27/sheet-ref-kick.png and sheet-kuluu-leader.png; artifacts/1yjl27/sheet-ref-leader.png and sheet-kuluu-leader.png. November paired trials show both party-list changes."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: leader designates and removes sync from the menu with confirmation prompts",
+   "basis": "docs/feature-census-menu-data.json menu-data.level-sync; docs/feature-census-battle-messages.json battle-message.sync",
+   "existing_row": "party: Level Sync: designate and remove with confirmation prompts",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-f6s0.26.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "party: Level Sync: designate and remove with confirmation prompts"
+   ],
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md (ref1/lv09.png, lv15.png, lv16.png, lv07.png); artifacts/parity-survey-61fc/g2/pairs/ls2.png. Reference confirmation and removal prompts are recorded; Kuluu remains unimplemented in the paired capture."
+  },
+  {
+   "family": "party",
+   "scenario": "Member leaves the party (/pcmd leave) and both lists update",
+   "basis": "docs/feature-census-system-messages.json message.party",
+   "existing_row": "party: Member leaves the party (/pcmd leave) and both lists update",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Invite from the menu with a player targeted",
+   "basis": "docs/feature-census-menu-data.json menu-data.party-applications",
+   "existing_row": "party-menu: Invite from the menu with a player targeted",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "excluded 2026-11-27",
+   "reason": "The November reference has no Invite row in the targeted player action menu or Commands > Party; invitations use /pcmd add. The candidate is not a baseline menu feature.",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/p3.png and p2-crop.png; the linked scorecard candidate is excluded with the same reference observation."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member in another zone or out of range drawn dim with zone",
+   "basis": "knowledge of the retail client",
+   "existing_row": "party: Party list: member in another zone drawn dim with zone",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "party: Party list: member far away in the same zone"
+   ],
+   "scorecard_rows": [
+    "party: Party list: member in another zone drawn dim with zone",
+    "party: Party list: member far away in the same zone"
+   ],
+   "evidence": "knowledge of the retail client; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "party",
+   "scenario": "/random result is visible to all nearby PCs, including party members",
+   "basis": "Square Enix FFXI manual, Text Commands (/random); docs/feature-census-commands.json /random.",
+   "existing_row": "slash-commands: /random with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-f6s0.26",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "related_rows": [
+    "slash-commands: /random with no argument, outdoors"
+   ],
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case random",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: /random runs on LSB"
+   },
+   "scorecard_rows": [
+    "party: /random result line reaches the other PC in and out of party"
+   ]
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance leader changes and kick (/acmd leader, /acmd kick)",
+   "basis": "docs/feature-census-commands.json command.alliancecmd (/acmd); Square Enix FFXI manual, Alliance section; docs/feature-census-system-messages.json message.party.",
+   "existing_row": "party: '/acmd breakup' dissolves the alliance and removes the list",
+   "reachability": "LSB: leader uses c2s 0x077 (Kind=Alliance, SetAllianceLeader); kick uses c2s 0x071 (Kind=Alliance)",
+   "owner_bead": "kuluu-next-f6s0.26.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02: /acmd leader, breakup, kick and leave paired (5d3ee526); reference kicked-side text needs a second reference client (noted on kuluu-next-f6s0.26.3)",
+   "evidence": "The official manual describes forming an alliance and the invited leader joining or declining: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf. The paired w6 trial covers invitation, join and breakup only; it does not test /acmd leader or /acmd kick. Keep those actions open under kuluu-next-f6s0.26.3. | h7 2026-12-01: Row reason says kick was not run.",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "reachable_on_xi_trial": "yes: alliances form on LSB",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "party: Party: '/acmd leader' hands the alliance leader mark to another party leader",
+    "party: '/acmd breakup' dissolves the alliance and removes the list",
+    "party: Party: '/acmd kick' of the other party leader removes the allied list on both sides with no chat line",
+    "party: Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
+    "party: Party: '/acmd leave' by a non-leader party leader removes the allied list on both clients with no chat line"
+   ]
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync notification text and Level Sync line colours",
+   "basis": "docs/feature-census-system-messages.json message.party (error ranges 159 and 195-198; system ranges 11-12); Square Enix Nov 10 2021 update documents Master Level Sync.",
+   "existing_row": null,
+   "reachability": "LSB upstream has no master level storage or packets; a fixture would replay s2c 0x009 std message MesNo 324 with a numeric parameter.",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to message 324, lines 235-238 and line colours | Earlier: partial: message 324 and Level Sync line matched, restriction and wear-off colours differ (rows party: Master Level Sync message 324; Level Sync restriction and wear-off line colors); master-level state and lines 235-238 open",
+   "evidence": "The 2021 official update defines Master Level Sync prerequisites and party outcomes: https://forum.square-enix.com/ffxi/threads/58770-November-10-2021-%28JST%29-Version-Update. The October binary message-family inventory flags sync notifications, but the exact messages and paired client behavior remain unobserved. The local server lacks the required master-level setup. | h7 2026-12-01: Rows cover message 324 and colour only.",
+   "triage": {
+    "fixture_group": "retail-only-content",
+    "reachable_on_xi_trial": "no: the trial server has no master level storage or API (row status: Master Levels screen with data, excluded)",
+    "provider": "synthetic-provider (fixture std-message-324-master-level-sync)"
+   },
+   "scorecard_rows": [
+    "party: Master Level Sync message 324 (synthetic 0x009)",
+    "party: Level Sync system messages 235-238 (synthetic 0x009)",
+    "party: Level Sync restriction and wear-off line colors"
+   ]
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request: bare /partyrequestcmd response, outdoors",
+   "basis": "docs/command-sweep-20261111.json; Square Enix Sep 16 2015 update documents /recruit, /recruitlist and /partyrequestcmd.",
+   "existing_row": "slash-commands: /partyrequestcmd with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "slash-commands: /partyrequestcmd with no argument, outdoors"
+   ],
+   "evidence": "docs/command-sweep-20261111.json records the bare command result: reference silent, Kuluu reports unsupported. The official update documents separate request, request-history and accepting-request workflows: https://forum.square-enix.com/ffxi/threads/48564-Sep-16-2015-%28JST%29-Version-Update."
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request: create, view, accept and clear recruitment requests",
+   "basis": "Square Enix Sep 16 2015 update describes request creation, 30-day request history, View Request, invite/delete and clearing history.",
+   "existing_row": "party: Party submenu rows not leader / solo: Seek Party, Find Member, Request, View Request, Autogroup, Languages",
+   "reachability": "/partyrequestcmd add/remove reachable via 0x11C IPC relay; /recruit history has no LSB provider",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "evidence": "The paired command sweep covers only the bare /partyrequestcmd response and party-menu row labels. It does not cover /recruit request submission, /recruitlist history, View Request actions, accept/delete, or history clearing. Official feature flow: https://forum.square-enix.com/ffxi/threads/48564-Sep-16-2015-%28JST%29-Version-Update. | w8 2026-12-01: reference refuses a request to a solo player with red mode-123 'You were unable to make a request to join.' from the command and from the Link menu. Clear History, Tell and Send Message need a second reference as receiver (Kuluu cannot send). | h7 2026-12-01: Row covers the receiving side.",
+   "related_rows": [
+    "party: Party submenu rows not leader / solo: Seek Party, Find Member, Request, View Request, Autogroup, Languages",
+    "slash-commands: /partyrequestcmd with no argument, outdoors"
+   ],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "likely: xi_map handles GP_CLI_COMMAND_PARTY_REQUEST and /partyrequestcmd",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "party: Party Request receiver: received line, View Request list, Invite and Delete Request"
+   ]
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound selection",
+   "basis": "docs/feature-census-menu-data.json menu-data.party-applications; Square Enix Sep 16 2015 update; unpacked FFXiMain table evidence in kuluu-next-8s0.",
+   "existing_row": null,
+   "reachability": "invite packet only; sound client-side",
+   "owner_bead": "kuluu-next-8s0",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02: Off and Types 1-7 observed in the reference earlier; w33 added Kuluu half: no Alarm Type list (different, needs-fix 8s0), invite arrives silent; alliance invitation and a Kuluu non-Off sound remain unobserved because Kuluu cannot select one Kuluu Types 1-7 and the alliance invite cannot be selected until the Alarm Type list exists; the re-trial pass for kuluu-next-8s0 covers them.",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: invites work on LSB",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "party: Party > Alarm Type: Enter opens a list OFF, 1 to 7 with the default OFF selected"
+   ]
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: cursor marker on the party member being targeted",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: parties form on LSB"
+   },
+   "scorecard_rows": [
+    "party: Party list arrow cursor on the targeted member's row"
+   ],
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-cursor-marker"
+  },
+  {
+   "family": "party",
+   "scenario": "Party member's targeted Check (Equipment of a member via Party > Member List)",
+   "basis": "docs/ui-menu-inventory.md Party",
+   "existing_row": "party-menu: Party Leader: Member List window",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.6.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: parties form on LSB"
+   },
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case member-list-options: the reference Member List offers no Check row; the row Options window is missing in Kuluu",
+   "scorecard_rows": [
+    "party: Member List row Options window rows, help and Tell prefill"
+   ]
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync with master-level state set (0x061)",
+   "basis": "docs/feature-census-system-messages.json message.party (error ranges 159 and 195-198; system ranges 11-12); Square Enix Nov 10 2021 update documents Master Level Sync.",
+   "existing_row": null,
+   "reachability": "LSB upstream has no master level storage or packets; a fixture would replay s2c 0x009 std message MesNo 324 with a numeric parameter.",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-4ce9-w12): unlock plus message 324 lines paired and matched (mode 121); the Status master-level panel is the residual gap.",
+   "reason": "Set master-level state through the 0x061 fixture and record the sync notification and restriction lines on both clients.",
+   "residual_of": "party: Master Level Sync notification text and Level Sync line colours",
+   "triage": {
+    "fixture_group": "retail-only-content",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [
+    "party: Master Level Sync: master-level-unlocked-0x061 with std message 324, party of two (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "basis": "docs/alliance-map-party-icon-trial-20261203.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-5ef9-w65",
+   "scorecard_rows": [
+    "party: Alliance list: peer status-effect icons",
+    "party: Party list: own-party member status-effect icons with Party Icon Display ON and OFF"
+   ],
+   "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
+   "family": "party",
+   "scenario": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
+   "owner_bead": "kuluu-next-vxne.20",
+   "reason": "Reference showed no icon for a same-party member with Protect and Shell. Find the display condition (target window, F-key target, Party Icon Display) and observe Kuluu with a same-party member carrying effects.",
+   "residual_of": "Alliance peer status-effect icons in the party/alliance list",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable"
+   },
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case party-own-member-effect-icons"
+  },
+  {
+   "basis": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-5ef9-w85): covered by existing paired rows, no new trial; Kuluu draws a name label only for a held own-party member in both ON and OFF (needs-fix, kuluu-next-vxne.31)",
+   "scorecard_rows": [
+    "config: Party Icon Display ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
+    "config: Party Icon Display ON with a held other-party alliance member: no lower-left member panel"
+   ],
+   "reachability": "LSB trial: xi-trial Bastok Mines, same alliance-three-client fixture; Trialdk in the viewer's party with Protect and Shell by !addeffect, held with F2",
+   "family": "party",
+   "scenario": "Own-party member held by F2 with status effects: lower-left panel icons with Party Icon Display ON and OFF",
+   "owner_bead": "kuluu-next-vxne.20",
+   "reason": "Neither client changes the Party rows with Party Icon Display. Hold the same-party member with F2 on both clients and compare the lower-left panel for effect icons in ON and OFF.",
+   "residual_of": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable"
+   },
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w85-20261204.json"
+  }
+ ]
+}

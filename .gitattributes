@@ -1,0 +1,2 @@
+# Census gap history is append-only. Two hosts that append to one family keep both sets of lines.
+docs/feature-census-gaps/history/*.jsonl merge=union

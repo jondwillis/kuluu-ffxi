@@ -1,0 +1,113 @@
+{
+ "gaps": [
+  {
+   "family": "auction",
+   "scenario": "Auction sale notice when an item sells",
+   "basis": "docs/feature-census-system-messages.json message.auction (sale notices)",
+   "existing_row": "auction: Auction sale notice when an item sells",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing expiry and return through the delivery box",
+   "basis": "docs/feature-census-commerce.json unresolved.auction; docs/feature-census-system-messages.json message.auction",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "reachable_on_xi_trial": "unknown: expiry is server-timed; LSB auction expiry/return handler not verified (server binary only; no lua)."
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-expiry",
+   "scorecard_rows": [
+    "auction: Auction listing expiry: items return to the Delivery Box from AH-Jeuno"
+   ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing limit (seven listings) refusal",
+   "basis": "docs/feature-census-system-messages.json message.auction (listing limits)",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "reachable_on_xi_trial": "unknown: auction listing is handled in the server binary (no lua); the cap must be confirmed by trial."
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case ah-limit",
+   "scorecard_rows": [
+    "auction: Auction listing limit: eighth listing refusal line",
+    "auction: Auction fee chat line while the fee prompt is open"
+   ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: Body category re-entry and sort retention",
+   "basis": "Pinned November reference artifacts/f6s0.41-c7a1/ref/NOTES.md and closed kuluu-next-f6s0.47",
+   "existing_row": "auction: Auction item menu: Price History, Bid, Sort rows",
+   "reachability": "Paired auction Body category fixture",
+   "owner_bead": "kuluu-next-vl4f",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "reachable_on_xi_trial": "yes: paired Body category fixture."
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sort",
+   "scorecard_rows": [
+    "auction: Auction Sort: By Resistance kept after Body re-entry"
+   ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: resistance value ordering and ties",
+   "basis": "Pinned November reference artifacts/f6s0.41-c7a1/ref/NOTES.md and closed kuluu-next-f6s0.46",
+   "existing_row": "auction: Auction item menu: Price History, Bid, Sort rows",
+   "reachability": "Paired auction resistance fixture",
+   "owner_bead": "kuluu-next-vl4f",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "reachable_on_xi_trial": "yes: resistance fixture."
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sort",
+   "scorecard_rows": [
+    "auction: Auction Sort: By Resistance order and ties across the Body list"
+   ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell: all rows unsellable, dim-row Enter and detail card grouping",
+   "basis": "Unreached controls in the populated November comparison and kuluu-next-psyi",
+   "existing_row": "auction: Sell list rows: unsellable rows dim, icon count, short names",
+   "reachability": "Trial auction with mixed and all-unsellable inventory fixtures",
+   "owner_bead": "kuluu-next-psyi",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "reachable_on_xi_trial": "yes."
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sell",
+   "scorecard_rows": [
+    "auction: Auction Sell: Enter on an unsellable row",
+    "auction: Auction Sell with only unsellable items: row brightness",
+    "auction: Auction Sell and Sales Status: detail card grouping"
+   ]
+  }
+ ]
+}

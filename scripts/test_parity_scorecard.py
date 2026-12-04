@@ -120,6 +120,10 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(self.errors(state='open', needs='coverage'), [])
         self.assertIn('needs must name a known Bead', self.errors(state='open', needs='gone')[0])
 
+    def test_needs_may_name_an_unknown_blocker_of_a_known_bundle(self):
+        self.assertEqual(self.errors(state='open', needs='unknown-blocker:coverage'), [])
+        self.assertIn('needs must name', self.errors(state='open', needs='unknown-blocker:gone')[0])
+
     def test_a_resolved_gap_requires_a_known_owner(self):
         self.assertIn('no known owning Bead', self.errors(state='scored', owner_bead='gone')[0])
 
@@ -131,6 +135,15 @@ class OpenBreakdownTests(unittest.TestCase):
         gaps = [{}, {'needs': 'k-done'}, {'needs': 'k-lock', 'residual_of': 'f: s'},
                 {'needs': 'k-tool'}, {'residual_of': 'f: t'}]
         self.assertEqual(SCORECARD['open_breakdown'](gaps, records), (3, 1, 1, 2))
+
+
+class RankedTests(unittest.TestCase):
+    def test_ties_sort_by_name_whatever_the_insertion_order(self):
+        import collections
+        forward = collections.Counter({'b': 2, 'a': 2, 'c': 5})
+        backward = collections.Counter({'c': 5, 'a': 2, 'b': 2})
+        self.assertEqual(SCORECARD['ranked'](forward), [('c', 5), ('a', 2), ('b', 2)])
+        self.assertEqual(SCORECARD['top_counts'](forward, 2), SCORECARD['top_counts'](backward, 2))
 
 
 if __name__ == '__main__':

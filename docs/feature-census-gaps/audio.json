@@ -1,0 +1,401 @@
+{
+ "gaps": [
+  {
+   "family": "audio",
+   "scenario": "Battle music on engagement and return to the zone track",
+   "basis": "knowledge of the retail client; docs/feature-census-commands.json /battlebgm",
+   "existing_row": "slash-commands: /battlebgm with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "audio: Battle music on engagement and return to the zone track"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Level-up, defeat and victory fanfares",
+   "basis": "knowledge of the retail client",
+   "existing_row": "audio: Level-up sound: initial cue IDs and order",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "audio: Level-up sound: mixer gain and positional cue",
+    "audio: Defeat (K.O.) sound cue presence",
+    "audio: Battle-end sword sheathe and zone-music ordering"
+   ],
+   "scorecard_rows": [
+    "audio: Level-up sound: initial cue IDs and order",
+    "audio: Level-up sound: mixer gain and positional cue",
+    "audio: Defeat (K.O.) sound cue presence",
+    "audio: Battle-end sword sheathe and zone-music ordering"
+   ],
+   "evidence": "knowledge of the retail client; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "audio",
+   "scenario": "Spell, weapon skill and ability sound effects",
+   "basis": "knowledge of the retail client; docs/feature-census-audio.json",
+   "existing_row": "audio: Sound effect ids for footsteps and weapon swing",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zm81.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "audio",
+   "scenario": "/mutebgm and /mutese effects on playback",
+   "basis": "docs/feature-census-commands.json /mutebgm /mutese",
+   "existing_row": "slash-commands: /mutebgm with no argument, outdoors",
+   "reachability": "client-local; needs the null-sink sound-log build",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "audio-silent-log",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "Rows 'slash-commands: /mutebgm with no argument, outdoors' and '/mutese ...' (matched) cover readback lines only, not playback effect.",
+   "scorecard_rows": [
+    "audio: /mutebgm effect on playing music",
+    "audio: /mutese effect on sound effects and zone ambience"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Airship and ferry voyage music",
+   "basis": "Paired transport routes in the w6 ferry notes and Port Jeuno airship observations supply fixtures. Voyage music still needs a paired audio capture.",
+   "existing_row": null,
+   "reachability": "reachable: ferry and airship rows already match",
+   "owner_bead": "kuluu-next-zm81.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "audio-silent-log",
+    "reachable_on_xi_trial": "yes: ferry Selbina-Mhaura and Port Jeuno airships run (transport rows matched)",
+    "staging": "Board the Selbina ferry or a Jeuno airship in both clients with music logs (reference null-sink log, Kuluu audio=info); record track changes at boarding, voyage and arrival.",
+    "kuluu_state": "partial: audio.rs zone-track selection only",
+    "provider": "reachable",
+    "client_contract": "The client plays the music slots sent in the zone-in packet (archived Kuluu trace: MusicNum 106 on cabin zone 221). No voyage-specific rule is known (inference)."
+   },
+   "evidence": "Transport rows (e.g. 'transport: Ship deck during the voyage: deck, rail, weather and sky', matched) do not cover music. | h7 2026-12-01: The row reason states that dock, boarding and arrival are not covered.",
+   "scorecard_rows": [
+    "audio: Ferry and airship cabin zone music",
+    "audio: Zone change: music track selected for the new zone",
+    "audio: Day/night music in zones that change track",
+    "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+    "npc: Story cutscene: music suppression or change"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Dock, boarding and arrival music use the normal zone-in music slots plus event and cutscene music; no voyage-specific client rule exists.",
+   "alias_sample": "audio: Ferry and airship cabin zone music"
+  },
+  {
+   "family": "audio",
+   "scenario": "Cutscene and event music changes",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "reachable: zone-block events with 0x5C set and restore found statically; GM !cs <csid> in the zone plays them.",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-19ec-mu1): paired rerun at matched Enter pacing, cs 70 (twice), 22, 17, 33, 104; tracks, order, restore timing and last-dialog-to-restore match; event song fade shape differs (kuluu-next-zm81.30), 0x5D ramp differs (kuluu-next-4srj), Kuluu stuck hold not reproduced (kuluu-next-x9qz); cs 104 other time-of-day branch residual kuluu-next-zm81.31 (lock bundle kuluu-next-vw15); evidence docs/cutscene-music-paired-rerun-20261202.json | 2026-12-04 survey-vw15-w36: cs 104 other time of day not run: the pinned reference exposes no music state; needs the audio-instrumented reference root (xi-ref-audio) and the cs104 marks file, neither in this checkout/run. | 2026-12-04 survey-vw15-w54: cs 104 paired at Vana'diel 03:00, 09:00, 15:00 and 21:00 with xi-ref-audio: both clients 127 then 110, plain restore, no 0x5D ramp; the hour does not select the 0x5D branch (docs/lock-bundle-vw15-b3-paired-observations-20261204-w54.json).",
+   "triage": {
+    "fixture_group": "audio-silent-log",
+    "reachable_on_xi_trial": "yes: event scripts with music opcodes exist; !cs plays a cutscene",
+    "provider": "reachable"
+   },
+   "evidence": "w18 2026-12-01: docs/cutscene-music-paired-observations-20261201.json; 2026-12-02 rerun: docs/cutscene-music-paired-rerun-20261202.json",
+   "scorecard_rows": [
+    "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+    "npc: Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
+    "npc: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
+    "npc: Event song onset and restore timing at matched dialog pacing: restore starts at the same point after the last dialog and the onset-to-restore span agrees (cs 70, cs 22, cs 17, cs 33)",
+    "npc: Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
+    "npc: Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)",
+    "npc: Lower Jeuno cs 104 music at the other time of day (0x5D fade branch)"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Day/night music in zones that change track",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "!setmusic 0/1 and !time; all 293 LSB zones day==night",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "reachable_on_xi_trial": "yes with staging: no LSB zone has distinct day/night tracks (all /server/data/zones/*/zone.yaml day==night), but !setmusic 1 <song> sets the night slot",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "The 0x00A login MusicNum day/night slots are an interoperability contract (kuluu-render/src/audio.rs:189-199); the client's switching is unobserved.",
+   "scorecard_rows": [
+    "audio: Day/night music in zones that change track"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House music and possible entry cue",
+   "basis": "Own-house arrival and floor-change trials supply fixtures. Entry audio and any distinct cue still need paired captures.",
+   "existing_row": null,
+   "reachability": "LSB sends the Mog House music slot only via moghouse.lua trySetMusic (1s after entry, Spinet or Nanaa statue installed); otherwise slot 6 is empty and the client falls back",
+   "owner_bead": "kuluu-next-zm81.13",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "reachable_on_xi_trial": "yes: Mog House entry works on the trial server (mog-house rows matched)",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "No audio row covers the Mog House.",
+   "scorecard_rows": [
+    "audio: Mog House entry from town: music track",
+    "audio: Mog House entry from town: entry cue"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
+   "basis": "Square Enix Starlight Celebration documentation: https://www.playonline.com/pcd2/topics/ff11us/detail/14409/detail.html",
+   "existing_row": null,
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "owner_bead": "kuluu-next-zm81.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to selection, owner preview and visitor playback | Earlier: partial: survey-485f-w59 2026-12-02 paired owner side with a properly placed Orchestrion: instrument list, ??? locked rows, confirm and track 108 match with GM visibility off; song-list paging differs; Kuluu cannot place furniture; reference visitor with no stored selection not captured | Earlier: partial: w57 Kuluu host with a placed Orchestrion showed no instrument list (unpaired, fixture may be at fault); reference visitor selection UI and music unobserved | Earlier: partial: scored 2026-12-02 owner side and visitor playback matched (live commit both directions, entry after commit); locked songs and ordinary eligibility with visible GM off not observed; reference visitor with no stored selection not captured",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "audio: Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
+    "audio: Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
+    "audio: Orchestrion visitor: reference owner commits while a Kuluu visitor is inside: one s2c 0x05F slot 6 track 108 after Yes, no change during preview",
+    "audio: Orchestrion visitor: Kuluu owner commits while a reference visitor is inside: visitor stays on 126 during preview, switches to 108 about 1.5-2 s after Yes",
+    "audio: Orchestrion visitor enters after the owner committed (no owner re-zone): zone-in default 126 then the committed track 108"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music versus solo battle music",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "reachable (143 zones differ)",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: 143 LSB zones have distinct battle_solo/battle_party tracks (e.g. west_ronfaure 101 vs 103)",
+    "provider": "reachable"
+   },
+   "evidence": "Row 'audio: Battle music on engagement and return to the zone track' (matched) is solo only.",
+   "scorecard_rows": [
+    "audio: Party battle music versus solo battle music"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Weather ambient sounds (rain, wind)",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "!setweather",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "audio-silent-log",
+    "reachable_on_xi_trial": "yes: !setweather exists in /server/scripts/commands",
+    "provider": "reachable"
+   },
+   "evidence": "Row 'audio: Zone change: ambient bed sound effect for the new zone' (matched) covers the zone bed, not weather sounds.",
+   "scorecard_rows": [
+    "audio: Weather ambient sounds (rain, squall, wind, gales, thunder, thunderstorms, snow)"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Dream Bell: nearby listeners hear the selected pitches only when bell sounds are enabled",
+   "basis": "Square Enix July 2009, https://www.playonline.com/pcd/verup/ff11us/detail/4742/detail.html. The November paired trial recorded commands and note delivery with both sound outputs muted.",
+   "existing_row": null,
+   "reachability": "reachable: bell validated and relayed; sound is client-side",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): pitch encoding, performer pose, listener sound and performer sound with /bellsw off paired through its four scorecard_rows (all different needs-fix; listener pose half observed on tp8, reference listener pose is the existing residual 'Dream Bell pose on a reference listener'). | Earlier: partial 2026-12-03 survey-19ec-soc6: pose pairing half observed on the tp8 pair (Lobbyrone and Lobbykone were in use by survey-f8a8-w50): a reference performer's /bell c4 draws a crouch of about 3 s on a Kuluu listener, the same pose as /kneel; the Kuluu performer seen by a reference listener was not obtained (static performer even for the /kneel control). Residual gap split below. Audio rows unchanged. | Earlier: partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix) | 2026-12-02 survey-f8a8-w16: pose pairing not captured; both Lobbyrone and Lobbykone (level 99) logged in with a Dream Bell equipped by SQL, but the pair were not placed within view of each other (GM relocation did not take effect) and host load delayed launches. Staging needs both characters at one position in zone 230. Stale text \"needs zm81.1\" no longer applies; zm81.1 is closed.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "unknown: Dream Bell handling not located in server scripts (no dream_bell item script)",
+    "provider": "reachable"
+   },
+   "evidence": "Blocked: needs the silent sound-log reference (kuluu-next-zm81.1 rebuild) to show listener pitches with bell sounds on and off.",
+   "scorecard_rows": [
+    "slash-commands: /bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)",
+    "slash-commands: Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
+    "slash-commands: Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
+    "slash-commands: Dream Bell: performer's own bell sound follows the note and /bellsw off silences it"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle music starts when any party member enters battle mode under /battlebgm",
+   "basis": "Square Enix Jun. 10, 2008 update says /battlebgm toggles between the player entering battle and any party member entering battle. This is a retail feature lead, not pinned-client evidence: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html",
+   "existing_row": "slash-commands: /battlebgm with no argument, outdoors",
+   "related_rows": [
+    "slash-commands: /battlebgm with no argument, outdoors",
+    "audio: Battle music on engagement and return to the zone track"
+   ],
+   "reachability": "reachable: two party chars",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "reason": "The official update identifies a party-member trigger. The matched audio row covers only the tested character engaging and returning to the zone track. Compare both /battlebgm modes, a separate member engagement, music transition timing, and return to the zone track; the current pinned reference behavior is unobserved.",
+   "evidence": "Official retail feature lead: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. The self-engagement observation is artifacts/parity-survey-61fc/g4/notes.md#E5; command evidence is docs/command-retrial-20261112.json. Neither observes the party-member trigger.",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "reachable_on_xi_trial": "yes: 143 zones have distinct party battle tracks",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "audio: /battlebgm any-party-member mode in a two-member party: the non-engaged member keeps the zone music"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music for a party-claimed monster inside and beyond 45 yalms",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: the 45-yalm party-claim radius has no pinned reader; the matched party music row does not record the distance",
+   "existing_row": null,
+   "reachability": "Two-client: one party member engages at about 30 and 60 yalms from the other; record music on the observer in both clients",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-obdg2-w17, docs/lock-bundle-obdg2-paired-observations-20261204-w17.json): radius paired at signal level on a held mob in West Ronfaure with the observer at 2.5, 31, 45, 47 and 61 yalms. Residuals: Kuluu track-level audio at each distance, solo control slot 2 and the reference boundary between 31 and 45 yalms.",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "audio: Party battle music party-claim radius: reference swaps track 103 for zone track 109 between 31.04 and 45.016 yalms, Kuluu party-claim flag flips between 44.60 and 45.57 yalms (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list paging beyond the first page",
+   "basis": "Square Enix Starlight Celebration documentation: https://www.playonline.com/pcd2/topics/ff11us/detail/14409/detail.html",
+   "existing_row": null,
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "owner_bead": "kuluu-next-zm81.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 survey-19ec-sp2: reference pages the 6776 list over 4 pages (16 tracks each, Previous and Next page rows, no cursor wrap); Kuluu shows one page of 15 tracks with no page rows. Three rows matched, two needs-fix (kuluu-next-zm81.32), one undecided (window height). Pages 2-4 on Kuluu split to a residual gap. Evidence docs/orchestrion-song-paging-paired-observations-20261203.json",
+   "reason": "Closed for page 1 and the reference pages; Kuluu pages 2-4 wait on kuluu-next-zm81.32.",
+   "residual_of": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "audio: Orchestrion song list page 1: Don't change at all and the first 15 track names, order and default cursor",
+    "audio: Orchestrion song list: Up at the first row and Down at the last row do not wrap",
+    "audio: Orchestrion song list: Don't change at all returns to the instrument query",
+    "audio: Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
+    "audio: Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
+    "audio: Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation",
+   "basis": "Square Enix Starlight Celebration documentation: https://www.playonline.com/pcd2/topics/ff11us/detail/14409/detail.html",
+   "existing_row": null,
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "owner_bead": "kuluu-next-zm81.14",
+   "priority": 3,
+   "confidence": "exists",
+   "reason": "Kuluu cannot reach pages 2-4 until it shows the Next page and Previous page rows. Pair the page 2-4 contents against the reference list in docs/orchestrion-song-paging-paired-observations-20261203.json.",
+   "residual_of": "Orchestrion song list paging beyond the first page",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "reachable-with-staging"
+   },
+   "state": "scored: Kuluu lacks the 16th track and the Next/Previous page rows, different, needs-fix, kuluu-next-zm81.32 (docs/orchestrion-song-paging-paired-observations-20261203.json); pages 2 to 4 contents split to a residual (survey-5ef9-w21 2026-12-03).",
+   "scorecard_rows": [
+    "audio: Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
+    "audio: Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)"
+   ]
+  },
+  {
+   "family": "audio",
+   "owner_bead": "kuluu-next-zm81.14",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Orchestrion song list pages 2 to 4 contents on Kuluu: track names and locked rows",
+   "basis": "Residual of 'Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "audio: Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); Kuluu cannot reach pages 2 to 4 until the page rows exist (kuluu-next-zm81.32)",
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "reachable-with-staging",
+    "staging": "Mog House with a placed Orchestrion and the sheet-music key items; staging steps in docs/orchestrion-song-paging-paired-observations-20261203.json (fixture). xi-trial, one pair."
+   },
+   "needs": "kuluu-next-zm81.32"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music: Kuluu played track (103 or 109) at each observer distance from a party-claimed monster",
+   "basis": "Split by survey-obdg2-w17 2026-12-04 from the party-claim radius gap; Kuluu logs only the party_claim_near signal at info level",
+   "existing_row": null,
+   "reachability": "Two-client: relaunch Kuluu with a debug or track-level audio log (or read the bgm state) and repeat the 2.5, 31, 45 and 61 yalm observer steps; recipe in docs/lock-bundle-obdg2-paired-observations-20261204-w17.json party_battle_music",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "audio: Party battle music for a party-claimed monster inside and beyond 45 yalms",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-obdg.2",
+   "blocker_note": "needs a held mob and a Kuluu audio log; both exist, the observer steps were not run"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music: solo control (observer not in the party) plays slot 2 track 101, and the reference boundary at 44.6 and 45.57 yalms",
+   "basis": "Split by survey-obdg2-w17 2026-12-04; not run in that hold",
+   "existing_row": null,
+   "reachability": "Two-client with a held mob: observer leaves the party and stands at 31 yalms, then party observer at 44.6 and 45.57 yalms in the reference",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "audio: Party battle music for a party-claimed monster inside and beyond 45 yalms",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-obdg.2",
+   "blocker_note": "needs a held mob; solo control and boundary steps were not run in the w17 hold"
+  }
+ ]
+}

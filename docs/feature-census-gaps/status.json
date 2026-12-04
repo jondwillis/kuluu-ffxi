@@ -1,0 +1,529 @@
+{
+ "gaps": [
+  {
+   "family": "status",
+   "scenario": "Job Points: spend a point in a category and refusal",
+   "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery",
+   "existing_row": "status: Job Points: spend a point in a category and refusal",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.23.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: confirm a one-point Raise and Lower without refund",
+   "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery; docs/feature-census-progression.json open_controls",
+   "existing_row": "status: Merit Points: confirm Raise and spend one point on Max HP",
+   "reachability": "The staged Max HP and Max MP trial covers committed Raise, zero-balance refusal and Lower without refund. Kuluu’s dim entry prevents all three. See docs/merit-spend-observations-20261122.json and the three scorecard rows.",
+   "owner_bead": "kuluu-next-f6s0.23.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "status: Merit Points: confirm Raise and spend one point on Max HP",
+    "status: Merit Points: confirm Lower without a refund"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: status: Merit Points: confirm Raise and spend one point on Max HP [missing/needs-fix]; docs/merit-spend-observations-20261122.json | status: Merit Points: confirm Lower without a refund [missing/needs-fix]; docs/merit-spend-observations-20261122.json Neither linked row tests the insufficient-points refusal."
+  },
+  {
+   "family": "status",
+   "scenario": "Signet: guard NPC grants the effect and icon",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Sanction / Sigil / Ionis: guard NPC dialogue grants the effect",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.35.11",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "status: Signet: guard NPC (Arpevion, T.K.) grants the effect and icon"
+   ],
+   "evidence": "knowledge of the retail client; the first row covers the Signet guard route; the second covers status icons only, not those three NPC interactions; linked evidence: artifacts/parity-survey-61fc/g5/notes.md; artifacts/parity-survey-61fc/g6/ef1-sheet.png."
+  },
+  {
+   "family": "status",
+   "scenario": "Status icons flash shortly before the effect wears off",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Status icons with countdown appear for ailments and enhancements",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-6iaa",
+   "priority": 2,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addeffect stages timed effects"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json case d01-flash",
+   "scorecard_rows": [
+    "status: Status icon flashes before expiry and hides the final seconds"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+   "basis": "Square Enix November 2026 version update and pinned locked Status menu. Paired acceptance includes keyboard and controller two-column navigation when unlocked.",
+   "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
+   "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
+   "owner_bead": "kuluu-next-f6s0.27.2.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-f8a8-w103 2026-12-03: 0x08F zero, probe and slots fixtures paired; residual \"Trust Ascension: Faith Points, Celestite registration and slot expansion\"",
+   "triage": {
+    "fixture_group": "retail-only-content",
+    "reachable_on_xi_trial": "no: no Trust Ascension storage or command on LSB (row status: Master Levels and Trust Ascension pages with the unlocks, excluded)",
+    "provider": "packet-injection"
+   },
+   "scorecard_rows": [
+    "status: Status > Trust Ascension window with the unlock: category list and Celestite pane",
+    "status: Status > Trust Ascension type editor from s2c 0x08F zero, probe and slots fixtures, inside and outside the Mog House (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Combat/Magic skill values nonzero and capped colour",
+   "basis": "docs/feature-census-progression.json open_controls (capped skill values)",
+   "existing_row": "status: Status > Combat Skills page labels",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-2mo6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !setskill / !capallskills"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases b05-b06 (Magic Skills page remains missing under kuluu-next-2mo6)",
+   "scorecard_rows": [
+    "status: Status > Combat Skills values after GM skill changes",
+    "status: Status > Combat Skills capped values drawn blue",
+    "status: Status > Magic Skills page"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Mode Switch: switch EXP and Limit Points modes",
+   "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery",
+   "existing_row": "status: Merit Mode Switch menu: EXP and Limit Points rows",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.23.1.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "triage": {
+    "fixture_group": "merits-mog-house",
+    "reachable_on_xi_trial": "yes: !setmerits and limit points; merit unlock key items"
+   },
+   "evidence": "Reference switched both directions with underline updates and no new chat line; Kuluu could not reach Merit Points. Paired Kuluu switching after implementation remains a re-trial. See kuluu-next-f6s0.23.1.2.",
+   "scorecard_rows": [
+    "status: Merit Mode Switch: change EXP and Limit Points modes"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Petrification and stun visuals on the model (grey model, stun stars)",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Move while bound or petrified: position held",
+   "reachability": "Petro Eyes (648) from held hare 17186880 via useMobAbility (note: the 2026-11-28 map SIGSEGV came 4-7 s after this command; causation not established). Mob stun via !exec GetMobByID(id):addStatusEffect(xi.effect.STUN,1,0,10) (check the signature). LSB petrification.lua publishes no look change.",
+   "owner_bead": "kuluu-next-f6s0.35",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "alias 2026-12-01",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addeffect petrification and stun",
+    "staging": "Apply petrification and stun to the player and a mob; capture the model tint and stun stars.",
+    "kuluu_state": "partial: movement hold present (kuluu-snapshot/src/movement_lock.rs); status-driven pose freeze absent (ffxi_actor_render.rs:6711 ANIMATION_LOCK_EFFECTS only keeps the weapon drawn)",
+    "provider": "reachable",
+    "client_contract": "The pinned original shows no grey tint and no stars under GM or mob petrification or GM stun. Under mob petrification it freezes the pose (survey-8409-d/-l, artifacts/survey-8409-l/ref/m02-petrified.png). Any freeze or tint is derived client-side from status, and the trigger packet for remote actors is unknown (inference)."
+   },
+   "evidence": "Row 'status: Move while bound or petrified: position held' (matched) covers movement only. | h7 2026-12-01: The row compares both clients with !addeffect 7 and 10 and finds no grey model and no stun stars in either. That is the exact observable the gap names.",
+   "scorecard_rows": [
+    "status: GM-applied petrification and stun: no grey model or stun stars"
+   ],
+   "alias_sample": "status: GM-applied petrification and stun: no grey model or stun stars"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Profile: allegiance, rank and title details for other states",
+   "basis": "docs/feature-census-progression.json open_controls",
+   "existing_row": "status: Status > Profile page",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-6cdn",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-gm-menus",
+    "reachable_on_xi_trial": "yes: !setallegiance, !setrank, !addtitle"
+   },
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h16",
+   "scorecard_rows": [
+    "status: Status > Profile: title, rank and allegiance details with rank 6 and an earned title"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Status icons overflow when many effects are active (order and limit)",
+   "basis": "knowledge of the retail client",
+   "existing_row": "combat: Status effect icon row position and size",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-6iaa",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addeffect many times"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json case c01-many",
+   "scorecard_rows": [
+    "status: Status icons overflow: 32-icon cap and order",
+    "status: Status icons overflow: icons per row before wrapping",
+    "status: Status icon label for effects without a server expiry (Blink '99h', Regen/Refresh '19m')"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: zero balance disables Raise on an already raised category",
+   "basis": "The paired Merit observations cover a one-point Raise and Lower; no exact row covers the refusal with insufficient points.",
+   "existing_row": "status: Merit Points: zero balance leaves the unraised Max MP category unchanged",
+   "reachability": "Use a zero-point character and an eligible raised category. Confirm the insufficient-points line, unchanged category and unchanged balance in both clients.",
+   "owner_bead": "kuluu-next-f6s0.23.1.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-29",
+   "evidence": "Paired zero-point Max HP trial: reference disables Raise without a refusal line, while Kuluu cannot open Merit Points. Server balance and category remain unchanged. See kuluu-next-f6s0.23.1.1; other costs and balances are not inferred.",
+   "triage": {
+    "fixture_group": "merits-mog-house",
+    "reachable_on_xi_trial": "yes: !setmerits"
+   },
+   "scorecard_rows": [
+    "status: Merit Points: zero balance disables Raise on an already raised Max HP"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Sanction, Sigil and Ionis effect icons shown by GM",
+   "basis": "docs/feature-census-status.json",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)"
+   ],
+   "evidence": "The scorecard row uses controlled GM effects and does not show guard interactions."
+  },
+  {
+   "family": "status",
+   "basis": "knowledge of the retail client",
+   "owner_bead": "kuluu-next-f6s0.35.11",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Sanction, Sigil and Ionis guard NPC interactions grant their effects and icons",
+   "reachability": "The Sigil bonus, repeat and cancel branches are reachable at Miliart (zone 80) with KI 924 and Allied Notes. A normal Ionis guard has no LSB provider: Fleuricette 17826164 is registered in western_adoulin npcs.yaml, but her script and Quiri-Aliri's return 404, and only Ruth's quest event 2523 grants effect 512. That branch needs a test-only provider script or a packet replay.",
+   "state": "alias 2026-12-02",
+   "reason": "The effect-icon row uses GM grants. Compare each guard interaction, eligibility, visible line, effect icon and cleanup.",
+   "residual_of": "Signet / Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
+   "related_rows": [
+    "status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)"
+   ],
+   "triage": {
+    "fixture_group": "nation-guards",
+    "reachable_on_xi_trial": "yes: /server/scripts/globals/besieged.lua (Sanction), campaign.lua (Sigil); Adoulin NPCs (Merleg, Ruth) for Ionis",
+    "staging": "Talk to each guard NPC; accept the effect; compare dialogue, lines and icons. Recipe: sigil-miliart (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "present for dialogue and ribbon (several matched rows); the normal-Ionis branch cannot be tested on LSB",
+    "provider": "reachable-with-staging",
+    "client_contract": "Retail Ionis comes from Fleuricette (Western Adoulin D-8, 10 bayld) and Quiri-Aliri (Eastern Adoulin G-6) and lasts 180 min (https://www.bg-wiki.com/ffxi/Ionis). On the client side this is event-DAT dialogue followed by the server's status update to the ribbon; no client eligibility logic is known (inference).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/sigil-miliart (local copy artifacts/survey-e1c4/recipes/sigil-miliart/)",
+     "server_class": "xi-trial (own leased chars only); Sanction and Ionis branches have no LSB provider (infeasible there)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Stage: !addkeyitem 924, !addcurrency allied_notes 5000, go to Miliart.",
+      "Talk: record menu (options bitmask rows, sigil rank 1); choose a Sigil bonus, accept; record dialogue, status icon and buff text.",
+      "Repeat while Sigil is active (repeat branch) and cancel at the choice prompt."
+     ],
+     "gm_commands": [
+      "!addkeyitem 924 (BRONZE_RIBBON_OF_SERVICE; medal rank = consecutive ribbons from 924)",
+      "!addcurrency allied_notes 5000",
+      "!zone 80 then !pos 107 1 -31 80 (Miliart T.K., Southern San d'Oria [S])",
+      "!setallegiance 1 <name> if campaign_allegiance is not nation 1"
+     ],
+     "expect_observations": [
+      "Menu row set, Allied Notes balance, ALLIED_SIGIL line, status icon and duration, repeat/cancel lines"
+     ],
+     "restore": "GM-only changes persist in chars.keyitems blob: replay common restore for @c after logout (UPDATE chars from the dump).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
+   },
+   "evidence": "Row 'status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect ...)' (matched) covers GM grant only. Basic actor-bound Sigil grant paired; Ionis and other Sigil branches remain open. See kuluu-next-f6s0.35.11. Quest-specific Ruth Ionis and no-quest guidance paired; normal guard eligibility remains open. See kuluu-next-f6s0.35.11. Paired no-medal Sigil refusal matches; bonus, repeat and normal Ionis guard remain open. Reference-only Miliart 50-Notes bonus prompt: Escape returned to world with 1,000 Notes unchanged and no Sigil effect. Paired Kuluu check and accepted bonus remain open. See kuluu-next-f6s0.35.11 and artifacts/sigil-unch94. | h7 2026-12-01: Gap evidence already links these rows.",
+   "scorecard_rows": [
+    "status: Miliart grants basic Allied Sigil with Bronze Ribbon",
+    "status: Miliart refuses Sigil to a character without Campaign medals",
+    "status: Asrahd’s Sanction bonus menu resolves the credit unit",
+    "status: Ruth quest grants Ionis after staged Pioneer quest",
+    "status: Signet: guard NPC (Arpevion, T.K.) grants the effect and icon",
+    "status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Guard grants are an event menu with a bitmask parameter followed by a status update; the normal Ionis guard has no LSB provider.",
+   "alias_sample": "status: Miliart grants basic Allied Sigil with Bronze Ribbon"
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension: spend alter ego points on stats and combat or magic skills",
+   "basis": "Square Enix Mar. 10 and May 11, 2026 version updates: https://www.playonline.com/pcd2/topics/ff11eu/detail/40136/detail.html and https://www.playonline.com/pcd2/topics/ff11us/detail/40210/detail.html. Retail lead only; verify the pinned build.",
+   "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
+   "reachability": "Vendored trial and upstream send s2c 0x08E alter ego points (char_points.alter_ego_points) at every zone-in; upstream c2s 0x0C1 validates category 8-18, Mog House, KI CipherBracelet and main job 99, then echoes 0x08E without spending (message 828 commented out). Balance display and request are reachable with staging; an actual spend has no provider.",
+   "owner_bead": "kuluu-next-f6s0.27.70",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-f8a8-w103 2026-12-03: outside-Mog-House refusal and c2s 0x0C1 paired; earlier zz60 menus and spend dialog",
+   "reason": "The updates add stat, combat-skill and magic-skill upgrades bought with alter ego points. Record category selection, cost, confirmation, balance change and resulting alter ego values.",
+   "evidence": "Official retail update only. The pinned client, unlock state and paired Kuluu results remain unverified.",
+   "triage": {
+    "fixture_group": "retail-only-content",
+    "reachable_on_xi_trial": "no: no Trust Ascension data on LSB",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "status: Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)",
+    "status: Status > Trust Ascension > Alter Ego Points outside the Mog House and the c2s 0x0C1 spend request (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage response and recovery over time",
+   "basis": "User report of different network HUD sensitivity; original timing and formula require paired observation",
+   "reachability": "Isolated private backend plus a loopback UDP proxy (as in survey-network61). Corrective owners ucg3.19.1 (startup) and .19.2 (silence). Loss, delay and long silence remain.",
+   "owner_bead": "kuluu-next-ucg3.19",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "evidence": "User report 2026-11-28; see kuluu-next-ucg3.19 for Kuluu source lead and timing trial. Paired settled idle matched; startup, decline and recovery remain open. See kuluu-next-ucg3.19. First sampled loading frame differed in one trial; startup repetition and adverse dynamics remain open. See kuluu-next-ucg3.19.1. Isolated downstream silence established a bounded response difference; other loss, delay and recovery scenarios remain open. See kuluu-next-ucg3.19.2. | survey-d4e1 2026-12-01 reconcile: Baseline matched; startup and 18 s silence/recovery paired as different/needs-fix (ucg3.19.1, ucg3.19.2). Residual: packet loss and delay sensitivity unobserved; reviewer may split if they count as in scope.",
+   "scorecard_rows": [
+    "status: Network percentage during settled no-input baseline",
+    "status: Network percentage at first visible zone-loading frame",
+    "status: Network percentage response to 18-second downstream silence"
+   ],
+   "triage": {
+    "fixture_group": "network-isolated-proxy",
+    "provider": "reachable-with-staging"
+   }
+  },
+  {
+   "family": "status",
+   "scenario": "Objective display driven by the server: progress rows, help text and area fence",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-ucg3.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial/private with GM setup",
+   "state": "scored 2026-12-01",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "s2c 0x075 carries a countdown, up to six named progress rows, help ids and a fence; LSB sends the fence from !naga (Escha Ru’Aun) and the countdown from battlefields. Kuluu has no decoder. | docs/objective-utility-0x075-observations-20261201.json (reference injection trial, survey-d4e1-w3). | docs/lock-bundle-mixed-paired-observations-20261203.json objective-countdown-hms and objective-phase-help-rows: Kuluu draws no 0x075 HUD (needs-fix kuluu-next-ucg3.20, raised to P2).",
+   "triage": {
+    "fixture_group": "escha-provider"
+   },
+   "scorecard_rows": [
+    "hud: Server countdown box (hourglass and m:ss timer)",
+    "status: Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
+    "status: Objective utility scoreboard (0x075 Mode 0x1000): score line and two named bars",
+    "status: Objective help in the top Help strip (0x075 help ids)",
+    "status: Objective area fence (0x075 fence fields): light pillars and removal",
+    "status: Objective utility clear packet closes countdown and rows but keeps help",
+    "status: Objective utility state clears on zone change",
+    "status: Objective utility countdown from 0x075 shows h:mm:ss (677:52:44) (synthetic provider, not LSB-produced behaviour)",
+    "status: Objective utility phase help strip and Phase Gauge row from 0x075 (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Check window: Ballista chevron row and chevron chat line from 0x0C9",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
+   "state": "scored 2026-12-02 (survey-ak2): narrowed to the 0x0C9 chevron row and chat line; 219/227 carrier split to a residual gap | Earlier: partial: static contract recorded (kuluu-next-f6s0.27.2 comment by survey-aabd-r1; pinned 4cb22de1, check window draw 0x10135380); synthetic 0x0C9 trial kuluu-next-f6s0.27.2.6 in lock bundle kuluu-next-ak76 (survey-485f 2026-12-02 bookkeeping) | Earlier: open 2026-11-29",
+   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified. Paired: docs/ak76-lock2-paired-observations-20261202.json C1 (reference chevron row 'x 12' and mode 121 line; Kuluu no row) and docs/ak76-lock3-paired-observations-20261202.json B2 (Kuluu no chat line with log visible).",
+   "triage": {
+    "fixture_group": "unsupported-content-provider"
+   },
+   "scorecard_rows": [
+    "check: Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+    "instances: Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage at baseline, first zone-loading frame and downstream silence",
+   "owner_bead": "kuluu-next-ucg3.19",
+   "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
+   "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the baseline, loading frame and silence rows | Earlier: partial: percentage at baseline, at first zone-loading frame and under 18-second downstream silence observed (rows status: Network percentage); controlled packet loss and added delay open",
+   "evidence": "Baseline, startup and 18 s downstream silence are paired (ucg3.19). Packet loss and delay are unobserved in both clients. | h7 2026-12-01: Rows cover silence and baseline.",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "status: Network percentage during settled no-input baseline",
+    "status: Network percentage at first visible zone-loading frame",
+    "status: Network percentage response to 18-second downstream silence"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under controlled packet loss and added delay",
+   "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
+   "existing_row": null,
+   "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
+   "owner_bead": "kuluu-next-ucg3.19.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-f8a8-w103 2026-12-03: downstream loss 0.2/0.6/0.9 and delay 200/1000 ms paired through scripts/fault_proxy.py; residual \"Network indicator: percentage under jitter, upstream loss, blackholes and zone change\"",
+   "reason": "Stage loss and delay on the trial link and read the percentage on both clients.",
+   "residual_of": "status: Network indicator: percentage at baseline, first zone-loading frame and downstream silence",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [
+    "status: Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.27.2.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
+   "state": "scored survey-5ef9-w60 2026-12-03: line 219 with a live 0x0C9 paired; line 227 split out | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.20 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open",
+   "reason": "0x053 injection of 219 and 227 was paired (conflict-text S10b, S10c) but the reference printed uninitialised bytes from short fixtures. Real carrier of 219/227 is unidentified. Needs full-length fixtures.",
+   "triage": {
+    "fixture_group": "unsupported-content-provider"
+   },
+   "residual_of": "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
+   "scorecard_rows": [
+    "instances: Check window: /check with a live 0x0C9 chevron inject prints message 219 'Chevrons earned Gold: 1 Mythril: 2 Silver: 3 Bronze: 4 Job: 5' (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under jitter, upstream loss, blackholes and zone change",
+   "basis": "Residual of the scored gap \"Network indicator: percentage under controlled packet loss and added delay\" (survey-f8a8-w103 2026-12-03)",
+   "existing_row": null,
+   "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments); lock server with scripts/fault_proxy.py",
+   "owner_bead": "kuluu-next-ucg3.19.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-5ef9-w60 2026-12-03: jitter, upstream loss and both blackholes paired; reason class decided needs-fix: the reference gives one 3 s-sampled percentage from last-fresh-packet age, so a send-side health that falls to 0 while the link is idle is not a remaster; Kuluu percentage model is kuluu-next-ucg3.19.2; zone-line reset split out | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "reason": "Run the remaining ucg3.19.3 schedule (jitter, c2s loss, blackholes, disconnect timeout, zone change) and read the percentage on both clients.",
+   "residual_of": "status: Network indicator: percentage under controlled packet loss and added delay",
+   "scorecard_rows": [
+    "status: Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
+    "status: Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension: Faith Points, Celestite registration and slot expansion",
+   "basis": "Residual of the scored gap \"Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House\" (survey-f8a8-w103 2026-12-03)",
+   "existing_row": null,
+   "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
+   "owner_bead": "kuluu-next-f6s0.27.2.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored survey-5ef9-w60 2026-12-03: s2c-driven Celestite rows, relabel, slot expansion and Faith Points category paired (reference windows, Kuluu none); residual for the c2s 0x0C5 registration request | Earlier: open: split survey-f8a8-w103 2026-12-03; needs a c2s 0x0C5 reply fixture and Faith Points staging | survey-4ce9-w17 2026-12-03: fixture trust-ascension-celestite-0x08f-after-register built (Bead kuluu-next-0ott); LSB sends no reply to c2s 0x0C5, so the reply is synthetic; Faith Points staged by SQL on char_points.alter_ego_points",
+   "reason": "Register Celestite inside the Mog House, record c2s 0x0C5 and the server reply, Faith Points and slot expansion on both clients.",
+   "residual_of": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+   "scorecard_rows": [
+    "status: Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
+    "status: Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored: locked and unlocked paired 2026-12-03 survey-5ef9-w1 (docs/lock-bundle-mixed2-paired-observations-20261203.json); residual: highlight variant and party of two",
+   "residual_of": "party: Master Level Sync with master-level state set (0x061)",
+   "reachability": "synthetic-provider: fixtures master-level-unlocked/locked/highlight-0x061; key navigation to Status > Master Levels",
+   "scorecard_rows": [
+    "status: Status > Master Levels with 0x061 locked: row focus and help text, no window (synthetic provider, not LSB-produced behaviour)",
+    "status: Status > Master Levels with 0x061 unlocked: Master Levels window and left-panel M.Level, Exemplar Points and Next M.Level lines (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels: highlight-0x061 variant with a party of two, focused row checked per frame",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of 2026-12-03 survey-5ef9-w1 (highlight frames unusable: cursor drift; one character per side)",
+   "residual_of": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
+   "needs": "unknown-blocker:kuluu-next-jo28",
+   "reachability": "synthetic-provider: fixture master-level-highlight-0x061; reference cursor skips disabled rows, so check the focused row in each frame",
+   "bundle": "kuluu-next-jo28",
+   "blocker_note": "highlight frames were unusable twice (cursor drift, one character per side); cause not identified"
+  },
+  {
+   "family": "status",
+   "owner_bead": "kuluu-next-f6s0.27.2.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Trust Ascension: c2s 0x0C5 Celestite registration request and the registration pick in the type editor",
+   "basis": "Residual of 'Trust Ascension: Faith Points, Celestite registration and slot expansion' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
+   "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
+   "reason": "Record the c2s 0x0C5 bytes the reference sends when a Celestite is registered, then pair the pick on both clients.",
+   "state": "scored survey-a0a0-w10 2026-12-04: c2s tap live check passed (paired /check 0x0DD); reference sends c2s 0x0C5 (16 bytes c5084001 01040000 00000000 00000000 for the Tank slot 1 pick of Celestite (Defense)), Kuluu has no Trust Ascension window and no 0x0C5 (docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json); row owned by kuluu-next-f6s0.27.2.5.4. Earlier: open: split survey-5ef9-w60 2026-12-03; w54 tap is s2c only and the registration pick by key script did not complete; needs the c2s tap harness kuluu-next-8nus (fixture kuluu-next-0ott); 8nus built the c2s tap 2026-12-03 (survey-5ef9-w62, unit-tested, live check pending no free slot): install `scripts/reference_packet_tap.py --port <p> install --direction c2s --ids 0x0C5 --payload` before the action, `read --out`, then `remove`; the first paired worker also captures /check 0x0DD to verify it, then drops `needs`; Kuluu: KULUU_TRACE_OUT_IDS=0x0C5 map_packet trace",
+   "scorecard_rows": [
+    "status: Status > Trust Ascension Celestite registration pick sends c2s 0x0C5 (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "owner_bead": "kuluu-next-f6s0.27.2.20",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Check window: Ballista system message 227 (checks your Ballista data) with a full carrier",
+   "basis": "Residual of 'Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "status: Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
+   "reason": "Inject the identified carrier of message 227 with full parameters and compare the line on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; line 227 not run in the w54 hold; carrier unidentified (kuluu-next-f6s0.27.2.21)",
+   "needs": "kuluu-next-f6s0.27.2.21"
+  },
+  {
+   "family": "status",
+   "owner_bead": "kuluu-next-ucg3.19.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Network indicator: percentage reset on a zone-line walk",
+   "basis": "Residual of 'Network indicator: percentage under jitter, upstream loss, blackholes and zone change' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "status: Network indicator: percentage under jitter, upstream loss, blackholes and zone change",
+   "reachability": "Private cloned backend only; lock server with scripts/fault_proxy.py",
+   "reason": "Walk a zone line during a degraded link and read the percentage reset on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; optional zone-line step not run in the w54 hold",
+   "bundle": "kuluu-next-ak76",
+   "blocker_note": "the zone-line step is optional and unrun, not blocked"
+  }
+ ]
+}

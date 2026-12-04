@@ -1,0 +1,72 @@
+{
+ "gaps": [
+  {
+   "family": "help-desk",
+   "scenario": "GM tell: incoming GM message window",
+   "basis": "docs/feature-census-layout-data.json gmtell",
+   "existing_row": null,
+   "reachability": "A GM-flagged tell is stageable with a second gmlevel>0 account. Whether the gmtell window is triggered by it is unverified. I did not read LSB's chat packet.",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-01",
+   "triage": {
+    "fixture_group": "session-account-service",
+    "reachable_on_xi_trial": "partial: GM-flagged tell from a GM account (gmlevel) to the test character; dedicated gmtell window trigger unverified.",
+    "staging": "Second account with GM level and visible GM flag sends /tell; also probe the GM call reply path. Recipe: gm-tell-window (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "partial: chat log and the custom-menu reply only, no window",
+    "provider": "reachable-with-staging",
+    "client_contract": "Only the layout name gmtell is known. Kuluu's custom-menu reply uses a 'GMTELL(name): Question(title): Result (option)' tell body, so GM tell is also the server's custom-menu channel (session/mod.rs:9383). Nothing else is established.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gm-tell-window (local copy artifacts/survey-e1c4/recipes/gm-tell-window/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "receiver on side S, a second leased char as the GM sender (trial chars already run GM commands)",
+     "trial_steps": [
+      "Stage the sender (@c) with gmlevel; log in both; !togglegm on the sender.",
+      "Send a /tell; record whether a distinct GM message window opens or the line is a normal tell; also try the GM call reply path."
+     ],
+     "gm_commands": [
+      "!togglegm on the sender (GM flag visible in the name line); /tell <receiver> <text>",
+      "SQL sets chars.gmlevel=1 for the sender; must be applied while the sender is logged out"
+     ],
+     "expect_observations": [
+      "Window shown for a GM-flagged tell vs ordinary tell; line colour/prefix"
+     ],
+     "restore": "Replay common restore for the sender (chars.gmlevel returns from the dump); the leased chars may already have gmlevel>0, in which case staging is a no-op.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
+   },
+   "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): gmtell is a GM multiple-choice prompt opened by s2c 0x017 kind 0x0C (title plus up to 8 choices, 4-slot queue, automatic 0x0B6 replies). Next: paired trial with GM !menu and printToPlayer(...,12,...). | h7 2026-12-01: The row covers the tell path. The trigger note in the gap evidence says the gmtell window needs a different packet.",
+   "scorecard_rows": [
+    "help-desk: GM tell window: !menu custom menu pick and cancel log lines",
+    "help-desk: GM tell window placement: left panel above the chat log with a hand cursor",
+    "help-desk: GM tell window: a kind-12 prompt from a normal sender opens a choice window",
+    "help-desk: GM tell window: reply tell 'GMTELL(name): Question(title): Result (choice)' and 'Result (Canceled.)'",
+    "help-desk: GM tell window: four-slot queue and the slots-full invalidation tell"
+   ],
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: GM tell window observed in both clients for !menu and a normal-sender kind-12 prompt; differences assigned to kuluu-next-f6s0.32.11.",
+   "alias_sample": "help-desk: GM tell window: !menu custom menu pick and cancel log lines"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: keyword search results",
+   "basis": "docs/feature-census.md (keyword searches remain open)",
+   "existing_row": "help-desk: Help Desk: Q&A row with no keyword",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-p67v",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "help-desk-local",
+    "reachable_on_xi_trial": "yes: client-local data."
+   },
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-f-helpdesk-keyword; result lists need the retail service in both clients.",
+   "scorecard_rows": [
+    "help-desk: Help Desk: Q&A keyword entry without the retail service",
+    "help-desk: Help Desk: Q&A row dim and inert without the retail service"
+   ]
+  }
+ ]
+}

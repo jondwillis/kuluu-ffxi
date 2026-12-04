@@ -134,6 +134,20 @@ class NextBatch(unittest.TestCase):
         found = next_batch.lock_bundles(ready, 'me')
         self.assertEqual([(b['id'], [m['id'] for m in members]) for b, members in found], [('k-n', ['k-x.1'])])
 
+    def test_a_bundle_that_met_its_acceptance_is_not_offered_again(self):
+        ready = [bead('k-a', labels=['lock-bundle']), bead('k-a.1'), bead('k-b', labels=['lock-bundle']), bead('k-b.1')]
+        found = next_batch.lock_bundles(ready, 'me', finished={'k-a'})
+        self.assertEqual([b['id'] for b, _ in found], ['k-b'])
+
+    def test_implementation_blockers_rank_by_gaps_opened(self):
+        records = {'k-bug1': {'status': 'open', 'issue_type': 'bug'}, 'k-bug2': {'status': 'open', 'issue_type': 'bug'},
+                   'k-tool': {'status': 'open', 'issue_type': 'task', 'labels': ['harness']}}
+        def gap(name, needs):
+            return {'family': 'f', 'scenario': name, 'state': 'open', 'owner_bead': 'k-a.1', 'needs': needs}
+        gaps = [gap('a', 'k-bug1'), gap('b', 'k-bug2'), gap('c', 'k-bug2'), gap('d', 'k-tool'), gap('e', 'k-gone')]
+        found = next_batch.implementation_blockers(gaps, records)
+        self.assertEqual([(name, len(members)) for name, members in found], [('k-bug2', 2), ('k-bug1', 1)])
+
     def test_lock_text_reports_holder_and_queue(self):
         self.assertEqual(next_batch.lock_text(None), 'holder unknown')
         self.assertEqual(next_batch.lock_text(({}, 0)), 'free')

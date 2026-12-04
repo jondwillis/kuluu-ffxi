@@ -23,6 +23,8 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import census_gaps_store  # noqa: E402
+import census_wait  # noqa: E402
 import scorecard_store  # noqa: E402
 
 STATUSES = {'matched', 'different', 'missing', 'unverified', 'excluded'}
@@ -192,6 +194,14 @@ def fixture_group(gap):
     return (triage.get('fixture_group') if isinstance(triage, dict) else None) or '(no fixture group)'
 
 
+def known_blocker(needs, states):
+    """Accept a known Bead id, or `unknown-blocker:<id>` naming a known bundle Bead."""
+    if not isinstance(needs, str):
+        return False
+    return needs in states or (needs.startswith(census_wait.UNKNOWN)
+                               and needs[len(census_wait.UNKNOWN):] in states)
+
+
 def census_errors(gaps, rows, states):
     """Check dispositions against the scorecard and the same Bead snapshot.
 
@@ -210,8 +220,8 @@ def census_errors(gaps, rows, states):
         if not isinstance(owner, str) or owner not in states:
             errors.append(f'{scenario}: census gap has no known owning Bead ({owner!r})')
         needs = gap.get('needs')
-        if needs is not None and (not isinstance(needs, str) or needs not in states):
-            errors.append(f'{scenario}: needs must name a known Bead ({needs!r})')
+        if needs is not None and not known_blocker(needs, states):
+            errors.append(f'{scenario}: needs must name a known Bead or {census_wait.UNKNOWN}<bundle> ({needs!r})')
         if disposition in ('excluded', RETAIL_ONLY):
             if not str(gap.get('reason') or '').strip():
                 errors.append(f'{scenario}: {disposition} census gap needs a reason')
@@ -257,8 +267,28 @@ def open_breakdown(unresolved, records):
     return reachable, lock, other, residual
 
 
+def period_gaps(since):
+    """Return the register at the last commit before `since` (a revision, or a date such as `2026-12-04`), or None."""
+    for args in (['rev-parse', '--verify', '--quiet', f'{since}^{{commit}}'],
+                 ['rev-list', '-1', f'--before={since}', 'HEAD']):
+        result = subprocess.run(['git', *args], capture_output=True, text=True, cwd=census_wait.ROOT)
+        revision = result.stdout.strip()
+        if result.returncode == 0 and revision:
+            try:
+                doc = census_gaps_store.load_at(revision, root=census_wait.ROOT)
+            except (subprocess.SubprocessError, ValueError, KeyError, OSError):
+                return None
+            return doc['gaps'] if doc else None
+    return None
+
+
+def ranked(counter):
+    """Return (name, count) pairs by falling count, then name, so the order never depends on gap order."""
+    return sorted(counter.items(), key=lambda item: (-item[1], str(item[0])))
+
+
 def top_counts(counter, limit=6):
-    shown = ', '.join(f'{name} {count}' for name, count in counter.most_common(limit))
+    shown = ', '.join(f'{name} {count}' for name, count in ranked(counter)[:limit])
     rest = len(counter) - limit
     return shown + (f', +{rest} more' if rest > 0 else '')
 
@@ -281,6 +311,11 @@ def summarize(doc):
 
 
 def main(argv):
+    since = 'yesterday'
+    if '--since' in argv:
+        index = argv.index('--since')
+        since = argv[index + 1] if index + 1 < len(argv) else since
+        argv = argv[:index] + argv[index + 2:]
     check_census = '--check-census' in argv
     check_beads = '--check-beads' in argv or check_census
     summary_only = '--summary' in argv
@@ -296,17 +331,18 @@ def main(argv):
         queue, unknown = retrial_queue(doc['rows'], states)
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
-    gaps, unresolved = [], []
+    gaps, unresolved, warnings = [], [], []
     if check_census:
-        census_path = path.with_name('feature-census-gaps.json')
+        census_path = path.with_name('feature-census-gaps')
         try:
-            gaps = json.loads(census_path.read_text(encoding='utf-8'))['gaps']
+            gaps = census_gaps_store.load_gaps(path.parent)
         except (OSError, ValueError, KeyError, TypeError) as error:
             sys.exit(f'{census_path}: {error}')
         if not isinstance(gaps, list):
             sys.exit(f"{census_path}: 'gaps' must be a list")
         errors.extend(census_errors(gaps, doc['rows'], states))
         unresolved = open_gaps(gaps)
+        warnings = census_wait.census_warnings(gaps, unresolved, records, census_wait.load_bundles())
     totals = collections.Counter()
     out = (lambda line: None) if summary_only else print
     for family, counts in summarize(doc):
@@ -330,13 +366,15 @@ def main(argv):
         groups = collections.Counter(fixture_group(gap) for gap in unresolved)
         out(f'open census gaps: {len(unresolved)} in {len(groups)} fixture groups '
             '(worklist: python3 scripts/next_batch.py --mode survey)')
-        for group, count in groups.most_common():
+        for group, count in ranked(groups):
             out(f'  {group:32} {count}')
     mix = identity_mix(doc)
     out('evidence identity ' + '  '.join(f'{name} {count}' for name, count in sorted(mix.items())))
     if not summary_only:
         for error in errors:
             print('ERROR', error)
+        for warning in warnings:
+            print('WARN', warning)
 
     print('SUMMARY')
     print(f"  scorecard: {len(doc['rows'])} rows; matched {totals['matched']}, "
@@ -347,14 +385,21 @@ def main(argv):
     if check_census:
         resolved = collections.Counter(gap_disposition(gap) for gap in gaps
                                        if isinstance(gap, dict) and gap_disposition(gap) in RESOLVED_GAP_STATES)
-        print(f'  census: {len(gaps)} gaps; open {len(unresolved)}, '
+        before = period_gaps(since)
+        period = ''
+        if before is not None:
+            scored, split = census_wait.period_counts(gaps, before)
+            period = f' (scored since {since} {scored}, split {split})'
+        print(f'  census: {len(gaps)} gaps; open {len(unresolved)}{period}, '
               + ', '.join(f'{state} {resolved[state]}' for state in RESOLVED_GAP_STATES)
               + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}')
         if unresolved:
-            reachable, lock, other, residual = open_breakdown(unresolved, records)
-            print(f'  open by wait: reachable {reachable}, lock bundle {lock}, other Bead {other}; '
-                  f'residual branches {residual}')
+            _, _, _, residual = open_breakdown(unresolved, records)
+            counts = census_wait.wait_counts(unresolved, records, census_wait.load_bundles())
+            print('  open by wait: ' + ', '.join(f'{name} {counts[name]}' for name in census_wait.CLASSES)
+                  + f'; residual branches {residual}')
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
+        print(f'  census warnings: {len(warnings)} (listed without --summary)')
     incomplete = len(unresolved) if check_census else 0
     if errors or incomplete:
         reasons = [f'{len(errors)} ERROR lines'] if errors else []

@@ -57,9 +57,24 @@ A family shard that passes 1.5 MB splits into `<family>.2.json`, `<family>.3.jso
 To add a row, append it to the shard of its family and keep the row schema. To change a row, edit it by its `scenario` text.
 A script must read and write the scorecard through `scripts/scorecard_store.py` (`load`, `save`). It writes `json.dumps(d, indent=1, ensure_ascii=False) + "\n"`.
 `python3 scripts/shard_scorecard.py` rebuilds the shards from a monolithic `docs/parity-scorecard.json`. It does nothing when that file is gone.
-`docs/feature-census-gaps.json` stays one file and must stay under the 2 MB hub limit. Edit it by `scenario` text as before.
-When a gap is `scored` or `excluded`, its bulky `triage` prose moves to `docs/feature-census-triage-archive.json`, keyed `<family>: <scenario>`.
-The gap keeps `fixture_group`, `provider` and `reachable_on_xi_trial` in `triage`. Archive closed-gap prose the same way when the file passes 1.8 MB.
+The gap register is sharded by family in `docs/feature-census-gaps/`. `_meta.json` holds `bead`, `date` and `method`.
+`<family>.json` holds `{"gaps": [...]}` for that family. A family that passes 1.5 MB splits into `<family>.2.json` and so on.
+A shard holds the current state of each gap. Its fields are `state`, `needs`, `reachability`, `scorecard_rows`, `scenario`, `basis` and `evidence`.
+It also keeps the routing keys of `triage`.
+Those keys are `fixture_group`, `provider`, `reachable_on_xi_trial`, `staging*`, `client_contract`, `kuluu_state` and `route_*`.
+History prose lives in the append-only `docs/feature-census-gaps/history/<family>.jsonl`. It holds dated fields such as `observation_2026_12_02`, `owner_history` and the other `triage` keys.
+Each line is `{"scenario", "field", "value"}`. A `triage.<key>` field is one key of `triage`. The last line for a field wins.
+A line with `"deleted": true` removes the field. `set` and `migrate --prefer legacy` write it when a history field is dropped.
+The hot path does not read history. A reader that needs it calls `census_gaps_store.load(full=True)` or `show <gap> --history`.
+A script must read and write the register through `scripts/census_gaps_store.py` (`load`, `load_gaps`, `save`).
+By hand, edit a shard by `scenario` text, then run `python3 scripts/census_gaps_store.py compact`. It moves history fields into the history files.
+`show` and `set` take the key `<family>: <scenario>`, copied exactly.
+`python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="scored 2026-12-05" needs=json:null` edits one gap. `json:null` removes a field.
+`python3 scripts/census_gaps_store.py verify` checks duplicates, shard names, history fields left in shards and file sizes.
+`python3 scripts/census_gaps_store.py migrate` converts a legacy `docs/feature-census-gaps.json` into shards and history, then removes it. It is safe to re-run.
+The loader still reads the legacy file when it exists. A gap in both places with different content is an error. Pass `--prefer shards` or `--prefer legacy` to `migrate`.
+`.gitattributes` merges history files as `union`, so two hosts that append to one family do not conflict.
+Closed-gap prose in `docs/feature-census-triage-archive.json` stays as it is. New history goes to the history files.
 `python3 scripts/next_batch.py --mode survey` lists the open gaps as fixture-group batches.
 Use the discovery audit below to find missing candidates and reconcile their coverage.
 
@@ -84,9 +99,27 @@ Open or partly scored entries still require survey work even when they have an o
 Keep each open gap small enough for one trial to close:
 
 - When a trial pairs part of a gap, narrow the gap to the paired part and score it with its rows.
-- Add one new gap for each remaining branch. Set `residual_of` to the parent `family: scenario` and give it its own owner Bead.
-- When the next trial waits for a fixture, character, harness tool, or Kuluu feature, name that Bead in `needs`.
+  Keep each unpaired branch in the parent `state`, so it still counts as open. Never drop a branch.
+- Add one new gap for a branch only when it is reachable now, or when it names a blocker that no gap in its chain records.
+  Set `residual_of` to the parent `family: scenario` and give it its own owner Bead.
+  The census check warns on a residual chain deeper than 2 and on a residual that repeats its parent's blocker.
+- `needs` names the real blocker: a member Bead, a harness or fixture Bead, or a defect Bead.
   `next_batch.py --mode survey` lists these Beads with the number of gaps each one unblocks. Remove `needs` when the trial can run.
+- `needs` never names a lock bundle. A bundle is a hold, not a blocker. Name its fixture in `bundle` instead; `bundle` never blocks.
+- When a bundle leg ran and the blocker is not identified, write `needs: unknown-blocker:<bundle Bead>`.
+  Such gaps wait until a worker identifies the blocker and files its Bead.
+- `blocker_note` is one sentence on why `needs` has its value.
+- A lock bundle is finite. [docs/feature-census-bundles.json](feature-census-bundles.json) fixes its members and records its acceptance.
+  Set `acceptance_met` to the date and evidence when the acceptance holds, then close the bundle Bead.
+  A new leg needs a new Bead. `next_batch.py` no longer offers a bundle whose `acceptance_met` is set.
+- Open gaps fall into six waits, shown in the `open by wait` line of the `SUMMARY`.
+  They are reachable, lock bundle, survey resource, implementation, unknown blocker and other.
+  The class of a `needs` Bead comes from its data: label `lock-bundle`; label or title `harness`, fixture, provider or a `synthetic-provider`, `lock-fixture`, `infra` label;
+  type `bug` or `feature`, or label `implement` or `needs-fix`. Label a Bead `survey-resource` to force the resource class.
+  `next_batch.py --mode implement` ranks the implementation Beads by the open gaps they block.
+- The `census` line also reports gaps scored and residual gaps added since a date or revision: `--since 2026-12-04` (default `yesterday`).
+- `python3 scripts/census_blockers.py` rewrites `needs` from [the blocker table](feature-census-blockers-map.json).
+  It skips a gap that changed since the table was written, so it can run again on a newer register. `--dry-run` previews it.
 - `priority` is an integer from 0 to 4.
 
 The [completeness review](feature-census-completeness.json) separates named candidates, executable observations, native implementation leads and paired acceptance. It ranks remaining player workflows and explains why closed scenario counts cannot establish global coverage.

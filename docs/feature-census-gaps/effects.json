@@ -1,0 +1,15 @@
+{
+ "gaps": [
+  {
+   "family": "effects",
+   "scenario": "Little Comet releases a brief burst of sparks above the user",
+   "basis": "November original usable-item DAT 74, entry 4169, and paired action sequences. See artifacts/little-comet-568a/trial.json.",
+   "existing_row": "effects: Little Comet releases a brief burst of sparks above the user",
+   "reachability": "Use one Little Comet from a stack of two in West Ronfaure. Capture the user, action line, inventory count and effect sequence.",
+   "owner_bead": "kuluu-next-f6s0.38.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-23"
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 
 usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open]
 
-Reads docs/parity-scorecard.json, docs/feature-census-gaps.json, and `bd list --all --json`.
+Reads docs/parity-scorecard/, docs/feature-census-gaps/, and `bd list --all --json`.
 The output embeds its data and needs no server.
 """
 from collections import Counter
@@ -16,6 +16,7 @@ import sys
 import webbrowser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import census_gaps_store  # noqa: E402
 import parity_scorecard  # noqa: E402
 import scorecard_store  # noqa: E402
 
@@ -33,10 +34,10 @@ def load_beads():
 
 
 def scorecard_history(current, current_gaps):
-    gap_path = "docs/feature-census-gaps.json"
+    gap_paths = [census_gaps_store.SHARD_DIR, census_gaps_store.LEGACY_FILE]
     path = scorecard_store.SHARD_DIR
     log = subprocess.check_output(
-        ['git', 'log', '--first-parent', '--reverse', '--format=%cs %H', '--', path, scorecard_store.LEGACY_FILE, gap_path],
+        ['git', 'log', '--first-parent', '--reverse', '--format=%cs %H', '--', path, scorecard_store.LEGACY_FILE, *gap_paths],
         cwd=ROOT, text=True)
     days = {}
     for line in log.splitlines():
@@ -48,9 +49,8 @@ def scorecard_history(current, current_gaps):
         rows = current if revision is None else scorecard_store.load_at(revision, ROOT)['rows']
         gaps = current_gaps
         if revision:
-            exists = subprocess.check_output(['git', 'ls-tree', '--name-only', revision, gap_path], cwd=ROOT)
-            gaps = json.loads(subprocess.check_output(
-                ['git', 'show', f'{revision}:{gap_path}'], cwd=ROOT))['gaps'] if exists else None
+            old = census_gaps_store.load_at(revision, ROOT)
+            gaps = old['gaps'] if old else None
         open_gaps = None if gaps is None else len(parity_scorecard.open_gaps(gaps))
         states = {(row['family'], row['scenario']): row['status'] for row in rows}
         changes = Counter((previous.get(key, 'added'), states.get(key, 'removed'))
@@ -64,8 +64,11 @@ def scorecard_history(current, current_gaps):
 
 def build(out):
     scorecard = scorecard_store.load(root=ROOT)
-    gaps_path = ROOT / 'docs/feature-census-gaps.json'
-    gaps = json.loads(gaps_path.read_text())['gaps'] if gaps_path.exists() else []
+    try:
+        gaps = census_gaps_store.load_gaps(root=ROOT)
+        have_gaps = True
+    except FileNotFoundError:
+        gaps, have_gaps = [], False
     commit = subprocess.run(
         ['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     data = {
@@ -75,7 +78,7 @@ def build(out):
         'limits': scorecard.get('limits', []),
         'identities': scorecard.get('identities', {}),
         'rows': scorecard['rows'],
-        'history': scorecard_history(scorecard['rows'], gaps if gaps_path.exists() else None),
+        'history': scorecard_history(scorecard['rows'], gaps if have_gaps else None),
         'gaps': gaps,
         'open_gaps': len(parity_scorecard.open_gaps(gaps)),
         'beads': load_beads(),

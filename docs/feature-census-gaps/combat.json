@@ -1,0 +1,727 @@
+{
+ "gaps": [
+  {
+   "family": "combat",
+   "scenario": "/check on a monster: difficulty and evasion/defence line",
+   "basis": "docs/feature-census-battle-messages.json battle-message.check",
+   "existing_row": "targeting: /check <t> on a player",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.16",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-21",
+   "scorecard_rows": [
+    "combat: /check on a monster: difficulty and evasion/defence lines"
+   ],
+   "evidence": "docs/feature-census-battle-messages.json battle-message.check; scorecard row combat: /check on a monster: difficulty and evasion/defence lines is backed by artifacts/1yjl.26-c7a1/t1 (cp2.png, events.jsonl) and artifacts/parity-survey-61fc/g2/pairs/k0-crop.png, k2-crop.png; same /check difficulty and evasion/defense message ids 170-178/712-715."
+  },
+  {
+   "family": "combat",
+   "scenario": "Disengage while engaged (/attackoff, menu Disengage): stance and HUD return",
+   "basis": "docs/feature-census-commands.json /attackoff",
+   "existing_row": "slash-commands: /attackoff with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "slash-commands: /attackoff with no argument, outdoors",
+    "combat: Disengage from the engaged command menu: stance, gauge and Target box return"
+   ],
+   "evidence": "docs/feature-census-commands.json /attackoff; exact candidate branches are covered by linked paired scenarios and their recorded reason classes."
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster death: fall animation and fade-out of the corpse",
+   "basis": "knowledge of the retail client",
+   "existing_row": "combat: Monster death: fall animation and fade-out of the corpse",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell interrupted by movement or damage: interruption line and recast",
+   "basis": "docs/feature-census-october-cure.json (interruption)",
+   "existing_row": "combat: Spell interrupted by movement: cast stops with no completion",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.9.18",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "combat: Spell interrupted by damage",
+    "combat: Recast after an interrupted spell"
+   ],
+   "scorecard_rows": [
+    "combat: Spell interrupted by movement: cast stops with no completion",
+    "combat: Spell interrupted by damage",
+    "combat: Recast after an interrupted spell"
+   ],
+   "evidence": "docs/feature-census-october-cure.json (interruption); exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "combat",
+   "scenario": "/checkparam <me>: accuracy, attack, evasion and defence lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.check (readouts)",
+   "existing_row": "combat: /checkparam <me>: accuracy, attack, evasion and defence lines",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.26",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "combat",
+   "scenario": "Auto-attack swing cadence and engaged idle while attacking",
+   "basis": "knowledge of the retail client; docs/solo-combat-loop-observations.json",
+   "existing_row": "combat: Engage out of range, then auto-attack in range",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-qt5o",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "combat: Auto-attack swing cadence (hit lines per round)",
+    "combat: Engaged idle stance between auto-attack swings"
+   ],
+   "evidence": "knowledge of the retail client; docs/solo-combat-loop-observations.json; exact candidate branches are covered by linked paired scenarios and their recorded reason classes."
+  },
+  {
+   "family": "combat",
+   "scenario": "Capacity point and job point gain lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.experience",
+   "existing_row": "combat: Capacity point gain line ('<name> gains N capacity points.')",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "combat: Capacity point gain line ('<name> gains N capacity points.')",
+    "combat: Job point earned line ('<name> earns a job point! (Total: N)')"
+   ],
+   "evidence": "docs/feature-census-battle-messages.json battle-message.experience; both gain lines are covered by paired November rows; evidence: artifacts/parity-survey-61fc/g2/ref-chatlog-cp.json, artifacts/parity-survey-61fc/g2/nat-chatlog-cp.jsonl; artifacts/parity-survey-61fc/g2/pairs/jp1-crop.png, artifacts/parity-survey-61fc/g2/ref-chatlog-cp.json."
+  },
+  {
+   "family": "combat",
+   "scenario": "EXP chain bonus line ('EXP chain #N')",
+   "basis": "docs/feature-census-battle-messages.json battle-message.experience",
+   "existing_row": "combat: EXP chain bonus line ('EXP chain #N!')",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "combat: EXP chain bonus line ('EXP chain #N!')"
+   ],
+   "evidence": "docs/feature-census-battle-messages.json battle-message.experience; paired scenario coverage and evidence are recorded in combat: EXP chain bonus line ('EXP chain #N!') (artifacts/parity-survey-61fc/g2/ref-chatlog-chain.json, artifacts/parity-survey-61fc/g2/nat-chatlog-chain.jsonl)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Enemy casts a spell: 'starts casting' line and casting effect on the mob",
+   "basis": "docs/feature-census-battle-messages.json battle-message.casting",
+   "existing_row": "combat: Enemy casts a spell: 'starts casting' and 'casts' lines",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "combat: Enemy casts a spell: casting effect on the mob"
+   ],
+   "scorecard_rows": [
+    "combat: Enemy casts a spell: 'starts casting' and 'casts' lines",
+    "combat: Enemy casts a spell: casting effect on the mob"
+   ],
+   "evidence": "docs/feature-census-battle-messages.json battle-message.casting; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "combat",
+   "scenario": "Enfeebling spell on a monster: effect and resist lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.statuses",
+   "existing_row": "combat: Enfeebling spell lands on a monster: effect line",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "combat: Enfeebling spell resisted: resist line"
+   ],
+   "scorecard_rows": [
+    "combat: Enfeebling spell lands on a monster: effect line",
+    "combat: Enfeebling spell resisted: resist line"
+   ],
+   "evidence": "docs/feature-census-battle-messages.json battle-message.statuses; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "combat",
+   "scenario": "Gil dropped by a monster: 'obtains N gil' lines solo and in a party",
+   "basis": "docs/feature-census-battle-messages.json battle-message.treasure",
+   "existing_row": "combat: Solo loot lines: find and obtain",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-6asw",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "combat: Gil dropped by a monster: 'obtains N gil' solo",
+    "combat: Gil dropped by a monster: 'obtains N gil' in a party"
+   ],
+   "evidence": "docs/feature-census-battle-messages.json battle-message.treasure; exact candidate branches are covered by linked paired scenarios and their recorded reason classes."
+  },
+  {
+   "family": "combat",
+   "scenario": "Paired combat lines: parry, counter, evasion and shadow absorption",
+   "basis": "docs/feature-census-battle-messages.json battle-message.melee",
+   "existing_row": "combat: Hit, miss, skill-rise, defeat and EXP line text",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ynvc",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "combat: Parry line ('<name> parries the <mob>'s attack with his weapon.')",
+    "combat: Counter line ('The <mob>'s attack is countered by <name>. The <mob> takes N points of damage.')",
+    "combat: Evasion line ('The <mob> misses <name>.')",
+    "combat: Shadow-absorbed line ('1 of <name>'s shadows absorbs the damage and disappears.')"
+   ],
+   "evidence": "docs/feature-census-battle-messages.json battle-message.melee; the listed chat messages have paired November text evidence; the Shield block and guard row is animation evidence only and does not cover chat lines; evidence: artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl; artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl; artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl; artifacts/parity-survey-61fc/g2/ref-chatlog-shadows.json, artifacts/parity-survey-61fc/g2/nat-chatlog-shadows.jsonl."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusals: insufficient MP, recast not ready, target out of range",
+   "basis": "docs/feature-census-october-cure.json (insufficient MP); docs/feature-census-battle-messages.json battle-message.casting",
+   "existing_row": "status: Cast while silenced: unable to cast spells line",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.29.35",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "combat: Spell refusal: insufficient MP",
+    "combat: Spell refusal: recast or casting not ready",
+    "combat: Spell refusal: target out of range"
+   ],
+   "evidence": "docs/feature-census-october-cure.json (insufficient MP); docs/feature-census-battle-messages.json battle-message.casting; exact candidate branches are covered by linked paired scenarios and their recorded reason classes."
+  },
+  {
+   "family": "combat",
+   "scenario": "Switch the battle target while engaged with Switch Target and Tab",
+   "basis": "knowledge of the retail client; docs/feature-census-battle-messages.json battle-message.engagement",
+   "existing_row": "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
+   ],
+   "evidence": "knowledge of the retail client; docs/feature-census-battle-messages.json battle-message.engagement; the paired row covers target switching only; /attack on the second mob needs a separate result; linked evidence: artifacts/parity-survey-61fc/g2/pairs/s4.png, artifacts/parity-survey-61fc/g2/pairs/s5.png, artifacts/parity-survey-61fc/g2/notes.md."
+  },
+  {
+   "family": "combat",
+   "scenario": "Additional effects, spikes and drain/absorb lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.treasure (additional effects), battle-message.casting",
+   "existing_row": null,
+   "reachability": "LSB scripts/globals/additional_effects.lua plus spells; Aspir needs an MP-bearing mob and Absorb-* needs !addspell",
+   "owner_bead": "kuluu-next-ynvc",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-30",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: /server/scripts/globals/additional_effects.lua; spikes spells and drain/aspir spells exist",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "blocker: additional effect, spikes and Drain lines are matched (new rows); Aspir did not complete in either client and Absorb-* spells were not staged. Resume: DRK with MP-bearing target (e.g. a caster mob) for Aspir and !addspell Absorb-STR, compare lines. docs/solo-combat-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "combat: Additional effect damage line ('Additional effect: The <mob> takes N additional points of damage.')",
+    "combat: Spikes damage line ('<name>'s spikes deal N points of damage to the <mob>.')",
+    "combat: Drain spell lines ('<name> casts Drain.' / 'N HP drained from the <mob>.')",
+    "combat: Aspir lines ('<name> casts Aspir.' / 'N MP drained from the <mob>.')",
+    "combat: Absorb-STR line ('The <mob>'s STR is drained.')"
+   ],
+   "resolution_reason": "Gap evidence is stale: it says Aspir did not complete and Absorb-* was not staged, but later paired rows match both. All five named line families are matched.",
+   "resolution_evidence": "docs/solo-combat-paired-observations-20261128.json (additional effect, spikes, Drain); docs/solo-items-commands-paired-observations-20261128.json case l-j-spells (Aspir, Absorb-STR); rows in docs/parity-scorecard.json, bead kuluu-next-ynvc."
+  },
+  {
+   "family": "combat",
+   "scenario": "Area-of-effect spells and abilities: one line per target",
+   "basis": "docs/feature-census-battle-messages.json battle-message.casting",
+   "existing_row": null,
+   "reachability": "reachable: player AoE (Curaga) and enemy AoE via '!mobskill 463 <mobid>' (whirlwind, aoe-type 1) with two party members in range",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "party-combat-gm",
+    "reachable_on_xi_trial": "yes: AoE spells/abilities on the trial server; enemy AoE via !mobskill",
+    "staging": "Party of two plus a pet/trust; cast Curaga/Banishga or Provoke-area; '!mobskill' an AoE move on the party; compare one line per target and order.",
+    "kuluu_state": "present for text: kuluu-session/src/session/mod.rs decode_battle2_action loops all targets and results; colour/ordering vs cast-start unverified",
+    "provider": "reachable-with-staging",
+    "client_contract": "One 0x028 carries up to 15 targets, each with up to 8 results (LSB 0x028_battle2.cpp pack); per-target lines are formed client-side from each result messageID/param in packet order (reference handler not decoded: inference)."
+   },
+   "evidence": "Bead note on kuluu-next-f6s0.19 records a matched Curaga two-party-target text/order row, but that row does not cover enemy AoE, abilities, timing or colour; this gap remains open.",
+   "scorecard_rows": [
+    "combat: Curaga recovery log lines for two party targets",
+    "chat: Combat log mode: monster area skill on self (28) and on a party member (32), and party misses (26, 33)"
+   ],
+   "resolution_reason": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): s2c 0x028 handler 0x1009e400 prints one main line per target in packet order at animation cues, then its additional-effect or spikes line (spikes swap actor and target); unprinted lines flush in order at action end. Mode colour comes from relation via 0x1009e700. Targets, order and message ids are server data. The two rows cover multi-target lines and relation colours; cue timing is an optional lock-server check.",
+   "alias_sample": "combat: Curaga recovery log lines for two party targets"
+  },
+  {
+   "family": "combat",
+   "scenario": "Capture image: tool use, success and failure lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.capture-image",
+   "existing_row": null,
+   "reachability": "reachable-with-staging: !additem Soultrapper and Blank Soul Plate (items/soultrapper.lua exists); GM staging, no lock bundle needed",
+   "owner_bead": "kuluu-next-f6s0.38",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: /server/scripts/items/soultrapper.lua exists"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases n01-n02",
+   "scorecard_rows": [
+    "combat: Capture image with an equipped Soultrapper"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Charm or sleep on the player: controls disabled",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Move while asleep: position held",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.35",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addeffect sleep/charm; mob charm via !mobskill"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases f01-f05, s02, s03",
+   "scorecard_rows": [
+    "status: Charm on the player blocks walking",
+    "status: Sleep on the player: menus open and /ma is refused without a line",
+    "status: Move while asleep: position held"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Dual wield: second weapon in the Sub slot and refusal without the trait",
+   "basis": "docs/feature-census-system-messages.json message.combat (dual-wield eligibility)",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.38",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: dual wield trait for NIN/DNC; equip packets"
+   },
+   "scorecard_rows": [
+    "combat: Dual wield: second weapon in the Sub slot with /equip sub",
+    "combat: Dual wield: refusal lines without the trait"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases m01-m04"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-down line after EXP loss below the level threshold",
+   "basis": "docs/feature-census-battle-messages.json battle-message.experience",
+   "existing_row": "combat: Defeat: EXP loss line below level cap",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !hp 0 near a mob plus EXP at the threshold"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases q01-q05",
+   "scorecard_rows": [
+    "combat: Natural defeat below the level threshold: 'falls to level' line",
+    "combat: Defeat line order against the killing hit",
+    "combat: Level-down line after GM-staged EXP reduction"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell learning lines for already-known and ineligible spells",
+   "basis": "docs/feature-census-battle-messages.json battle-message.learning",
+   "existing_row": "items: Learn a spell from a scroll and its refusals",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.38",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-gm-items",
+    "reachable_on_xi_trial": "yes: scroll use runs on the trial server"
+   },
+   "evidence": "Existing matched rows cover the already-known line ('You already know Stone.') and the ineligible job/level refusal; no new trial needed.",
+   "scorecard_rows": [
+    "items: Learn a spell from a scroll and its refusals",
+    "combat: Spell learning refusal: scroll for a wrong job or too low a level"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Steal and Sneak Attack/Trick Attack lines (THF)",
+   "basis": "docs/feature-census-battle-messages.json battle-message.treasure (stealing), job-actions",
+   "existing_row": null,
+   "reachability": "LSB scripts/actions/abilities/{steal,sneak_attack,trick_attack}.lua exist; Trick Attack needs a Trust or second lease standing in front of the player",
+   "owner_bead": "kuluu-next-f6s0.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-30",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: /server/scripts/actions/abilities steal.lua, sneak_attack.lua, trick_attack.lua",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "blocker: Steal (success, failure) and Sneak Attack use lines are matched; Trick Attack needs a party member behind whom to stand and was not staged, and the Sneak Attack damage line was not compared. Resume: invite a trust or second leased character, stand behind it, /ja \"Trick Attack\" then melee. docs/solo-combat-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "combat: Steal success and failure lines",
+    "combat: Sneak Attack use line ('<name> uses Sneak Attack.')",
+    "combat: Sneak Attack from behind: critical and damage lines",
+    "combat: Trick Attack behind a party member: use, critical and damage lines"
+   ],
+   "resolution_reason": "Gap evidence is stale: it says Trick Attack and the Sneak Attack damage line were not staged; both are now matched (case l-k-thf). Steal success/failure and the Sneak Attack use line were already matched.",
+   "resolution_evidence": "docs/solo-combat-paired-observations-20261128.json; docs/solo-items-commands-paired-observations-20261128.json case l-k-thf; rows in docs/parity-scorecard.json, bead kuluu-next-f6s0.25."
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill refused for insufficient TP",
+   "basis": "docs/feature-census-battle-messages.json battle-message.weapon-skill-chain (TP refusal)",
+   "existing_row": "combat: Weapon skill by command: refusal lines (not engaged, not visible, too far)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.29.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !tp sets TP (!tp N <name>)"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json case h01-ws-lowtp",
+   "scorecard_rows": [
+    "combat: Weapon skill refused for insufficient TP ('<name> does not have enough TP.')"
+   ]
+  },
+  {
+   "family": "combat",
+   "basis": "docs/feature-census-battle-messages.json battle-message.melee",
+   "owner_bead": "kuluu-next-ynvc",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Block and guard battle-message lines",
+   "reachability": "LSB trial/private",
+   "state": "scored 2026-11-28",
+   "reason": "No exact paired row covers block or guard message wording. Trigger each defense in both clients and capture the rendered line and actor state.",
+   "residual_of": "Parry, block, guard, counter, evasion and shadow-absorbed lines",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: shield and guard jobs"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json cases o01-o03",
+   "scorecard_rows": [
+    "combat: Block and guard battle lines (no distinct line for a blocked or guarded hit)"
+   ]
+  },
+  {
+   "family": "combat",
+   "basis": "docs/feature-census-battle-messages.json battle-message.melee",
+   "owner_bead": "kuluu-next-ynvc",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Dodge battle-message wording",
+   "reachability": "LSB trial/private",
+   "state": "scored 2026-11-28",
+   "reason": "The dedicated scorecard row is still unverified. Capture rendered self and party Dodge lines with current source identities before classifying it.",
+   "residual_of": "Parry, block, guard, counter, evasion and shadow-absorbed lines",
+   "related_rows": [
+    "combat: Dodge battle-message wording"
+   ],
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: GM-staged fight"
+   },
+   "evidence": "docs/solo-combat-paired-observations-20261128.json case i01-dodge",
+   "scorecard_rows": [
+    "combat: Dodge battle-message wording",
+    "combat: Combat log colours by message class"
+   ]
+  },
+  {
+   "family": "combat",
+   "basis": "knowledge of the retail client; docs/feature-census-battle-messages.json battle-message.engagement",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Use /attack on a second mob while engaged",
+   "reachability": "reachable: two held mobs; LSB handles the engage/change-target action packet, so only the client send and lock need a paired trial",
+   "state": "scored 2026-12-01 (survey-e1c4-xk 0x01A category row); survey-485f-w28 added rows: Switch Target and Tab to a second mob matched earlier; scored 2026-12-01 typed /attack with a sub-target open (reference refuses with 'You cannot perform that action on the selected sub-target.', Kuluu has no sub-target), bare /attack disengage, the engaged command menu after typed /attack and Tab while Locked; all differ except Tab. A typed /attack on a second mob without a sub-target open was not reachable in the reference ('/target <name>' and '/lockon' then Tab did not retarget) and needs a visible second mob plus a mouse click in Kuluu",
+   "reason": "Switch Target and Tab are paired. Type /attack against another live mob and compare target, engagement, and battle feedback.",
+   "residual_of": "Switch battle target while engaged (/attack on a second mob)",
+   "related_rows": [
+    "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
+   ],
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: two mobs",
+    "provider": "reachable"
+   },
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)",
+    "combat: Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
+    "combat: Tab while engaged with no sub-target open keeps the battle target and the Locked tag",
+    "combat: Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
+    "combat: Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Locked-on keyboard eight-direction travel selects the reference motion sector",
+   "basis": "A-C1 actors audit docs/reference-citation-actors-camera-contracts.json: reference classifier f_100a80d0 splits at the diagonals; Kuluu uses cosine bands 0.25/-0.75",
+   "existing_row": null,
+   "reachability": "Solo: lock on to a target and move at 30, 60, 120 and 150 degrees from the facing in both clients; burst-capture the motion",
+   "owner_bead": "kuluu-next-dwfc.7.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to keyboard eight-direction travel | Earlier: partial: keyboard eight-direction locked travel paired and matched 2026-12-02 (survey-485f-w48); keyboard diagonals land on the 45/135 boundaries, so the split needs analog travel at 30/60/120/150 deg, unreached | Earlier: open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "movement: Locked-on keyboard eight directions: forward run, diagonal run, side step, back-diagonal step and back step speeds, travel angles and arc heading"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Self knockback: movement lock and displacement on the knocked-back player",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the consumer of server packet 0x028 knockback for the local player is not located (dwfc.7.7)",
+   "existing_row": null,
+   "reachability": "Lock server or a field mob with a knockback move against the player; capture position and input response in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-yzry-w29",
+   "triage": {
+    "fixture_group": "lock-server",
+    "provider": "lock-server"
+   },
+   "scorecard_rows": [
+    "combat: Self knockback by a mob skill (Forest Funguar Full-Force Blow, level 1): input lock and displacement on the knocked-back player"
+   ],
+   "evidence": "docs/lock-bundle-yzry-paired-observations-w29-20261204.json Y3; artifacts/survey-yzry-w29/yzry/Y3/"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee critical hit flash (hi14 g140) and mob hit spark on the player",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
+   "existing_row": null,
+   "reachability": "Solo: melee a field monster at a fixed camera; burst-capture a normal hit and a critical hit in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-fx1 split of survey-485f-w50 paired evidence docs/effects-particle-paired-observations-20261202.json): paired crit flash (different/needs-fix, dwfc.4.9) and mob hit on player (matched). Player normal hit split to a residual gap.",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "combat: Melee critical hit flash on the target (hi14 g140): crossed hoops, streaks and star core",
+    "combat: Mob melee hit spark on the player: core flash, red-orange burst, magenta smoke"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon part hide stage (0x75) with duration 0 or the engaged-only flag",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
+   "existing_row": null,
+   "reachability": "Solo: perform a shipped action whose routine uses a 0x75 stage with duration 0 (identify one statically first); capture in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-19ec-cor1, docs/combat-weapon-hide-paired-observations-20261203.json): COR Light Shot sheathed matched, engaged different/needs-fix (reference hides main and sub about 3.5 s, Kuluu about 1.8 s; Kuluu does hide, so deltas 3 and 7 are partly stale). Residual not run: Hot Shot WS, duration-0 permanence reset path, slot-2 timescale | Earlier: partial: 2026-12-02 (survey-485f-w51): song show-slot-2 paired (different, needs-fix); slot-0 hide unresolved at 640x360 and the engaged-only branch unpaired | Earlier: open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes (2026-12-02 survey-rs2 static scan of all scheduler DATs, game 30261102_0, pin 4cb22de): COR Light Shot (ability 131, COR Lv40, ROM/164/62.DAT fid 4535, routine main) and Hot Shot WS (id 208, Marksmanship 5, ROM/76/118.DAT all races) open with three 0x75 stages: slot 1 hide dur 0 if_engaged 1; slot 0 hide dur 0 if_engaged 1; slot 2 value 0 dur 15. Light Shot works sheathed and drawn, so it exercises the engaged gate both ways. Curing Waltz (ROM/191/60.DAT HumeM) is a third candidate but Kuluu has no category-14 dispatch."
+   },
+   "scorecard_rows": [
+    "combat: Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence (residual of the Light Shot pairing)",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
+   "existing_row": null,
+   "reachability": "Solo on xi-trial: Hot Shot WS (id 208) with the dwfc.4.13 COR staging, case C (setTP 3000, /ws \"Hot Shot\" <t>), engaged and sheathed; burst-capture 0-5 s at matched camera",
+   "owner_bead": "kuluu-next-dwfc.4.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8-w67, docs/lock-hold-w67-paired-observations-20261202.json): Hot Shot engaged paired, different/needs-fix (permanence not observed in either client; reference hide about 3.1 s with the swords returning after the gun, Kuluu about 2.6 s with the swords back while the gun is held). Residual not run: slot-2 timescale at a non-default time scale | Earlier: open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored) | survey-f8a8-w57 2026-12-02: La Theine staging reached engaged COR 99 but the reference refused to target a field mob (Unable to see); Hot Shot not fired, stays open | survey-f8a8-w61 2026-12-02: retry failed again; WS needs engaged, reference Unable to see the Mad Sheep, Kuluu WS silent; Hot Shot not fired",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "residual_of": "Weapon part hide stage (0x75) with duration 0 or the engaged-only flag",
+   "scorecard_rows": [
+    "combat: Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon part hide stage (0x75): Hot Shot WS slot-2 timescale stage",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
+   "existing_row": null,
+   "reachability": "Solo on xi-trial: Hot Shot WS (id 208) with the dwfc.4.13 COR staging, case C (setTP 3000, /ws \"Hot Shot\" <t>), engaged and sheathed; burst-capture 0-5 s at matched camera",
+   "owner_bead": "kuluu-next-dwfc.4.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-f8a8-w79, docs/hotshot-slot2-timescale-paired-w79-20261203.json): Hot Shot slot-2 stage paired 3 runs per client, different/needs-fix (reference gun appears about 0.55 s after the swords vanish, 15 routine frames at 30 FPS; Kuluu about 0.05 s) | Earlier: open (split 2026-12-02 survey-962a from the w67 hold): the slot-2 timescale stage was not run. Reachable solo on xi-trial with the dwfc.4.13 COR staging; burst-capture at 60 fps or higher to resolve the stage timescale.",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "residual_of": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence (residual of the Light Shot pairing)",
+   "scorecard_rows": [
+    "combat: Hot Shot weaponskill: the gun appears about 0.5 s after the swords hide (0x75 slot-2 stage, 15 routine frames at the reference time scale)"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motions: logging, excavation and harvesting",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: the gathering motion routines are cited but no paired motion row exists; existing rows cover hints, trades and results",
+   "existing_row": null,
+   "reachability": "Solo: use a hatchet, pickaxe and sickle on gathering points; burst-capture the body motion in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-w51): all three motions paired; Kuluu plays none (needs-fix, kuluu-next-f6s0.29.15) | Earlier: open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "combat: Gathering body motion: logging (turn, hatchet drawn, chop motion)",
+    "combat: Gathering body motion: excavation (pickaxe drawn, dig motion)",
+    "combat: Gathering body motion: harvesting (turn, sickle drawn, cut motion)"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: loop count is one byte (+0x1E & 0x7F) and +0x1F top nibble selects half-clip; Kuluu reads two bytes, 893 shipped stages loop wrongly",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-a0a0-w25): the paired part is the w22 motion_trace run (survey-a0a0-w22, local slot 2): wlk0 second_half loop 1 on a 180-degree 0x00E turn, eye3 loop 1 and idl0 unlimited (docs/motion-trace-paired-observations-20261204-w22.json). Static read w25: the w22 wlk0 second_half node matches stage 1 of the @tr0 turn routine of ROM9/1/112.DAT (model 2712). Loop count above 1, first_half, @tl0/@tr0 by routine name and ROM/192/98.DAT main move to the residual gap. | Earlier: partly paired: motion_trace run survey-a0a0-w22 2026-12-04 (local slot 2) confirmed the reference node layout live and scored wlk0 second_half loop 1, eye3 loop 1 and idl0 unlimited (docs/motion-trace-paired-observations-20261204-w22.json). Still open: loop count >1 and first_half, the turn clips tl0/tr0 and ROM/192/98.DAT main never started on either client (needs a trigger) | Earlier: open: burst run survey-a0a0-w15 2026-12-04 (local slot 0, load 12.4 to 13.6, reference 36 fps; scripts/burst_capture.py --kuluu-keydrive): the Kuluu SCK window was flagged stale in both bursts (kuluu-next-9kr3 live-confirmed); key-drive leg 11.9 fps, 72 frames, latency 0.16 to 0.37 s. dir0 turn: reference side view to back view over about 0.17 s in about 3 frames starting 0.41 s after the send; Kuluu back view within about 0.17 s (one intermediate frame). Duration and end facing agree within 12 fps; loop count and half-clip mode still unreadable. Evidence docs/lock-bundle-ak76-paired-observations-20261204-w15.json | Earlier: open: burst run survey-a0a0-w10 2026-12-04 (local slot 0, Bastok Markets, dir32 with scripts/burst_capture.py --kuluu-keydrive): reference 9.7 fps and Kuluu SCK 9.7 fps under host load 22 (28 frames each after the send), key-drive leg 14 fps (42 frames, latency 0.14 to 0.21 s); the Kuluu SCK window had 2 unique frames of 28 yet freshness reported stale=false, so the stale rule misses near-frozen windows (kuluu-next-9kr3). Loop count and half-clip still unreadable. Evidence docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json | Earlier: open: burst run survey-a0a0-w6 2026-12-04 (local server slot 2, Bastok Markets, model 2712 actor at doorway): reference turns over about 0.4 to 0.6 s in 3 to 4 frames at 36 fps; Kuluu key-drive (12 fps, latency 0.1 to 0.3 s) reaches the heading in one to two frames. Loop count and half-clip mode are not readable at that rate; Kuluu SCK frames were stale after the zone change. Needs 30 fps fresh Kuluu frames (kuluu-next-9kr3). Also: reference labels the injected actor 'NPC', Kuluu 'Turner'. Evidence docs/lock-bundle-ak76-paired-observations-20261204-w6.json | Earlier: open: w54 hold survey-5ef9-w60 2026-12-03: both clients draw the model 2712 actor; no turn clip visible at about 3 frames per step; loop count and half-clip mode unresolved. Needs a 30 fps burst around the dir32/dir0 inject (kuluu-next-ohhb). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe) | survey-5ef9-w44 2026-12-03 (kuluu-next-21nq, closed): Kuluu did draw the injected actor. Model 2712 is the green-vest hume at the doorway, read as Horatius in w103 (Horatius 17739778 stands at the staging point). The reference drew the same hume labelled 'NPC' until the zero-filled dir32 changed its model (ref f000070/f000080/f000120). Fixtures fixed: name at 0x34, dir32/dir0 repeat hpp and model 2712. Re-run the turnclip trial in ak76. Harness built (kuluu-next-ohhb, survey-5ef9-w61 2026-12-04, unit-tested, live run pending): python3 scripts/burst_capture.py --out DIR --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject ...' [--resend-every 0.5 --resend-count 6]; burst.json gives frames at 30 fps around each send. Needs stays until its first live run.; needs kuluu-next-4kep (per-actor motion playback trace) — survey-a0a0 2026-12-04",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "combat: Motion stage clip mode and loop count: injected NPC walk clip on direction change (wlk0 second half, loop limit 1)",
+    "combat: Motion stage loop count: idle eye blink layer (eye3, loop limit 1)",
+    "combat: Motion stage loop count: idle clip loops without limit (idl0 period about 2 s)"
+   ],
+   "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced"
+  },
+  {
+   "family": "combat",
+   "owner_bead": "kuluu-next-dwfc.5.10",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Motion stage loop count above 1, first-half clip mode and the routines @tl0, @tr0 and ROM/192/98.DAT main",
+   "basis": "Residual of 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)' after its paired part was scored (survey-a0a0-w25 2026-12-04, from the survey-a0a0-w22 motion_trace run).",
+   "existing_row": null,
+   "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+   "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712 plus 0x00E dir steps of 64 (render --set 11:u8=N); 0x028 action from the own character (breakga-0x028-mob-cast with --field patches)",
+   "reason": "Run motion_trace on both clients while the actor turns left and right by 90 degrees and while the own character receives the cmd_no 14 and cmd_no 3 actions; compare clip, clip_mode and loop count.",
+   "state": "open: split 2026-12-04 (survey-a0a0-w25). Trigger rule and recipe are in the kuluu-next-4kep notes: @tl0/@tr0 start on a heading change above 45 degrees (0x200 of 0x1000) between two frames (f_1008cd90 -> f_1008af60); @tl0 is wlk? first half loop 1, @tr0 second half. ROM/192/98.DAT main is the Elvaan male cmd_no 14 animation 20 file (f_100a9230 -> f_100d25e0, table 0x103604F4); its e20? stage has byte 0x81, so 1 loop. Loop count above 1: Elvaan male cmd_no 3 animation 271 loads ROM/80/31.DAT dumm/main (ma0? loops 2).",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial"
+   },
+   "needs": "kuluu-next-4kep"
+  },
+  {
+   "family": "combat",
+   "scenario": "Scheduler 0x3C blocking link: which actor plays the child routine",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: 0x3C runs on the target like 0x09; Kuluu runs it on the caster as 0x3B; 1112 shipped stages",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-485f-w63): Cure on a party member, caster runs release motion and burst in both clients | Earlier: open",
+   "triage": {
+    "fixture_group": "party-combat",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [
+    "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Locked-on analog travel at 30, 60, 120 and 150 degrees selects the reference motion sector",
+   "basis": "A-C1 actors audit docs/reference-citation-actors-camera-contracts.json: reference classifier f_100a80d0 splits at the diagonals; Kuluu uses cosine bands 0.25/-0.75",
+   "existing_row": null,
+   "reachability": "Solo: lock on to a target and move at 30, 60, 120 and 150 degrees from the facing in both clients; burst-capture the motion",
+   "owner_bead": "kuluu-next-dwfc.7.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-f8a8-w28): analog 30, 60, 120 left and right paired, differences needs-fix on dwfc.7.1; 150 deg wall-limited in the reference, split to a residual | Earlier: open",
+   "residual_of": "combat: Locked-on keyboard eight-direction travel selects the reference motion sector",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   },
+   "scorecard_rows": [
+    "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set"
+   ],
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Player normal melee hit spark (hit1 g010)",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
+   "existing_row": null,
+   "scorecard_rows": [
+    "combat: Player normal melee hit spark (hit1 g010) on the target: yellow dots then blue-white star burst"
+   ],
+   "reachability": "Solo: melee a field monster at a fixed camera; burst-capture a normal hit and a critical hit in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   },
+   "residual_of": "combat: Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "gaps": [
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
+   "basis": "knowledge of the retail client",
+   "existing_row": "bazaar: Bazaar icon on the seller's nameplate while the bazaar is open",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar purchase refused for insufficient gil or stale merchandise",
+   "basis": "docs/feature-census-commerce.json unresolved.bazaar",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: bazaar is core LSB; two leased accounts."
+   },
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case bazaar",
+   "scorecard_rows": [
+    "bazaar: Bazaar purchase with insufficient gil",
+    "bazaar: Seller opens Set Prices while the buyer is inside: buyer line and return to Check"
+   ]
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: change or remove a price and close on seller state change",
+   "basis": "docs/feature-census-commerce.json unresolved.bazaar; docs/feature-census-system-messages.json message.commerce",
+   "existing_row": "bazaar: Bazaar: Set Prices list, price control and Sell confirmation",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-tbel.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two leased accounts."
+   },
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case bazaar-removal-and-seller-zone; re-price matched in existing row 'Bazaar re-price: a fresh View Wares shows the new price; seller distance does not close the bazaar'; Set Prices close owned by kuluu-next-tbel.14",
+   "scorecard_rows": [
+    "bazaar: Bazaar removal: a fresh View Wares omits an item set to price 0",
+    "bazaar: Seller zoning out closes the buyer's open bazaar window silently",
+    "bazaar: Bazaar re-price: a fresh View Wares shows the new price; seller distance does not close the bazaar"
+   ]
+  }
+ ]
+}

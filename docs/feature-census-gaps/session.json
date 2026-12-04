@@ -1,0 +1,175 @@
+{
+ "gaps": [
+  {
+   "family": "session",
+   "scenario": "/logout cancelled by movement or refused while engaged",
+   "basis": "docs/feature-census-session.json unresolved",
+   "existing_row": "session: Typed /logout: 30- and 25-second notices and cancellation by movement",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-vtci",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "session: Typed /logout: 30- and 25-second notices and cancellation by movement",
+    "session: /logout refused while engaged in battle"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: session: Typed /logout: 30- and 25-second notices and cancellation by movement [matched/no difference]; artifacts/parity-survey-61fc/g3/pairs/lq1_62280.png, lq2_62285.png, lm2_62407.png, lm3_62454.png | session: /logout refused while engaged in battle [different/needs-fix]; artifacts/parity-survey-61fc/g6/notes.md"
+  },
+  {
+   "family": "session",
+   "scenario": "Typed /shutdown command: exit after approximately 30 seconds",
+   "basis": "docs/feature-census-commands.json /shutdown /sd; docs/feature-census-system-messages.json message.shutdown",
+   "existing_row": "session: Typed /shutdown: client exits after approximately 30 seconds",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-vtci",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "session: Typed /shutdown: client exits after approximately 30 seconds"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: session: Typed /shutdown: client exits after approximately 30 seconds [matched/no difference]; artifacts/parity-survey-61fc/g3/pairs/sd1_63678.png; ref1/client.log The stored pair does not capture reference countdown wording, and it does not exercise the Shut Down menu action."
+  },
+  {
+   "family": "session",
+   "scenario": "Duplicate login: the older session is disconnected with a notice",
+   "basis": "docs/feature-census-system-messages.json message.character (duplicate-login)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "session-account-service",
+    "reachable_on_xi_trial": "yes likely: log the same account in twice on the trial lobby."
+   },
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login; both newer- and older-client sides paired on LSB.",
+   "scorecard_rows": [
+    "session: Duplicate login: the newer client selecting an already logged-in character gets FFXI-3201",
+    "session: Duplicate login: the older session is dropped with a connection timeout notice"
+   ]
+  },
+  {
+   "family": "session",
+   "scenario": "Login refused: version mismatch, server full or maintenance",
+   "basis": "docs/feature-census-system-messages.json message.connection",
+   "existing_row": null,
+   "reachability": "Private server only. Version: view_session.cpp 0x26 compares CLIENT_VER (VER_LOCK 1 strict, 2 refuses only older clients), fatal gives error 331 'The games data has been updated.' Maintenance: MAINT_MODE hides non-GM characters, and an empty roster gives 332. Server full: isZoneAtPlayerCap gives 208 (FFXI-3208). The test account must be gmlevel 0, because the 8409-m accounts were gmlevel 5 and bypass maintenance.",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "triage": {
+    "fixture_group": "session-account-service",
+    "reachable_on_xi_trial": "partial: version check via LSB lobby version lock; server-full/maintenance need lobby configuration.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "Pinned ROM/165/70.DAT 22-23 congestion lines, 34 world unavailable.",
+   "scorecard_rows": [
+    "lobby: Lobby refusal at login (codes 331, 332, 208, 201): FFXI-3xxx code line and ROM sentence with a single OK",
+    "lobby: Lobby refusal at login with an unknown code (250): code line only",
+    "lobby: Lobby socket dropped after 0x26: FFXI-3101 'Transmission error with lobby server.' box",
+    "lobby: Lobby refusal at character select (208, 206, 305, 308): ROM sentence under the FFXI code line",
+    "lobby: Lobby refusal at character select code 332 shows the FFXI-3332 box",
+    "lobby: Lobby refusal at character select: OK returns to the title menu with Select Character highlighted",
+    "lobby: Lobby refusal at login: after OK the reference exits the app; Kuluu returns to its login form"
+   ]
+  },
+  {
+   "family": "session",
+   "scenario": "Reconnect after a dropped connection and session recovery",
+   "basis": "docs/feature-census-session.json unresolved",
+   "existing_row": "access: Connection lost: timeout notice and return to title",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.32.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "session-account-service",
+    "reachable_on_xi_trial": "yes: drop the connection by stopping traffic (firewall) then restore."
+   },
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case reconnect",
+   "scorecard_rows": [
+    "session: Short connection stall (20 s) recovers without a notice",
+    "access: Connection lost: timeout notice and return to title"
+   ]
+  },
+  {
+   "family": "session",
+   "scenario": "Server maintenance or shutdown warning messages",
+   "basis": "docs/feature-census-system-messages.json message.shutdown",
+   "existing_row": null,
+   "reachability": "Forced system messages 8 and 35 and the Shut Down countdown were already compared in 8409-m. No LSB timed shutdown announcement script was found in the command list I read. The login server message is the 0x04D servmes fragment (setting SERVER_MESSAGE), already handled by Kuluu.",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-4ce9-w12): messageSystem 8, 35, 257-259 paired and matched on the synthetic provider; the login-time 0x04D message is the residual gap.",
+   "triage": {
+    "fixture_group": "session-account-service",
+    "reachable_on_xi_trial": "unknown: needs a server-side announcement or shutdown broadcast.",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "No row. | h7 2026-12-01: Rows cover client-side shutdown lines. | docs/lock-bundle-mixed-paired-observations-20261203.json maintenance messages.",
+   "scorecard_rows": [
+    "chat: Server system message header and colour",
+    "slash-commands: /servmes with no argument, solo outdoors",
+    "session: Maintenance system messages 8, 35, 257, 258 and 259 via messageSystem (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: ROM/27/76.DAT has no maintenance line; its shutdown family is 7, 8 and 35. s2c 0x017 kinds 6 and 7 print the SystemMessage banner; login text comes through 0x04D servmes. Warning text is server data shown through these generic paths."
+  },
+  {
+   "family": "session",
+   "scenario": "Shutdown countdown wording and Shut Down menu action",
+   "basis": "Stored evidence covers typed /shutdown process exit only; the menu action and reference countdown wording have no exact classified row.",
+   "existing_row": "root-menu: Root menu row Shut Down",
+   "reachability": "From the baseline Commands menu, select Shut Down and compare the countdown, cancellation path and final exit. Separately capture reference /shutdown countdown lines.",
+   "owner_bead": "kuluu-next-vtci",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down; prompt, cancel paths, countdown wording and final exit paired.",
+   "triage": {
+    "fixture_group": "session-account-service",
+    "reachable_on_xi_trial": "yes: client-local."
+   },
+   "scorecard_rows": [
+    "root-menu: Root menu row Shut Down",
+    "session: Shut Down Yes: kneel and countdown lines every 5 s with the root menu kept open, then exit",
+    "session: /shutdown countdown lines and kneel",
+    "session: Server-ended session after Shut Down: the client process exits"
+   ]
+  },
+  {
+   "family": "session",
+   "scenario": "Login support gifts: defer delivery until inventory space and zone or relog",
+   "basis": "Official update or campaign announcement; discovery lead, not pinned executable behavior",
+   "reachability": "No support-gift hook upstream (only login-points campaign). Needs a custom onGameIn module.",
+   "owner_bead": "kuluu-next-f6s0.27.29",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "excluded 2026-12-01",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.29.",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "no-provider"
+   },
+   "reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de): no support-gift string exists in any DAT or FFXiMain.dll, so delivery and deferral are server-side. Visible lines are generic and covered by 'items: Obtain line item name form (Warp ring)', 'chat: Obtain lines: item name form and plural' and 'items: Obtain an item with a full bag and a partial stack: refusal line'."
+  },
+  {
+   "family": "session",
+   "scenario": "Server maintenance notice: login-time 0x04D SERVER_MESSAGE shown after login",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-2xn8-w44): paired on a local lock server held with --settings login-servmes-0x04d-one-fragment; both clients print the same area, Welcome and notice lines once at zone-in (row session: Login-time 0x04D server message (one fragment) printed once after login). The two-fragment join waits for a hold with login-servmes-0x04d-two-fragments.",
+   "residual_of": "session: Server maintenance or shutdown warning messages",
+   "reachability": "synthetic-provider: needs the login-time fixture",
+   "scorecard_rows": [
+    "session: Login-time 0x04D server message (one fragment) printed once after login"
+   ]
+  }
+ ]
+}

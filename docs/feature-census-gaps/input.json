@@ -1,0 +1,213 @@
+{
+ "gaps": [
+  {
+   "family": "input",
+   "scenario": "Gamepad: analog movement, camera stick and menu navigation in play",
+   "basis": "docs/feature-census-bindings.json unreconciled (full physical gamepad)",
+   "existing_row": "input: Gamepad: left stick moves the actor (four directions)",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-7m8.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "input: Gamepad: right stick turns the camera without moving the actor (four directions)",
+    "input: Gamepad: D-pad and confirm/cancel buttons navigate the main menu"
+   ],
+   "scorecard_rows": [
+    "input: Gamepad: left stick moves the actor (four directions)",
+    "input: Gamepad: right stick turns the camera without moving the actor (four directions)",
+    "input: Gamepad: D-pad and confirm/cancel buttons navigate the main menu"
+   ],
+   "evidence": "docs/feature-census-bindings.json unreconciled (full physical gamepad); exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse: click on menu rows, buttons and the Commands list",
+   "basis": "knowledge of the retail client; docs/gameplay-coverage.json G2 (Config completed click)",
+   "existing_row": "input: Mouse: left click on a Commands root row opens that menu",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-27",
+   "scorecard_rows": [
+    "input: Mouse: left click on a Commands root row opens that menu",
+    "input: Mouse: left click on menu buttons and list rows"
+   ],
+   "evidence": "Exact classified coverage from these paired rows: input: Mouse: left click on a Commands root row opens that menu [matched/no difference]; artifacts/parity-survey-61fc/g3/ref1/ms2.png, nat3/ms2n.png | input: Mouse: left click on menu buttons and list rows [matched/no difference]; artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc1.png mc2.png)"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "basis": "docs/feature-census-bindings.json unreconciled",
+   "existing_row": "movement: Compact keyboard: R at rest leaves auto-run off",
+   "reachability": "Client-local. Keyboard Size option 66 (Full 0 / C1 1 / C2 2). The key table is already observed (docs/config-page-observations.md vxne.8.4). Remaining keys are owned by n2df.9/n2df.14.",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-30",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local",
+    "provider": "client-local"
+   },
+   "evidence": "Row 'movement: Compact keyboard: R at rest leaves auto-run off' (matched) covers one key.",
+   "scorecard_rows": [
+    "input: Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+    "input: Compact 1 and Compact 2: W/A/S/D camera-relative moves, Q/E turn at Compact 2 only, I/J/K/L and arrows camera, , and . zoom, V view, F log window, - main menu"
+   ]
+  },
+  {
+   "family": "input",
+   "scenario": "Escape behaviour in the world with no menu (clears target, closes chat)",
+   "basis": "knowledge of the retail client",
+   "existing_row": "targeting: Escape from action menu keeps target",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local"
+   },
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case escape-world",
+   "scorecard_rows": [
+    "input: Escape in the world clears the target; Escape in an open chat line clears text, then closes the line"
+   ]
+  },
+  {
+   "family": "input",
+   "scenario": "Hide the interface for screenshots (HUD toggle key)",
+   "basis": "Square Enix Basic Actions guide and November reference Scroll Lock trial in kuluu-next-n2df.10",
+   "existing_row": "input: Hide Windows action hides and restores the idle HUD while keeping the world visible",
+   "scorecard_rows": [
+    "input: Hide Windows action hides and restores the idle HUD while keeping the world visible"
+   ],
+   "evidence": "This candidate is the screenshot use of the same hide/restore HUD action covered by the linked row. Square Enix lists Scroll Lock as the keyboard toggle and Print Screen while windows are hidden (https://www.playonline.com/ff11newplayer/tips/en/list.html); the November reference trial observed Scroll Lock. Kuluu's Standard physical-key dispatch remains open in kuluu-next-n2df.10.",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-11-27",
+   "alias_sample": "input: Hide Windows action hides and restores the idle HUD while keeping the world visible"
+  },
+  {
+   "family": "input",
+   "scenario": "Key rebinding through Key Assignment and the rebound key acts",
+   "basis": "docs/feature-census-bindings.json unreconciled",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local"
+   },
+   "scorecard_rows": [
+    "config: Config > Misc. 2 Key Assignment: a rebound movement key moves the character and the old key stops"
+   ],
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case compact-preview-key-assignment"
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard camera zoom",
+   "basis": "The official Square Enix Basic Actions guide lists Page Up or numeric keypad 9 for zoom in, and Page Down or numeric keypad 3 for zoom out (https://www.playonline.com/ff11newplayer/tips/en/list.html). This confirms the retail feature, not pinned behavior.",
+   "existing_row": "input: Scroll-wheel zoom: each notch moves the camera in or out",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local"
+   },
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case keyboard-zoom: PageUp/PageDown and Period/Comma zoom in both clients; Numpad 9/3 differ.",
+   "scorecard_rows": [
+    "input: Compact 2: Numpad 9 and Numpad 3 zoom the camera in and out"
+   ]
+  },
+  {
+   "family": "input",
+   "scenario": "Software keyboard text entry",
+   "basis": "docs/feature-census-october-config-effects.json Software Keyboard",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-vxne.8.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "excluded 2026-11-28",
+   "evidence": "Gap text comparison in docs/feature-census-gaps.json; the surviving config gap stays open.",
+   "reason": "Duplicate of the gap \"config: Config > Misc. 4: Software Keyboard Off, Full and Compact alter text entry\", which names the same behavior (text entry through the software keyboard) under the same owner kuluu-next-vxne.8.3."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse pointer graphic and visibility over the game window",
+   "basis": "FFXiMain.dll 30261102_0 imports LoadCursorFromFileA/SetCursor and carries menu_cursor_* and oncursor_window_frame_* settings, so the game sets its own pointer; no scorecard row compares the pointer image, its contextual change or hiding. Found by the native-composition discovery audit (CursorPlugin lead).",
+   "existing_row": "input: Mouse click targeting of an NPC",
+   "reachability": "Client-local. The original game loads 18 .ani cursors (mousenor, mousehit, arw_*/oarw_*). The pinned reference stubs LoadCursorFromFileA/SetCursor, so it shows the OS arrow. Needs screencapture -C with both windows visible.",
+   "owner_bead": "kuluu-next-lg9.18",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): in-frame pointer sprite states (hide-on-keyboard, hide over windows, snap glide, hover ring, drags, scroll grip, lobby pointer, focus loss) paired through its scorecard row (different needs-fix kuluu-next-lg9.18: Kuluu draws no sprite). Residuals: OS arrow visibility and the drop-target carried icon. | Earlier: partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss paired (survey-cl3: reference sprite unchanged by focus events, Kuluu none) and item drag to open world observed on the reference, drop-target carried icon not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "reachable_on_xi_trial": "yes: any zone",
+    "provider": "client-local"
+   },
+   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring. | survey-aabd 2026-12-01: conflict resolved in favour of observed reference behaviour; owner moved to kuluu-next-lg9.18. Paired Kuluu capture still needed to score.",
+   "scorecard_rows": [
+    "input: Game pointer sprite over world and actors"
+   ]
+  },
+  {
+   "family": "input",
+   "owner_bead": "kuluu-next-lg9.18",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "OS arrow visibility over menus, unfocused and outside the game window on both clients",
+   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03). survey-5ef9-w56 2026-12-03 scored the open-ground and player cases (row 'Mouse pointer: OS pointer icon over open ground and the player in the game window', different, kuluu-next-lg9.18.5); menu rows, unfocused and outside-window cases remain.",
+   "existing_row": null,
+   "residual_of": "input: Mouse pointer graphic and visibility over the game window",
+   "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
+   "state": "scored 2026-12-04 (survey-5ef9-w84): menu row focused (different, needs-fix lg9.18.5), help bar and ground with menu open, unfocused and outside-window OS icon matched; in-frame sprite differences stay under kuluu-next-lg9.18",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes (screen capture with cursor)"
+   },
+   "scorecard_rows": [
+    "input: Mouse pointer: OS pointer icon over an open menu row in the focused game window",
+    "input: Mouse pointer: OS pointer icon over the help bar and open ground while the main menu is open",
+    "input: Mouse pointer: OS pointer icon over a menu row while the game window is unfocused",
+    "input: Mouse pointer: OS pointer icon when the pointer is outside the game window"
+   ],
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json"
+  },
+  {
+   "family": "input",
+   "owner_bead": "kuluu-next-lg9.18",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Carried item icon at the drop target when an item is dragged to the open world",
+   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "input: Mouse pointer graphic and visibility over the game window",
+   "reachability": "Drag an inventory item out of the Items menu onto the world in both clients; reference drag observed, drop-target icon not run.",
+   "state": "scored: paired 2026-12-03 (survey-5ef9-w45); different/needs-fix",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   },
+   "scorecard_rows": [
+    "input: Items row press-drag released over open world: press behavior and carried icon"
+   ],
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world"
+  }
+ ]
+}

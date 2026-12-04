@@ -1,0 +1,396 @@
+{
+ "gaps": [
+  {
+   "family": "vendor",
+   "scenario": "Conquest point exchange: Conquest overseer menu and CP spending",
+   "basis": "knowledge of the retail client",
+   "existing_row": "vendor: Conquest overseer: Arpevion, T.K. conquest-point exchange flow (dialogue, tier menu, item rows, Proceed?, obtain line, CP 2000 -> 1990)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "vendor: Conquest overseer: Arpevion, T.K. conquest-point exchange flow (dialogue, tier menu, item rows, Proceed?, obtain line, CP 2000 -> 1990)",
+    "vendor: Conquest overseer purchase list presentation (query window and item card)"
+   ],
+   "evidence": "Paired November trial: artifacts/parity-survey-61fc/g5/notes.md#b5-21. Identity: reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; Kuluu build kuluu-0144, SHA256 2730534749ed29ea2e8fda90660df1f68adbd97c94c781ca03ac064e6b19bf05, Minimum/30 FPS, 1280x720. Ten-point Warp purchase records CP 2000 to 1990. Both transaction and presentation rows are classified."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Sparks of Eminence exchange NPC: admission, item lists and confirmation",
+   "basis": "November paired trial in artifacts/parity-survey-61fc/g5/notes.md, b5-22",
+   "existing_row": "vendor: Sparks of Eminence exchange NPC (Rolandienne): Memorandoll gating, available items and prices, Yes/No controls",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "scorecard_rows": [
+    "vendor: Sparks of Eminence exchange NPC (Rolandienne): Memorandoll gating, available items and prices, Yes/No controls",
+    "vendor: Sparks of Eminence exchange: plural marker in the confirmation text",
+    "vendor: Sparks of Eminence exchange: reward-list layout, item card, and row text"
+   ],
+   "evidence": "Paired November trial: artifacts/parity-survey-61fc/g5/notes.md#b5-22. Reference and Kuluu had different Sparks balances (3,000 vs 6,000 after a double-send); use this pair for admission, wording and list presentation only, not balance-dependent behavior. Reference pin/game/FFXiMain and Kuluu build/hash/settings are recorded in the neighboring Conquest gap evidence."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Sparks of Eminence exchange NPC: successful redemption and authoritative balance and item update",
+   "basis": "November b5-22 reaches confirmation and an existing Rare-item refusal. Successful redemption needs an eligible reward and free inventory.",
+   "existing_row": "",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-28",
+   "triage": {
+    "fixture_group": "vendor-exchange",
+    "reachable_on_xi_trial": "yes: Rolandienne/Isakoth scripted (/server/scripts/zones/*/npcs/Rolandienne.lua, globals/sparkshop.lua)."
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case sparks",
+   "scorecard_rows": [
+    "vendor: Sparks of Eminence exchange: Instant Warp redemption, obtained line and balance update",
+    "vendor: Sparks exchange item list: lower-left query window with item detail card"
+   ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Sparks and Unity weekly exchange allowance: limit display, exact-cost purchase, refusal and reset",
+   "basis": "Square Enix June 10, 2020 version update, https://forum.square-enix.com/ffxi/threads/56924. The November Rolandienne frame shows the initial allowance.",
+   "existing_row": "",
+   "reachability": "Confirmed in source. ENABLE_EXCHANGE_LIMIT=1 and WEEKLY_EXCHANGE_LIMIT=100000. Event param 6 carries the remaining allowance. Spend is tracked in charvars weekly_sparks_spent/weekly_accolades_spent. The refusal is zone message MAX_SPARKS_LIMIT_REACHED (Sparks) or updateEvent(MAX_UINT32) (Unity). Reset is src/map/roe.cpp, which zeroes the charvars and needs a server clock.",
+   "owner_bead": "kuluu-next-f6s0.28.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "alias 2026-12-02",
+   "triage": {
+    "fixture_group": "vendor-exchange",
+    "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
+    "staging": "Stage weekly spend near the cap via char vars; exact-cost purchase; one over-limit attempt; reset after weekly rollover on the lock server (lease server:lock). Recipe: sparks-unity-weekly-limit (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "partial: limit rows scored; reset open; survey-e1c4-wf 2026-12-01 re-trial matched display, purchase, Rare refusal, limit refusal (docs/vendor-storage-paired-observations-20261201.json); weekly reset and Unity re-run still need server:lock",
+    "provider": "reachable-with-staging",
+    "client_contract": "The allowance display is server-authoritative via event params; refusal text comes from the zone message table. Retail reset timing per https://forum.square-enix.com/ffxi/threads/56924.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/sparks-unity-weekly-limit (local copy artifacts/survey-e1c4/recipes/sparks-unity-weekly-limit/)",
+     "server_class": "xi-trial for limit display, exact-cost purchase and refusal; lock server (lease server:lock) only for the weekly reset step",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Both clients logged out; before-dump; run stage.sql.",
+      "Open Rolandienne: record shop window with remaining-allowance display (event param 6 = 60).",
+      "Buy the exact-cost item (Spark spear, 60 sparks): expect success, balance 440, allowance 0. Try one more purchase: record MAX_SPARKS_LIMIT_REACHED refusal text.",
+      "Repeat on a Unity vendor with weekly_accolades_spent (refusal is updateEvent(MAX_UINT32)).",
+      "Reset (separate lock-server pass): lease server:lock via scripts/synthetic_provider.py lock acquire, advance the server clock past the weekly rollover (src/map/roe.cpp zeroes both charvars), reopen shop and record the restored allowance."
+     ],
+     "gm_commands": [
+      "Rolandienne: Southern San d'Oria (!zone 230); shop event 995, sparkshop.lua; Unity accolade vendors e.g. Urbiolaine (Southern San d'Oria)",
+      "!addcurrency spark_of_eminence 1000 / !addcurrency unity_accolades 1000 can replace the SQL currency lines"
+     ],
+     "expect_observations": [
+      "Allowance field in shop header, exact-cost purchase result, refusal message, post-reset allowance"
+     ],
+     "restore": "Replay common restore for @c; char_vars and char_points are in the dump set. Release server:lock after the reset step and restore the clock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
+   },
+   "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6. | w7 2026-12-01 not started. | h7 2026-12-01: Gap evidence already records that only paired live reset remains.",
+   "scorecard_rows": [
+    "vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal",
+    "vendor: Unity accolades exact weekly allowance purchase and receipt",
+    "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The weekly reset is server state; the client only shows event param 6 in the header. Listed rows cover every client path.",
+   "alias_sample": "vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor refusals: insufficient gil and full inventory",
+   "basis": "docs/feature-census-commerce.json unresolved.shop; docs/feature-census-system-messages.json message.commerce",
+   "existing_row": "vendor: Vendor refusal with insufficient gil: shop window state after Enter",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-11-15",
+   "related_rows": [
+    "vendor: Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client"
+   ],
+   "scorecard_rows": [
+    "vendor: Vendor refusal with insufficient gil: shop window state after Enter",
+    "vendor: Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client"
+   ],
+   "evidence": "docs/feature-census-commerce.json unresolved.shop; docs/feature-census-system-messages.json message.commerce; exact candidate parts are covered by the linked scorecard scenarios; their paired evidence and reason classes are in those rows."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop: sell to the guild and partial-fill lines",
+   "basis": "docs/feature-census-system-messages.json message.commerce (partial guild fills)",
+   "existing_row": null,
+   "reachability": "LSB guild_shops.lua onPlayerSell sells min(quantity, maxStock-stock). C2S 0x0AC answers a partial fill with S2C 0x084 Trade=-1 (sold>0, paid) and a refusal with -4. Kuluu's traded() returns early when trade<=0, so it drops the -1 partial receipt entirely, which fits the observed silence.",
+   "owner_bead": "kuluu-next-f6s0.28.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "vendor-exchange",
+    "reachable_on_xi_trial": "yes but blocked per kuluu-next-f6s0.28.11 (blocked).",
+    "provider": "reachable"
+   },
+   "evidence": "No row. Controlled isolated partial fill matched in server state; Kuluu result feedback was absent. Zero capacity, cancellation and other quantities remain open. See kuluu-next-f6s0.28.11 and .28.21.",
+   "scorecard_rows": [
+    "vendor: Guild shop partial sale accepts one of two Elm Logs at one remaining stock capacity",
+    "vendor: Guild shop partial sale displays stock-full and sale feedback",
+    "vendor: Guild shop sale at zero remaining capacity: no change and 'You were unable to carry out that transaction.' line",
+    "vendor: Guild shop partial sale of three Elm Logs at two remaining capacity accepts two",
+    "vendor: Guild shop ordinary sale prints the sale line"
+   ],
+   "related_rows": [
+    "vendor: Guild shop partial sale displays stock-full and sale feedback",
+    "vendor: Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire"
+   ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Orvail Box Key: purchase and one-per-hour refusal",
+   "basis": "Square Enix August 2026 version update; discovery lead, not pinned-client observation",
+   "reachability": "LSB has no Shabi or Orvail vendor. 17826177 is Rewardox in western_adoulin/npcs.yaml, an ID collision with a newer retail NPC. Needs a private Shabi handler on event 5300.",
+   "owner_bead": "kuluu-next-f6s0.28.14",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "partial: survey-4ce9-w55 2026-12-03 purchase paired; one-per-hour refusal needs overlay purchase state (kuluu-next-9mxi)",
+   "evidence": "Pinned resource identifies Shabi actor 17826177 and event 5300. A zero-parameter synthetic trial reached a final line in both clients, but local provider assigns that actor ID to Rewardox and packet/name source is unproven. No actor-bound purchase or hourly refusal is established. See kuluu-next-f6s0.28.14.",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "kuluu_state": "absent beyond generic event dialog",
+    "client_contract": "Pinned dialogue 12782-12789 (earlier comment) covers offer, selection, confirmation and substituted-item repeat. The hourly limit is a retail lead only."
+   },
+   "scorecard_rows": [
+    "npc: Shabi Orvail Box Key offer: menu rows, order and default (synthetic provider)",
+    "npc: Shabi Orvail Box Key purchase: success lines and gil debit (synthetic provider)",
+    "npc: Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
+    "npc: Shabi offer menu: item-description pane beside the rows (synthetic provider)",
+    "npc: Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')",
+    "npc: Shabi Orvail Box Key trade query, Purchase it and No thanks, purchase line and come-back-tomorrow line"
+   ],
+   "needs": "kuluu-next-hr5j",
+   "bundle": "kuluu-next-9mxi",
+   "blocker_note": "the one-per-hour refusal needs an overlay purchase state; no Bead tracks it"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Stinknix: Celestite stock, purchase and refusal",
+   "basis": "Square Enix November 2026 update and pinned event-directory lead; not executable behavior",
+   "reachability": "Upstream Stinknix.lua is a general shop of seven old goods and no Celestite. item.lua has no Celestite entry. Needs a private shop override once the Celestite item id and price are known.",
+   "owner_bead": "kuluu-next-f6s0.28.15",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-03 (survey-4ce9-w52, 9a1e2f18)",
+   "evidence": "Pinned 30261102_0 ROM/21/54.DAT actor block and official update crosswalk in kuluu-next-f6s0.28.15; no paired purchase trial. The current local handler publishes seven older goods and item_basic has no Celestite-named row. This is provider evidence only; pinned item IDs, actual stock and retail price remain unverified. See kuluu-next-f6s0.28.15.",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "vendor: Vendor Buy list: item names and prices",
+    "vendor: Vendor Buy confirmation menu",
+    "vendor: Vendor: gil and inventory result of one purchase and one sale",
+    "vendor: Vendor refusal with insufficient gil: shop window state after Enter",
+    "vendor: Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client",
+    "npc: Stinknix: shop rows, prices, grey unaffordable row, quantity picker and Buy/Cancel prompt",
+    "npc: Stinknix event 20070 uses a cutscene camera on the speakers"
+   ],
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): zone 245 actor 17780841, event 20070 empty, 20071 lines 10999/11000; generic shop window.",
+   "needs": "kuluu-next-9mxi",
+   "alias_sample": "npc: Stinknix: shop rows, prices, grey unaffordable row, quantity picker and Buy/Cancel prompt"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Shami: crest exchange for a Phobos Orb",
+   "basis": "Official campaign announcement and trial-server source leads; not pinned executable behavior",
+   "reachability": "reachable-with-staging: Port Jeuno Shami.lua maps Phobos Orb (event 11, option 10, 30 crests); seed crests with GM commands",
+   "owner_bead": "kuluu-next-f6s0.28.16",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-28",
+   "evidence": "Paired actor-bound Shami exchange covers list, cancellation, insufficient crests, successful Phobos purchase and full-bag refusal; item-card and greeting differences have existing owners. Identity, inputs, outcomes and restored fixtures are recorded in kuluu-next-f6s0.28.16. Crest storage and alternate orbs remain separate open survey scope.",
+   "scorecard_rows": [
+    "vendor: Shami: 30-crest orb exchange list presentation",
+    "vendor: Shami: cancel the 30-crest orb exchange",
+    "npc: Shami: gender-specific greeting",
+    "vendor: Shami: refuse Deimos Orb with insufficient Kindred Crests",
+    "vendor: Shami: purchase Phobos Orb for 30 Kindred Crests",
+    "vendor: Shami: Deimos Orb selection item card",
+    "vendor: Shami: refuse Phobos Orb with full inventory"
+   ],
+   "triage": {}
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle: exchange Elite Adventurer points for rewards",
+   "basis": "Official campaign announcement; discovery lead, not pinned executable behavior",
+   "reachability": "Upstream 17719722 names script Erudite_Moogle (Southern San d'Oria; also Bastok Markets and Windurst Waters rows) but no such script exists, and the YAML has no status field. The trial image's DISAPPEAR therefore comes from the image, not base data. Needs a private handler.",
+   "owner_bead": "kuluu-next-f6s0.28.17",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored: synS 7 (2026-12-02) and synS 6, 8, 9, 10 (2026-12-03 survey-5ef9-w1, docs/lock-bundle-mixed2-paired-observations-20261203.json); residual: synS 11, purchase/refusal rows, first-visit lines",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.28.17 for fixture and trial prerequisites. Paired visit found actor unlisted nearby; read-only server status was DISAPPEAR. See kuluu-next-f6s0.28.17.",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "scorecard_rows": [
+    "npc: Erudite Moogle: 'Ask about which? (100 pt.)' question with 4 choices and default on the first row (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list keeps 12 rows with raw row ids ({Num:7}) and Back returns to the question",
+    "npc: Erudite Moogle synS 6, 8 and 10 chat lines and the 3-row main query (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle synS 9 prize list: rows and order (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle: synS 11, synS 9 purchase and refusal on list rows 0, 1 and 8, and synS 6 first-visit lines 16746-16763",
+   "owner_bead": "kuluu-next-f6s0.28.17",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536): synS 11, first-visit lines and rows 0/1/8 replies match; list layout and help pane stay on the existing rows | open: residual of 2026-12-03 survey-5ef9-w1 lock-copy hold (not run)",
+   "residual_of": "Erudite Moogle: exchange Elite Adventurer points for rewards",
+   "reachability": "synthetic-provider: fixture erudite-moogle-talk-3637-3638 on actor 17719720 (lock bundle kuluu-next-9mxi)",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "scorecard_rows": [
+    "npc: Erudite Moogle synS 11 point total (16383 pt.), synS 6 first-visit lines and the list row 0, 1 and 8 replies and system lines (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Mog Cowboy: exchange bovine brands for rewards",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "The candidate actor 17187573 in west_ronfaure/npcs.yaml is an ordinary 'Moogle' (script Moogle, model 82). It is not a Mog Cowboy, which explains why it never appeared. No Cowboy or bovine string exists upstream.",
+   "owner_bead": "kuluu-next-f6s0.28.18",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-04 survey-a0a0: partial 2026-12-04 survey-a0a0-w2: prize pick (row 2), confirm query, option 601 and exchange lines paired matched; prize list layout and item highlight differ (needs-fix kuluu-next-yxn4.82, yxn4.10, yxn4.84). Not run: the other prize rows and the refusal with too few cards (the brand card is single-possession, so 12 cards cannot be staged). Earlier: partial: brand count line and prize query paired; prize selection and award not producible Residual branches (rows 3, 7, 8, 9, refusals, cancel) are scored in their own split gaps (w45, w47).",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
+   },
+   "scorecard_rows": [
+    "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
+    "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)",
+    "vendor: Mog Cowboy prize query 'Trade in for a prize?': row text and wait-for-advance order (synthetic provider)",
+    "vendor: Mog Cowboy event 72 trade: confirm query 'Trade 2 brands for a jug of miracle milk?', option 601 and exchange lines (synthetic provider)",
+    "npc: Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle: inspect requirements and trade for seasonal items",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "chateau_doraguille/npcs.yaml 17731706 names script Curator_Moogle (a different feature from symphonic_curator.lua), but no Curator_Moogle.lua exists. Only synthetic event 1061 is reachable; actor-bound exchange needs a private handler.",
+   "owner_bead": "kuluu-next-f6s0.28.19",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-01",
+   "evidence": "Paired synthetic event 1061 shows a list and focused card presentation difference; the first item requirements and return match. Actual actor-bound eligibility, trade and rewards remain open. See kuluu-next-f6s0.28.19 and artifacts/curator-retrial94.",
+   "scorecard_rows": [
+    "npc: Curator Moogle synthetic item selector: query layout and item names",
+    "npc: Curator Moogle synthetic item selector: focused item detail",
+    "npc: Curator Moogle synthetic first item: requirements and return"
+   ],
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "no-provider"
+   }
+  },
+  {
+   "family": "vendor",
+   "scenario": "Shami: deposit and retrieve Kindred Crests",
+   "basis": "Pinned-client survey lead and trial-server Shami storage handler; separate from orb purchase",
+   "reachability": "Port_Jeuno Shami.lua with globals/seals.lua is implemented. Deposit uses trade event 321. Event 322 carries seal counts packed 16 bits per param. Retrieval is onEventFinish option>=508, decoded as (option+retrieveOption)%256==0, count=(option+retrieveOption)/256-1. The server refuses silently, so over-limit, partial, cancel and full-bag text is client-side.",
+   "owner_bead": "kuluu-next-f6s0.28.20",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-11-30",
+   "evidence": "Paired deposit matches; Kuluu retrieval prompt is missing at opcode 0x71. Reference-only partial retrieval, over-limit, cancellation and full-bag refusal were observed; paired retrieval remains open. See kuluu-next-f6s0.28.20.",
+   "scorecard_rows": [
+    "vendor: Shami: deposit three Kindred Crests",
+    "vendor: Shami: enter a quantity to retrieve Kindred Crests",
+    "vendor: Shami greeting gender token"
+   ],
+   "triage": {
+    "fixture_group": "vendor-exchange",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild Sell whole inventory: listed and unlisted item selection, price and quantity",
+   "basis": "Implementer survey request kuluu-next-f6s0.28.8 and pinned Kueh guild trial.",
+   "reachability": "onSellList returns {id,count,price,max} per ware, with the price MSB 0x80000000 marking hidden items (S2C 0x085, max 30 rows, paged). One stack per sale is enforced. Kuluu masks the price MSB and builds inventory rows from guild.sell. The reference's 183 G row price may come from an incomplete sell list, a renderer choice or a slot-price display; all three are inference.",
+   "owner_bead": "kuluu-next-f6s0.28.8",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "evidence": "Provisional pair: unlisted item remains on list; single listed item opens Sell/Cancel and stack opens quantity in both. Reference showed row price while Kuluu did not. Kuluu source and reference settings require qualification, and packet trace is open. See kuluu-next-f6s0.28.8. | h7 2026-12-01: Rows cover listed items.",
+   "triage": {
+    "fixture_group": "vendor-exchange",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "vendor: Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
+    "vendor: Guild shop Sell: count control before the sale"
+   ]
+  },
+  {
+   "family": "vendor",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "The candidate actor 17187573 in west_ronfaure/npcs.yaml is an ordinary 'Moogle' (script Moogle, model 82). It is not a Mog Cowboy, which explains why it never appeared. No Cowboy or bovine string exists upstream.",
+   "owner_bead": "kuluu-next-f6s0.28.18",
+   "priority": 4,
+   "confidence": "verify existence",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
+   },
+   "scenario": "Mog Cowboy: prize rows 3 and 7, refusal with too few brand cards and the 12-brand count line",
+   "existing_row": null,
+   "state": "scored 2026-12-04 survey-a0a0-w45 leg L: rows 3 and 7 and both refusals matched; count line row already recorded (different). Rows 8, 9 and Kuluu cancel split to a residual gap.",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
+   "scorecard_rows": [
+    "vendor: Mog Cowboy event 72 trade: prize rows 3 (red sash) and 7 (buffalo cap), options 1001 and 1201, refusal with 0 brands and exchange lines (synthetic provider, leg L)",
+    "vendor: Mog Cowboy event 72 trade: refusal with too few brands (synCost 2, 1 card), option 701 (synthetic provider, leg L)",
+    "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "The candidate actor 17187573 in west_ronfaure/npcs.yaml is an ordinary 'Moogle' (script Moogle, model 82). It is not a Mog Cowboy, which explains why it never appeared. No Cowboy or bovine string exists upstream.",
+   "owner_bead": "kuluu-next-f6s0.28.18",
+   "priority": 4,
+   "confidence": "verify existence",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
+   },
+   "scenario": "Mog Cowboy: residual: prize rows 8 and 9 (last is the FES gobbiedial key) and cancel on Kuluu",
+   "existing_row": null,
+   "state": "scored 2026-12-04 survey-a0a0-w47: rows 8 and 9 and Kuluu cancel paired matched.",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
+   "scorecard_rows": [
+    "vendor: Mog Cowboy event 72 trade: prize row 8 (vaquero hat), option 1301 and exchange lines (synthetic provider, leg L2)",
+    "vendor: Mog Cowboy event 72 trade: prize row 9 (FES gobbiedial key), confirm 'Trade 10 brands for an FES gobbiedial key?', option 1401 and exchange lines (synthetic provider, leg L2)",
+    "vendor: Mog Cowboy event 72 trade: Not now cancel returns option 0 with no exchange (synthetic provider, leg L2)"
+   ]
+  }
+ ]
+}
