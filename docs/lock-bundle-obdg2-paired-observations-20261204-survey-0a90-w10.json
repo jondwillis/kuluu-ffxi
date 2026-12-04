@@ -1,0 +1,22 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "worker": "survey-0a90-w10",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 0 (LSB 73e01519 image, lock baseline), ports 57431,57430,57001,57002",
+  "reference": "xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile, 1280x720, control port 54310",
+  "kuluu": "target/debug/kuluu sha256 b871e58898cd80a3136a37a2c4293bd12aa7c39ae0f58825919e97a9dc891a5f, Minimum 30 FPS, key-drive 9710",
+  "pair": "Surveyref (charid 9, local login xssvref1111) / Surveynat (charid 10), West Ronfaure 147 -49.7 116"
+ },
+ "fixture": "Forest Funguar 17187262 held with the w14 recipe (spawnmob, NO_MOVE+NO_DESPAWN, setUnkillable+clearPath, five-argument setPos 2.4,-0.8, lookAt, /targetnpc, /attack, updateEnmity); reference fighter via control chat, Kuluu fighter via agent engage. Spore: !mobskill 309 17187262, 3.5 s apart.",
+ "gap_vxne47_for_self_resist": {
+  "reference": "Multi-window on. Default: lines 100 (readies), 102 (uses, 'is paralyzed'), 122 ('is paralyzed' status line), 59 ('uses Spore. No effect on Surveyref.') all in Window 1. After Log > Window 1 > For Self > 'Effects you resist' OFF and Window 2 same row ON: mode 59 goes to Window 2 (7 of 7 samples, screenshot shows 'uses Spore. / No effect on Surveyref.' in Window 2); modes 100, 102 and 122 stay in Window 1. After Log > Default > Yes: mode 59 returns to Window 1 (3 of 3). chat_log lines carry windows [n].",
+  "kuluu": "One log frame. Spore lines draw in order in it: readies, uses, 'No effect on Surveynat.', 'Surveynat is paralyzed.' (agent chat_line log_mode battle; keydrive frame build/survey-0a90-w10/kd2/f000001.png). No window routing exists, so the row settings cannot move a line.",
+  "verdict": "different, needs-fix kuluu-next-vxne.47: mode 59 resist lines route by the For Self resist row, Kuluu draws one window"
+ },
+ "gap_1yjl76_party_status_defeat": "not run: this hold spent its time on the Log routing gap; status line modes seen in the reference with default filters are 100, 102, 59 and 122 (not isolated per foes row 30-35). Party state and defeat line remain open.",
+ "audio_gaps_zm81": "not run: needs the xi-ref-audio sound-log reference and a Kuluu audio log; not started.",
+ "cleanup": "see hand-back report"
+}

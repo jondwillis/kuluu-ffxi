@@ -1989,9 +1989,11 @@
    "owner_bead": "kuluu-next-vxne.47",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: w2 tested For Others only",
+   "state": "scored 2026-12-04 survey-0a90-w10",
    "residual_of": "config: Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Log Window 1/2 For Self rows: with 'Effects you resist' OFF in Window 1 and ON in Window 2, the 'No effect on' resist line (mode 59) moves to Window 2 and readies, uses and status lines stay in Window 1; Log > Default returns it to Window 1"
+   ],
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable",

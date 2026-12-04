@@ -2122,6 +2122,16 @@
    "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json (survey-solo-w53; JonathaMini8044, patched virtual-gamepad reference at pin 4cb22de launch baseline-r5x1w9lv, game 30261102_0, Kuluu target/debug/kuluu 83bc8196 saved profile; Surveyref vs Surveynat on xi-trial, zone 234)",
    "note": "Yaw about 90-108 degrees per second in the reference, 84-96 in Kuluu (short ease-in); angle after a 1.5 s hold 143-150 against 144-147. 0.5 s totals differ 12-15 percent; pitch-up total 41.6 against Kuluu clamp 34 not isolated.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log Window 1/2 For Self rows: with 'Effects you resist' OFF in Window 1 and ON in Window 2, the 'No effect on' resist line (mode 59) moves to Window 2 and readies, uses and status lines stay in Window 1; Log > Default returns it to Window 1",
+   "status": "different",
+   "bead": "kuluu-next-vxne.47",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json gap_vxne47_for_self_resist; reference xi-ref-chatwin 813fd32 exe e098cdd3 verified, game 30261102_0 (synthetic provider, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference routes the For Self resist row by line mode across two windows. Kuluu draws every Spore line in one log frame and has no mode-to-window routing.",
+   "identity": "november"
   }
  ]
 }

@@ -106,3 +106,4 @@
 {"scenario": "Gamepad first-person mouse drag under first-person X/Y Normal/Inverted (reference and Kuluu)", "field": "triage.discovered", "value": "2026-12-04 survey-solo-w53 (split)"}
 {"scenario": "Config > Chat Filters foes rows 30-35 in the party state and for status-inflicting and defeat lines", "field": "triage.triaged", "value": "survey-5ef9-w4 2026-12-03"}
 {"scenario": "Config > Chat Filters foes rows 30-35 in the party state and for status-inflicting and defeat lines", "field": "triage.w48", "value": "survey-5ef9-w48 2026-12-03"}
+{"scenario": "Config > Log Window 1/2 routing of For Self resist rows", "field": "observation_2026_12_04", "value": "survey-0a90-w10: For Self resist row paired on a held Forest Funguar (local slot 0): reference routes mode 59 to Window 2 and Log > Default restores it; Kuluu has one window. Scored different needs-fix vxne.47 (docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json)"}
