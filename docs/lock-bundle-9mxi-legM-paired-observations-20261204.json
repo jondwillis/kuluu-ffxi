@@ -1,0 +1,15 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-9mxi-legM-runsheet-20261204.md",
+ "actor": "survey-a0a0-w67",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local server slot 0",
+ "identities": "reference pin 4cb22de1 baseline, game 30261102_0, char Shadecheck (control 54867); Kuluu target/debug/kuluu built 2026-12-04 02:31, char Shadenative (key-drive 54868, agent socket), --menu-profile baseline. Frames build/w67 (git-ignored).",
+ "run": "Members 1 and part of 2 ran. The hold ended early: API spend limit, then the user closed all clients; the local-server lease expired and slot 0 was reaped. Members 3 (synS 6) and 4 (Gobbie preset 7, zone 230) did not run.",
+ "harness_notes": "Selector locals (synS) must be set after the zone settles and before each Talk; reset it before every Talk. Kuluu agent end_event_choice did not advance the Greyson query; key-drive Down/Enter did. The reference ignores target after an event ends until target and Enter are sent again; key-drive and reference keys need about 1 s between presses.",
+ "members": [
+  {"id": "synS 1", "result": "Menu of 10 rows identical in order. Exchanging: 'Select an orb. (You have 12 vouchers.)' with Never mind, Mars (6), Venus (10). Mars: confirm query Yes/No, cursor No; No returns to list; Yes: 'Okay, we have a deal...'. Purchasing: 'Purchase one voucher for 100000 gil?' 3 rows, Sure: 'It's been a pleasure doing business with you!'. Same in both. Kuluu shows a centred 10-row panel; reference a 3-row scrolling window (yxn4.82)."},
+  {"id": "synS 2", "result": "Venus Yes: 'I'm sorry, but you do not have enough silver A.M.A.N. vouchers to make the exchange.' in both. Reference colours the whole word 'vouchers'; Kuluu colours 'voucher' only (kuluu-next-ytaq, needs-fix)."}
+ ],
+ "not_run": ["synS 2 Mars ok and buy rows", "synS 3 orbs short and month limit 11075", "synS 4 gil short 11074", "synS 5 carry limit 11111", "synS 6 20085 total line", "Gobbie preset 7"]
+}

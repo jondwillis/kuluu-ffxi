@@ -2911,6 +2911,34 @@
    "bead": "kuluu-next-f6s0.28.15",
    "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Stinknix event 20071",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 1 (event 20084 p0 12, p1 0, p2 1500000): ask menu, orb list and Mars confirm query",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored)",
+   "identity": "november",
+   "reason": "Same 10 rows in the same order (Nothing in particular to You); Exchanging gives 'Select an orb. (You have 12 vouchers.)' with Never mind, Mars (6 vouchers), Venus (10 vouchers); Mars gives 'Do you want to trade for the Mars orb?' with Yes/No, cursor on No; No returns to the list. The long menu window layout stays on yxn4.82. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w67)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 1: Mars Yes and Purchasing rows end lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored)",
+   "identity": "november",
+   "reason": "Mars Yes ends with 'Okay, we have a deal. Keep on earning those vouchers and I'll be right here waiting for you.'. Purchasing shows 'Purchase one voucher for 100000 gil?' with No thanks, Sure I'll take one, I'll buy as many as I can. (5 remaining); Sure ends with 'It's been a pleasure doing business with you!'. Same text in both. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w67)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 2 (p0 7, p1 1): Venus orb refusal 'you do not have enough silver A.M.A.N. vouchers'",
+   "status": "different",
+   "bead": "kuluu-next-ytaq",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored)",
+   "identity": "november",
+   "reason": "Same refusal sentence and order. The reference colours the whole word 'vouchers' as an item name; Kuluu colours only 'voucher' and leaves the 's' white. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w67)",
+   "reason_class": "needs-fix"
   }
  ]
 }
