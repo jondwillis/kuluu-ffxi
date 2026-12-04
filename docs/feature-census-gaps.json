@@ -16195,8 +16195,8 @@
    "reachability": "LSB trial, one character with a five-piece set",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
-   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run.",
+   "state": "scored 2026-12-04",
+   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run. | survey-5ef9-w78 2026-12-04: GM warp during open event 772 paired; five pieces, gil and key items unchanged in both, no claim. Disconnect before finish not run.",
    "triage": {
     "fixture_group": "item-storage",
     "provider": "reachable-with-staging",
@@ -16232,7 +16232,8 @@
    },
    "scorecard_rows": [
     "npc: GM forced warp during an open event closes the event and completes the zone change",
-    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue",
+    "npc: Taulenne: GM warp during open event 772 before it finishes keeps the five pieces and grants no claim slip"
    ],
    "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The player is locked during event 772, so only a GM warp or disconnect can zone out; deposit retention is server state."
   },

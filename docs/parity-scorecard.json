@@ -30405,6 +30405,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference heading peaks 0.80 and settles 0.45-0.46 rad while sliding on in 3 of 3 runs. Kuluu rendered yaw peaks 0.8-0.98 with it, then falls to about -0.1 and, stuck at (121.7,81.4), ends at 1.59, -0.72 and -0.53 rad in the three runs. No reversal over 1 rad in either client. The facing difference follows from the slide path sticking, tracked under 0cy.11; the 90-degree, request-yaw and seam cases were not run.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: GM warp during open event 772 before it finishes keeps the five pieces and grants no claim slip",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.1",
+   "identity": "november",
+   "evidence": "docs/item-storage-paired-observations-survey-5ef9-w78-20261204.json; artifacts/survey-5ef9-w78/{v4.png,v5.png,before.sql,after.sql}",
+   "reason": "Paired on xi-trial: after the GM warp both keep all five Fighter's pieces, 5000 gil and the key item blob unchanged, set no claim and offer no retrieval on the next talk. Disconnect before finish was not run."
   }
  ]
 }
