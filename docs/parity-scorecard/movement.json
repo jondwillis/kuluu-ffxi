@@ -604,6 +604,16 @@
    "reason_class": "needs-fix",
    "reason": "The reference does not move in 3 of 3 runs, facing -z or +x, at 51.8 and 52.5. It walks at 53.5. Kuluu walks to depth -113 in 3 of 3 runs.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 150 and -150 degrees from the facing in open ground: speed and motion set",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.1",
+   "evidence": "docs/lockon-analog-150-open-ground-paired-observations-20261204.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-04 (survey-0a90-w19), 1.0 s stick holds locked on Tami, open ground, two repeats each side. The reference moves at 1.3-1.6 y/s (backward gait past the 135 degree sector edge); Kuluu moves at 3.65-3.77 y/s (side-step gait). Travel angle is close (reference 135, Kuluu 131 deg early) and heading stays on Tami in both. Same sector fix as the 30/60/120 row.",
+   "identity": "MacBookPro-vpad-4cb22de-kuluu-74f0f11d"
   }
  ]
 }

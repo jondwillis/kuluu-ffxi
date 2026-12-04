@@ -1,0 +1,208 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.7.1"
+ ],
+ "survey_actor": "survey-0a90-w19",
+ "date": "2026-12-04",
+ "summary": "Paired virtual-gamepad trial in open ground (Bastok Mines, start x 54 y -68.2, Tami at x 62.6, 6+ yalms of free ground west and no wall within the 1.2 s hold). Both locked on Tami (Kuluu lock verified by world_input lock_on.locked and target_id 17735754). Stick at 150 and -150 degrees from forward for 1.0 s, two repeats each. Reference runs the backward gait at 1.3-1.6 y/s (travel 135 deg early, 141 whole run); Kuluu runs the side-step gait at 3.65-3.77 y/s (travel 131 early, 127 whole run). Heading stays near Tami in both. Speed differs by more than 2x, so the row is different/needs-fix; travel angle is within about 4 deg early. Forward control (stick up): reference 3.17 y/s, Kuluu 5.04 y/s, a single sample not analysed further.",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de patched xi-ref-vpad (app sha256 75b23616...), baseline profile, --controller-trial-seed",
+  "kuluu": "target/w19/debug/kuluu sha256 fa75bcc1fb17, repo head 74f0f11d, Standard keybind preset, graphics Reference Minimum saved",
+  "server": "xi-trial, accounts sv3ref1114/sv3nat1114, chars Surveythrr/Surveythrn"
+ },
+ "stick_convention": "lx=sin(theta), ly=-cos(theta) on 0..1 deflection, theta clockwise from forward; travel angles clockwise-positive from start facing (east).",
+ "runs": {
+  "f0": {
+   "ref": {
+    "side": "ref",
+    "speed": 3.17,
+    "dt": 1.02,
+    "ang_early": 0.1,
+    "ang_all": 0.1,
+    "start": [
+     54,
+     -68.2
+    ],
+    "end": [
+     57.4,
+     -68.2
+    ],
+    "h0": 0.0,
+    "h_end": 0.1,
+    "onset_lag": 0.21
+   },
+   "kuluu": {
+    "side": "kuluu",
+    "speed": 5.04,
+    "dt": 0.99,
+    "ang_early": -0.0,
+    "ang_all": -0.0,
+    "start": [
+     54.0,
+     -68.2
+    ],
+    "end": [
+     59.1,
+     -68.2
+    ],
+    "h0": 0.0,
+    "h_end": 0.0,
+    "onset_lag": 0.05
+   }
+  },
+  "a150": {
+   "ref": {
+    "side": "ref",
+    "speed": 1.61,
+    "dt": 1.16,
+    "ang_early": 134.7,
+    "ang_all": 141.0,
+    "start": [
+     54,
+     -68.2
+    ],
+    "end": [
+     52.4,
+     -69.5
+    ],
+    "h0": 0.0,
+    "h_end": -7.2,
+    "onset_lag": 0.07
+   },
+   "kuluu": {
+    "side": "kuluu",
+    "speed": 3.65,
+    "dt": 1.01,
+    "ang_early": 131.3,
+    "ang_all": 127.3,
+    "start": [
+     54.0,
+     -68.2
+    ],
+    "end": [
+     51.7,
+     -71.2
+    ],
+    "h0": 0.0,
+    "h_end": 344.5,
+    "onset_lag": 0.06
+   }
+  },
+  "am150": {
+   "ref": {
+    "side": "ref",
+    "speed": 1.61,
+    "dt": 1.17,
+    "ang_early": -134.6,
+    "ang_all": -140.7,
+    "start": [
+     54,
+     -68.2
+    ],
+    "end": [
+     52.4,
+     -66.9
+    ],
+    "h0": 0.0,
+    "h_end": 7.5,
+    "onset_lag": 0.07
+   },
+   "kuluu": {
+    "side": "kuluu",
+    "speed": 3.72,
+    "dt": 0.97,
+    "ang_early": -131.2,
+    "ang_all": -127.1,
+    "start": [
+     54.0,
+     -68.2
+    ],
+    "end": [
+     51.7,
+     -65.2
+    ],
+    "h0": 0.0,
+    "h_end": 15.5,
+    "onset_lag": 0.07
+   }
+  },
+  "a150b": {
+   "ref": {
+    "side": "ref",
+    "speed": 1.61,
+    "dt": 1.17,
+    "ang_early": 134.7,
+    "ang_all": 141.1,
+    "start": [
+     54,
+     -68.2
+    ],
+    "end": [
+     52.4,
+     -69.5
+    ],
+    "h0": 0.0,
+    "h_end": -7.2,
+    "onset_lag": 0.07
+   },
+   "kuluu": {
+    "side": "kuluu",
+    "speed": 3.77,
+    "dt": 0.99,
+    "ang_early": 131.0,
+    "ang_all": 127.2,
+    "start": [
+     54.0,
+     -68.2
+    ],
+    "end": [
+     51.7,
+     -71.2
+    ],
+    "h0": 0.0,
+    "h_end": 344.5,
+    "onset_lag": 0.05
+   }
+  },
+  "am150b": {
+   "ref": {
+    "side": "ref",
+    "speed": 1.27,
+    "dt": 1.16,
+    "ang_early": -134.2,
+    "ang_all": -140.2,
+    "start": [
+     54,
+     -68.2
+    ],
+    "end": [
+     52.7,
+     -67.1
+    ],
+    "h0": 0.0,
+    "h_end": 6.3,
+    "onset_lag": 0.07
+   },
+   "kuluu": {
+    "side": "kuluu",
+    "speed": 3.64,
+    "dt": 1.01,
+    "ang_early": -130.9,
+    "ang_all": -127.0,
+    "start": [
+     54.0,
+     -68.2
+    ],
+    "end": [
+     51.7,
+     -65.2
+    ],
+    "h0": 0.0,
+    "h_end": 15.5,
+    "onset_lag": 0.07
+   }
+  }
+ }
+}

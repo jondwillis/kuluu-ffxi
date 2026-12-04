@@ -242,7 +242,7 @@
    "owner_bead": "kuluu-next-dwfc.7.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "reason": "The 150 degree reference speed was collision-limited (1.48 y/s), so only the travel angle trend is known. Re-run in open ground, then re-trial all analog angles after dwfc.7.1 lands.",
    "residual_of": "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
    "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
