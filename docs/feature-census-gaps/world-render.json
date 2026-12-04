@@ -1433,7 +1433,6 @@
    "family": "world-render",
    "scenario": "Eased keyframe curve shape: Shell hexagram diameter against time at 30 fps or faster in both clients",
    "owner_bead": "kuluu-next-dwfc.5.12",
-   "needs": "kuluu-next-3dac",
    "priority": 4,
    "confidence": "exists",
    "state": "scored 2026-12-04 (survey-0a90-w9, kuluu-next-3dac harness, local LSB slot 1, RDM99 self-cast Shell, both cameras standoff 4.0, Kuluu burst 30.0 fps max gap 45 ms, reference 34.7 fps max gap 55 ms): DIFFERENT in structure. Reference shows an orange hexagram that grows then splits into 3 to 4 smaller hexagram discs spreading diagonally around the avatar before the green fade; Kuluu shows one large hexagram that holds about 8 frames then fades to green. Total orange phase is similar (about 1.3 to 1.4 s). Diameter curve not fitted: avatar race and heading differ between the two characters. Reason class needs-fix (multi-copy hexagram spread missing). Evidence build/survey-0a90-w9/shell_*_sheet2.png (not committed).",
