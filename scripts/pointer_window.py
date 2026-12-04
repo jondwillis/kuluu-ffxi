@@ -98,10 +98,11 @@ def raise_pid(pid):
         time.sleep(0.2)
     if app is not None:
         app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
-    else:
-        script = f'tell application "System Events" to set frontmost of (first process whose unix id is {pid}) to true'
-        if subprocess.call(["osascript", "-e", script], stderr=subprocess.DEVNULL):
-            sys.exit(f"pointer_window: cannot raise pid {pid}")
+    # activateWithOptions_ is ignored for some owners (a Kuluu window stayed behind another client on
+    # macOS 27), so also ask System Events; the occluder check still decides whether events post.
+    script = f'tell application "System Events" to set frontmost of (first process whose unix id is {pid}) to true'
+    if subprocess.call(["osascript", "-e", script], stderr=subprocess.DEVNULL) and app is None:
+        sys.exit(f"pointer_window: cannot raise pid {pid}")
     time.sleep(0.4)
 
 

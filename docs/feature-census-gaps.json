@@ -4732,12 +4732,12 @@
    "existing_row": null,
    "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
    "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
-   "state": "open: survey-5ef9-w45 2026-12-03 reference session reads Keyboard Size Compact 2 (edge suppressed); needs Full on both clients, helper scripts/pointer_window.py now exists",
+   "state": "open: survey-5ef9-w56 2026-12-03 reference pans with a real OS pointer under Full + Edge ON (top tilts to the clamp inside 1.0 s, left/right yaw, and it keeps panning after focus loss); Kuluu not paired because its fixture has Inverted third-person axes (needs Normal on both clients, kuluu-next-vxne.21.1); reference pitch values need FFXI_MOTIONLOG launch",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
-    "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
+    "staging": "Set both clients' third-person axes to Normal, Keyboard Size Full, Edge ON. Launch the reference with FFXI_MOTIONLOG for numeric pitch (scripts/camera_view.py). Real pointer at top and bottom edges via pointer_window.py edge; raise another window, then refocus without moving the pointer.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
@@ -14068,17 +14068,17 @@
    "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "OS arrow visibility over the game window on both clients",
-   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "scenario": "OS arrow visibility over menus, unfocused and outside the game window on both clients",
+   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03). survey-5ef9-w56 2026-12-03 scored the open-ground and player cases (row 'Mouse pointer: OS pointer icon over open ground and the player in the game window', different, kuluu-next-lg9.18.5); menu rows, unfocused and outside-window cases remain.",
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
-   "state": "open: survey-5ef9-w45 2026-12-03 capture hit foreign windows on the shared desktop; helper kuluu-next-lg9.18.2 built, game-window check pending",
+   "state": "open: survey-5ef9-w56 2026-12-03 harness works on game windows (raise fix); world cases paired; menu row, unfocused and outside-window pointer not yet captured",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (screen capture with cursor)",
-    "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
+    "staging": "Pointer over a menu row, with the window unfocused, and just outside the window on both clients; use scripts/pointer_window.py (raise fixed 2026-12-03) and capture. Keyboard Size Full; reference main menu key is numpad- under Full.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
@@ -19725,7 +19725,7 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); 1yjl.69 is the Kuluu implementation, the reference leg and Kuluu absence are observable now. | Earlier: open: staging via chars/char_flags muted bit and charvars; one eligible pair at a time re-zoning",
+   "state": "scored: 317 and 318 paired in docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json (survey-5ef9-w55 2026-12-03): Kuluu prints unresolved selector and area tokens, duplicates each line and omits the 317 expiry line; different, needs-fix, kuluu-next-1yjl.35.1. Muted-sender receipt and reply 316 split to residual gaps. | Earlier: open: needs dropped 2026-12-03 (survey-5ef9-w21); 1yjl.69 is the Kuluu implementation, the reference leg and Kuluu absence are observable now. | Earlier: open: staging via chars/char_flags muted bit and charvars; one eligible pair at a time re-zoning",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
@@ -19735,7 +19735,11 @@
     "w48": "survey-5ef9-w48 2026-12-03"
    },
    "residual_of": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "chat: Assist notice 317: zone-in lines 'You will be able to use the Assist Channel until <JST date>.' and 'You will no longer be able to chat in this channel in N minutes.'",
+    "chat: Assist notice 318: expired eligibility line with the concierge area list"
+   ],
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json"
   },
   {
    "family": "communication",
@@ -21296,9 +21300,12 @@
    "owner_bead": "kuluu-next-vxne.47",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: w2 did not flip the System rows",
+   "state": "scored: paired in docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json (survey-5ef9-w55 2026-12-03, patched reference xi-ref-chatwin 813fd32): the System rows move modes 121 and 122 between windows in the reference; Kuluu has one log frame; both different, needs-fix, kuluu-next-vxne.47. | Earlier: open: w2 did not flip the System rows",
    "residual_of": "config: Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Log Multi-window Vertical: System Battle Messages and Basic system messages OFF in Window 1 and ON in Window 2 move the 'cannot call for help' line (122) and the option lines (121) to Window 2; echo, command errors and server notices stay in Window 1",
+    "config: Log System rows: Battle Messages gates mode 122, Basic system messages gates mode 121, Calls for help gates neither"
+   ],
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable",
@@ -21308,7 +21315,8 @@
     "triaged": "survey-5ef9-w4 2026-12-03",
     "staging_w48": "Needs no mob. Use the chat-line-windows reference build (docs/two-client-social-fixtures-20261203.md F2: /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32, exe sha256 e098cdd3...cec65d); w33 drops came from leftover clients on the account, not from this build.",
     "w48": "survey-5ef9-w48 2026-12-03"
-   }
+   },
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json"
   },
   {
    "family": "content",
@@ -21396,6 +21404,45 @@
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "yes: Maze Tabula R01/M01 item path on a leased character (630ec1d9 fixture); audio capture needed for the error sound"
    }
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line",
+   "basis": "Residual of 'Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318' after its 317 and 318 part was scored (survey-5ef9-w55 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "chat: Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318",
+   "reachability": "Reference sender half observed: a muted sender's /assiste and /assistj echo locally (221, 219) exactly as an unmuted one and the server sends no reply. Receiver silence needs a second eligible reference account; the Kuluu half needs Assist send (kuluu-next-1yjl.46).",
+   "owner_bead": "kuluu-next-1yjl.35",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w55); sender echo observed on the reference only",
+   "needs": "kuluu-next-1yjl.46",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "staging": "docs/two-client-social-fixtures-20261203.md F3 plus a second leased reference account (F4) as the eligible receiver; RoE 1448 must be complete before eligibility is computed.",
+    "w55": "survey-5ef9-w55 2026-12-03"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist reply 316 'Only mentors may chat in this channel'",
+   "basis": "Residual of 'Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318' after its 317 and 318 part was scored (survey-5ef9-w55 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "chat: Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318",
+   "reachability": "LSB has no MsgStd value for 316 and never sends it; needs the synthetic provider.",
+   "owner_bead": "kuluu-next-1yjl.35",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w55); waits for the provider",
+   "needs": "kuluu-next-njac",
+   "triage": {
+    "fixture_group": "synthetic-provider",
+    "provider": "needs-provider",
+    "w55": "survey-5ef9-w55 2026-12-03"
+   },
+   "scorecard_rows": []
   }
  ]
 }

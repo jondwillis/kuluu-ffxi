@@ -319,6 +319,8 @@ python3 scripts/pointer_window.py capture --pid P --out file.png   # OS cursor c
 ```
 
 Set Keyboard Size to Full on both clients first. Compact 2 suppresses screen-edge panning.
+On the game windows (2026-12-03, survey-5ef9-w56), `raise_pid` needed the System Events raise; `NSRunningApplication` activation alone left a Kuluu window behind another client. With Keyboard Size Full the reference main menu key is `numpad-`, and arrow keys move the camera.
+The reference pans under real OS pointer events at the window edge. Kuluu with Inverted third-person axes does not (kuluu-next-vxne.21.1).
 
 ### Paired window recording for motion trials
 
