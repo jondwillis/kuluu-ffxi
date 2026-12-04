@@ -7062,7 +7062,7 @@
    "existing_row": null,
    "residual_of": "nameplate: Nameplate GM flag precedence over team allegiance colour",
    "reachability": "!setallegiance 4..6 and setVisibleGMLevel 4..6 on the observed character on xi-trial; tap 0x00D on both clients.",
-   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49): remote plate team colour wins in the reference for allegiance 4..6 with GM levels 4..6, Kuluu draws the GM badge; allegiance 1 control matched; fix kuluu-next-f6s0.27.2.24. Residual: 0x00D flag bytes (tap has no payload).",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49): remote plate team colour wins in the reference for allegiance 4..6 with GM levels 4..6, Kuluu draws the GM badge; allegiance 1 control matched; fix kuluu-next-f6s0.27.2.24. 0x00D flag bytes scored matched 2026-12-04 (survey-5ef9-w79): both clients receive the same GM level byte (offset 0x23) and team byte (0x29) for every staged combination, so the plate difference is the client selector, not the packet.",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
@@ -7072,7 +7072,8 @@
    },
    "scorecard_rows": [
     "nameplate: GM flag against team colour on a remote PC (allegiance 4..6, visible GM level 4, 5 and 6)",
-    "nameplate: Remote GM badge and colour at allegiance 1 for visible GM levels 4, 5 and 6"
+    "nameplate: Remote GM badge and colour at allegiance 1 for visible GM levels 4, 5 and 6",
+    "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)"
    ]
   },
   {
@@ -21740,6 +21741,24 @@
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    }
+  },
+  {
+   "family": "ui",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant",
+   "basis": "survey-5ef9-w77 2026-12-04 side note while pairing the La Theine pond: Kuluu HUD clock read 5:32 when the reference read 6:00 in the same real minute; not investigated. Earlier clock Bead kuluu-next-920f (day orb after relog) is closed.",
+   "existing_row": null,
+   "reachability": "Both clients on one server read the same server time. Compare the two HUD clocks and the server time (!gettime) at several instants; also after a relog and after a zone change.",
+   "state": "open: discovered 2026-12-04 (survey-5ef9-w77); not trialled.",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Pair on xi-trial in any zone; read both HUD clocks and server time at 3+ instants spaced a Vana hour apart; record the offset.",
+    "triaged": "survey-5ef9 coordinator 2026-12-04"
+   },
+   "owner_bead": "kuluu-next-lg9.18.9"
   }
  ]
 }
