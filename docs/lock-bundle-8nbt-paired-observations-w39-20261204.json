@@ -12,7 +12,8 @@
   "camera_view_live_check": "reference pitch 0 requested, achieved 0.046 (clamp 0.20-0.24 when looking up at rot 224/0); Kuluu readback within 0.005 after a second camera_view call (the first readback lags). camera_view.py works for both clients."
  },
  "setup_notes": [
-  "The reference session is cleared by the server when the reference client itself sends !addtime (cleared at the first !addtime in this hold, 05:20:27). Sending !addtime and !setweather from the Kuluu client kept the reference connected for every later step. Use the Kuluu agent socket for server-wide GM lines and send !pos from both. A first suny/clod capture ran against the dropped reference session (loading screen) and was discarded."
+  "The reference session is cleared by the server when the reference client itself sends !addtime (cleared at the first !addtime in this hold, 05:20:27). Sending !addtime and !setweather from the Kuluu client kept the reference connected for every later step. Use the Kuluu agent socket for server-wide GM lines and send !pos from both. A first suny/clod capture ran against the dropped reference session (loading screen) and was discarded.",
+  "qm2 (id 17199727) getStatus is 2 at zone-in on a fresh local server, so the 18:00 appear edge is the first runnable edge; the 05:00 edge needs a prior NORMAL state."
  ],
  "scenarios": [
   {
@@ -26,6 +27,13 @@
     "speed ratio different, needs-fix dwfc.8.6 (existing row)"
    ],
    "note": "The reference session is cleared by the server when the reference client itself sends !addtime (cleared at the first !addtime in this hold, 05:20:27). Sending !addtime and !setweather from the Kuluu client kept the reference connected for every later step. Use the Kuluu agent socket for server-wide GM lines and send !pos from both. A first suny/clod capture ran against the dropped reference session (loading screen) and was discarded."
+  },
+  {
+   "id": "g12-valkurm-qm2",
+   "member_bead": "kuluu-next-fk50.15.1",
+   "result": "null",
+   "reference_and_kuluu": "Valkurm Dunes (103) !pos -715.0 -10.75 63.5 103, look-rot 178, pitch about 0 (reference achieved -0.06, Kuluu readback lagging), weather 1, T=17.6 lead 40 (18:00 at about 05:36:31), 20 s at 2 fps across the boundary plus 3 s after, then !gotoid 17199727. Server truth by !exec printToPlayer(getStatus()) from the reference chat: qm2 status 2 (DISAPPEAR) at zone-in, 2 at 17:36 before the boundary, 0 (NORMAL) after 18:00, as the LSB onGameHour script sets. No change is visible in either client: dense bush foliage and the other trial character fill the frame at the sheet pose, no ??? prop is identifiable in the reference or Kuluu frames before or after the boundary, and the !gotoid pose puts the camera inside the character. Frame differences show only character idle motion and clock text. Null observation: the visible-appearance half of the gap needs a pose that frames the prop clear of foliage (candidate: stand 6 or more yalms south-east of (-715.9,-10.75,65.98) and read the prop model 50 position from a model-viewer or zone dump first). The 05:00 disappear edge was not run. Frames: artifacts/survey-8nbt-w39/g12-h18/, g12-h18-after/, g12-gt/. Label: synthetic provider (not LSB-produced behaviour).",
+   "note": "qm2 (id 17199727) getStatus is 2 at zone-in on a fresh local server, so the 18:00 appear edge is the first runnable edge; the 05:00 edge needs a prior NORMAL state."
   }
  ],
  "limits": []
