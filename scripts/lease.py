@@ -28,6 +28,8 @@ releases the lease if this wait was granted it. The current holder that runs `ac
 extends its lease even when others are queued. Without `--wait`, an acquire on a held or queued lock exits 3 and prints
 the holder and the queue length. `queue` prints the queue, or one owner's position.
 A state document with no queue entries is an empty queue.
+Each lease records a `beat` time on acquire, renew, and `beat`. `reap` uses it to find dead owners and
+release what they left; `lease_reap.py` describes the procedure.
 `xi-survey-server` is an alias of `server:lock`. `server-clock` is retired because server time
 changes no longer run on the shared xi-trial server, and acquiring it exits 2.
 """
@@ -281,7 +283,7 @@ def grant(state, resources, owner, ttl, note):
     now = time.time()
     for resource in resources:
         state[resource] = {
-            "owner": owner, "note": note, "acquired": now, "expires": now + ttl,
+            "owner": owner, "note": note, "acquired": now, "expires": now + ttl, "beat": now,
             # KULUU_LEASE_PID names a longer-lived launcher, such as the shell in scripts/goal.
             "host": socket.gethostname(), "pid": int(os.environ.get("KULUU_LEASE_PID") or os.getppid()),
         }
@@ -631,8 +633,19 @@ def renew(args):
             if lease is None or lease["owner"] != args.owner:
                 print(f"{name}: not held by {args.owner}", file=sys.stderr)
                 return EXIT_HELD
-            lease["expires"] = time.time() + args.ttl
+            lease["beat"] = time.time()
+            lease["expires"] = lease["beat"] + args.ttl
             print(f"renewed {name}")
+    return 0
+
+
+def beat(args):
+    """Record that the owner is alive, without changing any expiry. `reap` reads this heartbeat."""
+    with locked_state(lease_dir()) as state:
+        mine = [lease for lease in state.values() if lease["owner"] == args.owner]
+        for lease in mine:
+            lease["beat"] = time.time()
+        print(f"beat {len(mine)} leases of {args.owner}")
     return 0
 
 
@@ -690,6 +703,15 @@ def main(argv=None):
     owned(p)
     p.set_defaults(handler=renew)
 
+    p = sub.add_parser("beat", help="Refresh the heartbeat of your leases without extending them.")
+    owned(p)
+    p.set_defaults(handler=beat)
+
+    p = sub.add_parser("reap", help="Release the leases of dead owners and stop their servers; see lease_reap.py.")
+    import lease_reap
+    lease_reap.add_arguments(p)
+    p.set_defaults(handler=lambda a: lease_reap.command(a, sys.modules[__name__]))
+
     p = sub.add_parser("queue", help=f"Show the {LOCK} queue, or one owner's position and ETA.")
     p.add_argument("resource", nargs="?", default=LOCK, choices=[LOCK, *ALIASES])
     p.add_argument("--owner", default=None)
@@ -712,7 +734,9 @@ def main(argv=None):
             parser.error(f"--wait applies to {LOCK} only")
         if LOCK in args.resources and (len(args.resources) > 1 or args.pool):
             parser.error(f"lease {LOCK} alone")
-    if args.command in {"acquire", "release", "renew", "clear"} and not args.owner:
+    if args.command == "reap":
+        return args.handler(args)  # runs servers and waits, so it manages its own retries
+    if args.command in {"acquire", "release", "renew", "clear", "beat"} and not args.owner:
         parser.error("set --owner or BEADS_ACTOR")
     if args.command == "acquire" and args.wait:
         return wait_for_lock(args)

@@ -32,6 +32,8 @@ python3 scripts/lease.py queue
 python3 scripts/lease.py list
 python3 scripts/lease.py release reference-port:54300
 python3 scripts/lease.py release --all                                # every lease the owner holds
+python3 scripts/lease.py beat                                         # refresh the heartbeat; no expiry change
+python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the release of dead workers
 ```
 
 - Build directory and port leases belong to one host. Every other lease is shared through the Beads Dolt server.
@@ -39,6 +41,9 @@ python3 scripts/lease.py release --all                                # every le
 - Account leases print character names and the private credential path from `docs/trial-characters.json`.
   The registry holds identities only. Each entry's `fixture` note describes its character state.
 - Release a dead owner's lease with `--force`, and record it in Beads.
+- Every acquire and renew records a heartbeat `beat`. Workers take `--ttl 30m` and renew at each sample or step.
+  A dead worker's lease then ends in 30 min, not 2 h.
+- `lease.py reap` handles dead owners; [Pacing and limits](#pacing-and-limits) gives the procedure.
 - Empty pair pool: run `python3 scripts/provision_trial_pair.py --pairs 2` (pre-authorized; `--dry-run` previews).
   It clones a level 99 character into new accounts, writes private credential files, and adds registry entries.
   It never changes an existing account. `--race N`, `--place zone:x,y,z,rot`, and `--template charid` vary the fixture.
@@ -87,6 +92,21 @@ python3 scripts/lease.py release --all                                # every le
 - GM commands: send each once, at least 2 s apart. Bursts are dropped or applied twice.
 - Waiting: `scripts/wait_for.py --timeout SECONDS --pid PID CONDITION`. It fails when the producer dies.
 - A session keeps up to two non-client workers running unless the user sets another limit.
+- After an API usage-limit outage, a crash, or any worker death, reap before you redispatch:
+  `python3 scripts/lease.py reap --owner-prefix <coordinator>-w --dry-run`, then run it without `--dry-run`.
+  It needs `--owner` or `--owner-prefix`, so it never reaps a live coordinator.
+  An owner is dead when its newest heartbeat is older than `--grace` (default 20 min). `--grace 0s` skips the wait.
+  Use `--grace 0s` only for an owner that you know has stopped.
+- The reaper acts in this order:
+  1. It lists the owner's clients by PID, taken from the admission records, with the `/shutdown` route.
+     `--terminate-clients` sends SIGTERM to those PIDs only. It never sends SIGKILL and never matches by name.
+  2. It stops the owner's local servers and the lock server through `synthetic_provider.py ... lock release`.
+  3. It releases the remaining leases. An `account:` or `reference-port:` lease stays while a client of the owner runs.
+  Exit 3 means something remains: a client, a failed server stop, or a lease recorded on another host. Run it there.
+- Claude Code: `.agents/hooks/reap_on_limit.py` runs the reaper on `StopFailure` (`billing_error`, or `rate_limit` with a
+  usage-limit text) and on `SubagentStop` when the worker transcript ends in a limit message.
+  Whether `StopFailure` fires for a subagent turn is unconfirmed; `SubagentStop` covers it.
+  Codex and pi: run the reaper by hand on resume, as above.
 
 ## Harnesses
 
