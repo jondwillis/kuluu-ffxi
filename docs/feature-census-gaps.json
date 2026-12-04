@@ -3986,7 +3986,8 @@
     "static_triage_2026_12_01": "case a. The client decides spam itself. s2c 0x017 handler 0x100e37a0 sends kinds 1, 0x1A, 0x22 and 0x23 to matcher 0x100da5e0 when config 0xCE is 1 (drop) or 2 (replace with category 9 message 0x159). The matcher compares sender and text with the local files prohibited.txt and allowed.txt. No Attr bit marks spam; Tell (kind 3) is never matched. Recipe (lock server, bundle kuluu-next-ak76): 1) put prohibited.txt with the token kuluuspamprobe in the client user-data folder; 2) set the Shout/Yell spam row to 1 and read it back; 3) inject chat-shout-control, chat-shout-spam-rule-match, chat-tell-spam-rule-match; 4) repeat with the row at 2 and at 0. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved.",
     "survey_2026_12_03_w59": "Reference half done: toggling both spam rows ON and closing the page changes chatfilters_2 by +6144 (word bits 11/12). Kuluu half not run. Suppression of flagged spam still needs a flag source. docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json",
-    "survey_2026_12_04_w64": "Kuluu half done: rows OFF fresh, both ON gives chatfilters_2 +6144, chatfilters_1 unchanged; row matched. Residual (flagged-spam suppression) needs a flag source and stays here. docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json"
+    "survey_2026_12_04_w64": "Kuluu half done: rows OFF fresh, both ON gives chatfilters_2 +6144, chatfilters_1 unchanged; row matched. Residual (flagged-spam suppression) needs a flag source and stays here. docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json",
+    "survey_2026_12_03_social_w1": "not run: needs the patched reference (xi-ref-userdir, --ffxiuser-dir) with a test prohibited.txt, but the Mac mini has no built app or generated/ tree in /Volumes/Kuluu/src/xi-ref-userdir (the MacBook build is in /Users/jon/src/xi-ref-userdir), and the packet fixtures need a lock server. Run it on the MacBook with a local lock server. Kuluu's term filter has the activation gate only (Kuluu bead kuluu-next-vxne.42 owns matching), so the Kuluu half is expected to show no suppression."
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only.",
    "scorecard_rows": [
@@ -5485,7 +5486,7 @@
     "content: Reive Momentum gauge after a 0x075 progress row"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; momentum lines are zone text (Ceizak ROM9/5/106.DAT 7194-7219). No reive s2c handler and no gauge layout exist in build 30261102_0, so the gauge has no reference counterpart.",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-f6s0.27.62"
   },
   {
    "family": "content",
@@ -9856,7 +9857,7 @@
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Sheol zone text 7259 and Rabao event menus 12208/12239.",
    "observation_2026_12_02": "zz79 static (docs/retail-only-candidates-research-zz79-20261202.md (zz79, 86463b06)): not retail-only. Text is Gaol overlay 68536 id 7259 with Choice1 and Item0 (6608 Moogle Amp.); same instance route with overlay_id 1025 (bundle kuluu-next-4y3c). Retail-only part after the text trial: the three-battle counter and the enhanced item id.",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-jo28"
   },
   {
    "family": "craft",
@@ -17644,6 +17645,7 @@
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
    "owner_bead": "kuluu-next-dwfc.5.3",
+   "needs": "kuluu-next-fk50.99",
    "priority": 3,
    "confidence": "exists",
    "state": "partial 2026-12-03: triggers identified statically (survey-4ce9-w39, docs/negative-life-generator-triggers-20261203.md); the parent was split into a dis1 branch and a b164 branch (residual gaps). | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.5.3 to the trigger-trace Bead kuluu-next-dwfc.5.17. | Earlier: partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
@@ -17767,6 +17769,7 @@
    "family": "world-render",
    "scenario": "Eased keyframe curve shape: Shell hexagram diameter against time at 30 fps or faster in both clients",
    "owner_bead": "kuluu-next-dwfc.5.12",
+   "needs": "kuluu-next-3dac",
    "priority": 4,
    "confidence": "exists",
    "state": "open: 2026-12-04 survey-5ef9-w71 retried: reference 33 fps via burst_capture; Kuluu only 17.6 fps via capture_keydrive (window capture returns stale frames); hexagram masks not comparable, unscored. Needs Kuluu at 30 fps or more and matched camera distance. | Earlier: open: residual of survey-5ef9-w2 (15-21 fps; curve not fitted)",
@@ -19547,6 +19550,7 @@
    "family": "world-render",
    "scenario": "UV scroll rate and direction of a single Blink or Stoneskin element at 30 fps or faster on a quiet host",
    "owner_bead": "kuluu-next-dwfc.4.6",
+   "needs": "kuluu-next-3dac",
    "priority": 4,
    "confidence": "exists",
    "state": "open: 2026-12-04 survey-5ef9-w71 not run: Kuluu frames limited to 15 to 18 fps (capture_keydrive) with load 14 to 19; needs a quiet host. | Earlier: open: residual of survey-5ef9-w2 (12-26 fps under load could not separate scroll from shape differences); crop one element",
@@ -20682,7 +20686,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial: tp4/tp7 pairs in Bastok Mines; equip a bow on the performer only, then on the observer only",
-   "state": "open: split 2026-12-03 survey-19ec-am1 | 2026-12-03 survey-4ce9-w28 (docs/two-client-social-paired-observations-20261203-w28.json case a): reference performer to Kuluu observer only (one reference client at load 15-20). Reference /aim without bow and ammo fails locally (mode 121) yet the server relays emote 96; Kuluu observer plays emote 96 and prints the readies line in every combination (param = bow item id or 65535). Kuluu receives /slap as emote 17. Remaining: a reference observer (second reference client).",
+   "state": "scored: 2026-12-03 survey-social-w1 (docs/aim-observer-reference-observer-w1-paired-observations-20261203.json): two reference clients on xi-trial. The reference observer's result follows the performer's bow and ammo only (no bow, bow without ammo, or an observer bow change nothing); with bow and ammo it prints 'readies his weapon.' and draws a bow-aim pose; reference /slap draws no observer arm motion. Kuluu half from w28: line matched with a bow, pose and the no-bow refusal different (three rows under kuluu-next-1yjl.13). Remaining branch split to gap 'Kuluu performer /aim and /slap seen by a reference observer' | earlier: open: split 2026-12-03 survey-19ec-am1 | 2026-12-03 survey-4ce9-w28 (docs/two-client-social-paired-observations-20261203-w28.json case a): reference performer to Kuluu observer only (one reference client at load 15-20). Reference /aim without bow and ammo fails locally (mode 121) yet the server relays emote 96; Kuluu observer plays emote 96 and prints the readies line in every combination (param = bow item id or 65535). Kuluu receives /slap as emote 17. Remaining: a reference observer (second reference client).",
    "reason": "am1 scored the no-ranged-weapon /aim case only. Reference refusal may depend on the performer's or the observer's ranged slot; em1 /slap arm extension untested as a received emote.",
    "residual_of": "Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
    "triage": {
@@ -20691,6 +20695,28 @@
     "discovered": "2026-12-03 survey-19ec-am1 (split)",
     "route_w48": "Second reference account: 'lease.py acquire --pool reference' beside the pair; no build. Launch only when host load admits two reference clients (docs/two-client-social-fixtures-20261203.md F4).",
     "w48": "survey-5ef9-w48 2026-12-03"
+   },
+   "scorecard_rows": [
+    "communication: Observer chat line for a received /aim from a performer with a bow and ammo: 'readies his weapon.' in both clients",
+    "communication: Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow-aim pose with the bow prop, Kuluu raises an arm without a drawn bow",
+    "communication: Observer /aim refusal depends only on the performer's ranged weapon and ammo, not the observer's: reference prints 'Failed to execute command.' and draws nothing with the observer wearing bow and ammo; Kuluu draws the aim pose and prints 'readies his weapon.'"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu performer /aim and /slap seen by a reference observer: what Kuluu sends with and without a bow, and the reference observer's line and pose",
+   "basis": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "xi-trial pair plus a reference observer account; Kuluu performer needs a bow staged by !additem",
+   "state": "open: split 2026-12-03 survey-social-w1",
+   "reason": "The reference performer to reference observer matrix is scored. A Kuluu performer's /aim packet (emote id, param) and the reference observer's reaction are unobserved.",
+   "residual_of": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "discovered": "2026-12-03 survey-social-w1 (split)"
    },
    "scorecard_rows": []
   },

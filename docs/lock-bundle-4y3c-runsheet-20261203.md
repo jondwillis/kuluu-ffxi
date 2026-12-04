@@ -396,3 +396,36 @@ Evidence `...-chunk4.json`. Cleanup: `shim disable`; release.
 | Weather table 2 (W3) | 664 | Bundle 8nbt may also claim it; run only if no other result exists |
 
 Census check: open gaps with `needs` naming `kuluu-next-4y3c` are 224, 228, 234, 235, 330, 373, 472, 498, 499, 555, 556, 571, 599, 682, 799, 802, 804, 805 (plus scored 504, 689, 694, 695, 751 and excluded 501). Gap 802, 804, 805 are new residuals; 799 (furnace events) was missing from the sheet and is not ready. `bd children kuluu-next-4y3c` is empty: members are `tracks` links only.
+
+## Refresh 2026-12-04 (survey-runsheet-w4, file-only; no client, lease or lock used)
+
+Server. Run the bundle on its own local server. Acquire stages every registry overlay itself.
+
+1. `python3 scripts/host_capacity.py`, `uptime`, then `python3 scripts/synthetic_provider.py local any lock acquire --ttl 6h --note kuluu-next-4y3c`.
+   Read the printed slot and `--server-ports` values. Use `synthetic_provider.py local N place|sql|creds|inject-command` for every provider command in this sheet.
+2. Release with `local N lock release`. Use `server:lock` only when no host has a free slot. Record `local server`, slot and host with the evidence.
+3. Reset the runtime flag first: `EINHERJAR_ENABLED` was left false by the w32 hold (bundle Bead note). A fresh local server starts with the map default, so check it with the registry command before leg E.
+
+Open gaps that name this bundle in `needs` (9), with the leg that runs each. Gap 837 and the three Region Info or music gaps were added after this sheet's census scope:
+
+| Idx | Scenario (exact) | Leg | Note |
+| --- | --- | --- | --- |
+| 500 | Config > Misc. Character Models Displayed threshold changes named crowd membership | C1 | needs crowd provider `kuluu-next-gqop` (in progress, lease expired); run only when its fixture lands |
+| 599 | Limbus matter coffer open path and reward feedback under different tally states | `lock-bundle-limbus-trove-runsheet-20261203.md` part A | needs server route `f6s0.27.41.1` for the coffer request; runnable part is the tally text |
+| 607 | A.M.A.N. Trove: enter a battlefield and choose whether to exit | Limbus and Trove sheet part B | fixture ready (efcd3ee7) |
+| 608 | A.M.A.N. Trove: chest feedback, appearance, rewards and failure | Limbus and Trove sheet part B | fixture ready |
+| 837 | Fight arrow input window on the November pin | F1 (Selbina) | reference half recorded (w32, 18 arrows, 26-86 ticks). Needs the Kuluu capture and a fix to the `fight` subcommand of `scripts/reference_fishing_arrow_clock.py`, which misses s2c 0x115. Do this fix before the hold |
+| 873 | Besieged 0x05F night music slot switches the Al Zahbi track during the Vana'diel night period | A4 | `inject-command music-0x05f-night-142 --delay 10`; audio-enabled reference launch (step 5 of "Before the hold") |
+| 874 | Colonization Region Info: which page fields come from s2c 0x071 mode 3 | B | `colonization-0x071-mode3`; capture `xi.packets.last 0x071` on the reference |
+| 875 | Coalition assignment journal and Delve/Skirmish entry menus (Task Delegator 2007, Forri-Porri 7600) | B | `coalition-task-delegator-2007`, `delve-forri-porri-7600`; Kuluu has no Coalition journal (`zdd.26.3`) |
+| 877 | Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry | E | needs the audio-enabled reference launch (`xi-ref-audio`, `--silent-audio`, `FFXI_SOUND_LOG=1`) for the music; run the text rows first |
+
+`needs` corrections made 2026-12-04, by scenario text, because the gap waits for a Kuluu defect or another bundle and not for this lock:
+
+- `Reive momentum gauge and Wildskeeper Reives`: now `kuluu-next-f6s0.27.62` (Kuluu gauge widget; the text lines are matched). Run order unchanged otherwise.
+- `Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles`: now `kuluu-next-jo28` (Odyssey currency fixtures; Sheol line 7259 has no provider). Sheet row 373 already said so.
+
+Scored since the sheet (strike them; `needs` is left as is): 232, 532, 613, 740, 745, 746, 806, 863, 865, 866. Gap 399 and 244 left the bundle.
+
+Checker `scripts/runsheet_check.py docs/lock-bundle-4y3c-runsheet-20261203.md kuluu-next-4y3c`, 2026-12-04:
+every named Bead exists and every registry fixture with `lock_bundle` 4y3c (67) has its overlay file. All 90 fixture `.lua` files parse with `luajit -bl` in the shim image (precedent in "Static checks done"). Rerun that parse on the host that starts the server.
