@@ -1,0 +1,13 @@
+{
+ "survey": "survey-a0a0-w50",
+ "date": "2026-12-04",
+ "bead": "kuluu-next-f6s0.51",
+ "setup": "Local lock server slot 2 (lock image 3177d4f6), host MacBookPro.lan. Reference baseline pin 4cb22de1, game 30261102_0; Kuluu target/debug/kuluu baseline menu profile. Characters Surveythrr (reference, charid 13) and Surveythrn (Kuluu, charid 14), both placed in Southern San d'Oria (230) at !pos 162.8 -2 163. Label: lock server GM command (!exec player:setVisibleGMLevel(3) bypasses the city check in xi.trust.canCast; no Lua overlay).",
+ "steps": "!exec player:setVisibleGMLevel(3); !addalltrusts; /ma \"Shantotto\" <me> (the name 'Shantotto II' answered 'A command error occurred.' in the reference); walk into the Mog House door (reference: !pos then numpad4; Kuluu: agent path_to 158.3 168.9 after !pos, because key-drive numpad keys did not move the hidden Kuluu window).",
+ "results": [
+  {"id": "M1", "scenario": "Trust call in Southern San d'Oria with visible GM level 3", "reference": "Casting line, Shantotto battle line, Shantotto model and party row.", "kuluu": "Same: casting line, Shantotto line, model and party row. Kuluu does not gate the spell client-side.", "status": "matched"},
+  {"id": "M2", "scenario": "Mog House entry with a Trust out", "reference": "Silent: no dismissal line; chat shows only '=== Area: Mog House 2F ==='; party frame Solo; Shantotto gone.", "kuluu": "Same: no dismissal line, '=== Area: Mog House 2F ===', party frame Solo, party_table_reset with only the player.", "status": "matched"}
+ ],
+ "frames": "artifacts/survey-a0a0-w50/ (git-ignored): ref_a.png, ref_mh.png, kul_pre2.png, kul_mh.png",
+ "notes": "Nameplate differs (reference GM stars and glyph, Kuluu '?' new-player icon) after setVisibleGMLevel(3); that belongs to the header icon gap, not scored here. Kuluu key-drive numpad walk did not move the hidden window in this run (undiagnosed). Server DB reset by lock release; no restore needed."
+}

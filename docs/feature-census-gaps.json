@@ -18786,7 +18786,10 @@
     "route_w21": "Summon a Trust (lock-server overlay that skips the city zone check, per basis), then enter the Mog House door in both clients; compare dismissal lines and despawn. Update w50: no overlay needed; a visible GM level 3 bypasses the city check in xi.trust.canCast. Runsheet docs/trust-mog-house-dismissal-runsheet-survey-a0a0-w50-20261204.md."
    },
    "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
-   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); f6s0.51 is this gap's owner, so the dependency was circular. | Earlier: open",
+   "state": "scored 2026-12-04 survey-a0a0-w50: paired on a local lock server with visible GM level 3 (no overlay); both clients remove the Trust silently on Mog House entry",
+   "scorecard_rows": ["trust: Trust dismissal on Mog House entry (visible GM level 3 lets a Trust be called in Southern San d'Oria): silent removal, Solo party row"],
+   "resolution_evidence": "docs/trust-mog-house-paired-observations-survey-a0a0-w50-20261204.json",
+   "reason": "Closed: matched in a paired trial.",
    "basis": "Every Mog House door zone is a city and xi-trial refuses Trust magic there; zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door in both clients."
   },
   {

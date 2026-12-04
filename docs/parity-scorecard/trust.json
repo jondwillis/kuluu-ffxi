@@ -126,6 +126,15 @@
    "evidence": "docs/job-combat-paired-observations-survey-5ef9-w83-20261204.json; artifacts/survey-5ef9-w83/ (git-ignored)",
    "identity": "november",
    "reason": "Party row Solo and no Trust model after exit in both (survey-5ef9-w83)."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust dismissal on Mog House entry (visible GM level 3 lets a Trust be called in Southern San d'Oria): silent removal, Solo party row",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.51",
+   "evidence": "docs/trust-mog-house-paired-observations-survey-a0a0-w50-20261204.json; artifacts/survey-a0a0-w50/ (git-ignored)",
+   "identity": "november",
+   "reason": "Same silent removal, '=== Area: Mog House 2F ===' line, Solo party row and no model in both; Kuluu does not gate the call. Label: lock server GM command."
   }
  ]
 }
