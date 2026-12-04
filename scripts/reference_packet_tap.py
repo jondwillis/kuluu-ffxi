@@ -8,7 +8,7 @@ The reference's xi.clock() is CLOCK_MONOTONIC, which counts sleep; time.monotoni
 not. The control JSON keeps only six significant digits, so times travel as strings.
 The tool measures the offset around one control round trip and reports its error bound.
 
-  reference_packet_tap.py --port 54300 install [--ids 0x028,0x02A [--payload]]
+  reference_packet_tap.py --port 54300 install [--direction s2c|c2s] [--ids 0x028,0x02A [--payload]]
   reference_packet_tap.py --port 54300 read [--clear] [--out tap.json]
   reference_packet_tap.py --port 54300 remove
 
@@ -17,29 +17,33 @@ records), so the 50 to 70 ms per-call cost of polling xi.packets does not enter 
 The stamp is taken in the packet_in handler, not when the packet reached the socket.
 `--payload` is opt-in and needs `--ids`. It adds `hex`, the lowercase full inbound payload, to the
 selected records only. It shrinks the ring to 512 records, so keep the id list narrow.
+`--direction c2s` (kuluu-next-8nus) listens to the addon host's `packet_out` event instead: the plain
+buffer the game sends, before encryption. The tap holds one direction at a time; install again to switch.
+Each record carries `dir`. Run the c2s tap in a build whose host wraps the packet encrypt hook.
 """
 import argparse, json, socket, sys, time
 
 TAP = "kuluu_packet_tap"
 MAX_RECORDS = 4096
+EVENTS = {"s2c": "packet_in", "c2s": "packet_out"}
 MAX_PAYLOAD_RECORDS = 512
 HEX_LINE = "  if type(e.data) == 'string' then r.hex = (e.data:gsub('.', function(c) return string.format('%02x', c:byte()) end)) end\n"
 
 INSTALL = r"""
 local T = rawget(_G, '@TAP@')
 if T and T.remove then T.remove() end
-T = { ring = {}, n = 0, frame = 0, ids = @IDS@, max = @MAX@ }
+T = { ring = {}, n = 0, frame = 0, dir = '@DIR@', ids = @IDS@, max = @MAX@ }
 _G.@TAP@ = T
-T.h1 = xi.events.on('packet_in', function(e)
+T.h1 = xi.events.on('@EVENT@', function(e)
   if T.ids and not T.ids[e.id] then return end
   T.n = T.n + 1
-  local r = { seq = T.n, t = string.format('%.6f', xi.clock()), frame = string.format('%d', T.frame), id = e.id, size = e.size or #(e.data or '') }
+  local r = { seq = T.n, t = string.format('%.6f', xi.clock()), frame = string.format('%d', T.frame), id = e.id, dir = '@DIR@', size = e.size or #(e.data or '') }
 @HEX@  T.ring[#T.ring + 1] = r
   if #T.ring > T.max then table.remove(T.ring, 1) end
 end, '@TAP@.in')
 T.h2 = xi.events.on('frame', function() T.frame = T.frame + 1 end, '@TAP@.frame')
 T.remove = function()
-  pcall(xi.events.off, 'packet_in', '@TAP@.in')
+  pcall(xi.events.off, '@EVENT@', '@TAP@.in')
   pcall(xi.events.off, 'frame', '@TAP@.frame')
   _G.@TAP@ = nil
 end
@@ -87,11 +91,16 @@ def lua_ids(ids):
     return "nil" if not ids else "{" + ",".join(f"[{i}]=true" for i in ids) + "}"
 
 
-def install_code(ids, payload=False):
-    """Return the install Lua; refuse `payload` without a non-empty id filter."""
+def install_code(ids, payload=False, direction="s2c"):
+    """Return the install Lua; refuse `payload` without a non-empty id filter.
+
+    `direction` is `s2c` (event packet_in) or `c2s` (event packet_out, the buffer the game sends).
+    """
+    if direction not in EVENTS:
+        raise ValueError("--direction must be s2c or c2s")
     if payload and not ids:
         raise ValueError("--payload requires --ids")
-    code = INSTALL.replace("@TAP@", TAP).replace("@IDS@", lua_ids(ids))
+    code = INSTALL.replace("@EVENT@", EVENTS[direction]).replace("@DIR@", direction).replace("@TAP@", TAP).replace("@IDS@", lua_ids(ids))
     code = code.replace("@MAX@", str(MAX_PAYLOAD_RECORDS if payload else MAX_RECORDS))
     return code.replace("@HEX@", HEX_LINE if payload else "")
 
@@ -126,6 +135,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("install")
     p.add_argument("--ids", default="", help="comma list of packet ids to keep (default: all)")
+    p.add_argument("--direction", choices=sorted(EVENTS), default="s2c", help="s2c (packet_in) or c2s (packet_out)")
     p.add_argument("--payload", action="store_true", help="also store full payload hex (needs --ids)")
     p = sub.add_parser("read")
     p.add_argument("--clear", action="store_true")
@@ -135,7 +145,7 @@ def main(argv=None):
     if args.cmd == "install":
         ids = [int(x, 0) for x in args.ids.split(",") if x]
         try:
-            code = install_code(ids, args.payload)
+            code = install_code(ids, args.payload, args.direction)
         except ValueError as err:
             ap.error(str(err))
     ctl = Control(args.port)
