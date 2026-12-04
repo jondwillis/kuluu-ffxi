@@ -21975,7 +21975,8 @@
     "reachable_on_xi_trial": "yes",
     "staging": "!addtempitem 5431 1 on a leased pair, then open each list.",
     "triaged": "survey-5ef9-w82 2026-12-04"
-   }
+   },
+   "needs": "kuluu-next-e4n2"
   },
   {
    "family": "content",
