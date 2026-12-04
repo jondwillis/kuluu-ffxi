@@ -94,13 +94,14 @@ def run(args):
         t0 = time.monotonic()
         for off in send_schedule(0.0, args.resend_every, args.resend_count):
             time.sleep(max(0.0, t0 + off - time.monotonic()))
+            kul_line = args.kuluu_line or args.line
             for side, fn in (("ref", lambda: ref_send(args.ref_port, args.line)),
-                             ("kuluu", lambda: kuluu_send(args.agent_socket, args.line))):
+                             ("kuluu", lambda: kuluu_send(args.agent_socket, kul_line))):
                 if not (args.ref if side == "ref" else args.kuluu):
                     continue
                 stamp = time.monotonic()
                 fn()
-                sends.append({"side": side, "send_mono": stamp, "done_mono": time.monotonic(), "line": args.line})
+                sends.append({"side": side, "send_mono": stamp, "done_mono": time.monotonic(), "line": args.line if side == "ref" else kul_line})
         proc.wait(timeout=max(1.0, args.seconds + 20))
     finally:
         if proc.poll() is None:
@@ -133,6 +134,7 @@ def main(argv=None):
     ap.add_argument("--kuluu", help="label=spec window target of Kuluu, e.g. kul=pid:456")
     ap.add_argument("--agent-socket", help="Kuluu FFXI_AGENT_LISTEN Unix socket path you own")
     ap.add_argument("--line", required=True, help="GM line, e.g. '!inject synthetic/x.bin'")
+    ap.add_argument("--kuluu-line", help="line for Kuluu when it differs from --line (each side injects its own remote ids)")
     ap.add_argument("--seconds", type=float, default=6.0, help="capture length")
     ap.add_argument("--lead", type=float, default=1.0, help="seconds of capture before the send")
     ap.add_argument("--window", type=float, default=3.0, help="seconds after the send kept in burst.json")

@@ -353,7 +353,10 @@ For transient effects (an injected s2c 0x00D/0x00E that the server overwrites wi
 `python3 scripts/burst_capture.py --out DIR --seconds 6 --lead 1 --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject synthetic/x.bin'`
 `DIR/burst.json` holds the send stamps and, per window, the frames from 0.5 s before to `--window` (3 s) after the send, each with `offset_s`. It also gives frames after, fps after, and the largest gap. Read those before you compare frames.
 To keep injected state alive, add `--resend-every 0.5 --resend-count 6`. This repeats the line on both sides.
-Use ports and sockets you own. The helper lock allows one capture at a time. The helper is stopped on error. The first live run is tracked on kuluu-next-ohhb.
+When each observer injects its own remote ids, add `--kuluu-line` for the Kuluu side.
+First live run 2026-12-04 (survey-a0a0-w6): 33 to 36 fps after the send on both windows, largest gap 30 to 36 ms, on a host at load 11.
+After an in-session zone change the Kuluu window frames can freeze while fps stays high (kuluu-next-9kr3). Read the Kuluu leg from `capture_keydrive.py` (10 to 16 fps, 0.1 to 0.3 s latency) in that case.
+Use ports and sockets you own. The helper lock allows one capture at a time. The helper is stopped on error.
 
 Quartz and pyobjc are not needed. When `import Quartz` fails, `--list` and window lookup use the Swift helper (`capture_windows_sck --list`, CoreGraphics). It compiles on first use into `~/.cache/kuluu-capture`. The Mac mini has no pyobjc.
 Screen Recording permission is a user grant. If the helper reports TCC `-3801`, the script exits with that cause. Grant the app that runs the script (Terminal, iTerm, or the agent host) in System Settings > Privacy & Security > Screen Recording, then restart it. A session over SSH, including one inside `screen`, needs the grant on `/usr/libexec/sshd-keygen-wrapper`, not Terminal. The mini has that grant since 2026-12-02 (kuluu-next-zq0p). Four windows then captured at 25-28 fps at load 10. Do not change TCC without the user.

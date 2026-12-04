@@ -1,0 +1,83 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w6",
+  "lock_bundle": "kuluu-next-ak76 (members 304, 860 8/9, 697) and harness kuluu-next-ohhb",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 2 on MacBookPro, released ('local server removed')",
+  "reference": "pin 4cb22de1 baseline profile, control port 54346, PID 73016, game 30261102_0",
+  "kuluu": "target/debug/kuluu sha256 e98b0c43eedc6f5915a470f99077e3b94c1c0ede3816de8c83facfcd4048e49f, HEAD a56518bb, PID 73017, key-drive 54347, agent /tmp/w6/agent.sock",
+  "characters": "reference Surveyref (charid 9), Kuluu Surveynat (charid 10), accounts svref1111 / svnat1111",
+  "tools": "scripts/burst_capture.py (new --kuluu-line, because each observer injects its own remote ids), scripts/capture_keydrive.py for the Kuluu leg",
+  "host_load": "about 11 on 10 CPUs",
+  "deviations": [
+   "Every !pos re-zones the reference client and reassigns actor indices; ids were re-read after each: San d'Oria Surveyref id 9 idx 1024, Surveynat id 10 idx 1025.",
+   "Kuluu window capture (SCK) returned frames of the previous zone after an in-session zone change; all Kuluu frames scored below come from key-drive screenshots (kuluu-next-9kr3).",
+   "Each trial first injected allegiance 0 on both sides, waited 3 s, then burst-captured."
+  ]
+ },
+ "burst_capture_live_run": {
+  "result": "30 fps confirmed",
+  "detail": "Alone on the helper: 33 to 36 fps after the send on both windows, largest gap 30 to 36 ms (artifacts/ohhb-w6/burst_q*.json). With a key-drive recorder running at once: 22 to 32 fps. Key-drive alone: 10 to 16 fps, latency 0.1 to 0.3 s.",
+  "caveat": "fps does not prove fresh Kuluu frames after a zone change (kuluu-next-9kr3)."
+ },
+ "scenarios": [
+  {
+   "gap": "Ballista team codes 0x22..0x27 and 0x29..0x2B in nameplates",
+   "scenario": "ballista-codes-plate",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "s2c 0x00D SendFlg 4, allegiance byte 41, injected on the observer after an allegiance 0 reset. Reference plate glyph after about 0.3 to 0.9 s: 0x22 red, 0x23 blue, 0x24 red, 0x25 blue, 0x26 red, 0x27 blue; 0x29, 0x2A, 0x2B no glyph. Kuluu key-drive frames: the same glyph colour within one frame for each of 0x22..0x27, none for 0x29..0x2B.",
+   "proposed_status": "matched",
+   "rows": [
+    "nameplate: Ballista team glyph on a remote plate for codes 0x22..0x27",
+    "nameplate: Ballista codes 0x29..0x2B draw no glyph on a remote plate"
+   ],
+   "evidence": [
+    "artifacts/ohhb-w6/qA.png",
+    "artifacts/ohhb-w6/qB.png",
+    "artifacts/ohhb-w6/q34.png",
+    "artifacts/ohhb-w6/burst_q34.json"
+   ],
+   "timing": "reference glyph lags the send by 0.3 to 0.9 s; Kuluu shows it at once (inside key-drive latency 0.1 to 0.3 s); not scored"
+  },
+  {
+   "gap": "Ballista team codes 0x22..0x27 and 0x29..0x2B in nameplates",
+   "scenario": "ballista-codes-name-header",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Same injections with the observer targeting the remote. Reference: plate name and Target window name turn the team colour and a team icon appears at the right of the Target header (0x22 shown at 0.3 s to 2.5 s). Kuluu: plate name and Target window name stay white and no header icon is drawn (artifacts/ohhb-w6/k34hdr.png).",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2.25",
+   "evidence": [
+    "artifacts/ohhb-w6/hrefs.png",
+    "artifacts/ohhb-w6/k34hdr.png"
+   ]
+  },
+  {
+   "gap": "Target window header icon: allegiance 8/9 0xA9 override",
+   "scenario": "allegiance-8-9",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Injected 0x00D allegiance 8 and 9. Reference: a small dark crossed-weapon glyph before the remote plate name and the same glyph at the right of the Target header, from about 1 s to 2.5 s. Kuluu: nothing on the plate or the header for 8 or 9 (name white).",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2.26",
+   "evidence": [
+    "artifacts/ohhb-w6/qB.png rows 4-5",
+    "artifacts/ohhb-w6/hrefs.png rows 2-3"
+   ]
+  },
+  {
+   "gap": "Motion stage loop count and half-clip mode",
+   "scenario": "turnclip-dir32-dir0",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Bastok Markets 235 at (-158.4,-4.839,-117.0). Spawn turnclip-0x00e-spawn-2712 twice, then dir32, then dir0 as separate bursts. Reference (36 fps): the doorway actor turns over about 0.4 to 0.6 s in 3 to 4 intermediate frames, labelled 'NPC'. Kuluu (key-drive, 12 fps, 0.1 to 0.3 s latency): the actor reaches the new heading within one to two frames (under about 0.2 s), labelled 'Turner'. Loop count and half-clip mode cannot be read at 12 fps, so no row is scored.",
+   "proposed_status": "undecided",
+   "evidence": [
+    "artifacts/ohhb-w6/u32.png",
+    "artifacts/ohhb-w6/u0.png",
+    "artifacts/ohhb-w6/burst_dir32.json"
+   ],
+   "followup": "Kuluu turn timing needs 30 fps fresh Kuluu frames (kuluu-next-9kr3). Label difference: reference draws 'NPC' where Kuluu draws 'Turner' for the same injected 0x00E (name at 0x34); not yet decided whether the reference ignores the name or the fixture is wrong."
+  }
+ ]
+}
