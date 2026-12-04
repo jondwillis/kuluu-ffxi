@@ -30857,6 +30857,15 @@
    "evidence": "docs/solo-gm-targeting-skirt-run-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 100)",
    "note": "Both clients draw the pink dress with a lace skirt flaring through a 4 s run on a Hume F fixture; no missing skirt or default-body fallback. Sway amplitude not measured.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in rain: colour and opacity",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-zones-pond-rain-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 102)",
+   "note": "Both clients draw a flat dark pond surface in rain; basin crop mean RGB differs by under 4 percent (57.5/56.5/55.3 against 59.8/58.7/57.3). Scroll not readable.",
+   "identity": "november"
   }
  ]
 }

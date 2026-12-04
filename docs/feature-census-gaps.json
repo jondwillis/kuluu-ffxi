@@ -8949,12 +8949,12 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
+   "scenario": "Still pond water surface: La Theine pond from the rim pose in rain",
    "basis": "Residual of 'Waterfalls, rivers and lava surfaces' after its five rows were paired (survey-5ef9 split 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
    "reachability": "Client-local on xi-trial: !pos 13.1 20.8 104.6 102, daytime, no rain; equal camera yaw and pitch toward the pond; capture 10 s at 30 fps in both clients. w48 looked at the wta4 base, not this pose.",
-   "state": "partial: survey-5ef9-w77 2026-12-04: reference frame from the rim pose (-30 17.7 105 102, Vana 09:59, fine weather) shows a large flat dark pond surface (docs/world-zones-paired-observations-survey-5ef9-w77-20261204.json); Kuluu half not captured (relaunch login failed after slow /shutdown). Next: repeat the rim pose in both clients in daytime fine weather; the basin is 11 yalms below the generator height. | Earlier: open: survey-5ef9-w11 2026-12-03 found the pose frames a dry basin floor (ground y 31.7) in both clients, and it rained. Next: pick a pose with a visible pond surface, daytime, no rain.",
+   "state": "scored 2026-12-04 (survey-solo-w3): paired in rain; see docs/world-zones-pond-rain-paired-observations-survey-solo-w3-20261204.json",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
@@ -8962,7 +8962,11 @@
     "staging": "!pos 13.1 20.8 104.6 102; matched camera; compare surface colour, scroll and opacity.",
     "triaged": "survey-5ef9 2026-12-03",
     "note_w11": "The pose is wrong, not a client block. Pick a pose from the zone water mesh. Add 9wsn/73is to needs only if no floored pose exists."
-   }
+   },
+   "evidence": "docs/world-zones-pond-rain-paired-observations-survey-solo-w3-20261204.json",
+   "scorecard_rows": [
+    "world-render: Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in rain: colour and opacity"
+   ]
   },
   {
    "family": "world-render",
@@ -22013,6 +22017,26 @@
     "discovered": "2026-12-02 survey-f8a8-w28"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.15.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in daytime fine weather",
+   "basis": "Residual after survey-solo-w3 paired the rim pose in rain 2026-12-04.",
+   "existing_row": null,
+   "residual_of": "world-render: Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
+   "reachability": "Client-local on xi-trial once the natural weather is fine: !pos -30 17.7 105 102, look-rot 0, pitch -0.35 (Kuluu +0.35 in its sign); capture 6 s at 30 fps in both clients.",
+   "state": "open: residual split 2026-12-04 (survey-solo-w3). Next: repeat the rim pose in both clients when La Theine weather is fine at Vana daytime (natural clear took about 40 min to arrive in survey-5ef9-w77, or !setweather on a local lock server) and compare surface colour, opacity and scroll.",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!pos 13.1 20.8 104.6 102; matched camera; compare surface colour, scroll and opacity.",
+    "triaged": "survey-5ef9 2026-12-03",
+    "note_w11": "The pose is wrong, not a client block. Pick a pose from the zone water mesh. Add 9wsn/73is to needs only if no floored pose exists."
+   }
   }
  ]
 }
