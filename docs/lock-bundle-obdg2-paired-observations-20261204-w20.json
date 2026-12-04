@@ -43,5 +43,13 @@
   "first_incidents": [
    "Local slot 0 acquired by accident under the default actor survey-7696 and left held (release refused for another actor); slot 1 used."
   ]
- }
+ },
+ "w1_weapon_effect": {
+  "setup": "PLD 99 with Excalibur 18276 (reference and Kuluu), then WAR 99 with Fermion Sword 20694 (reference only); equipItem(id,0,0); Fast Blade (skill id 32) at TP 3000 from addTP on the held Funguar at 2.4 yalms; Config > Misc. 3 Weapon Effect toggled through the menu on each client (menu cursor memory means each open needs a screenshot check) and restored to ON on both.",
+  "excalibur": "Reference ON and OFF clips and Kuluu ON and OFF clips show the same Fast Blade action visuals (charge column, pillars, burst); no blade glow in either client at either setting, so Excalibur does not exercise the option.",
+  "fermion_reference": "Fermion Sword Fast Blade: with Weapon Effect ON a white winged blade glow stays on the sword through the whole weapon-skill action and after it; with OFF no glow is drawn (artifacts/w20/w1-ref-fermon-sheet.png, w1-ref-fermoff-sheet.png). The action visuals themselves (charge, pillars, burst) are the same in both.",
+  "kuluu_fermion": "not run (no weapon-effect consumer in Kuluu per kuluu_state; w97 idle ON showed hilt only). Open: one Kuluu Fermion Sword Fast Blade ON clip to confirm no glow.",
+  "verdict": "Reference gates the glow during the weapon skill; Kuluu half with a glowing weapon not run. Gap stays open, residual one Kuluu clip."
+ },
+ "w5_chat_filters": "not run: the drv exists but a chat-line-windows reference build and the multi-toggle phases did not fit this worker's budget"
 }

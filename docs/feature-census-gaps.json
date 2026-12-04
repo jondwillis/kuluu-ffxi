@@ -4637,7 +4637,7 @@
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 2026-12-03 (survey-962a) split from the paired idle and engaged part; no weapon skill was run with Weapon Effect ON and OFF in either client. Reachable on xi-trial with the relic-weapon-glow recipe and a mob in West Ronfaure (w97 found the reference could not target a Forest Hare: 'Unable to see'). | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md)",
+   "state": "open (undecided): survey-obdg2-w20 2026-12-04: Fast Blade on a held Funguar; reference with Fermion Sword draws a white winged blade glow through the action with Weapon Effect ON and none with OFF (action visuals otherwise equal); Excalibur shows no glow in either client; Kuluu Fermion Sword clip not run (docs/lock-bundle-obdg2-paired-observations-20261204-w20.json) | open: 2026-12-03 (survey-962a) split from the paired idle and engaged part; no weapon skill was run with Weapon Effect ON and OFF in either client. Reachable on xi-trial with the relic-weapon-glow recipe and a mob in West Ronfaure (w97 found the reference could not target a Forest Hare: 'Unable to see'). | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md)",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
@@ -11691,7 +11691,7 @@
    "owner_bead": "kuluu-next-f6s0.27.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w35 (9mxi leg J): Currencies 2 Escha Silt total 1000 paired and matched (reference route: numpad-, Status, Currencies 2). Earlier: partial 2026-12-04 survey-a0a0-w24 (9mxi leg I): Currencies 2 totals not run (no reference Status > Currencies key route found). Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
+   "state": "partial 2026-12-04 survey-a0a0-w24 (9mxi leg I): Currencies 2 totals not run (no reference Status > Currencies key route found; a Bead is not needed beyond the existing residual). Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
@@ -13490,7 +13490,7 @@
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w35 (9mxi leg J, docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json): reference Trade route works; single gold cup Trade 404 greeting and menu matched; second Trade 405 engraving text with the cup name differs (needs-fix kuluu-next-f6s0.27.19.1); same-type pair and mixed pair unpaired (reference trade window holds one item by this route). Earlier: partial 2026-12-04 survey-a0a0-w24 (docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): Kuluu npc_trade of two cups 303 starts event 404 with the plain greeting and nums [303,304,305]; the reference could not open a Trade window (kuluu-next-17g0). Unpaired. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
+   "state": "partial 2026-12-04 survey-a0a0-w24 (docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): Kuluu npc_trade of two cups 303 starts event 404 with the plain greeting and nums [303,304,305]; the reference could not open a Trade window (kuluu-next-17g0). Unpaired. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
    "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open.",
    "triage": {
@@ -22147,20 +22147,44 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Elvaan",
-   "basis": "split by survey-fish-w19 2026-12-04 after Mithra",
+   "basis": "survey-fish-w19 2026-12-04 split from the other-race gap",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-fish-w19)",
+   "reason": "Paired on Elvaan (sv7 pair, level 99): nobite, giveup, timeout matched; linebreak differs as on Tarutaru M (needs-fix, owner dwfc.2.5).",
+   "residual_of": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-04 survey-fish-w16",
+    "staging": "sv7 pair (chars 22/23, level 99); same staging as the open residual."
+   },
+   "scorecard_rows": [
+    "craft: Fishing: release delay after no-bite, give-up and timeout results (status 62), Elvaan",
+    "craft: Fishing: release delay after a line break (status 60), Elvaan"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing release delay: Mithra line break re-measure at low host load",
+   "basis": "split by survey-fish-w19 2026-12-04: Mithra line-break samples ran at host load 13-17 and read 5.0-12 s on the reference and 7.2-7.7 s on Kuluu",
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
    "state": "open",
-   "reason": "Tarutaru M is paired (Kuluu release delay stayed near 3.6 s on Hume M and Tarutaru M; the reference line break stayed near 5 s on both). Run the same four results on Galka, Mithra and Elvaan to see whether either client depends on race.",
-   "residual_of": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "reason": "Re-run 3 line breaks per client on Mithra at host load below 5. Galka, Tarutaru M and Elvaan at low load gave 5.0 s on the reference and 3.5-3.8 s on Kuluu; expect the same, which would make the Mithra row load-free.",
+   "residual_of": "Fishing release delay: no-bite, give-up, timeout and line break for Mithra",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-04 survey-fish-w16",
-    "staging": "sv3 pair, Selbina fixture; offline UPDATE char_look.race (3 Elvaan M, 7 Mithra, 8 Galka), rod equip row (inv slot 11 to equip slot 2), skill 48 row, bait 60; harness in artifacts/survey-fish-w16 (agent-socket timing on Kuluu, 40 ms state poll on the reference); about 20 casts per race for 3 of each result; restore by UPDATE from the before dump. A level 1 char (sv5 char 18) did not keep the rod equipped; use sv3. survey-fish-w19: sv3 was leased elsewhere; sv7 pair (chars 22/23) works, staging script artifacts/survey-fish-w19/stage.py. survey-fish-w19: sv3 was leased elsewhere; sv7 pair (chars 22/23) works, staging script artifacts/survey-fish-w19/stage.py."
+    "staging": "sv7 pair chars 22/23 set to race 7 (staging artifacts/survey-fish-w19/stage.py 7); run kkeys.py and refkeys.py plan eee when host_capacity.py shows load under 5."
    }
   },
   {
