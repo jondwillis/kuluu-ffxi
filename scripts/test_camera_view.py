@@ -130,6 +130,77 @@ class CameraView(unittest.TestCase):
         self.assertAlmostEqual(out["readback"]["yaw"], cv.wrap(-math.pi))
 
 
+class WheelReference(FakeReference):
+    """Adds a wheel that moves the logged eye standoff by -0.4 yalm per notch."""
+
+    def __init__(self, logfile, standoff=5.0):
+        self.standoff = standoff
+        super().__init__(logfile)
+
+    def log(self):
+        Path(self.logfile).write_text(f"1 0.03 0 0 0 {self.standoff} 1 0 0 0 0 1\n")
+
+    def handle(self, req):
+        if req["cmd"] == "lua":
+            code = req["args"]["code"]
+            m = re.search(r"local act = '(\w+)'", code)
+            if m.group(1) == "wheel":
+                notches = float(re.search(r"f32\[6\], f32\[7\] = 0, ([-\d.]+)", code).group(1))
+                self.standoff += -0.4 * notches
+                self.log()
+                return {"ok": True}
+        return super().handle(req)
+
+
+class DistanceTests(unittest.TestCase):
+    def test_wheel_template_is_sdl_only(self):
+        code = cv.pointer_code("wheel", 0, 3)
+        self.assertNotIn("@", code)
+        self.assertTrue(set(re.findall(r"ffi\.C\.(\w+)", code)) <= set(cv.SDL_SYMBOLS))
+
+    def test_motionlog_distance_is_horizontal_eye_to_player(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "m.log"
+            log.write_text("1 0.03 1 9 1 4 7 5 0 0 0 1\n")
+            self.assertAlmostEqual(cv.read_motionlog_distance(str(log)), 5.0)
+            self.assertIsNone(cv.read_motionlog_distance(str(Path(d) / "missing")))
+
+    def test_reference_distance_closes_the_loop_and_learns_the_gain(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = str(Path(d) / "m.log")
+            fake = WheelReference(log, standoff=5.5)
+            fake.log()
+            rep = cv.set_reference_distance(cv.Reference(fake.port), 3.5, log, sleep=lambda s: None)
+            self.assertTrue(rep["within_tolerance"], rep)
+            self.assertAlmostEqual(fake.standoff, 3.5, delta=cv.DIST_TOL)
+
+    def test_kuluu_distance_line_clamps_and_reads_back(self):
+        srv = socket.socket()
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(1)
+        got = []
+
+        def run():
+            c, _ = srv.accept()
+            f = c.makefile("rwb")
+            for line in f:
+                req = json.loads(line)
+                got.append(req)
+                if req.get("query") == "world_input":
+                    cam = got[0]["camera"]
+                    near = max(cv.DIST_MIN, min(cv.DIST_MAX, cam["distance"]))
+                    f.write((json.dumps({"camera": {"chase_pitch": cam["pitch"], "chase_yaw": cam["yaw"],
+                                                    "chase_distance": near}}) + "\n").encode())
+                    f.flush()
+                    return
+
+        threading.Thread(target=run, daemon=True).start()
+        out = cv.set_kuluu(srv.getsockname()[1], 0.0, 64, distance=9.0)
+        self.assertEqual(got[0]["camera"]["distance"], 9.0)
+        self.assertEqual(out["readback"]["distance"], cv.DIST_MAX)
+        self.assertTrue(out["clamped"])
+
+
 def wrapped(a):
     return cv.wrap(a)
 

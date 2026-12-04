@@ -13,16 +13,17 @@
 //!   {"key":"W","up":true}    release a held key
 //!   {"text":"abc123"}       type literal text; one character tap per frame
 //!   {"screenshot":"frame.png"} request an asynchronous capture of this app
+//!   {"capture_burst":{"dir":"/abs/dir","fps":30,"count":300}} harness burst: per-frame readbacks
+//!     (fps at most 240, count 1..=3600), PNGs encoded off the render thread, `dir/timestamps.json`
 //!   {"echo":"text"}         print one local echo line in the chat log, as `/echo text` does
-//!   {"echo":"text"}          print one local Echo line in the log, as `/echo text` does
 //!   {"close":true}           request normal primary-window closure
 //!   {"resize":[960,600]}     request integral logical dimensions, each 1..4096
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
 //!   {"query":"chat_sources"} read published Chat sources; queued read waits at most two seconds
 //!   {"query":"world_input"} read local target/mode and published pose through the same queue;
 //!     `camera` adds the chase rig and operator view rotation (null outside the game)
-//!   {"camera":{"pitch":0.2,"yaw":1.5}} set the chase rig angles in radians; either field alone is
-//!     accepted, pitch clamps to the chase range, and `world_input` camera reads both back
+//!   {"camera":{"pitch":0.2,"yaw":1.5,"distance":4.5}} set the chase rig angles (radians) and standoff
+//!     (yalms); any field alone, pitch and distance clamp to range, `world_input` camera reads back
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"motion":[12,-6]}        send a raw device delta independently of absolute cursor position
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
@@ -42,6 +43,7 @@
 
 mod camera_set;
 mod input_injection;
+mod resize;
 mod rumble;
 mod zone_lod;
 
@@ -177,6 +179,8 @@ pub enum KeyMsg {
     /// Scroll in lines, `y` positive away from the user.
     Wheel(Vec2),
     Screenshot(PathBuf),
+    /// Harness burst: per-frame readbacks encoded off the render thread.
+    CaptureBurst(super::screenshot::capture_burst::BurstRequest),
     /// Set the chase rig angles in radians; a missing field stays unchanged.
     Camera(CameraSet),
     Close,
@@ -239,23 +243,15 @@ impl KeyMsg {
         if v.get("camera").is_some() {
             return CameraSet::parse(line).map(Self::Camera);
         }
-        if let Some(size) = v.get("resize") {
-            // Bound accidental render allocations; resize cannot share a line with another operation.
-            const MAX_LOGICAL_SIZE: u64 = 4096;
+        if v.get("resize").is_some() {
+            return resize::parse(&v).map(Self::Resize);
+        }
+        if let Some(burst) = v.get("capture_burst") {
             if v.as_object()?.len() != 1 {
                 return None;
             }
-            let size = size.as_array()?;
-            if size.len() != 2 {
-                return None;
-            }
-            let width = size[0].as_u64()?;
-            let height = size[1].as_u64()?;
-            if !(1..=MAX_LOGICAL_SIZE).contains(&width) || !(1..=MAX_LOGICAL_SIZE).contains(&height)
-            {
-                return None;
-            }
-            return Some(Self::Resize(UVec2::new(width as u32, height as u32)));
+            return super::screenshot::capture_burst::BurstRequest::parse(burst)
+                .map(Self::CaptureBurst);
         }
         if let Some(path) = v.get("screenshot") {
             let path = path.as_str()?;
@@ -790,6 +786,7 @@ mod knob_query_tests {
 pub struct HostControlRequests<'w> {
     rumble: Option<ResMut<'w, rumble::Trace>>,
     captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,
+    bursts: Option<ResMut<'w, Messages<super::screenshot::capture_burst::BurstRequest>>>,
     closes: Option<ResMut<'w, Messages<bevy::window::WindowCloseRequested>>>,
     echoes: Option<ResMut<'w, Messages<kuluu_render::ToastEvent>>>,
     zone_lod: Option<Res<'w, kuluu_render::zone_lod_readout::ZoneLodReadout>>,
@@ -928,6 +925,11 @@ pub fn key_drive_system(
             KeyMsg::Screenshot(path) => {
                 if let Some(requests) = controls.captures.as_mut() {
                     requests.write(super::screenshot::ScreenshotRequest::keydrive(path));
+                }
+            }
+            KeyMsg::CaptureBurst(request) => {
+                if let Some(requests) = controls.bursts.as_mut() {
+                    requests.write(request);
                 }
             }
             KeyMsg::Close => {

@@ -6,6 +6,7 @@
 pub struct CameraSet {
     pitch: Option<f32>,
     yaw: Option<f32>,
+    distance: Option<f32>,
 }
 
 #[derive(serde::Deserialize)]
@@ -18,8 +19,8 @@ impl CameraSet {
     pub(super) fn parse(line: &str) -> Option<Self> {
         let set = serde_json::from_str::<CameraLine>(line.trim()).ok()?.camera;
         let finite = |v: Option<f32>| v.is_none_or(f32::is_finite);
-        ((set.pitch.is_some() || set.yaw.is_some()) && finite(set.pitch) && finite(set.yaw))
-            .then_some(set)
+        let any = set.pitch.is_some() || set.yaw.is_some() || set.distance.is_some();
+        (any && finite(set.pitch) && finite(set.yaw) && finite(set.distance)).then_some(set)
     }
 
     pub(super) fn apply(self, chase: &mut kuluu_render::ChaseCamera) {
@@ -29,6 +30,9 @@ impl CameraSet {
         }
         if let Some(yaw) = self.yaw {
             chase.yaw = yaw;
+        }
+        if let Some(distance) = self.distance {
+            chase.distance = distance.clamp(ChaseCamera::DIST_MIN, ChaseCamera::DIST_MAX);
         }
     }
 }
@@ -55,10 +59,35 @@ mod tests {
             r#"{"camera":{"pitch":"up"}}"#,
             r#"{"camera":{"pitch":1e40}}"#,
             r#"{"camera":{"roll":0.1}}"#,
+            r#"{"camera":{"distance":1e40}}"#,
+            r#"{"camera":{"distance":"far"}}"#,
             r#"{"camera":{"pitch":0.1},"key":"Enter"}"#,
         ] {
             assert!(set(bad).is_none(), "{bad} must be rejected");
         }
+    }
+
+    #[test]
+    fn camera_request_sets_and_clamps_distance() {
+        use kuluu_render::ChaseCamera;
+        let set = |line| match super::super::KeyMsg::from_json_line(line) {
+            Some(super::super::KeyMsg::Camera(set)) => Some(set),
+            _ => None,
+        };
+        let mut chase = ChaseCamera::default();
+        let (pitch, yaw) = (chase.pitch, chase.yaw);
+        set(r#"{"camera":{"distance":4.5}}"#)
+            .expect("distance alone")
+            .apply(&mut chase);
+        assert_eq!((chase.distance, chase.pitch, chase.yaw), (4.5, pitch, yaw));
+        set(r#"{"camera":{"distance":99}}"#)
+            .unwrap()
+            .apply(&mut chase);
+        assert_eq!(chase.distance, ChaseCamera::DIST_MAX);
+        set(r#"{"camera":{"distance":-1,"yaw":0.5}}"#)
+            .unwrap()
+            .apply(&mut chase);
+        assert_eq!((chase.distance, chase.yaw), (ChaseCamera::DIST_MIN, 0.5));
     }
 
     #[test]
@@ -69,18 +98,21 @@ mod tests {
         CameraSet {
             pitch: Some(9.0),
             yaw: None,
+            distance: None,
         }
         .apply(&mut chase);
         assert_eq!((chase.pitch, chase.yaw), (ChaseCamera::PITCH_MAX, yaw));
         CameraSet {
             pitch: Some(-9.0),
             yaw: Some(1.25),
+            distance: None,
         }
         .apply(&mut chase);
         assert_eq!((chase.pitch, chase.yaw), (ChaseCamera::PITCH_MIN, 1.25));
         CameraSet {
             pitch: Some(0.2),
             yaw: None,
+            distance: None,
         }
         .apply(&mut chase);
         assert_eq!((chase.pitch, chase.yaw), (0.2, 1.25));
