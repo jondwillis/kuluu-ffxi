@@ -17153,7 +17153,7 @@
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-03 survey-4ce9-w36 (docs/effects-la-theine-spray-paired-observations-20261203-w36.json): no identifiable spray in either client (rain, dark scene, alpha <= 0.28); frames cannot decide; needs per-generator particle counts (kuluu-next-dwfc.12). | Earlier: partial: survey-f8a8-w48 2026-12-02: wta4 base pose paired, no spray in either client at Vana 07:52; wta2 ledge shot unmatched (reference still loading); sway untested | Earlier: partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera. | 2026-12-03 survey-4ce9-w25 (docs/sgqb-spray-gate-research-20261203.md, 42b6e059): no time, weather, event or scheduler gate; only a 30-yalm camera cull. Shared-server reachable: start at !pos 379.45 51.86 294.24 102 139, camera within 25 yalms, 30 fps 10 s frame diff. Also compare density: the DAT holds effe/wata twice; the reference builds both, Kuluu drops exact duplicate generators. | 2026-12-03 survey-4ce9-w42: census harness live-check passed; sway still unmeasured because the frame of first_particle_local is unestablished",
+   "state": "partial: needs dropped 2026-12-04 (survey-stale-w15): kuluu-next-dwfc.12 is closed and the per-generator particle census answers in both clients, so the sway trial can run. | Earlier: partial: 2026-12-03 survey-4ce9-w36 (docs/effects-la-theine-spray-paired-observations-20261203-w36.json): no identifiable spray in either client (rain, dark scene, alpha <= 0.28); frames cannot decide; needs per-generator particle counts (kuluu-next-dwfc.12). | Earlier: partial: survey-f8a8-w48 2026-12-02: wta4 base pose paired, no spray in either client at Vana 07:52; wta2 ledge shot unmatched (reference still loading); sway untested | Earlier: partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera. | 2026-12-03 survey-4ce9-w25 (docs/sgqb-spray-gate-research-20261203.md, 42b6e059): no time, weather, event or scheduler gate; only a 30-yalm camera cull. Shared-server reachable: start at !pos 379.45 51.86 294.24 102 139, camera within 25 yalms, 30 fps 10 s frame diff. Also compare density: the DAT holds effe/wata twice; the reference builds both, Kuluu drops exact duplicate generators. | 2026-12-03 survey-4ce9-w42: census harness live-check passed; sway still unmeasured because the frame of first_particle_local is unestablished",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17162,8 +17162,7 @@
    },
    "scorecard_rows": [
     "world-render: La Theine wta4 base pose: no waterfall spray in either client"
-   ],
-   "needs": "kuluu-next-dwfc.12"
+   ]
   },
   {
    "family": "combat",
@@ -21780,8 +21779,7 @@
    "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
    "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
    "reason": "Open the Coordinator Moogle reward menu on both clients and record the selection.",
-   "state": "open: split survey-5ef9-w60 2026-12-03; not run in the w54 hold; stays with the seasonal-overlay lock bundle kuluu-next-57fz",
-   "needs": "kuluu-next-57fz"
+   "state": "open: needs dropped 2026-12-04 (survey-stale-w15): lock bundle kuluu-next-57fz is closed (all its fixture steps paired); the Coordinator overlay coordinator-moogle-talk-404 remains in scripts/synthetic-provider/registry.json, so a fresh lock hold can run this. | Earlier: split survey-5ef9-w60 2026-12-03; not run in the w54 hold"
   },
   {
    "family": "content",
@@ -21822,7 +21820,24 @@
    "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
    "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712",
    "reason": "Inject a 0x00E whose name is unreadable and a control with a readable name; compare the nameplate label on both clients.",
-   "state": "open: reproduced survey-a0a0-w10 2026-12-04 in Bastok Markets with the staged spawn fixture: reference 'NPC', Kuluu 'Turner'; scorecard row undecided, research in kuluu-next-ak76.1; name-flag variants not run (no variant fixtures). | Earlier: open: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold the turnclip actor shows 'NPC' in the reference and 'Turner' in Kuluu; the fixtures were re-rendered before commit 5556a053, so rerun with the staged fixtures",
+   "state": "scored 2026-12-04 (survey-stale-w15): the unreadable-name case was paired by survey-a0a0-w10 (reference 'NPC', Kuluu 'Turner'; row needs-fix, rule in docs/npc-0x00e-name-selection-research-20261204-w12.json); the name-flag variants and a readable-name control move to the residual gap. | Earlier: reproduced survey-a0a0-w10 2026-12-04 in Bastok Markets with the staged spawn fixture; | Earlier: open: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold the turnclip actor shows 'NPC' in the reference and 'Turner' in Kuluu; the fixtures were re-rendered before commit 5556a053, so rerun with the staged fixtures",
+   "scorecard_rows": [
+    "nameplate: Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t697 (survey-a0a0-w10, local lock server, synthetic provider turnclip-0x00e-spawn-2712)."
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-ak76.1",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "s2c 0x00E name variants: 0x01 marker at 0x34 renaming a static NPC, a readable-name control and a DAT-record NPC with a differing packet name",
+   "basis": "Residual of the 'NPC with an unreadable name on s2c 0x00E' gap after the unreadable-name case was paired (survey-a0a0-w10).",
+   "existing_row": null,
+   "residual_of": "nameplate: NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
+   "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712 variants (name marker byte, readable name, DAT-record id)",
+   "reason": "Inject 0x00E variants that change only the name bytes and marker, then compare the nameplate label on both clients against the research rule.",
+   "state": "open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
    "needs": "kuluu-next-ak76"
   },
   {
