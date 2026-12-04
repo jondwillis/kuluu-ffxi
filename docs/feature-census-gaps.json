@@ -2869,7 +2869,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 (survey-19ec-mu1): paired rerun at matched Enter pacing, cs 70 (twice), 22, 17, 33, 104; tracks, order, restore timing and last-dialog-to-restore match; event song fade shape differs (kuluu-next-zm81.30), 0x5D ramp differs (kuluu-next-4srj), Kuluu stuck hold not reproduced (kuluu-next-x9qz); cs 104 other time-of-day branch residual kuluu-next-zm81.31 (lock bundle kuluu-next-vw15); evidence docs/cutscene-music-paired-rerun-20261202.json | 2026-12-04 survey-vw15-w36: cs 104 other time of day not run: the pinned reference exposes no music state; needs the audio-instrumented reference root (xi-ref-audio) and the cs104 marks file, neither in this checkout/run.",
+   "state": "scored 2026-12-02 (survey-19ec-mu1): paired rerun at matched Enter pacing, cs 70 (twice), 22, 17, 33, 104; tracks, order, restore timing and last-dialog-to-restore match; event song fade shape differs (kuluu-next-zm81.30), 0x5D ramp differs (kuluu-next-4srj), Kuluu stuck hold not reproduced (kuluu-next-x9qz); cs 104 other time-of-day branch residual kuluu-next-zm81.31 (lock bundle kuluu-next-vw15); evidence docs/cutscene-music-paired-rerun-20261202.json | 2026-12-04 survey-vw15-w36: cs 104 other time of day not run: the pinned reference exposes no music state; needs the audio-instrumented reference root (xi-ref-audio) and the cs104 marks file, neither in this checkout/run. | 2026-12-04 survey-vw15-w54: cs 104 paired at Vana'diel 03:00, 09:00, 15:00 and 21:00 with xi-ref-audio: both clients 127 then 110, plain restore, no 0x5D ramp; the hour does not select the 0x5D branch (docs/lock-bundle-vw15-b3-paired-observations-20261204-w54.json).",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: event scripts with music opcodes exist; !cs plays a cutscene",
@@ -2886,10 +2886,10 @@
     "npc: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
     "npc: Event song onset and restore timing at matched dialog pacing: restore starts at the same point after the last dialog and the onset-to-restore span agrees (cs 70, cs 22, cs 17, cs 33)",
     "npc: Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
-    "npc: Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)"
+    "npc: Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)",
+    "npc: Lower Jeuno cs 104 music at the other time of day (0x5D fade branch)"
    ],
-   "observation_2026_12_02": "survey-e1c4-zi static docs/event-music-research-20261202.md: 8 slots, four writers, no client restore, one transition task; Beads zm81.24 (0x9A), .25 (B0/B1), .26 (0x060), trial .27.",
-   "residual": "kuluu-next-zm81.31"
+   "observation_2026_12_02": "survey-e1c4-zi static docs/event-music-research-20261202.md: 8 slots, four writers, no client restore, one transition task; Beads zm81.24 (0x9A), .25 (B0/B1), .26 (0x060), trial .27."
   },
   {
    "family": "audio",

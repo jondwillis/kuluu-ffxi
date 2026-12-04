@@ -1,0 +1,64 @@
+{
+ "schema": "kuluu.lock-bundle-vw15-b3-paired-observations/1",
+ "date": "2026-12-04",
+ "actor": "survey-vw15-w54",
+ "bundle": "kuluu-next-vw15",
+ "member": "kuluu-next-zm81.31",
+ "label": "synthetic provider (not LSB-produced behaviour); local server slot 1",
+ "identities": {
+  "host": "JonathaMini8044.lan; local server slot 1 (xi-local-1), ports 57441/57440/57011/57012; released",
+  "game": "30261102_0",
+  "reference": {
+   "root": "/Volumes/Kuluu/src/xi-ref-audio (pin 4cb22de plus silent-sound patches), --silent-audio, FFXI_SOUND_LOG=1, baseline profile, --accept-agreement",
+   "character": "Surveythrr (account sv3ref1114)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu sha256 83bc8196e4716fb2 (prefix)",
+   "repo_head": "6153f37f",
+   "menu_profile": "baseline",
+   "graphics_profile": "saved",
+   "audio": "--sound with private HOME audio.json master 0.0, RUST_LOG=info,audio=info,kuluu_session::event_dialog=debug",
+   "character": "Surveythrn (account sv3nat1114)"
+  },
+  "load": "host load 9.7 to 14 on 8 CPUs; both launches queued about 12 min at the capacity gate. Reference cutscene start lagged 8 s after the !cs send, so reference onset and restore times are not compared."
+ },
+ "method": "cs104.marks.jsonl and the survey-19ec-mu1 drv.py were absent on this host; recreated. !addtime N (reference only, absolute N from the unix clock) then !zone 244, !zone 245 on both, then !cs 104 sent to both within 0.01 s at the target Vana'diel time. Enter every 2.5 s on each client only while it shows a dialog (reference menu or status 4; Kuluu input_mode dialog). Kuluu clock read back with !time (T2 9:32 at the end of the run).",
+ "samples": [
+  {
+   "id": "T1b",
+   "vana_time_at_cs": "03:00",
+   "cs_wall": 1796421257.0,
+   "reference": "zone music 239, then 127 (file music127), then 110; the music buffer stops with one volume step to -10000, no volume series (no 0x5D ramp); restore opens music110 at full level",
+   "kuluu": "127 then 110; 0x5C set slot 0 and 1; restore at event end"
+  },
+  {
+   "id": "T2",
+   "vana_time_at_cs": "09:00",
+   "cs_wall": 1796420499.9,
+   "reference": "239, 127, 110, plain restore, no ramp",
+   "kuluu": "127, 110"
+  },
+  {
+   "id": "T3",
+   "vana_time_at_cs": "15:00",
+   "cs_wall": 1796420780.4,
+   "reference": "239, 127, 110, plain restore, no ramp",
+   "kuluu": "127, 110"
+  },
+  {
+   "id": "T4",
+   "vana_time_at_cs": "21:00",
+   "cs_wall": 1796421020.4,
+   "reference": "239, 127, 110, plain restore, no ramp",
+   "kuluu": "127, 110"
+  }
+ ],
+ "discarded": {
+  "T1 (03:00, first attempt)": "reference client had dropped to the login menus (ref state menus ok, netb, loby; title music file 034) when the cutscene was sent; sample discarded and redone as T1b (a fifth clock reset)."
+ },
+ "zone_music_note": "Lower Jeuno zone music was 239 (Starlight Celebration seasonal track, both clients) at all times; the event restores 110, not 239, in both clients.",
+ "result": "At 03:00, 09:00, 15:00 and 21:00 both clients run 127 then 110, restore plain, with no 0x5D ramp on the reference music buffer. The Vana'diel hour does not select the 0x5D fade branch. No adjacent samples differ, so the optional bisection was not run. What selects the 0x5D branch stays unknown.",
+ "timing": "Reference song change at +16 to +21 s and restore at +45 to +50 s from the !cs send; Kuluu +3 to +7 s and +31 to +34 s. The reference cutscene started 8 s late under host load, so the offsets are not compared (the 2026-12-02 row holds the span comparison).",
+ "scorecard_row": "npc: Lower Jeuno cs 104 music at the other time of day (0x5D fade branch)",
+ "evidence_paths": "artifacts/vw15-w54/ (git-ignored): ref.log, kuluu.log, drv-T*.log, sample-T*.out, summ.py"
+}

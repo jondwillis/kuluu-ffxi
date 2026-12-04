@@ -1599,6 +1599,15 @@
   },
   {
    "family": "npc",
+   "scenario": "Lower Jeuno cs 104 music at the other time of day (0x5D fade branch)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.31",
+   "evidence": "docs/lock-bundle-vw15-b3-paired-observations-20261204-w54.json; ref 4cb22de (+silent-sound patches, xi-ref-audio) game 30261102_0 baseline null sink, FFXI_SOUND_LOG=1; Kuluu repo 6153f37f --sound master 0.0 saved profile; local server slot 1 (synthetic provider), Surveythrr/Surveythrn, 2026-12-04, survey-vw15-w54; artifacts/vw15-w54/",
+   "reason": "At Vana'diel 03:00, 09:00, 15:00 and 21:00 (!addtime, zone hop, !cs 104 on both) the reference plays 127 then 110 and restores plain with no volume ramp on the music buffer; Kuluu sets 127 then 110 the same way. The Vana'diel hour does not select the 0x5D fade branch, so what selects it stays unknown. Onset and restore times are not compared: the reference cutscene started 8 s late under host load. A first 03:00 sample was discarded (reference client had dropped to the login menus) and redone.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
    "scenario": "/logout and /attack typed during an open NPC event print message 67 and keep the event open",
    "status": "different",
    "bead": "kuluu-next-yxn4.64",
