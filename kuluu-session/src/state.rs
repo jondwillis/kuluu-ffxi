@@ -5332,6 +5332,22 @@ pub enum AgentCommand {
         id: Option<String>,
     },
 
+    /// Record or read the per-actor motion playback trace, as one
+    /// `{"type":"motion_trace",...}` line. `start` clears the buffer and records
+    /// one sample per frame for the server ids in `ids`, or every actor.
+    /// `read` drains the buffer unless `keep`. `clock` returns only the host
+    /// clock. Read-only harness query, intercepted by the socket decoder
+    /// (`crate::motion_trace::MotionTraceReply`).
+    MotionTrace {
+        op: crate::motion_trace::MotionTraceOp,
+        #[serde(default)]
+        ids: Option<Vec<u32>>,
+        #[serde(default)]
+        capacity: Option<usize>,
+        #[serde(default)]
+        keep: bool,
+    },
+
     /// Queue hex-encoded server-to-client map subpackets, headers included,
     /// for the next received datagram. Verification only: the session rejects
     /// it unless `KULUU_INBOUND_INJECTION=1` (see [`crate::inbound_injection`]).

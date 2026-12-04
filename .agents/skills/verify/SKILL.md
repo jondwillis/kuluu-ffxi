@@ -36,6 +36,12 @@ Run `python3 scripts/reference_particle_census.py --port PORT --id wata` for the
 Both are read-only. Compare `live_particles` per id, and expect the reference to count each duplicated DAT copy.
 Not yet checked live in either client (kuluu-next-dwfc.12).
 
+For per-actor motion playback (clip, frame, completed loops, loop limit, clip mode), use `scripts/motion_trace.py`.
+- Kuluu: `motion_trace.py kuluu --socket PATH start --ids SID`, run the trial, then `read --out k.json` and `stop`.
+- Reference: `motion_trace.py reference --port P install --ids SID` (0 is the player), then `read --out r.json` and `remove`.
+- Both files share one shape. `t_mono` matches `burst_capture.py` stamps. `transitions` lists start, loop, finish and end per layer.
+- Both are read-only. The reference offsets come from static reading only; the first paired run checks them (kuluu-next-4kep).
+
 For controller output, send `{"query":"rumble"}` on the persistent key-drive connection.
 Each event contains monotonic `time_ms`, `gamepad`, `kind`, `strong`, `weak`, and `duration_ms`.
 The buffer retains the last 256 Bevy motor requests. Disconnecting or resetting clears it.

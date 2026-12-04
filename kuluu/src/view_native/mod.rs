@@ -28,6 +28,7 @@ pub mod exit_watchdog;
 pub mod fishing;
 pub mod frame_capture;
 mod particle_census;
+mod motion_trace;
 mod gamepad_input;
 mod menu_right_click;
 mod grounding;

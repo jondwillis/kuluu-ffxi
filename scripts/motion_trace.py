@@ -1,0 +1,485 @@
+#!/usr/bin/env python3
+"""Per-actor motion playback trace from an owned reference or an owned Kuluu (kuluu-next-4kep).
+
+Both sources write one JSON shape. Each sample has `t_mono` on the time.monotonic() clock,
+the clock of scripts/burst_capture.py frame stamps. Each layer row has the clip, its motion id
+(the clip with a final `?`), frame, extent, phase, completed loops, loop limit, finished flag,
+and clip mode. `transitions` lists start, loop, finish and end events per layer.
+
+  motion_trace.py reference --port P install [--ids 0,17203367] [--max 2048]
+  motion_trace.py reference --port P read [--clear] [--out trace.json]
+  motion_trace.py reference --port P remove
+  motion_trace.py kuluu --socket /tmp/kuluu-a.sock start [--ids 17203367] [--capacity 4096]
+  motion_trace.py kuluu --socket /tmp/kuluu-a.sock read [--keep] [--out trace.json]
+  motion_trace.py kuluu --socket /tmp/kuluu-a.sock stop
+
+Reference: `install` checks the recorded code bytes, then adds a read-only `frame` listener that
+samples the actors in `--ids` (server ids; 0 is the player) every frame into a ring. It reads only
+xi.memory and xi.game. Guest offsets live in PINS, keyed by the reference commit and game build.
+Kuluu: the agent socket `motion_trace` command records one sample per frame in the window host.
+"""
+import argparse
+import json
+import socket
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from reference_packet_tap import Control, clock_offset  # noqa: E402
+from reference_readback import ReadbackError, guard, read_stamp_commit  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+TAP = "kuluu_motion_trace"
+DEFAULT_MAX = 2048
+MAX_SAMPLES = 8192
+
+# Static reading of the November recompilation (kuluu-next-4kep), not yet read from a running reference.
+# Actor + 0x6B8 holds the skeleton object (live: docs/skeletal-actor-stacked-scale-observations.json).
+# The skeleton keeps one motion list per slot; the slot is the clip name's final digit. Each list node
+# is one playing clip. Its update (VA 0x1001A8E0) advances the frame by delta * speed * 0.5 * rate.
+# At the extent (clip frame count, or the end override when positive) a positive loop count
+# decrements; reaching 0 stores -1 and holds the frame. A count of 0 or less wraps without a limit.
+# The signature words match the pin's unpacked FFXiMain.dll (sha256 9ffe724c...5143869).
+PINS = {
+    ("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0"): {
+        "skeleton": 0x6B8,
+        "slot_base": 0x24,
+        "slot_stride": 0x14,
+        "slots": 7,
+        "list_head": 4,
+        "node_next": 4,
+        "node_active": 8,  # byte
+        "node_speed": 0x14,  # float
+        "node_frame": 0x24,  # float, starts at the start frame
+        "node_rate": 0x28,  # float, 0 after the last loop
+        "node_loops": 0x2C,  # int: loops left; 0 has no limit; -1 is finished
+        "node_name": 0x30,  # four-character clip name
+        "node_clip": 0x34,  # resource handle; the handle holds the clip node
+        "node_end": 0x38,  # float end override, used when positive
+        "clip_frames": 0x34,  # int16 frame count in the clip node
+        "max_nodes": 8,
+        # Code bytes that must match before install: address, two little-endian words.
+        "signatures": (
+            (0x1001A8E7, 0x8D34468B, 0xC085347E),  # node update reads the clip handle at +0x34
+            (0x1001A9CE, 0x852C468B, 0x48607EC0),  # loop countdown at +0x2C
+            (0x1001ADBE, 0x244CBE0F, 0x2C4E8920),  # loop count store at +0x2C
+            (0x1002B5A0, 0xC344418D, 0x90909090),  # skeleton accessor: +0x44
+            (0x100CD92B, 0x06748E8D, 0x5C890000),  # actor sub-object at +0x674
+            (0x100CD699, 0xE824C183, 0xFFF4D03F),  # slot base +0x24
+            (0x1001A6B5, 0x51B6048D, 0x830C8D52),  # slot stride 0x14
+            (0x1001B1A0, 0x8504418B, 0x8B0D74C0),  # list head at +4
+            (0x1001A912, 0x3448BF0F, 0x0C244C89),  # clip frame count int16 at +0x34
+        ),
+    },
+}
+
+SIGNATURES = """
+local m = xi.memory
+local out = {}
+for i, a in ipairs({ @SIG_ADDRS@ }) do
+  out[i] = { m.read_uint32(a), m.read_uint32(a + 4) }
+end
+return { sig = out }
+"""
+
+INSTALL = """
+local T = rawget(_G, '@TAP@')
+if T and T.remove then T.remove() end
+local m, g = xi.memory, xi.game
+T = { ring = {}, n = 0, frame = 0, errors = 0, max = @MAX@, ids = { @IDS@ }, first = {} }
+_G.@TAP@ = T
+local function name4(addr)
+  local b = m.read_bytes(addr, 4)
+  if b == nil then return '' end
+  return (string.gsub(b, '[^%w]', '_'))
+end
+local function f4(v)
+  return string.format('%.4f', v or 0)
+end
+local function layers(sid, actor)
+  local skel = m.read_uint32(actor + @SKELETON@)
+  local rows = {}
+  if skel == nil or skel == 0 then return rows end
+  for slot = 0, @SLOTS@ - 1 do
+    local node = m.read_uint32(skel + @SLOT_BASE@ + slot * @SLOT_STRIDE@ + @LIST_HEAD@)
+    local depth = 0
+    while node ~= nil and node ~= 0 and depth < @MAX_NODES@ do
+      local clip = name4(node + @NODE_NAME@)
+      local handle = m.read_uint32(node + @NODE_CLIP@)
+      local res = 0
+      if handle ~= nil and handle ~= 0 then res = m.read_uint32(handle) or 0 end
+      local frames = 0
+      if res ~= 0 then frames = m.read_int16(res + @CLIP_FRAMES@) or 0 end
+      local left = m.read_int32(node + @NODE_LOOPS@)
+      local frame = m.read_float(node + @NODE_FRAME@)
+      local key = string.format('%d:%d:%s', sid, node, clip)
+      local first = T.first[key]
+      if first == nil or left > first.loops then
+        first = { loops = left, frame = f4(frame), sample = T.n + 1 }
+        T.first[key] = first
+      end
+      rows[#rows + 1] = { slot = slot, depth = depth, node = node, clip = clip,
+        active = m.read_uint8(node + @NODE_ACTIVE@), frame = f4(frame),
+        rate = f4(m.read_float(node + @NODE_RATE@)), speed = f4(m.read_float(node + @NODE_SPEED@)),
+        end_override = f4(m.read_float(node + @NODE_END@)), frames = frames,
+        loops_left = left, loops_start = first.loops, first_frame = first.frame,
+        first_sample = first.sample }
+      depth = depth + 1
+      node = m.read_uint32(node + @NODE_NEXT@)
+    end
+  end
+  return rows
+end
+local function sample()
+  local actors = {}
+  for _, want in ipairs(T.ids) do
+    local idx
+    if want == 0 then idx = g.player_index() else idx = g.entity_by_server_id(want) end
+    if idx ~= nil then
+      local sid = g.entity(idx, 'ServerId')
+      local actor = g.entity(idx, 'ActorPointer')
+      if sid ~= nil and actor ~= nil and actor ~= 0 then
+        actors[#actors + 1] = { id = sid, layers = layers(sid, actor) }
+      end
+    end
+  end
+  return actors
+end
+T.h = xi.events.on('frame', function()
+  T.frame = T.frame + 1
+  local ok, actors = pcall(sample)
+  if not ok then
+    T.errors = T.errors + 1
+    T.last_error = tostring(actors)
+    return
+  end
+  T.n = T.n + 1
+  T.ring[#T.ring + 1] = { t = string.format('%.6f', xi.clock()), frame = T.frame, actors = actors }
+  if #T.ring > T.max then table.remove(T.ring, 1) end
+end, '@TAP@.frame')
+T.remove = function()
+  pcall(xi.events.off, 'frame', '@TAP@.frame')
+  _G.@TAP@ = nil
+end
+return { installed = true, clock = string.format('%.6f', xi.clock()) }
+"""
+
+READ = """
+local T = rawget(_G, '@TAP@')
+if not T then return { installed = false } end
+local out = { installed = true, clock = string.format('%.6f', xi.clock()), frame = T.frame,
+  total = T.n, errors = T.errors, last_error = T.last_error, samples = T.ring }
+if @CLEAR@ then T.ring = {} end
+return out
+"""
+
+REMOVE = "local T = rawget(_G, '@TAP@') if T then T.remove() end return { removed = T ~= nil }"
+
+
+def lookup_pin(commit, game):
+    pin = PINS.get((commit, game))
+    if pin is None:
+        known = ", ".join(f"{c[:7]}/{g}" for c, g in PINS)
+        raise ReadbackError(f"no address table for reference {commit[:7]} game {game}; known: {known}")
+    return pin
+
+
+def substitute(template, subs):
+    for key, value in subs.items():
+        template = template.replace(key, value)
+    return guard(template)
+
+
+def signature_code(pin):
+    return substitute(SIGNATURES, {"@SIG_ADDRS@": ", ".join(str(a) for a, _, _ in pin["signatures"])})
+
+
+def install_code(pin, ids, max_samples=DEFAULT_MAX):
+    if not ids:
+        raise ReadbackError("name at least one server id; 0 is the player")
+    for i in ids:
+        if not isinstance(i, int) or not 0 <= i < 1 << 32:
+            raise ReadbackError(f"server id out of range: {i!r}")
+    if not 1 <= max_samples <= MAX_SAMPLES:
+        raise ReadbackError(f"--max must be 1 to {MAX_SAMPLES}")
+    subs = {
+        "@TAP@": TAP,
+        "@MAX@": str(max_samples),
+        "@IDS@": ", ".join(str(i) for i in ids),
+        "@SKELETON@": str(pin["skeleton"]),
+        "@SLOTS@": str(pin["slots"]),
+        "@SLOT_BASE@": str(pin["slot_base"]),
+        "@SLOT_STRIDE@": str(pin["slot_stride"]),
+        "@LIST_HEAD@": str(pin["list_head"]),
+        "@MAX_NODES@": str(pin["max_nodes"]),
+        "@NODE_NAME@": str(pin["node_name"]),
+        "@NODE_CLIP@": str(pin["node_clip"]),
+        "@CLIP_FRAMES@": str(pin["clip_frames"]),
+        "@NODE_LOOPS@": str(pin["node_loops"]),
+        "@NODE_FRAME@": str(pin["node_frame"]),
+        "@NODE_ACTIVE@": str(pin["node_active"]),
+        "@NODE_RATE@": str(pin["node_rate"]),
+        "@NODE_SPEED@": str(pin["node_speed"]),
+        "@NODE_END@": str(pin["node_end"]),
+        "@NODE_NEXT@": str(pin["node_next"]),
+    }
+    return substitute(INSTALL, subs)
+
+
+def check_signatures(pin, sig):
+    # An empty Lua table can arrive as a JSON object.
+    got = [sig[k] for k in sorted(sig, key=int)] if isinstance(sig, dict) else list(sig)
+    if len(got) != len(pin["signatures"]):
+        raise ReadbackError(f"expected {len(pin['signatures'])} code signatures, got {len(got)}")
+    for (addr, w0, w1), words in zip(pin["signatures"], got):
+        have = [int(x) & 0xFFFFFFFF for x in words]
+        if have != [w0, w1]:
+            raise ReadbackError(
+                f"code signature mismatch at {addr:#x}: got {have[0]:#x} {have[1]:#x}; "
+                "this is not the recorded build"
+            )
+
+
+def as_list(value):
+    if isinstance(value, dict):
+        return [value[k] for k in sorted(value, key=int)]
+    return list(value or [])
+
+
+def motion_id(clip):
+    return clip[:3] + "?" if len(clip) == 4 else clip
+
+
+def phase(frame, extent):
+    return frame / extent if extent > 0 else None
+
+
+def reference_clip_mode(end_override, frames, first_frame, seen_at_start):
+    """Half-clip modes as the end override and first frame show them; inferred, not verified live."""
+    half = (frames + 1) * 0.5
+    if end_override > 0:
+        return "first_half" if abs(end_override - (half - 1)) < 0.01 else "custom_end"
+    if frames > 0 and first_frame >= half - 0.01:
+        return "unknown" if seen_at_start else "second_half"
+    return "whole"
+
+
+def normalize_reference(doc, offset):
+    """Return common samples from a reference ring. `offset` is xi_clock - time.monotonic()."""
+    samples, wraps, last = [], {}, {}
+    for raw in as_list(doc.get("samples")):
+        actors = []
+        for actor in as_list(raw.get("actors")):
+            layers = []
+            for row in as_list(actor.get("layers")):
+                key = (actor["id"], row["node"], row["clip"])
+                frame, end = float(row["frame"]), float(row["end_override"])
+                frames, left, start = int(row["frames"]), int(row["loops_left"]), int(row["loops_start"])
+                if key in last and frame < last[key] - 1e-3 and left >= 0:
+                    wraps[key] = wraps.get(key, 0) + 1
+                last[key] = frame
+                extent = end if end > 0 else float(frames)
+                if start > 0:
+                    limit, done = start, start if left < 0 else start - left
+                elif start == 0:
+                    limit, done = None, wraps.get(key, 0)
+                else:
+                    limit, done = None, None
+                layers.append({
+                    "slot": row["slot"], "depth": row["depth"], "clip": row["clip"],
+                    "motion_id": motion_id(row["clip"]), "frame": frame, "extent": extent,
+                    "phase": phase(frame, extent), "loops_completed": done, "loop_limit": limit,
+                    "finished": left < 0,
+                    # Sample 1 is the first after install: a node seen there may have started earlier.
+                    "clip_mode": reference_clip_mode(end, frames, float(row["first_frame"]),
+                                                     int(row["first_sample"]) == 1),
+                    "rate": float(row["rate"]), "speed": float(row["speed"]), "node": row["node"],
+                })
+            slots = [l["slot"] for l in layers]
+            for l in layers:
+                l["blending"] = slots.count(l["slot"]) > 1
+            actors.append({"id": actor["id"], "stage": None, "layers": layers})
+        samples.append({"t_mono": float(raw["t"]) - offset, "frame": int(raw["frame"]), "actors": actors})
+    return samples
+
+
+def normalize_kuluu(doc, offset):
+    """Return common samples from a Kuluu reply. `offset` is host_s - time.monotonic()."""
+    samples = []
+    for raw in doc.get("samples", []):
+        actors = []
+        for actor in raw.get("actors", []):
+            layers = []
+            for row in actor.get("layers", []):
+                layers.append({
+                    "slot": row["slot"], "depth": 0, "clip": row["clip"], "motion_id": motion_id(row["clip"]),
+                    "frame": row["frame"], "extent": row["extent"], "phase": phase(row["frame"], row["extent"]),
+                    "loops_completed": row["loops_completed"], "loop_limit": row["loop_limit"],
+                    "finished": row["finished"], "blending": row["blending"],
+                    # Kuluu plays whole clips; a custom extent is the only range it can hold.
+                    "clip_mode": "custom_end" if row["custom_extent"] else "whole",
+                })
+            actors.append({"id": actor["id"], "stage": actor.get("stage"), "layers": layers})
+        samples.append({"t_mono": raw["host_s"] - offset, "frame": raw["frame"], "actors": actors})
+    return samples
+
+
+def transitions(samples):
+    """Start, loop, finish and end events per (actor, slot, depth, clip)."""
+    events, live = [], {}
+    for s in samples:
+        seen = set()
+        for actor in s["actors"]:
+            for l in actor["layers"]:
+                key = (actor["id"], l["slot"], l.get("node", l["depth"]), l["clip"])
+                seen.add(key)
+                base = {"t_mono": s["t_mono"], "frame": s["frame"], "id": actor["id"], "slot": l["slot"],
+                        "clip": l["clip"], "loops_completed": l["loops_completed"]}
+                prev = live.get(key)
+                if prev is None:
+                    events.append(dict(base, event="start", clip_mode=l["clip_mode"], loop_limit=l["loop_limit"]))
+                elif (l["loops_completed"] or 0) > (prev["loops_completed"] or 0):
+                    events.append(dict(base, event="loop"))
+                if l["finished"] and not (prev or {}).get("finished"):
+                    events.append(dict(base, event="finish"))
+                live[key] = l
+        for key in [k for k in live if k not in seen]:
+            gone = live.pop(key)
+            events.append({"t_mono": s["t_mono"], "frame": s["frame"], "id": key[0], "slot": key[1],
+                           "clip": key[3], "loops_completed": gone["loops_completed"], "event": "end"})
+    return events
+
+
+def trace_document(client, identity, offset, err, samples, extra=None):
+    doc = {"type": "motion_trace", "client": client, "identity": identity,
+           "clock_offset": {"client_minus_monotonic_s": offset, "error_s": err},
+           "samples": samples, "transitions": transitions(samples)}
+    doc.update(extra or {})
+    return doc
+
+
+class KuluuSocket:
+    def __init__(self, path, timeout=10.0):
+        self.sock = socket.socket(socket.AF_UNIX)
+        self.sock.settimeout(timeout)
+        self.sock.connect(path)
+        self.buf = b""
+
+    def call(self, **cmd):
+        """Send one motion_trace command; return its reply. Other event lines are skipped."""
+        self.sock.sendall((json.dumps({"cmd": "motion_trace", **cmd}) + "\n").encode())
+        while True:
+            while b"\n" in self.buf:
+                line, self.buf = self.buf.split(b"\n", 1)
+                if not line.strip():
+                    continue
+                msg = json.loads(line)
+                if msg.get("type") == "motion_trace":
+                    return msg
+                if msg.get("type") == "error" and "motion_trace" in str(msg.get("message", "")):
+                    raise RuntimeError(msg["message"])
+            data = self.sock.recv(1 << 20)
+            if not data:
+                raise ConnectionError("agent socket closed")
+            self.buf += data
+
+
+def kuluu_clock_offset(ks, rounds=9):
+    """Return (offset, error): host_s - time.monotonic(), from the tightest round trip."""
+    best = None
+    for _ in range(rounds):
+        a = time.monotonic()
+        c = ks.call(op="clock")["host_s"]
+        b = time.monotonic()
+        if best is None or b - a < best[1]:
+            best = (c - (a + b) / 2, (b - a) / 2)
+    return best
+
+
+def write_out(doc, out):
+    text = json.dumps(doc, indent=1)
+    if out:
+        Path(out).write_text(text + "\n")
+        print(f"{len(doc['samples'])} samples, {len(doc['transitions'])} transitions -> {out}")
+    else:
+        print(text)
+
+
+def parse_ids(text):
+    return [int(x, 0) for x in text.split(",") if x.strip()]
+
+
+def run_reference(args):
+    commit = read_stamp_commit(args.reference_root)
+    pin = lookup_pin(commit, args.game_build)
+    identity = {"reference": commit, "game": args.game_build}
+    ctl = Control(args.port)
+    if args.op == "install":
+        code = install_code(pin, parse_ids(args.ids), args.max)
+        res = ctl.lua(signature_code(pin))
+        check_signatures(pin, (json.loads(res) if isinstance(res, str) else res)["sig"])
+        print(json.dumps(ctl.lua(code)))
+    elif args.op == "read":
+        offset, err = clock_offset(ctl)
+        raw = ctl.lua(guard(READ.replace("@TAP@", TAP).replace("@CLEAR@", "true" if args.clear else "false")))
+        if not raw.get("installed"):
+            raise ReadbackError("no motion trace is installed; run install first")
+        extra = {"total": raw.get("total"), "errors": raw.get("errors"), "last_error": raw.get("last_error")}
+        write_out(trace_document("reference", identity, offset, err, normalize_reference(raw, offset), extra),
+                  args.out)
+    else:
+        print(json.dumps(ctl.lua(REMOVE.replace("@TAP@", TAP))))
+
+
+def run_kuluu(args):
+    ks = KuluuSocket(args.socket)
+    if args.op == "start":
+        ids = parse_ids(args.ids) or None
+        print(json.dumps(ks.call(op="start", ids=ids, capacity=args.capacity)))
+    elif args.op == "read":
+        offset, err = kuluu_clock_offset(ks)
+        raw = ks.call(op="read", keep=args.keep)
+        extra = {"dropped": raw.get("dropped"), "active": raw.get("active")}
+        write_out(trace_document("kuluu", {"socket": args.socket}, offset, err, normalize_kuluu(raw, offset), extra),
+                  args.out)
+    else:
+        print(json.dumps(ks.call(op="stop")))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="client", required=True)
+    ref = sub.add_parser("reference")
+    ref.add_argument("--port", type=int, required=True, help="control port of a reference you own")
+    ref.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ref.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
+    rops = ref.add_subparsers(dest="op", required=True)
+    p = rops.add_parser("install")
+    p.add_argument("--ids", default="0", help="comma list of server ids; 0 is the player")
+    p.add_argument("--max", type=int, default=DEFAULT_MAX, help="ring size in samples")
+    p = rops.add_parser("read")
+    p.add_argument("--clear", action="store_true")
+    p.add_argument("--out")
+    rops.add_parser("remove")
+    kul = sub.add_parser("kuluu")
+    kul.add_argument("--socket", required=True, help="Kuluu FFXI_AGENT_LISTEN Unix socket path you own")
+    kops = kul.add_subparsers(dest="op", required=True)
+    p = kops.add_parser("start")
+    p.add_argument("--ids", default="", help="comma list of server ids (default: every actor)")
+    p.add_argument("--capacity", type=int)
+    p = kops.add_parser("read")
+    p.add_argument("--keep", action="store_true", help="leave the samples in the buffer")
+    p.add_argument("--out")
+    kops.add_parser("stop")
+    args = ap.parse_args(argv)
+    try:
+        (run_reference if args.client == "reference" else run_kuluu)(args)
+    except (ReadbackError, OSError, KeyError, ValueError, RuntimeError) as err:
+        print(f"motion_trace: {err}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

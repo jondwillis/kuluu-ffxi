@@ -2928,6 +2928,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::DebugHeights { .. } => (),
         AgentCommand::Screenshot { .. } => (),
         AgentCommand::ParticleCensus { .. } => (),
+        AgentCommand::MotionTrace { .. } => (),
         AgentCommand::InjectInbound { .. } => (),
         AgentCommand::Chat { .. } => (),
         AgentCommand::Tell { .. } => (),

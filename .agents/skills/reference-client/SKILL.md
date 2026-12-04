@@ -314,6 +314,14 @@ Each row gives `nodes`, `clones`, `running`, `instances` (running or with elemen
 The script's `PINS` table holds the offsets and their provenance. The Kuluu counterpart is the agent socket `particle_census` command.
 The census is not yet checked live (kuluu-next-dwfc.12).
 
+### Motion playback per actor
+
+`python3 scripts/motion_trace.py reference --port PORT install --ids SID` checks code signatures, then adds a read-only `frame` listener.
+Each frame it walks the actor's skeleton motion lists and records clip, frame, loops left, rate, and end override per node.
+`read --out FILE` converts the ring to the shared trace shape; `remove` drops the listener.
+The script's `PINS` table holds the offsets and their static provenance. The Kuluu counterpart is the agent socket `motion_trace` command.
+Not yet checked live (kuluu-next-4kep).
+
 ### Chat line and picker input
 
 `keys` and `key` inject DirectInput state only. The chat line reads characters as WM_CHAR and Tab or Backspace as WM_KEYDOWN.
