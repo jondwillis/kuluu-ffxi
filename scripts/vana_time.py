@@ -213,22 +213,33 @@ def _cmd_now(args):
 
 
 def _cmd_to(args):
-    hour, minute = (int(part) for part in args.at.split(':'))
+    try:
+        hour, minute = (int(part) for part in args.at.split(':'))
+    except ValueError:
+        sys.exit('--at needs HH:MM')
+    if not (0 <= hour < 24 and 0 <= minute < 60):
+        sys.exit('--at needs HH:MM inside one day')
     preds = [lambda v: True]
     if args.weekday:
         wanted = [name.lower() for name in WEEKDAYS].index(args.weekday.lower())
         preds.append(lambda v: v.weekday == wanted)
     if args.moon:
-        low, high = (int(part) for part in args.moon.split('-'))
+        try:
+            low, high = (int(part) for part in args.moon.split('-'))
+        except ValueError:
+            sys.exit('--moon needs LOW-HIGH percent, for example 0-5')
         preds.append(lambda v: low <= v.moon_phase <= high)
     if len(preds) == 1:
         seconds = offset_to_vana_minute(args.unix, hour * 60 + minute, args.lead_vmin)
     else:
         lead = args.lead_vmin * 60
         seconds = offset_to_next(args.unix, lambda v: all(p(v) for p in preds), hour, minute)
-        seconds = None if seconds is None else max(0, seconds - round(lead / SPEED))
+        if seconds is not None:
+            seconds -= round(lead / SPEED)
     if seconds is None:
         sys.exit('no matching day inside 170 Vana\'diel days')
+    if seconds < 0:
+        sys.exit('--lead-vmin is longer than the time until the target; use a smaller lead')
     _emit(args, seconds, f'lands {args.lead_vmin} Vana\'diel minutes before {args.at}')
 
 
@@ -245,6 +256,8 @@ def _cmd_chocobo(args):
 
 def _cmd_ferry(args):
     start = FERRY_ROUTES[args.route]
+    if not 0 <= args.leg < len(start):
+        sys.exit(f'leg must be 0 to {len(start) - 1} for {args.route}')
     end, action = start[args.leg]
     seconds = offset_to_vana_minute(args.unix, end, args.lead_vmin)
     _emit(args, seconds, f'leg {args.leg} ({"depart" if action else "arrive"}) ends {end // 60:02d}:{end % 60:02d}')
@@ -252,8 +265,8 @@ def _cmd_ferry(args):
 
 def _cmd_reset(args):
     reset = jst_next_midnight if args.kind == 'daily' else jst_next_weekly_reset
-    seconds = reset(args.unix) - args.lead - args.unix
-    _emit(args, max(0, seconds), f'{args.kind} JST reset in {args.lead} s after the clock lands')
+    seconds = reset(args.unix + args.lead) - args.lead - args.unix
+    _emit(args, seconds, f'{args.kind} JST reset in {args.lead} s after the clock lands')
 
 
 def build_parser():
@@ -284,6 +297,8 @@ def build_parser():
     reset.add_argument('kind', choices=['daily', 'weekly'])
     reset.add_argument('--lead', type=int, default=60, help='earth seconds before the reset')
     reset.set_defaults(run=_cmd_reset)
+    for sub_parser in sub.choices.values():
+        sub_parser.add_argument('--unix', type=float, default=argparse.SUPPRESS, help='same as the global --unix')
     return parser
 
 

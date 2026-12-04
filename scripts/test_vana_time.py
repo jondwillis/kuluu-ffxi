@@ -2,6 +2,8 @@ import io
 import json
 import os
 import sys
+import contextlib
+import io
 import unittest
 from contextlib import redirect_stdout
 
@@ -134,6 +136,27 @@ class GmLineTests(unittest.TestCase):
         data = json.loads(out.getvalue())
         self.assertEqual(data['gm_lines'][0], f'!addtime {data["addtime_seconds"]}')
         self.assertIn('local', data['rule'])
+
+
+class CliInputTests(unittest.TestCase):
+    def run_cli(self, *argv):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            vt.main(list(argv))
+        return out.getvalue()
+
+    def test_bad_input_exits_with_message(self):
+        for argv in (['to', '--at', '12'], ['to', '--at', '12:00', '--moon', '5'], ['ferry', 'silver_sea', '9'], ['ferry', 'silver_sea', '-1']):
+            with self.assertRaises(SystemExit):
+                self.run_cli('--unix', '1800000000', *argv)
+
+    def test_unix_after_subcommand(self):
+        self.assertEqual(self.run_cli('reset', 'daily', '--unix', '1800000000'), self.run_cli('--unix', '1800000000', 'reset', 'daily'))
+
+    def test_reset_lead_rolls_forward(self):
+        base = vt.jst_next_midnight(1800000000) - 10
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            vt.main(['--unix', str(base), 'reset', 'daily', '--lead', '60'])
+        self.assertIn('!addtime ' + str(vt.jst_next_midnight(base + 60) - 60 - base), out.getvalue())
 
 
 if __name__ == '__main__':
