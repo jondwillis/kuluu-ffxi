@@ -21956,7 +21956,23 @@
    "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
    "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
    "reason": "Open the Coordinator Moogle reward menu on both clients and record the selection.",
-   "state": "open: needs dropped 2026-12-04 (survey-stale-w15): lock bundle kuluu-next-57fz is closed (all its fixture steps paired); the Coordinator overlay coordinator-moogle-talk-404 remains in scripts/synthetic-provider/registry.json, so a fresh lock hold can run this. | Earlier: split survey-5ef9-w60 2026-12-03; not run in the w54 hold"
+   "state": "scored survey-a0a0-w52 2026-12-04 (local slot 1, docs/lock-bundle-ak76-paired-observations-20261204-w52.json): personal tier list, Limit rewards list and Receive 0 EXP? Yes/No paired matched; residual split for nonzero tiers, Gold/Silver, Yes and item rows | Earlier: open: needs dropped 2026-12-04 (survey-stale-w15): lock bundle kuluu-next-57fz is closed (all its fixture steps paired); the Coordinator overlay coordinator-moogle-talk-404 remains in scripts/synthetic-provider/registry.json, so a fresh lock hold can run this. | Earlier: split survey-5ef9-w60 2026-12-03; not run in the w54 hold",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout personal rewards via Coordinator Moogle event 404 (synthetic): Check personal rewards lists Limit, Gold and Silver, Limit rewards list, 8417/8420 lines, Receive 0 EXP? Yes/No default No (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows",
+   "basis": "Residual of 'Vana’Bout: personal reward selection (Coordinator Moogle event 404)' after its zero-plaudit Limit path was scored (survey-a0a0-w52 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward selection (Coordinator Moogle event 404)",
+   "reachability": "synthetic-provider (event overlay): the fixture sends zero parameters; amounts, tier thresholds, rcvd/unav marks and the Yes result need the undecoded p0 count, p2-p6 and parameter extension. LSB has no reward logic.",
+   "reason": "Decode the event 404 parameters, extend the overlay, then compare tiers, Yes and refusal on both clients.",
+   "state": "open: split survey-a0a0-w52 2026-12-04; zero-plaudit Limit path paired, nonzero branches not producible with the current overlay"
   },
   {
    "family": "content",
