@@ -1,0 +1,524 @@
+{
+ "bead": "kuluu-next-dwfc.4.15",
+ "also": [
+  "kuluu-next-obdg.2",
+  "kuluu-next-yzry"
+ ],
+ "worker": "survey-swing-w52",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini)",
+  "server": "local slot 0, ports 57431,57430,57001,57002 (lock baseline, LSB 73e01519)",
+  "reference": {
+   "pin": "4cb22de1",
+   "root": "reference/xi-on-anything",
+   "profile": "baseline",
+   "window": "1280x720",
+   "control_port": 54352
+  },
+  "kuluu": {
+   "head": "e44c5b34",
+   "sha256": "83bc8196e4716fb232d2e7ecf6109b4544e55c7f804cc06dbdd5d4bb45b4e8bd",
+   "graphics": "--graphics-profile saved on an isolated HOME whose graphics.json is the user file with fps_cap 30 and vsync false",
+   "menu_profile": "baseline",
+   "key_drive": 9752,
+   "agent_socket": "/tmp/survey-swing-w52.sock"
+  },
+  "pair": "Shadecheck (charid 7, reference) / Shadenative (charid 8, Kuluu); both level 99, nothing equipped in the main hand (char_equip), hand-to-hand swings; job unchanged (WHM and COR) because the GM job change did not apply",
+  "mob": "Forest Funguar 17187262 held per obdg2 runsheet sections 8 and 9 (spawnmob, hold A, hold B, place +2.4/-0.8, face); gate 2.5298 true; own-role: one fighter at a time, the other parked in zone 107"
+ },
+ "method": "Client clocks, not screen capture. Reference: scripts/motion_trace.py reference (per-frame read of the player's motion layers, t_mono stamps) with the 0x028 packet tap installed. Kuluu: agent socket motion_trace start --ids 8. Swing = slot 0 clip at?0 start event to finish (reference) or end (Kuluu) event. Clean sample = no frame gap above 67 ms and mean frame time at most 36.5 ms.",
+ "host_load": {
+  "reference_run": "1-min load 26.3 to 21.9 (13:35 to 13:37)",
+  "kuluu_runs": "1-min load 19.2 to 15.8 (13:38 to 13:53)",
+  "note": "load was high all run; the clients' median frame time was 35 ms (28.6 fps), so no sample ran at exactly 33.3 ms; samples with a long frame were discarded, not rerun at lower load"
+ },
+ "frame_time_ms": {
+  "ref": {
+   "p50": 35.0,
+   "p90": 47.6
+  },
+  "kuluu": {
+   "p50": 35.2,
+   "p90": 49.0
+  }
+ },
+ "samples": [
+  {
+   "side": "ref",
+   "clip": "at00",
+   "t0": 7161536.008,
+   "wall": 1.698,
+   "renders": 49,
+   "mean_dt": 0.0354,
+   "max_dt": 0.076,
+   "clean": false
+  },
+  {
+   "side": "ref",
+   "clip": "at10",
+   "t0": 7161544.069,
+   "wall": 1.428,
+   "renders": 42,
+   "mean_dt": 0.0348,
+   "max_dt": 0.047,
+   "clean": true
+  },
+  {
+   "side": "ref",
+   "clip": "at10",
+   "t0": 7161577.881,
+   "wall": 1.477,
+   "renders": 42,
+   "mean_dt": 0.036,
+   "max_dt": 0.079,
+   "clean": false
+  },
+  {
+   "side": "ref",
+   "clip": "at00",
+   "t0": 7161585.318,
+   "wall": 1.815,
+   "renders": 47,
+   "mean_dt": 0.0394,
+   "max_dt": 0.116,
+   "clean": false
+  },
+  {
+   "side": "ref",
+   "clip": "at10",
+   "t0": 7161592.61,
+   "wall": 1.404,
+   "renders": 42,
+   "mean_dt": 0.0343,
+   "max_dt": 0.055,
+   "clean": true
+  },
+  {
+   "side": "ref",
+   "clip": "at00",
+   "t0": 7161599.668,
+   "wall": 1.685,
+   "renders": 49,
+   "mean_dt": 0.0351,
+   "max_dt": 0.074,
+   "clean": false
+  },
+  {
+   "side": "ref",
+   "clip": "at10",
+   "t0": 7161609.874,
+   "wall": 1.414,
+   "renders": 42,
+   "mean_dt": 0.0345,
+   "max_dt": 0.053,
+   "clean": true
+  },
+  {
+   "side": "ref",
+   "clip": "at00",
+   "t0": 7161617.056,
+   "wall": 1.679,
+   "renders": 49,
+   "mean_dt": 0.035,
+   "max_dt": 0.066,
+   "clean": true
+  },
+  {
+   "side": "ref",
+   "clip": "at10",
+   "t0": 7161624.357,
+   "wall": 1.428,
+   "renders": 42,
+   "mean_dt": 0.0348,
+   "max_dt": 0.044,
+   "clean": true
+  },
+  {
+   "side": "ref",
+   "clip": "at00",
+   "t0": 7161631.869,
+   "wall": 1.709,
+   "renders": 49,
+   "mean_dt": 0.0356,
+   "max_dt": 0.105,
+   "clean": false
+  },
+  {
+   "side": "ref",
+   "clip": "at10",
+   "t0": 7161638.938,
+   "wall": 1.468,
+   "renders": 42,
+   "mean_dt": 0.0358,
+   "max_dt": 0.094,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7161742.589,
+   "wall": 1.603,
+   "renders": 43,
+   "mean_dt": 0.0382,
+   "max_dt": 0.077,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161753.004,
+   "wall": 1.343,
+   "renders": 31,
+   "mean_dt": 0.0448,
+   "max_dt": 0.067,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161760.658,
+   "wall": 1.315,
+   "renders": 33,
+   "mean_dt": 0.0411,
+   "max_dt": 0.069,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161768.266,
+   "wall": 1.392,
+   "renders": 36,
+   "mean_dt": 0.0398,
+   "max_dt": 0.064,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161775.951,
+   "wall": 1.352,
+   "renders": 40,
+   "mean_dt": 0.0347,
+   "max_dt": 0.048,
+   "clean": true
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161783.275,
+   "wall": 1.362,
+   "renders": 40,
+   "mean_dt": 0.0349,
+   "max_dt": 0.054,
+   "clean": true
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161793.61,
+   "wall": 1.387,
+   "renders": 41,
+   "mean_dt": 0.0347,
+   "max_dt": 0.053,
+   "clean": true
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7161800.088,
+   "wall": 1.54,
+   "renders": 45,
+   "mean_dt": 0.035,
+   "max_dt": 0.075,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7161807.395,
+   "wall": 1.555,
+   "renders": 43,
+   "mean_dt": 0.037,
+   "max_dt": 0.056,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161943.474,
+   "wall": 1.395,
+   "renders": 39,
+   "mean_dt": 0.0367,
+   "max_dt": 0.058,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7161950.371,
+   "wall": 1.387,
+   "renders": 40,
+   "mean_dt": 0.0356,
+   "max_dt": 0.063,
+   "clean": true
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7161960.165,
+   "wall": 1.6,
+   "renders": 45,
+   "mean_dt": 0.0364,
+   "max_dt": 0.086,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7162462.415,
+   "wall": 1.563,
+   "renders": 40,
+   "mean_dt": 0.0401,
+   "max_dt": 0.077,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7162472.952,
+   "wall": 1.324,
+   "renders": 36,
+   "mean_dt": 0.0378,
+   "max_dt": 0.061,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7162480.414,
+   "wall": 1.354,
+   "renders": 34,
+   "mean_dt": 0.041,
+   "max_dt": 0.105,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7162487.586,
+   "wall": 1.523,
+   "renders": 42,
+   "mean_dt": 0.0372,
+   "max_dt": 0.058,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7162494.49,
+   "wall": 1.542,
+   "renders": 43,
+   "mean_dt": 0.0367,
+   "max_dt": 0.07,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7162504.783,
+   "wall": 1.523,
+   "renders": 42,
+   "mean_dt": 0.0371,
+   "max_dt": 0.053,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7162511.652,
+   "wall": 1.614,
+   "renders": 44,
+   "mean_dt": 0.0375,
+   "max_dt": 0.06,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7162519.629,
+   "wall": 1.542,
+   "renders": 31,
+   "mean_dt": 0.0514,
+   "max_dt": 0.153,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7162527.265,
+   "wall": 1.607,
+   "renders": 47,
+   "mean_dt": 0.0349,
+   "max_dt": 0.08,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7162534.465,
+   "wall": 1.621,
+   "renders": 44,
+   "mean_dt": 0.0377,
+   "max_dt": 0.07,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7162541.896,
+   "wall": 1.636,
+   "renders": 41,
+   "mean_dt": 0.0409,
+   "max_dt": 0.065,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at00",
+   "t0": 7162549.24,
+   "wall": 1.613,
+   "renders": 48,
+   "mean_dt": 0.0343,
+   "max_dt": 0.048,
+   "clean": true
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7162559.538,
+   "wall": 1.384,
+   "renders": 37,
+   "mean_dt": 0.0384,
+   "max_dt": 0.062,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7162566.991,
+   "wall": 1.57,
+   "renders": 33,
+   "mean_dt": 0.0491,
+   "max_dt": 0.101,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7162574.066,
+   "wall": 1.534,
+   "renders": 32,
+   "mean_dt": 0.0495,
+   "max_dt": 0.156,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7162584.892,
+   "wall": 1.356,
+   "renders": 35,
+   "mean_dt": 0.0399,
+   "max_dt": 0.069,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7162592.121,
+   "wall": 1.369,
+   "renders": 32,
+   "mean_dt": 0.0442,
+   "max_dt": 0.069,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at10",
+   "t0": 7162599.377,
+   "wall": 1.45,
+   "renders": 39,
+   "mean_dt": 0.0382,
+   "max_dt": 0.083,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7162606.813,
+   "wall": 1.558,
+   "renders": 42,
+   "mean_dt": 0.038,
+   "max_dt": 0.058,
+   "clean": false
+  },
+  {
+   "side": "kul",
+   "clip": "at20",
+   "t0": 7162613.737,
+   "wall": 1.622,
+   "renders": 45,
+   "mean_dt": 0.0369,
+   "max_dt": 0.089,
+   "clean": false
+  }
+ ],
+ "result": {
+  "at00": {
+   "reference_clean": {
+    "wall_s": 1.679,
+    "render_frames": 49,
+    "mean_frame_ms": 35.0,
+    "extent": 49
+   },
+   "kuluu_clean": {
+    "wall_s": 1.613,
+    "render_frames": 44,
+    "mean_frame_ms": 34.3,
+    "extent": 49
+   },
+   "at_30fps": {
+    "reference": "48 anim frames / 30 = 1.600 s",
+    "kuluu": "1.613 s measured (all Kuluu at00 swings 1.54 to 1.64 s)",
+    "ratio": 1.008
+   }
+  },
+  "at10": {
+   "reference_clean_wall_s": [
+    1.428,
+    1.404,
+    1.414,
+    1.428
+   ],
+   "kuluu_clean_wall_s": [
+    1.352,
+    1.362,
+    1.387,
+    1.387
+   ],
+   "extent": 42,
+   "at_30fps": {
+    "reference": "41 anim frames / 30 = 1.367 s",
+    "kuluu_mean": 1.372,
+    "ratio": 1.004
+   }
+  },
+  "raw_ratio_kuluu_over_reference": 0.96,
+  "verdict": "matched at 30 FPS: the clip data agree (extent 49 and 42), the reference advances 1.0 animation frame per rendered frame, Kuluu advances at 30 animation frames per second; raw wall times differ 4 percent only because the reference frame time was 35 ms, and normalized to 30 FPS they differ under 1 percent"
+ },
+ "observation_not_scored": "Under frame lag the reference clip advance follows the render count (1.0 animation frame per render even at a 116 ms frame gap; 182 of 210 steps were exactly 1.0), so its swing wall time stretches with frame time (1.68 to 1.82 s for at00). Kuluu stays real time (1.54 to 1.64 s over frame times 34 to 51 ms). Census gap 730 (reference under host load or a frame limit) covers this arm; it is not scored here. The older 24 FPS walk-cycle case saw no slow-down, so the walk and the swing clip may use different clocks.",
+ "clip_note": "The server picks the clip: reference swings alternated at00 and at10; Kuluu showed at00, at10 and at20. at20 (extent 47) was not seen in the reference in 100 s and is not paired."
+}

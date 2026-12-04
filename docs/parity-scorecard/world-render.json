@@ -1794,6 +1794,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.15",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w52.json (survey-swing-w52, local server slot 0, reference pin 4cb22de1 baseline, Kuluu e44c5b34 saved profile fps_cap 30; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Clip extents agree (at00 49, at10 42). Clean swings: at00 reference 1.679 s, Kuluu 1.613 s; at10 reference 1.40 to 1.43 s, Kuluu 1.35 to 1.39 s. Normalized to 30 FPS they differ under 1 percent. Frame time was 35 ms in both clients (host load 16 to 26); the reference advances one animation frame per render, Kuluu real time, so they diverge under lag (gap 730, not scored here).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Scheduler timing: walk-cycle cadence at 120 FPS, Kuluu cap against reference --fps-limit 120 (non-baseline)",
    "status": "matched",
    "bead": "kuluu-next-dwfc.4",
