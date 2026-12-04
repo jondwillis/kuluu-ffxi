@@ -1,0 +1,42 @@
+{
+ "title": "Gold World Pass one-time use at character creation (survey-5ef9-w80)",
+ "date": "2026-12-04",
+ "actor": "survey-5ef9-w80",
+ "bead": "kuluu-next-f6s0.32.5",
+ "identities": {
+  "reference": "pin 4cb22de, game 30261102_0 private copy with sibling PlayOnlineViewer/data/dic entryz.dic and vulgar2.dic (retail Viewer), baseline profile, control port 54300",
+  "kuluu": "target/debug/kuluu via run-client.py minimal-ui, key-drive 54341",
+  "server": "xi-trial (shared LSB), real lobby, no provider",
+  "accounts": "three disposable character-less accounts w80refa/w80refb/w80nata (ids 2101-2103) with per-run credentials, deleted afterwards",
+  "pass_rows": "char_world_passes 3100001501 (valid, inviter charid 15) and 3100001503 (expired). Recipe w22 base 9000000000+ overflows the int unsigned code column, so codes under 4294967295 were used.",
+  "evidence": "artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)"
+ },
+ "fixture_restore": "Before-dump of chars 15,16 and accounts 1012,1013 equals the after-dump; created char 64, accounts 2101-2103, pass rows and sessions deleted.",
+ "scenarios": [
+  {
+   "id": "valid-pass-first-use",
+   "reference": "Name Gwpaone on account A; pass stage shows 'Not specified.' with help 'Input a password if you have received a \"Gold World Pass\" from a friend.'; typing 3100001501 shows the code in the field; nation stage then 'Register \"Gwpaone\" and begin play?' Yes -> 'Player data registered.' OK. Server row afterwards: invitee=64, joined set. (Name check passes only with the Viewer dictionaries; without them FFXI-3322.)",
+   "kuluu": "Create character form has Name, Race, Job, Nation, Build, Face, Hair only. No world or Gold World Pass field (k2.png). Pass cannot be entered, so first use cannot be run.",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-7m8.27.1.1"
+  },
+  {
+   "id": "used-pass-second-account",
+   "reference": "Account B, same code 3100001501 after use: FFXI-3316 'Incorrect Gold World Pass.' OK returns to the world stage (u2.png, u3.png). Identical to an unknown code 3100009999 (w1b.png).",
+   "kuluu": "No pass field; not runnable.",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-7m8.27.1.1"
+  },
+  {
+   "id": "expired-pass",
+   "reference": "Code 3100001503 with expiry in the past: FFXI-3317 'Gold World Pass expired.' OK, back to world stage (v1b.png).",
+   "kuluu": "No pass field; not runnable.",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-7m8.27.1.1"
+  }
+ ],
+ "finding": "The server reports a used code and an unknown code the same way (3316); only expiry gives 3317."
+}

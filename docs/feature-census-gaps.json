@@ -19242,9 +19242,9 @@
     "route_w36": "Section 699. Recipe gwp-onetime-nopass (w22) plus a character-less disposable account (accounts INSERT as in scripts/provision_trial_pair.py clone_sql, no chars row). Stage a char_world_passes row, create a character with the code in both clients, retry with a second account. xi-trial; lobby limits may need bundle 2xn8. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "scorecard_rows": [
-    "Create Character: a valid unused Gold World Pass is typed at the pass stage, accepted at registration and bound to the new character",
-    "Create Character: a used Gold World Pass is refused with FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
-    "Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'"
+    "lobby: Create Character: a valid unused Gold World Pass is typed at the pass stage, accepted at registration and bound to the new character",
+    "lobby: Create Character: a used Gold World Pass is refused with FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
+    "lobby: Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'"
    ]
   },
   {
