@@ -15107,7 +15107,7 @@
    "owner_bead": "kuluu-next-f6s0.28.18",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial 2026-12-04 survey-a0a0-w2: prize pick (row 2), confirm query, option 601 and exchange lines paired matched; prize list layout and item highlight differ (needs-fix kuluu-next-yxn4.82, yxn4.10, yxn4.84). Not run: the other prize rows and the refusal with too few cards (the brand card is single-possession, so 12 cards cannot be staged). Earlier: partial: brand count line and prize query paired; prize selection and award not producible",
+   "state": "scored 2026-12-04 survey-a0a0: partial 2026-12-04 survey-a0a0-w2: prize pick (row 2), confirm query, option 601 and exchange lines paired matched; prize list layout and item highlight differ (needs-fix kuluu-next-yxn4.82, yxn4.10, yxn4.84). Not run: the other prize rows and the refusal with too few cards (the brand card is single-possession, so 12 cards cannot be staged). Earlier: partial: brand count line and prize query paired; prize selection and award not producible Residual branches (rows 3, 7, 8, 9, refusals, cancel) are scored in their own split gaps (w45, w47).",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -18787,7 +18787,9 @@
    },
    "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
    "state": "scored 2026-12-04 survey-a0a0-w50: paired on a local lock server with visible GM level 3 (no overlay); both clients remove the Trust silently on Mog House entry",
-   "scorecard_rows": ["trust: Trust dismissal on Mog House entry (visible GM level 3 lets a Trust be called in Southern San d'Oria): silent removal, Solo party row"],
+   "scorecard_rows": [
+    "trust: Trust dismissal on Mog House entry (visible GM level 3 lets a Trust be called in Southern San d'Oria): silent removal, Solo party row"
+   ],
    "resolution_evidence": "docs/trust-mog-house-paired-observations-survey-a0a0-w50-20261204.json",
    "reason": "Closed: matched in a paired trial.",
    "basis": "Every Mog House door zone is a city and xi-trial refuses Trust magic there; zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door in both clients."
@@ -22505,7 +22507,23 @@
    "residual_of": "instances: Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
    "reachability": "retail-only: the lock server drops c2s 0x01A actions 0x16/0x17 without a Conflict handler, so messages 7389/7390 are never sent; only a retail server or a custom handler supplies them.",
    "reason": "Observe the 7389/7390 lines after a server answer to Sprint/Scout with Petra 3 and 0; Kuluu must print the same text.",
-   "state": "open: split survey-a0a0-w10 2026-12-04; the client sends the request in every Petra state and the server stays silent on the lock image (evidence docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json); needs a server handler or retail capture, so retail-only until one exists"
+   "state": "scored survey-a0a0-w51 2026-12-04: with the server answer injected after /sprint and /scout (fixtures zone-msg-ballista-104-7389/7390, Jugner Forest, allegiance 3), both clients print identical lines (7389: 'You have obtained a Petra.' / 'You can no longer use Sprint.' / 'Scout can be used to locate the nearest Rook.'; 7390: 'You do not possess a Petra.' / 'You cannot use Scout.' / 'Sprint can be used to temporarily increase movement speed.'); evidence docs/lock-bundle-ak76-refusal-paired-observations-20261204-w51.json. Which request states a real server refuses is the residual 'Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout' (retail-only).",
+   "scorecard_rows": [
+    "instances: Ballista: /sprint then /scout at allegiance 3 followed by injected zone texts 7389 and 7390 print the same three lines (synthetic provider, injected server answer)"
+   ]
+  },
+  {
+   "family": "instances",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout",
+   "basis": "Residual of 'Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision' after its display part was scored (survey-a0a0-w51 2026-12-04).",
+   "existing_row": null,
+   "residual_of": "instances: Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision",
+   "reachability": "retail-only: the lock image has no Conflict handler, so no server decides which Sprint or Scout request is refused; only a retail server or a custom handler does.",
+   "reason": "Observe which server decision prints 7389 versus 7390 after /sprint and /scout with Petra 0 and 3.",
+   "state": "open: split survey-a0a0-w51 2026-12-04; text display paired with injection, decision logic unobservable here"
   },
   {
    "family": "content",
@@ -22682,8 +22700,8 @@
    "owner_bead": "kuluu-next-f6s0.30.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-04; Louis, Nazar, Majjih, Shey use client clock opcode 0x83 (zone-in clock); Bruno and Martin share events with matched terminals; edge seconds unsampled",
-   "evidence": "Static spec docs/airship-attendant-research-20261202.md section 8; recipe: natural clock needs no !addtime for Bastok/Windurst, but San d'Oria and Kazham need zone-in plus !addtime diagnostic.",
+   "state": "scored 2026-12-04 (survey-a0a0-w40); matched: Bruno, Martin, minute edges, Louis, Nazar, Majjih, Shey; different needs-fix: no-zone !addtime and exact edge second (kuluu-next-f6s0.30.6.2)",
+   "evidence": "Paired 2026-12-04: docs/transport-paired-observations-survey-a0a0-w40-20261204.json; drivers artifacts/airship-w40/keep/.",
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: port attendants scripted (Port San d'Oria Louis paired).",
@@ -22700,7 +22718,29 @@
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows.",
    "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0",
-   "residual_of": "transport: Airship timetable attendants: Port Bastok Bodaway and Port Windurst Kameel and Aigneis reports at each phase"
+   "residual_of": "transport: Airship timetable attendants: Port Bastok Bodaway and Port Windurst Kameel and Aigneis reports at each phase",
+   "scorecard_rows": [
+    "transport: Port Bastok Bruno: arrival soon, docked, departure soon and wrap reports",
+    "transport: Port Windurst Martin: arrival, docked, soon and wrap reports",
+    "transport: Port Bastok Bruno and Port Windurst Martin: first docked and first departed minute edges",
+    "transport: Port San d'Oria Louis and Nazar: arrival, docked, soon and wrap reports after zone-in",
+    "transport: Kazham Majjih Bakrhamab and Shey Wayatih: arrival, docked, soon and wrap reports after zone-in",
+    "transport: Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change",
+    "transport: Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship timetable attendants: reference clock offset and exact edge second at the 0x83 terminals",
+   "basis": "Residual of the airship residual gap (survey-a0a0-w40 2026-12-04): edge samples show the reference ahead of the server phase by a few seconds, the exact offset is not isolated.",
+   "existing_row": null,
+   "reachability": "Port San d'Oria Louis and Kazham Majjih on a local lock server.",
+   "owner_bead": "kuluu-next-f6s0.30.6.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: needs a reference clock readback, then the exact edge second",
+   "scorecard_rows": [],
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json"
   }
  ]
 }

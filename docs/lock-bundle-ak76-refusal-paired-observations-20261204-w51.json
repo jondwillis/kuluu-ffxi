@@ -1,0 +1,18 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w51",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local server slot 0 on MacBookPro, released",
+  "reference": "pin 4cb22de1 baseline port 54320 PID 4454 Shadecheck",
+  "kuluu": "target/debug/kuluu HEAD 5c07fe93 PID 6536 key-drive 54321 Shadenative",
+  "host_load": "about 17 on 10 CPUs"
+ },
+ "steps": {
+  "R0": "!zone 104, !setallegiance 3, /sprint: reference sent c2s 0x01A action 0x16 with no chat line; Kuluu sent none",
+  "R1": "inject zone-msg-ballista-104-7389: both print 'You have obtained a Petra.' / 'You can no longer use Sprint.' / 'Scout can be used to locate the nearest Rook.'",
+  "R2": "/scout (reference sent 0x01A action 0x17, Kuluu none), inject 7390: both print 'You do not possess a Petra.' / 'You cannot use Scout.' / 'Sprint can be used to temporarily increase movement speed.'",
+  "R3": "!setallegiance 0, clients shut down by /shutdown"
+ },
+ "note": "Kuluu also prints '/scout: not supported yet' (covered by the c2s row). Reference text read from chat_log via slash_line; Kuluu from screenshots artifacts/w51/k_*.png (git-ignored). Reference line colour and channel not captured."
+}

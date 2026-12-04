@@ -1,0 +1,1883 @@
+{
+ "date": "2026-12-04",
+ "worker": "survey-a0a0-w40",
+ "bead": "kuluu-next-f6s0.30.6.1",
+ "parent": "kuluu-next-f6s0.30.6",
+ "server": "private local lock server slot 1 (synthetic_provider local, !addtime GM commands), host MacBookPro",
+ "identities": {
+  "reference": "baseline profile, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, Surveyref (charid 9)",
+  "kuluu": "build/w35/kuluu (baseline menu profile), Surveynat (charid 10)"
+ },
+ "fixture": "Both characters placed by SQL (Bastok) then GM !pos within 1 to 2 yalms of the attendant. Bruno needed 1 yalm in the reference: at 2.06 yalms Enter printed 'Target out of range'. Reference talk lags the Kuluu action by about 0.7 s, so samples near the upper end of a Vana'diel minute can straddle the minute edge.",
+ "method": "Drivers artifacts/airship-w40/*.py (cycle.py natural-clock passes, edge.py !addtime for param 0 terminals, zedge.py !addtime plus same-zone !pos re-zone for 0x83 terminals, diag.py no-zone !addtime). Kuluu text from event_dialog, nums[0] is param 0.",
+ "results": {
+  "bruno1": [
+   {
+    "phase_target": 172.0,
+    "wall": 1796378428.5039182,
+    "ref": [
+     "Bruno : The airship will depart soon.1",
+     "Bruno : The airship will depart soon.",
+     "Bruno : The airship will depart soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart soon."
+     ],
+     [
+      "The airship will depart soon.",
+      [
+       170,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 201.0,
+    "wall": 1796378457.5039182,
+    "ref": [
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 4 hours (11 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+      [
+       199,
+       11,
+       0,
+       4,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 717.0,
+    "wall": 1796378973.5039182,
+    "ref": [
+     "Bruno : The airship will arrive in about 1 hour (2 minutes in Earth time).1",
+     "Bruno : The airship will arrive in about 1 hour (2 minutes in Earth time).",
+     "Bruno : The airship will arrive in about 1 hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 1 hour (2 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 1 hour (2 minutes in Earth time).",
+      [
+       715,
+       2,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 7.0,
+    "wall": 1796379127.5039182,
+    "ref": [
+     "Bruno : The airship will arrive soon.1",
+     "Bruno : The airship will arrive soon.",
+     "Bruno : The airship will arrive soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive soon."
+     ],
+     [
+      "The airship will arrive soon.",
+      [
+       7,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 28.0,
+    "wall": 1796379148.5039182,
+    "ref": [
+     "Bruno : The airship will arrive soon.1",
+     "Bruno : The airship will arrive soon.",
+     "Bruno : The airship will arrive soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive soon."
+     ],
+     [
+      "The airship will arrive soon.",
+      [
+       26,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 52.0,
+    "wall": 1796379172.5039182,
+    "ref": [
+     "Bruno : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "Bruno : The airship will depart in less than an hour (2 minutes in Earth time).",
+     "Bruno : The airship will depart in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart in less than an hour (2 minutes in Earth time)."
+     ],
+     [
+      "The airship will depart in less than an hour (2 minutes in Earth time).",
+      [
+       50,
+       2,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 96.0,
+    "wall": 1796379216.5039182,
+    "ref": [
+     "Bruno : The airship will depart in less than an hour (1 minute in Earth time).1",
+     "Bruno : The airship will depart in less than an hour (1 minute in Earth time).",
+     "Bruno : The airship will depart in less than an hour (1 minute in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart in less than an hour (1 minute in Earth time)."
+     ],
+     [
+      "The airship will depart in less than an hour (1 minute in Earth time).",
+      [
+       96,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 136.0,
+    "wall": 1796379256.5039182,
+    "ref": [
+     "Bruno : The airship will depart soon.1",
+     "Bruno : The airship will depart soon.",
+     "Bruno : The airship will depart soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart soon."
+     ],
+     [
+      "The airship will depart soon.",
+      [
+       134,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "bruno_edge": [
+   {
+    "phase_target": 30.0,
+    "X": 691,
+    "wall": 1796379322.773761,
+    "ref": [
+     "Bruno : The airship will arrive soon.1",
+     "Bruno : The airship will arrive soon.",
+     "Bruno : The airship will arrive soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive soon."
+     ],
+     [
+      "The airship will arrive soon.",
+      [
+       28,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 32.4,
+    "X": 678,
+    "wall": 1796379337.784729,
+    "ref": [
+     "Bruno : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "Bruno : The airship will depart in less than an hour (2 minutes in Earth time).",
+     "Bruno : The airship will depart in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart in less than an hour (2 minutes in Earth time)."
+     ],
+     [
+      "The airship will depart in less than an hour (2 minutes in Earth time).",
+      [
+       31,
+       2,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 174.0,
+    "X": 806,
+    "wall": 1796379352.765196,
+    "ref": [
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart soon."
+     ],
+     [
+      "The airship will depart soon.",
+      [
+       172,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 176.4,
+    "X": 793,
+    "wall": 1796379367.7437701,
+    "ref": [
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 4 hours (11 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+      [
+       175,
+       11,
+       0,
+       4,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "bruno_edge2": [
+   {
+    "phase_target": 173.5,
+    "X": 782,
+    "wall": 1796379388.780374,
+    "ref": [
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "Bruno : The airship will arrive in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 4 hours (11 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+      [
+       184,
+       11,
+       0,
+       4,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 173.5,
+    "X": 754,
+    "wall": 1796379403.772833,
+    "ref": [
+     "Bruno : The airship will depart soon.1",
+     "Bruno : The airship will depart soon.",
+     "Bruno : The airship will depart soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart soon."
+     ],
+     [
+      "The airship will depart soon.",
+      [
+       172,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "martin1": [
+   {
+    "phase_target": 600.0,
+    "wall": 1796379830.3736992,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in less than an hour (1 minute in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in less than an hour (1 minute in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in less than an hour (1 minute in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in less than an hour (1 minute in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in less than an hour (1 minute in Earth time).",
+      [
+       600,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 640.0,
+    "wall": 1796379870.3736992,
+    "ref": [
+     "Martin : Please hurry!\nThe next airship will soon arrive!1",
+     "Martin : Please hurry!\nThe next airship will soon arrive!",
+     "Martin : Please hurry!\nThe next airship will soon arrive!"
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Please hurry!\nThe next airship will soon arrive!"
+     ],
+     [
+      "Please hurry!\nThe next airship will soon arrive!",
+      [
+       638,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 674.0,
+    "wall": 1796379904.3736992,
+    "ref": [
+     "Martin : Please hurry!\nThe next airship will soon arrive!1",
+     "Martin : Please hurry!\nThe next airship will soon arrive!",
+     "Martin : Please hurry!\nThe next airship will soon arrive!"
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Please hurry!\nThe next airship will soon arrive!"
+     ],
+     [
+      "Please hurry!\nThe next airship will soon arrive!",
+      [
+       674,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 705.0,
+    "wall": 1796379935.3736992,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time).",
+      [
+       703,
+       2,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 751.0,
+    "wall": 1796379981.3736992,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (1 minute in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (1 minute in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (1 minute in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (1 minute in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (1 minute in Earth time).",
+      [
+       751,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 799.0,
+    "wall": 1796380029.3736992,
+    "ref": [
+     "Martin : Please hurry!\nThe next airship will soon depart!1",
+     "Martin : Please hurry!\nThe next airship will soon depart!",
+     "Martin : Please hurry!\nThe next airship will soon depart!"
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Please hurry!\nThe next airship will soon depart!"
+     ],
+     [
+      "Please hurry!\nThe next airship will soon depart!",
+      [
+       799,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 828.5,
+    "wall": 1796380058.8736992,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time).",
+      [
+       828,
+       12,
+       0,
+       5,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 849.0,
+    "wall": 1796380079.3736992,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time).",
+      [
+       847,
+       11,
+       0,
+       4,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 7.0,
+    "wall": 1796380101.3736992,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 4 hours (11 minutes in Earth time).",
+      [
+       7,
+       11,
+       0,
+       4,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 150.0,
+    "wall": 1796380244.3736992,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (9 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (9 minutes in Earth time).",
+      [
+       148,
+       9,
+       0,
+       3,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "martin_edge": [
+   {
+    "phase_target": 150.0,
+    "X": 777,
+    "wall": 1796380272.935369,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (8 minutes in Earth time).",
+      [
+       201,
+       8,
+       0,
+       3,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 150.0,
+    "X": 710,
+    "wall": 1796380287.931069,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (9 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (9 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (9 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (9 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 3 hours (9 minutes in Earth time).",
+      [
+       148,
+       9,
+       0,
+       3,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 690.0,
+    "X": 371,
+    "wall": 1796380302.9101179,
+    "ref": [
+     "Martin : Please hurry!\nThe next airship will soon arrive!1",
+     "Martin : Please hurry!\nThe next airship will soon arrive!",
+     "Martin : Please hurry!\nThe next airship will soon arrive!"
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Please hurry!\nThe next airship will soon arrive!"
+     ],
+     [
+      "Please hurry!\nThe next airship will soon arrive!",
+      [
+       688,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 692.4,
+    "X": 358,
+    "wall": 1796380317.904147,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe departure of the next airship will be in less than an hour (2 minutes in Earth time).",
+      [
+       691,
+       2,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 826.8,
+    "X": 478,
+    "wall": 1796380332.8754492,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 5 hours (12 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Please hurry!\nThe next airship will soon depart!"
+     ],
+     [
+      "Please hurry!\nThe next airship will soon depart!",
+      [
+       825,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "martin_edge2": [
+   {
+    "phase_target": 826.2,
+    "X": 781,
+    "wall": 1796380355.889058,
+    "ref": [
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 2 hours (6 minutes in Earth time).1",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 2 hours (6 minutes in Earth time).",
+     "Martin : Sorry to keep you waiting.\nThe arrival of the next airship will be in about 2 hours (6 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 2 hours (6 minutes in Earth time)."
+     ],
+     [
+      "Sorry to keep you waiting.\nThe arrival of the next airship will be in about 2 hours (6 minutes in Earth time).",
+      [
+       288,
+       6,
+       0,
+       2,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "martin_edge3": [
+   {
+    "phase_target": 826.2,
+    "X": 427,
+    "wall": 1796380382.6804721,
+    "ref": [
+     "Martin : Please hurry!\nThe next airship will soon depart!1",
+     "Martin : Please hurry!\nThe next airship will soon depart!",
+     "Martin : Please hurry!\nThe next airship will soon depart!"
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Please hurry!\nThe next airship will soon depart!"
+     ],
+     [
+      "Please hurry!\nThe next airship will soon depart!",
+      [
+       825,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 826.2,
+    "X": 412,
+    "wall": 1796380397.661736,
+    "ref": [
+     "Martin : Please hurry!\nThe next airship will soon depart!1",
+     "Martin : Please hurry!\nThe next airship will soon depart!",
+     "Martin : Please hurry!\nThe next airship will soon depart!"
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "Please hurry!\nThe next airship will soon depart!"
+     ],
+     [
+      "Please hurry!\nThe next airship will soon depart!",
+      [
+       825,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "louis1": [
+   {
+    "phase_target": 516.0,
+    "wall": 1796380500.256203,
+    "ref": [
+     "Louis : The airship will depart in less than an hour (1 minute in Earth time).1",
+     "Louis : The airship will depart in less than an hour (1 minute in Earth time).",
+     "Louis : The airship will depart in less than an hour (1 minute in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart in less than an hour (1 minute in Earth time)."
+     ],
+     [
+      "The airship will depart in less than an hour (1 minute in Earth time).",
+      [
+       516,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 576.0,
+    "wall": 1796380560.256203,
+    "ref": [
+     "Louis : The airship will depart soon.1",
+     "Louis : The airship will depart soon.",
+     "Louis : The airship will depart soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart soon."
+     ],
+     [
+      "The airship will depart soon.",
+      [
+       576,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 811.0,
+    "wall": 1796380795.256203,
+    "ref": [
+     "Louis : The airship will arrive in about 3 hours (8 minutes in Earth time).1",
+     "Louis : The airship will arrive in about 3 hours (8 minutes in Earth time).",
+     "Louis : The airship will arrive in about 3 hours (8 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 3 hours (8 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 3 hours (8 minutes in Earth time).",
+      [
+       811,
+       8,
+       0,
+       3,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 67.0,
+    "wall": 1796380915.256203,
+    "ref": [
+     "Louis : The airship will arrive in about 2 hours (6 minutes in Earth time).1",
+     "Louis : The airship will arrive in about 2 hours (6 minutes in Earth time).",
+     "Louis : The airship will arrive in about 2 hours (6 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 2 hours (6 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 2 hours (6 minutes in Earth time).",
+      [
+       67,
+       6,
+       0,
+       2,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 367.0,
+    "wall": 1796381215.256203,
+    "ref": [
+     "Louis : The airship will arrive in less than an hour (1 minute in Earth time).1",
+     "Louis : The airship will arrive in less than an hour (1 minute in Earth time).",
+     "Louis : The airship will arrive in less than an hour (1 minute in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in less than an hour (1 minute in Earth time)."
+     ],
+     [
+      "The airship will arrive in less than an hour (1 minute in Earth time).",
+      [
+       367,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 427.0,
+    "wall": 1796381275.256203,
+    "ref": [
+     "Louis : The airship will arrive soon.1",
+     "Louis : The airship will arrive soon.",
+     "Louis : The airship will arrive soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive soon."
+     ],
+     [
+      "The airship will arrive soon.",
+      [
+       427,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "louis_diag": [
+   {
+    "X": "0",
+    "server_phase": 452,
+    "phase_target": 452,
+    "ref": [
+     "Louis : The airship will arrive soon.1",
+     "Louis : The airship will arrive soon.",
+     "Louis : The airship will arrive soon."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive soon."
+     ],
+     [
+      "The airship will arrive soon.",
+      [
+       453,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "X": "450",
+    "server_phase": 48,
+    "phase_target": 48,
+    "ref": [
+     "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "Louis : The airship will depart in less than an hour (2 minutes in Earth time).",
+     "Louis : The airship will depart in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 2 hours (6 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 2 hours (6 minutes in Earth time).",
+      [
+       50,
+       6,
+       0,
+       2,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "X": "0",
+    "server_phase": 473,
+    "phase_target": 473,
+    "ref": [
+     "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "Louis : The airship will depart in less than an hour (2 minutes in Earth time).",
+     "Louis : The airship will depart in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart in less than an hour (2 minutes in Earth time)."
+     ],
+     [
+      "The airship will depart in less than an hour (2 minutes in Earth time).",
+      [
+       475,
+       2,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "louis_rezone": [
+   {
+    "X": "450",
+    "server_phase": 126,
+    "phase_target": 126,
+    "ref": [
+     "Louis : The airship will arrive in about 2 hours (5 minutes in Earth time).1",
+     "Louis : The airship will arrive in about 2 hours (5 minutes in Earth time).",
+     "Louis : The airship will arrive in about 2 hours (5 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 2 hours (5 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 2 hours (5 minutes in Earth time).",
+      [
+       127,
+       5,
+       0,
+       2,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "louis_edge": [
+   {
+    "phase_target": 455.5,
+    "X": 706,
+    "wall": 1796381461.630871,
+    "ref": [
+     "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1",
+     "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "Louis : The airship will depart in about 1 hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive soon."
+     ],
+     [
+      "The airship will arrive soon.",
+      [
+       453,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 458.0,
+    "X": 651,
+    "wall": 1796381519.5847108,
+    "ref": [
+     "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1",
+     "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "Louis : The airship will depart in about 1 hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart in about 1 hour (2 minutes in Earth time)."
+     ],
+     [
+      "The airship will depart in about 1 hour (2 minutes in Earth time).",
+      [
+       458,
+       2,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 605.5,
+    "X": 740,
+    "wall": 1796381577.556869,
+    "ref": [
+     "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart soon."
+     ],
+     [
+      "The airship will depart soon.",
+      [
+       604,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 608.0,
+    "X": 685,
+    "wall": 1796381635.5717912,
+    "ref": [
+     "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 4 hours (11 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+      [
+       607,
+       11,
+       0,
+       4,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "nazar": [
+   {
+    "phase_target": 427.0,
+    "X": 193,
+    "wall": 1796381711.416595,
+    "ref": [
+     "Nazar : The airship will arrive in about 1 hour (4 minutes in Earth time).1",
+     "Nazar : The airship will arrive in about 1 hour (4 minutes in Earth time).",
+     "Nazar : The airship will arrive in about 1 hour (4 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 1 hour (4 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 1 hour (4 minutes in Earth time).",
+      [
+       192,
+       4,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 516.0,
+    "X": 459,
+    "wall": 1796381769.414006,
+    "ref": [
+     "Nazar : The airship will depart in less than an hour (1 minute in Earth time).1",
+     "Nazar : The airship will depart in less than an hour (1 minute in Earth time).",
+     "Nazar : The airship will depart in less than an hour (1 minute in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will depart in less than an hour (1 minute in Earth time)."
+     ],
+     [
+      "The airship will depart in less than an hour (1 minute in Earth time).",
+      [
+       516,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 811.0,
+    "X": 696,
+    "wall": 1796381827.386552,
+    "ref": [
+     "Nazar : The airship will arrive in about 3 hours (8 minutes in Earth time).1",
+     "Nazar : The airship will arrive in about 3 hours (8 minutes in Earth time).",
+     "Nazar : The airship will arrive in about 3 hours (8 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The airship will arrive in about 3 hours (8 minutes in Earth time)."
+     ],
+     [
+      "The airship will arrive in about 3 hours (8 minutes in Earth time).",
+      [
+       811,
+       8,
+       0,
+       3,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "majjih": [
+   {
+    "phase_target": 168.0,
+    "X": 605,
+    "wall": 1796381893.275522,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will arrive in about 2 hours (5 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will arrive in about 2 hours (5 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will arrive in about 2 hours (5 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 2 hours (5 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 2 hours (5 minutes in Earth time).",
+      [
+       784,
+       5,
+       0,
+       2,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 228.0,
+    "X": 853,
+    "wall": 1796381951.2653172,
+    "ref": [
+     "Majjih Bakrhamab : The next flight is now arriving.1",
+     "Majjih Bakrhamab : The next flight is now arriving.",
+     "Majjih Bakrhamab : The next flight is now arriving."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight is now arriving."
+     ],
+     [
+      "The next flight is now arriving.",
+      [
+       228,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 297.0,
+    "X": 0,
+    "wall": 1796382009.256341,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (1 minute in Earth time).1",
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (1 minute in Earth time).",
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (1 minute in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will depart in less than an hour (1 minute in Earth time)."
+     ],
+     [
+      "The next flight will depart in less than an hour (1 minute in Earth time).",
+      [
+       295,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 357.0,
+    "X": 2,
+    "wall": 1796382067.202492,
+    "ref": [
+     "Majjih Bakrhamab : The next flight is now departing.1",
+     "Majjih Bakrhamab : The next flight is now departing.",
+     "Majjih Bakrhamab : The next flight is now departing."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight is now departing."
+     ],
+     [
+      "The next flight is now departing.",
+      [
+       355,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 612.0,
+    "X": 199,
+    "wall": 1796382125.1839612,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will arrive in about 3 hours (8 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will arrive in about 3 hours (8 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will arrive in about 3 hours (8 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 3 hours (8 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 3 hours (8 minutes in Earth time).",
+      [
+       612,
+       8,
+       0,
+       3,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 255.5,
+    "X": 648,
+    "wall": 1796382183.153582,
+    "ref": [],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight is now arriving."
+     ],
+     [
+      "The next flight is now arriving.",
+      [
+       254,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "majjih_edge": [
+   {
+    "phase_target": 255.5,
+    "X": 810,
+    "wall": 1796383749.397599,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight is now arriving."
+     ],
+     [
+      "The next flight is now arriving.",
+      [
+       254,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 258.0,
+    "X": 737,
+    "wall": 1796383825.409268,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight is now arriving."
+     ],
+     [
+      "The next flight is now arriving.",
+      [
+       256,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 386.0,
+    "X": 789,
+    "wall": 1796383901.428073,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight is now departing."
+     ],
+     [
+      "The next flight is now departing.",
+      [
+       386,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 389.5,
+    "X": 716,
+    "wall": 1796383977.416031,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 5 hours (12 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+      [
+       388,
+       12,
+       0,
+       5,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "majjih_diag": [
+   {
+    "X": "716",
+    "server_phase": 853,
+    "phase_target": 853,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 1 hour (4 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 1 hour (4 minutes in Earth time).",
+      [
+       854,
+       4,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "X": "252",
+    "server_phase": 401,
+    "phase_target": 401,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 5 hours (12 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+      [
+       400,
+       12,
+       0,
+       5,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "X": "716",
+    "server_phase": 12,
+    "phase_target": 12,
+    "ref": [
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time).1",
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time).",
+     "Majjih Bakrhamab : The next flight will arrive in about 1 hour (4 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 1 hour (4 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 1 hour (4 minutes in Earth time).",
+      [
+       12,
+       4,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "shey": [
+   {
+    "phase_target": 297.0,
+    "X": 51,
+    "wall": 1796384549.4129128,
+    "ref": [
+     "Shey Wayatih : The next flight will arrive in about 1 hour (2 minutes in Earth time).1",
+     "Shey Wayatih : The next flight will arrive in about 1 hour (2 minutes in Earth time).",
+     "Shey Wayatih : The next flight will arrive in about 1 hour (2 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 1 hour (2 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 1 hour (2 minutes in Earth time).",
+      [
+       96,
+       2,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "phase_target": 612.0,
+    "X": 490,
+    "wall": 1796384625.387213,
+    "ref": [
+     "Shey Wayatih : The next flight will arrive in about 2 hours (5 minutes in Earth time).1",
+     "Shey Wayatih : The next flight will arrive in about 2 hours (5 minutes in Earth time).",
+     "Shey Wayatih : The next flight will arrive in about 2 hours (5 minutes in Earth time)."
+    ],
+    "kuluu": [
+     [
+      "chat",
+      "The next flight will arrive in about 2 hours (5 minutes in Earth time)."
+     ],
+     [
+      "The next flight will arrive in about 2 hours (5 minutes in Earth time).",
+      [
+       811,
+       5,
+       0,
+       2,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ "notes": [
+  "Param 0 terminals (Bruno, Martin): texts equal in both clients at every sampled phase, including minute edges (param 28/31 at A=30, 172/175 at D=173 for Bruno; 688/691 at A=689, 825/828 at D=828 for Martin). Two first samples differed only by minute-edge timing skew and matched on resample.",
+  "0x83 terminals (Louis, Nazar, Majjih, Shey): after zone-in both clients match at every coarse phase sampled (Louis 67,367,427,516,576,811; Nazar 427,516,811 targets; Majjih 168,228,297,357,612; Shey 297,612 targets). Actual phases varied from the target because zone-in delay moved the clock; texts matched at the actual phases.",
+  "Diagnostic, no zone change: Louis server phase 48 after !addtime 450: Kuluu arrival 6 minutes (param 0 50), reference depart 2 minutes (stale zone-in clock). Majjih server phase 401: Kuluu arrival 12 minutes, reference arrival 4 minutes unchanged. Back at the original offset both agree. Prediction confirmed: reference reads the zone-in clock, Kuluu follows param 0.",
+  "Same-zone !pos re-zones the reference and resyncs its clock to the server (Louis, X 450).",
+  "Edge seconds at 0x83 terminals: Louis server 455.5 (A=457) reference already docked, Kuluu arrival soon (param 453); Louis 605.5 (D=607) reference wrap, Kuluu depart soon; Majjih 255.5 and 258 (A=257) reference docked, Kuluu arriving (254, 256); Majjih 386 (D=388) reference wrap, Kuluu departing. The reference clock runs a few seconds ahead of the server phase after a re-zone and Kuluu resolves to the Vana'diel minute (2.4 s). The exact reference second was not isolated (no clock readback).",
+  "Reference session drops: the reference lost its map session twice (map server cleanupSessions) during the Kazham runs and was relaunched; chat then returned 'A command error occurred'. Relaunch fixed it."
+ ]
+}
