@@ -89,7 +89,7 @@ Rules in the overlay are probes: odds, loot items, timings and the gil amount ar
 
 ### Setup (once, after `lock acquire` and before the map restart)
 
-1. Seed the two rows the image lacks:
+1. Seed the rows the image lacks (the chest mobs are not among them: the image takes zone 139 mobs from `/server/data/zones/horlais_peak/mobs.yaml`). The fixture registry `sql_staging` lists three statements, the third clears the Rare flag of the orbs (B9 re-add). Snapshot `trove-chests` holds the result on the host that built it:
    - `python3 scripts/synthetic_provider.py sql "INSERT IGNORE INTO bcnm_records VALUES (24,139,'aman_trove_mars','nobody',0,1800),(25,139,'aman_trove_venus','nobody',0,1800),(89,144,'aman_trove_mars','nobody',0,1800),(90,144,'aman_trove_venus','nobody',0,1800),(120,146,'aman_trove_mars','nobody',0,1800),(121,146,'aman_trove_venus','nobody',0,1800)"`
    - `python3 scripts/synthetic_provider.py sql "INSERT IGNORE INTO mob_skills VALUES (4167,1798,'ka-thwack',0,0.0,14.0,2000,1000,3,4,0,0,0,0,0)"`
 2. `docker compose -p xi-survey restart map`. Run `docker logs xi-survey-map-1 2>&1 | grep -i -E "aman|battlefield|lua|error"`. Expected: no Lua error naming a file in `aman-trove-*`. If the log names `bcnm_records`, record the table layout and stop part B (blocked: fixture).

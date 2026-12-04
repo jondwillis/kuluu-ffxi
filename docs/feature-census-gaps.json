@@ -15902,7 +15902,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "blocked: fixture 2026-12-04 (survey-a0a0-w8): no chest mobs reach the clients (zone 139 has no mob_spawn_points or mob_groups rows in the image); seed task kuluu-next-wn9a. Timer box row scored different (ucg3.18). | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
+   "state": "blocked: fixture 2026-12-04 (survey-a0a0-w8): no chest mobs reach the clients. survey-a0a0-w16 2026-12-04: the image loads zone 139 from data/zones/horlais_peak/mobs.yaml, which lists the chests (17347035-099), so no mob SQL is needed; aman_trove.lua now spawns chests by id when the battlefield group lists none and logs the count; rerun B4-B9 from snapshot trove-chests (kuluu-next-wn9a). Timer box row scored different (ucg3.18). | fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -22212,7 +22212,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-04 (survey-a0a0-w8). B9 (a fresh orb could not be re-added: Mars orb is Rare/Ex and delItem did not clear it), B8 win exit (needs chests and coffer) and B12/B13 not run.",
+   "state": "open: residual split 2026-12-04 (survey-a0a0-w8). B9 (a fresh orb could not be re-added: Mars orb is Rare/Ex and delItem did not clear it; fixture sql_staging now clears the Rare flag on the private database, wn9a), B8 win exit (needs chests and coffer) and B12/B13 not run.",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",

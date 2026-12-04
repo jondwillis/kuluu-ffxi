@@ -25887,12 +25887,17 @@
       },
       "sql_staging": [
         "INSERT IGNORE INTO bcnm_records VALUES (24,139,'aman_trove_mars','nobody',0,1800),(25,139,'aman_trove_venus','nobody',0,1800),(89,144,'aman_trove_mars','nobody',0,1800),(90,144,'aman_trove_venus','nobody',0,1800),(120,146,'aman_trove_mars','nobody',0,1800),(121,146,'aman_trove_venus','nobody',0,1800)",
-        "INSERT IGNORE INTO mob_skills VALUES (4167,1798,'ka-thwack',0,0.0,14.0,2000,1000,3,4,0,0,0,0,0)"
+        "INSERT IGNORE INTO mob_skills VALUES (4167,1798,'ka-thwack',0,0.0,14.0,2000,1000,3,4,0,0,0,0,0)",
+        "UPDATE item_basic SET flags = flags & ~32768 WHERE itemid IN (9275,9276)"
       ],
       "limits": "Trial logic, not retail rules: tier odds, spoils items, gil bonus amount, vanish timings, mimic choice and the Venus title are probes. GM variables force tiers (synTier), the gil bonus (synGil), hints (synHint), the gold or rainbow upgrade (synUpgrade 3 or 4) and the mimic (battlefield MimicId). The Greyson orb exchange is a separate fixture. Sound cue (dialog 0E 00) and the model 2426 look are observed, not produced. Loaded files run in every hold that stages them; a Lua error would show in the map log.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Staging values are probes: synTier, synGil, synHint, synUpgrade and MimicId choose branches that are random in the content.",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "sql_staging_note": "Run with `synthetic_provider.py local N sql \"<statement>\"` after acquire, then `docker restart xi-local-N-map-1` (item_basic and the bcnm tables are read at map start). The third statement clears the Rare flag (0x8000) of the Mars and Venus orbs on the private database so `!additem 9275` works again while a used orb is in the bag; Ex stays set. It changes only the private copy. Offline alternative: DELETE FROM char_inventory WHERE charid=<id> AND itemId IN (9275,9276) with the character logged out.",
+      "zone_mob_data": "The image loads zone 139 mobs from /server/data/zones/horlais_peak/mobs.yaml, not from mob_groups or mob_spawn_points (those tables hold only zones the image has not converted, so zone 139 has no rows there by design). mobs.yaml already lists Chest_OPlenty ids 17347035-066 and Coffer_OPlenty ids 17347068-099, so no mob SQL is needed (kuluu-next-wn9a). Zones 144 and 146 are converted the same way. aman_trove.lua logs `aman trove battlefield <id> area <n>: <count> chests` at setup and spawns the area's chests by id when the battlefield group lists none.",
+      "gm_notes": "Inside an arena move with `!exec player:setPos(x, y, z, rot)` (it keeps the battlefield); `!pos` re-zones and leaves it.",
+      "lock_bundle_followup": "kuluu-next-wn9a"
     },
     {
       "id": "aman-trove-waughroon-144",
