@@ -14915,7 +14915,7 @@
    "owner_bead": "kuluu-next-f6s0.21.4",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "scored survey-f8a8-w103 2026-12-03: list, slot 43 detail, hold prompt and fixed VBD row paired; residual \"Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)\"",
+   "state": "scored survey-a0a0-w46 2026-12-04: root row boundaries, live rebuild, slot 44 detail, short hold, notice 6496 paired | scored survey-f8a8-w103 2026-12-03: list, slot 43 detail, hold prompt and fixed VBD row paired; residual \"Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)\"",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.21.4 for scope and trial prerequisites.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -14945,7 +14945,14 @@
     "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
     "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
     "quests-roe: Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
-    "quests-roe: Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)"
+    "quests-roe: Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
+    "quests-roe: Vana'Bout row stays dim with no 0x111 and with a count-only slot 43 (id 0, count 1); 520 caption is the dim row itself (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout slot 62 with count 0 enables the row and lists one row 'Lizard Skins (VBD)' 0/1 (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout list empties live on s2c 0x111 empty, and the root row is dim again on back out (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Quests header Plaudits, Sparks and Deeds read 0 before the 0x110 inject (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout zone notice 6496 in Mhaura via s2c 0x02A prints 'Vana'Bout No. 7 has commenced!' (synthetic provider (not LSB-produced behaviour))"
    ]
   },
   {

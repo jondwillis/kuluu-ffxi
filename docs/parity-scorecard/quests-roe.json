@@ -304,6 +304,74 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: Quests page 2 > Vana'Bout > slot 43 detail > Remove > Yes, hold Enter about 2.5 s (gauge 46 percent at about 1.2 s) sends 8-byte c2s 0x10D 0d058a01 ab0b0000; the -removed-slot43 inject drops that row. Kuluu Quests opens no window and sends no 0x10D."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout row stays dim with no 0x111 and with a count-only slot 43 (id 0, count 1); 520 caption is the dim row itself (synthetic provider (not LSB-produced behaviour))",
+   "status": "missing",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
+   "reason": "Reference: row 4 grey with Plaudits 0 before any inject and after injecting word 0x1000 in slot 43; cursor default on Current; no separate header caption seen. Kuluu has no Quests window.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.4.3"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout slot 62 with count 0 enables the row and lists one row 'Lizard Skins (VBD)' 0/1 (synthetic provider (not LSB-produced behaviour))",
+   "status": "missing",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
+   "reason": "Reference: word 3106 in slot 62 enables the row (cursor stays on Current) and the list shows one row with a 0/1 bar. Kuluu has no Quests window.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.4.3"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout list empties live on s2c 0x111 empty, and the root row is dim again on back out (synthetic provider (not LSB-produced behaviour))",
+   "status": "missing",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
+   "reason": "Reference: with the list open, inject empty: rows vanish at once and the title stays; Escape returns to the root with Vana'Bout dim and the cursor kept on Objective List. Kuluu has no Quests window.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.4.4"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
+   "status": "missing",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
+   "reason": "Reference detail 'Here We Go Again (VB)': Number Required 2/1, 1000 Spa. 5000 EXP, (Not Repeatable), prompt cursor on Yes; the hold prompt then shows a 0 percent gauge. Kuluu has no Quests window.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.4.4"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
+   "status": "missing",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
+   "reason": "Reference: tap read 0 records for 0x10D after a 400 ms hold; capture showed 0 percent (frame may predate the gauge). Kuluu has no Quests window and sends none.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.4.4"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests header Plaudits, Sparks and Deeds read 0 before the 0x110 inject (synthetic provider (not LSB-produced behaviour))",
+   "status": "missing",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
+   "reason": "Reference header: Plaudits 0, Sparks 0, Deeds 0, Unity Accolades 0, Number Completed 0 on a fresh character; 789, 1234 and 56 after the inject. Kuluu has no Quests window.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.1"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout zone notice 6496 in Mhaura via s2c 0x02A prints 'Vana'Bout No. 7 has commenced!' (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); reference chat_log mode 121 lines for 6495, 6496 and 6497; Kuluu frame k_n2.png shows the 6496 line",
+   "reason": "Same text in both clients. 6495 and 6497 were not captured on Kuluu; chat mode colour not compared.",
+   "identity": "november"
   }
  ]
 }
