@@ -8922,7 +8922,7 @@
    "existing_row": null,
    "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
    "reachability": "Client-local on xi-trial: !pos 13.1 20.8 104.6 102, daytime, no rain; equal camera yaw and pitch toward the pond; capture 10 s at 30 fps in both clients. w48 looked at the wta4 base, not this pose.",
-   "state": "open: survey-5ef9-w11 2026-12-03 found the pose frames a dry basin floor (ground y 31.7) in both clients, and it rained. Next: pick a pose with a visible pond surface, daytime, no rain.",
+   "state": "partial: survey-5ef9-w77 2026-12-04: reference frame from the rim pose (-30 17.7 105 102, Vana 09:59, fine weather) shows a large flat dark pond surface (docs/world-zones-paired-observations-survey-5ef9-w77-20261204.json); Kuluu half not captured (relaunch login failed after slow /shutdown). Next: repeat the rim pose in both clients in daytime fine weather; the basin is 11 yalms below the generator height. | Earlier: open: survey-5ef9-w11 2026-12-03 found the pose frames a dry basin floor (ground y 31.7) in both clients, and it rained. Next: pick a pose with a visible pond surface, daytime, no rain.",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
