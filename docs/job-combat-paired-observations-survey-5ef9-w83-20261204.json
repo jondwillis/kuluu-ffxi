@@ -1,0 +1,47 @@
+{
+ "worker": "survey-5ef9-w83",
+ "date": "2026-12-03",
+ "group": "job-combat-gm",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, --reference-profile baseline, 1280x720, pid 10523, control port 54383",
+  "kuluu": "target/debug/kuluu (built 2026-12-03 15:50) via scripts/run-client.py --menu-profile baseline, minimal-ui, pid 12518, key-drive 54384, agent socket /tmp/w83-kuluu.sock",
+  "server": "xi-trial (LSB)",
+  "characters": "reference Shadecheck charid 7 (jwref1102), Kuluu Shadenative charid 8 (jwnat1102); GM level 5"
+ },
+ "fixture": "!changejob WAR 75, !addalltrusts, !addkeyitem 2053, !exec player:addQuest(3,137), !zone 144, /ma \"Shantotto\" <me>, !pos -339 104 -258, talk Burning Circle (index 744), Down, Enter on Beyond Infinity, then !zone 230. DB for chars 7 and 8 restored by restore.sql from artifacts/survey-5ef9-w83/before.sql; fresh dump identical (accounts_sessions excluded). First launch attempt failed with FFXI-3101 (reference exited); no stale accounts_sessions row was present; the retry logged in normally.",
+ "frames": {
+  "dir": "artifacts/survey-5ef9-w83/{ref,kuluu}/",
+  "pairs": [
+   "m1 Burning Circle menu",
+   "e1 entry lines",
+   "x1 after exit"
+  ],
+  "chat": "artifacts/survey-5ef9-w83/kuluu_bf_events3.jsonl and ref_chat.txt"
+ },
+ "observations": [
+  "Entry chat lines, same order in both: level restricted to 99; equipment adjusted accordingly; soul gem reacts to the soul gem clasp; Lost key item: Soul gem clasp; Entering the battlefield for Beyond Infinity; Currently, 6 members of your party (including yourself) have clearance to enter the battlefield; The time limit for this battle is 10 minutes; then Atori-Tutori speech. No Trust dismissal line in either.",
+  "Reference shows the first two lines as one log line (mode 123); Kuluu prints them as two lines. Same text.",
+  "After !zone 230 both show a Solo party row and no Trust model (Kuluu char had already died to the battlefield boss, so its screen also shows the K.O. text; the reference char left earlier). No Trust remains in either.",
+  "Burning Circle menu: Kuluu again shows a third row that is a lone '.', the reference two rows (None, Beyond Infinity); already owned by kuluu-next-yxn4.97."
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Trust battlefield entry: Kuluu chat lines on entry (no dismissal line, level restriction, Soul Gem, time limit) and Trust count after exit",
+   "result": "matched",
+   "rows": [
+    {
+     "text": "trust: Trust battlefield entry: chat lines on entry (level restriction, Soul Gem, key item loss, clearance, time limit, no dismissal line)",
+     "status": "matched"
+    },
+    {
+     "text": "trust: Trust count after leaving the battlefield: Solo party row and no Trust model",
+     "status": "matched"
+    }
+   ],
+   "reason_class": null,
+   "paired_part": "both",
+   "residual_branches": [],
+   "new_kuluu_defect": null
+  }
+ ]
+}

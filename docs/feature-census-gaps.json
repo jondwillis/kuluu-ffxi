@@ -18543,7 +18543,7 @@
    "existing_row": null,
    "residual_of": "trust: Trust dismissal messages and model despawn on battlefield entry",
    "reachability": "xi-trial Waughroon Shrine Beyond Infinity with a Trust out; attach the Kuluu agent socket before the menu choice; character alive (the earlier run died to Atori-Tutori and a GM revive did not clear the dead state).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "state": "scored 2026-12-03 (survey-5ef9-w83): chat lines and post-exit Trust count matched | Earlier: open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
    "triage": {
     "fixture_group": "job-combat-gm",
     "discovered": "2026-12-03 survey-19ec-tr1 split",
@@ -18551,7 +18551,11 @@
     "lane": "xi-trial",
     "route_survey_5ef9_w14": "xi-trial shared, no lock: Waughroon Shrine (144) Beyond Infinity, KI 2053 + quest 3/137, BC_Entrance -339.6 104.3 -260.3; save keyitems/quests first; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
     "staging": "Summon Shantotto, enter Beyond Infinity, capture chat in both clients; leave and count Trusts."
-   }
+   },
+   "scorecard_rows": [
+    "trust: Trust battlefield entry: chat lines on entry (level restriction, Soul Gem, key item loss, clearance, time limit, no dismissal line)",
+    "trust: Trust count after leaving the battlefield: Solo party row and no Trust model"
+   ]
   },
   {
    "family": "trust",
