@@ -21660,13 +21660,18 @@
    "existing_row": null,
    "residual_of": "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
    "reachability": "Local lock server: render nameplate-0x00d-remote-alleg6-bi0..bi7 and nameplate-0x00d-remote-alleg2-seek per observer, then scripts/burst_capture.py with --kuluu-line; read Kuluu from key-drive frames (kuluu-next-9kr3).",
-   "state": "open: residual split 2026-12-04 (survey-a0a0-w6); not run in that hold.",
+   "state": "scored survey-a0a0-w59 2026-12-04 (local slot 0, docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json): bi0/5/7 matched; bi1-4,6 and the allegiance 2 seeking plate different (needs-fix) | Earlier: open: residual split 2026-12-04 (survey-a0a0-w6); not run in that hold.",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "lock-server",
     "reachable_on_xi_trial": "lock server",
     "triaged": "survey-a0a0-w6 2026-12-04"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Conflict: remote plate marker under allegiance 6 with BallistaInfo 0, 5 and 7 (synthetic provider (not LSB-produced behaviour))",
+    "nameplate: Conflict: remote plate marker under allegiance 6 with BallistaInfo 1, 2, 3, 4 and 6 (synthetic provider (not LSB-produced behaviour))",
+    "nameplate: Conflict: remote plate with seeking flag under allegiance 2 (synthetic provider (not LSB-produced behaviour))"
+   ]
   },
   {
    "family": "chat",

@@ -354,6 +354,34 @@
    "family": "nameplate",
    "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD ca276bb6 baseline, survey-ak76-w21 2026-12-04",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json (survey-a0a0-w59, local server slot 0, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 362d1e9b3601da55, chars Shadecheck/Shadenative); run sheet docs/lock-bundle-ak76-plate-bi-runsheet-20261204-w59.md; frames build/w59 local not committed",
+   "identity": "november",
+   "scenario": "Conflict: remote plate marker under allegiance 6 with BallistaInfo 0, 5 and 7 (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Both clients draw the green lion shield glyph and a green name for the remote."
+  },
+  {
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json (survey-a0a0-w59, local server slot 0, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 362d1e9b3601da55, chars Shadecheck/Shadenative); run sheet docs/lock-bundle-ak76-plate-bi-runsheet-20261204-w59.md; frames build/w59 local not committed",
+   "identity": "november",
+   "scenario": "Conflict: remote plate marker under allegiance 6 with BallistaInfo 1, 2, 3, 4 and 6 (synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.10",
+   "reason_class": "needs-fix",
+   "reason": "Reference glyph and name colour follow BallistaInfo: 1 red banner and red, 2 blue crest and blue, 3 yellow tree and yellow, 4 and 6 blue wyvern shield and cyan. Kuluu shows the green lion shield and green name for each."
+  },
+  {
+   "family": "nameplate",
+   "evidence": "docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json (survey-a0a0-w59, local server slot 0, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 362d1e9b3601da55, chars Shadecheck/Shadenative); run sheet docs/lock-bundle-ak76-plate-bi-runsheet-20261204-w59.md; frames build/w59 local not committed",
+   "identity": "november",
+   "scenario": "Conflict: remote plate with seeking flag under allegiance 2 (synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the red banner team glyph with the seeking capsule as secondary and a red name; Kuluu draws only the seeking capsule with a pink name. The team marker must outrank seeking in the shared resolver (D3)."
   }
  ]
 }

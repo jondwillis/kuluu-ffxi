@@ -1,0 +1,28 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w59",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local server slot 0 on MacBookPro, released",
+  "reference": "pin 4cb22de1 baseline port 54320, game 30261102_0, Shadecheck (id 7 index 1024)",
+  "kuluu": "target/debug/kuluu sha256 362d1e9b3601da55 (built 2026-12-04 02:31), key-drive 54321, Shadenative (id 8 index 1025)",
+  "capture": "screen locked: reference control screenshot, Kuluu key-drive screenshot; frames build/w59 (local, not committed)",
+  "runsheet": "docs/lock-bundle-ak76-plate-bi-runsheet-20261204-w59.md",
+  "host_load": "12 to 17 on 10 CPUs"
+ },
+ "baseline_allegiance_3": "remote with server allegiance 3 and the new-adventurer flag: reference blue crest emblem and blue name; Kuluu red '?' and blue name. Own plate: reference yellow tree glyph and yellow name; Kuluu red '?'.",
+ "alleg6_bi": {
+  "bi0": "reference green lion shield, green name; Kuluu green lion shield, green name: matched",
+  "bi1": "reference red banner, red name; Kuluu green lion shield, green name: different",
+  "bi2": "reference blue crest emblem, blue name; Kuluu green lion shield, green name: different",
+  "bi3": "reference yellow tree glyph, yellow name; Kuluu green lion shield, green name: different",
+  "bi4": "reference blue wyvern shield, cyan name; Kuluu green lion shield, green name: different",
+  "bi5": "reference green lion shield, green name; Kuluu same: matched",
+  "bi6": "reference blue wyvern shield, cyan name; Kuluu green lion shield, green name: different",
+  "bi7": "reference green lion shield, green name; Kuluu same: matched"
+ },
+ "alleg2_seek": "reference red banner team glyph plus a secondary seeking capsule, red name; Kuluu seeking capsule only (no team glyph), pink name: different (team glyph missing, seeking secondary present)",
+ "timing_note": "a reference capture within 0.3 s of an inject can show the previous fixture; bi3 and bi4 were re-captured at 0.6 s",
+ "restoration": "!setallegiance 1 on both; both clients shut down; lock released",
+ "frames": "build/w59/R-*.png (reference), K-*.png (Kuluu), R3-*.png and R4-*.png re-captures"
+}
