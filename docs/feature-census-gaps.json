@@ -21969,7 +21969,7 @@
    "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
    "reachability": "synthetic-provider: turnclip-0x00e-dir32, turnclip-0x00e-dir0",
    "reason": "Inject a SendFlg 0x01 packet with a different non-zero model and compare the model and spawn effect on both clients.",
-   "state": "open: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold Kuluu drew a cyan spawn shimmer in the first frame and the reference did not",
+   "state": "open: survey-a0a0-w32 2026-12-04 (locked screen, 0.65 s sample pairs, docs/lock-bundle-ak76-paired-observations-20261204-w32.json): model 1534 drawn on both; the reference showed an absent sample between models, Kuluu a dim fade-in and no cyan shimmer; unscorable below 0.2 s, needs timed frames from an unlocked screen | Earlier: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold Kuluu drew a cyan spawn shimmer in the first frame and the reference did not",
    "needs": "kuluu-next-ak76"
   },
   {
