@@ -1,0 +1,22 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w62",
+  "bead": "kuluu-next-f6s0.21.4",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local server slot 0 (ports 57431,57430,57001), MacBookPro",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54761, c2s tap reference_packet_tap.py install --direction c2s --ids 0x05B --payload",
+  "kuluu": "target/debug/kuluu saved graphics profile, baseline menu, RUST_LOG=warn,map_packet=trace KULUU_TRACE_OUT_IDS=0x05B",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), coordinator-moogle-talk-404 synPreset 3, Limit list available"
+ },
+ "results": {
+  "job_points_yes": "Reference Yes sends c2s 0x5B finish 5b0a..c9900f01 44000100 c9000000 f9009401 (option 0x00010044) after update option 4. Kuluu Yes sends the same bytes (update 04000000, finish 44000100) apart from sequence.",
+  "old_case_yes": "Reference Old case +1 Yes sends finish option 0x00010045 (row 5 | Limit tier 1<<6 | 1<<16). Kuluu Yes sends 5b0a..c9900f01 45000100 c9000000 f9009401, identical apart from sequence. Both clients end the event after the finish.",
+  "prompts": "Reference Old case prompt 'Receive the old case +1?' with the item name green, an item description pane above the list on the row, cursor No. Kuluu prompt has the same words in white and no description pane (Bead kuluu-next-f6s0.21.4.5). Job point prompt 'Receive 3 job points?' with cursor No in both."
+ },
+ "harness_note": "Kuluu key-drive menu navigation needs key names Down and Up; ArrowDown and ArrowUp were ignored in the Limit list this run. Enter and Escape work.",
+ "differences": [
+  "Old case +1 prompt: item name colour and description pane differ. needs-fix, Bead kuluu-next-f6s0.21.4.5 (existing)."
+ ],
+ "frames": "build/w62 local not committed"
+}

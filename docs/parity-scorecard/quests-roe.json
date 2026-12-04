@@ -408,6 +408,16 @@
    "reason": "Limit list rows, prompts for EXP and job points, and c2s 0x5B update bits match (exemplar 2, EXP 1, job points 4) and EXP finish matches (0x00010043; reference exemplar 0x00010042, job points 0x00010044). Kuluu exemplar prompt shows raw {Num}/{Selection}, cursor Yes, and its Yes sends no finish. Category warning line is pink in the reference, white in Kuluu (Bead .5). Kuluu job point Yes finish not captured.",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.6"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout Limit-available job point and Old case +1 Yes claim finish c2s 0x5B (synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w62.json (survey-a0a0-w62, local server slot 0, synthetic provider (not LSB-produced behaviour), fixture coordinator-moogle-talk-404 synPreset 3, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu with KULUU_TRACE_OUT_IDS=0x05B); run sheet docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md; frames build/w62 local not committed",
+   "identity": "november",
+   "reason": "Yes finish c2s 0x5B bytes match in both clients: job points 0x00010044 and Old case +1 0x00010045 (row | 1<<6 | 1<<16), preceded by update option 4. The Old case +1 prompt differs: the reference prints the item name in green and shows an item description pane, Kuluu prints white text and no pane.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.21.4.5"
   }
  ]
 }

@@ -22842,7 +22842,10 @@
    "residual_of": "quests-roe: Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes",
    "reachability": "synthetic-provider (event overlay): fixture coordinator-moogle-talk-404 synPreset 3; launch Kuluu with RUST_LOG=warn,map_packet=trace KULUU_TRACE_OUT_IDS=0x05B; press Up to move the cursor to Yes before Enter.",
    "reason": "Reference finish options are job points 0x00010044 (seen); capture the Old case +1 finish in the reference and both clients' job point and Old case Yes finishes. Exemplar needs Bead kuluu-next-f6s0.21.4.6 first.",
-   "state": "open"
+   "state": "scored survey-a0a0-w62 2026-12-04 (local slot 0, docs/lock-bundle-ak76-paired-observations-20261204-w62.json): job points 0x00010044 and Old case +1 0x00010045 finish bytes identical in both clients; Old case prompt colour and description pane differ (Bead kuluu-next-f6s0.21.4.5)",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout Limit-available job point and Old case +1 Yes claim finish c2s 0x5B (synthetic provider (not LSB-produced behaviour))"
+   ]
   }
  ]
 }
