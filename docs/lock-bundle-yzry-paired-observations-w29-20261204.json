@@ -19,5 +19,13 @@
   "kuluu": "Server 0x028 action category 11 skill 424 knockback level 1, 35 damage, Kuluu emits a knockbacks event (4.47 s and 4.25 s). Pose speed stays 4.5 to 5 yalm/s through the hit in both runs; lowest 0.25 s window speed 3.5 (run3) and 3.6 (run2). No stall, no input lock, no visible shove.",
   "reference": "Chat 'uses Full-force Blow. Surveyfour takes 36 points of damage' (mode 28). Player speed falls from 5.0 yalm/s at the hit to 0.2 yalm/s over about 0.65 s and stays near 0 for about 0.1 s, then input resumes at 5.0 yalm/s about 0.75 s after the hit (run1 5.62 to 6.38 s; run3 5.62 to 6.38 s). Travel lost about 2.7 yalms against 3.8 yalms of walking in the same 0.76 s. This agrees with the static prediction of 0.78 s for level 1 in kuluu-next-dwfc.7.9.",
   "difference": "reference locks input for about 0.75 s with a decaying shove; Kuluu shows neither. reason_class needs-fix, Bead kuluu-next-dwfc.7.9 (handoff contract carries the rule; this file adds the paired trial)."
+ },
+ "Y1": {
+  "bead": "kuluu-next-f6s0.19.2",
+  "recipe": "Mixed party: Surveyfour (reference client) invited Surveyfoun (Kuluu client) by /pcmd add; /join (accounts_parties row). Level 99 both, standing 2.5 yalms from the held Funguar. Fire from Kuluu agent chat: !exec local m=GetMobByID(17187262);m:setTP(3000);m:useMobAbility(463,GetPlayerByName('Surveyfoun'),nil,true). Two shots, order of targets was Surveyfoun then Surveyfour both times.",
+  "evidence": "artifacts/survey-yzry-w29/yzry/Y1/aoe-log-{1,2}.json (reference chat_log with mode; Kuluu chat_line channel), shot1 and shot2 frames (capture_windows)",
+  "reference": "Each client is one party member: readies line mode 110 yellow; 'uses Whirlwind' joined with the first target's line; reference client (self = Surveyfour): 'uses Whirlwind / Surveyfoun takes 21' mode 32 white (255,252,255), 'Surveyfour takes 5' mode 28 pink (255,193,244 or 251,191,217).",
+  "kuluu": "Kuluu client (self = Surveyfoun): readies line yellow; 'uses Whirlwind' log_mode 28, 'Surveyfoun takes 21' log_mode 28 (self first), 'Surveyfour takes 5' log_mode 32 (other). Drawn colours (brightest pixel): uses (243,181,222) pink, self (244,214,250) pink, other (242,218,250) pink. Modes now follow target role (the old all-yellow draw is gone) but the mode 32 other-member line is drawn pink, not white.",
+  "difference": "other-member mob-skill damage line is pink in Kuluu, white in the reference. reason_class needs-fix on kuluu-next-f6s0.19.2 (Config font colour for mode 32). Role-swapped run not possible in one client: the reference showed the same structure for both shots; both clients are one member each, so each shows self and other."
  }
 }
