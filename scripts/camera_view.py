@@ -355,7 +355,16 @@ def main(argv=None):
             ctl = Reference(args.port)
             out = set_reference(ctl, args.pitch, args.look_rot, args.start_rot, args.motionlog, args.yaw_key)
             if args.distance is not None:
-                out["distance"] = set_reference_distance(ctl, args.distance, args.motionlog)
+                # Live 2026-12-04 (kuluu-next-3dac): the wheel changes the projection focal length, not the
+                # eye standoff (docs/camera-wheel-zoom-observations.json), so the loop never converges.
+                # Read the standoff only, and fail when it differs from the request.
+                seen = read_motionlog_distance(args.motionlog)
+                out["distance"] = {"target": args.distance, "achieved": seen,
+                                   "within_tolerance": seen is not None and abs(seen - args.distance) <= DIST_TOL}
+                if not out["distance"]["within_tolerance"]:
+                    print(json.dumps(out))
+                    raise CameraError("reference eye standoff is fixed (wheel changes focal length); "
+                                      "use --distance equal to the readback (4.0 at zone-in)")
     except (CameraError, OSError, ConnectionError) as err:
         print(f"camera_view: {err}", file=sys.stderr)
         return 2

@@ -1436,7 +1436,7 @@
    "needs": "kuluu-next-3dac",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: 2026-12-04 survey-5ef9-w71 retried: reference 33 fps via burst_capture; Kuluu only 17.6 fps via capture_keydrive (window capture returns stale frames); hexagram masks not comparable, unscored. Needs Kuluu at 30 fps or more and matched camera distance. | Earlier: open: residual of survey-5ef9-w2 (15-21 fps; curve not fitted)",
+   "state": "scored 2026-12-04 (survey-0a90-w9, kuluu-next-3dac harness, local LSB slot 1, RDM99 self-cast Shell, both cameras standoff 4.0, Kuluu burst 30.0 fps max gap 45 ms, reference 34.7 fps max gap 55 ms): DIFFERENT in structure. Reference shows an orange hexagram that grows then splits into 3 to 4 smaller hexagram discs spreading diagonally around the avatar before the green fade; Kuluu shows one large hexagram that holds about 8 frames then fades to green. Total orange phase is similar (about 1.3 to 1.4 s). Diameter curve not fitted: avatar race and heading differ between the two characters. Reason class needs-fix (multi-copy hexagram spread missing). Evidence build/survey-0a90-w9/shell_*_sheet2.png (not committed).",
    "residual_of": "Eased keyframe tracks (track flags & 0xF nonzero) on effect fades, for example ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da",
    "triage": {
     "fixture_group": "effects-particle",
@@ -1748,7 +1748,7 @@
    "needs": "kuluu-next-3dac",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: 2026-12-04 survey-5ef9-w71 not run: Kuluu frames limited to 15 to 18 fps (capture_keydrive) with load 14 to 19; needs a quiet host. | Earlier: open: residual of survey-5ef9-w2 (12-26 fps under load could not separate scroll from shape differences); crop one element",
+   "state": "open: 2026-12-04 survey-0a90-w9 Blink self-cast re-trial at matched standoff 4.0 and 30 fps in both clients (Kuluu 29.9 fps, reference 34.3 fps): both show purple rings with rising spark trails during the cast. Ring and spark paths differ in side and direction (reference rings drift up on the avatar right; Kuluu rings circle low on the avatar left) but the characters face different ways, so scroll rate is not extracted from stills. Needs identical heading and a per-element crop run.",
    "residual_of": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
    "triage": {
     "fixture_group": "effects-particle",
