@@ -2086,6 +2086,24 @@
    "evidence": "docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, patched virtual-gamepad reference at pin 4cb22de baseline launch baseline-m98n1lg9, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 100)",
    "note": "Right stick turns the first-person view 104 degrees by 0.6 s in both clients and tilts it 77-82 degrees, saturating and returning to centre after release (signs opposite in numbers by convention).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: chatfilters_1 bits 0-1 (Assist J and Assist E rows) and the others rows 38-41 do not hide an unpartied fighter's melee lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w42.json (w5_chat_filters; pin 4cb22de1, baseline profile; Kuluu head and sha in the file; Shadecheck/Shadenative, West Ronfaure, local slot 1, synthetic provider (not LSB-produced behaviour), 2026-12-04)",
+   "identity": "november",
+   "reason": "Observer not partied, Forest Funguar held and fought by the other client. Reference: with row 6, row 7, both, or rows 38-41 ON, modes 40 and 41 keep arriving and drawing (mode 40 x7 to x14 per 30 s). Kuluu: same rows ON, melee lines stay in the log window. Neither client hides them."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: foes rows 30-35 ON do not hide the held mob's skill and melee lines for an unpartied observer",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.76",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w42.json (w5_chat_filters; reference rows 30-35 ON 25 s sample plus window screenshot; Kuluu rows 31-35 ON screenshot f3.png; synthetic provider, 2026-12-04)",
+   "identity": "november",
+   "reason": "Reference with all six foes rows ON still draws 'The Forest Funguar readies Dark Spore.', 'uses Dark Spore.' and hit and miss lines (mode 110, 40, 41). Kuluu draws the same line classes with foes rows ON. Party-state, status and defeat lines remain a residual gap."
   }
  ]
 }

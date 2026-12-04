@@ -21722,9 +21722,11 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: w2 did not stage chatfilters_1 bits 0-1",
+   "state": "scored: 2026-12-04 survey-obdg2-w42 (docs/lock-bundle-obdg2-paired-observations-20261204-w42.json, synthetic provider (not LSB-produced behaviour)) | earlier: open: w2 did not stage chatfilters_1 bits 0-1",
    "residual_of": "config: Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Chat Filters: chatfilters_1 bits 0-1 (Assist J and Assist E rows) and the others rows 38-41 do not hide an unpartied fighter's melee lines"
+   ],
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable",
@@ -21734,19 +21736,20 @@
     "triaged": "survey-5ef9-w4 2026-12-03",
     "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above.",
     "w48": "survey-5ef9-w48 2026-12-03"
-   },
-   "needs": "kuluu-next-obdg.2"
+   }
   },
   {
    "family": "config",
-   "scenario": "Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "scenario": "Config > Chat Filters: foes rows 30-35 ON do not hide the held mob's skill and melee lines for an unpartied observer",
    "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
    "owner_bead": "kuluu-next-1yjl.76",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: rows 30-35 hid nothing in the w2 skill sequence; party-state samples ended at a reference crash",
-   "residual_of": "config: Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
-   "scorecard_rows": [],
+   "state": "scored: 2026-12-04 survey-obdg2-w42 (docs/lock-bundle-obdg2-paired-observations-20261204-w42.json, synthetic provider (not LSB-produced behaviour)) | earlier: open: rows 30-35 hid nothing in the w2 skill sequence",
+   "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "scorecard_rows": [
+    "config: Config > Chat Filters: foes rows 30-35 ON do not hide the held mob's skill and melee lines for an unpartied observer"
+   ],
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable",
@@ -21757,8 +21760,7 @@
     "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above; use !mobskill 309 for status lines.",
     "w48": "survey-5ef9-w48 2026-12-03"
    },
-   "reachability": "reachable on xi-trial: see triage.staging",
-   "needs": "kuluu-next-obdg.2"
+   "reachability": "reachable on xi-trial: see triage.staging"
   },
   {
    "family": "config",
@@ -22897,6 +22899,29 @@
    "scorecard_rows": [
     "hud: Target window header: own name colour on a self target, with and without the new-adventurer flag (synthetic provider, T7 self)"
    ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters foes rows 30-35 in the party state and for status-inflicting and defeat lines",
+   "basis": "Split by survey-4ce9-w2 2026-12-03 (docs/survey-4ce9-w2-chat-filters-20261203.json)",
+   "owner_bead": "kuluu-next-1yjl.76",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w42 paired only the unpartied observer with Spore, Frogkick-class melee and skill-ready lines; party samples (modes 25/26) and status and defeat lines not run",
+   "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes: two characters and a GM-placed mob on the shared trial server; recipe ran in w2 and w99 (docs/survey-4ce9-w2-chat-filters-20261203.json, docs/config-chat-filters-foes-w99-20261203.json).",
+    "staging": "South Gustaberg (zone 107), chars 9/10 Surveyref (reference) and Surveynat (Kuluu), NOT partied. Put both next to one Huge Hornet or Tunnel Worm ('!exec' setPos beside the mob on the reference side). Surveynat engages; Surveyref observes. Toggle Chat Filters foes rows 30-35 one at a time (rest default), 60 s per step, and add foe lines the earlier runs never produced: a mob skill that inflicts a status ('!mobskill' with a status effect on the other player) and the defeat line. Capture the reference chat_log modes after filtering and list the mode that vanishes per row. Run the non-party samples before any party sample, because the reference crashed (SIGBUS) in the party state. Repeat in Kuluu with log-window screenshots, since Kuluu chat_line events are pre-filter. Restore: all rows default.",
+    "kuluu_state": "ChatFilterPolicy consumes only battle modes 20, 21, 25, 26, 28, 29, 32, 33 (kuluu-next-1yjl.76 covers row 36 only).",
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above; use !mobskill 309 for status lines.",
+    "w48": "survey-5ef9-w48 2026-12-03"
+   },
+   "reachability": "reachable on xi-trial: see triage.staging",
+   "needs": "kuluu-next-obdg.2"
   }
  ]
 }
