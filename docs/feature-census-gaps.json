@@ -6534,14 +6534,17 @@
    "existing_row": null,
    "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
    "reachability": "lobby_provider.py two-worlds fixture lists two worlds; name text was lost on retry, so type the name before the world stage.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not captured in zz31 (name text lost on retry).",
+   "state": "scored 2026-12-04 (survey-a0a0-w48): reference world stage with two worlds captured; Kuluu has no world field. Row in docs/parity-scorecard/lobby.json (missing, needs-fix, kuluu-next-7m8.27.1).",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider",
     "reachable_on_xi_trial": "yes (lobby provider)",
     "staging": "scripts/lobby_provider.py two-worlds fixture; focused-window name input; capture the world stage in both clients.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "lobby: Create Character: world stage with two worlds lists both worlds, the cursor moves with Down and the header line shows the highlighted world"
+   ]
   },
   {
    "family": "lobby",
@@ -14915,7 +14918,7 @@
    "owner_bead": "kuluu-next-f6s0.21.4",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "scored survey-f8a8-w103 2026-12-03: list, slot 43 detail, hold prompt and fixed VBD row paired; residual \"Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)\"",
+   "state": "scored survey-a0a0-w46 2026-12-04: root row boundaries, live rebuild, slot 44 detail, short hold, notice 6496 paired | scored survey-f8a8-w103 2026-12-03: list, slot 43 detail, hold prompt and fixed VBD row paired; residual \"Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)\"",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.21.4 for scope and trial prerequisites.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -14945,7 +14948,14 @@
     "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
     "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
     "quests-roe: Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
-    "quests-roe: Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)"
+    "quests-roe: Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
+    "quests-roe: Vana'Bout row stays dim with no 0x111 and with a count-only slot 43 (id 0, count 1); 520 caption is the dim row itself (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout slot 62 with count 0 enables the row and lists one row 'Lizard Skins (VBD)' 0/1 (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout list empties live on s2c 0x111 empty, and the root row is dim again on back out (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Quests header Plaudits, Sparks and Deeds read 0 before the 0x110 inject (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout zone notice 6496 in Mhaura via s2c 0x02A prints 'Vana'Bout No. 7 has commenced!' (synthetic provider (not LSB-produced behaviour))"
    ]
   },
   {
@@ -22406,12 +22416,40 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture mog-cowboy-talk-71-78 on a plain Moogle actor; award not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
     "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
    },
-   "scenario": "Mog Cowboy: other prize rows, refusal with too few brand cards and the 12-brand count line",
+   "scenario": "Mog Cowboy: prize rows 3 and 7, refusal with too few brand cards and the 12-brand count line",
    "existing_row": null,
-   "state": "open: the brand card (item 2677) is single-possession, so the overlay needs a count probe (synthetic p0) to stage more than one; not run",
+   "state": "scored 2026-12-04 survey-a0a0-w45 leg L: rows 3 and 7 and both refusals matched; count line row already recorded (different). Rows 8, 9 and Kuluu cancel split to a residual gap.",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
-   "scorecard_rows": [],
-   "needs": "kuluu-next-f6s0.28.18"
+   "scorecard_rows": [
+    "vendor: Mog Cowboy event 72 trade: prize rows 3 (red sash) and 7 (buffalo cap), options 1001 and 1201, refusal with 0 brands and exchange lines (synthetic provider, leg L)",
+    "vendor: Mog Cowboy event 72 trade: refusal with too few brands (synCost 2, 1 card), option 701 (synthetic provider, leg L)",
+    "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
+   "reachability": "The candidate actor 17187573 in west_ronfaure/npcs.yaml is an ordinary 'Moogle' (script Moogle, model 82). It is not a Mog Cowboy, which explains why it never appeared. No Cowboy or bovine string exists upstream.",
+   "owner_bead": "kuluu-next-f6s0.28.18",
+   "priority": 4,
+   "confidence": "verify existence",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay",
+    "kuluu_state": "absent beyond generic event path",
+    "client_contract": "Retail lead only: https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html. The first step is resolving the Mog Cowboy actor from pinned NPC-name data.",
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.18; bundle kuluu-next-9mxi",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Lua event overlay for Mog Cowboy (no LSB script). Evidence: No LSB script.",
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture mog-cowboy-talk-71-78 on a plain Moogle actor; award not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "route_w83": "survey-f8a8-w83 2026-12-03: award is producible as a synthetic exchange. Items exist in the image (Bovine Brand Card 2677). Overlay mog-cowboy-talk-71-78 with synAward 1 starts 72 with p0 = the card count, prints the option the client returns for a prize pick (static trace names 601, 701, 1001), then removes synCost cards and gives synPrize via npcUtil.giveItem. Stage with !additem 2677 12. Cost and prize are probes; the retail prize table is unknown. Bundle kuluu-next-9mxi."
+   },
+   "scenario": "Mog Cowboy: residual: prize rows 8 and 9 (last is the FES gobbiedial key) and cancel on Kuluu",
+   "existing_row": null,
+   "state": "open: residual of leg L (survey-a0a0-w45). Run docs/lock-bundle-9mxi-legL-runsheet-20261204.md; send setStatus(0) for actor 17187573 after server start; add one card before each exchange.",
+   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
+   "scorecard_rows": []
   },
   {
    "family": "content",

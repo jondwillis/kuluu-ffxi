@@ -1,0 +1,29 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w46",
+  "lock_bundle": "kuluu-next-ak76",
+  "member": "kuluu-next-f6s0.21.4.2",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 2",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, chars Surveythrr/Surveythrn",
+  "kuluu_sha256": "b08c9aad4e8c2707 (target/idx-pool-1/debug/kuluu)"
+ },
+ "fixtures": "render of roe-activelog-0x111-empty (slot 43 u32 0x1000; slot 62 u32 3106) and of reive-momentum-text-7176 (26:u16=0x8000+id, 8:i32=7); not added to registry",
+ "results": {
+  "V0": "row dim, Plaudits 0, Sparks 0, Deeds 0; cursor on Current; no separate header caption",
+  "V1": "count-only slot 43: row dim",
+  "V2": "slot 62 count 0: row enabled, cursor on Current, list one row Lizard Skins (VBD) 0/1",
+  "V3": "slots 43-62 + 0x110: enabled, 789/1234/56",
+  "V4": "slot 44 detail Here We Go Again (VB) 2/1, 30 plaudits, Remove prompt cursor on Yes",
+  "V5": "list empties live; root row dim on back out; cursor kept on Objective List",
+  "V6": "400 ms hold: 0 c2s 0x10D records, gauge 0 percent in capture (inconclusive on hold registration)",
+  "V7": "reference prints 6495 'objectives have been updated', 6496 'No. 7 has commenced!', 6497 'No. 7 has concluded.' as mode 121 via s2c 0x02A in Mhaura (answers open question 6). Kuluu prints the 6496 line identically; 6495/6497 not captured on Kuluu",
+  "kuluu_quests": "not re-walked; no Quests window (w54, w103, w10)"
+ },
+ "notes": [
+  "Reference key for the Commands page switch is 'subtract' (hold 250 ms); 'minus' did not switch pages. Menu cursor is remembered per page.",
+  "Reference nameplate rendered 'Surveythrn' (the Kuluu character) after both joined while the control port reported Surveythrr; unexplained, ignored.",
+  "Not run: personal reward selection (event 404), slot 53 and VBD detail (w103), full hold (w10)."
+ ]
+}

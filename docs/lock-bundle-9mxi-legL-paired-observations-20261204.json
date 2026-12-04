@@ -1,0 +1,14 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-9mxi-legL-runsheet-20261204.md",
+ "actor": "survey-a0a0-w45",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local server slot 0",
+ "identities": "reference pin 4cb22de1 baseline profile, game 30261102_0, char Shadecheck (xsjwref1102, control 54310); Kuluu target/debug/kuluu sha256 362d1e9b3601da55de698949b109545f0d58015fdf86c69f45682b348203f290, char Shadenative (xsjwnat1102, key-drive 54561, agent socket), --menu-profile baseline. Frames build/synthetic-provider/w45-*.png (git-ignored).",
+ "setup": "After server start: !exec GetNPCByID(17187573):setStatus(0) once; Moogle index 757 then appeared in reference entities and Kuluu upsert. Items: card 2677 is unique (!additem 3 gives 1), so a card was added before each exchange.",
+ "members": [
+  {"id": "1 prize rows", "reference_and_kuluu": ["Talk with synAward 1 and 1 card: 'You've got yerself 1 bovine brand, pardner.' then 'Trade in for a prize?'.", "Row 1 jug: confirm 'Trade 2 brands for a jug of miracle milk?', Giddy-up: option 601, exchanged for item 4096, 'Obtained: Fire crystal.'", "Row 3 red sash with 0 cards: option 1001, 'Refused: 1 Bovine Brand Cards needed.'; with 1 card: option 1001, exchanged.", "Row 7 buffalo cap: option 1201, exchanged. Identical in both clients."], "differs": "Prize list window: reference bottom-left 3-row scrolling window (9 prizes), Kuluu centred 10-row panel (existing row, kuluu-next-yxn4.82). Not run: rows 8 vaquero hat and 9 FES gobbiedial key; the reference menu was not read past row 7 for them."},
+  {"id": "2 refusal", "reference_and_kuluu": ["synCost 2, 1 card, row 2 mantle: option 701, 'Refused: 2 Bovine Brand Cards needed.' Identical."]}
+ ],
+ "cancel": "Reference Not now returns option 0 with no exchange; Kuluu cancel was not run."
+}
