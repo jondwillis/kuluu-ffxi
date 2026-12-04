@@ -15107,7 +15107,7 @@
    "owner_bead": "kuluu-next-f6s0.28.18",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial 2026-12-04 survey-a0a0-w2: prize pick (row 2), confirm query, option 601 and exchange lines paired matched; prize list layout and item highlight differ (needs-fix kuluu-next-yxn4.82, yxn4.10, yxn4.84). Not run: the other prize rows and the refusal with too few cards (the brand card is single-possession, so 12 cards cannot be staged). Earlier: partial: brand count line and prize query paired; prize selection and award not producible",
+   "state": "scored 2026-12-04 survey-a0a0: partial 2026-12-04 survey-a0a0-w2: prize pick (row 2), confirm query, option 601 and exchange lines paired matched; prize list layout and item highlight differ (needs-fix kuluu-next-yxn4.82, yxn4.10, yxn4.84). Not run: the other prize rows and the refusal with too few cards (the brand card is single-possession, so 12 cards cannot be staged). Earlier: partial: brand count line and prize query paired; prize selection and award not producible Residual branches (rows 3, 7, 8, 9, refusals, cancel) are scored in their own split gaps (w45, w47).",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
