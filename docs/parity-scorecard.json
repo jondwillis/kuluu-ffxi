@@ -30199,6 +30199,52 @@
    "reason_class": null,
    "reason": "Both clients show the cast and recovery lines and no popup.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display opens ON on a fresh baseline profile",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.20",
+   "evidence": "docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json; reference reading docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json (pin 4cb22de, game 30261102_0, baseline profile); Kuluu target/debug/kuluu sha256 2a6aab7e minimal-ui fps 15 baseline menus; Surveynat, Bastok Mines, xi-trial, 2026-12-04; frames artifacts/w64/",
+   "identity": "november",
+   "reason": "Reference fresh baseline launch opens Misc. 3 with Party Icon Display ON, as do the earlier w97 and al1 readings; the earlier OFF reading is not reproduced. Kuluu on a fresh profile opens with ON, and the other Misc. 3 defaults agree."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Tell spam and Shout/Yell spam rows open OFF on a fresh profile and both ON changes chatfilters_2 by +6144 with chatfilters_1 unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/config-pages-paired-observations-survey-5ef9-w64-20261204.json; reference reading docs/config-chat-paired-observations-survey-5ef9-w59-20261203.json (pin 4cb22de, game 30261102_0, baseline profile); Kuluu target/debug/kuluu sha256 2a6aab7e minimal-ui fps 15 baseline menus; Surveynat, Bastok Mines, xi-trial, 2026-12-04; frames artifacts/w64/",
+   "identity": "november",
+   "reason": "Both clients list 'Tell messages deemed spam' then 'Shout/Yell messages deemed spam' OFF on a fresh profile. Enter on each sets ON; closing the page changes chars.chatfilters_2 by +6144 (bits 11 and 12) in both and leaves chatfilters_1 unchanged."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: own-party member marker before the Markers list is entered",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-own-party-visibility-kuluu, with docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case map-own-party-visibility-reference; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no own-party marker on open and lists the member by name with a blue square after Markers is entered. Kuluu draws a cyan teardrop on open and its Markers list rows are empty. No remaster rationale; glyph and colour stay under kuluu-next-ido5.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker when the peer changes zone while the Map stays open",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-ally-zone-change; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the allied marker and list row for at least 12 s after the peer zones out while the Map stays open, and drops them on reopen. Kuluu removes the marker within 3 s. Same open-time snapshot mechanism as kuluu-next-rvly.34.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
+   "status": "matched",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case party-own-member-effect-icons; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
+   "reason": "A same-party member with Protect and Shell shows no icons in the Party rows on either client with Party Icon Display ON (default on both) and OFF.",
+   "identity": "november"
   }
  ]
 }

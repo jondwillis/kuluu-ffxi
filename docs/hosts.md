@@ -14,7 +14,7 @@ Shared state lives on the Mac mini, which is always on, and on GitHub.
 | Shared services | none | Beads, shared leases, trial server, lock server |
 
 Build the reference app on the host that runs it.
-MacBook reference builds: `/Users/jon/src/xi-ref-idlemask`, `/Users/jon/src/xi-ref-userdir`, and `/Users/jon/src/xi-ref-vpad` (virtual gamepad, exe sha256 `57a2a813...c0ec484`).
+MacBook reference builds: `/Users/jon/src/xi-ref-idlemask`, `/Users/jon/src/xi-ref-userdir`, and `/Users/jon/src/xi-ref-vpad` (virtual gamepad, exe sha256 `75b23616...2d177bb`).
 Launch the last with `python3 scripts/run-reference.py --reference-root /Users/jon/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed`.
 A build on the MacBook requires macOS 27, because the final link sets no deployment target.
 A build on the mini targets macOS 15 and runs there.
