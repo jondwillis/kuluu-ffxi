@@ -37,3 +37,14 @@ Outbound tracing does not change.
 The trace refuses login and chat ids even when selected: `0x009`, `0x00A`, `0x00B`, `0x017`, and `0x0B5`.
 Malformed entries and ids above `0x1FF` select nothing.
 The variable is read per datagram only when the `map_packet` TRACE target is enabled.
+
+## Selected outbound ids
+
+`KULUU_TRACE_OUT_IDS` adds outbound subpacket ids to the same `map subpacket` record.
+It is a comma list of hex ids, for example `0x0DD` or `0x0C5,0x10D`. It is off by default.
+Each selected outbound subpacket logs its full bytes as hex, like the reference `reference_packet_tap.py install --direction c2s --ids --payload` route.
+Without it, outbound tracing covers only `0x015` and `0x01A`.
+
+The trace refuses login, logout, chat, and tell ids even when selected: `0x00A`, `0x00B`, `0x0B5`, and `0x0B6`.
+Malformed entries and ids above `0x1FF` select nothing.
+The variable is read per datagram only when the `map_packet` TRACE target is enabled.
