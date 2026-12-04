@@ -30161,6 +30161,24 @@
    "reason_class": "needs-fix",
    "reason": "Reference keeps the list at the chosen item; Kuluu resets to the top. No remaster rationale.",
    "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance list: peer status-effect icons",
+   "status": "matched",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case alliance-peer-effect-icons; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-5ef9-w58)",
+   "reason": "Alliance peers with Protect, Shell and Regen show no effect icons in the alliance rows on either client.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: allied-party marker removal while the Map stays open",
+   "status": "different",
+   "bead": "kuluu-next-rvly.34",
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case map-ally-removal-while-open, with docs/alliance-map-party-icon-trial-20261203.json case map-ally-cleanup-leave for the Kuluu half; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 30 FPS; Bastok Mines, xi-trial, 2026-12-03 (survey-5ef9-w58)",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the allied marker and list entry for at least 20 s after the peer leaves the alliance while the Map stays open, and drops them on reopen. Kuluu removes the marker within about 6 s. Same mechanism as the open-time snapshot in kuluu-next-rvly.34.",
+   "identity": "november"
   }
  ]
 }
