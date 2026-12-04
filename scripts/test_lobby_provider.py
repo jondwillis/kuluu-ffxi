@@ -348,6 +348,16 @@ class LocalAnswers(unittest.TestCase):
         other = other[:0x0C] + bytes(16) + other[0x1C:]
         self.assertEqual(provider.answer_c2s(other, {})[1], None)
 
+    def test_star_fixture_gives_each_account_its_own_profile(self):
+        provider = lp.Provider(fixture())
+        first, second = provider.profile(1014), provider.profile(1015)
+        self.assertIsNot(first, second)
+        self.assertIs(first, provider.profile(1014))
+        first.roster([lp.decode_entry(upstream_entry(10, 0x10, "Alpha"))])
+        second.roster([lp.decode_entry(upstream_entry(20, 0x10, "Bravo"))])
+        self.assertEqual([e["name"] for e in first.upstream.values()], ["Alpha"])
+        self.assertEqual([e["name"] for e in second.upstream.values()], ["Bravo"])
+
 
 class Fixtures(unittest.TestCase):
     def test_shipped_fixtures_validate(self):

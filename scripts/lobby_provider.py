@@ -631,9 +631,12 @@ class Provider:
         key = str(account_id) if account_id is not None and str(account_id) in accounts else "*"
         if key not in accounts:
             return None
-        if key not in self.profiles:
-            self.profiles[key] = Profile(accounts[key], self.worlds)
-        return self.profiles[key]
+        # The "*" fixture is a template: each account seen in a session gets its own Profile,
+        # so one client's upstream roster never answers another client's select.
+        slot = str(account_id) if account_id is not None else key
+        if slot not in self.profiles:
+            self.profiles[slot] = Profile(accounts[key], self.worlds)
+        return self.profiles[slot]
 
     # view stream -----------------------------------------------------------------------------------
     def rewrite_s2c(self, packet, conn):
