@@ -7,7 +7,7 @@
 -- trade validation, reward or persistence is implemented. Event ids come from ROM/303/28.DAT (zone 280 events).
 -- Parameters are named in the registry entry. Selectors are per-player local variables set with
 -- GM chat, for example !exec player:setLocalVar('synS', 1). Talk uses preset synS, Trade uses synT,
--- and an update reply uses synU. With a selector at 0, synE/synTE and synP0..synP7 give a free probe.
+-- and an update reply uses synU (flotsam: 1 item every time, 2 zero, 3 item once then zero). With a selector at 0, synE/synTE and synP0..synP7 give a free probe.
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
@@ -24,7 +24,13 @@ local talk = {
 }
 
 -- Update replies: { p = { eight parameters } }.
+-- Mapping (kuluu-next-f6s0.24.21): event 1065 never reads the start p0. After Pick it up. the client
+-- sends an event update and reads p0 from the reply. p0 nonzero opens query 7413 (Posthaste/Wait), p0 zero
+-- ends the event. Posthaste sends a second update, so a reply that keeps p0 nonzero asks again.
 local upd = {
+    { p = { 4466, 0, 0, 0, 0, 0, 0, 0 } }, -- reply p0 item 4466: query 7413 on every update
+    { p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- reply p0 zero: nothing to dispose, event ends
+    { p = { 4466, 0, 0, 0, 0, 0, 0, 0 } }, -- first reply p0 item 4466, later replies p0 zero (7413 once, then Posthaste ends)
 }
 
 -- Actors whose Talk event is not first-actor event plus offset.
@@ -50,6 +56,7 @@ local function pick(player, npc, list, selector, eventVar, useSpecial)
 end
 
 entity.onTrigger = function(player, npc)
+    player:setLocalVar('synUc', 0)
     local ev, p = pick(player, npc, talk, 'synS', 'synE', true)
     player:startEvent(ev, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
 end
@@ -64,6 +71,11 @@ entity.onEventUpdate = function(player, csid, option, npc)
         for i = 0, 7 do p[i + 1] = player:getLocalVar('synU' .. i) end
     elseif s > 0 and upd[s] then
         p = upd[s].p
+        if s == 3 then
+            local count = player:getLocalVar('synUc')
+            player:setLocalVar('synUc', count + 1)
+            if count > 0 then p = { 0, 0, 0, 0, 0, 0, 0, 0 } end
+        end
     end
     if p then
         player:updateEvent(p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])

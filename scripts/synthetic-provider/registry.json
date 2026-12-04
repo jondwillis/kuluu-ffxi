@@ -14297,7 +14297,8 @@
       ],
       "events": {
         "trigger": "Talk 1065",
-        "params": "p0 item to dispose (0 for none). Presets in presets."
+        "params": "Start p0 is not read by event 1065. After Pick it up. (end param 1) the client sends an event update and reads p0 from the s2c 0x05C reply: nonzero opens query 7413 (default Wait; Posthaste sends end param 2 and a second update), zero ends the event. Reply presets in presets.update, selected with synU.",
+        "update": "Reply p0 = item to dispose (synU 1, 2, 3); synU 99 sends synU0..synU7."
       },
       "presets": {
         "talk": [
@@ -14335,9 +14336,53 @@
               "Flotsam": 1065
             }
           }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "reply p0 item 4466 on every update (query 7413 repeats)",
+            "p": [
+              4466,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "reply p0 zero (event ends after Pick it up.)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "first reply p0 item 4466, later replies p0 zero",
+            "p": [
+              4466,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
         ]
       },
-      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Flotsam 17924150 carries event [1065].",
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Flotsam 17924150 carries event [1065]. Branch decode of event 1065 (kuluu-next-f6s0.24.21, survey-a0a0-w58, 2026-12-04): event bytes read from the pinned DAT with operand sizes from ffxi-event/src/opcode_meta.rs; no bytecode is stored here.",
       "staging": {
         "zone": 280,
         "pos": [
@@ -14351,13 +14396,15 @@
           "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
         ]
       },
-      "limits": "Talk only. No item is awarded or disposed; the shore line after collection (beyond 7409 and 7411) is not producible without a server day-state.",
+      "limits": "Talk and the update reply only. No item is disposed or awarded; the shore state after collection is server day-state (end param 1 or 2 seen by onEventFinish) and is not produced.",
       "probe_variant": "Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> mog-garden-flotsam-1065",
         "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
-        "!exec player:setLocalVar('synS',1)  (Talk 7411, query 7412 Pick it up/Leave it be)",
-        "!exec player:setLocalVar('synS',2)  (Pick it up then query 7413 Posthaste/Wait, then 7414)"
+        "!exec player:setLocalVar('synS',1)  (Talk 7411, query 7412 Pick it up/Leave it be; without synU the reply is empty and 7413 is not reached)",
+        "!exec player:setLocalVar('synU',3)  (set after !pos; Pick it up, then query 7413 Posthaste/Wait; Posthaste then 7414)",
+        "!exec player:setLocalVar('synU',1)  (7413 repeats after Posthaste; Wait or Leave it be ends)",
+        "!exec player:setLocalVar('synU',2)  (Pick it up ends with no 7413)"
       ],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-43ya"
