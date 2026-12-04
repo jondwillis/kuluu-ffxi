@@ -30409,6 +30409,25 @@
    "identity": "november"
   },
   {
+   "family": "craft",
+   "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Galka",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json cases Galka-nobite, -giveup, -timeout; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference means no-bite 3.74, give-up 3.61, timeout 3.66 s; Kuluu 3.69, 3.82, 3.76 s; all within 0.25 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Galka",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Galka-linebreak; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Reference 5.03 s (n=3), Kuluu 3.80 s (n=3). Same as Tarutaru M: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
    "family": "chat",
    "bead": "kuluu-next-0v2r",
    "identity": "november",
