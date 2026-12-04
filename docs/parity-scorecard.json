@@ -29966,6 +29966,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference prints one wrapped mode 121 line ending 'Northern San d'Oria, Bastok Mines, and Windurst Walls.' Kuluu draws the text twice and the area list as '÷, ÷, and ÷.' (names unresolved).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine wata spray: reference runs two generator nodes per wata id (wta2/3/4: 16 live particles each), Kuluu one (8 each); wta6 matches (census harness)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-census-paired-observations-20261203-w42.json (survey-4ce9-w42, effects-particle, pin 4cb22de, game 30261102_0, baseline, xi-trial); census commands scripts/reference_particle_census.py and agent particle_census; static cause in docs/effects-la-theine-spray-paired-observations-20261203-w36.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The zone DAT lists effe/wata twice in ROM/0/115.DAT. The reference runs both copies (2 nodes, 16 particles); Kuluu drops the exact duplicate (1 instance, 8 particles). Spray density is half. Same rule as the duplicated-directory gap; no remaster rationale."
   }
  ]
 }
