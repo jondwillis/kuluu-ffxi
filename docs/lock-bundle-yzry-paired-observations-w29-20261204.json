@@ -27,5 +27,14 @@
   "reference": "Each client is one party member: readies line mode 110 yellow; 'uses Whirlwind' joined with the first target's line; reference client (self = Surveyfour): 'uses Whirlwind / Surveyfoun takes 21' mode 32 white (255,252,255), 'Surveyfour takes 5' mode 28 pink (255,193,244 or 251,191,217).",
   "kuluu": "Kuluu client (self = Surveyfoun): readies line yellow; 'uses Whirlwind' log_mode 28, 'Surveyfoun takes 21' log_mode 28 (self first), 'Surveyfour takes 5' log_mode 32 (other). Drawn colours (brightest pixel): uses (243,181,222) pink, self (244,214,250) pink, other (242,218,250) pink. Modes now follow target role (the old all-yellow draw is gone) but the mode 32 other-member line is drawn pink, not white.",
   "difference": "other-member mob-skill damage line is pink in Kuluu, white in the reference. reason_class needs-fix on kuluu-next-f6s0.19.2 (Config font colour for mode 32). Role-swapped run not possible in one client: the reference showed the same structure for both shots; both clients are one member each, so each shows self and other."
+ },
+ "Y2": {
+  "bead": "kuluu-next-f6s0.19",
+  "recipe": "Same mixed party. !changejob WHM 99 and !addallspells on both, !hp 300 on both. Out of range: Surveyfoun (Kuluu) at !pos 123 -49.7 116 (about 24 yalms from Surveyfour at 147). In range: Surveyfoun at 149. Each client casts /ma \"Curaga\" <me> (reference chat_send, Kuluu key-drive slash line).",
+  "evidence": "artifacts/survey-yzry-w29/yzry/Y2/{oor,in}-{ref,kul}-cast.json (reference chat_log with modes; Kuluu chat_line and party_member_updated HP), shot-in frames",
+  "out_of_range": "Reference cast: 'starts casting Curaga on Surveyfour' (mode 52), 'casts Curaga. Surveyfour recovers 96 HP' (mode 31); no line for Surveyfoun; its HP rose 314 to 320 over 9 s (regen only). Kuluu cast: 'starts casting', 'casts Curaga.', 'Surveyfoun recovers 96 HP' in the same order, no line for Surveyfour, whose HP rose 428 to 438 (regen only). Same in both clients.",
+  "in_range": "Reference cast: starts, casts+self recovers 96 (mode 31), then other member 'Surveyfoun recovers 96 HP.' mode 23. Kuluu cast: starts casting, casts Curaga, self recovers 96 HP, then 'Surveyfour recovers 96 HP.' Same text and order; screenshots show white text and yellow starts-casting line in both. Both members gained 96.",
+  "not_compared": "Cast start-to-effect time: the Kuluu slash line was typed before the log window opened, so its start timestamp is not comparable.",
+  "result": "matched"
  }
 }

@@ -1792,6 +1792,15 @@
    "reason_class": "needs-fix",
    "reason": "Line text and order match (readies yellow, uses line, self damage, other-member damage). Mode per role now matches (self 28, other 32). Reference draws the other-member line (mode 32) white (255,252,255); Kuluu draws it pink (242,218,250), the same pink as the self lines (2 of 2 shots).",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Party Curaga with one member out of range and one in range: cast lines and who is healed",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "docs/lock-bundle-yzry-paired-observations-w29-20261204.json Y2 (survey-yzry-w29; local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu 3c9eb242 saved profile; Surveyfour vs Surveyfoun in one party, WHM 99, zone 100; synthetic provider, lock server GM command)",
+   "reason": "Both clients print starts casting, casts Curaga with the caster's recovers 96 HP, then the in-range member's recovers 96 HP line, in the same order and text. The member about 24 yalms away gets no line and no heal in either client (HP change is regen only). Cast timing not compared.",
+   "identity": "november"
   }
  ]
 }
