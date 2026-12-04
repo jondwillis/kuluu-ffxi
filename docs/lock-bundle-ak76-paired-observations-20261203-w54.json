@@ -1,0 +1,232 @@
+{
+ "identities": {
+  "date": "2026-12-03",
+  "worker": "survey-5ef9-w54",
+  "lock_bundle": "kuluu-next-ak76",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "lock": "server:lock held 15:52 to 16:55 PST; released with 'database restored to baseline; checksum verified'",
+  "reference": "reference pin 4cb22de1 baseline profile, game 30261102_0, control port 54300, PIDs 38255 (first run), 34420 (B5 run), 62723 (V1 run); Kuluu target/debug/kuluu sha256 2a6aab7ef57de075ec51d0f44f9e545074536f4383ea84c30ee377e547d7ef73 (repo HEAD 5e2401e9 at build), PIDs 38256 (killed by /shutdown, no agent socket), 44161, 49036, 62724; all ended by /shutdown",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8), accounts jwref1102 / jwnat1102 (private xs copies)",
+  "deviations": [
+   "Kuluu relaunched with FFXI_AGENT_LISTEN because GM lines need the agent socket (runsheet launch line omitted it).",
+   "Reference packet tap records s2c only, so c2s 0x0C5 and 0x10D were not observable.",
+   "Fixtures were staged at 15:52, before commit 5556a053 (15:58). Gap 697 packets were therefore re-rendered from local encode output with render --base.",
+   "Run ran as one hold; reference screenshots via control capture, Kuluu via key-drive screenshot (2560x1600), no texture pack."
+  ]
+ },
+ "scenarios": [
+  {
+   "gap": 844,
+   "scenario": "Trust Ascension: Faith Points, Celestite registration and slot expansion (Mog House, level 99, key items 3361/3375)",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2.5",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Reference: Status > Trust Ascension row enabled; fe_main opens (Alter Ego Points, Tank..Support); Tank fe_equip shows slot rows plus 6 Celestite rows, owned ones green; after the after-register inject slot 0 relabels to Celestite (Evasion) live; slots inject shows Support Lv1-Lv6 with locked rows dim; Alter Ego Points fp_cat shows HP/MP, Attributes, Skills with 46/1000 after the after-spend inject. Kuluu: the Trust Ascension row stays dim with the same key items and level, no fe_main/fe_equip/fp_cat window, injects change nothing visible.",
+   "evidence": [
+    "artifacts/ak76-w54/b1_status_ref.png",
+    "artifacts/ak76-w54/b1_status_kul.png",
+    "artifacts/ak76-w54/b1_ta2_ref.png",
+    "artifacts/ak76-w54/b1_trust-ascension-equipment-0x08f-slots_ref.png",
+    "artifacts/ak76-w54/b1_fp0_ref.png",
+    "artifacts/ak76-w54/b1_fp1_ref.png",
+    "artifacts/ak76-w54/b1_trust-ascension-equipment-0x08f-slots_kul.png"
+   ],
+   "caveats": "c2s 0x0C5 registration reply not captured (tap is s2c only); registration pick in fe_equip did not complete by key script."
+  },
+  {
+   "gap": 305,
+   "scenario": "NPC allegiance team colour in nameplates (Ceraule, npc-allegiance-0x00e-ceraule-a0..a6)",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Reference keeps the NPC green name colour and adds a nation/team glyph before the name: a2 and a3 San d'Oria emblem, a4 blue Bastok-style emblem, a5 yellow Windurst tree, a6 blue horse emblem, a0 none. Kuluu draws no glyph and recolours the name instead: a2 pale green, a3 pink, a4 and a5 yellow, a6 green, a0 pale green.",
+   "evidence": [
+    "artifacts/ak76-w54/n1_a2_ref.png",
+    "artifacts/ak76-w54/n1_a3_ref.png",
+    "artifacts/ak76-w54/n1_a4_ref.png",
+    "artifacts/ak76-w54/n1_a5_ref.png",
+    "artifacts/ak76-w54/n1_a6_ref.png",
+    "artifacts/ak76-w54/n1_a0_ref.png",
+    "artifacts/ak76-w54/n1k_a2_kul.png",
+    "artifacts/ak76-w54/n1k_a3_kul.png",
+    "artifacts/ak76-w54/n1k_a4_kul.png",
+    "artifacts/ak76-w54/n1k_a5_kul.png",
+    "artifacts/ak76-w54/n1k_a6_kul.png",
+    "artifacts/ak76-w54/n1k_a0_kul.png"
+   ]
+  },
+  {
+   "gap": 304,
+   "scenario": "Ballista team codes 0x22..0x27 and 0x29..0x2B in nameplates (remote 0x00D with allegiance byte 41)",
+   "proposed_status": "undecided",
+   "reason_class": "undecided",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Kuluu (server allegiance 0): codes 0x22, 0x23, 0x25 draw a red emblem glyph, 0x24, 0x26, 0x27 a blue one; 0x29..0x2B draw none. Reference: the injected update is transient. At 0.8 s the plate showed the default PC glyph for 0x22, 0x24, 0x26 and was missing from the frame for the other codes; at 1.6 s and later it showed the server state. No team glyph or colour change was caught for any code, so reference coverage is partial.",
+   "evidence": [
+    "artifacts/ak76-w54/n2z_34_ref.png",
+    "artifacts/ak76-w54/n2z_35_ref.png",
+    "artifacts/ak76-w54/n2z_34_kul.png",
+    "artifacts/ak76-w54/n2z_36_kul.png",
+    "artifacts/ak76-w54/n2r_35_ref.png",
+    "artifacts/ak76-w54/t35_1_ref.png"
+   ],
+   "caveats": "Needs a faster burst capture (under 0.5 s) or a rendered packet that keeps being re-sent to settle the reference side; control row (allegiance 6) showed the green Griffons glyph in the reference."
+  },
+  {
+   "gap": 860,
+   "scenario": "Target header icon: allegiance 8 and 9 override (0xA9) and D3 BallistaInfo ranks above nation",
+   "proposed_status": "undecided",
+   "reason_class": "undecided",
+   "owner_bead": "kuluu-next-bobe",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Codes 8 and 9 (rendered ap-8, ap-9, plate only; !setallegiance 8/9 not attempted because the runsheet states 0..6 only) showed no plate in the reference frame at 0.8 s and the server state at 1.6 s; Kuluu draws no glyph for 8 or 9. D3: with server allegiance 6 the reference plate stayed the green Griffons glyph for bi0..bi7 and for alleg2-seek at 1.6 s (injection restored by server update); Kuluu drew the same green team emblem for bi0..bi7 and a different glyph with pink name for seek. Target header 0xA9 was not captured. D5 not run (hyg2).",
+   "evidence": [
+    "artifacts/ak76-w54/n24c_bi0_ref.png",
+    "artifacts/ak76-w54/n24c_bi7_ref.png",
+    "artifacts/ak76-w54/n24c_seek_ref.png",
+    "artifacts/ak76-w54/n24_bi0_kul.png",
+    "artifacts/ak76-w54/n24_seek_kul.png"
+   ],
+   "caveats": "Same transient-injection limit as gap 304. N2.1 control (allegiance 6) and N2.6 restore done."
+  },
+  {
+   "gap": 845,
+   "scenario": "Vana'Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Reference: Status page 2 > Quests opens quest00 with Current/Completed, a Records of Eminence block (Current 0/30, Objective List, Vana'Bout row dim before injection, Plaudits, Sparks, Unity Accolades, Deeds, Number Completed). Kuluu: the Quests row shows help 'This command is not available yet.' and opens no window. V1.2 hold removal and V1.3 rebuild were not run (key navigation into the Vana'Bout list did not land; time-boxed). Reward selection stays in 57fz.",
+   "evidence": [
+    "artifacts/ak76-w54/v1_q_ref.png",
+    "artifacts/ak76-w54/v1_k_kul.png",
+    "artifacts/ak76-w54/v1_inj_ref.png"
+   ],
+   "caveats": "V1.2/V1.3 not run."
+  },
+  {
+   "gap": 228,
+   "scenario": "Ballista/Conflict match: Gate Breach token and HUD (0x0E6 scoreboard, 0x037 self status)",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Static ballista-0x00d-self-full-* wipes the reference player (name blank, id 0, position 0) even with live ids; registry limits note already says so. Recovered by !pos. Used 0x037 with the live reference packet as --base: reference /echo <gatebreach> prints OFF at baseline, ON after on-team3, still ON after off-team3, OFF after on-team5 (suppression). Kuluu printed no line for /echo <gatebreach> in any state (no chat_line event). Static 0x037 without a live base left the token OFF.",
+   "evidence": [
+    "artifacts/ak76-w54/kul-events.jsonl",
+    "reference chat_log lines in this file's notes"
+   ],
+   "caveats": "C1.3 team-5 suppression seen in reference only; C1.4 FlammeFlg not run; /echo output of Kuluu not seen in the event log (a screenshot was not taken)."
+  },
+  {
+   "gap": 804,
+   "scenario": "Check window: Ballista message 219 with a full carrier (0x0C9 chevrons)",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2.20",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Reference: /check on the other character opens the equipment grid check window and, with the injected 0x0C9, prints 'Chevrons earned Gold: 1 Mythril: 2 Silver: 3 Bronze: 4 Job: 5' (message 219). Same line also appears after the flags0 control inject. Kuluu: no check window; the check only produced the 'examines you' line, no 219 line for either inject. Line 227 not run (f6s0.27.2.21).",
+   "evidence": [
+    "artifacts/ak76-w54/c2_chevrons_ref.png",
+    "artifacts/ak76-w54/c2_chevrons_kul.png",
+    "artifacts/ak76-w54/c2_chevrons-flags0_ref.png"
+   ],
+   "caveats": "Flags0 control line in the reference appeared with the second check; chevron icon crop not isolated."
+  },
+  {
+   "gap": 809,
+   "scenario": "Breakga (spell 365) effect cast by a monster (0x028)",
+   "proposed_status": "undecided",
+   "reason_class": "undecided",
+   "owner_bead": "kuluu-next-dwfc.4.7",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "No mob was in view in Jugner Forest (zone 104 has no mob_spawn_points in the lock DB near the spot), so the caster was the NPC Goblin Footprint (id 17203878). Kuluu: 'The Goblin Footprint casts Breakga.' 'Shadenative is petrified.', action_started 365 animation 271. Reference: no cast line and no visible effect in four frames, probably because the caster was not a mob.",
+   "evidence": [
+    "artifacts/ak76-w54/k1_1_ref.png",
+    "artifacts/ak76-w54/kul-events.jsonl"
+   ],
+   "caveats": "Deviation: NPC caster instead of a monster; rerun with a real mob."
+  },
+  {
+   "gap": 846,
+   "scenario": "Temenos Limbus markers 2423, 2424, 2422 and the in-place change",
+   "proposed_status": "undecided",
+   "reason_class": "undecided",
+   "owner_bead": "kuluu-next-fk50.46.1",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Both clients register the '???' actor (ref entity 501 at 590,62; Kuluu entity_upserted with name_extraction_miss, send_flag 23). Neither client showed a sparkle in frame at 3 s or 8 s for the 2423 spawn, 2424 and 2422 in-place changes, 2423-anim1 or despawn; the furnace filled the Kuluu view. Visual comparison of the sparkle is not established.",
+   "evidence": [
+    "artifacts/ak76-w54/b4_sparkle-0x00e-2424-s0_a_ref.png",
+    "artifacts/ak76-w54/b4_sparkle-0x00e-2424-s0_a_kul.png"
+   ],
+   "caveats": "Sparkle may need a camera facing (590,62) or be sub-pixel at this distance."
+  },
+  {
+   "gap": 697,
+   "scenario": "Motion stage loop count and half-clip mode (turnclip 0x00E spawn, dir32, dir0)",
+   "proposed_status": "undecided",
+   "reason_class": "undecided",
+   "owner_bead": "kuluu-next-dwfc.5.10",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Both clients draw the model 2712 actor after the fixed fixtures. Label differs: reference 'NPC', Kuluu 'Turner'. Kuluu draws a cyan spawn shimmer in the first frame; the reference does not. At about 3 frames per step neither client shows a turn clip. Loop count and half-clip mode not resolved.",
+   "evidence": [
+    "artifacts/ak76-w54/t697_spawn-2712_1_ref.png",
+    "artifacts/ak76-w54/t697_spawn-2712_1_kul.png",
+    "artifacts/ak76-w54/t697_dir32_2_ref.png",
+    "artifacts/ak76-w54/t697_dir32_2_kul.png"
+   ],
+   "caveats": "Needs a 30 fps burst (capture_windows.py) to see the turn.  Notes for 21nq: unreadable name shows 'NPC' in the reference; SendFlg 0x01 look-change difference (spawn shimmer) in Kuluu only."
+  },
+  {
+   "gap": 843,
+   "scenario": "Network indicator under jitter, upstream loss, blackholes (fault proxy, schedule sched.json)",
+   "proposed_status": "different",
+   "reason_class": "undecided",
+   "owner_bead": "kuluu-next-ucg3.19.3",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Reference HUD: stays 100% with S/R rates around 50 to 200 through delay 300/jitter 250 and 50% c2s loss; during the c2s blackhole (240 to 265 s) S falls to 50 and R to 0 and the percentage drops 100 to 88, 76, then 82; during the s2c blackhole (300 to 325 s) R is 0 and the percentage drops to 94, 82, 70; recovers to 100. Kuluu NetStats: send_health fluctuates 59..100 during delay/jitter and loss, c2s blackhole gives send_health 0 and recv_health 95 then 74, s2c blackhole gives send_health 0 (the sender is idle) and recv_health 95, 74; send_bps stays about 450 B/s whatever the loss, recv_bps drops to 0 in both blackholes.",
+   "evidence": [
+    "artifacts/ak76-w54/b5ref/",
+    "artifacts/ak76-w54/b5kul.jsonl",
+    "/tmp/fp-ak76-ref.jsonl",
+    "/tmp/fp-ak76-kul.jsonl"
+   ],
+   "caveats": "Kuluu reports two health values, the reference one percentage; the reference percentage is not split by direction. Zone-line reset step not run."
+  },
+  {
+   "gap": 748,
+   "scenario": "Ballista Scout/Sprint location (748/749 Sprint fixture, S0..S4)",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Reference /sprint and /scout at allegiance 0: line 123 'You can only perform that action when participating in Conflict.' for both. At allegiance 3, and again after petra0, petra3 and petra0 injects, neither command printed a chat line (accepted or silent). Kuluu printed no line for /sprint or /scout in any state (no refusal at allegiance 0). Petra gate text 7389/7390 not seen.",
+   "evidence": [
+    "artifacts/ak76-w54/kul-events.jsonl"
+   ],
+   "caveats": "c2s 0x01A not observable by the tap."
+  },
+  {
+   "gap": 749,
+   "scenario": "Ballista Sprint location with and without a Petra",
+   "proposed_status": "different",
+   "reason_class": "needs-fix",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "observation": "Same run as gap 748: no Sprint-specific output in either client under Petra 0 or 3; see gap 748.",
+   "evidence": [
+    "artifacts/ak76-w54/kul-events.jsonl"
+   ]
+  }
+ ],
+ "not_run": [
+  "gap 804 line 227 (f6s0.27.2.21)",
+  "gap 860 D5 (hyg2)",
+  "gap 845 reward selection (57fz), V1.2 hold removal, V1.3, V1.4",
+  "gap 228 C1.3 Kuluu leg, C1.4 FlammeFlg",
+  "gap 843 optional zone-line reset"
+ ]
+}
