@@ -1,0 +1,36 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "bead": "kuluu-next-bauw",
+ "actor": "survey-a0a0-w73",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local server slot 1 (ports 57441,57440,57011,57012), zone 234; Surveyref charid 9 reference, Surveynat charid 10 Kuluu; accounts svref1111, svnat1111; reference port 54330, key-drive 54430",
+ "identities": "reference pin 4cb22de1 baseline, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline. Frames build/w73 (git-ignored).",
+ "steps": [
+  {
+   "id": "p1",
+   "state": "fresh login, self targeted, '?' already shown in both (flag set in baseline DB)",
+   "reference": "name blue, red '?'",
+   "kuluu": "name white, red '?'"
+  },
+  {
+   "id": "p2",
+   "state": "!exec player:setNewPlayer(false), 1.5 s later",
+   "reference": "name blue, no glyph",
+   "kuluu": "name white, no glyph"
+  },
+  {
+   "id": "p3",
+   "state": "!exec player:setNewPlayer(true), real server 0x037, 1 s later",
+   "reference": "name blue, red '?'",
+   "kuluu": "name white, red '?'"
+  },
+  {
+   "id": "p4",
+   "state": "setNewPlayer(false), then injected header-icon-0x037-self-t7 (base capture, 0x24=9/10), 1.2 s after inject",
+   "reference": "name blue, red '?'",
+   "kuluu": "name blue, red '?'"
+  }
+ ],
+ "result": "Self name in the Target window header: reference blue in all four states; Kuluu white in p1-p3 and blue only after the injected 0x037. The new-adventurer flag does not change either name colour. The injection, not setNewPlayer, turns Kuluu blue (cause not identified). The '?' glyph matches in p1, p3, p4.",
+ "scored": "hud: Target window header: own name colour on a self target (synthetic provider) -> different, needs-fix, kuluu-next-5hv6"
+}

@@ -2294,6 +2294,24 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "messageSpecial(7259, 6608, 0 and 1) in instance 12900 with overlay_id 1025: the reference prints the Gaol amplifier lines ('You will be able to receive more RP if you use a moogle amplifier.1', 'You now receive more RP because you used a moogle amplifier.1'); Kuluu prints zone 129 text ('Soldiers: 6608.', 'My magic does not run deep, I fear.'). Kuluu does not select the dialog table named by the 0x00A ZoneSubNo, so overlay-zone text is wrong."
+  },
+  {
+   "family": "content",
+   "scenario": "Quests > Coalition: Current and Completed Assignments pages (zone 256, empty state) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w66-20261204.json (identity block in file)",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.26.3",
+   "reason_class": "needs-fix",
+   "reason": "Reference Quests opens Current and Completed, and Left from the first page wraps to 'Coalition: Current Assignments' (No current quests.) and 'Coalition: Completed Assignments' (No completed quests.). Kuluu Quests row prints 'This command is not available yet.' on highlight and on Enter. Screenshots r_q2, r_q3, k_p2, k_q_enter."
+  },
+  {
+   "family": "content",
+   "scenario": "Delve fracture entry prompts at the Ceizak ??? (event 5501): 8032 pulse, 8033 Now what?, 8034 expend, 8035 Have at it?, 8000 considering, 7997 busy (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w66-20261204.json (identity block in file)",
+   "identity": "november",
+   "reason": "Same line order, same rows (Use / Do nothing, Delve into the depths. / Hold on.), same default cursor on Hold on., same 8000 then 7997 lines in both clients. Kuluu draws a speaker-name header and a centred panel; the reference draws a lower-left panel (layout within tolerance). Screenshots r_dv2, r_dv4, r_dv8, k_dv2, k_dv4, k_dv7."
   }
  ]
 }

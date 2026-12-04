@@ -10994,12 +10994,14 @@
    "priority": 3,
    "confidence": "exists",
    "residual_of": "npc: Gobbie Mystery Box: trade items for tally and redeem a dial key",
-   "state": "open: w38 and w41 both saw the Kuluu second line differ or not appear; which text Kuluu prints was not recorded. Recapture both clients after the continue marker.",
+   "state": "scored 2026-12-04 survey-a0a0-w72 (local slot 2, docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): different, needs-fix kuluu-next-0kt5; Kuluu prints 'the ..' and does not indent the second line. Earlier: open: w38 and w41 both saw the Kuluu second line differ or not appear; which text Kuluu prints was not recorded. Recapture both clients after the continue marker.",
    "reachability": "lock server event overlay gobbie-mystrix-presets-4000-4014, synS 7, !pos 106 4 53.5 230; talk with agent action id/index (Tab does not select Mystrix)",
-   "needs": "kuluu-next-9mxi",
    "triage": {
     "fixture_group": "lock-event-overlay"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Gobbie Mystrix talk preset 7 (event 4002): inventory-full second line"
+   ]
   },
   {
    "family": "npc",
@@ -12708,7 +12710,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "scored 2026-12-04 (survey-a0a0-w14): bomb and buta paired across engaged-hold pose, melee and Berserk action in one local hold; the remaining families are the residual gap | buta (model and engaged-hold pose) paired 2026-12-04 (survey-obdg2-w18)",
+   "state": "partial: survey-a0a0-w68 2026-12-04 (docs/lock-bundle-obdg2-legN-paired-observations-20261204-w68.json): skeleton (Enchanted Bones) model, melee and Hell Slash lines matched; ahriman ids 17187365 to 17187381 invalid in West Ronfaure. Locomotion, yagudo, evil weapon, antlion, slime unrun. Earlier: scored 2026-12-04 (survey-a0a0-w14): bomb and buta paired across engaged-hold pose, melee and Berserk action in one local hold; the remaining families are the residual gap | buta (model and engaged-hold pose) paired 2026-12-04 (survey-obdg2-w18)",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster families: idle, walk, attack and special-move animations",
    "related_rows": [
@@ -12773,7 +12775,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors, bomb and buta: ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "open: residual 2026-12-04 (survey-obdg2-w18); bomb and buta (model and engaged-hold pose) paired. buta melee and locomotion animation, ahriman, yagudo, evil weapon and antlion not run in w18 (budget); recipe in runsheet sections 8 and 9.",
+   "state": "partial: survey-a0a0-w68 2026-12-04 (docs/lock-bundle-obdg2-legN-paired-observations-20261204-w68.json): skeleton (Enchanted Bones) model, melee and Hell Slash lines matched; ahriman ids 17187365 to 17187381 invalid in West Ronfaure. Locomotion, yagudo, evil weapon, antlion, slime unrun. Earlier: open: residual 2026-12-04 (survey-obdg2-w18); bomb and buta (model and engaged-hold pose) paired. buta melee and locomotion animation, ahriman, yagudo, evil weapon and antlion not run in w18 (budget); recipe in runsheet sections 8 and 9.",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster-family animation coverage beyond the sampled actors",
    "related_rows": [
@@ -16277,15 +16279,20 @@
    "existing_row": null,
    "residual_of": "npc: Greyson: A.M.A.N. Trove orb and voucher exchange",
    "reachability": "Reachable on the lock server through fixture greyson-talk-20082-20085 presets synS 1-6 (event 20084 p0 vouchers held, p1 vouchers bought this month, p2 gil; event 20085 p0 total). Param table: docs/aman-trove-research-20261202.md 'Greyson event parameters' (kuluu-next-f6s0.27.22.3). A lock hold in bundle kuluu-next-9mxi runs the pair.",
-   "state": "open: needs lock bundle kuluu-next-9mxi 2026-12-03 (survey-5ef9-w29); params decoded and presets added, no paired observation yet. | open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
-   "needs": "kuluu-next-9mxi",
+   "state": "scored 2026-12-04 survey-a0a0-w72 (local slot 2, docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): synS 1-6 and buy-all paired; matched except the item-name span, needs-fix kuluu-next-ytaq. Earlier: partial: survey-a0a0-w67 2026-12-04 (docs/lock-bundle-9mxi-legM-paired-observations-20261204.json): synS 1 menu, orb list, Mars confirm, Mars Yes and Purchasing Sure lines matched; synS 2 Venus short refusal text matched, item-name span differs (kuluu-next-ytaq). Unrun: synS 3 to 6 (month limit, gil short, carry limit, 20085 total) and buy-all. Earlier: open: needs lock bundle kuluu-next-9mxi 2026-12-03 (survey-5ef9-w29); params decoded and presets added, no paired observation yet. | open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "event-overlay",
     "reachable_on_xi_trial": "no: the event overlay mounts on the lock server; presets synS 1-6 landed (kuluu-next-f6s0.27.22.3)",
     "staging": "Synthetic event 20082 to 20085 with exchange params; compare menu rows and replies.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Greyson synS 3 (p0 3, p1 5): Mars orb refusal and both purchase rows give the month-limit text",
+    "npc: Greyson synS 4 (p0 0, p1 2, gil 50000): buy one and buy all give 'you don't have enough money'",
+    "npc: Greyson synS 5 (p0 9999): buy one and buy all give the carry-limit line",
+    "npc: Greyson synS 6 (event 20085 p0 12): total-vouchers line"
+   ]
   },
   {
    "family": "status",
@@ -21819,7 +21826,7 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)",
-   "state": "open",
+   "state": "open: survey-a0a0-w66 2026-12-04 could not run, shim image xi-survey-shim:73e01519 absent on this host (build-image needs a full LSB build); stack staged without it.",
    "owner_bead": "kuluu-next-f6s0.27.59",
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
    "needs": "kuluu-next-4y3c",
@@ -21832,12 +21839,14 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Coalition assignment journal and Delve/Skirmish entry menus (Task Delegator 2007, Forri-Porri 7600)",
-   "state": "open",
+   "state": "scored 2026-12-04 (survey-a0a0-w66, docs/lock-bundle-4y3c-paired-observations-w66-20261204.json): Coalition journal pages differ (Kuluu Quests not available, needs-fix zdd.26.3); Ceizak Delve fracture 5501 prompts matched. Task Delegator and Forri-Porri matched earlier (w53).",
    "owner_bead": "kuluu-next-f6s0.27.59",
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
-   "needs": "kuluu-next-4y3c",
    "reachability": "synthetic-provider coalition-task-delegator-2007, delve-forri-porri-7600",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "content: Quests > Coalition: Current and Completed Assignments pages (zone 256, empty state) (synthetic provider, not LSB-produced behaviour)",
+    "content: Delve fracture entry prompts at the Ceizak ??? (event 5501): 8032 pulse, 8033 Now what?, 8034 expend, 8035 Have at it?, 8000 considering, 7997 busy (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
@@ -22872,6 +22881,21 @@
     "movement: Convex wall contact: hold W against the zone 232 wall edge (from 57.5, -93.84) for 2 s: position while held",
     "movement: Convex wall contact: hold W 1.1 and 2.3 yalm clear of the zone 232 wall edge (from 56.4 and 55.2, -93.84): no kick",
     "movement: Zone 232 start at (51.8, -93.84) after !pos: hold W to walk out"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window header: own name colour on a self target (T7 self follow-up)",
+   "basis": "Residual of the T7 self header icon row after survey-a0a0-w71 left the name colour unconfirmed.",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-5hv6",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "synthetic-provider (packet-injection): fixture header-icon-0x037-self-t7; self target by /target <me>",
+   "state": "scored 2026-12-04 survey-a0a0-w73 (local slot 1, docs/lock-bundle-ak76-bauw-paired-observations-20261204-w73.json): different, needs-fix kuluu-next-5hv6; reference blue in all states, Kuluu white until the injected 0x037",
+   "residual_of": "world-render: Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
+   "scorecard_rows": [
+    "hud: Target window header: own name colour on a self target, with and without the new-adventurer flag (synthetic provider, T7 self)"
    ]
   }
  ]

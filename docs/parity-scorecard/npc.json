@@ -2911,6 +2911,90 @@
    "bead": "kuluu-next-f6s0.28.15",
    "evidence": "docs/lock-bundle-9mxi-legI-paired-observations-20261204.json member Stinknix event 20071",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 1 (event 20084 p0 12, p1 0, p2 1500000): ask menu, orb list and Mars confirm query",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored)",
+   "identity": "november",
+   "reason": "Same 10 rows in the same order (Nothing in particular to You); Exchanging gives 'Select an orb. (You have 12 vouchers.)' with Never mind, Mars (6 vouchers), Venus (10 vouchers); Mars gives 'Do you want to trade for the Mars orb?' with Yes/No, cursor on No; No returns to the list. The long menu window layout stays on yxn4.82. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w67)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 1: Mars Yes and Purchasing rows end lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored)",
+   "identity": "november",
+   "reason": "Mars Yes ends with 'Okay, we have a deal. Keep on earning those vouchers and I'll be right here waiting for you.'. Purchasing shows 'Purchase one voucher for 100000 gil?' with No thanks, Sure I'll take one, I'll buy as many as I can. (5 remaining); Sure ends with 'It's been a pleasure doing business with you!'. Same text in both. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w67)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 2 (p0 7, p1 1): Venus orb refusal 'you do not have enough silver A.M.A.N. vouchers'",
+   "status": "different",
+   "bead": "kuluu-next-ytaq",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored)",
+   "identity": "november",
+   "reason": "Same refusal sentence and order. The reference colours the whole word 'vouchers' as an item name; Kuluu colours only 'voucher' and leaves the 's' white. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w67)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 3 (p0 3, p1 5): Mars orb refusal and both purchase rows give the month-limit text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "identity": "november",
+   "reason": "Mars gives 'you do not have enough silver A.M.A.N. vouchers'; buy one and buy all (0 remaining) give 'there's a limit on how many vouchers can be purchased ... wait about one month (Earth time)'. Same text and order in both; the item-span colour difference stays on kuluu-next-ytaq. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 4 (p0 0, p1 2, gil 50000): buy one and buy all give 'you don't have enough money'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "identity": "november",
+   "reason": "Both purchase rows (3 remaining) end with 'Um... I'm sorry, but you don't have enough money.' in both clients. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 5 (p0 9999): buy one and buy all give the carry-limit line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "identity": "november",
+   "reason": "Both purchase rows end with 'Um... I'm sorry, but you can't carry any more. Would you like to exchange some for an orb or two?' in both clients. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 1 and 2: buy-all confirm 'Purchase N vouchers for M gil?' and its end line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "identity": "november",
+   "reason": "synS 1 shows 'Purchase 5 vouchers for 500000 gil?' and synS 2 'Purchase 4 vouchers for 400000 gil?' with Yes/No, cursor No; No returns to the purchase menu; synS 1 Yes ends 'It's been a pleasure doing business with you!'. Same in both. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson synS 6 (event 20085 p0 12): total-vouchers line",
+   "status": "different",
+   "bead": "kuluu-next-ytaq",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "identity": "november",
+   "reason": "Same sentence 'I have received a total of 12 silver A.M.A.N. vouchers from you so far. Let me know ...'. The reference colours the whole word 'vouchers'; Kuluu colours 'voucher' only, same defect as the synS 2 row. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystrix talk preset 7 (event 4002): inventory-full second line",
+   "status": "different",
+   "bead": "kuluu-next-0kt5",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "identity": "november",
+   "reason": "First line matches. Reference prints 'You cannot obtain the .' then 'Come back after sorting your inventory.' indented two cells. Kuluu prints 'You cannot obtain the ..' (an extra period from a '.' item span) and does not indent the second line. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)",
+   "reason_class": "needs-fix"
   }
  ]
 }
