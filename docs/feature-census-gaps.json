@@ -2861,7 +2861,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-5ef9-w89: furrow Talk and query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade'. Earlier: open 2026-12-03 survey-5ef9: no paired Mog Garden sample yet; ready as member 157 of docs/lock-bundle-43ya-runsheet-20261203.md (a37a1776). The prior 'scored' text described the chat-filter spam rows, not Mog Garden, and is withdrawn. Earlier: partial: the alias claim rests on static research; one paired sample is needed (alias rule 2026-12-02). Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-04 survey-a0a0-w77 (synthetic provider, not LSB-produced behaviour): every garden actor kind is paired (Talk, presets, Trade) across legs A to F and w89; see docs/lock-bundle-43ya-legH-runsheet-20261204.md. Entry menu and Mog House Gardening rows sit in the mog-house shard with their own needs-fix Beads. Earlier: partial 2026-12-04 survey-5ef9-w89: furrow Talk and query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade'. Earlier: open 2026-12-03 survey-5ef9: no paired Mog Garden sample yet; ready as member 157 of docs/lock-bundle-43ya-runsheet-20261203.md (a37a1776). The prior 'scored' text described the chat-filter spam rows, not Mog Garden, and is withdrawn. Earlier: partial: the alias claim rests on static research; one paired sample is needed (alias rule 2026-12-02). Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -2879,7 +2879,26 @@
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "activities: Mog Garden furrow (rank 3, spicy cracker, synS 1): Talk then query 'What will you do?' with Inspect the garden / Uproot everything / Absolutely nothing"
+    "activities: Mog Garden furrow (rank 3, spicy cracker, synS 1): Talk then query 'What will you do?' with Inspect the garden / Uproot everything / Absolutely nothing",
+    "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+    "activities: Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+    "activities: Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
+    "activities: Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
+    "activities: Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
+    "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden pond dredger bait Trade 1002 (little worm, synT 1 and 2)",
+    "activities: Mog Garden furrow seed and fertilizer Trade (little worm, synT 1 and 3)",
+    "activities: Mog Garden first and second arboreal grove and first mineral vein Trade (little worm, synT 1)",
+    "activities: Mog Garden arboreal grove presets 2 to 5 (synS 2 weeds rows, 3 and 4 two-row queries, 5 garlic cracker line): lines, rows and default cursor",
+    "activities: Mog Garden mineral vein presets 2 and 3 (garlic cracker line, one excavation left): lines, rows and default cursor",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload",
+    "activities: Mog Garden furrow refusal Trade presets (p0 0, synT 2 plant and synT 4 fertilize)",
+    "activities: Mog Garden arboreal grove refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
+    "activities: Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)"
    ],
    "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Gathering and furnishing results are generic zone-280 events (1033-1040, 1057-1064) with no provider; fixtures in lock bundle kuluu-next-43ya. No dedicated client path."
   },
@@ -9417,7 +9436,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-5ef9-w89: net rank line and Raise the net? query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-04 survey-a0a0-w77: rank line, bait, Trade and Raise the net? paired (legs C, E, w89). The catch award is server onEventFinish work the overlay lacks; split to gap 'Mog Garden: coastal fishing net catch award after Raise the net'. Earlier: partial 2026-12-04 survey-5ef9-w89: net rank line and Raise the net? query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9435,7 +9454,13 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "chat: Obtain lines: item name form and plural",
     "npc: Dangueubert: staged Mog Garden menu and entry",
-    "activities: Mog Garden coastal fishing net (rank 2): Talk then 'Raise the net?' Yes./No. query"
+    "activities: Mog Garden coastal fishing net (rank 2): Talk then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+    "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'",
+    "activities: Mog Garden coastal fishing net accepted-bait Trade 1004 (little worm, synT 1 and 2) and Raise the net (synS 1)",
+    "activities: Mog Garden pond dredger bait Trade 1002 (little worm, synT 1 and 2)",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 280 events 1004/1005, lines 7399-7410; fixture mog-garden-coastal-net-1005."
   },
@@ -9501,7 +9526,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-5ef9-w89: flotsam Talk and Pick it up./Leave it be. query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-04 survey-a0a0-w77: Talk, Pick it up. query and 7413 Posthaste/Wait/zero paired (leg G, w89). Shore state stays in gap 'Mog Garden: flotsam shore state after collection', now needing the onEventFinish overlay. Earlier: partial 2026-12-04 survey-5ef9-w89: flotsam Talk and Pick it up./Leave it be. query paired matched. Paired on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local, MacBookPro), survey-5ef9-w89. Residual split to gap 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -9519,7 +9544,10 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "chat: Obtain lines: item name form and plural",
     "npc: Dangueubert: staged Mog Garden menu and entry",
-    "activities: Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query"
+    "activities: Mog Garden flotsam (pre-unlock): Talk then 'What will you do?' Pick it up. / Leave it be. query",
+    "activities: Mog Garden flotsam (update reply p0 item, synU 3): Pick it up. then 'Dispose of the ?' Posthaste./Wait. query, Posthaste ends the event",
+    "activities: Mog Garden flotsam (update reply p0 item, synU 1): 'Dispose of the ?' query, Wait. ends the event",
+    "activities: Mog Garden flotsam (update reply p0 zero, synU 2): Pick it up. ends the event with no Dispose query"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1065, lines 7409-7414; fixture mog-garden-flotsam-1065."
   },
@@ -9557,7 +9585,7 @@
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
-   "owner_bead": "kuluu-next-f6s0.24.21",
+   "owner_bead": "kuluu-next-f6s0.24.8.1",
    "priority": 3,
    "confidence": "exists",
    "state": "open: split 2026-12-04 survey-a0a0-w60 from 'Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection'. The catch or disposal and the shore state after end parameter 1 or 2 are the server's onEventFinish work; the overlay produces neither (leg G decode, docs/lock-bundle-43ya-legG-runsheet-20261204.md). Needs a server-side shim or an LSB script for the Flotsam actor before a paired trial.",
@@ -9570,8 +9598,30 @@
     "client_contract": "Event 1065 ends with parameter 1 (Pick it up.) or 2 (Posthaste); the server then awards or discards and updates the shore."
    },
    "scorecard_rows": [],
-   "needs": "kuluu-next-43ya",
+   "needs": "kuluu-next-f6s0.24.8.1",
    "residual_of": "activities: Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: coastal fishing net catch award after Raise the net",
+   "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
+   "existing_row": null,
+   "reachability": "Coastal_Fishing_Net 17924149 via fixture mog-garden-coastal-net-1005; award is server-side.",
+   "owner_bead": "kuluu-next-f6s0.24.8.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-04 survey-a0a0-w77. Event 1005 choice 0 ends with 0 and the server awards the catch in onEventFinish; the overlay has no finish handler. Needs the onEventFinish overlay, then a paired Obtained line and net scene (docs/lock-bundle-43ya-legH-runsheet-20261204.md).",
+   "triage": {
+    "fixture_group": "mog-garden-provider",
+    "reachable_on_xi_trial": "no",
+    "staging": "Coastal_Fishing_Net overlay with onEventFinish award",
+    "kuluu_state": "absent beyond generic event path",
+    "provider": "synthetic-provider (server-side script needed)",
+    "client_contract": "Event 1005 Yes ends with parameter 0; the server then awards a catch."
+   },
+   "scorecard_rows": [],
+   "needs": "kuluu-next-f6s0.24.8.1",
+   "residual_of": "activities: Mog Garden: collect a saltwater catch from the coastal fishing net"
   },
   {
    "family": "activities",
