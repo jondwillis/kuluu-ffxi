@@ -1,0 +1,32 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w15",
+  "lock_bundle": "kuluu-next-ak76 (gap 697) and harness kuluu-next-9kr3",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 0 on MacBookPro, released",
+  "reference": "pin 4cb22de1 baseline, port 54320, PID 64098, game 30261102_0, Shadecheck (charid 7)",
+  "kuluu": "target/debug/kuluu sha256 e98b0c43eedc6f5915a470f99077e3b94c1c0ede3816de8c83facfcd4048e49f, PID 64201, key-drive 54321, agent /tmp/w15.sock, RUST_LOG=map_packet=trace, Shadenative (charid 8)",
+  "host_load": "12.4 to 13.6 on 10 CPUs during both bursts (host_capacity 2.4 cores idle); started below 12 after waiting; reference fps after send 26.2 (dir32 burst) and 35.9 (dir0 burst), both at or above 25"
+ },
+ "burst_dir32": {
+  "path": "artifacts/ak76-w15/burst_dir32/burst.json",
+  "ref": "136 frames after send, 22.7 fps, 115 changes, stale=false",
+  "kul_sck": "136 frames after send, 22.6 fps, 2 unique, 0.17 changing fps, stale=true (WARNING printed)",
+  "keydrive": "0 frames: a leftover key-drive client of this worker held the single-peer port (cleared); not evidence"
+ },
+ "burst_dir0": {
+  "path": "artifacts/ak76-w15/burst_dir0/burst.json",
+  "ref": "215 frames after send, 35.9 fps, 29.2 changing fps, stale=false",
+  "kul_sck": "215 frames after send, 35.9 fps, 0.0 changing fps, stale=true (WARNING printed)",
+  "keydrive": "72 frames after send, 11.9 fps, max gap 142 ms, latency 160 to 367 ms, 11.9 changing fps, stale=false"
+ },
+ "kuluu-next-9kr3": "Live confirmation: both bursts after an in-session !zone 235 and !pos flagged the Kuluu SCK window stale (near-frozen at 35.9 nominal fps) and the --kuluu-keydrive leg recorded fresh frames.",
+ "t697": {
+  "scenario": "Motion stage turn clip (turnclip-0x00e-spawn-2712 twice, then dir32, then dir0), Bastok Markets 235 at (-158.4, -4.839, -117.0)",
+  "reference": "dir0 burst, doorway actor in side view until about 0.41 s after the send, 3/4 view at 0.47 s, back view by about 0.58 s: about 3 intermediate frames over about 0.17 s. Label 'NPC'.",
+  "kuluu": "keydrive frames at 0.07 s side view, 0.17 s nearly back view, 0.24 s back view: at most one intermediate frame in a 0.1 s gap, turn within about 0.17 s. Label 'Turner'. Final facing equals the reference's.",
+  "verdict": "Overall turn duration and end facing agree within the 12 fps resolution of the only fresh Kuluu leg. Loop count and half-clip mode are not readable at 12 fps; no row scored.",
+  "frames": ["artifacts/ak76-w15/burst_dir0/ref", "artifacts/ak76-w15/burst_dir0/keydrive"]
+ }
+}
