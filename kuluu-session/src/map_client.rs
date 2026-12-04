@@ -333,7 +333,30 @@ fn trace_owned_npc_packet(direction: &str, opcode: u16, body: &[u8], actor: Opti
             .is_some_and(|bytes| bytes == actor.to_le_bytes())
 }
 
-// Trace movement, action, and explicitly selected NPC packets without login or chat payloads.
+/// Inbound ids that carry login or chat payloads; `KULUU_TRACE_IN_IDS` ignores them.
+const UNTRACEABLE_INBOUND_IDS: [u16; 5] = [0x009, 0x00A, 0x00B, 0x017, 0x0B5];
+
+/// Parse a comma list of hex subpacket ids such as `0x00D,0x037`.
+/// Malformed entries and login or chat ids select nothing.
+fn parse_trace_in_ids(value: Option<&std::ffi::OsStr>) -> Vec<u16> {
+    let Some(value) = value.and_then(|value| value.to_str()) else {
+        return Vec::new();
+    };
+    value
+        .split(',')
+        .filter_map(|entry| {
+            let entry = entry.trim();
+            let digits = entry
+                .strip_prefix("0x")
+                .or_else(|| entry.strip_prefix("0X"))
+                .unwrap_or(entry);
+            u16::from_str_radix(digits, 16).ok()
+        })
+        .filter(|id| *id <= 0x1FF && !UNTRACEABLE_INBOUND_IDS.contains(id))
+        .collect()
+}
+
+// Trace movement, action, and explicitly selected NPC or inbound id packets without login or chat payloads.
 // Outbound receipts follow the completed datagram write.
 fn trace_map_packets(direction: &str, payload: &[u8], datagram_sequence: u16) {
     if !tracing::enabled!(target: "map_packet", tracing::Level::TRACE) {
@@ -343,6 +366,7 @@ fn trace_map_packets(direction: &str, payload: &[u8], datagram_sequence: u16) {
         std::env::var_os("KULUU_TRACE_NPC_ACTOR").as_deref(),
         std::env::var_os("KULUU_TRACE_NPC_ACTOR_FILE").as_deref(),
     );
+    let in_ids = parse_trace_in_ids(std::env::var_os("KULUU_TRACE_IN_IDS").as_deref());
     let mut offset = 0;
     for packet in framing::walk_sub_packets(payload) {
         let Ok(packet) = packet else { break };
@@ -351,6 +375,7 @@ fn trace_map_packets(direction: &str, payload: &[u8], datagram_sequence: u16) {
             (direction, packet.opcode),
             ("out", 0x015 | 0x01A) | ("in", 0x037)
         ) || trace_owned_npc_packet(direction, packet.opcode, packet.data, actor)
+            || (direction == "in" && in_ids.contains(&packet.opcode))
         {
             tracing::trace!(
                 target: "map_packet",
@@ -624,6 +649,71 @@ mod tests {
         oversized.extend((0..=255).cycle().take(131_072));
         assert!(client.send_encrypted(&oversized, 5, 0).await.is_err());
         assert!(captured.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn trace_in_ids_parse_hex_and_refuse_login_and_chat() {
+        use std::ffi::OsStr;
+        assert_eq!(parse_trace_in_ids(None), Vec::<u16>::new());
+        assert_eq!(
+            parse_trace_in_ids(Some(OsStr::new("0x00D, 37,bad"))),
+            vec![0x00D, 0x037]
+        );
+        assert!(
+            parse_trace_in_ids(Some(OsStr::new("0x00A,0x017,0x009,0x00B,0x0B5,0x200"))).is_empty()
+        );
+    }
+
+    #[tokio::test]
+    async fn packet_trace_selected_inbound_ids_only_when_selected() {
+        use std::io::Write;
+        use std::sync::{Arc, Mutex};
+
+        #[derive(Clone)]
+        struct Sink(Arc<Mutex<Vec<u8>>>);
+        impl Write for Sink {
+            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+                self.0.lock().unwrap().extend_from_slice(bytes);
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let captured = Arc::new(Mutex::new(Vec::new()));
+        let writer = Sink(Arc::clone(&captured));
+        let subscriber = tracing_subscriber::fmt()
+            .with_max_level(tracing::Level::TRACE)
+            .with_ansi(false)
+            .without_time()
+            .with_writer(move || writer.clone())
+            .finish();
+        let _guard = tracing::subscriber::set_default(subscriber);
+        let mut payload = Vec::new();
+        let mut packets = Vec::new();
+        for (opcode, value) in [(0x00Du16, 0x55555555u32), (0x017, 0x66666666)] {
+            let mut packet = Vec::new();
+            packet.extend_from_slice(
+                &framing::subpacket_header_word(opcode, framing::subpacket_size_words(8))
+                    .to_le_bytes(),
+            );
+            packet.extend_from_slice(&(packets.len() as u16 + 1).to_le_bytes());
+            packet.extend_from_slice(&value.to_le_bytes());
+            payload.extend_from_slice(&packet);
+            packets.push(packet);
+        }
+        // Env access is confined to this test; no other test reads KULUU_TRACE_IN_IDS.
+        std::env::remove_var("KULUU_TRACE_IN_IDS");
+        trace_map_packets("in", &payload, 1);
+        assert!(captured.lock().unwrap().is_empty());
+        std::env::set_var("KULUU_TRACE_IN_IDS", "0x00D,0x017");
+        trace_map_packets("in", &payload, 2);
+        trace_map_packets("out", &payload, 3);
+        std::env::remove_var("KULUU_TRACE_IN_IDS");
+        let traced = String::from_utf8(captured.lock().unwrap().clone()).unwrap();
+        assert!(traced.contains(&hex::encode(&packets[0])));
+        assert!(!traced.contains(&hex::encode(&packets[1])));
+        assert_eq!(traced.matches("map subpacket").count(), 1);
     }
 
     /// Use an ephemeral port so concurrent tests cannot collide with a configured DNAT pin.

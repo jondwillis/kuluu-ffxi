@@ -124,7 +124,7 @@ If a field is absent, check existing channels before proposing a scoped diagnost
 
 Inbound packet payload bytes, for example the 0x00D flag bytes:
 - Reference: `scripts/reference_packet_tap.py --port <port> install --ids 0x00D --payload`, then `read --out <file>`. Each record has `hex`. `--payload` needs `--ids` and keeps 512 records.
-- Kuluu: the `map_packet` TRACE target logs inbound subpackets as hex (`docs/npc-packet-trace.md`). It covers 0x037 and one selected NPC 0x00E only. Selected-id 0x00D tracing is `kuluu-next-lg9.18.4`.
+- Kuluu: the `map_packet` TRACE target logs inbound subpackets as hex (`docs/npc-packet-trace.md`). By default it covers 0x037 and one selected NPC 0x00E. Set `KULUU_TRACE_IN_IDS=0x00D` (comma list of hex ids; login and chat ids are refused) to add selected inbound ids.
 
 Use server inspection for server-owned facts, such as unloaded-zone configuration, navigation services, or fixture lifecycle.
 GM `!exec` executes server Lua; it does not inspect the client's decoded or rendered state.

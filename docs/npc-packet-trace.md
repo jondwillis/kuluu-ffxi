@@ -26,3 +26,14 @@ Remove only the owned selector after the client exits.
 
 Verification covers bounded selection, conflicts, atomic replacement, symlink rejection, and a controlled allocated-NPC trial on macOS.
 Opened-file identity checking is Unix-specific. Whole-NPC reference fidelity remains separate acceptance work.
+
+## Selected inbound ids
+
+`KULUU_TRACE_IN_IDS` adds inbound subpacket ids to the same `map subpacket` record.
+It is a comma list of hex ids, for example `0x00D` or `0x00D,0x0E0`. It is off by default.
+Each selected inbound subpacket logs its full bytes as hex, like the reference `reference_packet_tap.py install --ids --payload` route.
+Outbound tracing does not change.
+
+The trace refuses login and chat ids even when selected: `0x009`, `0x00A`, `0x00B`, `0x017`, and `0x0B5`.
+Malformed entries and ids above `0x1FF` select nothing.
+The variable is read per datagram only when the `map_packet` TRACE target is enabled.
