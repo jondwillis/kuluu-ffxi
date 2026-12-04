@@ -154,7 +154,7 @@ def reopen_command(item, today):
     command = ["bd", "update", issue["id"]]
     if actor:
         command += ["--if-assignee", actor]
-    return command + ["--status", "open", "--assignee", "", "--force", "--append-notes", note]
+    return command + ["--status", "open", "--assignee", "", "--append-notes", note]
 
 
 def shell_word(word):

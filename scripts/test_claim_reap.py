@@ -59,6 +59,8 @@ class ClaimsTest(unittest.TestCase):
         (command,) = self.writes(bd)
         self.assertEqual(command[:5], ["bd", "update", "b1", "--if-assignee", "survey-x-w3"])
         self.assertEqual(command[command.index("--assignee") + 1], "")
+        # bd refuses --force together with --if-assignee.
+        self.assertNotIn("--force", command)
         note = command[command.index("--append-notes") + 1]
         self.assertIn("survey-x-w3", note)
         self.assertIn("no live lease", note)
