@@ -1,0 +1,66 @@
+{
+ "worker": "survey-2xn8-w41",
+ "date": "2026-12-04",
+ "bundle": "kuluu-next-2xn8",
+ "label": "synthetic provider (not LSB-produced behaviour); local server slot 0 on the Mac mini (JonathaMini8044), image 3177d4f6 (ports 57431,57430,57001,57002); lobby provider at 27caa2a5 (scripts/lobby_provider.py), fixtures roster-states.json, two-worlds.json, build/lobby-provider/s2.json and s7.json (two-worlds with login masks 0x0001 and 0x1FFF, features 0xFD)",
+ "pins": {
+  "reference": "4cb22de1 baseline profile",
+  "game": "30261102_0",
+  "kuluu_head": "1cd88997 (rebuilt this session, debug target)"
+ },
+ "result": "P0 gate PASSED for both clients at 27caa2a5. L1 done (gap 284 paired). L2 reference leg stopped by FFXI-3322 at the Gold World Pass stage with no 0x22 reaching the provider; L3 and L6 not run (L3 needs the same creation stage; L6 needs the patched reference tree); L4 ran two masks (s2, s7) as a partial; L5 not run (no 0x04D overlay at acquire).",
+ "p0_gate": {
+  "status": "passed",
+  "accounts": "reference 1004 (xsjwref1102, real Shadecheck id 7), Kuluu 1005 (xsjwnat1102, real Shadenative id 8)",
+  "log": "artifacts/survey-2xn8-w41/lp-p0.jsonl (ignored by Git)",
+  "checks": [
+   "0x20 rewrite ids [7,7,7,7,0...] for the reference and [8,8,8,8,0...] for Kuluu: added rows carry the real charid",
+   "0x07 rewrite lines {synthetic Otherworld, select_as Shadecheck, sent_id 7, char_id 7} and {select_as Shadenative, sent_id 8, char_id 8}",
+   "handoff lines char_id 7 name Shadecheck and char_id 8 name Shadenative",
+   "map log: Creating then Closing pending session for character id 7 and for id 8 (accepted, no 'ignored, no session' line)",
+   "reference zoned in as Shadecheck id 7 in La Theine Plateau (login_status 2); Kuluu zoned in as char 8, zone 234",
+   "no alias_ambiguous, key_drift or key_pad_timeout line in the log"
+  ],
+  "note": "Kuluu list shows every added row with 'id 8' (the real id) after the fix; before it showed 900101. Kuluu without --character stops at Sign-in; one Enter logs in and a second Enter selects row 1, so send Down before the second Enter to select Otherworld. The first Kuluu attempt selected row 1 by mistake (also zoned in); the gate counts only the second, Otherworld, selection.",
+  "frames": "artifacts/survey-2xn8-w41: ref-list, ref-row2, ref-zone, kul-t2, kul-zone"
+ },
+ "observations": {
+  "L1.1_to_L1.3_roster": {
+   "reference": "Shadecheck, Otherworld, Renameme (yellow), Racechange (gold star); 'No. of characters registered: 4'; per-row detail shows World Kuluunone for Racechange, World Kuluutwo and Area WindWoods for Otherworld",
+   "kuluu": "[1] Shadenative, [2] Otherworld, [3] Renameme, [4] Racechange, all 'id 8'; no world name; a 'Server expansions' line; no yellow or star",
+   "status": "same as w30, w34 and w38: already-scored rows (world name and count, yellow, star); not rescored"
+  },
+  "L1.2_world_switch": {
+   "reference": "Tab, Left, Right, Up and Down on the roster: only the cursor moves (Down); menu stays dbnamese; help line stays 'Select a character to play.' No world switch control",
+   "kuluu": "Select character panel: rows with Delete, '+ New character', Load settings, Save settings, Back to login. No world switch control",
+   "status": "paired: no control in either client; gap 284 scored matched",
+   "frames": "l1-ref-row1, l1-ref-row4, l1-kul-row1"
+  },
+  "L1.5_select_Otherworld": {
+   "status": "paired: both clients enter the zone of the real first character (P0 gate)"
+  },
+  "L2_creation_second_world": {
+   "reference": "Create Character with two-worlds.json: race (Hume M), face, hair, size, job, name stages, then 'worldsel' lists Kuluuone and Kuluutwo (frame l2-ref-9); picking Kuluutwo shows the Gold World Pass stage 'Not specified.' with help 'Input a password if you have received a \"Gold World Pass\" from a friend.' (frame l2-ref-10). Enter there shows 'Error code: FFXI-3322 That name is taken. Choose a different one.' (l2-ref-11, l2-ref-12) for both names tried (Zqwvab, Mirabel). The provider trace (lp-l2b, lp-l2c: every c2s view packet and every data read logged) shows 0x26, 0x1F and 0x24 only: no 0x22 reached the provider. The same 3322 appears with no provider, reference direct to the local server on 57431,57430,57001 (frames l2-ctl-1, l2-ctl-2).",
+   "kuluu": "not run (the reference leg is unresolved)",
+   "status": "unpaired (blocked: reference name check shows FFXI-3322 without sending 0x22; cause not found). Gap 282 stays open. Gap 281 was scored by survey-a0a0-w48 and is not rescored",
+   "next": "trace the reference name-check path (f_1023ad30) or retry on xi-trial where zz31 reached the confirm stage; compare the account state (here the account already holds a real character)"
+  },
+  "L4_expansion_masks": {
+   "s2_0x0001": "reference title screen after login: banners drawn dim (frame s2-ref-title; per-banner brightness not measured); Kuluu: roster has no 'Server expansions' line (s2-kul-roster) and draws no banners",
+   "s7_0x1FFF": "reference: all 11 banners lit at the title, Select Character screen follows with no 0xD7 box (frames s7-ref-roster, s7-ref-roster2); Kuluu: same 'Server expansions' list as 0x0FFF, no notice (s7-kul-roster2). The expected one 0xD7 box was not seen on the reference at this mask",
+   "status": "partial, two masks; s3, s5, S10 to S13 not run. Gap 285 stays partial",
+   "unchecked": "reference mask words [0x10457B44] and [0x10457B48] were not read (no native memory reads); wardrobe icons and feature bit not compared"
+  },
+  "L5_0x04D": "not run: the lock was acquired without --settings login-servmes-0x04d-one-fragment (the task named a plain acquire)",
+  "L6_pol": "not run: needs the patched reference tree (runsheet section 3 step 4); not built"
+ },
+ "gaps_scored": [
+  {
+   "gap": "Character list: switch world from the roster",
+   "status": "matched",
+   "reason": "Neither client offers a world switch on the roster; the reference keys only move the cursor"
+  }
+ ],
+ "gaps_not_run": "282, 757, 551, 841, 330 residual; 285 partial; 281 unchanged",
+ "cleanup": "Own PIDs ended by SIGTERM or /shutdown found via ports 54300 and 54320; provider stopped by PID; local 0 lock release done"
+}
