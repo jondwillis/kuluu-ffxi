@@ -131,7 +131,7 @@ python3 scripts/synthetic_provider.py sql "INSERT INTO char_world_passes (code,i
 python3 scripts/synthetic_provider.py sql "UPDATE char_inventory SET quantity=5000 WHERE charid IN (<ref>,<nat>) AND location=0 AND slot=0 AND itemId=65535"
 ```
 
-Run the same INSERT with `<nat>` in place of `<ref>` for the Kuluu pair (its own `@base+4` row, so the two pairs never share a code). The SELECT is the pre-image; save it to `artifacts/survey-5ef9-w26/gwp-before.txt`. The first statement is read only. The column list was checked against the live table on 2026-12-02 by the w22 recipe; check it again with `SHOW COLUMNS FROM char_world_passes` before the INSERT.
+Run the same INSERT with `<nat>` in place of `<ref>` for the Kuluu pair (its own `@base+4` row, so the two pairs never share a code). The SELECT is the pre-image; save it to `artifacts/<run>/gwp-before.txt`. The first statement is read only. The column list was checked against the live table on 2026-12-02 by the w22 recipe; check it again with `SHOW COLUMNS FROM char_world_passes` before the INSERT.
 
 Character-less account for the second creation (L3 step 5):
 
@@ -198,7 +198,7 @@ No provider. Both clients use the lock relay: reference `--server-ports 59431,59
 8. Event VM capture for `f6s0.18.53` (reference only, 10 min): install the packet tap (`python3 scripts/reference_packet_tap.py --port <port> install --ids 0x01B,0x04D`, then `read`), talk to Ambleon, answer No then Yes at the quote, and read the s2c reply types. Expected (static, from the w22 recipe and the Bead note): begin replies UNAVAILABLE 0, ISSUED 1, NOT_ENOUGH_GIL 2, CONFIRM_PRICE 3; confirm replies UNAVAILABLE 5, ISSUED 6, NOT_ENOUGH_GIL 4. Record request kind and params per choice. No Kuluu leg: it cancels at opcode 0x87 (`kuluu-next-yxn4.65`).
 
 Scorecard rows (reuse): `access: Create Character: world and world-password stages` (missing), `lobby: Create Character: invalid Gold World Pass shows FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage` (missing), `npc: Ambleon’s Gold World Pass price quote and purchase confirmation` (missing, needs `yxn4.65`). Proposed (new, family `npc`): `Gold World Pass one-time use: first creation with the code succeeds and marks the invitee`, `Gold World Pass reuse refusal at character creation (316, 317 or 339 box)`, `Gold World Pass expired code refusal at creation`.
-Restore: `lock release` resets the database (passes, characters, accounts). Within the hold, nothing needs undoing. Save the post-state SELECT to `artifacts/survey-5ef9-w26/gwp-after.txt`.
+Restore: `lock release` resets the database (passes, characters, accounts). Within the hold, nothing needs undoing. Save the post-state SELECT to `artifacts/<run>/gwp-after.txt`.
 Labels: `staged fixture, not retail behaviour`.
 
 ### L4. Expansion notices S1 to S13 (gap 285) 60 min (95 with optional)

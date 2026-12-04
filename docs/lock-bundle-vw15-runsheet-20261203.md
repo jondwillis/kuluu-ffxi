@@ -48,7 +48,7 @@ Not closed here: Chocobo Circuit grandstand and race gaps (own owner `kuluu-next
 - Louis arrival forecast, singular and plural (rows 1618, 1619): matched. Windurst Kameel arrival sample: same text in both (5 Vana'diel hours, 12 Earth minutes). `artifacts/port-timetables-568a/`, `docs/transport-paired-observations-20261128.json`.
 - Ferry on the natural schedule (Whitegate Kuhn Tsahnpri arrival, imminent and docked; Nashmau Yohj Dukonlhy docked and departing; Selbina Fheli Lapatzuo): matched. Open: Nashmau arrival phase and imminent report (Kuluu-only imminent at 15:32).
 - Port Jeuno berth 474 scheduled boarding with a pass: matched. No unsolicited dock announcement lines: matched. Do not repeat the staged crossing only to prove arrival.
-- cs 104 once, time of day not recorded: 110, 127, 110, restore at event end, no 0x5D line, both clients (`docs/cutscene-music-paired-rerun-20261202.json`, drivers `artifacts/survey-19ec-mu1/drv.py`, `summ.py`).
+- cs 104 once, time of day not recorded: 110, 127, 110, restore at event end, no 0x5D line, both clients (`docs/cutscene-music-paired-rerun-20261202.json`, drivers ``drv.py` in the same folder`, `summ.py`).
 - Chocobet closed counter (event 217, honorific matched) and open counter first three menu rows: matched. Entrant list card and toteboard: missing on Kuluu (`f6s0.27.45`, `f6s0.27.46`).
 - Chenon: examination, refusal matched. Ranking, history, registration, confirm and withdraw: reference seen, Kuluu cancels at opcode 0xB3 (`yxn4.50`).
 
@@ -60,8 +60,8 @@ Not closed here: Chocobo Circuit grandstand and race gaps (own owner `kuluu-next
 4. Lease a pair and ports: `python3 scripts/lease.py acquire --pool pair` (`sv*` pairs), one `reference-port`, one `kuluu-keydrive-port`, and the agent socket path.
 5. `python3 scripts/synthetic_provider.py lock acquire --ttl 5h --note kuluu-next-vw15`. Stop on `held by`. Touch no fixture before the lock holds.
 6. Read-only checks on the lock host (record each in the result file):
-   - Betting contract: print `/server/scripts/globals/hobbies/chocobo_racing/betting.lua` and `schedule.lua` from the `xi-survey-map-1` container. Note the ticket exdata fields and whether the schedule reads `os.time()` or the Vana'diel clock (decides section B2 step 1).
-   - `python3 scripts/synthetic_provider.py sql "SELECT * FROM fishing_contest"` and `"SELECT * FROM fishing_contest_entries"`. Save both outputs to `artifacts/survey-5ef9-w19/contest-before.txt`. The first sample says status 2, fish 4469.
+   - Betting contract: print `globals/hobbies/chocobo_racing/betting.lua` (inside the container server tree) and `schedule.lua` from the `xi-survey-map-1` container. Note the ticket exdata fields and whether the schedule reads `os.time()` or the Vana'diel clock (decides section B2 step 1).
+   - `python3 scripts/synthetic_provider.py sql "SELECT * FROM fishing_contest"` and `"SELECT * FROM fishing_contest_entries"`. Save both outputs to ``<run>/contest-before.txt` under the actor artifact folder`. The first sample says status 2, fish 4469.
 7. Staging while both characters are offline (use leased char ids `<ref>` and `<nat>`):
    - `python3 scripts/synthetic_provider.py sql "UPDATE chars SET pos_zone=248 WHERE charid IN (<ref>,<nat>)"` (start in Selbina; both GM level 5).
    - Free inventory slots: at least 6 each. Level 99 not needed.
@@ -175,7 +175,7 @@ Restore: Kuluu and reference tickets and gil come back with the lock release (da
 
 Bead `kuluu-next-zm81.31`. Static decode: a branch at offset 8522 chooses between a plain restore and a 0x5D fade over 180 frames (about 3 s) then restore. The clock condition is unresolved.
 
-Staging: Z2 on both, near the Lower Jeuno cs 104 trigger point used by `artifacts/survey-19ec-mu1/cs104.marks.jsonl`. Use its `drv.py` for the Enter pacing (every 2.5 s only while a dialog shows) and `summ.py` for the summary. Music logs: reference sound volume over the control port, Kuluu `event_dialog` debug lines.
+Staging: Z2 on both, near the Lower Jeuno cs 104 trigger point used by ``cs104.marks.jsonl` in the survey-19ec-mu1 artifact folder (not in this checkout; recreate the marks if absent)`. Use its `drv.py` for the Enter pacing (every 2.5 s only while a dialog shows) and `summ.py` for the summary. Music logs: reference sound volume over the control port, Kuluu `event_dialog` debug lines.
 
 Per sample (Vana'diel target times T1 03:00, T2 09:00, T3 15:00, T4 21:00; do them in that order, each one clock reset):
 
