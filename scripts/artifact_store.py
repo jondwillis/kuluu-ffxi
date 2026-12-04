@@ -585,7 +585,7 @@ def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
     return sorted(rows, key=lambda row: -row['bytes'])
 
 
-def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=(), move=None):
+def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=(), move=None, deadline=None, progress=True):
     """Offload the largest idle directories, `jobs` at a time, until the local free target is met.
 
     Small files make one SMB copy latency-bound, so concurrent copies raise throughput.
@@ -602,9 +602,12 @@ def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=(), mo
         with guard:
             if shutil.disk_usage(ARTIFACTS).free + pending[0] >= free_target_gib * 2 ** 30:
                 return None
+            if deadline is not None and time.monotonic() > deadline:
+                return None
             if shutil.disk_usage(tier_root).free - pending[0] < row['bytes'] * 1.05:
                 outcome = {'name': row['name'], 'skipped': f'does not fit in {tier_name}'}
-                print(json.dumps(outcome), flush=True)
+                if progress:
+                    print(json.dumps(outcome), flush=True)
                 return outcome
             pending[0] += row['bytes']
         try:
@@ -614,12 +617,47 @@ def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=(), mo
             outcome = {'name': row['name'], 'failed': str(error)}
         with guard:
             pending[0] -= row['bytes']
-        print(json.dumps(outcome), flush=True)
+        if progress:
+            print(json.dumps(outcome), flush=True)
         return outcome
 
     with ThreadPoolExecutor(jobs) as pool:
         results += [r for r in pool.map(work, queue) if r]
     return results
+
+
+def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes):
+    """Gate for the storage sweep: archive idle directories until the local free-space target is met.
+
+    The sweep passes the same free-space target it uses for Cargo caches. A missing tier or a busy store
+    gives a reason in the result instead of an error, so the sweep can go on to its next strategy.
+    A report-only call plans from the same eligibility checks and changes nothing.
+    """
+    config = load_config()
+    tier = tier_named(config, tier_name)
+    reason = tier_available(tier, config)
+    if reason:
+        return {'tier': tier_name, 'unavailable': reason, 'planned_bytes': 0}
+    if not apply:
+        needed = max(0, free_target_bytes - shutil.disk_usage(ARTIFACTS).free)
+        room, planned, names = shutil.disk_usage(tier['root']).free, 0, []
+        for row in plan(idle_hours=idle_hours):
+            if planned >= needed:
+                break
+            if not row['blocked'] and row['bytes'] * 1.05 <= room:
+                planned, room = planned + row['bytes'], room - row['bytes']
+                names.append(row['name'])
+        return {'tier': tier_name, 'planned_bytes': planned, 'directories': names}
+    try:
+        with store_lock():
+            outcomes = offload_until(free_target_bytes / 2 ** 30, tier_name, idle_hours, jobs, move=archive,
+                                     deadline=time.monotonic() + minutes * 60, progress=False)
+    except RuntimeError as error:
+        return {'tier': tier_name, 'unavailable': str(error), 'planned_bytes': 0}
+    done = [o for o in outcomes if 'offloaded' in o]
+    return {'tier': tier_name, 'archived': len(done), 'archived_bytes': sum(o['offloaded'] for o in done),
+            'failed': [{'name': o['name'], 'reason': o['failed']} for o in outcomes if 'failed' in o],
+            'blocked': sum(1 for o in outcomes if 'skipped' in o)}
 
 
 def status():

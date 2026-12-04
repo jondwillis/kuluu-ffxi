@@ -39,6 +39,8 @@ INTERMEDIATES = ('incremental', 'deps', '.fingerprint', 'build')
 DEFAULTS = {'cap_gib': 100, 'target_gib': 80, 'min_free_gib': 60,
             'incremental_cap_gib': 16,
             'retire_idle_hours': 12,
+            'artifact_tiering': True, 'artifact_tier': 'kuluu', 'artifact_idle_hours': 6,
+            'artifact_jobs': 2, 'artifact_minutes': 60,
             'worktree_sources': [str(PRIMARY), '/Users/jon/src/ffxi'],
             'protected': ['/Users/jon/src/ffxi']}
 
@@ -77,6 +79,9 @@ def configuration(state=STATE, overrides=None):
     config['retire_idle_hours'] = float(os.environ.get('KULUU_RETIRE_IDLE_HOURS', config['retire_idle_hours']))
     if config['retire_idle_hours'] < 0:
         raise ValueError('retire_idle_hours must be nonnegative')
+    for key in ('artifact_idle_hours', 'artifact_jobs', 'artifact_minutes'):
+        if not isinstance(config[key], (int, float)) or config[key] < 0:
+            raise ValueError(f'{key} must be nonnegative')
     if config['target_gib'] > config['cap_gib']:
         raise ValueError('Cleanup target must not exceed the aggregate cap')
     return config
@@ -425,7 +430,7 @@ def build_lease_guard(profile, owner, *, apply):
         yield f'Active build lease: {", ".join(sorted(active))}' if active else None
 
 
-def sweep(candidates, *, config, state, apply=False, skipped=()):
+def sweep(candidates, *, config, state, apply=False, skipped=(), artifact_phase=None):
     if os.name != 'posix':
         raise ValueError('Shared cache cleanup requires POSIX file locks')
     cap = hygiene.gib_bytes(config['cap_gib'])
@@ -563,7 +568,11 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                             entry['incremental_bytes'] = 0
                 except (OSError, ValueError, hygiene.Busy) as error:
                     entry['skipped'] = 'Cargo profile is busy' if isinstance(error, hygiene.Busy) else str(error)
-        result.update(retired_profiles=[], retired_bytes=0)
+        result.update(retired_profiles=[], retired_bytes=0, artifacts=None)
+        if artifact_phase and pressured and min_free > 0 and free < free_target:
+            # Tiering keeps every byte and costs no rebuild, so it runs before cold profiles are retired.
+            result['artifacts'] = outcome = artifact_phase(free_target, apply)
+            free = shutil.disk_usage(ROOT).free if apply else free + outcome.get('planned_bytes', 0)
         if pressured and min_free > 0 and free < free_target:
             grace = time.time() - config.get('retire_idle_hours', 12) * 3600
             commands = running_command_lines()
@@ -630,12 +639,25 @@ def save_report(state, result):
         return
 
 
-def run(*, apply=False, arguments=None, state=STATE, overrides=None):
+def artifact_tiering(config):
+    def phase(free_target, apply):
+        import artifact_store
+        try:
+            return artifact_store.tier_until(free_target, apply=apply, tier_name=config['artifact_tier'],
+                                             idle_hours=config['artifact_idle_hours'], jobs=int(config['artifact_jobs']),
+                                             minutes=config['artifact_minutes'])
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            return {'error': str(error), 'planned_bytes': 0}
+    return phase
+
+
+def run(*, apply=False, arguments=None, state=STATE, overrides=None, artifacts=False):
     config = configuration(state, overrides)
     candidates, roots, skipped = discover(config, arguments)
     if apply and arguments is not None:
         record_use(state, candidates, arguments, config=config)
-    result = sweep(candidates, config=config, state=state, apply=apply, skipped=skipped)
+    phase = artifact_tiering(config) if artifacts and config['artifact_tiering'] else None
+    result = sweep(candidates, config=config, state=state, apply=apply, skipped=skipped, artifact_phase=phase)
     result['roots'] = [str(root) for root in roots]
     result['time'] = time.time()
     if apply and not any('active' in e.get('reason', '') for e in result['skipped']):
@@ -678,6 +700,7 @@ def main():
     parser.add_argument('--target-gib', type=float)
     parser.add_argument('--min-free-gib', type=float)
     parser.add_argument('--incremental-cap-gib', type=float)
+    parser.add_argument('--no-artifacts', action='store_true', help='leave artifact directories in place')
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument('--install-launchagent', action='store_true')
     actions.add_argument('--remove-launchagent', action='store_true')
@@ -687,7 +710,7 @@ def main():
             result = launchagent('install' if args.install_launchagent else 'remove')
         else:
             overrides = {k: v for k, v in vars(args).items() if k.endswith('_gib') and v is not None}
-            result = run(apply=args.apply, overrides=overrides)
+            result = run(apply=args.apply, overrides=overrides, artifacts=not args.no_artifacts)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         if args.background:
             save_report(STATE, {'error': str(error), 'time': time.time(), 'limits_unmet': True})
