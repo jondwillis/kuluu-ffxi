@@ -2557,6 +2557,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws six rotating cards with numerals, a numeral overhead and a coloured aura for about 7 s; Kuluu draws only the cast pose. Camera distance unmatched; effect presence is not distance dependent."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
+   "reason_class": "needs-fix",
+   "reason": "Silver Knife sd03 lamps by live-element census: reference drops 77 to 32 within 0.3 s of leaving far and restarts from new emissions on return; Kuluu keeps a steady 68/86 count with no kill and no emission pause, even at 262 yalms.",
+   "identity": "november"
   }
  ]
 }

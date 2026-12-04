@@ -1,0 +1,32 @@
+{
+ "worker": "survey-0a90-w2",
+ "date": "2026-12-04",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "reference pin 4cb22de, run-reference.py --reference-profile baseline, control port 54480",
+  "kuluu": "target/debug/kuluu sha256 362d1e9b3601da55de698949b109545f0d58015fdf86c69f45682b348203f290, built 2026-12-04 02:31, main 3f0b95ff/f8f8b5c8 with other sessions' uncommitted ffxi-event and kuluu-session edits (not particle code); run-client.py --menu-profile baseline --graphics-profile saved",
+  "server": "local lock-server copy slot 0 (synthetic provider, not xi-trial), accounts xssv3ref1114/xssv3nat1114, characters Surveythrr (reference, charid 13) and Surveythrn (Kuluu, charid 14); clock moved with !addtime to Vana 19:45 (night), run 19:58 to 23:45"
+ },
+ "kill_flag_reentry": {
+  "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
+  "route": "Zone 283 Silver Knife, !pos -40 -4.4 38 283, particle census (reference_particle_census.py --id sd03 via the reference control port; agent socket particle_census id sd03 for Kuluu) polled at about 15 Hz, !pos -40 -4.4 100 (no zone argument) at t 3.0 s, !pos -40 -4.4 38 at t 5.2 s. Camera not needed: census counts live elements per generator. Files: docs/distance-fade-reentry-*-census-survey-0a90-w2-20261204.json.",
+  "reference": "Live count about 77-80 before leaving. 0.27 s after the leave line it drops to 32 (flag-set lamp elements removed at once), the rest decay to 18 by 5.1 s, emission stops. On return (t 5.3 s) the count restarts from 35 and ramps to 86, then a 100-ish sawtooth: old elements are gone, new ones come from the next emission. A first run whose return line was sent 1.5 s after the leave was dropped by GM pacing and the character stayed away: count fell to 0 by 8.85 s and stayed 0.",
+  "kuluu": "Live count is a steady 68/86 sawtooth (18 elements per 2 s emission) before, during and after the leave, including a 10 s stay at z 100 and at z 300 (262 yalms): no kill, and emission is not paused beyond far in the census.",
+  "result": "different",
+  "reason_class": "needs-fix",
+  "owner": "kuluu-next-dwfc.5.5",
+  "note": "This also shows Kuluu keeps emitting beyond far for these sd03 generators although particle_sim.rs applies emit_cull. Check whether the sec1 0x0A band parsed for sd03 reaches the generator (camera-relative or actor-local flag) in dwfc.5.5. Visual re-entry pixels not captured; the census is decisive for live elements."
+ },
+ "kazham_r2": {
+  "result": "not paired",
+  "observed": "Reference census shows br00..br03 live (1 element each) at (-3,-8,-99.5..-114.5) and Kuluu census shows the same four generators live. At !pos 20/12 -5.5 -107 250 (pitch 0 and +, look rot 128, Vana 22:57-23:31) both clients show the same dark underside of the huts and no window glow; at !pos 12 -11 -107 the reference stands inside a hut (carpet) while Kuluu shows the roof exterior. The window alpha at 30 to 40 yalms was not isolated. Next step: find a pose that sees the windows in both clients (a hut-height camera outside the huts) before stepping away."
+ },
+ "holy_ii": {
+  "result": "partial, not scored",
+  "observed": "Reference at West Ronfaure 147 -49.7 116: Forest Funguar (mob 17187262, !mobhere works on a local slot) targeted with Tab, /ma \"Holy II\" <t> cast: large white burst at the target with rotating rings and rays, 428 damage. Kuluu (agent action cast_magic spell 22, target index 446) casts and kills the mob (server messages match) but the mob is not drawn in Kuluu (Tab selects the other character), and the visible effect is a small ring at the caster. The effect position cannot be attributed to the position-track offset until the target is visible in Kuluu.",
+  "frames": "build/survey-0a90-w2/g3 (git-ignored)"
+ },
+ "quake": "not run",
+ "flarelet_0x1A": "not run (time spent on the first three gaps; xi-trial route, no lock server needed)"
+}
