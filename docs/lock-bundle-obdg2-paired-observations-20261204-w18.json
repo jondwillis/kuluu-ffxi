@@ -1,0 +1,51 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "worker": "survey-obdg2-w18",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini)",
+  "server": "local slot 0, ports 57431,57430,57001,57002 (LSB 73e01519 image)",
+  "reference": {
+   "pin": "4cb22de1",
+   "root": "reference/xi-on-anything",
+   "profile": "baseline",
+   "window": "1280x720",
+   "game": "30261102_0",
+   "control_port": 54318
+  },
+  "kuluu": {
+   "head": "7b463852 (binary built 22:30 from main with no client-source change since)",
+   "binary": "target/debug/kuluu",
+   "sha256": "60ec49d076a21d5f12906fab1939e686987ce6c333fa34f98c905379b5f30c4b",
+   "profile": "--graphics-profile saved, menu baseline, KULUU_UNFOCUSED_CONTINUOUS=1, 1280x720",
+   "key_drive": 9718,
+   "agent_socket": "/tmp/kuluu-w18.sock"
+  },
+  "pair": "Surveyref (charid 9, svref1111) / Surveynat (charid 10, svnat1111), WAR 99, Vana time night (Kuluu clock 0:30 at start)",
+  "capture": "reference capture_windows.py 30 fps scale 0.5 (28 fps achieved); Kuluu capture_keydrive.py 10 fps"
+ },
+ "m1_families": {
+  "recipe": "w17/w14 hold lines: spawnmob, NO_MOVE+NO_DESPAWN+setUnkillable, clearPath+updateEnmity, setPos with five arguments (2.4,-0.8; ref buta retaken at 4.2,-1.5 with pitch -0.3 because the chat window hid the mob), lookAt. Locomotion: Kuluu agent path_to 12 yalms west; reference numpad2 3 s. Melee: reference /targetnpc + /attack <t>; Kuluu agent engage.",
+  "bat2": {
+   "skeleton": "bat2 (three bodies)",
+   "id": 17187235,
+   "answer": "already spawned (live region mob)",
+   "model": "Ding_Bats",
+   "roles": "Kuluu first, then reference",
+   "idle_melee_loco": "both clients draw the three-body flock beside the character, flapping; melee draws damage popups and the reference 180/177 hit numbers, Kuluu 179/173 in the log; bat Blood Drain smoke seen in Kuluu. Reference loco clip is not comparable: numpad2 walked backwards with the camera turned, the flock is not in frame.",
+   "frames": "artifacts/w18/bat2-{ref,kul}-{idle,melee,loco} (git-ignored)",
+   "verdict": "re-pair of an already sampled symbol; idle and melee match; locomotion not framed equally"
+  },
+  "buta": {
+   "skeleton": "buta (buffalo)",
+   "id": 17187350,
+   "answer": "Spawned Calf_[Herd2] 17187350, model id 2920, HP 33, in both clients",
+   "roles": "Kuluu first, then reference",
+   "result": "Same model in both: dark purple buffalo calf, head down, tusks, same engaged-hold stance; the mob attacks (Miss popups on the character) in both. Locomotion: Kuluu mob follows the running character; reference frames show the character running and the mob chasing behind the camera. Melee swing animation of the calf itself is not isolated in either clip (the player swing hides it).",
+   "frames": "artifacts/w18/buta-{ref,kul}-{idle,melee,loco}; artifacts/w18/buta2-ref-* (retaken framing)",
+   "verdict": "model and engaged-hold pose matched; melee and locomotion animation residual"
+  },
+  "ahriman_yagudo_evil_antlion": "not run in this hold (budget); remain in the residual gap"
+ }
+}

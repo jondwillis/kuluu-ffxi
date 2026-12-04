@@ -31346,6 +31346,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference: Enter on a chest at 2 yalms opens the friendly-target Commands menu (Magic, Abilities, Trust, Items); no Talk and no open. The Terminal Coffer (NPC) opens on Enter. Kuluu: agent Talk action on a chest gives the tier line. The fixture is the suspect (chests are mob-class with allegiance PLAYER). Hint lines 7994-8001, chest look change (gold, rainbow), mimic reveal and Ka-thwack could not run. Follow-up fixture Bead filed.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family buta (West Ronfaure Calf [Herd2] 17187350): model and engaged-hold pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w18.json m1_families.buta; artifacts/w18/buta-ref-idle vs buta-kul-idle, buta2-ref-idle (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main binary sha256 60ec49d0, saved graphics profile, local lock server slot 0 Mac mini (synthetic provider, not LSB-produced behaviour), survey-obdg2-w18 2026-12-04",
+   "identity": "november",
+   "reason": "Same buffalo calf model id 2920 (dark fur, head-down stance) in both clients while held and engaged; the reference first framing hid the mob behind the character and the chat window, so it was retaken at 4.2 yalms; distance and camera differ within tolerance. Melee and locomotion animation of the calf are not isolated and stay in the residual gap."
   }
  ]
 }
