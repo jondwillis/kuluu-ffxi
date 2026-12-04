@@ -8,7 +8,8 @@ description: Verify this workspace's Kuluu client against the shared trial serve
 Use Beads for acceptance cases, session ownership, evidence, and unresolved checks.
 Keep the legacy checkout unchanged. Do not import its harness or account defaults.
 Read [trial driving notes](references/trial-driving.md) before you drive a client with key-drive or time effects in a trial.
-Before any wait over about 5 real minutes for game time or a timetable, use a recipe in [time-gated content](references/time-gated.md) or ask the coordinator for a local server.
+Do not wait over about 5 real minutes for game time or a timetable.
+Use a recipe in [time-gated content](references/time-gated.md) or ask the coordinator for a local server.
 
 ## Choose the state probe
 

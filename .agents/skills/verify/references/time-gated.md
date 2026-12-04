@@ -2,7 +2,6 @@
 
 Do not wait in real time for game time or a timetable.
 Move the server clock on a leased local server, or seed the state.
-Rule: before any wait over about 5 real minutes, use a recipe here or ask the coordinator for a local server.
 
 ## Rules
 
@@ -35,8 +34,11 @@ python3 scripts/vana_time.py ferry silver_sea 2                   # end of leg 2
 python3 scripts/vana_time.py reset weekly                         # Monday 00:00 JST
 ```
 
+`--lead` is in earth seconds. `--lead-vmin` is in Vana'diel minutes.
+Ferry routes: `selbina_mhaura` (Selbina and Mhaura), `open_sea` (Whitegate and Mhaura), `silver_sea` (Whitegate and Nashmau).
+Ferry leg 0 is the first row of the route table. Run `python3 scripts/vana_time.py ferry --help` for the range.
 Each command prints `addtime_seconds`, both GM lines, and the clock state after the jump.
-`--unix T` sets the reference time for tests. Run `python3 scripts/test_vana_time.py` for the unit tests.
+`--unix T` sets the reference time for tests. It works before or after the subcommand. Run `python3 scripts/test_vana_time.py` for the unit tests.
 
 ## Recipes
 
@@ -50,7 +52,7 @@ Verification is `source` when the formula comes from LSB `73e01519` in `build/ls
 | Airship timetable attendants (Bastok, Kazham, Windurst, San d'Oria) | up to 6 Vana'diel hours, 14.4 min | `vana_time.py to --at HH:MM` for 00:05, 01:00, 03:00, 05:30, 05:55; fixture `transport-timekeeper-clock` | S | up to 14.4 min | `source`: param 0 is `floor(2.4 * ((hour mod 6) * 60 + minute))` (`Bodaway.lua`). Unverified: both clients read the new clock (see Client clock). |
 | Ferries (Selbina, Mhaura, Whitegate, Nashmau) | up to 8 Vana'diel hours, 19.2 min | `vana_time.py ferry <route> <leg>` | S | up to 19.2 min | `source`: `transport.lua` `scheduleTable` and `onDockTimekeeperTrigger`. |
 | Chocobo race, Chocobet, tote board | 85 min of sleeps | `vana_time.py chocobo start`. Race slots are 900 s: bets close at 47 s, start 359 s, end 555 s | S | up to 15 min per race | `source`: `chocobo_racing/schedule.lua` uses `GetSystemTime`. Unverified: race posting after a jump. Check: run the fixture `getRace` line and read the race number. |
-| Chocobo winner payout | wait for the result | `!exec for p=0,27 do AddChocoboRaceQuills(race,p,1) end` after the race posts, before any clerk talk | S | the whole race wait | From the w78 hand-back. Without quills the ticket reads as an error. |
+| Chocobo winner payout | wait for the result | `!exec local r=xi.chocoboRacing.currentRaceNo() for p=0,27 do AddChocoboRaceQuills(r,p,1) end` after the race posts, before any clerk talk. The toteboard has 28 pairs, 0 to 27 | S | the whole race wait | From the w78 hand-back. Without quills the ticket reads as an error. Unverified: the line runs as pasted on a local server. |
 | One Vana'diel hour (sparkle respawn, hourly NPC states) | 144 s per hour | `vana_time.py to --at HH:MM` | S | 144 s per hour | `source`: clock. Unverified: the sparkle timer uses the Vana'diel clock. Check: `!addtime` one hour and watch the sparkle state. |
 | Day, dusk, night lighting; Lower Jeuno lamps; Mhaura sign; open-sky poses | about 57 min to reach a band | `vana_time.py to --at 17:00` (dusk), `--at 22:00` (night), `--at 12:00` (day) | S | up to 57.6 min | `source`: band hours in `vana_time.h`. Unverified: see Client clock. |
 | Elemental weekday, moon weekdays | up to 7.7 h for 8 days | `vana_time.py to --weekday NAME --at 12:00` | S | up to 7.7 h | `source`: `vana_time.h`. Unverified: `!time` after the jump names the weekday. |
