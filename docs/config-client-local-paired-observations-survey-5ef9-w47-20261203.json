@@ -1,0 +1,53 @@
+{
+ "survey": "survey-5ef9-w47",
+ "date": "2026-12-03",
+ "fixture_group": "config-client-local",
+ "beads": [
+  "kuluu-next-vxne.9.5",
+  "kuluu-next-vxne.37",
+  "kuluu-next-vxne.49",
+  "kuluu-next-x9pd"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1 + idle-activity-dic-mask.patch, /Users/jon/src/xi-ref-idlemask 74bae67, runtime 0.2.40, 'Final Fantasy XI' executable sha256 ac1a9ef7730587d8e2d57be3eb35b2382221c33dc863eab1d13b84d8b6fa1c3f (verified before launch), baseline profile launches/baseline-6dfj8hxz, launched with run-reference.py --reference-root /Users/jon/src/xi-ref-idlemask --game artifacts/survey-unch94-filter/namespace/game (no permission denial), control port 54470. vulgar2.dic sha256 d0f945deb34902c76297bb237878933123e435333265a2c2491b5d7f22df4e69 verified.",
+  "kuluu": "target/debug/kuluu launched through scripts/run-client.py --graphics-profile saved, HOME=artifacts/survey-5ef9-w47/khome, FFXI_AGENT_LISTEN /tmp/kuluu-w47.sock, FFXI_KEY_DRIVE 55470; binary rebuilt at 15:50 PST to sha256 2a6aab7e..ef73 after launch, run-time hash unrecorded",
+  "server": "xi-trial; pair sv5ref1114/sv5nat1114 (accid 1014/1015), characters started in Bastok Mines (reference) and Southern San d'Oria (Kuluu), both moved with !zone 236 to Port Bastok"
+ },
+ "setup_notes": [
+  "Reference Config route that worked: minus (open main menu), keys tap 'right' for page 2 (cursor starts on the remembered row, here Log Out), up to Config, Return, down to Global, Return, down to the Auto-Disconnect row, Return on 10, then Escape out. The control 'key' command sends only key-down and leaves the key held (the camera kept turning); use 'keys' with hold_ms and 'release_keys'.",
+  "Reference chat lines go through control chat_send {line}; Kuluu through the agent socket chat command. T0 was a synthetic SDL left click on the reference (inj.py) and a key-drive left click on Kuluu, as survey-19ec-ud3."
+ ],
+ "trials": [
+  {
+   "id": "whole-line-modes",
+   "gap": "Config > Global: Chat Language Filter whole-line modes 13-16 and 28",
+   "inputs": "!exec player:printToPlayer(\"test fuck N\", N) with N = 17 (control), 13, 14, 15, 16, 28, 3 s apart, on each client; filter ON on both (reference page ON; Kuluu default).",
+   "reference": "17 -> 'test fuck 17' (chat_log mode 121, unmasked); 13 -> 'test ???? 13' (mode 9); 14 -> 'test ???? 14' (mode 10); 15 -> 'test ???? 15' (mode 13); 16 -> 'test ???? 16' (mode 14); 28 -> 'test ???? 28' (mode 214). Every line has no sender and the term is masked.",
+   "kuluu": "All lines unmasked: 17 other, 13 say, 14 shout, 15 party, 16 linkshell, 28 linkshell, text 'test fuck N' (agent chat_line events).",
+   "result": "different (needs-fix kuluu-next-vxne.37)"
+  },
+  {
+   "id": "event-end",
+   "gap": "Config > Global: Auto-Disconnect after an event ends: restart versus continue of the idle period (client-ended event)",
+   "inputs": "Auto-Disconnect 10 min. T0 15:27:39 PST = left click on both. At T0+240 s !exec player:startEvent(70) in Port Bastok (zone 236): a one-line event that closes itself without input.",
+   "reference": "Event line logged at T0+246.9 s, closes about 1 s later; no warning at T0+541; warning 'Auto-disconnect in 60 seconds.' at T0+788.7 s, which is the event end (about T0+248.5) plus 540 s: the full period restarts when the event ends.",
+   "kuluu": "event_dialog at 703.15, cutscene_ended at 706.15 (about T0+246 s). Warning at T0+541.5 s and 'executing auto-disconnect' at T0+601 s: the period continued through the event and never restarted. The client then exited.",
+   "result": "different (needs-fix kuluu-next-vxne.49)"
+  },
+  {
+   "id": "zoning",
+   "gap": "Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning (zoning half)",
+   "inputs": "Auto-Disconnect 10 min. T0 15:47:53 PST = left click on both. At T0+240 s !zone 234 on both (Port Bastok to Bastok Mines).",
+   "reference": "Zone line '=== Area: Bastok Mines ===' at T0+247.2 s; no warning at T0+541; warning at T0+788.1 s (zone end plus 541 s).",
+   "kuluu": "stage zoning at T0+241.5 s, in_zone at T0+244.9 s; warning at T0+785.0 s (in_zone plus 540 s).",
+   "result": "matched: both restart the full period when zoning ends (3.1 s apart)"
+  },
+  {
+   "id": "cutscene",
+   "gap": "Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning (non-dialog cutscene half)",
+   "result": "not run: no non-dialog cutscene event id known. Event 70 shows one dialog line; event 71 zones. Bead kuluu-next-x9pd holds the fixture need."
+  }
+ ],
+ "cleanup": "Reference ended with chat /shutdown (PID 39928 and launcher 45058 confirmed exited). Kuluu: agent disconnect, then chat /shutdown did not exit the window, so own PID 9489 was killed; first client (PID 53678) exited itself after the Trial A auto-disconnect. accounts_sessions had no 1014 or 1015 row afterwards. GM changes: !zone only; characters ended in Bastok Mines.",
+ "residual_state": "The two sessions rows 1012/1013 from an earlier worker were not touched; they were not my accounts."
+}

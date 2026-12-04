@@ -20440,14 +20440,17 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
    "reachability": "Identify the message modes, then produce one line of each with a dictionary term.",
-   "state": "open: survey-5ef9-w39 2026-12-03 staged modes 13-16, 28 with printToPlayer on both clients; standard reference build never masks (port defect), Kuluu unmasked; colours of 14-16 differ; see docs/config-client-local-paired-observations-survey-5ef9-w39-20261203.json. Needs the idle-activity-dic-mask reference build for a mask comparison.",
+   "state": "scored: survey-5ef9-w47 2026-12-03 patched reference (idle-activity-dic-mask 74bae67) masks modes 13-16 and 28, control 17 unmasked; Kuluu masks none; see docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Set a search comment and a message title with the word; read the Search and message viewer output on the reference and Kuluu with ON and OFF.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Chat Language Filter ON masks a dictionary term in whole-line server messages (modes 13-16 and 28), unlike the unmasked mode 17"
+   ]
   },
   {
    "family": "world-render",
@@ -20891,14 +20894,17 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
    "reachability": "Client-local: end an event with a client input and time the next warning; the reference gave no warning for 716 s after a server-side release.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6). survey-5ef9-w39 2026-12-03: not run, reference Config > Global menu could not be driven to set 10 min (option 0x41 stays OFF); needs a reference Config navigation route.",
+   "state": "scored: survey-5ef9-w47 2026-12-03 reference restarts the full period at event end (warning T0+788.7 s), Kuluu continues (warning T0+541.5 s); needs-fix vxne.49",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: the idle period restarts in full when an event ends without input"
+   ]
   },
   {
    "family": "config",
@@ -20910,7 +20916,29 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
    "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6). survey-5ef9-w39 2026-12-03: not run, reference Config > Global menu could not be driven to set 10 min (option 0x41 stays OFF); needs a reference Config navigation route.",
+   "state": "scored: survey-5ef9-w47 2026-12-03 zoning half matched (both restart at zone end); non-dialog cutscene half split to the next entry",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   },
+   "scorecard_rows": [
+    "config: Auto-Disconnect: zoning restarts the full idle period"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-x9pd",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect during a non-dialog cutscene (camera or movie event)",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning' after survey-5ef9-w47 paired the zoning half (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
+   "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
+   "state": "open: survey-5ef9-w47 2026-12-03 no non-dialog cutscene event id found; event 70 shows a dialog line and event 71 zones; fixture Bead kuluu-next-x9pd",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",

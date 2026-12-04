@@ -29887,6 +29887,35 @@
    "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; Mog House Delivery Box > Send, recipient on a third account; frames ref-e2, kul-e1, kul-f2, ref-f1, kul-f5 (git-ignored); control items placed in both clients",
    "identity": "november",
    "bead": "kuluu-next-558"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Language Filter ON masks a dictionary term in whole-line server messages (modes 13-16 and 28), unlike the unmasked mode 17",
+   "status": "different",
+   "bead": "kuluu-next-vxne.37",
+   "evidence": "Live paired trial 2026-12-03 (survey-5ef9-w47), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 in the private namespace artifacts/survey-unch94-filter/namespace (Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015). Config > Global set in the reference UI (Chat Language Filter ON, Auto-Disconnect 10, red underline read back); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu binary: target/debug/kuluu was rebuilt at 15:50 PST (sha256 2a6aab7e..ef73) after the trial client started, so the run-time binary hash is unrecorded. Artifacts artifacts/survey-5ef9-w47/ (trialA.log, trialB.log, agent.events, agentA.events, kuluu.log, kuluu2.log, ref.log) and docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json. Reference with filter ON: modes 13, 14, 15, 16 and 28 print 'test ???? N', the control mode 17 prints 'test fuck 17'. Kuluu prints all six unmasked.",
+   "identity": "november",
+   "reason": "Kuluu has no Chat Language Filter mask (vxne.37); the reference masks every tried whole-line mode except 17.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: the idle period restarts in full when an event ends without input",
+   "status": "different",
+   "bead": "kuluu-next-vxne.49",
+   "evidence": "Live paired trial 2026-12-03 (survey-5ef9-w47), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 in the private namespace artifacts/survey-unch94-filter/namespace (Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015). Config > Global set in the reference UI (Chat Language Filter ON, Auto-Disconnect 10, red underline read back); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu binary: target/debug/kuluu was rebuilt at 15:50 PST (sha256 2a6aab7e..ef73) after the trial client started, so the run-time binary hash is unrecorded. Artifacts artifacts/survey-5ef9-w47/ (trialA.log, trialB.log, agent.events, agentA.events, kuluu.log, kuluu2.log, ref.log) and docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json. Event 70 in Port Bastok at T0+240 s: reference warning at T0+788.7 s (event end plus 540 s); Kuluu warning at T0+541.5 s and execute at T0+601 s.",
+   "identity": "november",
+   "reason": "Kuluu keeps counting through the event and never restarts the period; the reference pauses and restarts the full period at event end.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: zoning restarts the full idle period",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "Live paired trial 2026-12-03 (survey-5ef9-w47), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 in the private namespace artifacts/survey-unch94-filter/namespace (Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015). Config > Global set in the reference UI (Chat Language Filter ON, Auto-Disconnect 10, red underline read back); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu binary: target/debug/kuluu was rebuilt at 15:50 PST (sha256 2a6aab7e..ef73) after the trial client started, so the run-time binary hash is unrecorded. Artifacts artifacts/survey-5ef9-w47/ (trialA.log, trialB.log, agent.events, agentA.events, kuluu.log, kuluu2.log, ref.log) and docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json. !zone 234 at T0+240 s: reference warning T0+788.1 s (zone end T0+247.2 s), Kuluu warning T0+785.0 s (in_zone T0+244.9 s); no warning at T0+541 on either.",
+   "identity": "november",
+   "reason": "Both clients restart the full 10 min period when zoning ends, within 3 s."
   }
  ]
 }
