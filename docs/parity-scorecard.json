@@ -30096,6 +30096,71 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints message 123. Kuluu prints no line (no refusal at allegiance 0)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle: talk without eligibility prints the welcome and website-hint lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: cancel in the picker returns to the Commands menu with no change",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: ineligible item is returned",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: eligible exchange with a full bag",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade: mixed eligible and ineligible items",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "identity": "november",
+   "reason": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Trade picker item detail race line shows gender marker",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.25",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "reason_class": "needs-fix",
+   "reason": "Reference '[Head]All ♀'; Kuluu enumerates 'Hume/Elvaan/Tarutaru/Mithra', dropping the gender restriction.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Trade picker scroll position after selecting an item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.26",
+   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the list at the chosen item; Kuluu resets to the top. No remaster rationale.",
+   "identity": "november"
   }
  ]
 }

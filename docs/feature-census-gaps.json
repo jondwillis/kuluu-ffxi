@@ -15302,7 +15302,7 @@
    "owner_bead": "kuluu-next-f6s0.28.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored",
    "evidence": "Official discovery lead only. Qualify offers, refusal, cancellation and settlement separately; neither client has been observed. Staged pair exchanged female Dancer’s Tiara 16139 for male 16138 and displayed the receipt in both. Kuluu used direct actor-bound trade and its executable source is unqualified, so no parity verdict is assigned. Inspection, ineligible, cancel and full-bag paths remain open. See kuluu-next-f6s0.28.22.",
    "triage": {
     "fixture_group": "vendor-exchange",
@@ -15339,9 +15339,11 @@
     "npc: NPC dialogue line text and continue marker",
     "npc: One dialogue line shown at a time",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open"
+    "npc: Event choice menus keep the chat log drawn while open",
+    "npc: Ancestry Moogle: talk without eligibility prints the welcome and website-hint lines"
    ],
-   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): trade with no dedicated event path; text 12225/12244/12253 and the generic obtained line."
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): trade with no dedicated event path; text 12225/12244/12253 and the generic obtained line.",
+   "alias_sample": "npc: Ancestry Moogle trade: eligible exchange with a full bag"
   },
   {
    "family": "lobby",
@@ -21604,6 +21606,23 @@
    "reason": "Record the c2s 0x01A the reference sends for /scout and /sprint under allegiance 3 with Petra 0 and 3, and compare Kuluu.",
    "state": "open: split survey-5ef9-w60 2026-12-03; the reference prints no line at allegiance 3 and the tap is s2c only, so acceptance is unobservable; needs kuluu-next-8nus (Petra gate observation kuluu-next-f6s0.27.2.15); 8nus built the c2s tap 2026-12-03 (survey-5ef9-w62, unit-tested, live check pending no free slot): install `scripts/reference_packet_tap.py --port <p> install --direction c2s --ids 0x01A --payload` before the action, `read --out`, then `remove`; the first paired worker also captures /check 0x0DD to verify it, then drops `needs`",
    "needs": "kuluu-next-8nus"
+  },
+  {
+   "scenario": "Ancestry Moogle: inspection of equipment affected by a gender change (trade-flow paths)",
+   "basis": "Split from the exchange gap by survey-4ce9-w46",
+   "reachability": "Needs the lock event overlay; no inspection event in the upstream script.",
+   "owner_bead": "kuluu-next-f6s0.28.22",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "Ancestry Moogle: exchange eligible gender-specific equipment",
+   "needs": "kuluu-next-9mxi",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "family": "npc"
   }
  ]
 }
