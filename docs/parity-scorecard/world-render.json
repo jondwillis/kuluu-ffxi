@@ -2052,7 +2052,7 @@
    "scenario": "La Theine cloud canopy UV drift rate at a matched sky view (G11, 2 fps)",
    "status": "different",
    "bead": "kuluu-next-dwfc.8.6",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g11-cloud-uv; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g11-cloud-uv; repeated at 30 fps in docs/lock-bundle-8nbt-paired-observations-w39-20261204.json g11-cloud-uv-30fps (raw speed ratio 0.57 suny and 0.54 clod, about 0.39 and 0.37 at matched focal); artifacts/survey-f8a8-w90/ and artifacts/survey-8nbt-w39/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (w90) and 59512f93 (w39) --graphics-profile saved",
    "identity": "november",
    "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu/reference drift in pixels 0.46-0.60 at Kuluu focal 350; corrected to matched focal about 0.32-0.41. Consistent with the traced time base: the reference scrolls payload x60 per second and Kuluu payload x30.",
    "reason_class": "needs-fix"
@@ -2355,6 +2355,24 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference hides the sparkle at status 3 and status 7 and shows it again on status 0; Kuluu keeps it visible at 3 s and 8 s in every status. Animation sub byte 1 leaves the sparkle unchanged in both (matches)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine cloud canopy UV scroll direction at a matched sky view (suny and clod, 30 fps)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w39-20261204.json g11-cloud-uv-30fps; artifacts/survey-8nbt-w39/g11-suny, g11-clod; ref 4cb22de game 30261102_0 baseline, Kuluu d5e8de1c sha256 59512f93 --graphics-profile saved, local slot 1 LSB 73e01519, Surveythrr/Surveythrn",
+   "reason": "survey-8nbt-w39 2026-12-04, synthetic provider (not LSB-produced behaviour): both clients move cloud content left and slightly up (reference 12 and 27 degrees above horizontal, Kuluu 27 and 34), same sense under both weathers.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine cloud canopy layer composition (clod to suny drift ratio) at a matched sky view",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w39-20261204.json g11-cloud-uv-30fps; artifacts/survey-8nbt-w39/g11-suny, g11-clod; ref 4cb22de game 30261102_0 baseline, Kuluu d5e8de1c sha256 59512f93, local slot 1 LSB 73e01519",
+   "reason": "survey-8nbt-w39 2026-12-04, synthetic provider (not LSB-produced behaviour): drift speed under clod over suny is 1.76 in the reference and 1.64 in Kuluu, within 7 percent, so both clients weight the two canopy layers alike. The overall speed stays different (needs-fix dwfc.8.6).",
+   "identity": "november"
   }
  ]
 }

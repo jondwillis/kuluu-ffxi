@@ -13,6 +13,8 @@ The view stream is framed IXFF packets. The provider rewrites these server packe
   0x05 login good: expansion and feature bits (+0x20, +0x24).
   0x20 character list: roster entries of 0x8c bytes.
   0x23 world list: entries of 0x14 bytes.
+An added character that logs in as an upstream one gets that character's content id and char id in the 0x20,
+because each client sends an id from its roster entry in the UDP map login, which never passes here.
 It answers some client packets itself (0x26 login, 0x1F/0x24 list errors, 0x07, 0x14, 0x21, 0x22, 0x28, 0x2B)
 when the fixture says so. A local 0x22/0x21 pair creates a character in the fixture roster, not in the database.
 Each rewritten or local server packet gets a new MD5 identifier at +0x0C, as the game checks it.
@@ -335,10 +337,10 @@ def encode_data_list(entries, template=None):
 # --- fixtures -----------------------------------------------------------------------------------------
 ENTRY_KEYS = {"content_id", "char_id", "world_id", "status", "flags", "rename_required", "race_change",
               "name", "world_name", "race", "face", "equipment", "zone"}
-ADD_KEYS = ENTRY_KEYS | {"appearance_from", "select_as", "note"}
+ADD_KEYS = ENTRY_KEYS | {"appearance_from", "select_as", "alias_ids", "note"}
 EDIT_KEYS = ENTRY_KEYS - {"content_id"} | {"match", "remove", "note"}
 REPLY_KEYS = {"select", "delete", "rename", "world_pick", "name_check", "register"}
-CREATE_KEYS = {"world_id", "select_as", "content_id", "char_id", "zone", "note"}
+CREATE_KEYS = {"world_id", "select_as", "alias_ids", "content_id", "char_id", "zone", "note"}
 
 
 def reply_value(value, where):
@@ -391,6 +393,8 @@ def validate(fixture):
                     raise ValueError(f"{where}.add: missing {need!r}")
             if add["content_id"] in seen:
                 raise ValueError(f"{where}.add: duplicate content id {add['content_id']}")
+            if not isinstance(add.get("alias_ids", True), bool):
+                raise ValueError(f"{where}.add {add['name']}: alias_ids must be true or false")
             seen.add(add["content_id"])
             put_text(bytearray(NAME_LEN), 0, add["name"])
             if worlds is not None and "world_id" in add and add["world_id"] not in {w["id"] for w in worlds}:
@@ -409,6 +413,8 @@ def validate(fixture):
         create.setdefault("content_id", 900901)
         create.setdefault("char_id", 0xF00901)
         create.setdefault("select_as", "@first")
+        if not isinstance(create.get("alias_ids", True), bool):
+            raise ValueError(f"{where}.create: alias_ids must be true or false")
         if worlds is not None and "world_id" in create and create["world_id"] not in {w["id"] for w in worlds}:
             raise ValueError(f"{where}.create: world_id {create['world_id']} not in worlds")
     return fixture
@@ -479,6 +485,68 @@ class Profile:
     def synthetic_ids(self):
         return {a["content_id"] for a in self.adds}
 
+    def wire_ids(self, add):
+        """Return the (content id, char id) that the clients get for an added character.
+
+        A forwarded select logs in as the `select_as` character, so the server prepares a map session for
+        that character id. The clients do not send the 0x0B id to the map; each one sends an id from its
+        own roster entry. The reference sends the entry char id (+0x04, +0x0B) in the map 0x00A (w38 map log:
+        0xF00101 for Otherworld). Kuluu sends the entry content id (+0x00) and checks the 0x0B +0x1C against it.
+        The map login is UDP and never passes here, so the entry itself carries the real ids.
+        The fixture content id stays the row key inside the provider.
+        """
+        if add.get("alias_ids", True) and self.replies["select"] == "forward":
+            target = add.get("select_as")
+            source = self.find_upstream(target) if target is not None else None
+            if source is not None:
+                return source["content_id"], source["char_id"]
+        return add["content_id"], add["char_id"]
+
+    def rows(self):
+        """Return the listed rows in roster order as (row key, wire content id, name, rename_required)."""
+        rows = []
+        if self.keep_upstream:
+            for key, entry in self.upstream.items():
+                if not populated(entry) or key in self.removed:
+                    continue
+                edit = self.edit_for(entry)
+                if edit is not None and edit.get("remove"):
+                    continue
+                fields = {"name": entry["name"], "rename_required": entry["rename_required"]}
+                fields.update({k: v for k, v in (edit or {}).items() if k in fields})
+                fields.update(self.overrides.get(key, {}))
+                rows.append((key, key, fields["name"], fields["rename_required"]))
+        for add in self.adds:
+            key = add["content_id"]
+            if key in self.removed:
+                continue
+            fields = {"name": add["name"], "rename_required": add.get("rename_required", False)}
+            fields.update(self.overrides.get(key, {}))
+            rows.append((key, self.wire_ids(add)[0], fields["name"], fields["rename_required"]))
+        return rows
+
+    def resolve(self, content_id, command, packet):
+        """Return (row key, ambiguous candidate names or None) for the content id of a client request.
+
+        An aliased row shares its content id with the real character. A 0x07 carries the name at +0x24,
+        so the name picks the row. A 0x28 renames the row that still has the rename bit. A 0x14 or 0x2B
+        carries no name; the provider takes the first such row and reports the candidates.
+        """
+        if content_id in self.synthetic_ids():
+            return content_id, None  # an unaliased row, or a roster sent before the alias applied
+        rows = [row for row in self.rows() if row[1] == content_id]
+        if len(rows) <= 1:
+            return (rows[0][0] if rows else content_id), None
+        pick = []
+        if command == C2S_SELECT and len(packet) >= REQ_NAME + NAME_LEN - 1:
+            name = text(packet[REQ_NAME:REQ_NAME + NAME_LEN - 1])
+            pick = [row for row in rows if row[2][:NAME_LEN - 1] == name]
+        elif command == C2S_RENAME:
+            pick = [row for row in rows if row[3]]
+        if len(pick) == 1:
+            return pick[0][0], None
+        return rows[0][0], [row[2] for row in rows]
+
     def fixture_entry(self, content_id):
         """Return ('add', spec) or ('edit', spec) for a content id the fixture owns, else None."""
         for add in self.adds:
@@ -527,6 +595,7 @@ class Profile:
                 base = source["raw"] if source else template
             fields = {"status": 1}
             fields.update({k: v for k, v in add.items() if k in ENTRY_KEYS})
+            fields["content_id"], fields["char_id"] = self.wire_ids(add)
             if "world_id" in fields and "world_name" not in fields:
                 name = world_name(self.worlds, fields["world_id"])
                 if name:
@@ -593,7 +662,8 @@ class Profile:
             world = self.create.get("world_id")
         spec = {"content_id": content_id, "char_id": self.create["char_id"] + self.created,
                 "name": pending["name"] or f"Created{self.created + 1}", "appearance_from": "@first",
-                "select_as": self.create["select_as"], "info": bytes(packet[REGISTER_INFO:REGISTER_INFO + CHARDATA_LEN])}
+                "select_as": self.create["select_as"], "alias_ids": self.create.get("alias_ids", True),
+                "info": bytes(packet[REGISTER_INFO:REGISTER_INFO + CHARDATA_LEN])}
         if world is not None:
             spec["world_id"] = world
         if pending["world_name"] and world_name(self.worlds, world) is None:
@@ -709,8 +779,12 @@ class Provider:
             before = decode_roster(packet)
             raws = profile.roster(before)
             self.log("rewrite", cmd="0x20", upstream=len(before), sent=len(raws),
-                     names=[text(r[E_NAME:E_NAME + NAME_LEN]) for r in raws])
+                     names=[text(r[E_NAME:E_NAME + NAME_LEN]) for r in raws],
+                     ids=[struct.unpack_from("<I", r, E_CONTENT_ID)[0] for r in raws])
             return encode_roster(raws, struct.unpack_from("<I", packet, 8)[0])
+        elif command == S2C_NEXT_LOGIN and len(packet) >= 0x34:
+            # Passed unchanged. The id is the one each client must send to the map (see Profile.wire_ids).
+            self.log("handoff", char_id=struct.unpack_from("<I", packet, 0x1C)[0], name=text(packet[0x24:0x34]))
         elif command == S2C_WORLD_LIST and self.worlds is not None:
             self.log("rewrite", cmd="0x23", upstream=len(decode_worlds(packet)), sent=len(self.worlds))
             return encode_worlds(self.worlds, struct.unpack_from("<I", packet, 8)[0])
@@ -779,7 +853,11 @@ class Provider:
             return None, encode_error(reply)
         if len(packet) < REQ_NAME:
             return packet, None
-        content_id = struct.unpack_from("<I", packet, REQ_CONTENT_ID)[0]
+        sent_id = struct.unpack_from("<I", packet, REQ_CONTENT_ID)[0]
+        content_id, candidates = profile.resolve(sent_id, command, packet)
+        if candidates is not None:
+            self.log("alias_ambiguous", cmd=f"{command:#04x}", content_id=sent_id, candidates=candidates,
+                     chose=content_id)
         owned = profile.fixture_entry(content_id)
         if owned is None:
             return packet, None
@@ -798,7 +876,8 @@ class Provider:
             struct.pack_into("<H", out, REQ_CHAR_ID, source["char_id"] & 0xFFFF)
             if len(out) >= REQ_NAME + NAME_LEN:
                 put_text(out, REQ_NAME, source["name"])
-            self.log("rewrite", cmd="0x07", synthetic=spec["name"], select_as=source["name"])
+            self.log("rewrite", cmd="0x07", synthetic=spec["name"], select_as=source["name"], sent_id=sent_id,
+                     char_id=source["char_id"])
             return bytes(out), None
         if reply_key is None:
             return packet, None

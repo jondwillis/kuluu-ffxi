@@ -20,6 +20,8 @@ So a selected character still enters a real zone.
 
 Map traffic is UDP to `zone_settings.zoneip`. It does not go through the provider.
 A pure-serve mode is not necessary, because the proxy keeps login and map hand-off real.
+So an added character that logs in as a real one must carry the real ids in its roster entry.
+See [Character ids at select and zone-in](#character-ids-at-select-and-zone-in).
 
 ### TLS
 
@@ -60,6 +62,48 @@ The next client packet resolved the account to an empty per-account slot.
 So the 0x07 of an added character found no `select_as` source and went to the server unchanged.
 That was the w34 P0 failure ("mismatched character name").
 
+### Character ids at select and zone-in
+
+LSB `73e01519` uses one number as content id and char id (`data_session.cpp` case 0xA1, `contentId = charId`).
+The ids pass through these packets:
+
+| Packet | Id field | Who reads it |
+| --- | --- | --- |
+| view 0x20 entry | +0x00 content id; +0x04 and +0x0B char id | Each client keeps the entry |
+| view 0x07 | +0x1C id, +0x24 name | LSB `view_session.cpp` case 0x07: `WHERE charid = ? AND charname = ?` |
+| view 0x0B | +0x1C `ffxi_id` = charid, +0x24 DB name | Kuluu `read_lpkt_next_login` compares +0x1C with its selected id |
+| data 0xA2 | none | LSB `data_session.cpp` 0xA2 inserts `accounts_sessions` for the selected charid |
+| map 0x00A (UDP) | `UniqueNo` | LSB `map_networking.cpp` needs a pending session for that charid |
+
+The clients take the map `UniqueNo` from different entry fields:
+- Reference: the entry char id (+0x04, +0x0B). Evidence: the w38 map log `0x00A for charid 15728897`.
+  15728897 is 0xF00101, the fixture char id of Otherworld, and the 0x0B named charid 7.
+  This is a live observation. The recomp path that reads it is not traced.
+- Kuluu: the entry content id (+0x00). `parse_view_chr_info2` takes it as the slot `char_id`.
+  `map_client.rs` `build_bootstrap_packet` sends the same value.
+
+The map 0x00A is UDP and does not pass the provider.
+So `Profile.wire_ids` gives an added character the ids of its `select_as` character in the 0x20.
+These are the content id and the char id.
+Conditions: `select_as` resolves to an upstream character, `replies.select` is `"forward"` and `alias_ids` is not `false`.
+Then LSB, the 0x0B and the map session all use the real charid, and both clients send it.
+The fixture `content_id` stays the row key inside the provider: overrides, deletes and the roster order use it.
+A client request with a shared id goes to a row by `Profile.resolve`:
+- 0x07: the name at +0x24 picks the row. The real character's own name forwards the packet unchanged.
+- 0x28: the row that still has the rename bit.
+- 0x14 and 0x2B carry no name. The provider takes the first row with that id and logs `alias_ambiguous`.
+- A request with a fixture content id (an unaliased row) still names that row.
+
+The data 0x03 list keeps the fixture ids. Kuluu only counts its entries, and the reference ignores it.
+
+Correction: before this, the provider rewrote only the c2s 0x07. That was the w38 P0 failure at zone-in.
+LSB accepted both selects (charid 7 and 8), but the reference sent 0xF00101 to the map.
+Kuluu stopped at `lpkt_next_login char_id 0x8 != requested 0xdbc05`; 0xDBC05 is the fixture content id 900101.
+A rewrite of the 0x0B for Kuluu would not help. Kuluu would then send 900101 to the map.
+
+Not chosen: database character rows whose charid equals the fixture ids.
+That needs SQL staging for each account, and LSB still reads one id where Kuluu and the reference read two fields.
+
 ## Run
 
 ```
@@ -94,7 +138,12 @@ Account events:
 - `profile`: one line for each profile lookup, with `via`, `account`, fixture `key`, `slot`, `hash` and `upstream` count.
 - `adopt`: roster state moved from a hash slot to an account slot.
 - `select_unresolved`: a 0x07 for an added character found no `select_as` source and went to the server unchanged.
-A `rewrite` line for 0x20 lists the names that the client received.
+- `alias_ambiguous`: a 0x14 or 0x2B, or a 0x07 with no matching name, named an id that several rows share.
+  It has `cmd`, the sent `content_id`, the `candidates` names and the row it `chose`.
+- `handoff`: a 0x0B passed to the client. `char_id` is +0x1C and `name` is +0x24.
+
+A `rewrite` line for 0x20 lists the names that the client received, and `ids` lists their wire content ids.
+A `rewrite` line for 0x07 adds the `sent_id` from the client and the `char_id` of the `select_as` character.
 The `profile` lines for `s2c 0x20` and `c2s 0x07` of one client must name the same account `slot`.
 A `key_drift` line means the map key will not match. Treat the zone-in of that session as invalid.
 
@@ -129,6 +178,7 @@ Client packets keep +0x0C unchanged, because LSB reads the session hash there.
 | 0x04 error | 0x24 | u32 code at +0x20, stored at ctx+0x13C | `f_10115ea0`; getter `f_10116600` |
 | 0x05 login good | 0x28 | +0x1C key, +0x20 expansion bits, +0x24 feature bits | `0x10116f5b`: ctx+0x138, +0x1A20, +0x1A24 |
 | 0x0B next login | 0x48 | +0x38 map IP, +0x3C map port, +0x40 search IP, +0x44 search port | `0x10116ff5`: ctx+0x124..+0x130 |
+| 0x0B (LSB fields) | 0x48 | +0x1C `ffxi_id`, +0x20 `ffxi_id_world`, +0x24 name | LSB `view_session.cpp`; the provider only logs them |
 | 0x20 character list | 0x20 + n*0x8C | u32 count at +0x1C, entries at +0x20 | `0x10116f94`: ctx+0x144, ctx+0x148 |
 | 0x23 world list | 0x20 + n*0x14 | u32 count at +0x1C, entries of u32 id + name[16] | `0x1011703d`: ctx+0xA64, ctx+0xA68 |
 
@@ -185,6 +235,8 @@ Builder cases (jump table at `0x10116d90`, index at `0x10116db8`):
   The provider copies +0x30..+0x40 to entry +0x2C..+0x3C. The rest of the entry comes from `appearance_from`.
 - LSB answers 0x21 only for the name that its 0x22 reserved. So `validate` rejects a local `name_check` with a forwarded `register`.
 
+A content id shared by an aliased row and its real character goes to one row by `Profile.resolve`.
+See [Character ids at select and zone-in](#character-ids-at-select-and-zone-in).
 The 0x07 rewrite keeps the +0x48 checksum. LSB does not check it (`docs/lobby-login-bytes.md`).
 0x2B evidence: `f_10246240` lists worlds 1..199 by name. It skips the world whose name matches entry +0x1C.
 It stores the chosen id with `f_10116650` at ctx+0x1A18. Then `1023cb60` sends the request.
@@ -219,6 +271,7 @@ This is the format that the deployed LSB lobby sends today, as Kuluu reads it:
 - 0x148 bytes, byte 0 is 0x03, byte 1 is the count.
 - Entry i is at 16*(i+1): u32 content id, u16 char id, u8 world id, u8 char id bits 16-23.
 The provider keeps other bytes, such as the capability word at +2.
+Added entries keep their fixture ids here, also when the 0x20 carries the real ids.
 
 ## Fixture schema
 
@@ -254,6 +307,8 @@ Schema id: `kuluu-lobby-provider/1`.
 - `edit.match` is a content id, a name or `"*"`. Set `"remove": true` to hide the entry.
 - `add` entries need `content_id`, `char_id` and `name`. They follow the live entries and come before empty slots.
 - `appearance_from` and `select_as` name an upstream character, or `"@first"` for the first one.
+- `alias_ids` (add and create, default `true`): send the `select_as` ids in the 0x20 when `replies.select` is `"forward"`.
+  Set it to `false` to send the fixture ids. A select of that row then fails at zone-in.
 - A reply is `"forward"`, `"ok"` or a 0x04 error code. Replies apply to added and edited entries only.
 - A local rename `"ok"` changes the name and clears bit0 in later lists. A local delete `"ok"` hides the entry.
 - Added entries in shipped fixtures use content ids from 900101 and char ids from 0xF00101.
@@ -262,6 +317,7 @@ Schema id: `kuluu-lobby-provider/1`.
 - The new entry takes the 0x21 content id when it names an empty upstream slot. Otherwise it takes `create.content_id` plus n.
 - Its world is the 0x22 world name when it matches a fixture world. Otherwise it is `create.world_id`.
 - Its char id is `create.char_id` plus n. A select logs in as `create.select_as`.
+- With `alias_ids`, later 0x20 lists give the new entry the ids of `create.select_as`.
 
 ## Fixtures and the gaps they serve
 
@@ -287,6 +343,7 @@ Do these steps for each fixture. Use one leased trial account pair.
 5. Check the log. Each 0x20 `rewrite` line must list the fixture names.
 6. Check that each client shows the fixture rows in the same order and with the same marks.
 7. Select an added character with `select_as`. Each client must enter the zone of the real character.
+   The `handoff` line and the map log must name the real charid.
 8. For `rename-required.json`, select the added character. Record the rename dialog and the result.
 9. For `lobby-error.json`, sweep `--select-error` codes. Record the message each code selects.
 10. Record the host, game hash, reference pin, settings, fixture and log path on the owner Bead.
@@ -378,12 +435,17 @@ Answer: 0x2B is a character world transfer. No input sets view +0x2C in this bui
 - 0x2B: the world transfer path has no trigger in this build. Is a hidden input or a later build the trigger?
 - 0x03 OK body: the game reads no field. The provider sends size 0x20 with zero body.
 - The 0x0B reply for an aliased select names the real character. Kuluu may show that name after hand-off.
+  The map also loads the real character, so the zone-in shows its name.
+- With aliased ids, the 0x20 has two entries with one content id. Does the reference list, select or check them differently?
+- Kuluu finds the hand-off world name by the first slot with the selected char id. It shows the real row's world.
+- Kuluu sends the entry content id as the map `UniqueNo`; the reference sends the entry char id.
+  LSB hides this, because both ids are equal there. This is a Kuluu fidelity difference to file and trace.
 - Error code meanings come from live trials only. The provider does not interpret codes.
 - Per-account profiles need the data and view hashes to match. Evidence so far is indirect.
   In the w34 run, each client's 0x07 resolved an account slot that differed from its 0x20 slot.
   That needs a hash match (reference 1010, Kuluu 1011). Confirm it directly from the `account` lines.
-- Live status: the w30 and w34 P0 gates ran both clients through `roster-states.json`. Both failed at select.
-  The 0x07 fix above has loopback tests only. The P0 gate is open.
+- Live status: the w30 and w34 P0 gates failed at select. The w38 gate (58d988d8) failed at zone-in.
+  The id alias fix has loopback tests for both client shapes only. The P0 gate is open.
 - Does each client send 0x07 after a local 0x28 rename OK? LSB sets its selected character in 0x28; the provider does not.
 - After a local 0x21 OK, does the reference send 0x1F, or go to the roster with its own copy?
 - Does the reference world stage write the chosen world name into entry +0x1C before 0x22? The provider trusts 0x22 +0x40.
@@ -448,6 +510,8 @@ The scenario text is exact, from `docs/feature-census-gaps.json`.
 1. The log has a `session` line for each client and a 0x20 `rewrite` line with the fixture names.
    Each client has an `account` line, and its `s2c 0x20` and `c2s 0x07` `profile` lines name one account slot.
    A select of an added character has a 0x07 `rewrite` line and no `select_unresolved` line.
+   The 0x20 `rewrite` `ids` show the real charid for added rows. The `handoff` `char_id` is the real charid.
+   The log has no `alias_ambiguous` line for a select.
 2. The log has no `key_drift` and no `key_pad_timeout` line. Otherwise discard the zone-in result.
 3. A select of Otherworld, Renameme or Racechange enters the zone of the first upstream character.
 4. After creation, the log has `local` 0x22 and 0x21 `ok` lines, and the next 0x20 lists the new name.
