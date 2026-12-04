@@ -9564,7 +9564,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). The cheer row (8616/8617) and the update round trip were not reachable with presets 1 and 3; synS 2, 4 and 5 not run. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-04 survey-43ya-w27: cheer row choice, cheer line, 'Let me show good thing to you!' and the rank query paired matched (synS 5, row in scorecard_rows). Update replies (synU 1 to 3), star spend, replace and stop lines not run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). The cheer row (8616/8617) and the update round trip were not reachable with presets 1 and 3; synS 2, 4 and 5 not run. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
@@ -9581,7 +9581,8 @@
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
+    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden",
+    "activities: Chacharoon (Mog Garden) cheer row (synS 5, ninth menu row) after the cheer line: 'Let me show good thing to you!' and the 'Select your cheering pleasure.' rank menu (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1075 cheer row with a generic event-update reply (s2c 0x05C), lines 8614-8628. No scorecard row yet covers the 0x05C event update itself.",
    "needs": "kuluu-next-43ya",

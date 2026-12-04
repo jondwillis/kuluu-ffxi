@@ -54,5 +54,20 @@
   "furrow synS 5 to 8 on the reference (scored by w34)",
   "Trade presets (legs 4 and 5; the reference Trade route now works per the w34 note, see kuluu-next-17g0)",
   "flotsam item-in-p0 and growth (legs 6 and 8, not producible)"
- ]
+ ],
+ "leg7_chacharoon": {
+  "actor": 17924231,
+  "index": 135,
+  "preset": "synS 5",
+  "result": "matched",
+  "observed": "cheer row (ninth row) prints 'Ohhhhhh best cheering here! I make great happy noises!' then 'Let me show good thing to you!' then rank query 'Select your cheering pleasure.' (No changes., Rank 1-7 monsters., No more cheering.) in both clients; reference c2s 0x5b 5b0a6b0087801101000000008700000018013304, no 0x5c at synU 0",
+  "frames": [
+   "chach-s5-cheer-ref.png",
+   "chach-s5-cheer-kul.png",
+   "chach-s5-rank-ref.png",
+   "chach-s5-rank-kul.png"
+  ],
+  "fixture_note": "Chacharoon ids 17924231 and 17924232 need their own setStatus(0) reveal; G02 covers only ids up to 17924150.",
+  "not_run": "synU 1 to 3 update replies (0x5c), rank 8617 follow-up, star spend, replace and stop lines"
+ }
 }
