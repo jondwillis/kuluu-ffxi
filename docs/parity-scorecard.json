@@ -31035,6 +31035,116 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference rule (docs/npc-0x00e-name-selection-research-20261204-w12.json, handler f_1009b550): for ActIndex below 0x400 the plain name at 0x34 is ignored; the name comes from the zone NPC-list record with the same id, else 'NPC'. Only a 0x01 marker at 0x34 makes the packet name (0x35) win. Kuluu takes the wire name when the DAT has no record. The rule differs on real server data too (custom static NPCs without a DAT record, marker renames of DAT NPCs), so this is not a fixture artefact."
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "Event starts in both clients (Kuluu event_start, reference chest rises), Obtained line text identical, no dialog. Reference chat_log appends a stray '1' to game-message lines; treated as a log-API artefact (all game messages carry it). Open-motion timing not measured (single frames only).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "Same text in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.99",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'in 28 days (Earth time).' Kuluu prints 'in 28 {Choice:1} [days/hours/hour or less] (Earth time).' with the choice token and list unresolved. Seen on Coffer #3 and #4.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "One 7325 line, no event or animation in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "Same line in both clients (Kuluu shows the sender name, reference none; fixture text).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.97",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists None and A.M.A.N. Trove (Mars/Venus) only. Kuluu lists the same two rows plus a '.'-only row (choices array None, Trove, '.', '.'). Same defect as the Waughroon Burning Circle row.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "All four lines match in text in both clients; both enter an arena.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "All four lines match in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "Same line, no menu, in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.18",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the hourglass box (28:54 shortly after entry, 27:44 later). Kuluu shows only the battlefield status icon, no box. Fallback T14 not used: the reference box comes from the server clock without it.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "reason_class": null,
+   "reason": "Prompt, two rows (Run away, Stay), default Stay and the outcome match; both land at the entry area.",
+   "identity": "november"
   }
  ]
 }
