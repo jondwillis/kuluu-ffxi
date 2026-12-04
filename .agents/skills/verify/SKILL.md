@@ -345,6 +345,14 @@ After each capture the script samples the frames and prints `WARNING ... blank` 
 If the check fires, confirm the client is in zone and the screen is unlocked, then retry.
 Fallback when window capture stays blank: `python3 scripts/capture_keydrive.py --port <FFXI_KEY_DRIVE port> --out DIR --fps 30 --seconds 10`. It sends key-drive `{"screenshot":...}` on a fixed grid and writes `fNNNNNN.png` and `timestamps.json`. `t_mono` is the request time on the same uptime clock as the SCK helper; `t_file_mono` is when the file appeared, so the frame was rendered between the two. It reads the GPU render target, so it ignores occlusion and locks. Its rate is bounded by the client: 12 to 15 fps on a host at load 19, with missing frames counted in `summary`. Do not use it for 33 ms effect offsets unless `summary.max_gap_s` and `latency_s` are small enough for the claim.
 `capture_windows.py` takes a host-wide lock (`~/.cache/kuluu-capture/helper.lock`), so a second helper waits (`--lock-timeout`, default 60 s) instead of stalling the first. The kernel drops the lock when its holder exits.
+### Burst capture around a synthetic injection
+
+For transient effects (an injected s2c 0x00D/0x00E that the server overwrites within about 1 s, turn clips) use `scripts/burst_capture.py`. It arms one `capture_windows.py` helper on both windows, waits for a first frame in each, then sends the GM line to the reference (`chat_send`) and to Kuluu (agent `chat`), and stamps each send with `time.monotonic()`.
+`python3 scripts/burst_capture.py --out DIR --seconds 6 --lead 1 --ref ref=pid:N --ref-port P --kuluu kul=pid:M --agent-socket PATH --line '!inject synthetic/x.bin'`
+`DIR/burst.json` holds the send stamps and, per window, the frames from 0.5 s before to `--window` (3 s) after the send, each with `offset_s`. It also gives frames after, fps after, and the largest gap. Read those before you compare frames.
+To keep injected state alive, add `--resend-every 0.5 --resend-count 6`. This repeats the line on both sides.
+Use ports and sockets you own. The helper lock allows one capture at a time. The helper is stopped on error. The first live run is tracked on kuluu-next-ohhb.
+
 Quartz and pyobjc are not needed. When `import Quartz` fails, `--list` and window lookup use the Swift helper (`capture_windows_sck --list`, CoreGraphics). It compiles on first use into `~/.cache/kuluu-capture`. The Mac mini has no pyobjc.
 Screen Recording permission is a user grant. If the helper reports TCC `-3801`, the script exits with that cause. Grant the app that runs the script (Terminal, iTerm, or the agent host) in System Settings > Privacy & Security > Screen Recording, then restart it. A session over SSH, including one inside `screen`, needs the grant on `/usr/libexec/sshd-keygen-wrapper`, not Terminal. The mini has that grant since 2026-12-02 (kuluu-next-zq0p). Four windows then captured at 25-28 fps at load 10. Do not change TCC without the user.
 
