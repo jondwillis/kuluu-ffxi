@@ -21976,13 +21976,13 @@
    "owner_bead": "kuluu-next-ak76.1",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "s2c 0x00E name variants: 0x01 marker at 0x34 renaming a static NPC, a readable-name control and a DAT-record NPC with a differing packet name",
+   "scenario": "s2c 0x00E name variants residual: rule C and B long-name field at 0x44, a DAT record with an empty name, rule D names of 17 to 24 bytes, and the door-kind name",
    "basis": "Residual of the 'NPC with an unreadable name on s2c 0x00E' gap after the unreadable-name case was paired (survey-a0a0-w10).",
    "existing_row": null,
    "residual_of": "nameplate: NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
    "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712 variants (name marker byte, readable name, DAT-record id)",
    "reason": "Inject 0x00E variants that change only the name bytes and marker, then compare the nameplate label on both clients against the research rule.",
-   "state": "open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
+   "state": "open: split 2026-12-04 survey-ak76-w21: V1 to V5 paired and scored in docs/parity-scorecard/nameplate.json (V1, V3 matched; V2, V4, V5 needs-fix under kuluu-next-n2df.19); V6 door kind showed no actor on either client; rules B and C, empty DAT name and name length not fixtured. Evidence docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json | Earlier: open: split 2026-12-04 (survey-stale-w15); no variant fixtures exist yet.",
    "needs": "kuluu-next-ak76"
   },
   {
@@ -21996,8 +21996,10 @@
    "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
    "reachability": "synthetic-provider: turnclip-0x00e-dir32, turnclip-0x00e-dir0",
    "reason": "Inject a SendFlg 0x01 packet with a different non-zero model and compare the model and spawn effect on both clients.",
-   "state": "open: survey-a0a0-w32 2026-12-04 (locked screen, 0.65 s sample pairs, docs/lock-bundle-ak76-paired-observations-20261204-w32.json): model 1534 drawn on both; the reference showed an absent sample between models, Kuluu a dim fade-in and no cyan shimmer; unscorable below 0.2 s, needs timed frames from an unlocked screen | Earlier: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold Kuluu drew a cyan spawn shimmer in the first frame and the reference did not",
-   "needs": "kuluu-next-ak76"
+   "state": "scored 2026-12-04 survey-ak76-w21 (burst capture 27 to 34 fps, two directions, host load about 10): different, undecided | Earlier: open: survey-a0a0-w32 2026-12-04 (locked screen, 0.65 s sample pairs, docs/lock-bundle-ak76-paired-observations-20261204-w32.json): model 1534 drawn on both; the reference showed an absent sample between models, Kuluu a dim fade-in and no cyan shimmer; unscorable below 0.2 s, needs timed frames from an unlocked screen | Earlier: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold Kuluu drew a cyan spawn shimmer in the first frame and the reference did not",
+   "scorecard_rows": [
+    "Actor model change by an s2c 0x00E with only SendFlg 0x01 set (model 2712 to 1534 and back): vanish gap and spawn shimmer (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",
@@ -22177,15 +22179,19 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
-   "reason": "Re-run 3 line breaks per client on Mithra at host load below 5. Galka, Tarutaru M and Elvaan at low load gave 5.0 s on the reference and 3.5-3.8 s on Kuluu; expect the same, which would make the Mithra row load-free.",
+   "state": "scored 2026-12-04 (survey-fish-w24)",
+   "reason": "Paired at host load 1.95-4.91 (sv7 pair, Mithra): line break reference 5.05 s (n=6) against Kuluu 3.61 s (n=6), status 62 controls 3.75 and 3.60 s. Differs as on Tarutaru M, Galka and Elvaan (needs-fix, owner dwfc.2.5); the w19 bimodal readings were load artefacts.",
    "residual_of": "Fishing release delay: no-bite, give-up, timeout and line break for Mithra",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-04 survey-fish-w16",
     "staging": "sv7 pair chars 22/23 set to race 7 (staging artifacts/survey-fish-w19/stage.py 7); run kkeys.py and refkeys.py plan eee when host_capacity.py shows load under 5."
-   }
+   },
+   "evidence": "docs/fishing-paired-observations-survey-fish-w24-20261204.json",
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a line break (status 60), Mithra"
+   ]
   },
   {
    "family": "craft",

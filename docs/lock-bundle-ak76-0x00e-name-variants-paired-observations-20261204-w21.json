@@ -1,0 +1,68 @@
+{
+ "identities": {
+  "date": "2026-12-04",
+  "worker": "survey-ak76-w21",
+  "lock_bundle": "kuluu-next-ak76",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local lock server slot 0 on JonathaMini8044, fresh baseline, checksum verified",
+  "reference": "pin 4cb22de1 baseline, control port 54320, game 30261102_0, Shadecheck (charid 7)",
+  "kuluu": "target/debug/kuluu built from HEAD a5668831 (sha256 prefix c3647a15), --graphics-profile saved, Shadenative (charid 8)",
+  "method": "Both characters at Bastok Markets (-158.4, -4.839, -117). Variants rendered from turnclip-0x00e-spawn-2712 with render --set. burst_capture.py (resend every 0.5 s x4, 27 to 34 fps both windows, stale=False). !zone 235 and !pos between variants V3, V4, V6 so earlier actors did not overlap labels. The reference prints 'A command error occurred.' for each !inject through chat_send but the packet is applied.",
+  "rule_source": "docs/npc-0x00e-name-selection-research-20261204-w12.json (static research, kuluu-next-n2df.19)"
+ },
+ "variants": {
+  "V1": {
+   "set": "52:u8=1, 53:cstr=Turner (ActIndex 1000, id 17740776)",
+   "reference": "Turner",
+   "kuluu": "Turner",
+   "verdict": "matched"
+  },
+  "V2": {
+   "set": "id 17739778, ActIndex 2 (Horatius), 52:u8=1, 53:cstr=Turner",
+   "reference": "Turner",
+   "kuluu": "Horatius",
+   "verdict": "different, needs-fix",
+   "note": "an earlier overlapped frame (v2) and a clean frame after zone reset (v2c) agree"
+  },
+  "V3": {
+   "set": "id 17741808, ActIndex 2032",
+   "reference": "Turner (actor appears after about 1.5 s)",
+   "kuluu": "Turner",
+   "verdict": "matched"
+  },
+  "V4": {
+   "set": "id 17741056, ActIndex 1280",
+   "reference": "no actor for 5 s of resends",
+   "kuluu": "actor labelled Turner",
+   "verdict": "different, needs-fix"
+  },
+  "V5": {
+   "set": "V1 actor then 10:u8=1 position-only",
+   "reference": "NPC",
+   "kuluu": "Turner",
+   "verdict": "different, needs-fix"
+  },
+  "V6": {
+   "set": "id 17741809, ActIndex 2033, 48:u16=2 (door kind)",
+   "reference": "no actor visible",
+   "kuluu": "no actor visible",
+   "verdict": "not scored: neither side draws the door-kind actor, so no name is observable"
+  }
+ },
+ "frames": "artifacts/ak76-w21/<variant>/{ref,kul}/ (git-ignored); chosen frames v1b/ref/f000077, v1b/kul, v5/ref/f000076, v2c/ref/f000074, v2c/kul/f000083, v3/ref/f000113, v4/ref/f000116, v4/kul/f000129, v6/ref/f000112, v6/kul/f000136",
+ "scorecard": "docs/parity-scorecard/nameplate.json: V1 and V3 matched; V2, V4, V5 different needs-fix under kuluu-next-n2df.19",
+ "not_covered": [
+  "rule C (kind 1, SendFlg 0x40, ActIndex below 0x400, name at 0x44)",
+  "rule B",
+  "DAT record with an empty name",
+  "rule D name length 24 bytes against 16",
+  "door kind name (V6)"
+ ],
+ "look_change": {
+  "scenario": "Bastok Markets, turnclip-0x00e-spawn-2712 then turnclip-0x00e-dir32 rendered with model 1534 (w21-m1534) and back to 2712 (w21-m1534b), SendFlg 0x01 only, burst capture with one send each",
+  "reference": "old model stays about 0.7 s, absent about 0.8 to 1.5 s with label hidden, faint new model at about 1.6 s (1534); on return to 2712 the actor is a ghost at 1.4 s",
+  "kuluu": "old model replaced by a dim new model at about 0.7 s, solid within 0.3 s, no absent phase, no cyan shimmer",
+  "verdict": "different, undecided (host load about 10 may inflate the reference load latency)",
+  "frames": "artifacts/ak76-w21/m1534/{ref,kul}, m2712/{ref,kul}"
+ }
+}
