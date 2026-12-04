@@ -1,0 +1,42 @@
+{
+ "worker": "survey-fx-w55",
+ "date": "2026-12-04",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini), load about 10 on 8 CPUs",
+  "server": "xi-trial, GM commands on leased chars only; pair jwref1102 (Shadecheck charid 7, reference) and jwnat1102 (Shadenative charid 8, Kuluu)",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de, run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline --accept-agreement, control port 54300, PID 38513",
+  "kuluu": "target/debug/kuluu (built 2026-12-04 13:18), run-client.py --menu-profile baseline --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 55471, agent /tmp/fx55.sock, PID 38005",
+  "fixture": "West Ronfaure !pos 147 -49.7 116 100, both characters stacked. Shadenative cast; both clients observed the same cast (each client sees both actors). Jobs set with !changejob, !exec player:addLearnedAbility(98..114) and player:resetRecasts(). Roll names have no possessive for Samurai, Ninja, Chaos, Beast, Choral, Drachen Roll.",
+  "capture": "scripts/capture_windows.py by pid, both windows 28-35 fps, max gap 55-62 ms; send stamp on the same uptime clock; contact sheets at 0.2 to 0.7 s steps. Camera distance unmatched (Kuluu chase 4.0 is closer); compared by structure and colour, not pixels.",
+  "restore": "before dump build/survey-fx-w55/before.sql, UPDATE-only restore via scripts/trial-staging/gen_restore.py; re-dump equal except chars row (playtime). Both clients exited after /shutdown; no accounts_sessions rows."
+ },
+ "cases": {
+  "clarion_call_332": {
+   "result": "different",
+   "note": "Reference: white-gold orbs at the hands and a gold ring wave. Kuluu: blue-pink ring wave with thin curves, no bright orbs. Confirms row from survey-f8a8-w51.",
+   "artifact": "artifacts/survey-fx-w55/ (cc1.png in build/survey-fx-w55)"
+  },
+  "overkill_333": {
+   "result": "matched",
+   "note": "Blue dome with rings, green outer ring, green hand sparks in both. Confirms the existing matched row."
+  },
+  "mikage_335": {
+   "result": "different",
+   "note": "Same sequence (flash then flower of orange pattern discs). Reference has a bright white-green core and green glow inside the pattern; Kuluu is orange only with a brief white flash. Confirms row."
+  },
+  "astral_conduit_337": {
+   "result": "different",
+   "note": "Same sequence (violet orb, hexagon, polygons). Reference has a hot white-violet core bloom and a filled orange hexagon; Kuluu has a dim violet orb, cyan hexagon outline and pink rectangles. Confirms row."
+  },
+  "phantom_roll": {
+   "result": "different",
+   "note": "Ninja Roll and Wizard's Roll: reference draws six rotating cards with numerals, a numeral over the head and a coloured aura for about 7 s; Kuluu draws only the cast pose. New row, bead kuluu-next-dwfc.5.19. Artifacts artifacts/survey-fx-w55/roll3.png, roll3b.png, roll5.png."
+  }
+ },
+ "not_reached": {
+  "Holy II and Quake": "Offensive spells need a mob target. West Ronfaure mobs would need !mobhere and unkillable setup on shared-zone mobs; the auto-mode classifier denied that as shared-world mutation, so it is lock-server or local-server work.",
+  "Flarelet 0x1A pixel sample": "Not run (host time).",
+  "Breakga": "Not run."
+ }
+}

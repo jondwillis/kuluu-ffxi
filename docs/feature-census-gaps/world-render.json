@@ -1478,15 +1478,15 @@
   },
   {
    "family": "world-render",
-   "scenario": "Position-track offset: Holy II, Quake, Crackler, Popper and Phantom Roll routes",
+   "scenario": "Position-track offset: Holy II and Quake routes",
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: 2026-12-04 survey-5ef9-w71 (docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json): Crackler and Popper paired, different/needs-fix on dwfc.5.13 (text at floor level in Kuluu, head height in the reference; camera distance unmatched, no Kuluu zoom control). Holy II, Quake and Phantom Roll still open. | Earlier: open: residual of survey-5ef9-w2 (not run); reachable on xi-trial with GM spell/item staging",
-   "residual_of": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
+   "state": "open: residual of survey-fx-w55. Both need a mob target; shared-zone mob staging on xi-trial is denied as lock-server work, so run on a local server. Crackler and Popper scored by survey-5ef9-w71. | Earlier: partial: 2026-12-04 survey-5ef9-w71 (docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json): Crackler and Popper paired, different/needs-fix on dwfc.5.13 (text at floor level in Kuluu, head height in the reference; camera distance unmatched, no Kuluu zoom control). Holy II, Quake a",
+   "residual_of": "Position-track offset: Holy II, Quake, Crackler, Popper and Phantom Roll routes",
    "triage": {
     "fixture_group": "effects-particle",
-    "provider": "xi-trial"
+    "provider": "synthetic-provider"
    }
   },
   {
@@ -1791,12 +1791,12 @@
   },
   {
    "family": "world-render",
-   "scenario": "Particle colour 0x1A via ability effect files (abilities 332, 333, 335, 337) and a pixel colour sample of the Flarelet aura peak isolating the 0x1A spread",
+   "scenario": "Pixel colour sample of the Flarelet aura peak isolating the 0x1A spread",
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2; Breakga unreachable (job mask empty on xi-trial)",
-   "residual_of": "Particle colour from op 0x1A (signed random rgb spread)",
+   "state": "open: residual of survey-fx-w55 (abilities paired 2026-12-04; Breakga unreachable, job mask empty on xi-trial)",
+   "residual_of": "Particle colour 0x1A via ability effect files (abilities 332, 333, 335, 337)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial"
@@ -2289,6 +2289,32 @@
    "residual_of": "world-render: Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
    "scorecard_rows": [
     "hud: Target window header: own name colour on a self target, with and without the new-adventurer flag (synthetic provider, T7 self)"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Position-track offset: Phantom Roll (Ninja, Wizard's) effect around the caster",
+   "owner_bead": "kuluu-next-dwfc.5.19",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-fx-w55 (docs/effects-particle-paired-observations-survey-fx-w55-20261204.json): different/needs-fix, Kuluu draws no roll effect; Bead kuluu-next-dwfc.5.19",
+   "scorecard_rows": [
+    "world-render: Phantom Roll: roll effect cards, numeral and aura around the caster"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle colour 0x1A via ability effect files: Clarion Call, Overkill, Mikage and Astral Conduit paired",
+   "owner_bead": "kuluu-next-dwfc.4.7",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 survey-fx-w55 (docs/effects-particle-paired-observations-survey-fx-w55-20261204.json): Overkill matched; Clarion Call, Mikage and Astral Conduit different/needs-fix on dwfc.4.7 (bright additive core missing), attribution to 0x1A not isolated. Rows from survey-f8a8-w51 reconfirmed.",
+   "residual_of": "Particle colour from op 0x1A (signed random rgb spread)",
+   "scorecard_rows": [
+    "world-render: Clarion Call (BRD 99): flash and rings",
+    "world-render: Overkill (RNG 99): blue sphere and green ring",
+    "world-render: Mikage (NIN 99): rings, flash and green haze",
+    "world-render: Astral Conduit (SMN 99): orb, flash and rings"
    ]
   }
  ]
