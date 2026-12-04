@@ -1,0 +1,42 @@
+{
+ "worker": "survey-2xn8-w38",
+ "date": "2026-12-04",
+ "bundle": "kuluu-next-2xn8",
+ "label": "synthetic provider (not LSB-produced behaviour); local server slot 0 on the Mac mini (JonathaMini8044), image 3177d4f6 (ports 57431,57430,57001,57002); lobby provider at 58d988d8, fixture scripts/lobby-provider/roster-states.json",
+ "pins": {"reference": "4cb22de1 baseline profile", "game": "30261102_0", "kuluu_binary_sha256": "59512f93e65ffb4cc886cfc89fa41ffcdaf074892055348a41a7eee1f1b8146b", "kuluu_head": "d5e8de1c"},
+ "result": "P0 gate FAILED at zone-in. The 58d988d8 account fix works for both clients; the zone-in as the real character fails in both because the clients use the synthetic character id after the select. L1 to L6 not run.",
+ "p0_gate": {
+  "status": "failed",
+  "accounts": "reference 1004 (xsjwref1102, real character Shadecheck id 7), Kuluu 1005 (xsjwnat1102, real character Shadenative id 8)",
+  "passed": [
+   "per client an 'account' line via 's2c 0x20' (reference hash 60547ccf account 1004; Kuluu hash 37524f93 account 1005)",
+   "profile lines for s2c 0x20 and c2s 0x07 name the same slot (reference 1004, Kuluu 1005); no select_unresolved line",
+   "0x20 rewrite lists [own first character], Otherworld, Renameme, Racechange for each client",
+   "0x07 rewrite lines: {cmd 0x07, synthetic Otherworld, select_as Shadecheck} (reference); {synthetic Otherworld, select_as Shadenative} (Kuluu)",
+   "the lobby server accepted both selects (connect log: 'zoneid ... for charid: 7' at 13:22:05 and 'for charid: 8' at 13:22:38); no mismatched-name error"
+  ],
+  "failed": {
+   "reference": "After Yes at 'Log in with Otherworld?' the screen stays black 'Downloading data ...' (login_status 1) for over 60 s. The map server logs, every 4 s, '0x00A for charid 15728897 from <client> ignored, no session or pending session' (15728897 = 0xF00101, the fixture char_id of Otherworld) and 'pending session for charid 7 expired, client did not connect'. So the reference sends the roster entry's char_id to the map server, not the real id that the lobby server prepared.",
+   "kuluu": "Error box \"Couldn't enter world: lobby select: lpkt_next_login char_id 0x8 != requested 0xdbc05\". Kuluu compares the 0x0B reply char id (the real id 8) with the content id it requested (900101 = 0xDBC05) and refuses.",
+   "cause_unverified": "The provider rewrites only the c2s 0x07 (to the real character). The s2c 0x0B and the client-side id stay split: the reference keeps the roster char_id (0xF00101) for its map login, Kuluu requires the 0x0B id to equal its selected id. A fixture with synthetic char_id values cannot satisfy both. Repair options for a non-client worker: set the synthetic entry char_id to the source character's id in the 0x20 rewrite (the hash slot knows the upstream roster), and rewrite the 0x0B id back for Kuluu, then loopback-test both client orders. Check which of the entry content id or char id each client sends."
+  },
+  "first_log_lines": [
+   "{\"ev\": \"account\", \"via\": \"s2c 0x20\", \"account\": 1004, \"hash\": \"60547ccf\"}",
+   "{\"ev\": \"profile\", \"via\": \"s2c 0x20\", \"account\": 1004, \"key\": \"*\", \"slot\": \"1004\", \"upstream\": 0}",
+   "{\"ev\": \"profile\", \"via\": \"c2s 0x07\", \"account\": 1004, \"key\": \"*\", \"slot\": \"1004\", \"upstream\": 1}",
+   "{\"ev\": \"rewrite\", \"cmd\": \"0x07\", \"synthetic\": \"Otherworld\", \"select_as\": \"Shadecheck\"}",
+   "{\"ev\": \"account\", \"via\": \"s2c 0x20\", \"account\": 1005, \"hash\": \"37524f93\"}",
+   "{\"ev\": \"profile\", \"via\": \"c2s 0x07\", \"account\": 1005, \"key\": \"*\", \"slot\": \"1005\", \"upstream\": 1}",
+   "{\"ev\": \"rewrite\", \"cmd\": \"0x07\", \"synthetic\": \"Otherworld\", \"select_as\": \"Shadenative\"}"
+  ]
+ },
+ "observations": {
+  "L1.1_list_rows": {"reference": "Shadecheck, Otherworld, Renameme (yellow), Racechange (gold star); 'No. of characters registered: 4'; Otherworld detail World Kuluutwo, Area WindWoods", "kuluu": "[1] Shadenative, [2] Otherworld (id 900101), [3] Renameme, [4] Racechange; 'Server expansions' line; no yellow or star", "status": "same as w30 and w34: different, already scored rows; not rescored"},
+  "L1.5_select_Otherworld": {"status": "invalid for scoring (fixture failure at zone-in)"}
+ },
+ "gaps_scored": [],
+ "gaps_not_run": "281, 282, 284, 285, 757, 551, 841",
+ "evidence_dir": "artifacts/survey-2xn8-w38 (ignored by Git; frames ref-list, ref-row2, ref-confirm, ref-zone, kul-t2, kul-confirm; provider log lp-p0.jsonl)",
+ "kuluu_launch_note": "Kuluu without --character stops at the Sign-in screen; one {\"key\":\"Enter\"} through FFXI_KEY_DRIVE logs in. Reference: control 'keys' enter, down, enter, enter.",
+ "cleanup": "Own PIDs 26360 (Kuluu), 24459 (reference) ended by SIGTERM (no lobby quit route); provider PID 24436 stopped; local 0 lock release done; lease.py release --all done."
+}
