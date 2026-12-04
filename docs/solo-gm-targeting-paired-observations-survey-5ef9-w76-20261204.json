@@ -1,0 +1,20 @@
+{
+ "actor": "survey-5ef9-w76",
+ "date": "2026-12-03",
+ "beads": ["kuluu-next-dwfc.5.2"],
+ "identity": {"pair": "sv6ref1114/sv6nat1114 (Surveysixr charid 20, Surveysixn charid 21)", "server": "xi-trial", "zone": "100 West Ronfaure"},
+ "result": "setup failure, gap unchanged: no paired frames",
+ "cases": [
+  {
+   "id": "E",
+   "title": "Skirt selector table 2 (decennial dress) run pose",
+   "setup": "char_look race 1 -> 2 on both; both clients launched in West Ronfaure; !additem 10252 on both",
+   "reference_result": "!additem 10252 refused: 'You cannot obtain the decennial dress. Come back after sorting your inventory.'",
+   "kuluu_result": "!additem 10252 sent; equip not attempted after the reference refusal (char 21 holds 44 inventory rows, char 20 holds 46)",
+   "cause": "Both sv6 characters have a full bag. Free slots (delete items from char_inventory by DB while offline) before retry; save before.sql first.",
+   "suggested_status": "unverified for selector 2"
+  }
+ ],
+ "fixture": "Before dump artifacts/survey-5ef9/w76/before.sql (rows for charids 20 and 21). Only change: char_look.race 1->2, restored to 1 and verified; no sessions left in accounts_sessions.",
+ "notes": "Reference launch needs --accept-agreement or it stalls at the agreement dialog (character_launch phase lobby). Kuluu needs FFXI_KEY_DRIVE=<port> at launch for key-drive. Kuluu /shutdown via key drive did not stop the process; killed by its own PID 8990 (also earlier launches 96671 relaunched for missing key drive, and reference 96625 and 10878 killed by own PID after stalled launch timed out / agreement dialog). Reference 18096 exited on /shutdown."
+}
