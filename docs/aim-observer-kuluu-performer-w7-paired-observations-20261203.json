@@ -1,0 +1,23 @@
+{
+ "schema": "observer-aim-kuluu-performer-v1",
+ "date": "2026-12-03",
+ "actor": "survey-aim-w7",
+ "owner": "kuluu-next-1yjl.13",
+ "identity": "november",
+ "host": "JonathaMini8044.lan",
+ "fixture": "xi-trial, Bastok Mines zone 234 via !pos. Performer: Kuluu Surveyfoun (sv4nat1114, char 16), target/debug/kuluu built 2026-12-03 21:39, Reference Minimum 30 FPS. Observer: reference Surveyfour (sv4ref1114, char 15), pin 4cb22de baseline profile, root reference/xi-on-anything, control port 54310, camera turned 180 degrees with camera_view.py so the performer stood a few yalms away in frame. Performer wore Judge's Bow (17174) and Judge's Arrow (17326) via /equip range and /equip ammo; for the no-gear case both were removed with !exec player:unequipItem(2) and (3). Chat sends: slash lines through key-drive port 9711.",
+ "restore": "char_equip rows of char 16 restored by DELETE and INSERT (11 to slot 2, 12 to slot 3) and chars.pos of 15 and 16 restored by UPDATE; char_equip, char_inventory and chars position diffs against the pre-run dump are empty (artifacts/survey-aim-w7/db, git-ignored). Both clients shut down with /shutdown, PIDs 16515 and 16516 exited, no accounts_sessions row remained, leases released.",
+ "trials": [
+  {"id": "t1, t2", "performer": "Kuluu with Judge's Bow and Judge's Arrow equipped, /aim twice", "kuluu_agent_events": "entity_emoted actor 16 emote_id 96 param 17174 (the bow item id), then 'Surveyfoun readies his weapon.'", "reference_observer_chat": "mode 15 'Surveyfoun readies his weapon.' once per send", "reference_observer_motion": "the performer draws a bow, holds it out and aims (cap_t1_aim_bow/ref f000100.jpg shows the drawn bow prop)"},
+  {"id": "t3", "performer": "Kuluu with no ranged weapon and no ammo, /aim", "kuluu_agent_events": "entity_emoted emote_id 96 param 65535, then the readies line (Kuluu own client)", "reference_observer_chat": "mode 121 'Failed to execute command.'", "reference_observer_motion": "none (cap_t3_aim_nogear/ref f000095.jpg)"},
+  {"id": "t4", "performer": "Kuluu, untargeted /slap", "kuluu_agent_events": "entity_emoted emote_id 17 param 0, then 'Surveyfoun slaps his own face.'", "reference_observer_chat": "mode 15 'Surveyfoun slaps his own face.'", "reference_observer_motion": "none (cap_t4_slap/ref f000085.jpg)"}
+ ],
+ "result": "A reference observer reacts to a Kuluu performer exactly as it does to a reference performer in docs/aim-observer-reference-observer-w1-paired-observations-20261203.json: the observer outcome follows the performer's bow and ammo, carried in the 0x05A param (bow id or 65535). The packet tap shows one s2c 0x05A per send. The Kuluu client sends the same /aim and /slap emote request as the reference; the server relays it.",
+ "comparison": [
+  {"scenario": "Kuluu performer /aim with bow and ammo seen by a reference observer: 'readies his weapon.' line and bow-aim pose", "status": "matched", "reason": "Same line as w1 c2/c4b and the same drawn-bow pose on the reference observer."},
+  {"scenario": "Kuluu performer /aim with no ranged weapon seen by a reference observer: failure line, no motion", "status": "matched", "reason": "Reference observer prints 'Failed to execute command.' and draws nothing, as for a reference performer in w1 c1/c3."},
+  {"scenario": "Kuluu performer untargeted /slap seen by a reference observer: line and no motion", "status": "matched", "reason": "Reference observer prints 'slaps his own face.' and draws no arm motion, as for a reference performer in w1 c6."}
+ ],
+ "performer_side": "The Kuluu performer's own client still prints 'readies his weapon.' and plays the pose with no ranged weapon, where the reference performer prints 'Failed to execute command.'. That difference is the existing needs-fix row '/aim with no argument, outdoors' (kuluu-next-1yjl.13); nothing new.",
+ "evidence": "artifacts/survey-aim-w7/ (cap_t1_aim_bow, cap_t2_aim_bow_b, cap_t3_aim_nogear, cap_t4_slap, res_*.json, tap_*.json; git-ignored)"
+}

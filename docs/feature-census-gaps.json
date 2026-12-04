@@ -20744,7 +20744,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "xi-trial pair plus a reference observer account; Kuluu performer needs a bow staged by !additem",
-   "state": "open: split 2026-12-03 survey-social-w1",
+   "state": "scored: 2026-12-03 survey-aim-w7 (docs/aim-observer-kuluu-performer-w7-paired-observations-20261203.json): Kuluu performer, reference observer, xi-trial Bastok Mines. With bow and ammo the Kuluu /aim sends emote 96 param 17174 and the reference observer prints the readies line and draws the bow pose; with no ranged gear param 65535 and the observer prints Failed to execute command. with no motion; untargeted /slap is emote 17 and the observer prints the line with no motion. Three rows matched; the observer reaction to a Kuluu performer equals that to a reference performer. Performer-side difference stays on the existing /aim row | earlier: open: split 2026-12-03 survey-social-w1",
    "reason": "The reference performer to reference observer matrix is scored. A Kuluu performer's /aim packet (emote id, param) and the reference observer's reaction are unobserved.",
    "residual_of": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
    "triage": {
@@ -20752,7 +20752,7 @@
     "provider": "reachable",
     "discovered": "2026-12-03 survey-social-w1 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": ["communication: Kuluu performer /aim with bow and ammo seen by a reference observer: 'readies his weapon.' line and bow-aim pose", "communication: Kuluu performer /aim with no ranged weapon seen by a reference observer: failure line, no motion", "communication: Kuluu performer untargeted /slap seen by a reference observer: line and no motion"]
   },
   {
    "family": "config",
