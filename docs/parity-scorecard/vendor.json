@@ -608,6 +608,24 @@
    "bead": "kuluu-next-f6s0.28.18",
    "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72; identities in that file",
    "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.18",
+   "evidence": "docs/lock-bundle-9mxi-legL-paired-observations-20261204.json members 1 and 2; identities in that file",
+   "identity": "november",
+   "scenario": "Mog Cowboy event 72 trade: prize rows 3 (red sash) and 7 (buffalo cap), options 1001 and 1201, refusal with 0 brands and exchange lines (synthetic provider, leg L)",
+   "reason": "Both clients print the same prize text, the same confirm query and the same options (601 row 1, 1001 row 3, 1201 row 7). With 0 cards both print 'Refused: 1 Bovine Brand Cards needed.' With a card both print the exchange line and 'Obtained: Fire crystal.'"
+  },
+  {
+   "family": "vendor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.18",
+   "evidence": "docs/lock-bundle-9mxi-legL-paired-observations-20261204.json members 1 and 2; identities in that file",
+   "identity": "november",
+   "scenario": "Mog Cowboy event 72 trade: refusal with too few brands (synCost 2, 1 card), option 701 (synthetic provider, leg L)",
+   "reason": "Row 2 option 701 and the line 'Refused: 2 Bovine Brand Cards needed.' are identical in both clients; the card stays in the bag."
   }
  ]
 }
