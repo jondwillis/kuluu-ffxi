@@ -1,0 +1,60 @@
+{
+ "bead": "kuluu-next-0cy.13",
+ "actor": "survey-5ef9-w75",
+ "recorded": "2026-12-04",
+ "result": "Partial. Reference leg for Case A collected (3 runs with a48/ae8 heading). Kuluu leg blocked: key-drive W never moved the character, so no paired rows scored.",
+ "identities": {
+  "host": "MacBookPro.lan, load about 24, 4.7 idle cores",
+  "game": "30261102_0",
+  "reference": "build/reference-november, baseline profile, launch baseline-e3msaemq, PID 93466, control port 54590",
+  "kuluu": "target/debug/kuluu built 15:50 2026-12-03 at HEAD 95174482 or earlier, PID 93467, --graphics-profile saved, key-drive 54591",
+  "accounts": "sv8ref1128 Lobbyrone (charid 26), sv8nat1128 Lobbykone (charid 28)"
+ },
+ "fixture": "chars rows 26 and 28 staged to zone 230 (109.2, 0, 86.0) rot 0; before-dump artifacts/survey-5ef9/w75/chars-before.sql; position columns restored from it and verified; no sessions left.",
+ "reference_case_A": {
+  "ref-r1": {
+   "frames": 235,
+   "seconds": 7.96,
+   "end_xy": [
+    140.879,
+    68.8744
+   ],
+   "end_heading_a48": 0.75692,
+   "peak_a48": 1.491,
+   "peak_ae8": 0.908,
+   "raw": "artifacts/survey-5ef9/w75/ref-r1.json"
+  },
+  "ref-r2": {
+   "frames": 231,
+   "seconds": 7.82,
+   "end_xy": [
+    140.1636,
+    69.7499
+   ],
+   "end_heading_a48": 0.84382,
+   "peak_a48": 1.48,
+   "peak_ae8": 1.128,
+   "raw": "artifacts/survey-5ef9/w75/ref-r2.json"
+  },
+  "ref-r3": {
+   "frames": 204,
+   "seconds": 6.89,
+   "end_xy": [
+    137.4594,
+    73.0
+   ],
+   "end_heading_a48": 0.45171,
+   "peak_a48": 0.788,
+   "peak_ae8": 0.463,
+   "raw": "artifacts/survey-5ef9/w75/ref-r3.json"
+  }
+ },
+ "reference_notes": [
+  "Observer: Lua frame hook reading Movement.LocalPosition X/Z/Y, actor+0x48 and +0xe8; script ref.py/obs.lua in artifacts/survey-5ef9/w75. Published 'Heading' entity field reads 0 and is not the actor +0x48 value.",
+  "Camera set with camera_view.py look-rot 0 on both sides.",
+  "End points vary run to run (133.8,74.7 to 141.7,68.3) under host load with frame counts 204-244 for the same 6 s hold: the slide continues past the curve, so end point depends on achieved frame rate. Heading peaks 0.79-1.49 rad then settles 0.45-0.84; earlier w31 runs peaked 0.8 and settled 0.44. Unstable under load; re-run on a quieter host."
+ ],
+ "kuluu_setup_failure": "Kuluu key-drive {\"key\":\"w\",\"down\":true} (with and without modifiers, 3 attempts, 8 s, persistent connection) left published_self_pose and self_facing trace unchanged (moving=false). Screenshot shows the character in zone with normal render. input_mode was world. Launch used --graphics-profile saved; w31 used minimal-ui. Not retried with the minimal-ui profile because the task says stop at the first setup failure. Suspect: saved profile or unfocused window ignores synthetic keyboard, or a client input state fault.",
+ "cleanup": "Kuluu /shutdown via key-drive, PID 93467 exited; reference /shutdown, PID 93466 exited; both confirmed with kill -0. No forced kills.",
+ "rows": []
+}
