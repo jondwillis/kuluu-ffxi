@@ -1,0 +1,82 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "runsheet": "docs/lock-bundle-9mxi-legH-runsheet-20261204.md",
+ "actor": "survey-a0a0-w11",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro (local server slot 2, project xi-local-2, image 3177d4f6)",
+ "identities": "reference pin 4cb22de1 baseline profile, game 30261102_0, reference char Surveythrr (sv3ref1114, control 54710); Kuluu build/w11/kuluu sha256 e98b0c43eedc6f5915a470f99077e3b94c1c0ede3816de8c83facfcd4048e49f (same binary as leg G), char Surveythrn (sv3nat1114, key-drive 54711, agent socket), --menu-profile baseline --fps-cap 15. Reference frames 1280x720; Kuluu 2560x1440 resized.",
+ "frames": "artifacts/survey-a0a0-w11/shots (git-ignored); Kuluu agent events artifacts/survey-a0a0-w11/kn-events.jsonl",
+ "staging_notes": "Zi'Tah field mobs killed both characters at the ??? within seconds. Working recipe: after every !pos or !zone, send '!exec for i=17956864,17957399 do DespawnMob(i) end' and GetPlayerByName('X'):setUnkillable(true) for both names; revive with '!raise Name' from the other client and accept with Return. A zone reload clears the flag. The reference chat_log ring drops event lines under combat spam, so only 'A monster appears!' survived in the reference log.",
+ "members": [
+  {
+   "id": "Geas Fete ??? refusal (gfRefuse 2, zone 288, actor 17957437 index 573)",
+   "inputs": "gfRefuse 2, key item 2895, Talk, Down to Wepwawet's tooth, Return, Return on Commence battle? (No).",
+   "reference_and_kuluu": [
+    "Proffer which item? list opens, Commence battle? Yes/No with the cursor on No in both, No reopens the Proffer list with the cursor on Wepwawet's tooth in both. No refusal chat line appeared in either client."
+   ],
+   "differences": [
+    {
+     "what": "Proffer list drawn as 3-row scrolling window in the reference and a centred 10-plus row window in Kuluu",
+     "proposed_reason_class": "needs-fix",
+     "bead": "kuluu-next-yxn4.82",
+     "reasoning": "Existing row; same mechanism."
+    }
+   ],
+   "verdict": "flow matched; list layout stays different (yxn4.82)"
+  },
+  {
+   "id": "Geas Fete death prompt: Return to Home Point? cursor",
+   "reference_and_kuluu": [
+    "Both characters died to field mobs. Both show Return to Home Point? with Yes and No and the cursor on No (frames shots/x_r.png, g1b_k.png)."
+   ],
+   "verdict": "cursor matched on this sample (the earlier w56 sample saw Yes in the reference; this run saw No in both)"
+  },
+  {
+   "id": "Geas Fete Yes path (gfReward 2, silt 1000, twice)",
+   "reference": [
+    "chat_log mode 142 '??? : A monster appears!' (seq 984 and 1125). The tooth, time limit, silt and bead lines were not captured: the ring dropped them under combat spam."
+   ],
+   "kuluu": [
+    "game_message mode 142: 'The Wepwawet's tooth and the grisly trinket disappear!', 'The time limit for this battle is 30 minutes.'; then say-channel 'A monster appears!' with no speaker; mode 142 'You receive 100 pinches of escha silt for a total of 1100.' (2200 on the repeat) and 'You receive 5 escha beads for a total of 5.' (10)."
+   ],
+   "differences": [
+    {
+     "what": "'A monster appears!' is a say-channel line without the '??? : ' prefix in Kuluu; the reference logs it as mode 142 with the prefix",
+     "proposed_reason_class": "needs-fix",
+     "bead": "kuluu-next-f6s0.27.18.4",
+     "reasoning": "Two samples (w56 and w11) agree."
+    }
+   ],
+   "verdict": "different (needs-fix); Currencies 2 totals and the reference receipts unpaired"
+  },
+  {
+   "id": "Geas Fete sparse offer menu (gfMask 5)",
+   "reference_and_kuluu": [
+    "Both offer exactly None of these., Wepwawet's tooth. and Aglaophotis bud. in that order."
+   ],
+   "verdict": "matched (list window layout stays under yxn4.82)"
+  },
+  {
+   "id": "Register of Deeds (index 586, rdS 1)",
+   "reference_and_kuluu": [
+    "Both ask 'What will you verify?' with Nothing for now., Notorious monsters defeated., Victory tallies. in that order and cursor on the first row."
+   ],
+   "verdict": "matched for the query rows; star rows not opened (yxn4.72)"
+  },
+  {
+   "id": "Dremi vsScen 12 with vsStatus 1 (zone 289)",
+   "reference_and_kuluu": [
+    "The first Talk consumes vsStatus with no event and no chat line in either client; Kuluu self_status_effects_received shows no effect 602. The second Talk starts the first-visit introduction (Unreal, isn't it? and five more lines identical in both)."
+   ],
+   "verdict": "unpaired: the overlay status call did not produce the effect or the glows line on either side; residual stays open"
+  },
+  {
+   "id": "Shiftrix vsScen 3 (zone 291, index 825)",
+   "reference_and_kuluu": [
+    "Six introduction lines with the male form 'Man' identical in both, then 'What would you like to do?' with Nothing in particular., Check area blessings., Receive key items. in a 3-row scrolling window in both."
+   ],
+   "verdict": "matched"
+  }
+ ],
+ "not_run": "Dremi vsScen 13 and 14 (nazar), status 3 wanes line, Currencies 2 totals in the reference, Affi 7483 refusal re-run, 362 trade presets, Michaela trade, vsScen 2 to 7 beyond matched rows."
+}

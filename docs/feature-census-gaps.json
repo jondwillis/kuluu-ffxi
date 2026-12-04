@@ -11652,7 +11652,7 @@
    "owner_bead": "kuluu-next-f6s0.27.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Residuals: 'A monster appears!' line channel and order, Return to Home Point default cursor after death, Affi 7483 refusal, gfRefuse 2, rdS 1 and Status > Currencies 2 not run. Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
+   "state": "partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
@@ -11691,7 +11691,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Residual: vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 12 status, Shiftrix zone 291, vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
+   "state": "partial 2026-12-04 survey-a0a0-w11 (9mxi leg H): Shiftrix zone 291 introduction and menu rows matched. vsScen 12 with vsStatus 1 produced no status effect and no glows line in either client (overlay status call unverified; unpaired). Residual: vsStatus 3 wanes line, vsScen 13 and 14 nazar rows, vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
@@ -22166,10 +22166,12 @@
    },
    "scenario": "Geas Fete: 'A monster appears!' line channel and order and Return to Home Point default cursor after death",
    "existing_row": null,
-   "state": "open: survey-4ce9-w56 2026-12-03 saw a mode 142 line in the reference and a say-channel line in Kuluu with a different order, and a Return to Home Point? cursor on Yes (reference) against No (Kuluu), one sample each; needs one clean re-run with a listener started before Talk and no death",
+   "state": "scored 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): 'A monster appears!' is a say line without the '??? : ' prefix in Kuluu against mode 142 with the prefix in the reference, two samples (different, needs-fix kuluu-next-f6s0.27.18.4); Return to Home Point? cursor on No in both on this sample. Earlier: open: survey-4ce9-w56 2026-12-03 saw a mode 142 line in the reference and a say-channel line in Kuluu with a different order, and a Return to Home Point? cursor on Yes (reference) against No (Kuluu), one sample each",
    "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27",
-   "scorecard_rows": [],
-   "needs": "kuluu-next-9mxi"
+   "scorecard_rows": [
+    "content: Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
+    "content: Geas Fete: Return to Home Point? prompt after death keeps the cursor on No (synthetic provider)"
+   ]
   },
   {
    "family": "instances",

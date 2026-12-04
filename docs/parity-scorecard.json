@@ -31145,6 +31145,48 @@
    "reason_class": null,
    "reason": "Prompt, two rows (Run away, Stay), default Stay and the outcome match; both land at the entry area.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: sparse Proffer offer menu with gfMask 5 shows only None of these., Wepwawet's tooth. and Aglaophotis bud. (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete sparse offer menu; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Return to Home Point? prompt after death keeps the cursor on No (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete death prompt; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.18.4",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november",
+   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds with rdS 1: 'What will you verify?' rows Nothing for now., Notorious monsters defeated., Victory tallies. (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Register of Deeds; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shiftrix (Reisenjima) vsScen 3: six introduction lines with 'Man' and the What would you like to do? menu rows (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Shiftrix vsScen 3; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/w11/kuluu sha256 e98b0c43 --menu-profile baseline, local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), survey-a0a0-w11 2026-12-04",
+   "identity": "november"
   }
  ]
 }
