@@ -31206,6 +31206,69 @@
    "identity": "november",
    "reason": "Both print readies, uses and gains the effect of Berserk. The reference bomb body turns orange and glows; Kuluu keeps it dark red in 5 fps key-drive frames. A status-effect visual is a feature, not remastering.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: combat style lead-in, 'Which do you recommend?' list and acknowledgement 'Hmm. I'll try it.' (rpScen 1)",
+   "reason": "Both print the lead-in 'I'm not that interested in jobs. Give me a style of combat and I'll stick to that.', then 'Which do you recommend?' (Kuluu rows Shield style./Attacker style./Healer style.), and after the first row the acknowledgement 'Hmm. I'll try it.'; both return to 'What do you say?' with the cursor on Never mind. The reference rows of the recommend list were not read individually. Speaker label and menu placement differ and are scored in their own rows. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: headwear query 'You don't like my headwear?', 'What should I wear?' list rows and 'I'll change it, then.'",
+   "reason": "Both print the query line, then a list that starts 'Your current headwear is fine.', 'An iron mask.', 'A bone mask.' and ends 'A darksteel armet.', 'A demon helm.', 'No headwear at all.' (Kuluu lists 11 rows; reference first and last three rows read). Row 1 gives 'I'll change it, then.' and returns to 'What do you ask about?'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Rendezvous Point: fashionable equipment 'So, what do you think would suit me?', 'What equipment looks best?' rows and 'Any other suggestions?'",
+   "reason": "Both print the line, then 'What equipment looks best?' with the cursor on 'I'm not really sure.' (Kuluu rows I'm not really sure./Body./Hands./Legs./Feet./None.); Body gives 'Any other suggestions?' with the cursor on None. in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
+   "reason": "Both print the rank line then a two-row query with the cursor on Yes.; No ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+   "reason": "Both print 'This grove of trees is rank 2. You can harvest from it 3 more times.' then the three-row query with the cursor on Multiple prunings.; Nothing ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+   "reason": "Both print 'This mineral vein is rank 1. It seems possible to obtain something from it 2 more times.' then the three-row query with the cursor on Multiple excavations.; Nothing ends the event. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json; artifacts/survey-w17/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Ajahkeem event 10104 unlock scene (synS 4): 'It...it's you!' and event 10106 writer line (synS 5)",
+   "reason": "Both clients print Ajahkeem : \"It...it's you!\" for event 10104 and the same writer line 'The market is saturated with biographies...' for the 10106 path. Presets 1 to 3 (event 10105) also showed the writer line in both clients in this hold, so the exchange menu was not reached here (the w52 hold reached it). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 0, MacBookPro), survey-a0a0-w17)"
   }
  ]
 }
