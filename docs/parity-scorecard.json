@@ -31375,6 +31375,76 @@
    "status": "matched",
    "bead": "kuluu-next-4kep",
    "notes": "Both clients loop idl0 with no limit about every 2 s (reference 1.95 s, Kuluu 2.0 s); frame units differ (24 vs 60 extent) but the period agrees."
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Apollyon Coffer #1, base tally (synTally 1): open event starts and 'Obtained: Fistful of murky matter.' line follows (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "reason_class": null,
+   "reason": "Kuluu event_start then Obtained line (item 10000 x1); reference lid opens and prints the same line text. No dialog in either.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Apollyon Coffer #1, improved tally (synTally 2): 'You obtain 5 fistfuls of murky matter!' line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "reason_class": null,
+   "reason": "Same text in both clients; Kuluu inventory slot shows item 10000 x5.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Apollyon Coffer improved tally: zone text 7304 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.99",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Notorious monster vanquishing information will affect Apollyon Coffers in 28 days (Earth time).' Kuluu prints '... in 28 {Choice:1} [days/hours/hour or less] (Earth time).' Same defect as Temenos 7296.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Apollyon Coffer, synTally 3: refusal zone text 7333, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "reason_class": null,
+   "reason": "Both print 'Acquiring the requisite amount of unique data will unlock one Apollyon Coffer in either the NW, SW, NE, or SE areas.' once, no event.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Apollyon Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "reason_class": null,
+   "reason": "Same fixture line in both clients (Kuluu prefixes the sender name, as on Temenos).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Apollyon Coffer open motion against the Obtained line (33 fps window capture, 0.5 s steps) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "reason_class": null,
+   "reason": "Both: lid lifts within about 1 s of the Talk, glow plays to about 3.5 s, the Obtained line is on screen by 5 s. Offsets are coarse (0.5 s grid); no per-frame timing claimed.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Apollyon Coffer rest pose after a previous open (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-xl2p",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "reason_class": "needs-fix",
+   "reason": "Before a reopen the reference coffer rests closed; Kuluu shows the open pose with the pink interior until the next open event. Not checked on a fresh coffer or after a zone reload.",
+   "identity": "november"
   }
  ]
 }
