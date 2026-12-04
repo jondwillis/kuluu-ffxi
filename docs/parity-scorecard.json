@@ -30361,6 +30361,40 @@
    "reason": "Reference 5.15 s (n=3), Kuluu 4.25 s (n=2). Kuluu delay changes with race (3.5 s Hume M) while the reference stays near 5.2-5.3 s.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "chat: Window 2 idle shrink at minimum Resize Time: about 3 s per row on the reference, about 2.5 s per row in Kuluu",
+   "status": "matched",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.min (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "chat: Window 2 idle shrink at maximum Resize Time (slider edited): first row lost about 32 s after the last line, then one row per 30 s on both clients",
+   "status": "matched",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.max (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "chat: Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients",
+   "status": "matched",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.level_2_after_edit (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-0v2r",
+   "identity": "november",
+   "scenario": "chat: Window 2 untouched default Resize Time: reference interval stays slow (about 50 s then 30 s per row) until the slider is edited; Kuluu follows the level-2 formula",
+   "status": "different",
+   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.fresh_default",
+   "reason_class": "undecided",
+   "reason": "After an explicit edit to level 2 the reference shrinks at 4-5 s per row like Kuluu, so only the untouched default differs. Candidate reference defect; needs a fresh-launch read before and after an edit."
   }
  ]
 }

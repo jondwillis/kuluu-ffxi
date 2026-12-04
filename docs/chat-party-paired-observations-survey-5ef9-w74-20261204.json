@@ -1,0 +1,55 @@
+{
+ "bead": "kuluu-next-0v2r",
+ "date": "2026-12-04",
+ "actor": "survey-5ef9-w74",
+ "gap": "Window 2 idle shrink versus the Window 2 Resize Time slider value",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "host": "MacBookPro.lan",
+  "server": "xi-trial",
+  "reference": "scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --accept-agreement, port 54300, Shadecheck (charid 7, jwref1102)",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py minimal-ui 30 FPS, FFXI_KEY_DRIVE=55800, Shadenative (charid 8, jwnat1102)"
+ },
+ "settings": "Both: Config > Windows > Shared Multi-window Vertical; Window 2 Reactive ON, Max 10, Min 0. Resize Time set by Config slider and verified by the unselected slider fill (cursor moved off the row): minimum empty, maximum full, level 2 small fill. Reference option readback 0..100 showed no change, so the fill was the readout.",
+ "method": "artifacts/survey-5ef9-w74/trial.py: 12 /s lines 2 s apart (odd from Kuluu key-drive, even from reference chat_send), last line t=25.3 s; screenshots each 2 s (reference) and 1 s (Kuluu). Reference frame top edge from artifacts/survey-5ef9-w74/top.py (16 px per row at 1280x720).",
+ "scenarios": {
+  "min": {
+   "reference": "Window 2 shows one row at t=26-28 and is gone at t=30: about 3 s per row, hidden at zero rows (mn/).",
+   "kuluu": "4 rows at t=20, 3 at 26, 2 at 30, 1 at 32-34, gone at 36: about 2.5 s per row, hidden at zero rows (kmn/).",
+   "status": "matched"
+  },
+  "level_2_after_edit": {
+   "reference": "Frame top steps from t=30: one row about every 4-5 s, gone by t=80 (dl/, top.py).",
+   "kuluu": "Default slider (level 2): 3 s then 4-5 s per row (survey-19ec-sp2 d1).",
+   "status": "matched",
+   "note": "The Kuluu half is the earlier run at the default slider, not repeated this session."
+  },
+  "max": {
+   "reference": "Frame holds 10 rows to t=57, then loses one row every 30 s (t=60, 90, 120, 150): first loss about 32 s after the last line (mx/, top.py).",
+   "kuluu": "10 rows to t=50, 9 at 60, 8 at 100, 7 at 120-140, 6 at 160-172: first loss 25-35 s after the last line, about 25-30 s per row (kmx/).",
+   "status": "matched"
+  },
+  "fresh_default": {
+   "reference": "survey-19ec-sp2 saw 50 s then 30 s per row at an untouched default. After an explicit edit back to level 2 the same reference shows 4-5 s per row, so the untouched Window 2 default does not behave as level 2.",
+   "kuluu": "Follows the slider at every level.",
+   "status": "different",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-0v2r.3",
+   "note": "Candidate reference defect: Window 2 interval not applied until the slider is edited. Not isolated; needs a fresh reference launch read of the Window 2 interval before and after an edit."
+  }
+ },
+ "scorecard_rows": [
+  "chat: Window 2 idle shrink at minimum Resize Time: about 3 s per row on the reference, about 2.5 s per row in Kuluu",
+  "chat: Window 2 idle shrink at maximum Resize Time (slider edited): first row lost about 32 s after the last line, then one row per 30 s on both clients",
+  "chat: Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients"
+ ],
+ "kill_record": "A first Kuluu launch without FFXI_KEY_DRIVE had no key-drive; its PID 47222 was ended with kill by PID (own process, not hung). A second Kuluu PID 53955 stuck on FFXI-3201 'Same character is already logged in' at the error dialog (stale session after that kill); ended by its own PID, accounts_sessions row for 1005 deleted, relaunch OK.",
+ "fixture": {
+  "saved": "artifacts/survey-5ef9-w74/db/before.sql (chars 7, 8; accounts 1004, 1005)",
+  "restore": "db/restore.sql applied; after2.sql equals before.sql (0 diff lines)"
+ },
+ "unresolved": [
+  "Fresh-launch default of the reference Window 2 interval (candidate reference defect)."
+ ]
+}
