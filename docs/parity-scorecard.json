@@ -31049,7 +31049,7 @@
    "scenario": "Limbus Temenos Coffer #3 and #4, base tally (synTally 1): open event starts and the Obtained: Fistful of alabaster matter line follows (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Event starts in both clients (Kuluu event_start, reference chest rises), Obtained line text identical, no dialog. Reference chat_log appends a stray '1' to game-message lines; treated as a log-API artefact (all game messages carry it). Open-motion timing not measured (single frames only).",
    "identity": "november"
@@ -31059,7 +31059,7 @@
    "scenario": "Limbus Temenos Coffer #3 and #4, improved tally (synTally 2): 'You obtain 5 fistfuls of alabaster matter!' line (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Same text in both clients.",
    "identity": "november"
@@ -31069,7 +31069,7 @@
    "scenario": "Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-yxn4.99",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'in 28 days (Earth time).' Kuluu prints 'in 28 {Choice:1} [days/hours/hour or less] (Earth time).' with the choice token and list unresolved. Seen on Coffer #3 and #4.",
    "identity": "november"
@@ -31079,7 +31079,7 @@
    "scenario": "Limbus Temenos Coffer, synTally 3: refusal zone text 7325, no event (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "One 7325 line, no event or animation in either client.",
    "identity": "november"
@@ -31089,7 +31089,7 @@
    "scenario": "Limbus Temenos Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Same line in both clients (Kuluu shows the sender name, reference none; fixture text).",
    "identity": "november"
@@ -31099,7 +31099,7 @@
    "scenario": "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Reference lists None and A.M.A.N. Trove (Mars/Venus) only. Kuluu lists the same two rows plus a '.'-only row (choices array None, Trove, '.', '.'). Same defect as the Waughroon Burning Circle row.",
    "identity": "november"
@@ -31109,7 +31109,7 @@
    "scenario": "A.M.A.N. Trove: entry lines for a fresh Mars orb (7548, 7610, clearance, 30-minute limit) (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "All four lines match in text in both clients; both enter an arena.",
    "identity": "november"
@@ -31119,7 +31119,7 @@
    "scenario": "A.M.A.N. Trove: entry lines for a fresh Venus orb (names A.M.A.N. Trove (Venus)) (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "All four lines match in both clients.",
    "identity": "november"
@@ -31129,7 +31129,7 @@
    "scenario": "A.M.A.N. Trove: cracked orb line 7547 'There is a crack in the Mars orb', no menu (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Same line, no menu, in both clients.",
    "identity": "november"
@@ -31139,7 +31139,7 @@
    "scenario": "A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-ucg3.18",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Reference shows the hourglass box (28:54 shortly after entry, 27:44 later). Kuluu shows only the battlefield status icon, no box. Fallback T14 not used: the reference box comes from the server clock without it.",
    "identity": "november"
@@ -31149,7 +31149,7 @@
    "scenario": "A.M.A.N. Trove: exit Burning Circle 'Leave the battlefield?' prompt, Stay default, Stay closes, Run away exits (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cc4f8761 HEAD df888e72, survey-a0a0-w8 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Prompt, two rows (Run away, Stay), default Stay and the outcome match; both land at the entry area.",
    "identity": "november"
@@ -31312,7 +31312,7 @@
    "scenario": "A.M.A.N. Trove: time-up warnings 0:00:30 and 0:00:10 and expulsion line after !setbattlefieldtime 1 (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Both clients print Time left (0:00:30), Time left (0:00:10), then 'Your time in the battlefield is up! Now exiting...' and land outside the arena. Kuluu attaches the character name as sender on the Time left lines; the reference control log shows none (log-API view, not scored).",
    "identity": "november"
@@ -31322,7 +31322,7 @@
    "scenario": "A.M.A.N. Trove: Terminal Coffer open by Talk: arena tier line and 'You find X in the Terminal Coffer' pool lines (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Reference: noise tier line (mode 121), 'You find an antidote in the Terminal Coffer.', 'obtains an antidote.'. Kuluu: same line texts and modes 121 and 127 for potion and antidote. Item count and tier word differ because the fixture rolls items per open and Kuluu had already opened a chest (synTier consumed); texts match. Coffer model open glow seen in the reference only (Kuluu frame faced away).",
    "identity": "november"
@@ -31332,7 +31332,7 @@
    "scenario": "A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Decided needs-fix (survey-a0a0): the channel differs (reference modes 151/190, Kuluu say), whatever the duplicate count proves. Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win.",
    "identity": "november"
@@ -31342,7 +31342,7 @@
    "scenario": "A.M.A.N. Trove: open a chest with Enter on the target (chest as a mob-class actor, chest open animation, chest tier line) (synthetic provider, not LSB-produced behaviour)",
    "status": "missing",
    "bead": "kuluu-next-f6s0.27.22.4",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), snapshot trove-chests, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD 6ca51eb2, survey-a0a0-w20 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Reference: Enter on a chest at 2 yalms opens the friendly-target Commands menu (Magic, Abilities, Trust, Items); no Talk and no open. The Terminal Coffer (NPC) opens on Enter. Kuluu: agent Talk action on a chest gives the tier line. The fixture is the suspect (chests are mob-class with allegiance PLAYER). Hint lines 7994-8001, chest look change (gold, rainbow), mimic reveal and Ka-thwack could not run. Follow-up fixture Bead filed.",
    "identity": "november"
@@ -31390,7 +31390,7 @@
    "scenario": "Limbus Apollyon Coffer #1, base tally (synTally 1): open event starts and 'Obtained: Fistful of murky matter.' line follows (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Kuluu event_start then Obtained line (item 10000 x1); reference lid opens and prints the same line text. No dialog in either.",
    "identity": "november"
@@ -31400,7 +31400,7 @@
    "scenario": "Limbus Apollyon Coffer #1, improved tally (synTally 2): 'You obtain 5 fistfuls of murky matter!' line (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Same text in both clients; Kuluu inventory slot shows item 10000 x5.",
    "identity": "november"
@@ -31410,7 +31410,7 @@
    "scenario": "Limbus Apollyon Coffer improved tally: zone text 7304 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-yxn4.99",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'Notorious monster vanquishing information will affect Apollyon Coffers in 28 days (Earth time).' Kuluu prints '... in 28 {Choice:1} [days/hours/hour or less] (Earth time).' Same defect as Temenos 7296.",
    "identity": "november"
@@ -31420,7 +31420,7 @@
    "scenario": "Limbus Apollyon Coffer, synTally 3: refusal zone text 7333, no event (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Both print 'Acquiring the requisite amount of unique data will unlock one Apollyon Coffer in either the NW, SW, NE, or SE areas.' once, no event.",
    "identity": "november"
@@ -31430,7 +31430,7 @@
    "scenario": "Limbus Apollyon Coffer second Talk after opening: one printed 'coffer already opened' line, no event (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Same fixture line in both clients (Kuluu prefixes the sender name, as on Temenos).",
    "identity": "november"
@@ -31440,7 +31440,7 @@
    "scenario": "Limbus Apollyon Coffer open motion against the Obtained line (33 fps window capture, 0.5 s steps) (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": null,
    "reason": "Both: lid lifts within about 1 s of the Talk, glow plays to about 3.5 s, the Obtained line is on screen by 5 s. Offsets are coarse (0.5 s grid); no per-frame timing claimed.",
    "identity": "november"
@@ -31450,7 +31450,7 @@
    "scenario": "Limbus Apollyon Coffer rest pose after a previous open (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-xl2p",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 HEAD fad5cb42, survey-a0a0-w26 2026-12-04",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Before a reopen the reference coffer rests closed; Kuluu shows the open pose with the pink interior until the next open event. Not checked on a fresh coffer or after a zone reload.",
    "identity": "november"
