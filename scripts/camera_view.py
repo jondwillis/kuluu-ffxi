@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Set the reference camera's pitch and yaw, and give Kuluu the same view (kuluu-next-xjqd).
+"""Set the reference camera's pitch, yaw, and distance, and give Kuluu the same view (kuluu-next-xjqd).
 
 Reference: yaw turns with Arrow Left/Right through the control port `key` command. Pitch comes
 from a synthetic right-button drag: SDL3 mouse events pushed with SDL_PushEvent through the
 `lua` command (LuaJIT ffi), one event per control call, one game frame between calls.
-Kuluu: the key-drive `{"camera":{"pitch":..,"yaw":..}}` line, read back with `world_input`.
+Kuluu: the key-drive `{"camera":{"pitch":..,"yaw":..,"distance":..}}` line, read back with `world_input`.
 
 Conventions (kuluu-next-xjqd):
   pitch    camera look pitch in radians as the reference reports it: 0 is the horizon, negative
            looks down. The zone-in view is -0.359. Kuluu's chase pitch is the negation.
+  distance horizontal eye-to-player standoff in yalms. Kuluu's chase_distance is the same standoff and
+           the request clamps to 3..6. The reference value is the motion-log eye minus the player
+           position in x and z; the reference side needs --motionlog and turns the mouse wheel.
   look-rot compass byte of the view direction, as in `!pos ... ROT` (0 = +x, rising toward -z).
            The zone-in view looks along the player heading. Kuluu yaw is -rot*tau/256 - pi/2.
 
@@ -17,7 +20,8 @@ tool reads the camera eye and look rows, reports the achieved pitch and yaw, and
 three times; it also learns the sign of the arrow key from the first yaw move.
 
   camera_view.py reference --port 54300 --pitch 0 --look-rot 64 [--start-rot 64] [--motionlog F]
-  camera_view.py kuluu --port 9538 --pitch 0 --look-rot 64
+  camera_view.py reference --port 54300 --pitch 0 --look-rot 64 --distance 5 --motionlog F
+  camera_view.py kuluu --port 9538 --pitch 0 --look-rot 64 [--distance 5]
   camera_view.py drag --port 54300 --dy -60            # raw right-drag, for calibration
 """
 import argparse, json, math, socket, sys, time
@@ -35,10 +39,15 @@ STEP_PX = 12  # pointer travel per frame; the yaw limiter shows the rig rate-lim
 SETTLE_FRAMES = 30
 PITCH_TOL, YAW_TOL = 0.03, 0.05
 SDL_SYMBOLS = ("SDL_PushEvent", "SDL_GetWindows", "SDL_GetWindowID", "SDL_GetWindowSize")
+DIST_MIN, DIST_MAX = 3.0, 6.0  # Kuluu ChaseCamera::DIST_MIN and DIST_MAX
+DIST_TOL = 0.15
+WHEEL_GUESS_YALMS = -0.5  # assumed distance change per notch of positive wheel; learned from the first move
+WHEEL_NOTCH_LIMIT = 12
 
 # SDL3 event layout (include/SDL3/SDL_events.h): type u32 @0, windowID u32 @16, which u32 @20.
 # Motion: state u32 @24, x,y,xrel,yrel f32 @28..40. Button: button u8 @24, down u8 @25, clicks u8 @26,
 # x,y f32 @28,32. Type 0x400 motion, 0x401 button down, 0x402 button up. Right button is 3.
+# Wheel 0x403: windowID u32 @16, which u32 @20, x,y f32 @24,28, direction u32 @32 (0 normal).
 POINTER = r"""
 local ffi = require('ffi')
 pcall(ffi.cdef, [[ bool SDL_PushEvent(void* e); void** SDL_GetWindows(int* count);
@@ -74,6 +83,11 @@ if act == 'down' then
   return { ok = button(0x401, 1) }
 elseif act == 'move' then
   return { ok = motion(@DX@, @DY@) }
+elseif act == 'wheel' then
+  ffi.fill(e, 128)
+  u32[0], u32[4], u32[5] = 0x403, ffi.C.SDL_GetWindowID(win), 1
+  f32[6], f32[7] = 0, @DY@
+  return { ok = ffi.C.SDL_PushEvent(ffi.cast('void*', e)) }
 end
 return { ok = button(0x402, 0) }
 """
@@ -88,7 +102,7 @@ def wrap(a):
 
 
 def pointer_code(action, dx=0, dy=0):
-    if action not in ("down", "move", "up"):
+    if action not in ("down", "move", "up", "wheel"):
         raise CameraError(f"unknown pointer action {action!r}")
     code = POINTER.replace("@ACTION@", action).replace("@DX@", repr(float(dx))).replace("@DY@", repr(float(dy)))
     for word in ("os.", "io.", "load", "write_", "alloc"):
@@ -123,6 +137,11 @@ class Reference(Control):
         res = self.lua(pointer_code(action, dx, dy))
         if not (isinstance(res, dict) and res.get("ok") is True):
             raise CameraError(f"pointer {action} refused: {res}")
+
+    def wheel(self, notches):
+        res = self.lua(pointer_code("wheel", 0, notches))
+        if not (isinstance(res, dict) and res.get("ok") is True):
+            raise CameraError(f"wheel refused: {res}")
 
     def wait(self, frames):
         self.call("wait", frames=int(frames))
@@ -179,6 +198,52 @@ def read_motionlog(path):
     return None
 
 
+def read_motionlog_distance(path):
+    """Horizontal eye-to-player distance in yalms from the last whole motion-log row, or None."""
+    try:
+        rows = Path(path).read_text().splitlines()
+    except OSError:
+        return None
+    for line in reversed(rows[-5:]):
+        f = line.split()
+        if len(f) != 12:
+            continue
+        px, pz = float(f[2]), float(f[4])
+        ex, ez = float(f[5]), float(f[7])
+        return math.hypot(ex - px, ez - pz)
+    return None
+
+
+def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep):
+    """Turn the wheel until the motion-log standoff matches distance, learning yalms per notch.
+
+    The first move uses WHEEL_GUESS_YALMS; each later move divides the measured change by the
+    notches sent. Returns the pass log and the achieved distance.
+    """
+    gain, log = WHEEL_GUESS_YALMS, []
+    cur = read_motionlog_distance(motionlog)
+    if cur is None:
+        raise CameraError(f"no camera rows in {motionlog}")
+    for _ in range(passes):
+        err = distance - cur
+        if abs(err) <= DIST_TOL:
+            break
+        notches = max(-WHEEL_NOTCH_LIMIT, min(WHEEL_NOTCH_LIMIT, round(err / gain)))
+        if notches == 0:
+            break
+        ctl.wheel(notches)
+        ctl.wait(SETTLE_FRAMES)
+        sleep(0.2)
+        seen = read_motionlog_distance(motionlog)
+        if seen is None:
+            raise CameraError(f"no camera rows in {motionlog}")
+        if abs(seen - cur) > 0.05:
+            gain = (seen - cur) / notches
+        log.append({"notches": notches, "before": cur, "after": seen, "yalms_per_notch": gain})
+        cur = seen
+    return {"passes": log, "target": distance, "achieved": cur, "within_tolerance": abs(distance - cur) <= DIST_TOL}
+
+
 def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_positive="right",
                   passes=3, sleep=time.sleep):
     target_yaw = look_rot * TAU / 256
@@ -220,7 +285,7 @@ def kuluu_angles(pitch, look_rot):
     return -pitch, wrap(-look_rot * TAU / 256 - math.pi / 2)
 
 
-def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0):
+def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0, distance=None):
     kp, ky = kuluu_angles(pitch, look_rot)
     sock = socket.create_connection((host, port), timeout=timeout)
     buf = b""
@@ -238,13 +303,26 @@ def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0):
                 raise ConnectionError("key-drive closed")
             buf += data
 
-    send({"camera": {"pitch": kp, "yaw": ky}})
+    request = {"pitch": kp, "yaw": ky}
+    want_distance = None
+    if distance is not None:
+        want_distance = max(DIST_MIN, min(DIST_MAX, distance))
+        request["distance"] = distance
+    send({"camera": request})
     time.sleep(0.5)
     cam = (send({"query": "world_input"}, reply=True) or {}).get("camera") or {}
     got = (cam.get("chase_pitch"), cam.get("chase_yaw"))
     if got[0] is None or abs(got[0] - kp) > 0.02 or abs(wrap(got[1] - ky)) > 0.02:
         raise CameraError(f"Kuluu camera readback {got} differs from requested {(kp, ky)}")
-    return {"requested": {"pitch": kp, "yaw": ky}, "readback": {"pitch": got[0], "yaw": got[1]}}
+    out = {"requested": {"pitch": kp, "yaw": ky}, "readback": {"pitch": got[0], "yaw": got[1]}}
+    if want_distance is not None:
+        seen = cam.get("chase_distance")
+        if seen is None or abs(seen - want_distance) > 0.02:
+            raise CameraError(f"Kuluu chase_distance readback {seen} differs from requested {want_distance}")
+        out["requested"]["distance"] = distance
+        out["readback"]["distance"] = seen
+        out["clamped"] = want_distance != distance
+    return out
 
 
 def main(argv=None):
@@ -255,6 +333,7 @@ def main(argv=None):
         p.add_argument("--port", type=int, required=True)
         p.add_argument("--pitch", type=float, required=True, help="radians, 0 = horizon, negative looks down")
         p.add_argument("--look-rot", type=float, required=True, help="view direction as a !pos rotation byte")
+        p.add_argument("--distance", type=float, help="horizontal eye standoff in yalms (Kuluu clamps to 3..6)")
     r = sub.choices["reference"]
     r.add_argument("--start-rot", type=float, help="view rotation byte now, right after !pos (default: motionlog)")
     r.add_argument("--motionlog", help="FFXI_MOTIONLOG file of this reference, for closed-loop correction")
@@ -266,13 +345,17 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         if args.cmd == "kuluu":
-            out = set_kuluu(args.port, args.pitch, args.look_rot)
+            out = set_kuluu(args.port, args.pitch, args.look_rot, distance=args.distance)
         elif args.cmd == "drag":
             drag_dy(Reference(args.port), args.dy)
             out = {"dragged_px": args.dy}
         else:
-            out = set_reference(Reference(args.port), args.pitch, args.look_rot, args.start_rot,
-                                args.motionlog, args.yaw_key)
+            if args.distance is not None and not args.motionlog:
+                raise CameraError("--distance on the reference needs --motionlog to read the standoff")
+            ctl = Reference(args.port)
+            out = set_reference(ctl, args.pitch, args.look_rot, args.start_rot, args.motionlog, args.yaw_key)
+            if args.distance is not None:
+                out["distance"] = set_reference_distance(ctl, args.distance, args.motionlog)
     except (CameraError, OSError, ConnectionError) as err:
         print(f"camera_view: {err}", file=sys.stderr)
         return 2
