@@ -10,7 +10,7 @@ Gaps run here: "Mog Cowboy: exchange bovine brands for rewards". Open gaps of th
 
 | # | Zone, fixture, actor | Inputs (both clients, GM lines 3 s apart) | Capture | Scores |
 | --- | --- | --- | --- | --- |
-| 1 | 100, `mog-cowboy-talk-71-78`, actor 17187573 index 757 | `!zone 100`, `!pos -143.343 -59.835 233.347 100`, `!additem 2677 1`, `!exec player:setLocalVar('synAward',1)`; Talk, pick prize row 1, then row 3, then the last row | prize text, confirm query, option, exchange lines | other prize rows |
+| 1 | 100, `mog-cowboy-talk-71-78`, actor 17187573 index 757 | `!zone 100`, `!pos -143.343 -59.835 233.347 100`, `!exec GetNPCByID(17187573):setStatus(0)` (the Moogle is disabled on a fresh server and does not spawn without it), `!additem 2677 1`, `!exec player:setLocalVar('synAward',1)`; Talk, pick prize row 1, then row 3, then the last row | prize text, confirm query, option, exchange lines | other prize rows |
 | 2 | same, refusal | `!exec player:setLocalVar('synCost',2)` with 1 card; Talk, pick row 2, confirm | refusal line, option | refusal with too few brands |
 
-Stop at the first fixture failure and record it.
+Run the `setStatus(0)` line once per server start, before the first Talk, and confirm the Moogle appears in the reference entities list. Stop at the first fixture failure and record it.
