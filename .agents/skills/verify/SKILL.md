@@ -130,7 +130,7 @@ If a field is absent, check existing channels before proposing a scoped diagnost
 
 Inbound packet payload bytes, for example the 0x00D flag bytes:
 - Reference: `scripts/reference_packet_tap.py --port <port> install --ids 0x00D --payload`, then `read --out <file>`. Each record has `hex`. `--payload` needs `--ids` and keeps 512 records.
-- Kuluu: the `map_packet` TRACE target logs inbound subpackets as hex (`docs/npc-packet-trace.md`). By default it covers 0x037 and one selected NPC 0x00E. Set `KULUU_TRACE_IN_IDS=0x00D` (comma list of hex ids; login and chat ids are refused) to add selected inbound ids.
+- Kuluu: the `map_packet` TRACE target logs inbound subpackets as hex (`docs/npc-packet-trace.md`). By default it covers 0x037 and one selected NPC 0x00E. Set `KULUU_TRACE_IN_IDS=0x00D` (comma list of hex ids; login and chat ids are refused) to add selected inbound ids. Set `KULUU_TRACE_OUT_IDS=0x0DD` to add selected outbound ids; the reference route is `install --direction c2s --ids --payload`.
 
 Outbound (c2s) packet bytes, for example 0x0C5, 0x10D, 0x01A, or /check 0x0DD (kuluu-next-8nus):
 - Reference: `scripts/reference_packet_tap.py --port <port> install --direction c2s --ids 0x0C5 --payload`, then do the trial action, then `read --out <file>`, then `remove`. It listens to the addon host `packet_out` event, the plain buffer the game sends before encryption. Records carry `dir`, `id`, `size`, `frame`, `t_mono`, and `hex`. The tap holds one direction; install again to switch. Live check pending: the first paired worker captures /check 0x0DD on both clients.
