@@ -30681,6 +30681,24 @@
    "evidence": "docs/hud-clock-paired-observations-survey-5ef9-w87-20261204.json",
    "reason": "Kuluu HUD clock and the reference /clock reading agree within 1 Vana minute at 6 instants over 8 real minutes, after a zone change and after a Kuluu relog; both match the Vana formula on the host clock. No drift or reset. Reference draws no HUD clock widget; its reading is the /clock chat line.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w88-20261204.json; artifacts/survey-5ef9-w88/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Salvage: Castellanus, Stratus, Cirrocumulus, Virga, Pannus, Fractus, Congestus, Velum, Pileus, Mediocris, Humilus and Spissatus cell uses print their restriction-removed lines",
+   "reason": "Both print '<name> uses a <cell>.' then the same restriction line for all twelve cells, in the same order (survey-5ef9-w88). Castellanus in Kuluu: Head/Neck equipment restriction removed."
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/trial-instance-paired-observations-survey-5ef9-w88-20261204.json; artifacts/survey-5ef9-w88/ (git-ignored)",
+   "identity": "november",
+   "scenario": "Salvage: floor 2 Socket and Slot NPC talk lines 7454 and 7455",
+   "reason": "After the Yes transfer both clients print 'You hear a ragged sighing from beneath the floor...' for Socket and 'You hear a scuttering sound from beneath the floor...' for Slot (survey-5ef9-w88)."
   }
  ]
 }

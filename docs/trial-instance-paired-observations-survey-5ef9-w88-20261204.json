@@ -1,0 +1,38 @@
+{
+ "worker": "survey-5ef9-w88",
+ "date": "2026-12-04",
+ "group": "trial-instance-content",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, control port 54488, pid 45189",
+  "kuluu": "target/debug/kuluu (built 2026-12-03 15:50) via scripts/run-client.py, minimal-ui baseline, key-drive 54489, agent socket, pid 45190",
+  "server": "xi-trial (shared, no lock)",
+  "characters": "reference Surveyfivr charid 17 (sv5ref1114), Kuluu Surveyfivn charid 18 (sv5nat1114); host MacBookPro"
+ },
+ "fixture": "!changejob RDM 75; !instance 7300; inventory was full, so !delitem removed junk stacks (856, 768, 688, 4358, 4098, 4767, 2713, 5217, 573, 17396, 536, 4096, 4509, 4413, 17391); !additem each cell 5366, 5369, 5370, 5372, 5376-5378, 5380-5384; Kuluu cells used with agent use_item (container 0, target_id 18, target_index 1024), reference with /item \"<Name> Cell\" <me>. Floor 2: !exec player:getInstance():setLocalVar('stageComplete',1), !pos 420 0 -340 73, Up then Enter on 'Use the device?'; then !pos 420 -0.5 43 73 and talk to Socket (index 692); setLocalVar('stageComplete',2), !pos 260 0 -340 73, Up, Enter, !pos 259 -0.5 44 73 and talk to Slot (index 693).",
+ "observations": [
+  "Cells in the same order in both clients: every use prints '<char> uses a <name> cell.' then the restriction line. Castellanus 'Head/Neck equipment restriction removed.' (Kuluu line now captured), Stratus 'Legs/Feet equipment restriction removed.', Cirrocumulus 'Back/Waist equipment restriction removed.', Virga 'Earrings/Rings restriction removed.', Pannus 'STR Down removed.', Fractus 'DEX Down removed.', Congestus 'VIT Down removed.', Velum 'INT Down removed.', Pileus 'MND Down removed.', Mediocris 'CHR Down removed.', Humilus 'Max HP Down removed.', Spissatus 'Max MP Down removed.'",
+  "Floor 2: first transfer, 'Use the device?' menu opens on No in both; Up then Enter on Yes moves both to the floor 2 start (DB pos 420,-0.5,20.46). Socket talk prints 'You hear a ragged sighing from beneath the floor...' in both (7454). Second transfer (stageComplete 2, area 4) moves both to 260,-0.5,20 and the Slot NPC appears. Slot talk prints 'You hear a scuttering sound from beneath the floor...' in both (7455).",
+  "Difference seen once: after the first transfer Kuluu printed \"The device doesn't respond...\" (NOT_RESPONDING) after the teleport; the reference did not. Two later transfers (Slot path, and a fresh instance repeat) printed nothing extra in Kuluu. Not reproduced; recorded as an undecided residual.",
+  "Kuluu agent socket accepts one connection; a background listener made later GM lines from a second connection vanish for Kuluu until it exited. Both clients exited on /shutdown (kill -0 confirmed for pids 45189 and 45190).",
+  "A fresh !instance 7300 inside a live instance is refused ('not safe to use this command while inside an instance'); the instance ended by itself with 'The mission has failed. Leaving area.' on the reference and 'Mission objective completed. Unlocking Rune of Release (K-10).' on Kuluu (existing row kuluu-next-yxn4.96)."
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Salvage: cell uses not yet paired (Stratus, Cirrocumulus, Virga, Pannus, Fractus, Congestus, Velum, Pileus, Mediocris, Humilus, Spissatus) and the Castellanus line in Kuluu",
+   "result": "matched, all twelve cells",
+   "reason_class": null
+  },
+  {
+   "gap_scenario": "Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
+   "result": "matched",
+   "reason_class": null
+  },
+  {
+   "gap_scenario": "Salvage: Kuluu extra 'The device doesn't respond...' after first floor transfer",
+   "result": "unpaired, one Kuluu-only observation not reproduced",
+   "reason_class": "undecided"
+  }
+ ],
+ "restore_incident": "Restoring from before.sql by DELETE FROM chars fired the char_delete trigger, which removed rows for charids 17 and 18 in tables the dump did not cover (char_unlocks, char_storage, char_style, char_pet, char_history, char_merit, char_job_points, char_chocobos, char_equip_saved, char_recast, char_blacklist, delivery_box, auction_house). The 13 dumped tables were restored and verified identical row by row (chars, char_stats, char_jobs, char_spells, char_effects, char_inventory, char_equip, char_vars, char_exp, char_look, char_profile, char_skills, char_points). char_storage, char_unlocks, char_style, char_pet and char_history were rebuilt from template char 10 (char_storage values 30/50/0/0/0/80/80 as before); the others were empty for these chars before or are lost. Use UPDATE, never DELETE FROM chars, to restore.",
+ "evidence": "artifacts/survey-5ef9-w88/ (git-ignored): ref/ and kuluu/ screenshots, uses1.log, uses2.log, before.sql, restored.sql"
+}
