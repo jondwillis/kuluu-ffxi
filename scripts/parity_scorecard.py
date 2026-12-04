@@ -258,8 +258,13 @@ def open_breakdown(unresolved, records):
     return reachable, lock, other, residual
 
 
+def ranked(counter):
+    """Return (name, count) pairs by falling count, then name, so the order never depends on gap order."""
+    return sorted(counter.items(), key=lambda item: (-item[1], str(item[0])))
+
+
 def top_counts(counter, limit=6):
-    shown = ', '.join(f'{name} {count}' for name, count in counter.most_common(limit))
+    shown = ', '.join(f'{name} {count}' for name, count in ranked(counter)[:limit])
     rest = len(counter) - limit
     return shown + (f', +{rest} more' if rest > 0 else '')
 
@@ -331,7 +336,7 @@ def main(argv):
         groups = collections.Counter(fixture_group(gap) for gap in unresolved)
         out(f'open census gaps: {len(unresolved)} in {len(groups)} fixture groups '
             '(worklist: python3 scripts/next_batch.py --mode survey)')
-        for group, count in groups.most_common():
+        for group, count in ranked(groups):
             out(f'  {group:32} {count}')
     mix = identity_mix(doc)
     out('evidence identity ' + '  '.join(f'{name} {count}' for name, count in sorted(mix.items())))

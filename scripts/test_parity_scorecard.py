@@ -133,5 +133,14 @@ class OpenBreakdownTests(unittest.TestCase):
         self.assertEqual(SCORECARD['open_breakdown'](gaps, records), (3, 1, 1, 2))
 
 
+class RankedTests(unittest.TestCase):
+    def test_ties_sort_by_name_whatever_the_insertion_order(self):
+        import collections
+        forward = collections.Counter({'b': 2, 'a': 2, 'c': 5})
+        backward = collections.Counter({'c': 5, 'a': 2, 'b': 2})
+        self.assertEqual(SCORECARD['ranked'](forward), [('c', 5), ('a', 2), ('b', 2)])
+        self.assertEqual(SCORECARD['top_counts'](forward, 2), SCORECARD['top_counts'](backward, 2))
+
+
 if __name__ == '__main__':
     unittest.main()
