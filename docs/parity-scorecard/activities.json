@@ -267,6 +267,51 @@
   },
   {
    "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
+   "identity": "november",
+   "scenario": "activities: Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
+   "reason": "Both print the rank line and the harvest-time line (31 minutes, 1 hour and 1 minute), then the query Inspect the garden / Uproot everything / Absolutely nothing and the planted-in-it line. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
+   "identity": "november",
+   "scenario": "activities: Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
+   "reason": "Both print the matured line (synS 5 adds the sprout-count line), the three-row query with Harvest crops, and 'Harvest this crop?' Yes./No. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
+   "identity": "november",
+   "scenario": "activities: Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
+   "reason": "synS 7 gives a two-row query and the 'Nothing has been planted in this furrow' line in both; synS 8 gives the devoid-of-seeds line and a query whose first three rows match (reference fourth row hidden under the chat log). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
+   "identity": "november",
+   "scenario": "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
+   "reason": "Both print the same lines, the same harvest-time or excavations-left text and the same query rows; the vein first row gives the performed-1-time line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
+   "identity": "november",
+   "scenario": "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'",
+   "reason": "Both print the refusal line for the traded item (reference through the Trade window, Kuluu through npc_trade). The accepted-bait lines and the catch were not reached. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
+  },
+  {
+   "family": "activities",
    "scenario": "Chocobo Racing: Trade one gold cup to Michaela starts event 404 greeting and choice menu (synthetic provider)",
    "status": "matched",
    "bead": null,

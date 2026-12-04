@@ -1,0 +1,65 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-a0a0-w34",
+  "host": "MacBookPro.lan",
+  "lock_bundle": "kuluu-next-43ya",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 1 (image 3177d4f6), ports 57441/57440/57011/57012",
+  "reference": "reference-november pin 4cb22de1, game 30261102_0, baseline profile, control port 54840, character Surveyref (ended by kill of own PIDs)",
+  "kuluu": "build/w34/kuluu copy of target/debug/kuluu, sha256 3207efd3b4186831d182820acb533fdabf8038f331d24b97073c8ce18ba354b3, --menu-profile baseline, key-drive 54841, character Surveynat",
+  "runsheet": "docs/lock-bundle-43ya-legC-runsheet-20261204.md",
+  "evidence_dir": "artifacts/survey-a0a0-w34/ (git-ignored); screen locked, reference control-port screenshots and Kuluu key-drive screenshots matched by sequence, plus chat text and Kuluu agent events"
+ },
+ "reference_trade_route": "Works (coordinator note from w33). Target the NPC by control index (after a !pos), press numpad- for the Commands menu (cursor is remembered, so check it), pick Trade, Enter, Enter on the first grid slot, choose an item, Right 4 times to OK, Enter. With another PC on the same spot the target falls to the PC: move the Kuluu character away first. The event answer arrives after one or two extra Enter presses.",
+ "scenarios": [
+  {
+   "id": "fur-synS2-4",
+   "result": "match",
+   "detail": "synS 2 (31 min) and synS 4 (stage 1h01): both print rank line, the harvest-time line with the same minutes, then the three-row query (Inspect the garden./Uproot everything./Absolutely nothing.) and 'This furrow has a spicy cracker planted in it.'"
+  },
+  {
+   "id": "fur-synS3",
+   "result": "match",
+   "detail": "synS 3 (30 s): both print 'Your agrarian experience tells you that the time for harvesting the spicy cracker is imminent!' (Kuluu misspelling 'aggrarian' on the previous run is the preset text read from the DAT in both)."
+  },
+  {
+   "id": "fur-synS5-6",
+   "result": "match",
+   "detail": "synS 5 and 6 (matured): both print 'Your spicy cracker has matured!' (synS 5 adds the 3-sprouts line), query rows Inspect the garden./Harvest crops./Absolutely nothing., cursor on the first row, and 'Harvest this crop?' Yes./No. after Harvest crops."
+  },
+  {
+   "id": "fur-synS7",
+   "result": "match",
+   "detail": "synS 7 (stage 1, 2 h 1 min): two-row query Inspect the garden./Absolutely nothing., then 'Nothing has been planted in this furrow. Select a seed to be sown and place it in the basket.' in both."
+  },
+  {
+   "id": "fur-synS8",
+   "result": "match",
+   "detail": "synS 8 (empty furrow): 'This furrow is rank 3, but is devoid of both seeds and fertilizer.' then a query whose first three rows are Inspect the garden./Harvest crops./Uproot everything. in both (Kuluu fourth row Absolutely nothing.; the reference fourth row is hidden under the chat log in the frame)."
+  },
+  {
+   "id": "second-furrow-17924129",
+   "result": "match",
+   "detail": "synS 1 on the second furrow: same lines, '1 hour and 31 minutes' and the same three-row query."
+  },
+  {
+   "id": "second-vein-17924140",
+   "result": "match",
+   "detail": "synS 1: both print 'This mineral vein is rank 1.' / 'It seems possible to obtain something from it 2 more times.', query Mine it./Multiple excavations./Nothing.; first row gives 'You have successfully performed that action 1 time, and may no longer do so again.' in both."
+  },
+  {
+   "id": "net-trade-synT1-2",
+   "result": "match",
+   "detail": "Coastal Fishing Net 17924149 Trade of one Hume Tunic with synT 1 and synT 2: both print 'You cannot use that here.' (event 1004 refusal). Kuluu npc_trade offer slot 4; reference Trade window. Accepted-bait lines 7402/7403 and the catch need a bait item and an award path the overlay does not have."
+  }
+ ],
+ "not_run": [
+  "flotsam synS 2 Posthaste (already unproducible by the overlay per survey-4ce9-w56)",
+  "grove, vein, pond and furrow Trade presets",
+  "second grove and pond",
+  "net synT 3",
+  "net accepted-bait Trade with a real bait item",
+  "shore state after collection"
+ ]
+}
