@@ -421,6 +421,15 @@
   },
   {
    "family": "activities",
+   "scenario": "Chacharoon (Mog Garden) cheer row (synS 5, ninth menu row) after the cheer line: 'Let me show good thing to you!' and the 'Select your cheering pleasure.' rank menu (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.9",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json; artifacts/survey-43ya-w27/chach-s5-cheer-ref.png, chach-s5-rank-ref.png (git-ignored)",
+   "identity": "november",
+   "reason": "Choosing the cheer row prints 'Ohhhhhh best cheering here! I make great happy noises!' then 'Let me show good thing to you!' in both clients, then both open the rank query 'Select your cheering pleasure.' with No changes. and Rank 1 monsters. onward, cursor on No changes. The reference sent c2s 0x5b with no 0x5c reply at synU 0. Later reply rounds (synU 1 to 3), star cost and replace lines were not run. (synthetic provider (not LSB-produced behaviour), local lock server slot 1 (Mac mini); reference 4cb22de1 baseline game 30261102_0 (--reference-root reference/xi-on-anything); Kuluu target/debug/kuluu f28b57ff baseline; 2026-12-04 survey-43ya-w27)"
+  },
+  {
+   "family": "activities",
    "status": "different",
    "bead": "kuluu-next-yxn4.56",
    "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
