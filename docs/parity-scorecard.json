@@ -30514,6 +30514,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference white, Kuluu yellow. See kuluu-next-f6s0.27.10.2.",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "identity": "november",
+   "scenario": "0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.24",
+   "evidence": "docs/trial-allegiance-paired-observations-survey-5ef9-w79-20261204.json; artifacts/survey-5ef9-w79/ (git-ignored): tap-main2.json (reference 47 records), kul2.log (Kuluu map_packet trace, 181 records), bytes.json",
+   "reason": "Reference tap payload and Kuluu KULUU_TRACE_IN_IDS trace of s2c 0x00D, both from the same server for the same staged allegiance and GM level sequence: byte 0x23 takes 0,4,5,6 and byte 0x29 takes 1,4,5,6 in every combination in both clients; bytes 0x18..0x2F match except HP percent, which differs per character."
   }
  ]
 }

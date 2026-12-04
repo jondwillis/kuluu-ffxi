@@ -1,0 +1,31 @@
+{
+ "actor": "survey-5ef9-w79",
+ "date": "2026-12-04",
+ "beads": ["kuluu-next-f6s0.27.2", "kuluu-next-lg9.18.3", "kuluu-next-f6s0.27.2.24"],
+ "identities": {
+  "host": "MacBookPro.lan; trial server xi-trial (shared, no server:lock)",
+  "reference": "pin 4cb22de, build/reference-november, run-reference.py --reference-profile baseline --accept-agreement, control port 54479, pid 56841",
+  "kuluu": "target/idx-pool-1/debug/kuluu built 2026-12-03 19:55 from main at hub sync (includes KULUU_TRACE_IN_IDS, 86fdbc8f); pid 82851; --menu-profile baseline --graphics-profile minimal-ui; key-drive 55479; agent socket /tmp/kuluu-w79.sock; env KULUU_TRACE_IN_IDS=0x00D RUST_LOG=map_packet=trace. The first Kuluu launch used the prebuilt target/debug/kuluu (mtime 15:50, before 86fdbc8f) and logged no 0x00D, so it was shut down and replaced.",
+  "characters": "Shadecheck (charid 7, reference) and Shadenative (charid 8, Kuluu), gmlevel 5, zone 234, placed 1 yalm apart with !pos 52/53 0.872 -106 234"
+ },
+ "tap_check": "kuluu-next-lg9.18.3: reference_packet_tap.py install --ids 0x00D --payload read size 104 and 72 records with lowercase hex; bead closed.",
+ "input_notes": "Per stage, each character sends !setallegiance <a> <own name> then !exec player:setVisibleGMLevel(<g>) on itself, 2.5 s apart (Kuluu by agent-socket chat, reference by control chat_send). Stages: (1,0), then a in 1,4,5,6 with g in 4,5,6, then (1,0). Whole sequence run twice on the reference; the second run is paired with the Kuluu trace.",
+ "layout_found": "In the 0x00D payload (offsets from the packet start), byte 0x23 carries the visible GM level (0, 4, 5, 6 seen) and byte 0x29 carries the allegiance/team value (1, 4, 5, 6 seen). Both appear in the same record. Sizes 72 and 108 (reference) or 104 (Kuluu, first sighting of a PC) were seen.",
+ "trials": [
+  {
+   "id": "T-0x00D-bytes",
+   "gap": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "result": "matched",
+   "observed": {
+    "reference": "47 records (tap-main2.json); (byte 0x23, byte 0x29) pairs seen: all combinations of GM 0,4,5,6 with team 1,4,5,6 reached through the staged order; bytes 0x18..0x2F identical except HP percent at 0x1E.",
+    "kuluu": "181 records parsed from kul2.log; same pair set, same bytes 0x18..0x2F except HP percent (0x53 against 0x64, per character) and login-time records with position or speed bytes."
+   },
+   "note": "The packet bytes are the same in both clients. The earlier plate difference (survey-5ef9-w49) is therefore the client selector, owned by kuluu-next-f6s0.27.2.24."
+  }
+ ],
+ "scoring": [
+  {"text": "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)", "status": "matched", "bead": "kuluu-next-f6s0.27.2.24"}
+ ],
+ "restore": "BEFORE.sql (charid 7,8, accid 1004,1005) restored with gen_restore.py. A re-dump differed only in char_flags.disconnecting for charid 7 (set by ending the reference with kill); reset to 0 and re-dump matched BEFORE with no diff. accounts_sessions rows for 1004 deleted (stale after kill); 0 rows now. Allegiance 1 and visible GM level 0 set before shutdown.",
+ "process_log": "Kuluu pid 56842 ended by key-drive /shutdown (exit confirmed); reference pid 56841 ended by kill 56841 (own PID, exit confirmed with kill -0). Kuluu pid 82851 ended by /shutdown (confirmed). Leases released: accounts jwref1102 and jwnat1102, kuluu-keydrive-port:55479, build lease target/idx-pool-1. The reference-port:54479 lease failed ('port still in use' by own PID 56841 and a closing socket) so it was never held."
+}
