@@ -21709,8 +21709,11 @@
    "basis": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of the own-party icon pairing (survey-5ef9-w65)",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-04 (survey-5ef9-w85): covered by existing paired rows, no new trial; Kuluu draws a name label only for a held own-party member in both ON and OFF (needs-fix, kuluu-next-vxne.31)",
+   "scorecard_rows": [
+    "config: Party Icon Display ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
+    "config: Party Icon Display ON with a held other-party alliance member: no lower-left member panel"
+   ],
    "reachability": "LSB trial: xi-trial Bastok Mines, same alliance-three-client fixture; Trialdk in the viewer's party with Protect and Shell by !addeffect, held with F2",
    "family": "party",
    "scenario": "Own-party member held by F2 with status effects: lower-left panel icons with Party Icon Display ON and OFF",
@@ -21721,7 +21724,8 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable",
     "discovered": "2026-12-04 survey-5ef9-w65 (split)"
-   }
+   },
+   "evidence": "docs/alliance-paired-observations-survey-5ef9-w85-20261204.json"
   },
   {
    "family": "craft",
