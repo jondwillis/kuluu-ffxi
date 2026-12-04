@@ -1029,6 +1029,71 @@
    "evidence": "docs/transport-paired-observations-survey-a0a0-w37-20261204.json; artifacts/airship-w37/keep/ (Port Windurst Aigneis: fixed r)",
    "identity": "november",
    "reason": "Same fixed text (string 3574) in both clients."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bruno: arrival soon, docked, departure soon and wrap reports",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "identity": "november",
+   "reason": "Same text in both clients at phases 7, 28, 52, 96, 136, 172, 201, 717 (strings 7238/7239). Local lock server."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Windurst Martin: arrival, docked, soon and wrap reports",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "identity": "november",
+   "reason": "Same text in both clients at phases 7, 150, 600, 640, 674, 705, 751, 799, 828, 849 (strings 3575/3576). Local lock server."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bruno and Port Windurst Martin: first docked and first departed minute edges",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "identity": "november",
+   "reason": "Param 0 resolves to the Vana'diel minute. Bruno 28/31 (A=30) and 172/175 (D=173), Martin 688/691 (A=689) and 825/828 (D=828) give the same text in both clients."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d'Oria Louis and Nazar: arrival, docked, soon and wrap reports after zone-in",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "identity": "november",
+   "reason": "With both clients zoned in at the same server time, Louis phases 67, 367, 427, 516, 576, 811 and Nazar three phases give the same text (strings 7928/7929)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Kazham Majjih Bakrhamab and Shey Wayatih: arrival, docked, soon and wrap reports after zone-in",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "identity": "november",
+   "reason": "Majjih at phases 168, 228, 297, 357, 612 and Shey at two phases give the same text (strings 9954/9955)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.6.2",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps its zone-in clock; Kuluu follows server param 0. Louis at server phase 48: reference depart 2 minutes, Kuluu arrival 6 minutes. Majjih at 401: reference arrival 4 minutes, Kuluu arrival 12 minutes. Opcode 0x83 is not implemented in Kuluu."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.6.2",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "At server phase 455.5 and 605.5 (Louis) and 255.5, 258 and 386 (Majjih) the reference is already past the edge while Kuluu is still before it. Kuluu resolves to the Vana'diel minute; the reference clock runs a few seconds ahead after zone-in. Opcode 0x83 owns the fix; the exact reference second is not isolated."
   }
  ]
 }
