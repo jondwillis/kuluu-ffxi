@@ -143,6 +143,41 @@ class ArtifactStore(unittest.TestCase):
         store.offload('case', 'first')
         self.assertEqual((self.artifacts / 'case' / 'sub' / 'data').read_bytes(), b'changed')
 
+    def test_archive_round_trip_and_replicate(self):
+        directory = self.make()
+        before = store.manifest_of(directory)
+        entry = store.archive('case', 'first')
+        archive_path = Path(self.tiers[0]['root']) / 'case.tar.zst'
+        self.assertEqual(entry['format'], 'tar.zst')
+        self.assertTrue(archive_path.is_file())
+        self.assertFalse((Path(self.tiers[0]['root']) / ('case.tar.zst' + store.PARTIAL)).exists())
+        self.assertTrue(directory.is_symlink())
+        self.assertEqual(directory.resolve(), archive_path.resolve())
+        store.replicate('case', 'second')
+        self.assertTrue((Path(self.tiers[1]['root']) / 'case.tar.zst').is_file())
+        self.volumes['first'] = False
+        self.assertEqual(store.relink()['relinked'], ['case'])
+        self.assertEqual(directory.resolve(), (Path(self.tiers[1]['root']) / 'case.tar.zst').resolve())
+        store.fetch('case')
+        self.assertFalse(directory.is_symlink())
+        self.assertEqual(store.comparable(store.manifest_of(directory)), store.comparable(before))
+        self.assertEqual(os.stat(directory / 'script.sh').st_mode & 0o777, before['script.sh']['mode'])
+        self.assertEqual(sorted(p.name for p in self.artifacts.iterdir() if p.name != '.index'), ['case'])
+
+    def test_archive_refuses_a_directory_that_changes_while_packing(self):
+        directory = self.make()
+        real = store.pack
+        def writer(source, target):
+            real(source, target)
+            (directory / 'sub' / 'data').write_bytes(b'changed')
+        with patch.object(store, 'pack', writer):
+            with self.assertRaisesRegex(RuntimeError, 'changed while it was packed'):
+                store.archive('case', 'first')
+        root = Path(self.tiers[0]['root'])
+        self.assertEqual([p.name for p in root.iterdir() if p.name.startswith('case')], [])
+        self.assertFalse(directory.is_symlink())
+        self.assertIsNone(store.load_entry('case'))
+
     def test_adopt_indexes_an_existing_link(self):
         remote = Path(self.tiers[1]['mount']) / 'old' / 'case'
         (remote / 'sub').mkdir(parents=True)
