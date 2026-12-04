@@ -1,0 +1,31 @@
+{
+ "bead": "kuluu-next-0cy.13",
+ "actor": "survey-a0a0-w64",
+ "recorded": "2026-12-04",
+ "identities": {
+  "host": "MacBookPro.lan, load about 12",
+  "game": "30261102_0",
+  "reference": "build/reference-november baseline profile, PID 48168, control port 54590, Lua frame observer (actor +0x48, +0xe8, LocalPosition) per frame, 244 frames per 6 s hold",
+  "kuluu": "target/debug/kuluu, minimal-ui 30 FPS, key-drive 54591, RUST_LOG kuluu_render::self_facing=trace, HEAD f1213ab2 working tree",
+  "accounts": "svref1111 Surveyref (charid 9), svnat1111 Surveynat (charid 10), xi-trial"
+ },
+ "fixture": "Both characters !pos to zone 230 (109.2, 0, Z) heading 0, camera look-rot 0; W held 6 s, 2 s tail. chars rows 9 and 10 restored to zone 234 saved positions (artifacts/survey-a0a0/w64/chars-before.txt) and verified; no sessions left.",
+ "cases": {
+  "head_on_z87.8": {
+   "reference": "3 of 3 runs stop at (113.83, 88.17) (x, ctrl y); a48 wobbles about -0.16 while held, then jumps to -0.71 at release in 3 of 3.",
+   "kuluu": "4 runs stop at x 113.64-113.89, z 87.82-88.14; rendered yaw jitters +-0.15 while held, then at release ends at 0.76 (run 1) and -1.60 (run 2); the final yaw differs by run.",
+   "raw": "artifacts/survey-a0a0/w64/b-r*.json, bk-r*.json, bk-r*-trace.log (untracked)"
+  },
+  "offset_z87.0": {
+   "reference": "3 of 3 runs slide to (133.6, 74.3) with heading peak 0.80 settling at 0.50; no step over 1 rad within 3 frames.",
+   "kuluu": "3 of 3 runs stick at x 126.3-126.5, z 86.2; rendered yaw rises to 0.84-0.93 then swings to -0.8 while stuck (a 1.6 rad swing, request-versus-tangent flip over several frames, not within 3 frames), ends -0.41 to -0.56.",
+   "raw": "artifacts/survey-a0a0/w64/c-r*.json, ck-r*.json, ck-r*-trace.log (untracked)"
+  },
+  "seam_kick": "Per-frame lateral step against a 5-frame mean direction: reference max 0.18 (p95 0.12-0.15), Kuluu max 0.17-0.20 before sticking. Both are inside the 0.17 zigzag amplitude; no isolated kick was seen on this circular basin. A sharp facet seam is still unobserved."
+ },
+ "rows": [
+  "Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): stop position",
+  "Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): rendered facing after release",
+  "Convex wall contact: 0.9 yalm off centre at the zone 230 fountain (109.2, 87.0): slide path and facing swing"
+ ]
+}

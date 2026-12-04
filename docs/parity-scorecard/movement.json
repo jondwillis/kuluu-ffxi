@@ -537,6 +537,35 @@
    "reason_class": "needs-fix",
    "reason": "Reference heading ends -0.48 (rotation 48) and -2.36/-2.37 (rotation 118, 2 of 2) rad. Kuluu rendered yaw ends 2.60, 1.46 and 1.99 rad: 3.08, 2.46 and 1.92 rad away, and 0.5 rad apart between its own runs. Read after key release, so release-turn variance is part of it; the cause is the facing filter tracked on 0cy.11.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): stop position",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json (survey-a0a0-w64; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS; Surveyref vs Surveynat on xi-trial, zone 230)",
+   "note": "Reference stops at x 113.83 in 3 of 3 runs; Kuluu at 113.64-113.89 in 4 of 4.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): rendered facing after release",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json (survey-a0a0-w64; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS; Surveyref vs Surveynat on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference heading jumps to -0.71 rad at release in 3 of 3 runs. Kuluu rendered yaw ends at 0.76 and -1.60 rad in two runs, a different sign each time, so the half-turn tie is not resolved like the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: 0.9 yalm off centre at the zone 230 fountain (109.2, 87.0): slide path and facing swing",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json (survey-a0a0-w64; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS; Surveyref vs Surveynat on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference slides to (133.6,74.3) with heading settling at 0.50 in 3 of 3 runs. Kuluu sticks at (126.4,86.2) in 3 of 3 and its rendered yaw swings from +0.8 to -0.8 while stuck, so the request-versus-tangent flip is exercised only in Kuluu. Same root as the slide-path row.",
+   "identity": "november"
   }
  ]
 }
