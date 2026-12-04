@@ -522,6 +522,21 @@ impl SkeletonAnimationContext {
         self.loop_params.num_loops.is_some() && self.completed
     }
 
+    /// Clip-end crossings so far. A finite count stops rising when the context completes.
+    pub fn loops_completed(&self) -> u32 {
+        self.loop_counter
+    }
+
+    /// Frames in one cycle, the point where `current_frame` wraps or completes.
+    pub fn cycle_length(&self) -> f32 {
+        self.cycle_frames()
+    }
+
+    /// Whether an explicit key extent replaces the authored extent.
+    pub fn has_clock_limit(&self) -> bool {
+        self.clock_limit.is_some()
+    }
+
     fn apply_loop_bounds(&mut self, previous_sample: f32) -> f32 {
         let max_loops = self.loop_params.num_loops.unwrap_or(0);
         let length = self.cycle_frames();
@@ -2810,6 +2825,7 @@ mod tests {
         ctx.advance(100.0);
         assert_eq!(ctx.current_frame, 1.0);
         assert_eq!(ctx.loop_counter, 2);
+        assert_eq!(ctx.loops_completed(), 2);
     }
 
     #[test]

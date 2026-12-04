@@ -16400,6 +16400,10 @@ mod pose_graph_tests;
 #[path = "ffxi_actor_render/event_motion_tests.rs"]
 mod event_motion_tests;
 
+#[path = "ffxi_actor_render/motion_playback.rs"]
+mod motion_playback;
+pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};
+
 #[cfg(test)]
 mod role_admission_tests;
 
