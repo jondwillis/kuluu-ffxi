@@ -2224,6 +2224,26 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: remote plate glyph is a blue shield after the 0x00D bi6 fixture, a red flame after 0x067 FlammeFlg=1 and the shield again after FlammeFlg=0. Kuluu keeps its green lion-shield glyph and ignores the 0x067 FlammeFlg."
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Waughroon Shrine Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.97",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w33-20261204.json (identity block in file)",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu lists None, A.M.A.N. Trove (Mars)., and a third '.'-only row. Same defect as the Horlais row. Screenshots r_B12_menu.png and k_B12_menu.png.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Balga's Dais Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.97",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w33-20261204.json (identity block in file)",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu adds a third '.'-only row. Screenshots r_B13_menu.png and k_B13_menu.png.",
+   "identity": "november"
   }
  ]
 }

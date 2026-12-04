@@ -22421,7 +22421,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual 2026-12-04 (survey-a0a0-w20): time-up expulsion paired matched, win exit lines paired different (undecided, f6s0.27.22.2). Residual: Waughroon and Balga entry menu rows (B12, B13).",
+   "state": "scored 2026-12-04: time-up expulsion paired matched (survey-a0a0-w20); win exit lines paired different (undecided, f6s0.27.22.2); Waughroon and Balga entry menu rows paired different, needs-fix yxn4.97 (survey-a0a0-w33, docs/lock-bundle-4y3c-paired-observations-w33-20261204.json).",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -22439,7 +22439,9 @@
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
     "content: A.M.A.N. Trove: time-up warnings 0:00:30 and 0:00:10 and expulsion line after !setbattlefieldtime 1 (synthetic provider, not LSB-produced behaviour)",
-    "content: A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Waughroon Shrine Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Balga's Dais Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)"
    ],
    "residual_of": "content: A.M.A.N. Trove: enter a battlefield and choose whether to exit"
   },
