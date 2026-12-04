@@ -207,6 +207,8 @@ class Reservations(unittest.TestCase):
         expired = capacity.measure(self.directory)
         self.assertEqual(expired["reservations"], {})
         self.assertIsNone(capacity.refusal(expired, "kuluu", "w2"))
+        self.assertEqual(len(list(self.directory.glob("*.reservation"))), 1)
+        capacity.measure(self.directory, prune=True)
         self.assertEqual(list(self.directory.glob("*.reservation")), [])
 
     def test_renewal_does_not_double_count_and_memory_is_held(self):
@@ -232,6 +234,16 @@ class Reservations(unittest.TestCase):
         self.assertEqual(capacity.hook_decision(brief, full)[0], False)
         self.assertIn("holds a reservation", capacity.hook_decision(brief, full)[1])
         self.assertTrue(capacity.hook_decision(dict(brief, prompt="BEADS_ACTOR=other run-client.py"), full)[0])
+        short = state(load1=20, reservations={"survey-w1": ["kuluu"]})
+        self.assertTrue(capacity.hook_decision(brief, short)[0])
+
+    def test_holder_build_ignores_its_own_reservation(self):
+        held = state(load1=10, reservations={"w1": ["kuluu", "reference"]})
+        self.assertIsNotNone(capacity.build_refusal(held))
+        self.assertIsNone(capacity.build_refusal(held, "w1"))
+        with patch.object(capacity, "measure", return_value=held):
+            _, admitted = capacity.wait_for_build(wait=0, environment={"BEADS_ACTOR": "w1"}, stream=io.StringIO())
+        self.assertTrue(admitted)
 
 
 class IdleSamples(unittest.TestCase):

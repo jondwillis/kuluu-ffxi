@@ -286,8 +286,11 @@ def reservation_path(directory, actor):
     return directory / f"{actor}{RESERVATION_SUFFIX}"
 
 
-def read_reservations(directory, now):
-    """Read live reservations: actor -> {kinds, at, expires}. Expired or unreadable ones are removed."""
+def read_reservations(directory, now, prune=False):
+    """Read live reservations: actor -> {kinds, at, expires}. Expired or unreadable ones are skipped.
+
+    Only a caller that holds the admit lock passes `prune`, so a concurrent renewal is never deleted.
+    """
     found = {}
     for path in directory.glob(f"*{RESERVATION_SUFFIX}"):
         try:
@@ -296,7 +299,8 @@ def read_reservations(directory, now):
             if expires <= now or not kinds or any(kind not in COST for kind in kinds):
                 raise ValueError("expired")
         except (OSError, ValueError, KeyError, TypeError):
-            path.unlink(missing_ok=True)
+            if prune:
+                path.unlink(missing_ok=True)
             continue
         found[actor] = {"kinds": sorted(set(kinds)), "at": entry.get("at", now), "expires": expires}
     return found
@@ -321,7 +325,7 @@ def holds_reservation(state, kind, actor):
     return bool(actor) and kind in ((state.get("reservations") or {}).get(actor) or {}).get("unfilled", [])
 
 
-def measure(directory=None):
+def measure(directory=None, prune=False):
     directory = directory or registry_directory()
     config = settings()
     records = registered_clients(directory)
@@ -343,7 +347,7 @@ def measure(directory=None):
         if entry.get("actor"):
             actors.setdefault(entry["actor"], []).append(entry.get("kind", "kuluu"))
     reservations = {}
-    for actor, entry in read_reservations(directory, now).items():
+    for actor, entry in read_reservations(directory, now, prune).items():
         reservations[actor] = {**entry, "unfilled": unfilled(entry["kinds"], actors.get(actor, []))}
     state = {**config, "clients": counts, "reservations": dict(sorted(reservations.items())), "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
              "pending_load": round(pending_load(records.values(), now), 2),
@@ -430,9 +434,12 @@ def refusal(state, kind, actor=""):
     return decision(state, kind, actor)[0]
 
 
-def build_refusal(state):
-    """Why a compilation should wait, or None when the host has a core of room under the limit or idle."""
-    if BUILD_CPU <= cpu_room(state) + 1e-9:
+def build_refusal(state, actor=""):
+    """Why a compilation should wait, or None when the host has a core of room under the limit or idle.
+
+    The holder's own reservation does not count against its build.
+    """
+    if BUILD_CPU <= cpu_room(state, actor) + 1e-9:
         return None
     return f"less than {BUILD_CPU:g} core of room: {cpu_shortfall(state, 0.0)}"
 
@@ -485,7 +492,7 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
     reported = None
     while True:
         with locked(directory):
-            state = measure(directory)
+            state = measure(directory, prune=True)
             reason, rule = decision(state, kind, environment.get("BEADS_ACTOR", ""))
             if reason is None:
                 record = {"pid": os.getpid(), "kind": kind, "at": time.time(),
@@ -523,7 +530,7 @@ def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, envi
             state = measure()
         except Exception:  # A measurement failure must never block a build.
             return None, True
-        reason = build_refusal(state)
+        reason = build_refusal(state, environment.get("BEADS_ACTOR", ""))
         if reason is None:
             return state, True
         waited = time.monotonic() - started
@@ -558,7 +565,7 @@ def reserve(actor, kinds, ttl_s, *, directory=None, stream=sys.stderr):
     directory = directory or registry_directory()
     kinds = sorted(set(kinds))
     with locked(directory):
-        state = measure(directory)
+        state = measure(directory, prune=True)
         wanted = unfilled(kinds, state["actors"].get(actor, []))
         cpu = sum(COST[kind]["cpu"] for kind in wanted)
         memory = sum(COST[kind]["memory_mb"] for kind in wanted)
@@ -630,7 +637,8 @@ def hook_decision(tool_input, state):
     if paired_slots(state) > 0:
         return False, text
     names = str(tool_input.get("prompt") or "") + " " + str(tool_input.get("description") or "")
-    holder = next((actor for actor in (state.get("reservations") or {}) if actor in names), None)
+    holder = next((actor for actor in (state.get("reservations") or {})
+                   if re.search(rf"(?<![\w.-]){re.escape(actor)}(?![\w.-])", names)), None)
     if holder:
         return False, text + f" The worker names {holder}, which holds a reservation, so its launches are admitted."
     launches = bool(CLIENT_PROMPT.search(str(tool_input.get("prompt") or "")))

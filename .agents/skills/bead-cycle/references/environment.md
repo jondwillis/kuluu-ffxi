@@ -94,6 +94,10 @@ A reservation holds client slots for one worker actor, so its later launches do 
   A running client replaces its reserved kind, so nothing counts twice.
 - The reservation stays when the worker's clients exit, so it can relaunch between scenario groups.
   It ends at `release` or when its TTL ends. A repeat `reserve` renews the TTL.
+  The coordinator sets `--ttl` above the expected worker run time.
+  Before a relaunch, the worker runs `BEADS_ACTOR=<actor> python3 scripts/host_capacity.py reserve --actor <actor> --pair` when the TTL may have passed.
+- Worker: prefix every launch, `check`, and `release` command with `BEADS_ACTOR=<actor>`. Admission matches the reservation to that variable.
+  Confirm the reservation with `host_capacity.py reservations`.
 - Worker: run `python3 scripts/host_capacity.py release --actor <actor>` at hand-back. Release does not stop clients.
   Never stage a local server before your reservation exists or `host_capacity.py check` passes.
 - `host_capacity.py reservations [--json]` lists them. `host_capacity.py hook` lets a worker that names a reserved actor through at 0 slots.
