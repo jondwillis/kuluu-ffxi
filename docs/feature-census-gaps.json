@@ -4846,7 +4846,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON/OFF/suppressed paired 2026-12-02 (survey-lock1, docs/ak76-lock1-paired-observations-20261202.json G1: reference follows self 0x037, Kuluu token unimplemented); 0x053 messages 219/227 carrier unidentified; Petra-held Sprint gate needs a character with Sprint (kuluu-next-f6s0.27.2.15); Scout/Sprint/Petra location cases open | survey-f8a8-w103 2026-12-03: Scout lines by Petra and allegiance, Petra icon x 3/x 0 and <petra> at 0 paired; 0x053 messages 219/227 carrier (kuluu-next-f6s0.27.2.20) and command gate (gap \"Ballista: Scout location with and without a Petra\") remain",
+   "state": "partial: Gate Breach with a live-base 0x037 paired survey-5ef9-w60 2026-12-03 (w54 hold; Kuluu leg of C1.3 had no output); remote FlammeFlg glyph split out; 0x053 messages 219/227 carrier and results remain | Earlier: partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON/OFF/suppressed paired 2026-12-02 (survey-lock1, docs/ak76-lock1-paired-observations-20261202.json G1: reference follows self 0x037, Kuluu token unimplemented); 0x053 messages 219/227 carrier unidentified; Petra-held Sprint gate needs a character with Sprint (kuluu-next-f6s0.27.2.15); Scout/Sprint/Petra location cases open | survey-f8a8-w103 2026-12-03: Scout lines by Petra and allegiance, Petra icon x 3/x 0 and <petra> at 0 paired; 0x053 messages 219/227 carrier (kuluu-next-f6s0.27.2.20) and command gate (gap \"Ballista: Scout location with and without a Petra\") remain",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -4892,7 +4892,8 @@
     "instances: Ballista: system messages 209-215 and 229 (synthetic provider)",
     "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "instances: Ballista: scoreboard shield and Petra icon 'x 3' and 'x 0' under allegiance 3, hidden under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
-    "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)"
+    "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+    "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)"
    ],
    "needs": "kuluu-next-ak76"
   },
@@ -7146,8 +7147,8 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
    "reachability": "No LSB wire source; lock-server provider recipe in docs/provider-gap-staging-recipes-20261202.md section \"Gap 286\" (lock bundle kuluu-next-ak76).",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.11 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); codes 0x20/0x21/0x28/7 already paired; remaining codes unobserved.; needs the runnable lock-bundle Bead kuluu-next-f6s0.27.2.11",
-   "needs": "kuluu-next-ak76",
+   "state": "open: partly observed survey-5ef9-w60 2026-12-03 (w54 hold): Kuluu draws a red glyph for 0x22, 0x23, 0x25, blue for 0x24, 0x26, 0x27 and none for 0x29..0x2B; the reference injection is overwritten by the server update within about 1 s and no team glyph was caught for any code (control allegiance 6 shows the green Griffons glyph). No row; needs a 30 fps burst or a re-sent packet (kuluu-next-ohhb). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.11 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); codes 0x20/0x21/0x28/7 already paired; remaining codes unobserved.; needs the runnable lock-bundle Bead kuluu-next-f6s0.27.2.11",
+   "needs": "kuluu-next-ohhb",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "lock-server",
@@ -7166,7 +7167,7 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
    "reachability": "Set an NPC allegiance byte through the lock-server provider or a synthetic update; compare the NPC nameplate colour.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled. | fixtures npc-allegiance-0x00e-ceraule-a0..a6 built 9a3dfab0 (f6s0.27.2.23); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 1",
+   "state": "scored survey-5ef9-w60 2026-12-03: all seven allegiance values paired (glyph versus recolour) | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled. | fixtures npc-allegiance-0x00e-ceraule-a0..a6 built 9a3dfab0 (f6s0.27.2.23); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 1",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "synthetic-provider",
@@ -7174,7 +7175,9 @@
     "staging": "NPC entity update with the allegiance byte set.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    },
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "nameplate: NPC allegiance bytes 2-6 on s2c 0x00E (Ceraule, npc-allegiance-0x00e-ceraule-a0..a6): team glyph before the name (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "nameplate",
@@ -17822,7 +17825,7 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe) | survey-5ef9-w44 2026-12-03 (kuluu-next-21nq, closed): Kuluu did draw the injected actor. Model 2712 is the green-vest hume at the doorway, read as Horatius in w103 (Horatius 17739778 stands at the staging point). The reference drew the same hume labelled 'NPC' until the zero-filled dir32 changed its model (ref f000070/f000080/f000120). Fixtures fixed: name at 0x34, dir32/dir0 repeat hpp and model 2712. Re-run the turnclip trial in ak76.",
+   "state": "open: w54 hold survey-5ef9-w60 2026-12-03: both clients draw the model 2712 actor; no turn clip visible at about 3 frames per step; loop count and half-clip mode unresolved. Needs a 30 fps burst around the dir32/dir0 inject (kuluu-next-ohhb). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe) | survey-5ef9-w44 2026-12-03 (kuluu-next-21nq, closed): Kuluu did draw the injected actor. Model 2712 is the green-vest hume at the doorway, read as Horatius in w103 (Horatius 17739778 stands at the staging point). The reference drew the same hume labelled 'NPC' until the zero-filled dir32 changed its model (ref f000070/f000080/f000120). Fixtures fixed: name at 0x34, dir32/dir0 repeat hpp and model 2712. Re-run the turnclip trial in ak76.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -17832,7 +17835,7 @@
    },
    "scorecard_rows": [],
    "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced",
-   "needs": "kuluu-next-ak76"
+   "needs": "kuluu-next-ohhb"
   },
   {
    "family": "combat",
@@ -18907,7 +18910,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w103 2026-12-03: PetraCount 3, PetraCount 0 and allegiance 0 paired; Petra does not gate the Scout line in the reference. The Sprint and Scout command entries (route_w83) and the Petra-held command gate (kuluu-next-f6s0.27.2.15) are not run.",
+   "state": "scored survey-5ef9-w60 2026-12-03: /scout refusal at allegiance 0 paired; acceptance at allegiance 3 and the Petra gate split out | Earlier: partial: survey-f8a8-w103 2026-12-03: PetraCount 3, PetraCount 0 and allegiance 0 paired; Petra does not gate the Scout line in the reference. The Sprint and Scout command entries (route_w83) and the Petra-held command gate (kuluu-next-f6s0.27.2.15) are not run.",
    "reason": "Trial the flagged 0x0E6 Scout packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -18918,10 +18921,10 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76",
     "route_w83": "survey-f8a8-w83 2026-12-03: Petra possession is client state (0x0E6 mode 2 PetraCount, client +0x27c), not an item. New fixtures ballista-0x0e6-mode2-petra3 and -petra0 set it. Run !setallegiance 3 in Jugner Forest, inject petra3, check /echo <petra>, the Sprint and Scout entries and the mode 3 Scout line, then inject petra0 and repeat, with !setallegiance 0 as the control. The Conflict predicate and the effect of gate code 0x17 are unobserved; server Petra rules stay server-side. Bundle kuluu-next-ak76."
    },
-   "needs": "kuluu-next-ak76",
    "scorecard_rows": [
     "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
-    "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)"
+    "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: /scout under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)"
    ],
    "observation_2026_12_03": "survey-f8a8-w103 2026-12-03 docs/lock-bundle-ak76-paired-observations-w103-20261203.json: Scout lines and <petra> paired; command entries not run"
   },
@@ -18934,7 +18937,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.15 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: 2026-12-02 survey-ak2: ak76-lock1 G4 and lock4 not_run show Sprint unreachable on the level 1 trial character; the Petra-held gate (code 0x17) was not reached on either client.",
+   "state": "scored survey-5ef9-w60 2026-12-03: /sprint refusal at allegiance 0 paired; Petra 0 and 3 injects produced no chat line in either client; acceptance and Petra gate split out | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.15 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: 2026-12-02 survey-ak2: ak76-lock1 G4 and lock4 not_run show Sprint unreachable on the level 1 trial character; the Petra-held gate (code 0x17) was not reached on either client.",
    "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -18944,7 +18947,9 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76"
    },
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "instances: Ballista: /sprint under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "npc",
@@ -20124,14 +20129,16 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.20 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open",
+   "state": "scored survey-5ef9-w60 2026-12-03: line 219 with a live 0x0C9 paired; line 227 split out | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.20 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open",
    "reason": "0x053 injection of 219 and 227 was paired (conflict-text S10b, S10c) but the reference printed uninitialised bytes from short fixtures. Real carrier of 219/227 is unidentified. Needs full-length fixtures.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "survey_ak2": "2026-12-02 split from the chevron gap; observations in docs/ak76-conflict-text-paired-observations-20261202.json S10b/S10c are undecided rows, not a score"
    },
    "residual_of": "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "instances: Check window: /check with a live 0x0C9 chevron inject prints message 219 'Chevrons earned Gold: 1 Mythril: 2 Silver: 3 Bronze: 4 Job: 5' (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "movement",
@@ -20233,14 +20240,14 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists | survey-4ce9 2026-12-03: alternative route is a !spawnmob caster in lock bundle kuluu-next-obdg.2; castSpell untested, so needs stays ak76 | survey-4ce9-w17 2026-12-03: fixture breakga-0x028-mob-cast built (Bead kuluu-next-okwg); render it with --field 40:32=<mob id> --field 150:32=<player id>; needs a spawned mob in view",
+   "state": "open: w54 hold survey-5ef9-w60 2026-12-03: no mob near the spot (zone 104 has no mob_spawn_points), so an NPC (Goblin Footprint) was the caster. Kuluu printed 'casts Breakga' and 'is petrified' and played animation 271; the reference printed no line and drew no effect in four frames, probably because the caster was not a mob. Unpaired; needs a real spawned mob (lock bundle kuluu-next-obdg.2). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists | survey-4ce9 2026-12-03: alternative route is a !spawnmob caster in lock bundle kuluu-next-obdg.2; castSpell untested, so needs stays ak76 | survey-4ce9-w17 2026-12-03: fixture breakga-0x028-mob-cast built (Bead kuluu-next-okwg); render it with --field 40:32=<mob id> --field 150:32=<player id>; needs a spawned mob in view",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lock-server",
     "discovered": "2026-12-02 survey-fx9"
    },
    "residual_of": "world-render: Particle colour from op 0x1A (signed random rgb spread)",
-   "needs": "kuluu-next-ak76"
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "communication",
@@ -20988,10 +20995,13 @@
    "owner_bead": "kuluu-next-ucg3.19.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "state": "scored survey-5ef9-w60 2026-12-03: jitter, upstream loss and both blackholes paired; reason class decided needs-fix: the reference gives one 3 s-sampled percentage from last-fresh-packet age, so a send-side health that falls to 0 while the link is idle is not a remaster; Kuluu percentage model is kuluu-next-ucg3.19.2; zone-line reset split out | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
    "reason": "Run the remaining ucg3.19.3 schedule (jitter, c2s loss, blackholes, disconnect timeout, zone change) and read the percentage on both clients.",
    "residual_of": "status: Network indicator: percentage under controlled packet loss and added delay",
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "status: Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
+    "status: Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)"
+   ]
   },
   {
    "family": "status",
@@ -21002,10 +21012,13 @@
    "owner_bead": "kuluu-next-f6s0.27.2.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split survey-f8a8-w103 2026-12-03; needs a c2s 0x0C5 reply fixture and Faith Points staging | survey-4ce9-w17 2026-12-03: fixture trust-ascension-celestite-0x08f-after-register built (Bead kuluu-next-0ott); LSB sends no reply to c2s 0x0C5, so the reply is synthetic; Faith Points staged by SQL on char_points.alter_ego_points",
+   "state": "scored survey-5ef9-w60 2026-12-03: s2c-driven Celestite rows, relabel, slot expansion and Faith Points category paired (reference windows, Kuluu none); residual for the c2s 0x0C5 registration request | Earlier: open: split survey-f8a8-w103 2026-12-03; needs a c2s 0x0C5 reply fixture and Faith Points staging | survey-4ce9-w17 2026-12-03: fixture trust-ascension-celestite-0x08f-after-register built (Bead kuluu-next-0ott); LSB sends no reply to c2s 0x0C5, so the reply is synthetic; Faith Points staged by SQL on char_points.alter_ego_points",
    "reason": "Register Celestite inside the Mog House, record c2s 0x0C5 and the server reply, Faith Points and slot expansion on both clients.",
    "residual_of": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "status: Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
+    "status: Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "quests-roe",
@@ -21016,10 +21029,12 @@
    "owner_bead": "kuluu-next-f6s0.21.4",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open: split survey-f8a8-w103 2026-12-03; reward selection (Coordinator Moogle event 404) and a full hold were not run | survey-4ce9-w17 2026-12-03: fixture roe-activelog-0x111-vanabout-removed-slot43 built (Bead kuluu-next-n3wy); LSB answers c2s 0x10D with s2c 0x111 then 0x110 but never for slots 43-62, so the 0x111 is synthetic",
+   "state": "scored survey-5ef9-w60 2026-12-03: Quests window with Vana'Bout state paired (reference window, Kuluu none); residuals for full-hold removal and reward selection | Earlier: open: split survey-f8a8-w103 2026-12-03; reward selection (Coordinator Moogle event 404) and a full hold were not run | survey-4ce9-w17 2026-12-03: fixture roe-activelog-0x111-vanabout-removed-slot43 built (Bead kuluu-next-n3wy); LSB answers c2s 0x10D with s2c 0x111 then 0x110 but never for slots 43-62, so the 0x111 is synthetic",
    "reason": "Hold Yes to completion and record c2s 0x10D; open the Coordinator Moogle reward menu on both clients.",
    "residual_of": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "quests-roe: Status page 2 > Quests with Vana'Bout 0x110/0x111 injects: Quests window with Current, Completed and the Records of Eminence block (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
@@ -21030,7 +21045,7 @@
    "owner_bead": "kuluu-next-fk50.46.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "state": "open: w54 hold survey-5ef9-w60 2026-12-03: both clients register the ??? actor; neither showed a sparkle at 3 s or 8 s for 2423, the 2424 and 2422 in-place changes, 2423-anim1 or despawn (furnace filled the Kuluu view). Unpaired; re-hold with the camera facing (590,62) at close range (kuluu-next-ak76). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
    "reason": "Inject marker-gate-0x00e models 2424 and 2422 and an in-place 2423 to 2424 change; record sparkle colour and targeting on both clients.",
    "residual_of": "world-render: Temenos Limbus: display the updated color for ??? markers",
    "needs": "kuluu-next-ak76"
@@ -21214,9 +21229,9 @@
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: w10 did not stage allegiance 8/9 or the D3/D5 nameplate states; allegiance needs an injected 0x00D/0x037 value",
+   "state": "open: partly observed survey-5ef9-w60 2026-12-03 (w54 hold): allegiance 8/9 plates (rendered ap-8, ap-9; !setallegiance 8/9 not tried) showed no plate at 0.8 s and the server state at 1.6 s in the reference; Kuluu draws no glyph for 8 or 9. D3 BallistaInfo bi0..bi7 at allegiance 6: reference stayed the green Griffons glyph (injection overwritten), Kuluu drew the same emblem; the alleg2-seek case differs but the reference injection was lost. Header 0xA9 not captured. No row; needs kuluu-next-ohhb. D5 split to its own gap (kuluu-next-hyg2). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: w10 did not stage allegiance 8/9 or the D3/D5 nameplate states; allegiance needs an injected 0x00D/0x037 value",
    "residual_of": "world-render: Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
-   "needs": "kuluu-next-ak76",
+   "needs": "kuluu-next-ohhb",
    "scorecard_rows": []
   },
   {
@@ -21449,6 +21464,146 @@
     "w55": "survey-5ef9-w55 2026-12-03"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "status",
+   "owner_bead": "kuluu-next-f6s0.27.2.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Trust Ascension: c2s 0x0C5 Celestite registration request and the registration pick in the type editor",
+   "basis": "Residual of 'Trust Ascension: Faith Points, Celestite registration and slot expansion' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
+   "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
+   "reason": "Record the c2s 0x0C5 bytes the reference sends when a Celestite is registered, then pair the pick on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; w54 tap is s2c only and the registration pick by key script did not complete; needs the c2s tap harness kuluu-next-8nus (fixture kuluu-next-0ott)",
+   "needs": "kuluu-next-8nus"
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-bobe",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Target window header icon: NPC away sub-values 5, 6 and 7 for the header and nameplate (D5)",
+   "basis": "Residual of 'Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
+   "reachability": "",
+   "reason": "Inject s2c 0x00E with NPC away sub-values 5/6/7 and compare the target header and nameplate on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; D5 not run in the w54 hold; fixtures kuluu-next-hyg2",
+   "needs": "kuluu-next-hyg2"
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+   "basis": "Residual of 'Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
+   "reason": "Hold Yes to completion, record the 0x111/0x110 answer and the rebuilt Vana'Bout list on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; key navigation into the Vana'Bout list did not land in the w54 hold and V1.2 to V1.4 were time-boxed out; needs a re-hold (kuluu-next-ak76); c2s 0x10D bytes need kuluu-next-8nus",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "quests-roe",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Vana’Bout: personal reward selection (Coordinator Moogle event 404)",
+   "basis": "Residual of 'Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
+   "reason": "Open the Coordinator Moogle reward menu on both clients and record the selection.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; not run in the w54 hold; stays with the seasonal-overlay lock bundle kuluu-next-57fz",
+   "needs": "kuluu-next-57fz"
+  },
+  {
+   "family": "content",
+   "owner_bead": "kuluu-next-f6s0.27.2.20",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista: remote FlammeFlg glyph on a 0x067/0x068 fixture (C1.4)",
+   "basis": "Residual of 'Ballista/Conflict match: Petra, Gate Breach, chevrons and results' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode1, -mode2-scoreboard, !setallegiance 2; HUD only, no match engine",
+   "reason": "Inject a remote FlammeFlg and compare the glyph on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; C1.4 not run in the w54 hold; static 0x00D self fixtures wipe the reference player, so use a live base",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "status",
+   "owner_bead": "kuluu-next-f6s0.27.2.20",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Check window: Ballista system message 227 (checks your Ballista data) with a full carrier",
+   "basis": "Residual of 'Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "status: Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
+   "reason": "Inject the identified carrier of message 227 with full parameters and compare the line on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; line 227 not run in the w54 hold; carrier unidentified (kuluu-next-f6s0.27.2.21)",
+   "needs": "kuluu-next-f6s0.27.2.21"
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-dwfc.5.10",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
+   "basis": "Residual of 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+   "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712",
+   "reason": "Inject a 0x00E whose name is unreadable and a control with a readable name; compare the nameplate label on both clients.",
+   "state": "open: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold the turnclip actor shows 'NPC' in the reference and 'Turner' in Kuluu; the fixtures were re-rendered before commit 5556a053, so rerun with the staged fixtures",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-dwfc.5.10",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Look change from an s2c 0x00E with only SendFlg 0x01 set: spawn shimmer and model",
+   "basis": "Residual of 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+   "reachability": "synthetic-provider: turnclip-0x00e-dir32, turnclip-0x00e-dir0",
+   "reason": "Inject a SendFlg 0x01 packet with a different non-zero model and compare the model and spawn effect on both clients.",
+   "state": "open: side observation from kuluu-next-21nq recorded survey-5ef9-w60 2026-12-03: in the w54 hold Kuluu drew a cyan spawn shimmer in the first frame and the reference did not",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "status",
+   "owner_bead": "kuluu-next-ucg3.19.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Network indicator: percentage reset on a zone-line walk",
+   "basis": "Residual of 'Network indicator: percentage under jitter, upstream loss, blackholes and zone change' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "status: Network indicator: percentage under jitter, upstream loss, blackholes and zone change",
+   "reachability": "Private cloned backend only; lock server with scripts/fault_proxy.py",
+   "reason": "Walk a zone line during a degraded link and read the percentage reset on both clients.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; optional zone-line step not run in the w54 hold",
+   "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "instances",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+   "basis": "Residual of 'Ballista: Scout location with and without a Petra' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "instances: Ballista: Scout location with and without a Petra",
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
+   "reason": "Record the c2s 0x01A the reference sends for /scout and /sprint under allegiance 3 with Petra 0 and 3, and compare Kuluu.",
+   "state": "open: split survey-5ef9-w60 2026-12-03; the reference prints no line at allegiance 3 and the tap is s2c only, so acceptance is unobservable; needs kuluu-next-8nus (Petra gate observation kuluu-next-f6s0.27.2.15)",
+   "needs": "kuluu-next-8nus"
   }
  ]
 }

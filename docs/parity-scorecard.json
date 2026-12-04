@@ -29996,6 +29996,106 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "The zone DAT lists effe/wata twice in ROM/0/115.DAT. The reference runs both copies (2 nodes, 16 particles); Kuluu drops the exact duplicate (1 instance, 8 particles). Spray density is half. Same rule as the duplicated-directory gap; no remaster rationale."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.5",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_status_ref.png b1_status_kul.png b1_ta2_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference enables the Trust Ascension row and opens fe_main (Alter Ego Points, Tank to Support). Kuluu keeps the row dim with the same key items and level and opens no window."
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.5",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_trust-ascension-equipment-0x08f-slots_ref.png b1_fp0_ref.png b1_fp1_ref.png b1_trust-ascension-equipment-0x08f-slots_kul.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference fe_equip shows slot rows plus six Celestite rows (owned ones green); the after-register inject relabels slot 0 to Celestite (Evasion) live; the slots inject shows Support Lv1-Lv6 with locked rows dim; fp_cat shows HP/MP, Attributes and Skills with 46/1000 after the spend inject. Kuluu shows no fe_main, fe_equip or fp_cat window and the injects change nothing visible."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "NPC allegiance bytes 2-6 on s2c 0x00E (Ceraule, npc-allegiance-0x00e-ceraule-a0..a6): team glyph before the name (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.9",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/n1_a2_ref.png..n1_a0_ref.png n1k_a2_kul.png..n1k_a0_kul.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the green NPC name colour and adds a nation or team glyph (a2, a3 San d'Oria emblem; a4 blue Bastok-style emblem; a5 yellow Windurst tree; a6 blue horse emblem; a0 none). Kuluu draws no glyph and recolours the name (a2 pale green, a3 pink, a4 and a5 yellow, a6 green, a0 pale green)."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Status page 2 > Quests with Vana'Bout 0x110/0x111 injects: Quests window with Current, Completed and the Records of Eminence block (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.4",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/v1_q_ref.png v1_k_kul.png v1_inj_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens quest00 with Current/Completed and a Records of Eminence block (Current 0/30, Objective List, Vana'Bout row dim before the inject, Plaudits, Sparks, Unity Accolades, Deeds, Number Completed). Kuluu's Quests row shows 'This command is not available yet.' and opens no window."
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json; artifacts/ak76-w54/kul-events.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints OFF at baseline, ON after on-team3, still ON after off-team3 and OFF after on-team5 (suppression). Kuluu printed no line for /echo <gatebreach> in any state (no chat_line event)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Check window: /check with a live 0x0C9 chevron inject prints message 219 'Chevrons earned Gold: 1 Mythril: 2 Silver: 3 Bronze: 4 Job: 5' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-5iju",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/c2_chevrons_ref.png c2_chevrons_kul.png c2_chevrons-flags0_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the equipment check window and prints the 219 line (also after the flags0 control inject). Kuluu opens no check window and prints only the 'examines you' line, no 219 line for either inject."
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference HUD stays 100% (S/R about 50 to 200). Kuluu NetStats send_health fluctuates 59 to 100 and send_bps stays about 450 B/s. Kuluu publishes two health values where the reference shows one percentage; the Kuluu HUD was not read, so the comparison is the published values."
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.2",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference falls 100 to 88, 76, then 82 in the c2s blackhole (S 50, R 0) and 94, 82, 70 in the s2c blackhole, then recovers to 100. Kuluu send_health drops to 0 in both blackholes and recv_health 95 then 74; recv_bps falls to 0."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: /scout under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.24",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/kul-events.jsonl; reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints message 123. Kuluu prints no line (no refusal at allegiance 0)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: /sprint under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.24",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/kul-events.jsonl; reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints message 123. Kuluu prints no line (no refusal at allegiance 0)."
   }
  ]
 }
