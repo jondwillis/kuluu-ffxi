@@ -103,7 +103,7 @@ Harness messaging tools can supplement this. They are not visible to other harne
 
 - Observe the reference client and Kuluu in matched scenarios. Explore playfully; unexpected features count toward the census.
 - Record each discovered feature as a census gap. Trial it in the same run when your fixture reaches it.
-  Edit the gap in `docs/feature-census-gaps/<family>.json`, or run `scripts/census_gaps_store.py set`. Put dated notes in history.
+  Run `python3 scripts/census_gaps_store.py set "<family>: <scenario>" observation_YYYY_MM_DD=text`. It routes dated notes to history. After a hand edit of a shard, run `python3 scripts/census_gaps_store.py compact`. See `docs/feature-census.md`.
   See [the census](../../../docs/feature-census.md#completion-audit).
 - Use the reference source, binary research, and web research for FFXI features. Record provenance for each claim.
 - Re-verify rows that are unverified or contentious. Prefer a decided state over a carried-over doubt.

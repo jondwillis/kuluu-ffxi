@@ -145,6 +145,32 @@ class CensusGapsStoreTest(unittest.TestCase):
         if (Path(__file__).resolve().parent.parent / 'docs/feature-census-gaps').is_dir():
             self.assertEqual(cgs.problems(), [])
 
+    def test_removed_history_field_is_tombstoned(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        newer = legacy_doc()
+        del newer['gaps'][0]['observation_2026_12_02']
+        newer['gaps'][0]['needs'] = 'n'
+        write_legacy(self.docs, newer)
+        cgs.migrate(self.docs, prefer='legacy')
+        full = by_key(cgs.load(self.docs, full=True)['gaps'])
+        self.assertNotIn('observation_2026_12_02', full['a: 1'])
+        self.assertEqual(full['a: 1']['needs'], 'n')
+
+    def test_set_null_removes_history_field(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        cgs.set_fields('a: 1', {'observation_2026_12_02': None}, self.docs)
+        full = by_key(cgs.load(self.docs, full=True)['gaps'])
+        self.assertNotIn('observation_2026_12_02', full['a: 1'])
+
+    def test_problems_can_ignore_extra_gaps(self):
+        write_legacy(self.docs, legacy_doc())
+        cgs.migrate(self.docs)
+        cgs.save({'gaps': [gap('z', '9')]}, self.docs)
+        self.assertTrue(cgs.problems(self.docs, against={}))
+        self.assertEqual(cgs.problems(self.docs, against={}, ignore_extra=True), [])
+
 
 if __name__ == '__main__':
     unittest.main()

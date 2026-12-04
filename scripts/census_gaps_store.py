@@ -95,6 +95,15 @@ def _history_family(name):
     return store.unquote(found['family']), int(found['part'] or 1)
 
 
+def _apply_entry(history, entry):
+    """Apply one history line to {scenario: {field: value}}. A deleted line removes the field."""
+    fields = history.setdefault(entry['scenario'], {})
+    if entry.get('deleted'):
+        fields.pop(entry['field'], None)
+    else:
+        fields[entry['field']] = entry['value']
+
+
 def read_history(shard_dir):
     """Return {family: {scenario: {field: value}}} from every history file."""
     result = {}
@@ -104,8 +113,7 @@ def read_history(shard_dir):
     for (family, _), path in files:
         for line in path.read_text(encoding='utf-8').splitlines():
             if line.strip():
-                entry = json.loads(line)
-                result.setdefault(family, {}).setdefault(entry['scenario'], {})[entry['field']] = entry['value']
+                _apply_entry(result.setdefault(family, {}), json.loads(line))
     return result
 
 
@@ -201,8 +209,7 @@ def load_at(revision, root=None, full=False):
         for (family, _), name in hist:
             for line in _git(['show', f'{revision}:{name}'], root).decode().splitlines():
                 if line.strip():
-                    entry = json.loads(line)
-                    history.setdefault(family, {}).setdefault(entry['scenario'], {})[entry['field']] = entry['value']
+                    _apply_entry(history.setdefault(family, {}), json.loads(line))
         _with_history(doc, history)
     return doc
 
@@ -211,8 +218,15 @@ def _append_history(shard_dir, family, lines, split_bytes):
     """Append history lines for one family, skipping a line equal to the field's latest value."""
     directory = shard_dir / HISTORY_DIR
     latest = read_history(shard_dir).get(family, {})
-    fresh = [line for line in lines if not (line['field'] in latest.get(line['scenario'], {})
-                                            and latest[line['scenario']][line['field']] == line['value'])]
+    current = latest.get
+
+    def unchanged(line):
+        fields = current(line['scenario'], {})
+        if line.get('deleted'):
+            return line['field'] not in fields
+        return line['field'] in fields and fields[line['field']] == line['value']
+
+    fresh = [line for line in lines if not unchanged(line)]
     if not fresh:
         return []
     directory.mkdir(parents=True, exist_ok=True)
@@ -232,11 +246,13 @@ def _append_history(shard_dir, family, lines, split_bytes):
     return sorted(set(written))
 
 
-def save(doc, docs=None, root=None, split_bytes=SPLIT_BYTES):
+def save(doc, docs=None, root=None, split_bytes=SPLIT_BYTES, authoritative=False):
     """Write the register as shards. History fields in `doc` move to the history files.
 
     Return the names of files written or removed. Unchanged files stay untouched.
     The legacy file is not touched; `migrate` removes it.
+    With `authoritative`, `doc` holds every history field, so a history field that is missing
+    from a gap gets a tombstone line.
     """
     root, docs = _resolve(docs, root)
     shard_dir = docs / Path(SHARD_DIR).name
@@ -261,6 +277,14 @@ def save(doc, docs=None, root=None, split_bytes=SPLIT_BYTES):
         if stale.name not in wanted:
             stale.unlink()
             changed.append(stale.name)
+    if authoritative:
+        latest = read_history(shard_dir)
+        for gap in doc['gaps']:
+            kept = {f for f, _ in split_gap(gap)[1]}
+            for field in latest.get(gap['family'], {}).get(gap['scenario'], {}):
+                if field not in kept:
+                    moved.setdefault(gap['family'], []).append(
+                        {'scenario': gap['scenario'], 'field': field, 'value': None, 'deleted': True})
     for family, lines in moved.items():
         changed.extend(f'{HISTORY_DIR}/{n}' for n in _append_history(shard_dir, family, lines, split_bytes))
     return changed
@@ -278,12 +302,12 @@ def migrate(docs=None, root=None, prefer='error'):
     if shard_dir.is_dir() and (shard_dir / META_NAME).exists():
         current = _with_history(_read_shards(shard_dir), read_history(shard_dir))
         doc = _union(current, old, prefer)
-    changed = save(doc, docs)
+    changed = save(doc, docs, authoritative=True)
     legacy.unlink()
     return changed
 
 
-def problems(docs=None, root=None, against=None):
+def problems(docs=None, root=None, against=None, ignore_extra=False):
     """Return a list of defects in the store, optionally compared with the legacy file or a revision."""
     root, docs = _resolve(docs, root)
     shard_dir = docs / Path(SHARD_DIR).name
@@ -310,7 +334,7 @@ def problems(docs=None, root=None, against=None):
         full = {key_of(g): g for g in _with_history(_read_shards(shard_dir), read_history(shard_dir))['gaps']}
         for key in sorted(against.keys() - full.keys()):
             found.append(f'lost gap {key!r}')
-        for key in sorted(full.keys() - against.keys()):
+        for key in sorted(set() if ignore_extra else full.keys() - against.keys()):
             found.append(f'extra gap {key!r}')
         for key in sorted(against.keys() & full.keys()):
             if against[key] != full[key]:
@@ -332,12 +356,19 @@ def set_fields(gap_key, assignments, docs=None, root=None):
     doc = _read_shards(shard_dir)
     for gap in doc['gaps']:
         if key_of(gap) == gap_key:
+            dropped = []
             for field, value in assignments.items():
                 if value is None:
                     gap.pop(field, None)
+                    if is_history_field(field):
+                        dropped.append({'scenario': gap['scenario'], 'field': field, 'value': None, 'deleted': True})
                 else:
                     gap[field] = value
-            return save(doc, docs)
+            changed = save(doc, docs)
+            if dropped:
+                changed.extend(f'{HISTORY_DIR}/{n}' for n in
+                               _append_history(shard_dir, gap['family'], dropped, SPLIT_BYTES))
+            return changed
     raise KeyError(f'no gap {gap_key!r}')
 
 
@@ -371,7 +402,8 @@ def main(argv=None):
             print('nothing to migrate: no legacy file')
             return 0
         print(f'migrated {len(before["gaps"])} gaps; wrote {len(changed)} files; removed {LEGACY_FILE}')
-        found = problems(against={key_of(g): g for g in before['gaps']} if args.prefer != 'shards' else None)
+        found = problems(against={key_of(g): g for g in before['gaps']} if args.prefer != 'shards' else None,
+                         ignore_extra=True)
         for line in found:
             print('PROBLEM', line)
         return 1 if found else 0
