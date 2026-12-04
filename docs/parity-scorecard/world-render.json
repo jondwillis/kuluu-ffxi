@@ -2340,11 +2340,11 @@
    "family": "world-render",
    "scenario": "Actor model change by an s2c 0x00E with only SendFlg 0x01 set (model 2712 to 1534 and back): vanish gap and spawn shimmer (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.10",
+   "bead": "kuluu-next-fk50.113",
    "evidence": "docs/lock-bundle-ak76-0x00e-name-variants-paired-observations-20261204-w21.json look_change | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu HEAD a5668831 baseline, burst capture 27 to 34 fps, host load about 10 on 8 CPUs, survey-ak76-w21 2026-12-04",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Both directions, same result. Reference: the old model stays about 0.7 s after the send, then the actor is absent for at least 0.6 s (label hidden on 1534 to 2712 only as a dim ghost), then a faint new model fades in. Kuluu: the old model is replaced by a dim new model in one step about 0.7 s after the send, no absent phase. Kuluu showed no cyan shimmer on either change (the earlier w54 first-frame shimmer was not reproduced). The end state agrees. Question: is the reference absent phase model-load latency under host load 10 (then within tolerance) or a designed vanish that Kuluu must reproduce? Needs an unloaded re-measure."
+   "reason_class": "needs-fix",
+   "reason": "Both directions, same result. Reference: the old model stays about 0.7 s after the send, then the actor is absent for at least 0.6 s (label hidden on 1534 to 2712 only as a dim ghost), then a faint new model fades in with a cyan shimmer. Kuluu: the old model is replaced by a dim new model in one step about 0.7 s after the send, no absent phase, no cyan shimmer. The end state agrees. Decision needs-fix: the absent phase is categorical, so host load (about 10 during capture) can stretch its length but cannot create it; timing numbers are approximate, so acceptance is tolerant (absent phase present 0.4 to 1.0 s, old model held 0.4 to 1.0 s, spawn shimmer on the new model). Not a remaster-presentation choice."
   }
  ]
 }
