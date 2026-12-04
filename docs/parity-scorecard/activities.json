@@ -271,7 +271,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "activities: Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
+   "scenario": "Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
    "reason": "Both print the rank line and the harvest-time line (31 minutes, 1 hour and 1 minute), then the query Inspect the garden / Uproot everything / Absolutely nothing and the planted-in-it line. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -280,7 +280,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "activities: Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
+   "scenario": "Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
    "reason": "Both print the matured line (synS 5 adds the sprout-count line), the three-row query with Harvest crops, and 'Harvest this crop?' Yes./No. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -289,7 +289,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "activities: Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
+   "scenario": "Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
    "reason": "synS 7 gives a two-row query and the 'Nothing has been planted in this furrow' line in both; synS 8 gives the devoid-of-seeds line and a query whose first three rows match (reference fourth row hidden under the chat log). (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -298,7 +298,7 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
+   "scenario": "Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
    "reason": "Both print the same lines, the same harvest-time or excavations-left text and the same query rows; the vein first row gives the performed-1-time line in both. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -307,7 +307,7 @@
    "bead": "kuluu-next-f6s0.24.8",
    "evidence": "docs/lock-bundle-43ya-legC-paired-observations-survey-a0a0-w34-20261204.json; artifacts/survey-a0a0-w34/ (git-ignored)",
    "identity": "november",
-   "scenario": "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'",
+   "scenario": "Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'",
    "reason": "Both print the refusal line for the traded item (reference through the Trade window, Kuluu through npc_trade). The accepted-bait lines and the catch were not reached. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro), survey-a0a0-w34)"
   },
   {
@@ -336,6 +336,52 @@
    "evidence": "synthetic provider (not LSB-produced behaviour), local slot 2 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w39; docs/lock-bundle-9mxi-legK-paired-observations-20261204.json",
    "identity": "november",
    "reason": "Reference two-slot Trade (reference_trade.py rows 32+33 and 33+34, frames unavailable on a locked screen so row identity is by position only) and Kuluu npc_trade [[13,1],[16,1]] and [[13,1],[20,1]] all start event 404: greeting, 'Furthermore, by handing in both...', Receive/Hear/Quit menu. Combine and engraving settlement and the mythril row in the reference list not located."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden arboreal grove presets 2 to 5 (synS 2 weeds rows, 3 and 4 two-row queries, 5 garlic cracker line): lines, rows and default cursor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json; artifacts/survey-43ya-w27/ (git-ignored)",
+   "identity": "november",
+   "reason": "Both print rank 2 with '3 more times' or '1 more time'; synS 2 rows Remove weeds./Multiple removals./Nothing. (cursor Multiple removals), synS 3 Prune the trees./Nothing., synS 4 Remove weeds./Nothing., synS 5 'This grove is fertilized with garlic cracker.' and Prune the trees./Multiple prunings./Nothing. (cursor Multiple prunings). (synthetic provider (not LSB-produced behaviour), local lock server slot 1 (Mac mini); reference 4cb22de1 baseline game 30261102_0 (--reference-root reference/xi-on-anything); Kuluu target/debug/kuluu f28b57ff baseline; 2026-12-04 survey-43ya-w27)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden mineral vein presets 2 and 3 (garlic cracker line, one excavation left): lines, rows and default cursor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json; artifacts/survey-43ya-w27/ (git-ignored)",
+   "identity": "november",
+   "reason": "Both print rank 1; synS 2 '2 more times', 'This vein has a garlic cracker poured on it.', rows Mine it./Multiple excavations./Nothing. (cursor Multiple excavations); synS 3 '1 more time', rows Mine it./Nothing. (synthetic provider (not LSB-produced behaviour), local lock server slot 1 (Mac mini); reference 4cb22de1 baseline game 30261102_0 (--reference-root reference/xi-on-anything); Kuluu target/debug/kuluu f28b57ff baseline; 2026-12-04 survey-43ya-w27)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json; artifacts/survey-43ya-w27/ (git-ignored)",
+   "identity": "november",
+   "reason": "Both print the rank 2 line, the spicy cracker bait line, then 'Raise the net?' Yes./No. with the cursor on Yes. (synthetic provider (not LSB-produced behaviour), local lock server slot 1 (Mac mini); reference 4cb22de1 baseline game 30261102_0 (--reference-root reference/xi-on-anything); Kuluu target/debug/kuluu f28b57ff baseline; 2026-12-04 survey-43ya-w27)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json; artifacts/survey-43ya-w27/ (git-ignored)",
+   "identity": "november",
+   "reason": "Each later actor prints the same lines and the same rows as its first actor in both clients (grove rank 2, 3 more times, three-row query; vein rank 1, 2 more times, three-row query; furrow rank 3 spicy cracker, 1 hour 31 minutes, three-row query). The Kuluu half used the agent action without a range check; the reference needed 1.5 yalms for the vein. (synthetic provider (not LSB-produced behaviour), local lock server slot 1 (Mac mini); reference 4cb22de1 baseline game 30261102_0 (--reference-root reference/xi-on-anything); Kuluu target/debug/kuluu f28b57ff baseline; 2026-12-04 survey-43ya-w27)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.15.1",
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json; artifacts/survey-43ya-w27/ (git-ignored)",
+   "identity": "november",
+   "reason": "Reference: plants and baskets draw before the event and are not drawn from the first dialog line until a zone reload, and no actor can be targeted meanwhile. Kuluu draws them during and after the event. Reason class needs-fix, bead kuluu-next-f6s0.24.15.1. The stay-hidden half may depend on the synthetic fixture, which never re-shows the actors. (synthetic provider (not LSB-produced behaviour), local lock server slot 1 (Mac mini); reference 4cb22de1 baseline game 30261102_0 (--reference-root reference/xi-on-anything); Kuluu target/debug/kuluu f28b57ff baseline; 2026-12-04 survey-43ya-w27)",
+   "reason_class": "needs-fix"
   }
  ]
 }

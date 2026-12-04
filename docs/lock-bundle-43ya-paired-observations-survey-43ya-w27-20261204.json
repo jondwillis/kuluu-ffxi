@@ -1,0 +1,58 @@
+{
+ "identity": {
+  "date": "2026-12-04",
+  "worker": "survey-43ya-w27",
+  "host": "JonathaMini8044.lan (Mac mini), load 11 to 17 during the hold, so no timing was measured",
+  "lock_bundle": "kuluu-next-43ya",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 1 (image 3177d4f6), ports 57441/57440/57011/57012",
+  "reference": "reference/xi-on-anything pin 4cb22de1 (--reference-root reference/xi-on-anything), baseline profile, game 30261102_0, control port 54540, character Surveyfour; first PID 74763 (ended by /shutdown), relaunched PID 83594",
+  "kuluu": "target/debug/kuluu built 2026-12-04 01:42 from main 7a4af23f plus working tree, sha256 f28b57ff72c736d2ccff5f611b025c4d10f0ae460c69c6de917985f5c501b238, --menu-profile baseline --graphics-profile saved, key-drive 54541, agent socket /tmp/survey-43ya-w27.sock, character Surveyfoun, PID 76088",
+  "runsheet": "docs/lock-bundle-43ya-runsheet-w22-20261204.md legs 1 to 3 and 7",
+  "evidence_dir": "artifacts/survey-43ya-w27/ (git-ignored): frames <name>-ref.png and <name>-kul.png, reference chat text r-*.txt, Kuluu agent events kev.jsonl and k-*.txt",
+  "drive_notes": "Reference talk: xi.game.set_target_index(<act index>) returns true only while the actor has an object (false after a furrow event until a zone reload), wait 2 s, one Enter, then Enter at each advance arrow (menu rem4li2) until menu 'query'. Down arrows then Enter answer the last row. A !pos in the same zone reloads the zone (about 15 s) and clears local variables, so synS is resent. Reference prints each line three times in chat. Kuluu talk by agent action (no client range check): the reference stops at 'Target out of range.' for vein 17924143 from 4.4 yalms, so the reference was moved to 1.5 yalms. Kuluu chat showed 'Map markers: save failed' lines (another client on this host writes the same markers.json.tmp); event text was read from agent event_dialog lines."
+ },
+ "scenarios": [
+  {
+   "id": "grove-17924132-synS2-5",
+   "actor": "Arboreal Grove 17924132 (index 36)",
+   "result": "match",
+   "detail": "synS 2: 'This grove of trees is rank 2.' 'You can harvest from it 3 more times.' then rows Remove weeds./Multiple removals./Nothing. with the cursor on Multiple removals. synS 3: '1 more time', rows Prune the trees./Nothing., cursor on the first row. synS 4: '1 more time', rows Remove weeds./Nothing. synS 5: 3 more times, 'This grove is fertilized with garlic cracker.', rows Prune the trees./Multiple prunings./Nothing., cursor on Multiple prunings. Both clients print the same lines and rows in each preset. Frames grove-17924132-s2..s5 -ref/-kul."
+  },
+  {
+   "id": "vein-17924139-synS2-3",
+   "actor": "Mineral Vein 17924139 (index 43)",
+   "result": "match",
+   "detail": "synS 2: rank 1, 'It seems possible to obtain something from it 2 more times.', 'This vein has a garlic cracker poured on it.', rows Mine it./Multiple excavations./Nothing. with the cursor on Multiple excavations. synS 3: '1 more time', rows Mine it./Nothing., cursor on the first row. Same in both clients. Frames vein-17924139-s2, s3."
+  },
+  {
+   "id": "pond-synS2",
+   "actor": "Pond Dredger 17924147 (index 51)",
+   "result": "match",
+   "detail": "synS 2: 'The net that sits in the middle of this pond is rank 2.', 'A spicy cracker is being used as bait.', then 'Raise the net?' Yes./No. with the cursor on Yes. Same in both. Frames pond-s2."
+  },
+  {
+   "id": "later-actors-synS1",
+   "result": "match",
+   "detail": "synS 1 on Arboreal Grove #2 17924133 (index 37), Grove #3 17924135 (39), Grove #4 17924137 (41): rank 2, 3 more times, rows Prune the trees./Multiple prunings./Nothing. in both clients (Kuluu event ids 1019, 1021, 1023). Mineral Vein #3 17924143 (47) and #4 17924145 (49): rank 1, 2 more times, rows Mine it./Multiple excavations./Nothing. in both (Kuluu 1045, 1047). Garden Furrow #3 17924130 (34): rank 3 spicy cracker line and '1 hour and 31 minutes' then Inspect the garden./Uproot everything./Absolutely nothing. in both (Kuluu 1014 path). Frames more-grove-*, more-vein-*, more-furrow-17924130."
+  },
+  {
+   "id": "furrow-synS2-4-concordance",
+   "result": "match (repeat)",
+   "detail": "Furrow 17924128 synS 2 (31 minutes), 3 (imminent line, 'aggrarian' spelled the same way in both) and 4 (1 hour and 1 minute) re-paired. Already scored by survey-a0a0-w34 (legC); this run only confirms it. Kuluu-only readings of synS 5 to 8 agree with the w34 text; a Kuluu cancel on the empty furrow chose 'Uproot everything.' which shows 'Uproot and discard the . you planted?' (empty item name) then 'Uproot it?' Yes./No. - observed in Kuluu only."
+  },
+  {
+   "id": "furrow-plant-actors-hidden",
+   "result": "different",
+   "detail": "Reference: furrows draw plants and baskets before the event; from the first line of event 1012 until a zone reload the plants and baskets are not drawn and xi.game.set_target_index returns false for every actor. Kuluu: plants stay drawn during and after the event. Frames furrow-pre-event-ref, furrow-s2-ref, furrow130-after-ref, furrow-s5-kul, furrow-after-kul.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.24.15.1",
+   "reasoning": "Same packets, different visible scene. The stay-hidden half may be fixture-dependent because the synthetic server never re-shows the actors; the hide-during-event half is not."
+  }
+ ],
+ "not_run": [
+  "furrow synS 5 to 8 on the reference (scored by w34)",
+  "Trade presets (legs 4 and 5; the reference Trade route now works per the w34 note, see kuluu-next-17g0)",
+  "flotsam item-in-p0 and growth (legs 6 and 8, not producible)"
+ ]
+}

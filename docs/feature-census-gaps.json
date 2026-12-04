@@ -2873,7 +2873,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w17: first grove, first vein and pond dredger Talk query paired matched (synS 1); residual gap holds furrow presets, Trade presets and the other actors.",
+   "state": "scored 2026-12-04 survey-43ya-w27 (docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json): Talk on every garden actor kind is paired: furrows (survey-a0a0-w34, w27), groves 1 to 4, veins 1 to 3 and 4, pond (synS 1 and 2). Trade (furrow, grove, vein, pond) stays in the residual gaps down the chain, last 'Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond'. Earlier: partial 2026-12-04 survey-a0a0-w17: first grove, first vein and pond dredger Talk query paired matched (synS 1); residual gap holds furrow presets, Trade presets and the other actors.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -2889,7 +2889,12 @@
    "scorecard_rows": [
     "activities: Mog Garden pond dredger (rank 2, synS 1): 'The net that sits in the middle of this pond is rank 2.' then 'Raise the net?' Yes./No. query",
     "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
-    "activities: Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query"
+    "activities: Mog Garden mineral vein (rank 1, synS 1): rank and excavations-left line then 'What will you do?' Mine it./Multiple excavations./Nothing. query",
+    "activities: Mog Garden arboreal grove presets 2 to 5 (synS 2 weeds rows, 3 and 4 two-row queries, 5 garlic cracker line): lines, rows and default cursor",
+    "activities: Mog Garden mineral vein presets 2 and 3 (garlic cracker line, one excavation left): lines, rows and default cursor",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload"
    ],
    "needs": "kuluu-next-43ya",
    "alias_sample": "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query"
@@ -22549,7 +22554,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w34: furrow synS 2-8, the second furrow and the second vein paired matched (synthetic provider). Residual split to gap 'Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond'.",
+   "state": "scored 2026-12-04 survey-43ya-w27 (docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json): grove synS 2 to 5, vein synS 2 and 3, pond synS 2 and the later groves, veins and furrow #3 (synS 1) paired matched; the furrow hides its plants during the event in the reference only (new row, needs-fix, kuluu-next-f6s0.24.15.1). Trade presets stay in the residual gap. Earlier: partial 2026-12-04 survey-a0a0-w34: furrow synS 2-8, the second furrow and the second vein paired matched (synthetic provider). Residual split to gap 'Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond'.",
    "residual_of": "Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade",
    "needs": "kuluu-next-43ya",
    "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
@@ -22561,7 +22566,12 @@
     "activities: Mog Garden furrow growing stages (synS 2 and 4): harvest-time lines and three-row query",
     "activities: Mog Garden furrow matured (synS 5 and 6): 'Your spicy cracker has matured!' and Inspect / Harvest crops / Absolutely nothing query",
     "activities: Mog Garden furrow stage 1 and empty furrow (synS 7 and 8): rows and 'Nothing has been planted' line",
-    "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors"
+    "activities: Mog Garden second furrow (17924129) and second mineral vein (17924140), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden arboreal grove presets 2 to 5 (synS 2 weeds rows, 3 and 4 two-row queries, 5 garlic cracker line): lines, rows and default cursor",
+    "activities: Mog Garden mineral vein presets 2 and 3 (garlic cracker line, one excavation left): lines, rows and default cursor",
+    "activities: Mog Garden pond dredger bait preset (synS 2): rank line, 'A spicy cracker is being used as bait.', Raise the net? Yes./No.",
+    "activities: Mog Garden later actors (grove #2 17924133, #3 17924135, #4 17924137, vein #3 17924143, #4 17924145, furrow #3 17924130), synS 1: same lines and queries as the first actors",
+    "activities: Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload"
    ]
   },
   {
@@ -22570,7 +22580,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of survey-a0a0-w34 2026-12-04. Reference Trade route now works (kuluu-next-17g0 comment): run synT on furrow 17924128, grove, vein and pond with a real seed or fertilizer item, and one talk on the second grove 17924132 and the pond.",
+   "state": "open: survey-43ya-w27 2026-12-04 paired the second grove (17924133 and later) and the pond (synS 2) Talk; what remains is the Trade presets only. Reference Trade route works (kuluu-next-17g0 comment): run synT on furrow 17924128, grove, vein and pond with a real seed or fertilizer item. Earlier: open: residual of survey-a0a0-w34 2026-12-04. Reference Trade route now works (kuluu-next-17g0 comment): run synT on furrow 17924128, grove, vein and pond with a real seed or fertilizer item, and one talk on the second grove 17924132 and the pond.",
    "residual_of": "Mog Garden: furrow presets 2-8, grove, vein and pond Trade presets, and the second and later furrows, groves and veins",
    "needs": "kuluu-next-43ya",
    "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
