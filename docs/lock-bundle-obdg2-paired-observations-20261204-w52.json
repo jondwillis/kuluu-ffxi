@@ -520,5 +520,29 @@
   "verdict": "matched at 30 FPS: the clip data agree (extent 49 and 42), the reference advances 1.0 animation frame per rendered frame, Kuluu advances at 30 animation frames per second; raw wall times differ 4 percent only because the reference frame time was 35 ms, and normalized to 30 FPS they differ under 1 percent"
  },
  "observation_not_scored": "Under frame lag the reference clip advance follows the render count (1.0 animation frame per render even at a 116 ms frame gap; 182 of 210 steps were exactly 1.0), so its swing wall time stretches with frame time (1.68 to 1.82 s for at00). Kuluu stays real time (1.54 to 1.64 s over frame times 34 to 51 ms). Census gap 730 (reference under host load or a frame limit) covers this arm; it is not scored here. The older 24 FPS walk-cycle case saw no slow-down, so the walk and the swing clip may use different clocks.",
- "clip_note": "The server picks the clip: reference swings alternated at00 and at10; Kuluu showed at00, at10 and at20. at20 (extent 47) was not seen in the reference in 100 s and is not paired."
+ "clip_note": "The server picks the clip: reference swings alternated at00 and at10; Kuluu showed at00, at10 and at20. at20 (extent 47) was not seen in the reference in 100 s and is not paired.",
+ "y5_ko_sound": {
+  "bead": "kuluu-next-zm81.6",
+  "scenario_row": "audio: Defeat (K.O.) sound cue presence (already matched; re-confirmed on current HEAD, not re-scored)",
+  "reference": {
+   "root": "/Volumes/Kuluu/src/xi-ref-audio (pin 4cb22de)",
+   "launch": "--silent-audio, FFXI_SOUND_LOG=1, baseline profile",
+   "anchor": "0x0DF packet stamp from reference_packet_tap (same instant as the ded0 motion start, +13 ms); [sound] t is epoch ms, converted with a wall/monotonic pair taken before the line",
+   "voice": "se501016 open +41 ms (play +42, vol -547 mB, pan 0)",
+   "music111": "open +1337 ms, play +1357 ms (music109 opens stop at +1090)",
+   "other": "se101010 (footstep family) +1591 ms",
+   "host_load_1min": "8.5 at launch, 14 earlier"
+  },
+  "kuluu": {
+   "build": "e44c5b34 sha256 83bc8196...e8bd",
+   "launch": "--sound with an isolated HOME audio.json bgm false, sfx false, master 0.0 (muted flags true give no transition log), RUST_LOG=info,audio=info",
+   "anchor": "first self 0x0DF hp=0 log line",
+   "voice": "se501016 requested +63 ms (pan 64 centre)",
+   "music111": "audio::bgm transition (0,109)->(5,111) at +1335 ms; bgm 111 started +1396 ms",
+   "other": "no footstep request in the window",
+   "host_load_1min": "9.7"
+  },
+  "verdict": "Both clients: one random death voice (501016 here, 501014 to 501016 family) at 0.04 to 0.06 s and music 111 at 1.335 s: within 0.002 s of each other. Matches the earlier trials (docs/zm81.6-paired-audio-observations-20261201.json). The footstep cue differs by terrain and was recorded before. Revive-before-cue cancellation not run: GM lines are 3 s apart, the music cue is due 1.3 s after the state.",
+  "fixture_note": "A character logged out dead logs back in dead (music 111 at login, no state change): raise with !raise 3 and accept before the next K.O. sample. Kuluu mute flags in audio.json (bgm true) suppress the audio::bgm transition and bgm started logs."
+ }
 }
