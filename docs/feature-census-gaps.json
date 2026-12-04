@@ -22120,20 +22120,44 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Elvaan",
-   "basis": "split by survey-fish-w19 2026-12-04 after Mithra",
+   "basis": "survey-fish-w19 2026-12-04 split from the other-race gap",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored 2026-12-04 (survey-fish-w19)",
+   "reason": "Paired on Elvaan (sv7 pair, level 99): nobite, giveup, timeout matched; linebreak differs as on Tarutaru M (needs-fix, owner dwfc.2.5).",
+   "residual_of": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-04 survey-fish-w16",
+    "staging": "sv7 pair (chars 22/23, level 99); same staging as the open residual."
+   },
+   "scorecard_rows": [
+    "craft: Fishing: release delay after no-bite, give-up and timeout results (status 62), Elvaan",
+    "craft: Fishing: release delay after a line break (status 60), Elvaan"
+   ],
+   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing release delay: Mithra line break re-measure at low host load",
+   "basis": "split by survey-fish-w19 2026-12-04: Mithra line-break samples ran at host load 13-17 and read 5.0-12 s on the reference and 7.2-7.7 s on Kuluu",
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
    "state": "open",
-   "reason": "Tarutaru M is paired (Kuluu release delay stayed near 3.6 s on Hume M and Tarutaru M; the reference line break stayed near 5 s on both). Run the same four results on Galka, Mithra and Elvaan to see whether either client depends on race.",
-   "residual_of": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "reason": "Re-run 3 line breaks per client on Mithra at host load below 5. Galka, Tarutaru M and Elvaan at low load gave 5.0 s on the reference and 3.5-3.8 s on Kuluu; expect the same, which would make the Mithra row load-free.",
+   "residual_of": "Fishing release delay: no-bite, give-up, timeout and line break for Mithra",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-04 survey-fish-w16",
-    "staging": "sv3 pair, Selbina fixture; offline UPDATE char_look.race (3 Elvaan M, 7 Mithra, 8 Galka), rod equip row (inv slot 11 to equip slot 2), skill 48 row, bait 60; harness in artifacts/survey-fish-w16 (agent-socket timing on Kuluu, 40 ms state poll on the reference); about 20 casts per race for 3 of each result; restore by UPDATE from the before dump. A level 1 char (sv5 char 18) did not keep the rod equipped; use sv3. survey-fish-w19: sv3 was leased elsewhere; sv7 pair (chars 22/23) works, staging script artifacts/survey-fish-w19/stage.py. survey-fish-w19: sv3 was leased elsewhere; sv7 pair (chars 22/23) works, staging script artifacts/survey-fish-w19/stage.py."
+    "staging": "sv7 pair chars 22/23 set to race 7 (staging artifacts/survey-fish-w19/stage.py 7); run kkeys.py and refkeys.py plan eee when host_capacity.py shows load under 5."
    }
   },
   {

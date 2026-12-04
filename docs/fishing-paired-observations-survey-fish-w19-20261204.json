@@ -4,9 +4,10 @@
  "actor": "survey-fish-w19",
  "identity": {
   "summary": "ref pin 4cb22de baseline (reference/xi-on-anything), game 30261102_0; Kuluu target/debug/kuluu (binary built 2026-12-03 22:30, main 7b463852 checkout), run-client minimal-ui 30 FPS; xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396 qty 60; skill 48 row 20.0; sv7 pair (acc 1018/1019, chars 22 ref and 23 Kuluu, level 99; sv3 was leased by another worker); char_look.race set per race for both; survey-fish-w19",
-  "fixture": "before dump artifacts/survey-fish-w19/before.sql (all charid tables, chars 22 and 23); restore.sql by UPDATE, DELETE of the skill 48 row and equip rows, then INSERT of the original equip rows.",
+  "fixture": "before dump artifacts/survey-fish-w19/before.sql (all charid tables, chars 22 and 23); restore.sql by UPDATE, DELETE of the skill 48 row and equip rows, then INSERT of the original equip rows. Restored by UPDATE and verified with a second dump: only chars.playtime, last_logout, lastupdate and char_recast timestamps differ from before.sql (session bookkeeping); char_look ranged, char_stats hp/mp and the [Fish]LastCastTime var were reset by UPDATE after logout.",
   "method": "Kuluu: agent-socket events (self_server_status 56/57/60/62/0), key-drive /fish and Escape or Enter 3.0 s after the status 57 event; delay = status 60 or 62 event to status 0 event on one monotonic clock. Reference: control port state poll every 40 ms, chat_send /fish, xi.input.inject Esc or Enter 150 ms hold 3.0 s after status 57. Timeout and no-bite casts are left alone. Same harness as survey-fish-w16 (copied to artifacts/survey-fish-w19; not committed).",
-  "host": "JonathaMini8044.lan (Mac mini)"
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "clients": "Reference launched through scripts/run-reference.py (control port 54316) and Kuluu through scripts/run-client.py (key-drive 9716, agent socket /tmp/kuluu-w19.sock), one pair per race plus one Kuluu relaunch on Mithra; every client ended by /shutdown and its sockets closed. No kill used on a client."
  },
  "races": {
   "Galka": {
@@ -66,11 +67,42 @@
      "verdict": "differs 2.05 s: the reference releases after the longer line-break motion, Kuluu uses the status 62 release time. Reason class needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table). Host load 13-17 inflated later samples on both clients (no-bite controls 7.5-9 s against 3.6 s); the reference stayed above its control (5.04 and 5.36 s clean, n=2) and Kuluu stayed at its control."
     }
    ]
+  },
+  "Elvaan": {
+   "race_code": 3,
+   "cases": [
+    {
+     "id": "Elvaan-nobite",
+     "reference": "3.72, 3.71, 3.50, 3.71, 3.71 s (mean 3.67, n=5)",
+     "kuluu": "3.60, 3.62, 3.61, 3.64, 3.59, 3.61 s (mean 3.61, n=6)",
+     "verdict": "matched: 0.06 s apart."
+    },
+    {
+     "id": "Elvaan-giveup",
+     "reference": "3.60, 3.40, 3.60 s (mean 3.54, n=3)",
+     "kuluu": "3.58, 3.62, 3.49 s (mean 3.56, n=3)",
+     "verdict": "matched: 0.03 s apart."
+    },
+    {
+     "id": "Elvaan-timeout",
+     "reference": "3.81, 3.71, 3.71, 3.71 s (mean 3.73, n=4)",
+     "kuluu": "3.60, 3.62, 3.53, 3.67 s (mean 3.61, n=4)",
+     "verdict": "matched: 0.12 s apart."
+    },
+    {
+     "id": "Elvaan-linebreak",
+     "reference": "5.06, 4.74, 4.95 s (mean 4.92, n=3)",
+     "kuluu": "3.56, 3.49, 3.58 s (mean 3.54, n=3)",
+     "verdict": "differs 1.37 s: the reference releases after the longer line-break motion, Kuluu uses the status 62 release time. Reason class needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table). "
+    }
+   ]
   }
  },
  "notes": [
   "Mithra: Kuluu rod broke twice on line-break casts ('Your rod breaks.' with no status 60; status 0 came 10.1 and 11.6 s after the message). The reference never printed a rod-break line in 11 line breaks. Rod item and equip row were repaired by UPDATE with the client logged out, then Kuluu was relaunched; one Kuluu and one reference relaunch in the Mithra run.",
   "Mithra: host load rose from about 7 to 13-17 (other sessions' clients) during the line-break samples. Status 62 controls (no-bite) rose from 3.6 s to 7.5-9 s on both clients, so absolute line-break times in that period are inflated. no-bite, give-up and timeout samples were taken before the rise and read 3.4-3.9 s on both clients.",
-  "Reference line breaks are bimodal on Mithra: 57 to 60 about 4 s and release 5.04, 5.36 s, or 57 to 60 7-11 s and release 8.5-12.3 s. Galka (load about 7) gave 5.05, 5.05, 4.98 s on every sample."
- ]
+  "Reference line breaks are bimodal on Mithra: 57 to 60 about 4 s and release 5.04, 5.36 s, or 57 to 60 7-11 s and release 8.5-12.3 s. Galka (load about 7) gave 5.05, 5.05, 4.98 s on every sample.",
+  "Elvaan (host load 2-6) and Galka (load about 7) gave a stable reference line break of 4.7-5.1 s and Kuluu 3.5-3.9 s."
+ ],
+ "not_run": "Mithra line break at low host load (residual gap); rod break, monster and fsh7-9 results (need kuluu-next-f6s0.29.19)."
 }
