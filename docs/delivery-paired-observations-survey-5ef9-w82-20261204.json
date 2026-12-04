@@ -1,0 +1,13 @@
+{
+ "actor": "survey-5ef9-w82",
+ "date": "2026-12-04",
+ "fixture_group": "delivery-fixture",
+ "owner_bead": "kuluu-next-558",
+ "result": "No client launched. The only gap, Tmp badge on Shop, Auction, Delivery, Check and Equipment cards, was concluded static: those cards cannot hold a temporary-container item.",
+ "basis": [
+  "docs/item-badge-research-20261202.md lines 51, 160, 197: Tmp mode 3 only with container byte 3; delivery, bazaar and the other cards pass container 0.",
+  "docs/items-window-observations.md: !addtempitem works and the Tmp badge shows on the Items window (paired, zdd.58); temp rows are listed only there outside the Mog House."
+ ],
+ "not_observed": "A live trial of !addtempitem followed by opening each of the five lists was not run. If a temp item ever appears in one of those lists, reopen the gap.",
+ "fixture": "none staged; no DB changes; no leases taken"
+}

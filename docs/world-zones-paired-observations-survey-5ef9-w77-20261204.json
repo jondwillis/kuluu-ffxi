@@ -1,0 +1,35 @@
+{
+ "actor": "survey-5ef9-w77",
+ "date": "2026-12-04",
+ "beads": [
+  "kuluu-next-fk50.15.3"
+ ],
+ "identities": {
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile, control port 54477, pid 34275",
+  "kuluu": "target/debug/kuluu pid 56842-era first launch 34277 and relaunch 72505, key-drive 55477, agent socket /tmp/kuluu-w77.sock (relaunch only)",
+  "characters": "Surveythrr (charid 13, reference) and Surveythrn (charid 14, Kuluu), pair sv3ref1114/sv3nat1114, gmlevel 5",
+  "restore": "BEFORE.sql restored; chars 13,14 back at zone 106, accounts_sessions empty, verified"
+ },
+ "derived": "zone-generators (ffxi-dat example, zone 102): ponds iza1/izu1 (13.117,20.8,104.606), izu2 (-59.3,18.9,135.9). collision-triangles: basin floor y 32 ringed by rim y 16 to 19, so the generator sits 11 yalms above the floor.",
+ "trials": [
+  {
+   "id": "T-pond-rim",
+   "gap": "world-render: Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
+   "pose": "rim at (-30, 17.7, 105), facing east, Vana 09:59, fine weather",
+   "result": "unpaired",
+   "observed": {
+    "reference": "Frame artifacts/survey-5ef9-w77/b0/ref/f000001.jpg shows a large flat dark smooth surface filling the basin beyond the rim, in fine daytime weather. This is the first frame of the pond. Colour, scroll and opacity were not measured.",
+    "kuluu": "Not captured. Relaunch stopped at 'Login failed: Disconnected from server' (launcher stage), after the first Kuluu client was ended with key-drive /shutdown, which took over 5 minutes to exit. The first launch lacked FFXI_AGENT_LISTEN (I set a wrong variable) so GM lines could not be sent; DB staging was used for position."
+   },
+   "weather_note": "Natural weather was rain from Vana 20:26 to about 05:00; it cleared by 06:00. Waiting about 40 min real time reached 09:59 fine.",
+   "clock_note": "Kuluu HUD clock read 5:32 when the reference read 6:00 in the same minute (unscored, not investigated).",
+   "frames": [
+    "artifacts/survey-5ef9-w77/a0",
+    "artifacts/survey-5ef9-w77/a1",
+    "artifacts/survey-5ef9-w77/a2",
+    "artifacts/survey-5ef9-w77/b0"
+   ]
+  }
+ ]
+}

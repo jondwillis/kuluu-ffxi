@@ -30514,6 +30514,45 @@
    "reason_class": "needs-fix",
    "reason": "Reference white, Kuluu yellow. See kuluu-next-f6s0.27.10.2.",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "identity": "november",
+   "scenario": "0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.24",
+   "evidence": "docs/trial-allegiance-paired-observations-survey-5ef9-w79-20261204.json; artifacts/survey-5ef9-w79/ (git-ignored): tap-main2.json (reference 47 records), kul2.log (Kuluu map_packet trace, 181 records), bytes.json",
+   "reason": "Reference tap payload and Kuluu KULUU_TRACE_IN_IDS trace of s2c 0x00D, both from the same server for the same staged allegiance and GM level sequence: byte 0x23 takes 0,4,5,6 and byte 0x29 takes 1,4,5,6 in every combination in both clients; bytes 0x18..0x2F match except HP percent, which differs per character."
+  },
+  {
+   "family": "lobby",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Create Character: a valid unused Gold World Pass is typed at the pass stage, accepted at registration and bound to the new character",
+   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "Reference accepted code 3100001501, registered the character and the server row gained the invitee. Kuluu has no pass field."
+  },
+  {
+   "family": "lobby",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Create Character: a used Gold World Pass is refused with FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
+   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "Reference refuses a second account using the same code with 3316, identical to an unknown code. Kuluu cannot enter a pass."
+  },
+  {
+   "family": "lobby",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "scenario": "Create Character: an expired Gold World Pass is refused with FFXI-3317 'Gold World Pass expired.'",
+   "evidence": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json ; artifacts/survey-5ef9-w80/ (s5-s9,t1-t5,u1-u3,v1a,v1b,w1b ref frames; k2 Kuluu form)",
+   "reason": "Reference shows 3317 for an expired unused row. Kuluu cannot enter a pass."
   }
  ]
 }
