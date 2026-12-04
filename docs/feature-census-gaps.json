@@ -22447,9 +22447,13 @@
    },
    "scenario": "Mog Cowboy: residual: prize rows 8 and 9 (last is the FES gobbiedial key) and cancel on Kuluu",
    "existing_row": null,
-   "state": "open: residual of leg L (survey-a0a0-w45). Run docs/lock-bundle-9mxi-legL-runsheet-20261204.md; send setStatus(0) for actor 17187573 after server start; add one card before each exchange.",
+   "state": "scored 2026-12-04 survey-a0a0-w47: rows 8 and 9 and Kuluu cancel paired matched.",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "vendor: Mog Cowboy event 72 trade: prize row 8 (vaquero hat), option 1301 and exchange lines (synthetic provider, leg L2)",
+    "vendor: Mog Cowboy event 72 trade: prize row 9 (FES gobbiedial key), confirm 'Trade 10 brands for an FES gobbiedial key?', option 1401 and exchange lines (synthetic provider, leg L2)",
+    "vendor: Mog Cowboy event 72 trade: Not now cancel returns option 0 with no exchange (synthetic provider, leg L2)"
+   ]
   },
   {
    "family": "content",

@@ -1,0 +1,22 @@
+{
+ "bundle": "kuluu-next-9mxi",
+ "actor": "survey-a0a0-w47",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local server slot 0",
+ "identities": "reference pin 4cb22de1 baseline, game 30261102_0, char Shadecheck (control 54347); Kuluu target/debug/kuluu built 2026-12-04 02:31, char Shadenative (key-drive 54647), --menu-profile baseline. Frames build/synthetic-provider/w47-*.png (git-ignored).",
+ "setup": "Per runsheet leg L: setStatus(0) once, card added before each exchange. Prize list has Not now first, so row N is N downs: row 8 vaquero hat, row 9 FES gobbiedial key.",
+ "members": [
+  {
+   "id": "row 8",
+   "result": "Reference and Kuluu: option 1301, exchange for item 4096, 'Obtained: Fire crystal.'"
+  },
+  {
+   "id": "row 9",
+   "result": "Reference and Kuluu: confirm 'Trade 10 brands for an FES gobbiedial key?', option 1401, exchange."
+  },
+  {
+   "id": "cancel",
+   "result": "Kuluu Not now: option 0, no exchange, card kept. Matches reference."
+  }
+ ]
+}
