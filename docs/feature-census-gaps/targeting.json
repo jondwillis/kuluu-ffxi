@@ -261,19 +261,23 @@
    "owner_bead": "kuluu-next-f6s0.72.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: engaged command menu closes, target clears and lock and engagement end when the target dies (matched). Unpaired: spell chosen from the Magic list while engaged, then the target dies (the reference casts at once on a set target, so the prompt needs a different premise) and the Switch Target control with a second mob. Both need menu cursor readback on both clients.",
    "basis": "Auto-target gaps cover target death with no menu open.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.3 on one fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)"
+   ],
    "related_rows": [
     "targeting: Auto-target after the battle target dies (Auto-target default ON)"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "targeting.interaction-pair-engaged-target-dies-whi-9e4eb7"
+   "feature_id": "targeting.interaction-pair-engaged-target-dies-whi-9e4eb7",
+   "needs": "kuluu-next-k8se",
+   "blocker_note": "Blind menu navigation landed on different rows on the two clients (reference Check, Kuluu category reset); a menu stack and cursor readback harness is filed."
   }
  ]
 }

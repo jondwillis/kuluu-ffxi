@@ -78,19 +78,40 @@
    "owner_bead": "kuluu-next-f6s0.72.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: warp with the main menu and one submenu open (menus close, arrival in world mode with the HUD; matched). Unpaired: the Item list and three-deep stack, and the return warp (need menu cursor readback); the zone line branch is residual gap kuluu-next-f6s0.72.4.1.",
    "basis": "Existing rows cover a zone line with an event dialogue open and trade cancel on partner zoning, not an open menu stack.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.4 on one fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)"
+   ],
    "related_rows": [
     "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "zone.interaction-pair-zone-line-or-warp-cross-b1a301"
+   "feature_id": "zone.interaction-pair-zone-line-or-warp-cross-b1a301",
+   "needs": "kuluu-next-k8se",
+   "blocker_note": "A three-deep menu stack needs the menu cursor readback harness."
+  },
+  {
+   "family": "zone",
+   "scenario": "Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+   "owner_bead": "kuluu-next-f6s0.72.4.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: reachable now; hold numpad8 toward a zone line in zone 100, open the main menu in the last yalm, record movement, trigger and arrival on both clients.",
+   "basis": "Residual of the survey-67d9-p12 interaction-pairs trial 2026-12-05.",
+   "reachability": "Paired trial on the interaction-pairs fixture.",
+   "scorecard_rows": [],
+   "residual_of": "zone: Interaction pair: zone line or warp crossed with the main menu, item list and a submenu open (menu stack, focus and HUD after arrival)",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

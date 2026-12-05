@@ -882,14 +882,16 @@
    "owner_bead": "kuluu-next-f6s0.72.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: dialogue event (Shamonde, !cs 1 in zone 231): chat entry, log keys, menu key and Escape are consumed in both and Escape does not cancel (matched). Unpaired and reachable: the chat line open before the event starts, the non-dialogue cutscene stage, and an event with a menu choice (the sampled event reached its dialogue in about 12 s).",
    "basis": "Event chat rows cover log layout and operator lines, not chat entry or log controls during the event.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.5 on one fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "chat: Interaction pair: chat entry, log scroll, menu key and Escape during a dialogue event (inputs consumed, no cancel)"
+   ],
    "related_rows": [
     "chat: Chat log wrap, indent and line count during events"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"

@@ -1,0 +1,196 @@
+{
+ "title": "Interaction pairs paired observations (fixture group interaction-pairs)",
+ "actor": "survey-67d9-p12",
+ "date": "2026-12-05",
+ "runsheet": "docs/interaction-pairs-runsheet-20261205.md",
+ "label": "synthetic provider (not LSB-produced behaviour) where GM commands staged state (!hp 0, !raise, !cs, setHP(0), !gotoname, !pos, !zone, setPos)",
+ "identity": {
+  "host": "JonathaMini8044.lan (load 11 on 8 CPUs during the run; every timing here is indicative)",
+  "server": "ephemeral local server, slot 1 (synthetic_provider local any lock acquire, ttl 4h), client ports auth 57441, data 57440, view 57011, search 57012; released at the end ('released local-server:1', 'local server removed')",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1 baseline (xi-on-anything, baseline profile, 1280x720)",
+  "kuluu": "repo 96eea66d, debug executable target/debug/kuluu sha256 8113fa8c3d64c215..., built 2026-12-04 21:13, launched with --menu-profile baseline, --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, private HOME build/survey-67d9-p12/h-nat with graphics.json copied from the minimal-ui profile and keybinds.json {\"preset\":\"Standard\"} (see setup note)",
+  "pair": "account sv3ref1114 / sv3nat1114 copied to the private local accounts xssv3ref1114 / xssv3nat1114; characters Surveythrr (id 13, reference) and Surveythrn (id 14, Kuluu); chars-before on the slot: zone 103, pos 60.989 -2.8 -151.0, WHM not set (mjob 15 level 99). The slot database was reset on release, so no restore UPDATE was needed. The shared xi-trial server was not touched.",
+  "second_pair": "none",
+  "fixture": "WHM 99 via !changejob/!setplayerlevel, spells 1,2,3,4,28 added, Onion Sword and Leather Bandana added, start pose !pos 147 -49.7 116 100 (West Ronfaure)",
+  "driver": "scripts/pair_drive.py classes (Pair, Reference, Kuluu) from a scratch driver under build/survey-67d9-p12/ (lib.py, g2.py, g3.py, g7.py), a persistent agent-socket collector for Kuluu events (self_cast_started/progress/ended, chat_line, action_started, death_menu_updated, shop_closed, cutscene_*) and the reference control chat/state polls (0.2 s). Scratch files, frames and result JSON stay under build/survey-67d9-p12/ (not in git)."
+ },
+ "setup_notes": [
+  "Kuluu launches with the Compact 2 keyboard when its HOME holds no keybinds.json (Preset::FIRST_RUN), so numpad8/numpad4/NumpadSubtract do nothing and w and - work. Seeded keybinds.json Standard; filed kuluu-next-ga8y and commented on kuluu-next-lg9.18.8.",
+  "!pos always changes zone (a same-zone !pos reloads West Ronfaure and a command sent in the next ~10 s fails with 'A command error occurred'); wait 24 s after it.",
+  "The reference control state target index is a constant sentinel (3887118678) and /targetnpc picks the other PC standing on the same spot. Use control target {index: <mob id - zone base>} (446 for Funguar 17187262) then /attack <t>.",
+  "A mob cannot be engaged by both clients: the first engage claims it. G3 ran one mob per side in turn.",
+  "Kuluu's first run-client launch (graphics saved, real HOME) stalled at 'bootstrap completed without a self position seed'; a relaunch 45 s later worked. A /ma menu path entered Trust by mistake once (Excenmille summoned; /refa all removed it).",
+  "The reference ignored /shutdown (socket closed, process stayed): forced exit with reference_stop.py stop --pid 48159 --port 54341 (SIGTERM after the wait). The slot database was then removed by lock release. Kuluu exited on /shutdown.",
+  "Both clients showed a clear gauge time of about 2.5 s for Cure IV (Kuluu self_cast_started total_ms 2500); the sheet asked for 3 s or more, which no learned spell gives. The reference cast start came 4 to 5 s after the send on this loaded host."
+ ],
+ "blocks": {
+  "G1": {
+   "bead": "kuluu-next-f6s0.72.1",
+   "gap": "combat: Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
+   "trials": [
+    {
+     "id": "A main menu",
+     "result": "matched",
+     "detail": "Both open the main menu 0.3 s into the gauge (reference menu menuwind, Kuluu input_mode menu). Casting Time gauge stays on screen at 37% (reference) and 31% (Kuluu) at 0.9 s, the cast completes (reference mp 991 to 903 at 2.9 s, Kuluu self_cast_ended interrupted false, 'casts Cure IV.' and 'recovers 0 HP.'), and the menu stays open. Frames g1-A-*-menu.",
+     "n": "1 per side"
+    },
+    {
+     "id": "B Magic list",
+     "result": "matched",
+     "detail": "Both open Magic and a spell list while the gauge runs (reference menu mgcmenu then magic, Kuluu list rows with icons); the cast completes and the list stays open. Kuluu navigated one row deeper than the reference because its Magic category cursor resets to White Magic while the reference remembers Black Magic. Frames g1-B-*-list, -second.",
+     "n": "1 per side"
+    },
+    {
+     "id": "C cast from the Magic list",
+     "result": "matched",
+     "detail": "Selecting Cure IV from the White Magic list starts the gauge and the menu steps back to the Magic Spells category menu with White Magic highlighted and the Casting Time gauge at 21%, in both clients; the cast completes. Premise difference: the reference had a target (Surveythrr) and cast at once; Kuluu had none and showed 'Select target of spell.' (input_mode sub_target) until Enter. Frames g1-C-*.",
+     "n": "1 per side"
+    },
+    {
+     "id": "control (no menu)",
+     "result": "recorded",
+     "detail": "Kuluu gauge 2.5 s plus 0.2 s to the 'casts' line; reference cast start to 'casts' about 3 s (an 8.4 s outlier appeared once under load)."
+    }
+   ],
+   "unpaired": "3-repeat timing distribution, second-spell selection from the list while casting (moved to the G2 T5 branch)."
+  },
+  "G2": {
+   "bead": "kuluu-next-f6s0.72.2",
+   "gap": "combat: Interaction pair: turning in place or using a command during Casting Time (interrupt line, gauge teardown and recast)",
+   "trials": [
+    {
+     "id": "T1 numpad4 0.3 s",
+     "result": "different",
+     "reason_class": "needs-fix",
+     "bead": "kuluu-next-f6s0.72.10",
+     "detail": "Reference: \"Surveythrr's casting is interrupted.\"; character moved 146.88/117.71 from 147/116 and heading -1.68 rad. Kuluu: cast completed, position unchanged, heading changed (turn in place). Reference run twice (once with a stale menu open, once clean) with the same result."
+    },
+    {
+     "id": "T2 numpad8 0.5 s (control)",
+     "result": "matched",
+     "detail": "Both interrupt: reference line \"Surveythrr's casting is interrupted.\", Kuluu self_cast_ended interrupted true 0.6 s after the start and the line 2.8 s later; both moved about 2.8 yalms. Recast delay after the interrupt was not measured."
+    },
+    {
+     "id": "T3 /check <me>",
+     "result": "matched",
+     "detail": "Both print '<name> examines you.', open the check window (reference menu inspect, Kuluu input_mode check) and the cast completes."
+    },
+    {
+     "id": "T4 /ja \"Divine Seal\" <me>",
+     "result": "different",
+     "reason_class": "needs-fix",
+     "bead": "kuluu-next-f6s0.72.9",
+     "detail": "Reference prints 'Unable to use job ability.' at once; Kuluu prints 'You must wait longer to perform that action.'. The cast completes in both. Idle control: /ja Divine Seal works on both."
+    },
+    {
+     "id": "T5 second /ma during the cast",
+     "result": "unverified",
+     "detail": "Kuluu prints 'Unable to cast spells at this time.'. The reference printed no line in three runs, although an earlier manual run (Cure then Cure III) printed that line; the runs after Divine Seal also show the effect. Not scored."
+    }
+   ],
+   "unpaired": "T5 and the recast delay after an interrupt."
+  },
+  "G3": {
+   "bead": "kuluu-next-f6s0.72.3",
+   "gap": "targeting: Interaction pair: engaged target dies while the command menu or a spell target prompt is open (menu closure, cursor, lock and disengage)",
+   "trials": [
+    {
+     "id": "A engaged command menu",
+     "result": "matched",
+     "detail": "One held Forest Funguar per side (17187262 at 2.4 yalms, NO_MOVE/NO_DESPAWN hold). Engaged command menu open with the same rows (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check). !exec ...setHP(0): reference menu closes and status 1 to 0 about 1.7 s after the command line; Kuluu input_mode menu to world 1.9 s after, target cleared, lock released (lock_on false), reactor idle; both print 'The Forest Funguar falls to the ground.'. Kuluu's lock-on camera sat close behind the head in the frame (not scored here)."
+    },
+    {
+     "id": "B spell target prompt, C Switch Target",
+     "result": "not run",
+     "detail": "B: the reference menu cursor wrapped to Check (blind navigation) and with a target set the reference casts at once, so a prompt needs a different premise. C needs a second mob. Both need cursor readback (kuluu-next-k8se)."
+    }
+   ]
+  },
+  "G7": {
+   "bead": "kuluu-next-f6s0.72.7",
+   "gap": "combat: Interaction pair: K.O. with the main menu, equipment or item list open, or a window pending (menu closure and rows allowed while K.O.)",
+   "trials": [
+    {
+     "id": "T1 main menu",
+     "result": "matched",
+     "detail": "!hp 0 with the main menu open: reference menu menuwind to dead (status 3) about 1.1 s after the send, Kuluu menu to world about 1.7 s; K.O. window 'Time Left: 59:58 / Back to Home Point' with help 'Wait for someone to revive you within the time limit, or give up and return to your current home point.' in both. Menu key while K.O. ignored in both (reference menu stays dead, Kuluu world). !raise from a K.O. reference is refused by the client ('You cannot use that command while unconscious.'); !raise and !raise Surveythrr sent from the Kuluu agent raised both: both show 'Allow yourself to be revived?' Yes/No with help 'Accept revival.'; Yes gives hp 169 of 339, mp 247 and the weakness icon in both. Pose after raise not compared (camera differs)."
+    },
+    {
+     "id": "T2 equipment, T3 item list, T4 pending window",
+     "result": "not run",
+     "detail": "Menu depth needs cursor readback (kuluu-next-k8se); the pending window needs a second pair (kuluu-next-ra5h)."
+    }
+   ]
+  },
+  "G4": {
+   "bead": "kuluu-next-f6s0.72.4",
+   "gap": "zone: Interaction pair: zone line or warp crossed with the main menu, item list and a submenu open (menu stack, focus and HUD after arrival)",
+   "trials": [
+    {
+     "id": "warp with main menu and one submenu",
+     "result": "matched",
+     "detail": "Both clients had the main menu and a submenu open (reference mgcmenu, Kuluu input_mode menu). !zone 230: both menus closed about 2 s after the command, arrival in Southern San d'Oria (zone 230), input mode world, HUD (party box, compass, log) back in both frames."
+    },
+    {
+     "id": "item list three deep, return !pos, zone line",
+     "result": "not run",
+     "detail": "Item list and the three-deep stack need cursor readback (kuluu-next-k8se). The zone line branch is a residual gap (kuluu-next-f6s0.72.4.1)."
+    }
+   ]
+  },
+  "G8": {
+   "bead": "kuluu-next-f6s0.72.8",
+   "gap": "vendor: Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return)",
+   "trials": [
+    {
+     "id": "shop range loss",
+     "result": "matched",
+     "detail": "Arlenne (17723446, Northern San d'Oria, zone 231, found by !gotoname after !zone 231) opened with a talk (reference target index 54 then Enter, menu shopmain; Kuluu agent talk, input_mode shop; 'Welcome to the Royal Armory!', Buy/Sell menu). !exec player:setPos 12 yalms away: both close the window within about 0.6 to 0.8 s (reference menu to empty, Kuluu shop_closed event) with no line; input mode world."
+    },
+    {
+     "id": "shop attacked",
+     "result": "not run",
+     "detail": "mob_spawn_points has no rows in zones 230 and 231 (kuluu-next-1xu0)."
+    },
+    {
+     "id": "player trade attacked",
+     "result": "not run",
+     "detail": "needs a second pair (kuluu-next-ra5h); residual gap kuluu-next-f6s0.72.8.1."
+    }
+   ]
+  },
+  "G5": {
+   "bead": "kuluu-next-f6s0.72.5",
+   "gap": "chat: Interaction pair: chat entry, sent line, log scroll and menu keys during a playable event (inputs consumed and cancel binding)",
+   "trials": [
+    {
+     "id": "dialogue event (!cs 1 in Northern San d'Oria)",
+     "result": "matched",
+     "detail": "The event is a Shamonde dialogue (Rites of Succession) with a pending page (reference menu rem4li2, Kuluu input_mode dialog; event_id 917505). During it '/', typed 'hello', Enter, PageUp, PageDown, the menu key and Escape change nothing the player can see: no chat line opens (reference chat_input stays empty, Kuluu stays in dialog), 'hello' never reaches the log, the menu does not open, Escape does not cancel. About 25 Enter presses end the event in both."
+    },
+    {
+     "id": "chat line open before the event, cutscene motion stage, event with a menu choice",
+     "result": "not run",
+     "detail": "The sampled event reached its dialogue within about 12 s, so inputs were sent in the dialogue stage only. Stays in the parent state."
+    }
+   ]
+  }
+ },
+ "beads_created": {
+  "kuluu-next-f6s0.72.9": "needs-fix /ja refusal line",
+  "kuluu-next-f6s0.72.10": "needs-fix numpad4 turn",
+  "kuluu-next-k8se": "harness menu readback",
+  "kuluu-next-ga8y": "harness keyboard seeding",
+  "kuluu-next-ra5h": "fixture second pair",
+  "kuluu-next-1xu0": "fixture city mob",
+  "kuluu-next-f6s0.72.4.1": "residual zone line",
+  "kuluu-next-f6s0.72.7.1": "residual K.O. pending window",
+  "kuluu-next-f6s0.72.8.1": "residual player trade attacked"
+ },
+ "cleanup": {
+  "clients": "Kuluu /shutdown (exit confirmed); reference forced exit by reference_stop.py (SIGTERM, recorded above)",
+  "server": "local slot 1 released, host JonathaMini8044",
+  "leases": "pair sv3ref1114/sv3nat1114, reference-port 54341 released; host reservation released"
+ }
+}
