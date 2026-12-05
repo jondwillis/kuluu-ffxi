@@ -32,3 +32,21 @@ fn gustaberg_river_seed_is_floorless() {
     eprintln!("resolution {resolution:?}");
     assert_eq!(resolution, SeedResolution::Floorless);
 }
+
+/// `!pos 180 255 1.9 106` places the seed over a column with no collision surface at all.
+/// The reference holds that height and refuses a 2 s walk there too, so the Kuluu travel
+/// hold must cover `Unresolved` as well as `Floorless`.
+#[test]
+fn gustaberg_empty_column_seed_is_unresolved() {
+    let Some(geom) = collision() else {
+        return;
+    };
+    let [x, y, z] = [180.0f32, 1.9, 255.0];
+    assert!(geom
+        .ground_raycast_all(bevy::math::Vec2::new(x, -y))
+        .is_empty());
+    assert_eq!(
+        geom.ground_seed_resolution(x, y, z),
+        SeedResolution::Unresolved
+    );
+}
