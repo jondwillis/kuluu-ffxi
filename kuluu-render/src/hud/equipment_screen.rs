@@ -90,7 +90,7 @@ const STORAGE_ROWS: usize = super::list_view::LIST_ROWS;
 const STATUS_WIDTH: f32 = 114.0;
 const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 190.0;
-use crate::hud::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
+use crate::hud::item_grid::{spawn_item_cell_sized, spawn_stack_count, CellOverlay, CellSize};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum EquipRole {
@@ -103,6 +103,8 @@ pub(super) enum EquipRole {
     StatusCombat,
     Resistance(usize),
     CellLabel(EquipmentIndex),
+    CellCount(EquipmentIndex),
+    StorageCount(usize),
     DetailName,
     DetailRow(usize),
     StorageTitle,
@@ -215,6 +217,7 @@ struct StorageItem {
     label: String,
     item_no: u16,
     reference: kuluu_snapshot::EquippedRef,
+    count: Option<String>,
 }
 
 fn screen_state(mode: &InputMode) -> ScreenState {
@@ -483,7 +486,19 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                             ..default()
                                                         },
                                                         ImageNode::new(placeholder.clone()),
-                                                    ));
+                                                    ))
+                                                    .with_children(|icon| {
+                                                        spawn_stack_count(
+                                                            icon,
+                                                            (
+                                                                EquipText(
+                                                                    EquipRole::StorageCount(i),
+                                                                ),
+                                                                super::item_grid::CompactStackCount,
+                                                            ),
+                                                            super::list_view::compact_count_node(),
+                                                        );
+                                                    });
                                                 });
                                             row.spawn(super::list_view::row_label_clip())
                                                 .with_children(|label| {
@@ -753,6 +768,19 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: H
         CellSize {
             frame: 32.0,
             icon: 32.0,
+        },
+        |cell| {
+            spawn_stack_count(
+                cell,
+                EquipText(EquipRole::CellCount(slot)),
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::Percent(3.0),
+                    bottom: Val::ZERO,
+                    display: Display::None,
+                    ..default()
+                },
+            );
         },
     );
 }
@@ -1217,6 +1245,16 @@ fn role_value(
             };
             (slot.abbr().to_string(), color, !has_item)
         }
+        EquipRole::CellCount(slot) => {
+            let count = equipped_count(snap, slot);
+            (count.clone().unwrap_or_default(), theme::TEXT, count.is_some())
+        }
+        EquipRole::StorageCount(i) => {
+            let count = storage_rows
+                .get(storage_start + i)
+                .and_then(|row| row.count.clone());
+            (count.clone().unwrap_or_default(), theme::TEXT, count.is_some())
+        }
         EquipRole::DetailName => (detail_name.to_string(), theme::TITLE, true),
         EquipRole::DetailRow(i) => match detail_rows.get(i) {
             Some(line) => (line.clone(), theme::TEXT, true),
@@ -1247,6 +1285,17 @@ fn role_value(
     }
 }
 
+/// Stack count of the item in an equipment slot, from the bag slot it came from.
+fn equipped_count(snap: &kuluu_snapshot::SceneSnapshot, slot: EquipmentIndex) -> Option<String> {
+    let reference = snap.equipped_refs.get(slot as usize).copied().flatten()?;
+    let item = snap
+        .container(reference.container)?
+        .items
+        .iter()
+        .find(|it| it.index == reference.container_index)?;
+    super::item_screen::stack_count_label(item.item_no, item.quantity)
+}
+
 fn equipment_storage_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     dynamic: &crate::hud::menu::DynamicMenu,
@@ -1265,7 +1314,12 @@ fn equipment_storage_rows(
         .filter_map(|row| {
             let item_no = row.action.item_no()?;
             let (container, container_index) = row.action.item_slot()?;
+            let count = snap
+                .container(container)
+                .and_then(|bag| bag.items.iter().find(|it| it.index == container_index))
+                .and_then(|it| super::item_screen::stack_count_label(item_no, it.quantity));
             Some(StorageItem {
+                count,
                 label: ffxi_vocab::item_names::lookup(item_no)
                     .unwrap_or(&row.label)
                     .to_string(),
@@ -1297,6 +1351,7 @@ mod tests {
         let rows = [
             StorageItem {
                 label: "Onion Sword".into(),
+                count: None,
                 item_no: 16534,
                 reference: EquippedRef {
                     container: 0,
@@ -1305,6 +1360,7 @@ mod tests {
             },
             StorageItem {
                 label: "Onion Sword".into(),
+                count: None,
                 item_no: 16534,
                 reference: EquippedRef {
                     container: 8,
@@ -1595,6 +1651,56 @@ mod tests {
                 .unwrap()
                 .display,
             Display::None
+        );
+    }
+
+    #[test]
+    fn ammo_slot_and_list_rows_show_stack_counts() {
+        use crate::hud::menu::DynamicMenu;
+        use kuluu_snapshot::{ContainerView, EquippedRef, InventoryItem};
+        let stackable = (1..u16::MAX)
+            .find(|&id| {
+                ffxi_vocab::equip_info::lookup(id).is_some()
+                    && ffxi_vocab::item_names::lookup(id).is_some()
+                    && ffxi_vocab::item_flags::stack_size(id) > 1
+            })
+            .expect("a stackable equipment item");
+        let item = |index, item_no, quantity| InventoryItem {
+            container: 0,
+            index,
+            item_no,
+            quantity,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        };
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            containers: vec![ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![item(1, stackable, 96)],
+            }],
+            ..default()
+        };
+        snap.equipped_refs[EquipmentIndex::Ammo as usize] = Some(EquippedRef {
+            container: 0,
+            container_index: 1,
+        });
+        assert_eq!(
+            equipped_count(&snap, EquipmentIndex::Ammo).as_deref(),
+            Some("96")
+        );
+        assert_eq!(equipped_count(&snap, EquipmentIndex::Main), None);
+        let rows = equipment_storage_rows(&snap, &DynamicMenu::default(), false, 0, None);
+        assert_eq!(rows[0].count.as_deref(), Some("96"));
+        snap.containers[0].items[0].quantity = 95;
+        assert_eq!(
+            equipped_count(&snap, EquipmentIndex::Ammo).as_deref(),
+            Some("95")
         );
     }
 
