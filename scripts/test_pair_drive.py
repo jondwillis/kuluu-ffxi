@@ -368,6 +368,20 @@ class CaptureTest(Base):
     def capture(self, **kw):
         return self.pair.capture(os.path.join(self.tmp, "cap"), "a1", **kw)
 
+    def test_reference_capture_path_is_absolute_scratch_not_output_dir(self):
+        before = len(self.ref.seen)
+        cwd = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            self.assertTrue(self.pair.capture("rel_out", "r1")["ok"])
+        finally:
+            os.chdir(cwd)
+        sent = [m["args"]["path"] for m in self.ref.seen[before:] if m["cmd"] == "capture"]
+        self.assertEqual(len(sent), 1)
+        self.assertTrue(os.path.isabs(sent[0]), sent[0])
+        self.assertNotIn("rel_out", sent[0])
+        self.assertFalse(os.path.exists(sent[0]), "scratch frame file is removed")
+
     def test_fresh_pair_is_ok(self):
         report = self.capture()
         self.assertTrue(report["ok"], report)

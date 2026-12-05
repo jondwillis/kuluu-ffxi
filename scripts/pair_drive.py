@@ -53,6 +53,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import socket
 import struct
 import subprocess
@@ -396,6 +397,15 @@ def find_xi_mcp():
     raise DriveError("reference tools/xi_mcp.py not found; set XI_REFERENCE_ROOT to the reference checkout")
 
 
+def reference_capture_path():
+    """An absolute, process-unique scratch path for the reference's frame file.
+
+    The reference process writes the file from its own working directory, so a relative or
+    output-directory path made its capture fail. The MCP screenshot tool uses TMPDIR the same way.
+    """
+    return Path(os.environ.get("TMPDIR") or "/tmp").resolve() / f"pair_drive_ref_{os.getpid()}.xif"
+
+
 def xif_to_png(xif_path, png_path):
     png = find_xi_mcp().frame_png(str(xif_path), 0)[0]
     Path(png_path).write_bytes(png)
@@ -487,10 +497,13 @@ class Reference:
             raise DriveError(f"reference {mode} push: {err}")
 
     def screenshot(self, png_path, keep_raw=False):
-        raw = Path(str(png_path) + ".xif")
+        raw = reference_capture_path()
         self.call("capture", {"path": str(raw)})
-        xif_to_png(raw, png_path)
-        if not keep_raw:
+        try:
+            xif_to_png(raw, png_path)
+        finally:
+            if keep_raw:
+                shutil.copyfile(raw, str(png_path) + ".xif")
             raw.unlink(missing_ok=True)
         return png_path
 
