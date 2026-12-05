@@ -198,6 +198,29 @@ pub struct CliStatus {
     /// Superior equipment level.
     pub su_lv: u8,
     pub ilvl: u8,
+    /// Master level block. Zero when the body ends before it.
+    pub mastery: MasteryStatus,
+}
+
+/// The master level block of s2c 0x061: mastery job, master level, flags,
+/// exemplar points and the points to the next master level.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MasteryStatus {
+    pub job_no: u8,
+    pub level: u8,
+    /// Bit 0: master levels unlocked. Bit 1: highlight the exemplar bar.
+    pub flags: u8,
+    pub exemplar_points: u32,
+    pub exemplar_next: u32,
+}
+
+impl MasteryStatus {
+    pub const FLAG_UNLOCKED: u8 = 1;
+    pub const FLAG_HIGHLIGHT: u8 = 2;
+
+    pub fn unlocked(self) -> bool {
+        self.flags & Self::FLAG_UNLOCKED != 0
+    }
 }
 
 impl CliStatus {
@@ -220,6 +243,13 @@ impl CliStatus {
     const SU_LV_OFFSET: usize = 78;
     const ILVL_OFFSET: usize = 81;
     const NEEDED: usize = Self::ILVL_OFFSET + 1;
+    // Body offsets, 4 below the packet offsets 100, 101, 102, 104 and 108.
+    const MASTERY_JOB_OFFSET: usize = 96;
+    const MASTERY_LEVEL_OFFSET: usize = 97;
+    const MASTERY_FLAGS_OFFSET: usize = 98;
+    const EXEMPLAR_POINTS_OFFSET: usize = 100;
+    const EXEMPLAR_NEXT_OFFSET: usize = 104;
+    const MASTERY_END: usize = Self::EXEMPLAR_NEXT_OFFSET + 4;
 
     /// STR, DEX, VIT, AGI, INT, MND, CHR.
     pub const BP_COUNT: usize = 7;
@@ -243,6 +273,17 @@ impl CliStatus {
         for (i, e) in def_elem.iter_mut().enumerate() {
             *e = rdi16(Self::DEF_ELEM_OFFSET + i * 2);
         }
+        let mastery = if body.len() >= Self::MASTERY_END {
+            MasteryStatus {
+                job_no: body[Self::MASTERY_JOB_OFFSET],
+                level: body[Self::MASTERY_LEVEL_OFFSET],
+                flags: body[Self::MASTERY_FLAGS_OFFSET],
+                exemplar_points: rd32(Self::EXEMPLAR_POINTS_OFFSET),
+                exemplar_next: rd32(Self::EXEMPLAR_NEXT_OFFSET),
+            }
+        } else {
+            MasteryStatus::default()
+        };
         Ok(Self {
             hp_max: rd32(Self::HP_MAX_OFFSET),
             mp_max: rd32(Self::MP_MAX_OFFSET),
@@ -261,6 +302,7 @@ impl CliStatus {
             nation: body[Self::NATION_OFFSET],
             su_lv: body[Self::SU_LV_OFFSET],
             ilvl: body[Self::ILVL_OFFSET],
+            mastery,
         })
     }
 }
@@ -519,6 +561,24 @@ mod cli_status_tests {
             CliStatus::decode(&buf[..80]).is_err(),
             "truncation rejected"
         );
+        assert_eq!(cs.mastery, MasteryStatus::default(), "short body has none");
+    }
+
+    /// Synthetic fixture master-level-unlocked-0x061: packet offsets 100-108.
+    #[test]
+    fn clistatus_reads_the_master_level_block() {
+        let mut buf = vec![0u8; 112];
+        buf[96] = 1;
+        buf[97] = 10;
+        buf[98] = 1;
+        buf[100..104].copy_from_slice(&1234u32.to_le_bytes());
+        buf[104..108].copy_from_slice(&5000u32.to_le_bytes());
+        let m = CliStatus::decode(&buf).unwrap().mastery;
+        assert_eq!((m.job_no, m.level), (1, 10));
+        assert!(m.unlocked());
+        assert_eq!((m.exemplar_points, m.exemplar_next), (1234, 5000));
+        buf[98] = 2;
+        assert!(!CliStatus::decode(&buf).unwrap().mastery.unlocked());
     }
 }
 

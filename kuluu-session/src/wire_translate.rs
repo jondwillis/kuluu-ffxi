@@ -383,6 +383,11 @@ fn char_stats_to_wire(c: crate::state::CharStatsRaw) -> wire::CharStats {
         su_level: c.su_level,
         nation: c.nation,
         rank: c.rank,
+        mastery_job: c.mastery_job,
+        master_level: c.master_level,
+        mastery_flags: c.mastery_flags,
+        exemplar_points: c.exemplar_points,
+        exemplar_next: c.exemplar_next,
     }
 }
 

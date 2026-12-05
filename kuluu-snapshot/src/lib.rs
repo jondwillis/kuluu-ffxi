@@ -190,7 +190,8 @@ pub use self_chat::*;
 // v105: ChatChannel::Linkshell2 separates the second linkshell from the first.
 // v106: ChatChannel::AssistJ and AssistE carry the Assist channel lines.
 // v107: SceneSnapshot.roe_active_log - the Records of Eminence log (s2c 0x111).
-pub const PROTOCOL_VERSION: u32 = 107;
+// v108: CharStats carries the master level block of s2c 0x061.
+pub const PROTOCOL_VERSION: u32 = 108;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2046,6 +2047,29 @@ pub struct CharStats {
     /// Rank in the home nation.
     #[serde(default)]
     pub rank: u16,
+    /// Master level block of s2c 0x061: mastery job, master level and flags
+    /// (bit 0 unlocked, bit 1 highlight).
+    #[serde(default)]
+    pub mastery_job: u8,
+    #[serde(default)]
+    pub master_level: u8,
+    #[serde(default)]
+    pub mastery_flags: u8,
+    /// Exemplar points and the points to the next master level.
+    #[serde(default)]
+    pub exemplar_points: u32,
+    #[serde(default)]
+    pub exemplar_next: u32,
+}
+
+impl CharStats {
+    pub const MASTERY_UNLOCKED: u8 = 1;
+    pub const MASTERY_HIGHLIGHT: u8 = 2;
+
+    /// Master levels are unlocked (flag bit 0).
+    pub fn master_levels_unlocked(&self) -> bool {
+        self.mastery_flags & Self::MASTERY_UNLOCKED != 0
+    }
 }
 
 /// Mirror of `kuluu`'s browsed-bazaar model (s2c 0x105 rows keyed by the
@@ -3759,7 +3783,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 107;
+        const VERSION: u32 = 108;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

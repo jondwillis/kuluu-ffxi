@@ -26,6 +26,12 @@ pub const TRUST_ASCENSION_HELP: u16 = 1099;
 /// Help-table entry of the Alter Ego Points row on game 30261006_0.
 pub const ALTER_EGO_POINTS_HELP: u16 = 1096;
 
+/// Entries of the menu label table (`MENU_LABEL_FILE_ID`) that name the
+/// master level lines of the Status panel.
+pub const MASTER_LEVEL_LABEL: u16 = 515;
+pub const EXEMPLAR_POINTS_LABEL: u16 = 516;
+pub const NEXT_MASTER_LEVEL_LABEL: u16 = 517;
+
 /// Which name the install gives the Status list's last row.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum AlterEgoRow {
@@ -69,6 +75,8 @@ pub struct StatusText {
     pub labels: MenuTextTable,
     pub help: MenuTextTable,
     pub jobs: MenuTextTable,
+    /// The menu label table, which holds the master level line labels.
+    pub menu: MenuTextTable,
 }
 
 impl StatusText {
@@ -83,6 +91,20 @@ impl StatusText {
                 .filter(|name| !name.is_empty())
                 .unwrap_or(fallback),
         )
+    }
+
+    /// A master level line label, with the October text when the table is
+    /// unavailable.
+    pub fn master_label(&self, index: u16) -> &str {
+        let fallback = match index {
+            MASTER_LEVEL_LABEL => "M. Level",
+            EXEMPLAR_POINTS_LABEL => "Exemplar Points",
+            _ => "Next M. Level",
+        };
+        self.menu
+            .get(index)
+            .filter(|label| !label.is_empty())
+            .unwrap_or(fallback)
     }
 
     pub fn alter_ego_row(&self) -> AlterEgoRow {
@@ -181,6 +203,7 @@ fn load_status_text(
             ),
             help: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
             jobs: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::JOB_NAME_FILE_ID),
+            menu: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_LABEL_FILE_ID),
         },
         None => StatusText::default(),
     };
@@ -278,7 +301,11 @@ mod tests {
                 ),
                 help: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
                 jobs: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::JOB_NAME_FILE_ID),
+                menu: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::MENU_LABEL_FILE_ID),
             };
+            assert_eq!(text.master_label(MASTER_LEVEL_LABEL), "M. Level", "{game}");
+            assert_eq!(text.master_label(EXEMPLAR_POINTS_LABEL), "Exemplar Points", "{game}");
+            assert_eq!(text.master_label(NEXT_MASTER_LEVEL_LABEL), "Next M. Level", "{game}");
             assert_eq!(text.job_name(3), Some("White Mage"), "{game}");
             assert_eq!(text.job_name(18), Some("Puppetmaster"), "{game}");
             assert_eq!(text.job_name(23), None, "{game}: no job past Rune Fencer");

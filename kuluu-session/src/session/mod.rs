@@ -2315,6 +2315,11 @@ fn handle_sub_packet(
                         su_level: cs.su_lv,
                         nation: cs.nation,
                         rank: cs.rank,
+                        mastery_job: cs.mastery.job_no,
+                        master_level: cs.mastery.level,
+                        mastery_flags: cs.mastery.flags,
+                        exemplar_points: cs.mastery.exemplar_points,
+                        exemplar_next: cs.mastery.exemplar_next,
                     },
                 });
             }
