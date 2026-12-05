@@ -1,0 +1,18 @@
+{
+ "trial": "impl-lamp-w31",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-fk50.98"],
+ "builds": {"kuluu": "detached worktree of origin/kuluu-main 14fe0285 (contains 8270ef0c), debug, native-window", "reference": "run-reference.py baseline profile, --skip-agreement, build/reference-november", "game": "30261102_0"},
+ "server": "local lock-server slot 2 (synthetic provider, not LSB-produced behaviour); accounts xssv3ref1114 / xssv3nat1114, characters Surveythrr / Surveythrn; Vana'diel night 21:57-00:03 on both clients",
+ "check_1_lamp_timing": {
+  "status": "unverified",
+  "observation": "Reference did not light the lamp in this setup, so there is no glow rise or fade to time. From setPos(-112,-1.2,-171.1,128,245), setAnimation(9) then setAnimation(8) on 17780881 (server getAnimation read back 8): the arched tower window ahead shows no change in reference or Kuluu (mean RGB of the window crop 51.1/47.8/53.6 -> 50.8/47.8/53.3 reference, 52.6/49.6/55.6 -> 52.3/49.4/55.3 Kuluu; 9.0 s burst, reference 35.9 fps, Kuluu keydrive leg 12.3 fps). The same came out for post 17780892 (_l11) from setPos(-8.76,0,9.6,183,245), reference and Kuluu both dark with 9 then 8, 5 s wait. The reference received s2c 0x00E for 17780892 with animation byte 9 then 8 (reference_packet_tap), so delivery is not the cause. Arrival with server animation 8 (zone reload) was also dark in the reference. Contradicts the lit reference frames of survey-e1c4-ya and the Kuluu lit frames of survey-131d-w93 (xi-survey lock server). Open cause: server image or fixture difference of the local slot, lamp visibility condition, or reference setting. Not scored.",
+  "frames": "build/impl-lamp-w31/b8, build/impl-lamp-w31/t (scratch, not committed)"
+ },
+ "check_2_zone_107_stga": {
+  "status": "unverified",
+  "observation": "South Gustaberg npcs.yaml in the pinned LSB data has no door-type NPC (the only door_id entries are two ship looks, ids 17216175 and 17216176). No server entity can drive the stga FourCC, so neither the reference nor Kuluu can be asked about prop (evst/eved) versus swinging door without a synthetic injected 0x00E door look. Static zone-DAT classification only.",
+  "next": "inject a synthetic door-look entity for stga in zone 107 (or use a zone with a door-type NPC among the reclassified list: 143, 233, 289, 315, 344, 351) and compare"
+ },
+ "cleanup": "reference stopped via reference_stop.py (pid 55003 exited); Kuluu /shutdown (pid 55005 exited); local slot 2 released; reservation released"
+}
