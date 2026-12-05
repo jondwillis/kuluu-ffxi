@@ -447,3 +447,23 @@ Each gap has a `static_triage_2026_12_01` triage key. The classes are the same a
 - The map server image can crash in a mob roam tick (`RoamRegion::contains`). Compose restarts it; connected clients then time out (FFXI-4001).
 - On this slow emulated server, Kuluu's single 0x00A can arrive before the map server creates the pending session. Relaunch Kuluu if login fails.
 - The npcs.yaml height for Smithy Moogle (0.2) is below the floor the client uses (2.0). Stage characters at the client floor height.
+
+## Aggressive mob in a city zone (`synaggro-mob-231`, kuluu-next-1xu0)
+
+`mob_spawn_points` has no rows in zones 230 and 231, so `!spawnmob` has nothing to spawn there.
+This lock-server-only fixture seeds one group and one spawn point, and the command `!synaggro` inserts a dynamic Goblin Thug beside the player.
+Static only: no server run yet. Verify `setAggressive`, `addEnmity` and `DespawnMob` on the first lock run.
+
+Seed on the private database only, before the map restart (the command file loads at map start):
+
+```sql
+INSERT INTO mob_groups (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance)
+  SELECT 9231,poolid,231,'Goblin_Thug',0,0,0,0,0,0 FROM mob_pools WHERE name='Goblin_Thug' LIMIT 1;
+INSERT INTO mob_spawn_points (mobid,spawnslotid,mobname,polutils_name,groupid,minLevel,maxLevel,pos_x,pos_y,pos_z,pos_rot)
+  VALUES (17727400,0,'Goblin_Thug','Goblin Thug',9231,1,1,-182.0,1.7,203.9,0);
+```
+
+Check `SELECT COUNT(*) FROM mob_groups WHERE groupid=9231` returns 1. If it returns 0, no pool is named Goblin_Thug: pick an aggressive pool (`mob_pools.aggro=1`).
+
+Recipe: `!zone 231`, `!pos -188 1.7 198 231` twice, `!synaggro` (held, passive), open the shop on Arlenne (17723446), then `!synaggro release`.
+Cleanup: `!synaggro off`, then `local N lock release`. The release restores the database baseline and removes both seeded rows.

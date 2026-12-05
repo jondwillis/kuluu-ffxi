@@ -6632,6 +6632,49 @@
       ]
     },
     {
+        "id": "synaggro-mob-231",
+        "kind": "command-overlay",
+        "lock_server_only": true,
+        "census_gaps": [
+            "Shop attacked branch: an aggressive mob attacks the player in a city zone with a shop window open"
+        ],
+        "owner_bead": "kuluu-next-1xu0",
+        "zone": {
+            "id": 231,
+            "name": "Northern San d'Oria"
+        },
+        "overlay": {
+            "file": "fixtures/synaggro-mob-231/synaggro.lua",
+            "mount": "/server/scripts/commands/synaggro.lua"
+        },
+        "commands": [
+            "!zone 231 then !pos -188 1.7 198 231 (5.9 yalms south of Arlenne, 17723446), a second !pos, then !synaggro",
+            "!synaggro hold    # inserts a passive dynamic Goblin Thug 6 yalms east of the GM",
+            "!synaggro release    # setAggressive(true) and addEnmity: the mob attacks",
+            "!synaggro off    # DespawnMob on every mob this command inserted"
+        ],
+        "sql": "INSERT INTO mob_groups (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance) SELECT 9231,poolid,231,'Goblin_Thug',0,0,0,0,0,0 FROM mob_pools WHERE name='Goblin_Thug' LIMIT 1; INSERT INTO mob_spawn_points (mobid,spawnslotid,mobname,polutils_name,groupid,minLevel,maxLevel,pos_x,pos_y,pos_z,pos_rot) VALUES (17727400,0,'Goblin_Thug','Goblin Thug',9231,1,1,-182.0,1.7,203.9,0)",
+        "layout_source": "Arlenne at (-188.277, 1.738, 203.855) from LSB 73e01519 data/zones/northern_san_doria/npcs.yaml. Dynamic mob parameters follow scripts/commands/fafnir.lua of the same checkout. Row ids are synthetic: groupid 9231 and mobid 17727400 lie in the zone 231 id range 17723392..17727487. Static only; no server run.",
+        "staging": {
+            "zone": 231,
+            "pos": [
+                -188.0,
+                1.7,
+                198.0,
+                0
+            ],
+            "note": "Seed the rows with `python3 scripts/synthetic_provider.py local N sql \"<sql>\"` before the map restart, open the shop on Arlenne, then run !synaggro release."
+        },
+        "limits": "LOCK SERVER ONLY. Never run it on xi-trial. The mob is a Goblin Thug (aggressive pool) at level 1, not a retail city mob. The seed SELECT inserts nothing if no mob_pools row is named Goblin_Thug; check `SELECT COUNT(*) FROM mob_groups WHERE groupid=9231`. setAggressive, addEnmity and DespawnMob are LSB Lua entity calls not exercised here; verify on the first lock run.",
+        "provenance": "synthetic provider (not LSB-produced behaviour)",
+        "cleanup": "!synaggro off, then `local N lock release`, which restores the database baseline and removes both seeded rows.",
+        "trial_commands": [
+            "python3 scripts/synthetic_provider.py stage, seed the SQL, then docker compose -p xi-survey restart map (the command file loads at map start)",
+            "!zone 231, !pos -188 1.7 198 231, a second !pos, then !synaggro",
+            "Open the shop on Arlenne, then !synaggro release; !synaggro off before the lock release"
+        ]
+    },
+    {
       "id": "greyson-talk-20082-20085",
       "kind": "event-overlay",
       "census_gaps": [

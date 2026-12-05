@@ -81,7 +81,7 @@ Put scratch files under `build/<actor>/`, never in the repository root.
 
 ## Key-drive input
 
-- The baseline keyboard is the reference Full layout (since `7ab6bc47`). Walk with `numpad8`, `numpad2`, `numpad4`, `numpad6`, not W/A/S/D.
+- The baseline keyboard is the reference Full layout (since `7ab6bc47`). `run-client.py` seeds `keybinds.json` with `{"preset":"Standard"}` in its private minimal-ui settings directory (`--keyboard none` opts out). A `--graphics-profile saved` launch uses the real HOME and gets no seeded file. Walk with `numpad8`, `numpad2`, `numpad4`, `numpad6`, not W/A/S/D.
   A character that does not move on W in a baseline trial is expected, not a regression.
 - Key names are exact. Use `-` or `NumpadSubtract` for the menu key, `Up`/`Down`/`Left`/`Right` for arrows, and `NumpadAdd` for Select active window (compact preset).
   `Minus`, `ArrowRight`, and `ArrowLeft` are not resolved. The driver drops unknown names without an error.
