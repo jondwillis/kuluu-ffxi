@@ -1,0 +1,24 @@
+{
+ "beads": ["kuluu-next-w7r7"],
+ "actor": "survey-0a90-w36",
+ "recorded": "2026-12-04",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline (--reference-root build/reference-november), game 30261102_0, control port 54580, window 1280x720",
+  "kuluu": "target/debug/kuluu sha256 cecfb080f0684aec..., repo HEAD 4e2df31c (dirty tree, unrelated ffxi-event and kuluu-session edits), default minimal-ui profile with --fps-cap 60, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 55580, window 2560x1440"
+ },
+ "method": "Repeat of survey-0a90-w28 for the Tunnel Worm (17186832, model 424) at West Ronfaure (-357, -50, 269), Vana'diel clock set with !addtime to 08:40 daytime (no dusk). Worm held 9 yalms ahead at rot-12, released with updateEnmity from the Kuluu agent. Reference capture_windows 16 s (35 fps), Kuluu capture_keydrive --burst 20 fps, window re-raised every 0.3 s. Two Stone casts occurred in the 16 s. Frames aligned on the first cast: both clients show 'The Tunnel Worm starts casting Stone.' and the worm-base column in the same frame range.",
+ "observations": {
+  "cast_start_column_at_worm": {
+   "reference": "Lime-green (hue about 72 deg, pale yellow-green) vertical light column around the worm base, no ring, plus pink motes and purple haze around the worm. Width about 5.6 percent of the window width, height about the worm stub. Visible about 1.0 s (frames about 96 to 132 at 35 fps).",
+   "kuluu": "Amber gold (hue about 50 deg) striated column with a cyan-white ring at the base, pink motes. Width about 5.6 percent of window width. Visible about 1.0 s (frames about 68 to 90 at 20 fps).",
+   "judgement": "Width and duration within tolerance. Colour hue differs by about 22 deg (lime versus gold) and Kuluu adds a cyan-white base ring that the reference lacks."
+  },
+  "target_side": "Both: thin tall light columns at the target, falling rocks, dust ring and a yellow burst. Reference columns are saturated lime; Kuluu columns are paler yellow-green.",
+  "other": "Kuluu draws a large pink swirl at camera left for the whole capture, from before the first cast (idle frames included). The reference shows none. Not tied to Stone; the source is not identified. Kuluu camera pose also differs (reference behind the character, Kuluu level view), so screen positions are not compared."
+ },
+ "decision": "Worm Stone cast column row: different, reason_class needs-fix (hue and base ring).",
+ "not_scored": {"Bat Eye cast": "Not run: no cheap daylight fixture; Beaucedine Glacier is a night zone and the time budget was spent on the Stone capture."},
+ "artifacts": "build/survey-0a90-w36/worm/{cw/ref,kd}, s_r1.jpg, s_k1.jpg, zoom.jpg (git-ignored)",
+ "cleanup": "Both clients ended with /shutdown (PIDs 12188 and 12267 exited); local slot 1 released; leases and host reservation released."
+}

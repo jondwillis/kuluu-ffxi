@@ -2781,11 +2781,11 @@
    "family": "world-render",
    "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): Stone cast effect on the player",
    "status": "different",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "bead": "kuluu-next-w7r7.3",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w36.json (dense aligned capture, daytime, local slot 1); pin 4cb22de1 baseline game 30261102_0; Kuluu sha256 cecfb080 at repo 4e2df31c; reference 35 fps, Kuluu 20 fps burst; survey-0a90-w36 2026-12-04",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "reference shows a wide bright green-yellow light column with a white ring on the player and a rock falling; Kuluu shows a thinner pale yellow column with a falling rock in the sampled frames. Frame times differ, so this needs a dense time-aligned capture before it is called needs-fix."
+   "reason_class": "needs-fix",
+   "reason": "Aligned on the first cast: width (about 5.6 percent of window) and duration (about 1.0 s) match. Reference column is lime-green (hue about 72) with no ring; Kuluu is amber gold (about 50) with a cyan-white base ring; target-side columns paler in Kuluu. Fix tracked in kuluu-next-w7r7.3."
   }
  ]
 }
