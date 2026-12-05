@@ -198,8 +198,11 @@ def config_from_raw(raw):
 
 
 def _default_pin():
+    import os
+    import pathlib
     import reference_readback as rb
-    commit = rb.read_stamp_commit(rb.REPO / "reference/xi-on-anything")
+    root = os.environ.get("XI_REFERENCE_ROOT")
+    commit = rb.read_stamp_commit(pathlib.Path(root) if root else rb.REPO / "reference/xi-on-anything")
     return rb.lookup_pin(commit, "30261102_0")
 
 

@@ -736,13 +736,16 @@
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
    "reachability": "Lock server (xi-survey) with !addtime and !setweather: Selbina dock suny noon, sun centred, near an edge, 25/50/100% occluded (docs/sun-lens-flare-research-20261202.md).",
-   "state": "open: survey-0a90-w42 2026-12-04 (docs/sun-lens-flare-paired-observations-20261204-w42.json): local slot 0, clocks synced. Reference glare overlay is at [0x104568FC]+0x324 (not the main camera); read (0,0,0,0) in all 38 sweep steps 15:50-18:09 and with !setweather 0 and 1; no disc or flare visible in either client at those poses (cloud layer). Player always sits at screen centre, so a centred sun is behind the character; the doc noon scenarios cannot be framed. No row scored; scenarios 1-11 unrun. Next: clear-sky hour, reference pitch cap, matched Kuluu camera_pose, present-event overlay read. | previous: open: residual split 2026-12-03 (survey-5ef9-w5); elements and occlusion stay on kuluu-next-fk50.101; no disc or flare drawn in either client at the sampled poses.",
+   "state": "open: scenario 1 scored 2026-12-04 (survey-131d-r10 from survey-131d-w8): unoccluded disc with starburst matched in both clients, ray softness and length a presentation difference inside tolerance. Scenarios 2-11 remain: occluder 25/50/100 percent, edge, horizon, rain, midnight, 1024x768, zone 291, weather change. Needs a clear-sky window of 48 s real time per attempt.",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "lock-server",
     "reachable_on_xi_trial": "lock server",
     "staging": "Eleven scenarios in docs/sun-lens-flare-research-20261202.md."
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)"
+   ]
   },
   {
    "family": "world-render",

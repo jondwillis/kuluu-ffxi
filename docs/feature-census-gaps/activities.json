@@ -103,15 +103,18 @@
    "basis": "Residual of 'Chocobet: purchase a quill ticket and redeem it' after its paired part was scored (survey-vw15-w36 2026-12-04). Item help scored survey-a0a0-w78 2026-12-04.",
    "existing_row": null,
    "residual_of": "activities: Chocobet: purchase a quill ticket and redeem it",
-   "state": "open: w78 (local server slot 2) staged tickets with !exec; the winner needs quills on the winning pair, so insert quills for all 28 pairs of the open race with AddChocoboRaceQuills before any clerk talk (race row exists once posted, about 3 slots ahead). Redeem after +555 s on both clients. Item help paired: differs (kuluu-next-f6s0.27.6.2). Collect and Keep not run: wrap-up before race end.",
+   "state": "scored 2026-12-04 (survey-131d-r10 from survey-131d-w8 r3 hold): Collect and Keep matched on text, gil delta and ticket state; loser control already matched (survey-vw15-w36)",
    "reachability": "Schedule follows GetSystemTime (Earth clock), so keep !addtime at 0. Ticket exdata staging proven byte-identical (docs/lock-bundle-vw15-paired-observations-20261204.json).",
-   "scorecard_rows": [],
-   "blocker_note": "needs named the gap's own owner Bead; the next step is a hold with quills staged on the winning pair",
+   "scorecard_rows": [
+    "activities: Chocobet winning ticket: Collect your winnings answer pays and removes the ticket",
+    "activities: Chocobet winning ticket: Keep answer returns the ticket unchanged"
+   ],
    "triage": {
     "fixture_group": "chocobo-racing-synthetic",
     "provider": "lock-server",
     "staging": "local server; insert quills for all 28 pairs of the open race before clerk talk; Earth clock, no !addtime"
-   }
+   },
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json"
   },
   {
    "family": "activities",

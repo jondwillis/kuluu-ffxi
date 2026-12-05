@@ -658,9 +658,12 @@
    "owner_bead": "kuluu-next-f6s0.30.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs a reference clock readback, then the exact edge second",
-   "scorecard_rows": [],
-   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json",
+   "state": "open: partly scored 2026-12-04 (survey-131d-r10 from survey-131d-w8): clock offset equals server game seconds in both and edges bracket (455,459) and (605,607) alike (matched); hours field boundary differs (needs-fix kuluu-next-f6s0.30.6.3); no-zone !addtime differs (needs-fix f6s0.30.6.2 and .3). Remaining: exact edge second to 1 s, Kazham Majjih edges, Bodaway control.",
+   "scorecard_rows": [
+    "transport: Port San d'Oria Louis: attendant clock equals server game seconds and the arrival and departure edges bracket alike",
+    "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary"
+   ],
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "lock-server",

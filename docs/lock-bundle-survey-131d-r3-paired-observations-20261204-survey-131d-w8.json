@@ -1,0 +1,211 @@
+{
+ "schema": "kuluu.lock-bundle-r3/1",
+ "actor": "survey-131d-w8",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "local_slot": 1,
+  "server_ports": "57441,57440,57011,57012",
+  "ref_control_port": 54821,
+  "key_drive_port": 54822,
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline (build /Users/jon/src/xi-ref-vpad, repo reference build absent)",
+  "kuluu_commit": "bbe0c3cbc1000c9e4a109518e3363e2d9e7b05c6 (working tree dirty by other sessions; exe built 2026-12-04 21:09, not rebuilt)",
+  "kuluu_exe_sha256": "1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc",
+  "pair": "sv4ref1114 (Surveyfour, charid 15) / sv4nat1114 (Surveyfoun, charid 16), local logins xssv4*",
+  "window": "1280x720"
+ },
+ "F_fishing_db_route": {
+  "bead": "kuluu-next-f6s0.29.19",
+  "tables": [
+   "fishing_area",
+   "fishing_bait",
+   "fishing_bait_affinity",
+   "fishing_catch",
+   "fishing_contest",
+   "fishing_contest_entries",
+   "fishing_fish",
+   "fishing_group",
+   "fishing_mob",
+   "fishing_rod",
+   "fishing_zone"
+  ],
+  "schema_output": "build/survey-131d-w8/f/schema.txt (SHOW CREATE TABLE, all 11 tables)",
+  "fishing_catch_rows": 166,
+  "selbina_248": "one area (areaid 1 Whole Zone), catch group 25 = 9 fish/junk rows (Rusty Bucket, Bastore Sardine, Zafmlug Bass, Cobalt Jellyfish, Greedie, Fat Greedie, Quus, Rusty Leggings, Rusty Subligar); fishing_mob has 0 rows for zone 248; mob_spawn_points has 0 rows for the zone 248 id range (17793024-17797119); rod 17391 and bait 17396 rows exist",
+  "route_decision": "no db route at Selbina as the schema stands: monsters are fishing_mob rows keyed by a spawned mob id (286 rows, 60 zones) and Selbina has no spawned mobs. A route would need INSERTs into mob_spawn_points/mob_groups plus fishing_mob and a map restart (client relog), or a zone that already has fishing_mob rows and a fishable bank. Not run in this hold.",
+  "steps_2_to_4": "not run (no route chosen); acceptance unmet; Bead stays open"
+ },
+ "C_chocobet": {
+  "bead": "kuluu-next-f6s0.27.6",
+  "race": 147769,
+  "grade": 14,
+  "raceId_with_grade": 3817785,
+  "places_packed": 1125132118,
+  "first_second_lanes_0based": [
+   4,
+   5
+  ],
+  "clerk_text_top_two": "No. 5 and No. 6",
+  "quills": "AddChocoboRaceQuills(147769,p,1) for p=0..27 on reference char before +47 s",
+  "ticket": "!exec player:addItem({id=2479}):setExData({raceId=147769,raceGrade=14,racePairingL=4,racePairingR=5,quills=1}) (110 bytes); extra 39413A5401000... byte-identical on both (slots 42 ref, 54 Kuluu)",
+  "paired": {
+   "flow": "trade 9492 'status inquiry', 'top two chocobos were No. 5 and No. 6', 9483 'worth 2100 gil. Would you like to cash it in now?', query 'Collect your winnings?' Yes/No (cursor default No)",
+   "keep": {
+    "ref": "9485 'Very well. Here is your ticket back then, sir. Next!', ticket stays, gil unchanged",
+    "kuluu": "same text, ticket stays, gil unchanged; Kuluu query default_choice 1 (No), nums [2100,5,6,5,1]"
+   },
+   "collect": {
+    "ref": "'Obtained 2100 gil.' gil 200000->202100, ticket removed",
+    "kuluu": "'Obtained 2100 gil.' gil 200002->202102, ticket removed (Attr slot 54 empty)"
+   },
+   "verdict": "Collect and Keep match on text, gil delta and ticket state; 2100 is the per-ticket total for 1 quill"
+  },
+  "loser_control": "not run (optional)",
+  "driver_notes": "a persistent agent-socket listener blocked later agent commands; use per-request connections. trade_respond takes response 'Cancel' (capitalised). Kuluu purchase still stops at yxn4.7."
+ },
+ "A_airship": {
+  "bead": "kuluu-next-f6s0.30.6.1",
+  "reference_clock": {
+   "offset_i32_guest_0x104e1ca8": -1009810800,
+   "clock_equals": "server game seconds (unix - 1009810800)",
+   "server_time_check": "!time 786640843 s at unix 1796451643; reference clock read 786640836 seven seconds earlier",
+   "offset_after_zone_in_232": -1009810800,
+   "offset_after_addtime_3600_without_zoning": -1009810800,
+   "plat_seconds_after_relaunch_with_addtime": "platform seconds source read wall+addtime delta after a fresh login (1796457603 at wall 1796452620)"
+  },
+  "louis_A_457": [
+   {
+    "t": 448,
+    "ref": "arrive soon",
+    "kuluu": "arrive soon",
+    "param0": 446
+   },
+   {
+    "t": 450,
+    "ref": "arrive soon",
+    "kuluu": "arrive soon",
+    "param0": 448
+   },
+   {
+    "t": 453,
+    "ref": "arrive soon",
+    "kuluu": "arrive soon",
+    "param0": 453
+   },
+   {
+    "t": 455,
+    "ref": "arrive soon",
+    "kuluu": "arrive soon",
+    "param0": 456
+   },
+   {
+    "t": 459,
+    "ref": "depart in about 1 hour (2 min)",
+    "kuluu": "depart in about 1 hour (2 min)",
+    "param0": 458
+   },
+   {
+    "t": 461,
+    "both": "depart about 1 hour (2 min)",
+    "param0": 460
+   },
+   {
+    "t": 464,
+    "ref": "depart in LESS than an hour (2 min)",
+    "kuluu": "depart in about 1 hour (2 min) (sample t=463, param0 463)",
+    "param0": 463
+   }
+  ],
+  "louis_D_607": [
+   {
+    "t": 598,
+    "both": "depart soon",
+    "param0": 597
+   },
+   {
+    "t": 601,
+    "both": "depart soon",
+    "param0": 600
+   },
+   {
+    "t": 603,
+    "both": "depart soon",
+    "param0": 602
+   },
+   {
+    "t": 605,
+    "both": "depart soon",
+    "param0": 604
+   },
+   {
+    "t": 607,
+    "both": "arrive in about 4 hours (11 min)",
+    "param0": 607
+   },
+   {
+    "t": 610,
+    "both": "same",
+    "param0": 609
+   },
+   {
+    "t": 612,
+    "both": "same",
+    "param0": 612
+   }
+  ],
+  "edge_resolution": "samples 2 to 4 s apart: both edges bracket (455,459) and (605,607) for both clients; exact second not resolved. Hours-field boundary differs at t 463/464: reference 'less than an hour' at t=464 (D-t=143 < 144), Kuluu 'about 1 hour' at 463 (param0 463 gives 144).",
+  "addtime_diagnostic": {
+   "cmd": "!addtime 3600 (no zoning)",
+   "ref": "t=688 'arrive in about 4 hours (10 min)' (unchanged clock)",
+   "kuluu": "param0 828 'arrive in about 3 hours (8 min)'",
+   "verdict": "reference ignores server clock after zone-in until next zone-in; Kuluu follows param 0 immediately"
+  },
+  "not_run": [
+   "Kazham Majjih edges",
+   "Bodaway control",
+   "one-second edge resolution"
+  ],
+  "raw": "build/survey-131d-w8/edge-louisA.json, edge-louisD.json, edge-addtime.json"
+ },
+ "S_sun": {
+  "bead": "kuluu-next-fk50.101",
+  "setup": "Selbina (248) dock !pos 44.5 1.04 -44.5, !addtime 8165 then both re-zoned via Rabao 247 and back; ref camera pitch 0.238 rad look-rot 128 via camera_view.py; Kuluu pitch -0.238 yaw pi/2 distance 6; !setweather 0",
+  "frames": {
+   "16:00": "build/survey-131d-w8/cap/s1",
+   "16:02": "build/survey-131d-w8/cap/s2",
+   "16:09": "build/survey-131d-w8/cap/s3"
+  },
+  "observation_16_02": "unoccluded sun disc with starburst rays and a horizontal flare line above the player in BOTH clients (differs from w42 which saw no disc under natural cloud layer). Reference disc softer with shorter rays; Kuluu rays longer and sharper and the horizon band darker.",
+  "overlay_read": "[0x104568FC] read 0 in this launch (object pointer null), so +0x324/+0x328 read 0 in every sample (vana 15.63 to 16.16); readback not usable with the xi-ref-vpad build",
+  "scenarios_run": [
+   "1 centred-ish sun, clear weather 0, 16:00-16:10"
+  ],
+  "scenarios_skipped": "2-11 not run: time (reservation) and the 48 s real-time window per attempt; occluder, edge, horizon, rain, midnight, 1024x768, zone 291, weather-change scenarios remain",
+  "not_scored": "pixel crop comparison of disc size not done"
+ },
+ "0bcz_readback": {
+  "bead": "kuluu-next-0bcz",
+  "raw_options_reference_readback_py": {
+   "0x3a_shadows": 0,
+   "0xc0_area_display": 0,
+   "0x13_damage_display": 1
+  },
+  "pair_drive_state_config": {
+   "shadows": 1,
+   "area_display": 0,
+   "damage_display": 1,
+   "keys_read": 82
+  },
+  "finding": "pair_drive scene config returned null on the reference because pair_state._default_pin read runtime.json from reference/xi-on-anything (app absent). Fixed in scripts/pair_state.py: XI_REFERENCE_ROOT now picks the stamp root. Kuluu side: key-drive query 'config' gets no reply (kuluu-next-j48h open).",
+  "conversion_check": "shadows raw 0 (Normal per option map) reads Kuluu value 1; area_display raw 0 -> 0 (map says ON=1, so OFF); damage_display raw 1 (Both) -> 1. The shadows converter value 1 for Normal needs the Kuluu enum check.",
+  "entities": "9 entities in S. San d'Oria: PCs and NPCs with look blocks (race 1-4 look 8 slots); non-model objects (Home Point, Trail Markings, blanks) race 0 look all zero; anim idl for all, anim_set ['idl','si1','wlk','run','ci1','idl','idl','idl','wlk','run'] identical for all. No Type 7 NPC with a single-model look among them, so the Type 7 path is untested live.",
+  "pos_axes": "reference scene pos is x, DB pos_z, DB pos_y (y holds DB z, z holds height), same order as Kuluu published pose"
+ },
+ "incidents": [
+  "reference session was dropped by the server after a 1383 s !addtime jump with no zone; relaunched (old pid SIGTERM, new ref pid 4197) with DB position set to Selbina",
+  "reference !zone/!pos lines ignored while a Louis talk event was left open by Escape"
+ ],
+ "cleanup": "see report"
+}
