@@ -119,9 +119,11 @@ class SunScreenTest(unittest.TestCase):
     def test_kuluu_reader_flattens_pixel_position(self):
         reply = {"status": "ok", "hour": 16.5, "sun_altitude": 0.2, "sun_above_horizon": True,
                  "sun_direction": [0.1, 0.2, 0.9], "target_size_px": [1280, 720],
-                 "screen_px": [700.5, 310.0], "in_front": True, "on_screen": True}
+                 "screen_px": [700.5, 310.0], "box_px": [660.5, 287.5, 740.5, 332.5],
+                 "in_front": True, "on_screen": True}
         out = ps.kuluu_sun_screen(lambda name: reply)
         self.assertEqual((out["x"], out["y"], out["on_screen"]), (700.5, 310.0, True))
+        self.assertEqual(out["box_px"], [660.5, 287.5, 740.5, 332.5])
 
     def test_behind_the_eye_has_no_position(self):
         reply = {"status": "ok", "screen_px": None, "in_front": False, "on_screen": False}

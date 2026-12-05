@@ -140,22 +140,9 @@ class SunScreen(unittest.TestCase):
             rb.sun_screen_of(dict(sun_reply([0, 0, 1]), travel=[0, 0, 0]), PIN)
 
     def test_sun_signature_words_match_the_pinned_image(self):
-        image = Path(__file__).resolve().parent.parent / "reference/xi-on-anything/generated/FFXiMain.unpacked.dll"
-        if not image.exists():
+        word = image_word_reader()
+        if word is None:
             self.skipTest("pinned unpacked image not generated")
-        import struct
-        data = image.read_bytes()
-        pe = struct.unpack_from("<I", data, 0x3C)[0]
-        count, opt = struct.unpack_from("<H", data, pe + 6)[0], struct.unpack_from("<H", data, pe + 20)[0]
-        base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
-        sections = [struct.unpack_from("<8sIIII", data, pe + 24 + opt + 40 * i)[1:] for i in range(count)]
-
-        def word(va):
-            rva = va - base
-            for size, addr, _, raw in sections:
-                if addr <= rva < addr + size:
-                    return struct.unpack_from("<I", data, raw + rva - addr)[0]
-            raise AssertionError(f"{va:#x} is outside the image")
         for addr, expected in PIN["sun"]["signature"]:
             self.assertEqual(word(addr), expected, f"{addr:#x}")
 
@@ -164,6 +151,97 @@ class SunScreen(unittest.TestCase):
         out = rb.read_sun_screen(rb.Control(port), PIN)
         self.assertEqual((out["x"], out["y"]), (640.0, 360.0))
         self.assertEqual(len(seen), 1)
+
+
+def image_word_reader():
+    """A reader of little-endian words of the pinned unpacked image, or None when it is absent."""
+    image = Path(__file__).resolve().parent.parent / "reference/xi-on-anything/generated/FFXiMain.unpacked.dll"
+    if not image.exists():
+        return None
+    import struct
+    data = image.read_bytes()
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    count, opt = struct.unpack_from("<H", data, pe + 6)[0], struct.unpack_from("<H", data, pe + 20)[0]
+    base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
+    sections = [struct.unpack_from("<8sIIII", data, pe + 24 + opt + 40 * i)[1:] for i in range(count)]
+
+    def word(va):
+        rva = va - base
+        for size, addr, _, raw in sections:
+            if addr <= rva < addr + size:
+                return struct.unpack_from("<I", data, raw + rva - addr)[0]
+        raise AssertionError(f"{va:#x} is outside the image")
+    return word
+
+
+def box_reply(to_sun_view, rect, size=(1280, 720), **kw):
+    """A sun box reply: the sun reply plus the quad corners of rect (left, top, right, bottom)."""
+    left, top, right, bottom = rect
+    reply = sun_reply(to_sun_view, size=size, **kw)
+    reply["boxsig"] = [w for _, w in PIN["sun"]["box"]["signature"]]
+    reply["box"] = [[left, top], [right, top], [left, bottom], [right, bottom]]
+    return reply
+
+
+class SunBox(unittest.TestCase):
+    def test_box_template_reads_only_and_names_vertices_and_signature(self):
+        code = rb.build_sun_code(PIN, box=True)
+        self.assertNotIn("@", code)
+        for addr in PIN["sun"]["box"]["vertices"]:
+            self.assertIn(str(addr), code)
+        for addr, _ in PIN["sun"]["box"]["signature"]:
+            self.assertIn(str(addr), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+        self.assertNotIn("out.box", rb.build_sun_code(PIN))
+
+    def test_centred_sun_box_matches_the_projection(self):
+        out = rb.sun_box_of(box_reply([0, 0, 1], (600, 338, 680, 383)), PIN)
+        box = out["box"]
+        self.assertEqual((box["width"], box["height"]), (80, 45))
+        self.assertEqual(box["centre_error_px"], [0.0, 0.5])
+        self.assertTrue(box["matches_sun"])
+
+    def test_box_of_another_query_does_not_match(self):
+        out = rb.sun_box_of(box_reply([0, 0, 1], (100, 100, 132, 120)), PIN)
+        self.assertFalse(out["box"]["matches_sun"])
+
+    def test_clamped_or_torn_box_does_not_match(self):
+        clamped = box_reply([0, 0, 1], (-256, 338, 680, 383))
+        self.assertTrue(rb.sun_box_of(clamped, PIN)["box"]["clamped"])
+        torn = box_reply([0, 0, 1], (600, 338, 680, 383))
+        torn["box"][2][0] = 601
+        box = rb.sun_box_of(torn, PIN)["box"]
+        self.assertFalse(box["consistent"])
+        self.assertFalse(box["matches_sun"])
+
+    def test_box_partly_off_screen_keeps_its_full_extent(self):
+        # The writer stores the unclipped rectangle, so a sun near the right edge still reads 64 x 48.
+        out = rb.sun_box_of(box_reply([0.98, 0, 1], (981, 360, 1045, 408), size=(1024, 768), m11=1.0, m22=1.0), PIN)
+        self.assertEqual((out["box"]["width"], out["box"]["height"]), (64, 48))
+        self.assertTrue(out["box"]["matches_sun"], out["box"])
+
+    def test_box_signature_mismatch_refused(self):
+        bad = box_reply([0, 0, 1], (600, 338, 680, 383))
+        bad["boxsig"][0] ^= 1
+        with self.assertRaises(rb.ReadbackError):
+            rb.sun_box_of(bad, PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.sun_box_of(sun_reply([0, 0, 1]), PIN)
+
+    def test_box_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["sun"]["box"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+    def test_repeat_readings_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(box_reply([0, 0, 1], (600, 338, 680, 383))))
+        out = rb.read_sun_box(rb.Control(port), PIN, samples=3, interval=0, sleep=lambda s: None)
+        self.assertEqual(len(out), 3)
+        self.assertEqual(len(seen), 3)
+        self.assertTrue(all(r["box"]["matches_sun"] for r in out))
 
 
 if __name__ == "__main__":

@@ -86,14 +86,24 @@ impl Default for LensFlareUniform {
 }
 
 // The reference scales the flare by the depth-tested fraction of an 80x45 pixel box centred on
-// the sun, sized for a 720-pixel-tall viewport and scaled with the viewport height. The pass
-// samples the scene depth at the centre of each cell of a 16x9 grid over that box
-// (lens_flare.wesl sun_box_visible_fraction). Taps off screen or in front of the sky count as
-// hidden, so clipping and occlusion share one fraction. The shader repeats these constants.
+// the sun at 1280x720. Kuluu scales that box with the viewport height only. The static reading in
+// docs/sun-lens-flare-research-20261202.md (row b) has the reference box at W/16 by H/16, which
+// differs at other aspect ratios; that row is not yet paired. The pass samples the scene depth at
+// the centre of each cell of a 16x9 grid over the box (lens_flare.wesl sun_box_visible_fraction).
+// Taps off screen or in front of the sky count as hidden, so clipping and occlusion share one
+// fraction. The shader repeats these constants.
 pub const SUN_BOX_HALF_PX: Vec2 = Vec2::new(40.0, 22.5);
 pub const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
 pub const SUN_BOX_COLUMNS: u32 = 16;
 pub const SUN_BOX_ROWS: u32 = 9;
+
+/// Half-size of the sun visibility box, in the pixels of a render target `size` pixels large.
+///
+/// `lens_flare.wesl` `sun_box_visible_fraction` computes the same value on the GPU. Harness
+/// readers use this function to report the box without reading the shader.
+pub fn sun_box_half_px(size: Vec2) -> Vec2 {
+    SUN_BOX_HALF_PX * (size.y / SUN_BOX_REFERENCE_HEIGHT_PX)
+}
 
 // Eye distance from which scene depth counts as sky. The opaque sky dome
 // (skybox::SKYBOX_RADIUS) and the opaque sun disc write depth, but must not occlude the sun box.
@@ -553,7 +563,7 @@ mod tests {
     // The shader's tap grid (lens_flare.wesl sun_box_visible_fraction): each cell centre, or
     // None for a cell off screen.
     fn sun_box_taps(sun_px: Vec2, size: Vec2) -> Vec<Option<Vec2>> {
-        let half = SUN_BOX_HALF_PX * (size.y / SUN_BOX_REFERENCE_HEIGHT_PX);
+        let half = sun_box_half_px(size);
         let cell = half * 2.0 / Vec2::new(SUN_BOX_COLUMNS as f32, SUN_BOX_ROWS as f32);
         (0..SUN_BOX_ROWS)
             .flat_map(|row| (0..SUN_BOX_COLUMNS).map(move |col| (col, row)))

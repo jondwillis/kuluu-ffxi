@@ -432,7 +432,7 @@ def kuluu_sun_screen(query):
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu sun_screen query status {reply.get('status')!r}")
     keys = ("hour", "sun_altitude", "sun_above_horizon", "sun_direction", "target_size_px",
-            "screen_px", "in_front", "on_screen")
+            "screen_px", "box_px", "in_front", "on_screen")
     out = {k: reply.get(k) for k in keys}
     px = reply.get("screen_px")
     out["x"], out["y"] = (px[0], px[1]) if px else (None, None)

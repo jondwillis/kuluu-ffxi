@@ -213,3 +213,47 @@ The projection path is unchecked live. The environment and camera fields were re
 - The live reading is not yet checked against a frame where the disc is visible.
 - If the weather flare uses the attached path, its anchor ignores the eye translation. The angular error is about |eye| / far radians and was not measured. The disc reading is not affected.
 - Kuluu reports physical pixels and the reference reports viewport pixels. Compare `u` and `v` when the sizes differ.
+
+## Sun box readback contract (2026-12-05)
+
+Static reading by survey-67d9-w23, same pin and game. No client launch. Owner Bead `kuluu-next-fk50.101.3`.
+Implemented as `scripts/reference_readback.py --sun-box` and `scripts/sun_glare_box.py`. Unchecked live.
+
+### Why a state read
+
+- The box is never drawn to the frame. It is drawn into an offscreen target for the occlusion test only.
+- So no pixel measure of a captured frame finds it. Blob extents of the sun follow the disc, the glow and occluders.
+- The flare quads also use W/16 and H/16 units (row j), but they are a different rule from the box (row b).
+
+### Where the reference keeps the box
+
+- The flare draw builds the rectangle from the viewport record width and height, each times 1/32 (`0x1032C088`).
+- The query (`0x1006C300`) truncates each edge toward zero (`0x1031326C`) and sorts the edges.
+- It clamps left and top to no less than -256, and right and bottom to less than size + 256.
+- The box writer (`0x1006C530`) stores that rectangle, not clipped to the viewport, in a static vertex buffer.
+- Corners, 20 bytes apart, with f32 x and y at +0 and +4: `0x10355068` (left, top), `0x1035507C` (right, top), `0x10355090` (left, bottom), `0x103550A4` (right, bottom).
+- The writer runs only when part of the box is on screen. The values stay until the next query.
+- Five other callers use the same query (`0x1004A960`, `0x1004E6FF`, `0x100AC894`, `0x100CC688`, `0x100CD011`). They were not traced.
+- So a reading is the sun box only when its centre lies on the projected sun of the same read.
+
+### Readback output
+
+- Each reading holds the `--sun` fields and the box: edges, `width`, `height`, `centre`, `centre_error_px`.
+- `consistent` is false for a torn read. `clamped` is true when an edge sits on a clamp.
+- `matches_sun` needs a consistent, unclamped box with its centre within 4 px of the sun on both axes.
+- 11 code and data words guard the read (`PINS[...]["sun"]["box"]["signature"]`), checked against the pinned image by `scripts/test_reference_readback.py`.
+- Kuluu reports the box of its pass as `box_px` in the `sun_screen` key-drive query, in physical pixels.
+
+### Expected values
+
+- Static rule: 80 x 45 at 1280x720 and 64 x 48 at 1024x768. Ratio 0.8 by 1.067.
+- Truncation can change a size by 1 px when an edge is negative (about 2 percent of 45).
+- Kuluu by its code: 80 x 45 and 85.3 x 48. Ratio 1.067 by 1.067.
+
+### Procedure
+
+1. Pose the pair with the sun on screen in front of open sky, at one window size.
+2. Capture frames with `pair_drive.py capture --out DIR`, then run `sun_glare_box.py read --out DIR --ref-port P --key-drive K`.
+3. Repeat at the other window size into a second directory.
+4. Run `sun_glare_box.py report DIR_1280 DIR_1024`. It prints width x height per side and the ratios.
+5. Exit 0 means every side has at least two readings on the sun that agree within 5 percent.

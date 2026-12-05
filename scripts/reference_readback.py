@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read Config option values, the model-pass counter, and the sun screen anchor from an owned reference.
+"""Read Config option values, the model-pass counter, the sun screen anchor and the sun box from an owned reference.
 
 Read-only: one `lua` control action built from a fixed template that calls only
 xi.memory reads. Guest addresses live in PINS below, keyed by the pinned
@@ -9,14 +9,19 @@ from the recorded signature, fails closed.
 The sun reading (--sun) projects the sun disc anchor with the rule of the
 lens-flare draw. See SUN_RULE below and docs/sun-lens-flare-research-20261202.md.
 
+The sun box reading (--sun-box) adds the occlusion box rectangle of the last
+occlusion query, read from its vertex buffer. See SUN_BOX_RULE below.
+
 Usage:
   python3 scripts/reference_readback.py --port PORT --option 0x3c --option 0x3e --models
   python3 scripts/reference_readback.py --port PORT --sun
+  python3 scripts/reference_readback.py --port PORT --sun-box --samples 5 --interval 0.5
 """
 import argparse
 import json
 import math
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -76,6 +81,26 @@ PINS = {
                 (0x1006A2C8, 0x0DC09BD9),  # renderer: half width written each frame
                 (0x1006A2EB, 0x0DC49BD9),  # ... half height
             ),
+            "box": {
+                # The occlusion box quad of the last occlusion query, from a static reading of the
+                # pinned unpacked image; unchecked live. Contract: SUN_BOX_RULE below.
+                # Pre-transformed vertices, 20 bytes each; f32 x and y at +0 and +4.
+                "vertices": (0x10355068, 0x1035507C, 0x10355090, 0x103550A4),  # (L,T) (R,T) (L,B) (R,B)
+                "clamp_px": 256,  # left and top are clamped to -256, right and bottom to size + 256
+                "signature": (
+                    (0x10054A48, 0x1032C088),  # flare draw: box half width = viewport width x [0x1032C088]
+                    (0x10054A70, 0x1032C088),  # ... box half height = viewport height x [0x1032C088]
+                    (0x1032C088, 0x3D000000),  # ... that constant is 1/32
+                    (0x10054AE3, 0x00017799),  # ... call to the occlusion query wrapper 0x1006C280
+                    (0x1006C34B, 0xFFFFFF00),  # query: the -256 clamp
+                    (0x1006C4BB, 0x34244C8D),  # ... passes the unclipped rectangle to the box writer
+                    (0x1006C4CF, 0x0000005D),  # ... call to the box writer 0x1006C530
+                    (0x1006C53E, 0x10355068),  # box writer: left to vertex 0 x
+                    (0x1006C550, 0x1035507C),  # ... right to vertex 1 x
+                    (0x1006C56A, 0x10355094),  # ... bottom to vertex 2 y
+                    (0x1006C57C, 0x103550A8),  # ... bottom to vertex 3 y
+                ),
+            },
         },
     },
 }
@@ -149,6 +174,7 @@ SUN_TEMPLATE = """
 local m = xi.memory
 local out = { sig = {} }
 for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+@BOXSIG@
 local function floats(a, n)
   local t = {}
   for i = 0, n - 1 do t[i + 1] = m.read_float(a + 4 * i) end
@@ -171,6 +197,7 @@ local ok, err = pcall(function()
   local dev = m.read_uint32(rnd + @DEVICE@)
   local rec = dev + @VPTABLE@ + @VPSTRIDE@ * m.read_uint8(dev + @VPINDEX@)
   out.viewport = { m.read_int32(rec + 8), m.read_int32(rec + 12) }
+@BOXREAD@
 end)
 if not ok then out.error = tostring(err) end
 return out
@@ -188,11 +215,34 @@ return out
 SUN_DISTANCE = 1000.0
 
 
-def build_sun_code(pin):
+BOX_SIG_LUA = """out.boxsig = {}
+for _, a in ipairs({ @BOXSIGADDRS@ }) do out.boxsig[#out.boxsig + 1] = m.read_uint32(a) end"""
+
+BOX_READ_LUA = """  out.box = {}
+  for _, a in ipairs({ @BOXVERTS@ }) do out.box[#out.box + 1] = { m.read_float(a), m.read_float(a + 4) } end"""
+
+# SUN_BOX_RULE, in our words, from the flare draw (0x100548D0) and the occlusion query
+# (0x1006C280, 0x1006C300, 0x1006C530):
+# - The flare draw builds a rectangle centred on the projected sun. Its half-size is the viewport
+#   width / 32 by the viewport height / 32, so the box is W/16 by H/16.
+# - The query converts each edge to an integer, truncating toward zero, and sorts the edges.
+#   Left and top are clamped to no less than -256; right and bottom to less than size + 256.
+# - The box writer stores that rectangle, not yet clipped to the viewport, as the corners of a
+#   pre-transformed quad in a static vertex buffer. The values stay there until the next query.
+# - The writer runs only when part of the box is on screen. Other occlusion-query callers write
+#   the same buffer, so a reading is the sun box only when its centre is on the projected sun.
+
+
+def build_sun_code(pin, box=False):
     sun = pin.get("sun")
     if not sun:
         raise ReadbackError("this reference pin has no sun layout")
+    if box and not sun.get("box"):
+        raise ReadbackError("this reference pin has no sun box layout")
+    boxsig = BOX_SIG_LUA.replace("@BOXSIGADDRS@", ", ".join(str(a) for a, _ in sun["box"]["signature"])) if box else ""
+    boxread = BOX_READ_LUA.replace("@BOXVERTS@", ", ".join(str(a) for a in sun["box"]["vertices"])) if box else ""
     subs = {
+        "@BOXSIG@": boxsig, "@BOXREAD@": boxread,
         "@SIGADDRS@": ", ".join(str(a) for a, _ in sun["signature"]),
         "@ENV@": sun["environment"], "@RENDERER@": sun["renderer"], "@HOLDER@": sun["view_holder"],
         "@TRAVEL@": sun["travel_dir"], "@ANCHOR@": sun["anchor"],
@@ -286,6 +336,76 @@ def read_sun_screen(ctl, pin):
     return sun_screen_of(ctl.lua(build_sun_code(pin)), pin)
 
 
+def check_box_signature(pin, sig):
+    expected = [word for _, word in pin["sun"]["box"]["signature"]]
+    got = [int(x) & 0xFFFFFFFF for x in sig or []]
+    if got != expected:
+        bad = next((i for i, (g, e) in enumerate(zip(got, expected)) if g != e), min(len(got), len(expected)))
+        table = pin["sun"]["box"]["signature"]
+        where = table[bad][0] if bad < len(expected) else table[-1][0]
+        raise ReadbackError(f"sun box code signature mismatch at {where:#x}; this is not the recorded build")
+
+
+def box_of(corners, size, clamp_px):
+    """One box rectangle from the four (x, y) quad corners in SUN_BOX_RULE order.
+
+    `consistent` is False when the corners do not form one axis-aligned rectangle, for example
+    a read torn by a concurrent write. `clamped` is True when an edge sits on the -256 or
+    size + 256 clamp, so the extent is not the box size.
+    """
+    if not isinstance(corners, list) or len(corners) != 4:
+        raise ReadbackError("sun box reply is not four corners")
+    pts = [_finite(c, 2, "box corner") for c in corners]
+    (l0, t0), (r0, t1), (l1, b0), (r1, b1) = pts
+    left, top, right, bottom = l0, t0, r0, b0
+    consistent = l0 == l1 and r0 == r1 and t0 == t1 and b0 == b1 and right > left and bottom > top
+    width, height = size
+    clamped = left <= -clamp_px or top <= -clamp_px or right >= width + clamp_px or bottom >= height + clamp_px
+    return {
+        "left": left, "top": top, "right": right, "bottom": bottom,
+        "width": right - left, "height": bottom - top,
+        "centre": [(left + right) / 2, (top + bottom) / 2],
+        "consistent": consistent, "clamped": clamped,
+    }
+
+
+def sun_box_of(reply, pin, centre_tol_px=4.0):
+    """The sun screen anchor and the occlusion box from one reply of build_sun_code(pin, box=True).
+
+    The box is in viewport pixels, y down. `matches_sun` holds when the box is consistent,
+    not clamped, and its centre lies within `centre_tol_px` of the projected sun on both axes.
+    Only a matching box is the sun box (SUN_BOX_RULE).
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "boxsig" not in reply:
+        raise ReadbackError(f"unexpected sun box reply: {reply!r}"[:200])
+    check_box_signature(pin, reply["boxsig"])
+    sun = sun_screen_of(reply, pin)
+    box = box_of(reply.get("box"), sun["target_size_px"], pin["sun"]["box"]["clamp_px"])
+    if sun["in_front"]:
+        dx, dy = box["centre"][0] - sun["x"], box["centre"][1] - sun["y"]
+        box["centre_error_px"] = [round(dx, 2), round(dy, 2)]
+        near = abs(dx) <= centre_tol_px and abs(dy) <= centre_tol_px
+    else:
+        box["centre_error_px"], near = None, False
+    box["matches_sun"] = bool(near and box["consistent"] and not box["clamped"])
+    return {"sun": sun, "box": box}
+
+
+def read_sun_box(ctl, pin, samples=1, interval=0.5, centre_tol_px=4.0, sleep=time.sleep):
+    """`samples` readings `interval` seconds apart. Each is {"t", "sun", "box"}."""
+    code = build_sun_code(pin, box=True)
+    out = []
+    for i in range(max(1, int(samples))):
+        if i:
+            sleep(interval)
+        reading = sun_box_of(ctl.lua(code), pin, centre_tol_px)
+        reading["t"] = round(time.time(), 3)
+        out.append(reading)
+    return out
+
+
 def read_stamp_commit(reference_root):
     stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
@@ -309,13 +429,19 @@ def main(argv=None):
     ap.add_argument("--option", action="append", default=[], help="option number, for example 0x3c")
     ap.add_argument("--models", action="store_true", help="also print the model-pass counter and limit")
     ap.add_argument("--sun", action="store_true", help="print the sun screen anchor instead of options")
+    ap.add_argument("--sun-box", action="store_true", help="print sun anchor and occlusion box readings")
+    ap.add_argument("--samples", type=int, default=1, help="--sun-box readings to take")
+    ap.add_argument("--interval", type=float, default=0.5, help="seconds between --sun-box readings")
+    ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
     ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     try:
         commit = read_stamp_commit(args.reference_root)
         pin = lookup_pin(commit, args.game_build)
-        if args.sun:
+        if args.sun_box:
+            result = {"samples": read_sun_box(Control(args.port), pin, args.samples, args.interval, args.centre_tol)}
+        elif args.sun:
             result = read_sun_screen(Control(args.port), pin)
         else:
             options = [int(x, 0) for x in args.option]
