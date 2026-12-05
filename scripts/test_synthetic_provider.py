@@ -1559,6 +1559,50 @@ class LockBundleStagingRoutes(unittest.TestCase):
             self.assertIn('domain-invasion-sequence-289', gap.get('fixtures', []) + gap.get('also_fixtures', []))
         self.assertIn('domain-invasion-sequence-289', item['census_gaps'][0] and [item['id']])
 
+    def test_domain_invasion_fight_is_kill_driven_and_checks_spawns(self):
+        registry = provider.load_registry()
+        ids = {f['id'] for f in registry['fixtures']}
+        for packet in ('di-phase-2-gauge-35', 'di-phase-3-gauge-100'):
+            self.assertIn(packet, ids)
+        item = provider.fixture(registry, 'domain-invasion-sequence-289')
+        self.assertIn('9289', item['sql'])
+        self.assertIn('9290', item['sql'])
+        script = ROOT / 'scripts/synthetic-provider/fixtures/domain-invasion-sequence-289/syndomain.lua'
+        text = script.read_text()
+        for needle in ("'di-phase-2-gauge-35'", "'di-phase-3-gauge-100'", 'if not mob then', 'onMobDeath'):
+            self.assertIn(needle, text)
+        for line in text.splitlines():
+            if 'printToPlayer(' in line and "'" in line:
+                self.assertLess(len(line.split("'")[1].encode()), 130, line)
+        lua = shutil.which('lua') or shutil.which('lua5.4') or shutil.which('luajit')
+        if lua is None:
+            self.skipTest('no lua interpreter')
+        mock = (
+            "xi={objType={MOB=1}} local out={} local timers={} local deaths={} local n=0 "
+            "DespawnMob=function() end "
+            "local zone={insertDynamicEntity=function(_,t) n=n+1 deaths[#deaths+1]=t.onMobDeath out[#out+1]='mob '..t.name "
+            "return {setSpawn=function() end,setDropID=function() end,setAggressive=function() end,spawn=function() end,"
+            "addEnmity=function() end,getID=function() return n end} end} "
+            "local vars={syFight=1} local player={getZoneID=function() return 289 end,getZone=function() return zone end,"
+            "getLocalVar=function(_,k) return vars[k] or 0 end,setLocalVar=function() end,"
+            "injectPacket=function(_,f) out[#out+1]='inject '..f end,messageSpecial=function(_,id) out[#out+1]='msg '..id end,"
+            "addStatusEffect=function() end,delStatusEffect=function() end,setPos=function() end,"
+            "addCurrency=function(_,k,a) out[#out+1]='currency '..k..' '..a end,getCurrency=function() return 10 end,"
+            "printToPlayer=function(_,s) out[#out+1]='print '..s end,"
+            "timer=function(_,ms,f) timers[#timers+1]=f end} "
+            f"local c=dofile('{script}') c.onTrigger(player,'run') "
+            "while #timers>0 do local f=table.remove(timers,1) f(player) if #deaths==3 and not _w1 then _w1=true "
+            "for i=1,3 do deaths[i](nil,player) end end if #deaths==4 and not _w2 then _w2=true deaths[4](nil,player) end end "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([lua, '-e', mock], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        order = [x for x in done.stdout.strip().split('|')]
+        wanted = ['inject synthetic/objective-phase-help-rows.bin', 'mob Goblin_Digger', 'inject synthetic/di-phase-2-gauge-35.bin',
+                  'mob Naga_Raja', 'inject synthetic/di-phase-3-gauge-100.bin', 'msg 7767', 'currency domain_points 10', 'msg 7789']
+        positions = [order.index(w) for w in wanted]
+        self.assertEqual(positions, sorted(positions), done.stdout)
+        self.assertNotIn('msg 7786', order)
+
     def test_four_gaps_name_their_bundle(self):
         census = census_gaps_store.load(root=ROOT)
         # Open gaps still name their lock bundle, in `bundle` or the older `needs`.

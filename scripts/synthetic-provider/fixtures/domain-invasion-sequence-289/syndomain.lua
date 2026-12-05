@@ -16,7 +16,14 @@
 --   unityend   zone line 7042 (Unity tabulation ended)
 --   clean      inject di-fence-clear, objective-help-close, objective-clear-empty; remove status 603
 --   run        every step above except clean, one per STEP_MS, then clean after the last
+--   fight      kill-driven battle (kuluu-next-f6s0.27.85): phase 1 strip and 3 small mobs; their deaths inject the phase 2
+--              strip (di-phase-2-gauge-35) and spawn the Naga Raja; its death injects the phase 3 strip
+--              (di-phase-3-gauge-100), then evaluate, award, unityend and clean follow at STEP_MS. The award is the
+--              real Domain Points grant of the boss kill. Mobs need the groups of the registry sql (9289, 9290).
+--   fightoff   despawn the fight mobs and run clean
 -- Run it only on the lock server. Selector: player:setLocalVar('synDP', n) sets the award amount.
+-- Selector: player:setLocalVar('syFight', 1) makes `run` stop after fence and start the fight instead of the timed
+-- phase, critical, evaluate and award steps. The players use setUnkillable and !raise as needed.
 -----------------------------------
 ---@type TCommand
 local commandObj = {}
@@ -30,6 +37,11 @@ commandObj.cmdprops =
 local ZONE = 289
 local STEP_MS = 4000
 local ELVORSEAL = 603
+
+local GROUP_ZONE = 289
+local SMALL_GROUP = 9289
+local BOSS_GROUP = 9290
+local CENTRE = { x = 0, y = -43.775, z = -238 }
 
 local function inject(player, id)
     player:injectPacket('synthetic/' .. id .. '.bin')
@@ -89,16 +101,99 @@ steps.clean = function(player)
 end
 
 local order = { 'unity', 'admit', 'join', 'fence', 'phase', 'critical', 'evaluate', 'award', 'unityend', 'clean' }
+local fightOpening = { 'unity', 'admit', 'join', 'fence', 'fight' }
+local fightClosing = { 'evaluate', 'award', 'unityend', 'clean' }
 
-local function play(player, index)
-    local name = order[index]
+local function play(player, index, list)
+    list = list or order
+    local name = list[index]
     if name == nil then
         return
     end
     steps[name](player)
     player:timer(STEP_MS, function(p)
-        play(p, index + 1)
+        play(p, index + 1, list)
     end)
+end
+
+local fightMobs = {}
+local fightAlive = 0
+local fightWave = 0
+
+local function spawnMob(player, name, group, dx, dz)
+    local mob = player:getZone():insertDynamicEntity({
+        objtype = xi.objType.MOB,
+        name = name,
+        x = CENTRE.x + dx,
+        y = CENTRE.y,
+        z = CENTRE.z + dz,
+        rotation = 0,
+        groupId = group,
+        groupZoneId = GROUP_ZONE,
+        minLevel = 1,
+        maxLevel = 1,
+        releaseIdOnDisappear = true,
+        onMobDeath = function(_, killer)
+            fightAlive = fightAlive - 1
+            if fightAlive <= 0 then
+                steps.wavedone(killer or player)
+            end
+        end,
+    })
+    if not mob then
+        player:printToPlayer('insertDynamicEntity nil: run the registry sql for groups 9289 and 9290.')
+        return nil
+    end
+    mob:setSpawn(CENTRE.x + dx, CENTRE.y, CENTRE.z + dz, 0)
+    mob:setDropID(0)
+    mob:setAggressive(true)
+    mob:spawn()
+    mob:addEnmity(player, 1, 1)
+    table.insert(fightMobs, mob)
+    fightAlive = fightAlive + 1
+    return mob
+end
+
+local function startWave(player, wave)
+    fightWave = wave
+    fightAlive = 0
+    if wave == 1 then
+        for _, dx in ipairs({ -8, 0, 8 }) do
+            spawnMob(player, 'Goblin_Digger', SMALL_GROUP, dx, 8)
+        end
+    else
+        spawnMob(player, 'Naga_Raja', BOSS_GROUP, 0, 8)
+    end
+    if fightAlive == 0 then
+        player:printToPlayer(string.format('Wave %d did not spawn; stopping.', wave))
+        fightWave = 0
+    end
+end
+
+steps.fight = function(player)
+    steps.phase(player)
+    startWave(player, 1)
+end
+
+steps.wavedone = function(player)
+    if fightWave == 1 then
+        inject(player, 'di-phase-2-gauge-35')
+        startWave(player, 2)
+    elseif fightWave == 2 then
+        fightWave = 0
+        inject(player, 'di-phase-3-gauge-100')
+        play(player, 1, fightClosing)
+    end
+end
+
+steps.fightoff = function(player)
+    for _, mob in ipairs(fightMobs) do
+        DespawnMob(mob:getID())
+    end
+    fightMobs = {}
+    fightAlive = 0
+    fightWave = 0
+    steps.clean(player)
 end
 
 commandObj.onTrigger = function(player, step)
@@ -108,11 +203,15 @@ commandObj.onTrigger = function(player, step)
         return
     end
     if step == 'run' then
-        play(player, 1)
+        if player:getLocalVar('syFight') ~= 0 then
+            play(player, 1, fightOpening)
+        else
+            play(player, 1)
+        end
     elseif steps[step] then
         steps[step](player)
     else
-        player:printToPlayer('!syndomain [unity|admit|join|fence|phase|critical|evaluate|award|unityend|clean|run]')
+        player:printToPlayer('!syndomain [unity|admit|join|fence|phase|critical|evaluate|award|unityend|clean|fight|fightoff|run]')
     end
 end
 
