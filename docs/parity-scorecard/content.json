@@ -2602,6 +2602,46 @@
    "bead": "kuluu-next-f6s0.27.85",
    "evidence": "docs/domain-invasion-fight-survey-131d-w84-20261205.json; survey-131d-w84 2026-12-05: ref pin 4cb22de1 baseline, Kuluu copy of target/debug/kuluu baseline profile, local lock server slot 2, overlay domain-invasion-sequence-289 (syndomain fight). Synthetic values: phase titles, gauge percents, wave sizes, Goblin_Digger and a Naga_Raja stand-in pool. Both clients printed 'The Naga_Raja falls to the ground.', 'Domain Invasion evaluation: Successful attacks: 5.', 'Domain Points Acquired: 10.' and 'Domain Points Held: 10.', 'The Unity ranking tabulation period has ended.' Currencies 2 not re-read (matched by survey-131d-w77 row); Held line shows +10.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Elvorseal ribbon icon (status 603) appears after the !syndomain grant and clears after clean in both clients (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.86",
+   "evidence": "docs/domain-invasion-residuals-survey-131d-w81-20261205.json; survey-131d-w81 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 1 (synthetic provider, not LSB-produced behaviour). Frames r0 to r3: third ribbon icon after grant, gone after clean, same icon in both.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Dremi area blessings list shows 11 blessings with the default mask and only the staged ones with a mask, and the pick prints the blessing line (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.87",
+   "evidence": "docs/domain-invasion-residuals-survey-131d-w81-20261205.json; survey-131d-w81 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 1 (synthetic provider, not LSB-produced behaviour). Default 12 rows including None of them. Go back; mask 1049600 gives None, Temperance, Courage in both.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Dremi explanations menu rows, the unusual monster submenu rows and the defeat answer lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.87",
+   "evidence": "docs/domain-invasion-residuals-survey-131d-w81-20261205.json; survey-131d-w81 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 1 (synthetic provider, not LSB-produced behaviour). 11 first-level rows, 5 submenu rows and 4 answer lines match in order.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Shiftrix main menu, explanations menus, defeat answer lines and seal-held menu with DI active (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.88",
+   "evidence": "docs/domain-invasion-residuals-survey-131d-w81-20261205.json; survey-131d-w81 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 1 (synthetic provider, not LSB-produced behaviour). Reisenjima wording (ethereal ingresses) is the same in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Affi main menu with DI active shows nine rows and no Receive elvorseal (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.88",
+   "evidence": "docs/domain-invasion-residuals-survey-131d-w81-20261205.json; survey-131d-w81 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 1 (synthetic provider, not LSB-produced behaviour). Same nine rows in order in both clients.",
+   "identity": "november"
   }
  ]
 }

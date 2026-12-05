@@ -2073,14 +2073,14 @@
    "owner_bead": "kuluu-next-f6s0.27.86",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with the existing !syndomain fixture.",
+   "state": "scored 2026-12-05 survey-131d-w81 (docs/domain-invasion-residuals-survey-131d-w81-20261205.json): the ribbon icon appears after the grant and clears after clean in both clients (new row, matched).",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
    "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": "[\"content: Domain Invasion: Elvorseal ribbon icon (status 603) appears after the !syndomain grant and clears after clean in both clients (synthetic provider)\"]",
    "bundle": "kuluu-next-jo28"
   },
   {
@@ -2091,14 +2091,14 @@
    "owner_bead": "kuluu-next-f6s0.27.87",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with the existing Dremi overlay (vsBless).",
+   "state": "scored 2026-12-05 survey-131d-w81 (docs/domain-invasion-residuals-survey-131d-w81-20261205.json): blessings list (default and staged mask) and the DI explanations menu rows and answer lines match in both clients (two new rows, matched).",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
    "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": "[\"content: Domain Invasion: Dremi area blessings list shows 11 blessings with the default mask and only the staged ones with a mask, and the pick prints the blessing line (synthetic provider)\", \"content: Domain Invasion: Dremi explanations menu rows, the unusual monster submenu rows and the defeat answer lines (synthetic provider)\"]",
    "bundle": "kuluu-next-jo28"
   },
   {
@@ -2106,17 +2106,17 @@
    "scenario": "Domain Invasion: Affi and Shiftrix id variants of the Dremi menu",
    "basis": "Square Enix December 2019 update; Affi and Shiftrix run the same script with Zi'Tah and Reisenjima ids.",
    "reachability": "Reachable: overlays geas-fete-qm-affi-register-9200-9708 and vorseal-shiftrix-9700-9704; DI probes may need adding.",
-   "owner_bead": "kuluu-next-f6s0.27.88",
+   "owner_bead": "kuluu-next-f6s0.27.90",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with existing overlays.",
+   "state": "partial 2026-12-05 survey-131d-w81 (docs/domain-invasion-residuals-survey-131d-w81-20261205.json): Shiftrix menus (main, explanations, DI submenu, answer lines, seal held) and the Affi main menu matched; DI probes added to Affi.lua and Shiftrix.lua. Residual: Affi explanations rows after temporary items, DI submenu and seal-held menu (Kuluu menu closed with exit=Cancelled twice in long sweeps; cause unconfirmed). Owner kuluu-next-f6s0.27.90.",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
    "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": "[\"content: Domain Invasion: Shiftrix main menu, explanations menus, defeat answer lines and seal-held menu with DI active (synthetic provider)\", \"content: Domain Invasion: Affi main menu with DI active shows nine rows and no Receive elvorseal (synthetic provider)\"]",
    "bundle": "kuluu-next-jo28"
   },
   {
