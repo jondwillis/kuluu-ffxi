@@ -1,0 +1,19 @@
+{
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "actor": "survey-131d-w32",
+  "date": "2026-12-05",
+  "runsheet": "docs/sun-flare-residual-runsheet-survey-131d-r25-20261205.md",
+  "gap_owner": "kuluu-next-fk50.101",
+  "identity": {"server": "ephemeral local slot 1", "reference": "pin 4cb22de1 baseline, build/reference-november, 1280x720", "kuluu": "target/debug/kuluu sha256 4f3ee18d9020be033958b96d88bd799214f783f6de440c1af4247874bc17c3e8 (built 04:21, main b47742c6), 1280x720 (captures 2560x1440)", "pair": "Surveythrr and Surveythrn, gmlevel 5"},
+  "branches": {
+    "B4": {
+      "pose": "zone 291 !pos -537.85 -23.15 -481.5 (emitter_sightlines.py 291 --at -559.5 -33.2 -494 --prefer-sky, 3 passing poses, top-ranked used), look-rot 121, pitch 0.232 (readback ref 0.245, Kuluu 0.248; ref standoff 3.0 not 4.0), weather 0, HUD 16:17 to 17:08 both clients, 4 matched pairs",
+      "result": "The pose is under bamboo canopy in both clients. Sky shows only at the frame edges; no sun disc or flare reaches either frame through 17:08. emitter_sightlines.py ranks against the static mesh and cannot see bamboo. No disc comparison possible.",
+      "verdict": "unpaired",
+      "next": "Pose must clear the bamboo: try a ridge or road pose outside the grove, probed by a Kuluu zone-render-capture frame first."
+    },
+    "B3": {"result": "not run: stopped at the first setup failure (B4 pose) as instructed", "verdict": "unpaired"}
+  },
+  "setup_notes": ["!pos with a fifth rotation argument did not move either client; use x y z zone only.", "pair_drive reference-side state --scene fails with the build/reference-november root (reads reference/xi-on-anything runtime.json); chat and capture work.", "emitter_sightlines.py without --at ranks emitter poses and runs over 10 min; use --at."],
+  "cleanup": "!setweather 0, !addtime 0, !pos to zone 103 sent; Kuluu exited on /shutdown; reference ended by reference_stop.py stop on its own pid 38462; local slot 1 lock released; leases and reservation released."
+}
