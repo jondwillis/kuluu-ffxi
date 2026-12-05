@@ -1839,15 +1839,16 @@
    "owner_bead": "kuluu-next-f6s0.27.60",
    "residual_of": "content: Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi",
    "reachability": "synthetic-provider music-0x05f-night-142; needs night Vana time on the lock server",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "content: Besieged 0x05F night music slot: at night the night slot (1) switches the Al Zahbi track, slot 8 is ignored, the day slot does not switch"
+   ],
    "bundle": "kuluu-next-4y3c",
    "blocker_note": "needs night Vana time; !addtime on a local server supplies it",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "provider": "synthetic-provider",
     "staging": "music-0x05f-night-142 fixture; night Vana time via !addtime on a local server"
-   },
-   "json:needs": "null"
+   }
   },
   {
    "family": "content",
