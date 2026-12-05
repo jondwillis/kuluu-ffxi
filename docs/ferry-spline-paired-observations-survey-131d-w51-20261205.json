@@ -1,0 +1,22 @@
+{
+ "survey": "survey-131d-w51",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de, baseline profile, build/reference-november, control port 54300",
+  "kuluu": "target/debug/kuluu, run-client.py default profile, agent socket /tmp/w51/k.sock, key-drive 9751",
+  "server": "shared xi-trial, natural clock"
+ },
+ "characters": {"reference": "Surveyref charid 9", "kuluu": "Surveynat charid 10", "staging": "!addkeyitem 8, !zone 246, !pos -81 11.45 116 246 (Port Jeuno berth)"},
+ "route": "Port Jeuno (246) to San d'Oria-Jeuno Airship (223) to Port San d'Oria (232)",
+ "paired": [
+  "Both boarded from the berth in the same docked window (about unix mod 864 = 645-690) and reached cabin 223, then Port San d'Oria 232. Reference player position shifted to (-87.742,116.953,12.001) just before the zone change, as in survey-568a. Kuluu self pose did not shift before the zone change."
+ ],
+ "unpaired": [
+  "Per-frame 0x3E spline ship position in the cabin or in the arrival cutscene: player pose is static in the cabin; the Kuluu key-drive 'entities' query got no reply; the reference entity list holds players only. The sampler output was lost when I stopped it early (buffered), so no timed cabin samples exist.",
+  "Cabin chart and compass rows for the airship were not re-captured.",
+  "One frame pair (cab1) taken after arrival: reference on a black 'Downloading data' loading frame, Kuluu already shows the ship docked at San d'Oria (matches yxn4.103 arrival loading difference)."
+ ],
+ "next": "Run the sampler with unbuffered output (python3 -u) for the full 235 s ride, with 1 Hz captures on both sides; read ship pose from a reference draw or motion log (FFXI_MOTIONLOG) and Kuluu zone_lod/entity queries.",
+ "cleanup": "both clients exited; key item 8 remains on charids 9 and 10; characters left in Port San d'Oria (232)."
+}
