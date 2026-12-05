@@ -1537,6 +1537,80 @@ def add_snapshot_parser(sub):
     delete.set_defaults(func=snapshot_delete)
 
 
+FISHING_STOCK_MOB = 17186819  # Land_Crab_fished, West Ronfaure (zone 100)
+FISHING_STOCK_RARITY, FISHING_STOCK_AREAID = 1000, 0
+FISHING_FORCE_RARITY, FISHING_FORCE_AREAID = 60000, 1
+
+
+def fishing_zone_range(mobid):
+    """Return the zone id whose mob id range holds `mobid` (zone id times 4096 above 0x01000000)."""
+    return (mobid - 0x1000000) // 4096
+
+
+def fishing_stage_statements(mode, mobid, rarity=None, areaid=None):
+    """Return the SQL that forces (apply) or restores (revert) one fishing_mob row.
+
+    Apply sets a rarity that outweighs the fish rows plus a nonzero fishing area. Revert writes the
+    given values, which default to the stock row.
+    """
+    if not isinstance(mobid, int) or mobid < 0x1000000:
+        raise ValueError(f'mobid {mobid!r} is not a zone mob id')
+    if mode == 'apply':
+        rarity = FISHING_FORCE_RARITY if rarity is None else rarity
+        areaid = FISHING_FORCE_AREAID if areaid is None else areaid
+    elif mode == 'revert':
+        rarity = FISHING_STOCK_RARITY if rarity is None else rarity
+        areaid = FISHING_STOCK_AREAID if areaid is None else areaid
+    else:
+        raise ValueError(f'unknown mode {mode!r}')
+    if not (isinstance(rarity, int) and 0 <= rarity <= 65535 and isinstance(areaid, int) and 0 <= areaid <= 255):
+        raise ValueError('rarity must be 0..65535 and areaid 0..255')
+    return [f'UPDATE fishing_mob SET rarity={rarity}, areaid={areaid} WHERE mobid={mobid};']
+
+
+def parse_fishing_row(text):
+    """Parse `mariadb -N` output of SELECT rarity,areaid into (rarity, areaid), or None when no row."""
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) == 2 and all(f.isdigit() for f in fields):
+            return int(fields[0]), int(fields[1])
+    return None
+
+
+def fishing_saved_path(mobid):
+    return STAGE / 'private' / f'fishing-mob-{mobid}.json'
+
+
+def cmd_fishing_stage(args):
+    """Stage or revert a forced fishing monster row on the local slot database, then restart the map."""
+    if not LOCAL and not args.dry_run:
+        sys.exit('fishing-stage runs only on a local slot: use `local N fishing-stage ...`')
+    mobid = args.mobid
+    saved = fishing_saved_path(mobid)
+    rarity = areaid = None
+    if args.mode == 'revert' and not args.dry_run and not args.stock and saved.exists():
+        rarity, areaid = json.loads(saved.read_text())
+    statements = fishing_stage_statements(args.mode, mobid, rarity, areaid)
+    restart = f'docker compose -p {PROJECT} restart map'
+    if args.dry_run:
+        print('\n'.join(statements + [restart]))
+        return
+    if args.mode == 'apply':
+        row = parse_fishing_row(private_sql(f'SELECT rarity,areaid FROM fishing_mob WHERE mobid={mobid};',
+                                            capture=True).stdout)
+        if row is None:
+            sys.exit(f'no fishing_mob row for mobid {mobid}; nothing staged')
+        if not saved.exists():
+            write_private(saved, json.dumps(list(row)))
+    private_sql('\n'.join(statements))
+    print(f'{args.mode}: {statements[0]}')
+    if not args.no_restart:
+        compose('restart', 'map')
+        print('map restarted; relog both clients, then check GetMobByID before casting')
+    if args.mode == 'revert' and saved.exists():
+        saved.unlink()
+
+
 def local_status(args):
     lease_cli('list')
     if docker_up():
@@ -1685,6 +1759,13 @@ def main():
     sql = sub.add_parser('sql', help='run SQL on the private database only')
     sql.add_argument('statement')
     sql.set_defaults(func=lambda a: private_sql(a.statement))
+    fish = sub.add_parser('fishing-stage', help='force or restore a fishing_mob monster row on a local slot')
+    fish.add_argument('mode', choices=['apply', 'revert'])
+    fish.add_argument('--mobid', type=int, default=FISHING_STOCK_MOB)
+    fish.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')
+    fish.add_argument('--no-restart', action='store_true')
+    fish.add_argument('--stock', action='store_true', help='revert to the stock values, not the saved row')
+    fish.set_defaults(func=cmd_fishing_stage)
     shim = sub.add_parser('shim', help='enable, disable or list server-side shims (needs the shim image)')
     shim_sub = shim.add_subparsers(dest='shim_command', required=True)
     owner = os.environ.get('BEADS_ACTOR')

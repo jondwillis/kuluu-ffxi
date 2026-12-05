@@ -3304,5 +3304,58 @@ class FishingMonsterDbFixture(unittest.TestCase):
                 self.assertIn('synthetic_provider.py local N sql', command)
 
 
+class FishingStageHelper(unittest.TestCase):
+    """fishing-stage SQL builder and row parser (kuluu-next-f6s0.29.19)."""
+
+    def test_apply_forces_rare_and_area(self):
+        self.assertEqual(provider.fishing_stage_statements('apply', 17186819),
+                         ['UPDATE fishing_mob SET rarity=60000, areaid=1 WHERE mobid=17186819;'])
+
+    def test_revert_defaults_to_stock_and_accepts_saved_values(self):
+        self.assertEqual(provider.fishing_stage_statements('revert', 17186819),
+                         ['UPDATE fishing_mob SET rarity=1000, areaid=0 WHERE mobid=17186819;'])
+        self.assertIn('rarity=500, areaid=2', provider.fishing_stage_statements('revert', 17186819, 500, 2)[0])
+
+    def test_rejects_bad_input(self):
+        for args in (('apply', 5), ('apply', 17186819, 70000), ('apply', 17186819, 1, 300), ('x', 17186819)):
+            with self.assertRaises(ValueError):
+                provider.fishing_stage_statements(*args)
+
+    def test_zone_range_and_row_parse(self):
+        self.assertEqual(provider.fishing_zone_range(17186819), 100)
+        self.assertEqual(provider.parse_fishing_row('rarity\tareaid\n1000\t0\n'), (1000, 0))
+        self.assertIsNone(provider.parse_fishing_row(''))
+
+    def test_dry_run_prints_sql_and_restart_without_running(self):
+        args = argparse.Namespace(mode='apply', mobid=17186819, dry_run=True, no_restart=False, stock=False)
+        out = io.StringIO()
+        with mock.patch.object(provider, 'private_sql') as sql, redirect_stdout(out):
+            provider.cmd_fishing_stage(args)
+        sql.assert_not_called()
+        self.assertIn('rarity=60000', out.getvalue())
+        self.assertIn('restart map', out.getvalue())
+
+    def test_apply_saves_original_and_revert_restores_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            (stage / 'private').mkdir()
+            calls = []
+
+            def fake_sql(statement, capture=False):
+                calls.append(statement)
+                return mock.Mock(stdout='700\t3\n')
+
+            with mock.patch.object(provider, 'STAGE', stage), mock.patch.object(provider, 'LOCAL', True), \
+                    mock.patch.object(provider, 'private_sql', fake_sql), \
+                    mock.patch.object(provider, 'compose') as compose, redirect_stdout(io.StringIO()):
+                make = lambda mode: argparse.Namespace(mode=mode, mobid=17186819, dry_run=False, no_restart=False, stock=False)
+                provider.cmd_fishing_stage(make('apply'))
+                provider.cmd_fishing_stage(make('revert'))
+            self.assertIn('rarity=60000, areaid=1', calls[1])
+            self.assertIn('rarity=700, areaid=3', calls[2])
+            self.assertEqual(compose.call_count, 2)
+            self.assertFalse((stage / 'private' / 'fishing-mob-17186819.json').exists())
+
+
 if __name__ == '__main__':
     unittest.main()
