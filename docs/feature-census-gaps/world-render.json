@@ -1225,7 +1225,7 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. Unreached: anim/sub effects, 30-yalm walk-away, one game hour wait, efon/efof/pop0/dead replay. | Earlier: open | survey-a0a0-w29 2026-12-04: in-place 2423 to 2424 and 2422 paired; Kuluu keeps the old amber generator at 3 s and 8 s (row world-render: Temenos ??? marker in-place model change ...). | survey-a0a0-w54 2026-12-04: status 7 hides and status 0 restores (reference only), sub1 matches; remaining: 30-yalm walk-away, one game hour. | survey-67d9-p42 2026-12-05: status 2, anim byte 1, respawn (w50) and draw at 28/33 yalms and after 2.5 game hours paired; remaining: efon/efof flag source untraced, distance cut-off beyond 33 yalms hidden by fog.",
+   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. | Earlier: open | survey-a0a0-w29 2026-12-04: in-place 2423 to 2424 and 2422 paired. | survey-a0a0-w54 2026-12-04: status 7 hides and status 0 restores (reference only), sub1 matches. | survey-67d9-p42 2026-12-05: status 2, anim byte 1, respawn (w50) and draw at 28/33 yalms and after 2.5 game hours paired. | survey-131d-n59 2026-12-05 static (kuluu-next-fk50.46.4): efon/efof reach the sparkle only through s2c 0x038; no 30-yalm or game-hour rule exists. Remaining: paired 0x038 replay with fixtures sparkle-0x038-2423-efof/efon/dead/pop0 (lock bundle ak76).",
    "scorecard_rows": [
     "world-render: Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
     "world-render: Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)",
@@ -1243,9 +1243,7 @@
     "provider": "synthetic-provider",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Gathering sparkle' (survey-f8a8-w26)"
    },
-   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json",
-   "needs": "kuluu-next-fk50.46.4",
-   "blocker_note": "efon/efof flag source is untraced and the 30-yalm cut-off beyond 33 yalms is hidden by fog; the static trace Bead supplies the rule and recipe."
+   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json"
   },
   {
    "family": "world-render",
