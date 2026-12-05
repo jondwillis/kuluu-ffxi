@@ -1006,6 +1006,10 @@ pub struct PassiveCursorState {
     /// Highlighted channel tab of the full-screen log, an index into
     /// [`crate::hud::log_view::FULL_LOG_TABS`]. Entering the full log resets it.
     pub full_log_tab: usize,
+
+    /// Line cursor of the full-screen log, counted back from the newest line
+    /// (0 is the newest). The view stays fixed while the cursor moves.
+    pub full_log_cursor: usize,
 }
 
 impl PassiveCursorState {
@@ -1015,6 +1019,7 @@ impl PassiveCursorState {
             status_cursor: 0,
             chat_expanded: false,
             full_log_tab: 0,
+            full_log_cursor: 0,
         }
     }
 
@@ -1024,6 +1029,7 @@ impl PassiveCursorState {
             status_cursor: 0,
             chat_expanded: false,
             full_log_tab: 0,
+            full_log_cursor: 0,
         }
     }
 }

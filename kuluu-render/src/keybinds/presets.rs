@@ -211,6 +211,8 @@ pub fn standard() -> Bindings {
     let mut bindings = Bindings::from_pairs(pairs);
     bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter));
     bindings.set_alternate(Action::OpenMenu, KeyBind::new(KeyCode::NumpadSubtract));
+    // The reference also opens the Log Window on F with the full keyboard.
+    bindings.set_alternate(Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF));
     bindings
 }
 
@@ -334,6 +336,13 @@ mod tests {
                 .bindings()
                 .matches_keycode(Action::OpenMenu, KeyCode::NumpadSubtract));
         }
+    }
+
+    #[test]
+    fn standard_opens_the_log_window_on_f_and_numpad_plus() {
+        let b = standard();
+        assert!(b.matches_keycode(Action::SelectActiveWindow, KeyCode::KeyF));
+        assert!(b.matches_keycode(Action::SelectActiveWindow, KeyCode::NumpadAdd));
     }
 
     #[test]
