@@ -2713,6 +2713,79 @@
    "bead": "kuluu-next-dwfc.5.5",
    "evidence": "docs/effects-particle-paired-observations-survey-0a90-w24-20261204.json (survey-0a90-w24); reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu baseline menu profile; local slot 1, zone 250 at Vana night",
    "reason": "particle_census live_particles is 1 for all four generators in both clients at every stop from 4 to 65 yalms, flag set or clear; a 12 s poll at 65 yalms never read 0. Counts only: window glow in the fade band was not framed in either client (residual gap), and the census cannot show whether the reference ends and respawns the flag-set singleton."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Fly (Pashhow Marshlands Gadfly 17223686, model 448): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason": "same green-winged fly hovers in, circles the player and strikes in both clients; hit numbers and damage lines appear in both. Contact sheets of 6 frames from each client over the chase. Different frame times, so no frame-exact timing. Kuluu frames are wider (16:10 window) and show more of the scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Hound (Pashhow Marshlands Bog Dog 17223699, model 364): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason": "same dark hound prowls in low from the held spot and bites in both clients; hit burst on the player in both. Contact sheets of 6 frames from each client over the chase. Different frame times, so no frame-exact timing. Kuluu frames are wider (16:10 window) and show more of the scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Quadav (Pashhow Marshlands Old Quadav 17223739, model 645): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason": "same armoured quadav walks in carrying an axe, stands over the player and hits in both clients; hit burst in both. Frames are dark (thunder weather at dusk) in both. Contact sheets of 6 frames from each client over the chase. Different frame times, so no frame-exact timing. Kuluu frames are wider (16:10 window) and show more of the scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Bee (Pashhow Marshlands Water Wasp 17223773, model 272): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason": "same wasp hovers in and stings in both clients; hit number and burst appear in both. The wasp stays near the frame edge in the reference. Contact sheets of 6 frames from each client over the chase. Different frame times, so no frame-exact timing. Kuluu frames are wider (16:10 window) and show more of the scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Goblin (Pashhow Marshlands Goblin Mugger 17223891, model 485): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason": "same hunched goblin walks in from the held spot and swings at the player in both clients; miss and hit text in both. Contact sheets of 6 frames from each client over the chase. Different frame times, so no frame-exact timing. Kuluu frames are wider (16:10 window) and show more of the scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Orc (West Ronfaure Orcish Fodder 17186886, model 614): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason": "same orc runs in from the held spot and attacks in both clients in daylight; the Zovriace NPC and Goblin Digger in the scene match in both. Contact sheets of 6 frames from each client over the chase. Different frame times, so no frame-exact timing. Kuluu frames are wider (16:10 window) and show more of the scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): held idle pose",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason": "same upright worm stub stands at the held spot at distance in both clients. The worm did not chase after release (it only cast Stone), so no locomotion sample; Kuluu frames are wider."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): Stone cast effect on the player",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w28.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo 2fb53010 (dirty tree, unrelated ffxi-event edits) default minimal-ui profile --fps-cap 60; local server slot 0 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 9 yalms ahead then released with updateEnmity; capture_windows (reference ~20 fps) and capture_keydrive --burst (Kuluu 20 fps); survey-0a90-w28 2026-12-04",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "reference shows a wide bright green-yellow light column with a white ring on the player and a rock falling; Kuluu shows a thinner pale yellow column with a falling rock in the sampled frames. Frame times differ, so this needs a dense time-aligned capture before it is called needs-fix."
   }
  ]
 }

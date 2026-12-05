@@ -1,0 +1,37 @@
+{
+ "beads": ["kuluu-next-w7r7"],
+ "actor": "survey-0a90-w28",
+ "recorded": "2026-12-04",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline (--reference-root build/reference-november), game 30261102_0, control port 54580, window 1280x720",
+  "kuluu": "target/debug/kuluu sha256 cecfb080f0684aec..., repo HEAD 2fb53010 (dirty tree, unrelated ffxi-event edits), default minimal-ui profile with --fps-cap 60, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 55580, window 2560x1440",
+  "accounts": "xsjwref1102 (Shadecheck) / xsjwnat1102 (Shadenative) from synthetic_provider.py local 0 creds"
+ },
+ "method": "Same as survey-0a90-w21. Both characters stood side by side after !pos with the zone id. Mob: !spawnmob, NO_MOVE and NO_DESPAWN, setUnkillable, setPos 9 yalms from the Kuluu character with utils.getNearPosition at heading minus 12 units (in front, slightly left of the camera in both clients; the w21 offset of plus 16 placed mobs off screen), idle screenshots, then capture start, NO_MOVE 0 and updateEnmity(player) from the Kuluu agent only. Kuluu frames from capture_keydrive --burst at 20 fps with the window kept frontmost (an occluded window writes black frames; blank frames were skipped when choosing sheet frames). Reference frames from capture_windows (about 20 fps). 6-frame contact sheets over 0 to 80 percent of each capture.",
+ "families_matched": [
+  "Fly (Pashhow Marshlands Gadfly 17223686, model 448)",
+  "Hound (Pashhow Marshlands Bog Dog 17223699, model 364)",
+  "Quadav (Pashhow Marshlands Old Quadav 17223739, model 645)",
+  "Bee (Pashhow Marshlands Water Wasp 17223773, model 272)",
+  "Goblin (Pashhow Marshlands Goblin Mugger 17223891, model 485)",
+  "Orc (West Ronfaure Orcish Fodder 17186886, model 614)",
+  "Worm idle pose (West Ronfaure Tunnel Worm 17186832, model 424; no chase)"
+ ],
+ "different": [
+  "Worm Stone cast column: reference wide bright green-yellow column with white ring; Kuluu thinner pale yellow column (undecided, needs dense aligned capture)"
+ ],
+ "not_scored": {
+  "buta": "No species or model named buta in build/lsb-server/data/zones/*/mobs.yaml, so no fixture could be staged.",
+  "worm locomotion": "The Tunnel Worm stayed at the held spot and only cast Stone after release in both clients.",
+  "slow walk and signature actions": "Not run in this pass.",
+  "Bat Eye cast frame": "Not run (Beaucedine Glacier night rendering and time budget)."
+ },
+ "observations": [
+  "Pashhow Marshlands frames are dark in both clients (thunder weather at dusk). A natural Goblin Digger wanders through the scene in both clients.",
+  "Kuluu shows two overlapping nameplates (Shadecheck/Shadenative) because the reference character stands at the same spot."
+ ],
+ "artifacts": "build/survey-0a90-w28/<family>/{idle_*.png,cw/ref,kd,sheet2.jpg} (git-ignored)",
+ "cleanup": "Both clients ended with /shutdown (PIDs 38416 and 41111 exited); local slot 0 released (DB discarded); leases and host reservation released."
+}
