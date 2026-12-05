@@ -760,10 +760,9 @@
   {
    "family": "communication",
    "scenario": "Commands > Chat selector: equipped Linkshell 1 and 2 rows with pearl icon, tint and name",
-   "status": "different",
-   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w32): pearl icons with beige and magenta tint and shell names now match. Remaining: reference pill labels read Linkshell and Linkshell2, Kuluu reads Linkshell 1 and Linkshell 2.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/chat-selector-fullscreen-tabs-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w38, tp10, Kuluu da65a034): rows read Linkshell and Linkshell2 with beige and magenta pearls and names Surveyls and ls on both clients; flat pearl art is within tolerance.",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
   },
@@ -780,9 +779,18 @@
   {
    "family": "communication",
    "scenario": "Chat composer label for Linkshell 1/2 and Unity",
+   "status": "matched",
+   "evidence": "docs/chat-selector-fullscreen-tabs-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w38): Kuluu draws a grey filled tab above the input line reading Linkshell, Linkshell 2 or Unity with an italic pearl and name, as the reference. Pearl and name sit inside the tab on Kuluu and beside it on the reference, within tolerance. The Chat Range panel is a separate row.",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Chat Range panel above the Target panel while the Chat selector is open (Vicinity, Linkshell, Wide area)",
    "status": "different",
-   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w32): both open an empty composer and Escape returns to Commands on Chat. Reference draws a grey filled tab above the input line (Linkshell, Linkshell 2, Unity) then italic pearl and name; Kuluu draws an outlined tab inside the input row (Linkshell 1, Linkshell 2, Unity). Reference also shows a Chat Range panel; Kuluu does not.",
+   "evidence": "docs/chat-selector-fullscreen-tabs-retrial-20261205.json",
+   "reason": "Reference shows a two-row Chat Range panel (title, default mode: Vicinity for Say, Linkshell, Wide area for Shout) at the right edge above the Target panel only while Commands > Chat selector is open; hidden at Commands root, in the composer and in the world. Kuluu has no panel.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
