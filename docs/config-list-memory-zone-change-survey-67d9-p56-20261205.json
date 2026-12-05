@@ -1,0 +1,19 @@
+{
+  "actor": "survey-67d9-p56",
+  "date": "2026-12-05",
+  "bead": "kuluu-next-vxne.33",
+  "identities": {
+    "host": "JonathaMini8044.lan (macOS 24.3, Metal)",
+    "kuluu": "target/debug/kuluu built 2026-12-05 08:25, run-client.py --fps-cap 15, shared xi-trial, character Surveyfivn (charid 18, leased account sv5nat1114)",
+    "reference": "stored observation docs/screen-edge-config-memory-reference-observations-20261202.json scenario config-list-memory-zone-change (pin 4cb22de, game 30261102_0, survey-e1c4-zu); not relaunched"
+  },
+  "steps": "Bastok Mines (zone 234): minus, Right, Config; fresh open on Gameplay; 10 Down to Mouse/Cam.; Enter opens the page; Escape returns to the list (Mouse/Cam. highlighted); Escape out of every menu; chat '!zone 109'; in Pashhow Marshlands: minus, Right to page 1/2 or 2/2 as needed, Config, Enter.",
+  "result": {
+    "kuluu": "Config reopens with Mouse/Cam. highlighted after the zone change (frame build/survey-67d9-p56/w1_kuluu.png; before: c3_kuluu.png). Fresh open was Gameplay (c1_kuluu.png).",
+    "reference": "Mouse/Cam. highlighted after the zone change; fresh open Gameplay.",
+    "status": "matched"
+  },
+  "side_observation": "Kuluu's main menu reopens on the last page and row used (Party on page 1, or Config on page 2 until Right toggled it), also across the zone change. The reference stored note says its main menu reopened on Missions both times; it was not checked whether that is page 2 row 0 after Right or a fresh-open row. Unpaired.",
+  "fixture": "Character returned to zone 234 with '!zone 234'; no database edit. Client exited; lease released.",
+  "frames_local": "build/survey-67d9-p56/ (not committed)"
+}

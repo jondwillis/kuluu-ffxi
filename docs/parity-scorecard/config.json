@@ -2307,6 +2307,16 @@
    "reason_class": null,
    "reason": "Reference Screen log keeps 'starts casting Cure on X' (own and other PC) and 'The Forest Hare readies ...' lines. Kuluu lists them too.",
    "evidence": "docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary)"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config category list keeps its highlighted row across a zone change",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.33",
+   "reason_class": null,
+   "reason": "Both clients open Config on Gameplay when fresh, and reopen it on the last category (Mouse/Cam.) after leaving the page, closing all menus and zoning (West Ronfaure to Pashhow on the reference, Bastok Mines to Pashhow on Kuluu). The main menu cursor is a separate unpaired question.",
+   "evidence": "docs/config-list-memory-zone-change-survey-67d9-p56-20261205.json; reference docs/screen-edge-config-memory-reference-observations-20261202.json"
   }
  ]
 }
