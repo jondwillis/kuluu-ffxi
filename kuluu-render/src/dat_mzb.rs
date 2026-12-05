@@ -549,6 +549,11 @@ const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 /// these reuse the map-number segment lengths, which fit every recorded seed.
 const GROUND_SEED_START_OFFSET: f32 = MAP_QUERY_START_OFFSET;
 const GROUND_SEED_DOWN_REACH: f32 = MAP_QUERY_DOWN_REACH;
+/// Farthest a surface above the seed may lie and still catch it. The recorded
+/// catches are 2.2 to 3.9 yalms above; a plateau 62.5 above the North Gustaberg
+/// seed is held over, not climbed to. Set equal to the fall reach as a symmetric
+/// bound, not a decoded value.
+const GROUND_SEED_UP_REACH: f32 = MAP_QUERY_DOWN_REACH;
 
 /// Map-number query segments, in yalms from the feet
 /// ([`MzbCollisionGeometry::map_number_at`]; FFXiMain VA 0x101827A0).
@@ -899,7 +904,7 @@ impl MzbCollisionGeometry {
     /// [`Self::ground_seed_wire_z`] that tells a seed over only a far floor from one
     /// with no up-facing surface. The reference keeps the placed height and refuses
     /// travel there (a 62-yalm drop at Gustaberg), so the far floor does not catch it.
-    /// A nearer surface above the seed still wins.
+    /// A nearer surface above the seed still wins, within `GROUND_SEED_UP_REACH`.
     pub fn ground_seed_resolution(&self, x: f32, y: f32, z: f32) -> SeedResolution {
         let seed_y = -z;
         let mut nearest: Option<f32> = None;
@@ -920,7 +925,11 @@ impl MzbCollisionGeometry {
         });
         match fall.or(nearest) {
             None => SeedResolution::Unresolved,
-            Some(height) if fall.is_none() && height < seed_y - GROUND_SEED_DOWN_REACH => {
+            Some(height)
+                if fall.is_none()
+                    && (height < seed_y - GROUND_SEED_DOWN_REACH
+                        || height > seed_y + GROUND_SEED_UP_REACH) =>
+            {
                 SeedResolution::Floorless
             }
             Some(height) => SeedResolution::Floor(-height),
@@ -4186,6 +4195,11 @@ pub(crate) mod ground_tests {
         let far = slabs(&[(-62.0, Vec3::Y)]);
         assert_eq!(
             far.ground_seed_resolution(0.0, 0.0, 0.0),
+            SeedResolution::Floorless
+        );
+        let high_plateau = slabs(&[(62.5, Vec3::Y)]);
+        assert_eq!(
+            high_plateau.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floorless
         );
         let near_above = two_floors(-62.0, 4.0);
