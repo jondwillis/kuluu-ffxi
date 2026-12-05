@@ -48,6 +48,17 @@ pub(crate) fn compact_slot_plate() -> (
     (CompactSlot, slot, node, background, border)
 }
 
+/// Placement of the stack count over a compact row's icon.
+pub(crate) fn compact_count_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(0.0),
+        top: Val::Px(-2.0),
+        display: Display::None,
+        ..default()
+    }
+}
+
 /// Text size of a compact row's name and value.
 const ROW_TEXT_PX: f32 = 13.0;
 
@@ -86,13 +97,7 @@ pub(crate) fn spawn_compact_item_row<'a>(
                     item_grid::spawn_stack_count(
                         icon,
                         (count, item_grid::CompactStackCount),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(0.0),
-                            top: Val::Px(-2.0),
-                            display: Display::None,
-                            ..default()
-                        },
+                        compact_count_node(),
                     );
                 });
         });
