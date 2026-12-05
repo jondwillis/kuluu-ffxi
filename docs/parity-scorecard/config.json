@@ -2393,7 +2393,7 @@
    "status": "different",
    "bead": "kuluu-next-vxne.6.13",
    "reason_class": "needs-fix",
-   "reason": "Reference at -76.524/0/-113.286: limit 50 and 37 submit all 26 candidates; limit 25 submits 24 and holds back Bluffnix, Creepstix and a Duplidoc (last in call order). Kuluu submits the same 32 to 33 actors at 25, 37 and 50: no model budget exists.",
+   "reason": "Reference at -76.524/0/-113.286: limit 50 and 37 submit all 26 candidates; limit 25 submits 24 and holds back Bluffnix, Creepstix and a Duplidoc (last in call order). Kuluu submits the same 32 to 33 actors at 25, 37 and 50: no model budget exists. | Re-trial 2026-12-05 (survey-131d-w90, Kuluu build 5ca34862 at HEAD with be6a4357 ActorDrawBudgetPlugin, Kuluu-only against stored reference p60; Lower Jeuno same spot, saved profile, xi-trial char 8): budget now exists. Kuluu submits 32 at 50, 32 at 37 and 24 at 25 (reference 26, 26, 24). Submitted count at 25 equals the reference's 24, but Kuluu holds back 7 to 8 against the reference's 2, because Kuluu's candidate set is larger (32 vs 26, known membership difference vs.6.14/6.15). Acceptance (+-1) not met; Upper Jeuno control not run. Settings restored to 50 and Clipping 25. Artifacts build/survey-131d-w90/k_25.json k_37.json k_50.json.",
    "evidence": "docs/config-model-draws-paired-observations-20261205-p60.json (survey-67d9-p60; reference root xi-ref-modeldraw 4b0789e baseline, Kuluu 7372551e, game 30261102_0, xi-trial; scripts/reference_model_draws.py and key-drive model_draws; scratch build/survey-67d9-p60/)",
    "identity": "november-instrumented-modeldraw"
   },
