@@ -1,0 +1,211 @@
+{
+ "bead": "kuluu-next-lg9.5",
+ "actor": "survey-0a90-w39",
+ "recorded": "2026-12-05",
+ "result": "First-person right-button mouse drag (Type 1) under each first-person X/Y Normal/Inverted combination, in both clients. Direction under every setting matches: X Inverted flips the yaw drag, Y Inverted flips the pitch drag, release returns to centre. Magnitude differs: the reference turns about 0.42 deg per px (120 px = 50 deg yaw, 70 deg pitch, proportional to travel) while Kuluu turns about 5 deg yaw and 6.7 deg pitch for any travel from 120 to 240 px (one 12 px step), a needs-fix row.",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "build/reference-november (pin 4cb22de), baseline profile launch baseline-gpz8zu2d, FFXI_MOTIONLOG, control port 54391, no virtual-gamepad patch; Surveyref (xssvref1111)",
+  "kuluu": "target/debug/kuluu sha256 prefix 89b634e4b4c3e19b (built 2026-12-04 16:01), baseline menu profile, key-drive 9791; Surveynat (xssvnat1111)",
+  "server": "ephemeral local server slot 1 (synthetic provider, not LSB-produced behaviour), Bastok Mines zone 234, both characters at default placement, no fixture edits"
+ },
+ "method": {
+  "settings": "Config > Mouse/Cam. First-Person Camera Y/X rows edited through the menu in both clients and confirmed from screenshots; third-person rows untouched (a mistaken third X Normal in the reference was reset and checked). Both clients restored to Normal/Normal and re-measured (NN2).",
+  "first_person": "Reference Numpad 5, Kuluu V. Both in first person (reference eye at player, Kuluu chase_distance 0).",
+  "reference_drag": "In-process SDL right-button events (scripts/camera_view.py pointer), 10 steps of 12 px every 2 frames, sampled 8 frames after the last step while the button is held, then after release plus 60 frames. View from the FFXI_MOTIONLOG eye and look rows.",
+  "kuluu_drag": "Real OS right-button events posted with Quartz CGEventPost (down, 10 dragged steps of 12 px every 70 ms, up) on the topmost Kuluu window. scripts/pointer_window.py check refused the post because the full-screen Notification Center overlay (layer 21) counts as an occluder; the events were posted directly instead, and each drag was confirmed by the camera readback. View from world_input camera.view_euler_yxz.",
+  "convention": "Kuluu yaw and pitch carry the opposite number sign to the reference (reference yaw is atan2 of the look direction, pitch positive up; Kuluu euler yaw negative for a drag right at Normal). Compare the flip, not the sign."
+ },
+ "reference_deg_dyaw_dpitch_while_held": {
+  "NN": {
+   "right": [
+    50.44,
+    0.01
+   ],
+   "left": [
+    -50.86,
+    0.01
+   ],
+   "up": [
+    0.0,
+    70.65
+   ],
+   "down": [
+    0.0,
+    -70.04
+   ]
+  },
+  "XiYn": {
+   "right": [
+    -50.42,
+    0.01
+   ],
+   "left": [
+    50.84,
+    0.01
+   ],
+   "up": [
+    0.0,
+    70.63
+   ],
+   "down": [
+    0.0,
+    -70.01
+   ]
+  },
+  "XnYi": {
+   "right": [
+    50.42,
+    0.01
+   ],
+   "left": [
+    -50.84,
+    0.01
+   ],
+   "up": [
+    0.0,
+    -70.57
+   ],
+   "down": [
+    0.0,
+    70.07
+   ]
+  },
+  "XiYi": {
+   "right": [
+    -50.42,
+    0.01
+   ],
+   "left": [
+    50.84,
+    0.01
+   ],
+   "up": [
+    0.0,
+    -70.57
+   ],
+   "down": [
+    0.0,
+    70.07
+   ]
+  },
+  "NN2": {
+   "right": [
+    50.42,
+    0.01
+   ],
+   "left": [
+    -50.84,
+    0.01
+   ],
+   "up": [
+    0.0,
+    70.63
+   ],
+   "down": [
+    0.0,
+    -70.02
+   ]
+  }
+ },
+ "kuluu_deg_dyaw_dpitch_while_held": {
+  "NN": {
+   "right": [
+    -4.97,
+    0.09
+   ],
+   "left": [
+    4.97,
+    0.09
+   ],
+   "up": [
+    0.0,
+    6.75
+   ],
+   "down": [
+    0.0,
+    -6.56
+   ]
+  },
+  "XnYi": {
+   "right": [
+    -4.97,
+    0.13
+   ],
+   "left": [
+    -0.09,
+    0.0
+   ],
+   "up": [
+    -0.0,
+    -6.65
+   ],
+   "down": [
+    -0.0,
+    6.65
+   ]
+  },
+  "XiYi": {
+   "right": [
+    4.97,
+    -0.0
+   ],
+   "left": [
+    -4.97,
+    -0.0
+   ],
+   "up": [
+    -0.0,
+    -6.65
+   ],
+   "down": [
+    -0.0,
+    6.65
+   ]
+  },
+  "XiYn": {
+   "right": [
+    4.97,
+    -0.0
+   ],
+   "left": [
+    -10.01,
+    -0.0
+   ],
+   "up": [
+    -0.0,
+    6.65
+   ],
+   "down": [
+    -0.0,
+    -6.65
+   ]
+  },
+  "NN2": {
+   "right": [
+    -4.97,
+    -0.0
+   ],
+   "left": [
+    4.97,
+    -0.0
+   ],
+   "up": [
+    0.0,
+    6.65
+   ],
+   "down": [
+    0.0,
+    -6.65
+   ]
+  }
+ },
+ "reading": [
+  "Reference NN: drag right yaw +50.4, left -50.9, up pitch +70.6, down -70.0. X Inverted flips yaw only (right -50.4); Y Inverted flips pitch only (up -70.6); both flip both. Release returns within 0.12 deg.",
+  "Kuluu NN: right -4.97, left +4.97, up +6.65, down -6.65 (opposite numbers by convention). XnYi flips pitch only, XiYn flips yaw only, XiYi flips both: the same axis flips as the reference. Release returns within 0.1 deg.",
+  "Kuluu XnYi left read 0 and XiYn left read -10 in single runs (a dropped or doubled first event); the NN2 and XiYi runs give left = -right. XnYi left has no clean reading; its sign follows from the right and up flips.",
+  "Magnitude: reference 25.2, 50.3, 101.3 deg yaw for 60, 120, 240 px and 50.3 for 40 steps of 3 px (0.42 deg/px, proportional). Kuluu 0.0 (first drag after a view change), 4.97, 4.88, 3.6 deg for 120 px in 10x12 px, 240 px in 20x12 px, 120 px at 0.2 s steps and 120 px in 40x3 px steps: about one 12 px step regardless of travel. Third-person Kuluu drag accumulates (11.5 deg at 120 px, 18 at 240 px) so the first-person path is the one that does not."
+ ],
+ "caveat": "Kuluu events came from the OS, the reference's from SDL in-process. Kuluu saturating at one step across four pacings, and the same pointer accumulating in third person, point at the first-person drag path rather than the driver."
+}

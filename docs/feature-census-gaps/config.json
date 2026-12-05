@@ -2056,15 +2056,18 @@
    "owner_bead": "kuluu-next-lg9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-04 (survey-solo-w53). Static: options 139-141 are shared by keys, stick and drag in the reference (kuluu-next-lg9.5 note 2026-12-01), and the 2026-11-06 reference drag trial found first-person drag follows the first X/Y options.",
+   "state": "scored 2026-12-05 (survey-0a90-w39): paired with real OS pointer events in Kuluu and in-process SDL drag in the reference; direction matched under all four settings, magnitude different needs-fix. See docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json",
    "residual_of": "config: Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and third-person stick rate per second",
    "reason": "Drag in first person under each first-person X/Y choice in both clients and compare view deltas. Needs an in-process pointer injection for the reference and a first-person-capable key-drive cursor drag in Kuluu.",
-   "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
+   "evidence": "docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "client-local"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: first-person right-button mouse drag under first-person X/Y Normal and Inverted: direction flips on the inverted axis only",
+    "config: Config > Mouse/Cam.: first-person right-button mouse drag distance: view turn per pixel of travel"
+   ]
   },
   {
    "family": "config",

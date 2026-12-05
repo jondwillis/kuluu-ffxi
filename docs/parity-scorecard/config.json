@@ -2132,6 +2132,25 @@
    "reason_class": "needs-fix",
    "reason": "Reference routes the For Self resist row by line mode across two windows. Kuluu draws every Spore line in one log frame and has no mode-to-window routing.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json (survey-0a90-w39; MacBookPro, reference pin 4cb22de baseline launch baseline-gpz8zu2d, game 30261102_0, Kuluu target/debug/kuluu 89b634e4; Surveyref vs Surveynat, local slot 1, synthetic provider, zone 234)",
+   "identity": "november",
+   "scenario": "Config > Mouse/Cam.: first-person right-button mouse drag under first-person X/Y Normal and Inverted: direction flips on the inverted axis only",
+   "status": "matched",
+   "note": "Reference and Kuluu flip yaw with X Inverted and pitch with Y Inverted, in all four combinations, and return to centre on release (signs opposite in numbers by convention). Drag magnitude is a separate row."
+  },
+  {
+   "family": "config",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json (survey-0a90-w39; MacBookPro, reference pin 4cb22de baseline launch baseline-gpz8zu2d, game 30261102_0, Kuluu target/debug/kuluu 89b634e4; Surveyref vs Surveynat, local slot 1, synthetic provider, zone 234)",
+   "identity": "november",
+   "scenario": "Config > Mouse/Cam.: first-person right-button mouse drag distance: view turn per pixel of travel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference first-person drag turns about 0.42 degrees per pixel, proportional to travel (120 px = 50 degrees yaw, 70 pitch; 240 px = 101). Kuluu turns about 5 degrees yaw and 6.7 pitch for 120 px and the same for 240 px: only about one 12 px step registers. Third-person Kuluu drag accumulates. Fix target: first-person mouse drag path in kuluu-render mouse.rs and view_native input.rs (Bead kuluu-next-lg9.5)."
   }
  ]
 }
