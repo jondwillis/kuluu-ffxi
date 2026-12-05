@@ -45,7 +45,10 @@
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
     "config: Config > Misc.: Damage Display Log shows own and a party member's melee hits as log lines only, with no floating numbers",
     "config: Config > Misc.: Damage Display Screen shows own and a party member's hits as popups and hides their hit lines in the log",
-    "config: Config > Misc.: Damage Display Both shows own melee hits as popups and log lines"
+    "config: Config > Misc.: Damage Display Both shows own melee hits as popups and log lines",
+    "config: Config > Misc.: Damage Display Both self Cure shows a recovery popup over the caster",
+    "config: Config > Misc.: Damage Display Both self Cure cast and recovery lines",
+    "config: Config > Misc.: Damage Display Screen choice persists across a client relaunch of the same character"
    ],
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md; ref1/pg_misc.png; current selector source kuluu-render/src/hud/config_page/pages/misc.rs."
   },
@@ -1060,7 +1063,8 @@
     "config: Config > Misc.: Damage Display Log shows battle lines and no floating damage popups",
     "config: Config > Misc.: Damage Display Screen self Cure shows a recovery popup on the caster and no log line",
     "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log",
-    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice"
+    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
+    "config: Config > Misc.: Damage Display Both shows another non-party PC's Cure recovery popup and lines to the observer"
    ]
   },
   {

@@ -1,0 +1,58 @@
+{
+ "beads": ["kuluu-next-vxne.9.1", "kuluu-next-vxne.26", "kuluu-next-vxne.20"],
+ "worker": "survey-67d9-p13",
+ "date": "2026-12-05 (host clock 2026-12-04 PST)",
+ "frames": "artifacts/survey-67d9-p13 (local, gitignored): both_cure2_ref_sheet.jpg (reference own Cure popup), both_cure3_ref_sheet.jpg (reference observer popup on the other PC), both_cure4_kul_sheet.jpg and both_cure3_kul_sheet.jpg (Kuluu own and observer, no popup), chat_both3.png (chat panels), krow.png/k_sv1.png/k_sv2.png (Kuluu Screen before and after relaunch), relog.png; full burst frames in build/survey-67d9-p13 (local)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, scripts/run-reference.py --reference-profile baseline, control port 54500",
+  "kuluu": "target/debug/kuluu sha256 8113fa8c3d64c215819718466f35e381e98c5fa805f3711a4edbb8216ec05094, built 2026-12-04 21:13 local, repository HEAD at launch ecd2122e. Own-Cure cases: scripts/run-client.py default minimal-ui, 30 FPS, isolated settings. Persistence case: --graphics-profile saved with KULUU_UNFOCUSED_CONTINUOUS=1.",
+  "host": "JonathaMini8044 (Mac mini), shared xi-trial LSB server, Bastok Markets zone 235, no mob spawned",
+  "characters": "Surveyref char 9 (account svref1111, reference) and Surveynat char 10 (account svnat1111, Kuluu); both WHM99 via !changejob, Cure taught with !exec player:addSpell(1); not in a party; 6 yalms apart; HP set to 300 with !hp 300 before each cast",
+  "capture": "scripts/capture_windows.py, ScreenCaptureKit, 0.5 scale, ref 28.8 to 29.0 fps (max gap 58 to 60 ms), Kuluu 27.2 to 27.4 fps (max gap 59 to 110 ms)"
+ },
+ "cases": [
+  {
+   "id": "both-self-cure-popup",
+   "gap": "config: On-screen damage display Log/Both/Screen choice",
+   "settings": "Damage Display Both on both (readback 0x13 = 1 on the reference), Effects page default",
+   "inputs": "!hp 300; /ma \"Cure\" <me> on each client (Kuluu typed through key-drive, reference through control chat_send); 18 s capture",
+   "reference": "Own Cure result: a cyan-white '33' popup over the caster for about 0.6 to 0.8 s at the result, with chat lines 'Surveyref starts casting Cure on Surveyref.', 'Surveyref casts Cure.', 'Surveyref recovers 33 HP.' (both_cure2_ref_sheet.jpg, frames at +7.5 to +8.6 s after the send; 5 samples with the popup).",
+   "kuluu": "Own Cure result: sparkle heal effect only. No floating number in 0.1 s sampled frames from the cast end to 4 s later (both_cure3 sheet, 34 frames; both_cure4 sheet, 52 frames). Lines 'Surveynat casts Cure.' and 'Surveynat recovers 33 HP.' are present.",
+   "verdict": "different, needs-fix: Kuluu draws no recovery popup (message class 2). Same mechanism as the Screen self Cure row; owner kuluu-next-vxne.38."
+  },
+  {
+   "id": "both-observer-cure-popup",
+   "gap": "config: Misc. Damage Display and Effects matrix jointly control floating damage by relation",
+   "settings": "Both, Effects default, no party between the two characters (other PC to observer)",
+   "inputs": "Same simultaneous Cure on both characters. The reference camera sees the Kuluu character (both_cure3 layout); the Kuluu camera sees the reference character (both_cure4 layout, reference moved 6 yalms ahead of the Kuluu character).",
+   "reference": "Observer view of the other PC's Cure: '33' popup over the other PC for about 0.6 s (both_cure3_ref_sheet.jpg), and the chat panel shows the other PC's recovery line ('Surveynat recovers 33 HP.').",
+   "kuluu": "Observer view: the other PC is in frame and casts, the chat panel shows 'Surveyref casts Cure.' and 'Surveyref recovers 33 HP.'; no popup (both_cure4_kul_sheet.jpg, 52 frames at 0.2 s).",
+   "verdict": "different, needs-fix, kuluu-next-vxne.38 (recovery popups for other PCs). Lines matched."
+  },
+  {
+   "id": "both-cure-lines",
+   "gap": "config: On-screen damage display Log/Both/Screen choice",
+   "reference": "Both mode self Cure lines: starts casting, casts, recovers 33 HP (chat_both3.png top).",
+   "kuluu": "Same cast and recovery lines (chat_both3.png bottom).",
+   "verdict": "matched (lines only)."
+  },
+  {
+   "id": "damage-display-persistence",
+   "gap": "config: On-screen damage display Log/Both/Screen choice",
+   "inputs": "Config > Misc. > Damage Display set to Screen on both; normal process exit; wait about 95 s; relaunch the same character; open Config > Misc.",
+   "reference": "reference_readback --option 0x13 = 2 after relaunch (Screen kept); underline on Screen (relog.png top).",
+   "kuluu": "With scripts/run-client.py default minimal-ui the relaunch showed Both (relog.png bottom). Cause: each minimal-ui launch creates a fresh isolated settings directory (mkdtemp native-ui-*), so that run tests nothing. Repeat with --graphics-profile saved: Screen set, /shutdown, relaunch, the page shows the underline on Screen (k_sv2.png).",
+   "verdict": "matched with the saved profile. Harness note: run-client minimal-ui cannot test persistence across a process restart."
+  }
+ ],
+ "not_run": [
+  "Effects bit 0 (All effects during battle) with You->monster while idle and engaged: needs a mob (T5); not trialled this run",
+  "Monster->PC-in-party relation popup and Effects Monster->Party cell: needs a fight (no mob in this fixture)",
+  "Chat Filters battle rows interaction (T3): owned by kuluu-next-vxne.4",
+  "Party Icon Display (vxne.20): its rows were already scored in survey-485f-h87, al1 and 19ec; no reachable open branch was found in the gap, so no new trial",
+  "Screen mode: not re-run; the Screen self Cure popup and line rows from w48 and w104 stand"
+ ],
+ "restore": "Both clients exited (Kuluu with /shutdown, reference with scripts/reference_stop.py stop on its own PID). Damage Display returned to Both on the reference (readback 0x13 = 1) and in the Kuluu saved profile (Both highlighted after Return; the underline could not be re-read after the menu cursor moved). Cure removed from both characters with !exec player:delSpell(1). Characters restored with UPDATE only (chars via fixture_restore_sql.character_update_from_dump, char_jobs, char_stats, char_history); a fresh dump matched the before dump apart from volatile rows (accounts_sessions, char_recast, char_effects timestamps, char_skills). Residual: char_skills rows for skill 33 on chars 9 and 10 were created by the cast and were set to value 0, not deleted. Before and restore SQL: artifacts/survey-67d9-p13 (local).",
+ "leases": "pair svref1111/svnat1111, reference-port:54500, kuluu-keydrive-port:54501, host reservation survey-67d9-p13",
+ "side_effects": "Kuluu saved-profile settings for Surveynat now hold Damage Display Both (same as default). A stray first '!pos -4 0 -50 235' reached both characters at cleanup; harmless."
+}
