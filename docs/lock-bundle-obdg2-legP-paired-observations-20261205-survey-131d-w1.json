@@ -1,0 +1,63 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "members": ["kuluu-next-ktv1", "kuluu-next-dwfc.4.15", "kuluu-next-1yjl.76", "kuluu-next-w7r7"],
+ "worker": "survey-131d-w1",
+ "date": "2026-12-04 local (run sheet docs/lock-bundle-obdg2-runsheet-20261205.md)",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan, 1-minute load 5 to 18 during the run (other workers' clients)",
+  "server": "local slot 0, ports 57431,57430,57001,57002, LSB 73e01519 baseline; lock release removed the stack",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (same pin 4cb22de1; reference/xi-on-anything has no app on this host), baseline profile, 1280x720, game 30261102_0, control port 54310. The chat-line build xi-ref-chatwin was not used: this build's chat_log also returns the mode per line.",
+  "kuluu": "target/debug/kuluu sha256 prefix 89b634e4 at launch (full value not retained; exe built 17:26; another session rebuilt it after the run), graphics profile saved, FFXI_WINDOW_SIZE 1280x720, FFXI_KEY_DRIVE 54311, FFXI_AGENT_LISTEN=auto",
+  "pair": "Surveythrr (char 13, account sv3ref1114, reference) and Surveythrn (char 14, account sv3nat1114, Kuluu); both started in zone 103 as SMN 99/WHM 49"
+ },
+ "phase_1_ktv1_funguar_gate": {
+  "result": "PASSED on both clients",
+  "reference": "!pos 147 -49.7 116 100, !mobhere 17187262 (answered), hold A, hold B, place (2.4,-0.8), face; gate printed '2.5298 true'; state '1 16 113'. /targetnpc then !getid printed Forest_Funguar's ID is: 17187262. /attack <t> plus updateEnmity engaged; held more than 60 s, hit, miss and crit lines, no msg 446, no 'Unable to see', no 'out of range'.",
+  "kuluu": "same lines after reference parked in zone 107; agent {cmd:engage,target_id:17187262} gave goal engaged, status 1; 60 s of chat_line modes 20/28/29 and action_started events, no refusal line.",
+  "role_swaps": "!despawnmob then !spawnmob 17187262 answered 'Spawned' each time (three swaps); hold A and B were re-sent after every spawn.",
+  "finding": "A !mobskill 309 sent to the held Funguar made the reference fight end: player status 0, mob invisible to the reference client while the server read status 1 action 16 HP 99. Despawn, spawn and the hold lines restored it. The Funguar also used Spore and Frogkick by itself (modes 100, 102, 122, 191) when its auto-attack was on."
+ },
+ "phase_2_swing_timing_dwfc_4_15": {
+  "result": "indicative only; row stays open (the reference stayed under 25 fps)",
+  "weapon": "WAR 10 on both (!changejob WAR 10), no weapon change; mob auto-attack off (setAutoAttackEnabled(false)), only the player swings; hand-to-hand swing interval about 7.9 s in both clients",
+  "captures": {
+   "reference": "capture_windows.py ref=pid --scale 0.3 20 s: asked 30 fps, delivered 21.4 to 23.3 fps; 18 percent of frames were exact duplicates, so 16.5 unique fps (60.7 ms). Load 5.4 to 7. Not accepted (under 25 fps).",
+   "kuluu": "capture_keydrive.py --burst, window frontmost (osascript set frontmost; an unfocused window returned white frames, 75 KB each): 600 of 600 frames at 29.9 to 30.0 fps, max gap 80 ms, 30.6 unique fps. The per-request route managed 13 fps at load 13."
+  },
+  "detector": "ffmpeg tblend frame difference of a 150x130 crop on the player (640 px wide), mean absolute change, threshold 2.2x the median; swing = run of frames above it merged across gaps under 0.3 s, plus one frame. No numpy or PIL on the host.",
+  "swings": {
+   "reference_n2": "1536 ms and 1202 ms, mean 1369 ms, interval 7.93 s",
+   "kuluu_n3": "832 ms (clipped at capture start), 1798 ms, 1583 ms, mean 1404 ms, intervals 7.31 s and 7.97 s"
+  },
+  "verdict": "means agree within 3 percent, but the reference rate (16.5 unique fps) and n of 2 and 3 do not meet the run sheet's 25 fps and five-swing rule. Not scored matched. Next: a reference capture at 30 fps needs a quiet host (reference render under 20 fps at load over 7) or the Lua per-frame observer pattern."
+ },
+ "phase_3_chat_filter_foes_rows_1yjl_76": {
+  "result": "non-party observer: rows 30-35 ON hide none of the lines in both clients (matched for hiding); party state and Kuluu skill/defeat per-row not repeated",
+  "row_numbering": "1-based, Config > Chat Filters, 29 Down from the top gives row 30. Path from the Commands menu: subtract, 11 Down, Right, 5 Up, Enter (Config), Enter on Chat Filters (Config remembers its cursor). Enter toggles a row. With a window open /targetnpc answers 'You must close the currently open window to use that command'.",
+  "reference_actor_is_target_of_the_mob": {
+   "baseline_all_off_45s": "mode 20 x5, 21 x1, 28 x9, 29 x2",
+   "row_30_on_40s": "20 x3, 21 x2, 28 x7, 29 x2, 100 readies Spore x1, 102 uses Spore x1: skill lines still drawn",
+   "row_31_on_40s": "20 x4, 21 x1, 28 x8, 29 x2",
+   "row_32_on_40s": "20 x3, 28 x4, 29 x6, 122 'is paralyzed' x2: kept",
+   "row_33_on_40s": "20 x2, 28 x5: kept",
+   "row_34_on_35s_and_row_35_on_35s": "(mob attacks only) row 35: 28 x5, 29 x4; row 34: 28 x5, 29 x3; baseline 28 x7, 29 x1",
+   "all_six_on": "monster hit lines (28) and the defeat line 'The Forest Funguar falls to the ground.' (mode 44) still in the log window after setUnkillable(false) and setHP(0)",
+   "lines_seen_not_hidden": "20, 21, 28, 29, 44, 100, 102, 122, 191"
+  },
+  "kuluu": "Config > Chat Filters rows 30-35 ON together (screenshots build/survey-131d-w1/menu/k2_kuluu.png, k3_kuluu.png): monster hit and miss lines still drawn; defeat line 'The Forest Funguar falls to the ground.' drawn. Rows restored OFF (k4).",
+  "verdict": "matched for the non-party self-target case: neither client hides any of these lines. The per-row semantic target (the line each row hides) is still not isolated; no line class in modes 20, 21, 28, 29, 44, 100, 102, 122, 191 is hidden by any of the six rows in the reference.",
+  "not_run": "party state in this hold (reference SIGBUS risk, w17 already shows none hidden), a status effect on a second player, Kuluu per-row single toggles with skill lines, Kuluu OCR counts"
+ },
+ "phase_4_families_w7r7": {
+  "family": "euvhi (Aweuvhi 16912819, model 526, Al'Taieu zone 33), not in the p3 list",
+  "fixture": "both characters at !pos 133 -0.5 718 33, setUnkillable(true); the zone's native Aw'euvhi was killed by the kill loop, so !spawnmob answered 'Mob is already spawned'; !mobhere 16912819 respawned it, then NO_MOVE, setPos(141,-0.5,720,0,33) (6.46 yalms), release and updateEnmity",
+  "reference": "idle frame 3 s after placement showed no mob (model not drawn yet); chase and melee frames show a white six-petal flower beside the player, The Aw'euvhi hits Surveythrr for 384 to 399 and a critical, 'Unable to see the Aw'euvhi' for the player's own /attack (player not facing it)",
+  "kuluu": "idle frame: dark thin flower at 8 yalms; chase frame: six-petal pink flower beside the player, same shape and approach; 'The Aw'euvhi hits Surveythrn for 418'",
+  "verdict": "model shape, approach and mob melee on the player matched in both clients; the player's own swing against the euvhi and a !mobskill were not run; idle at equal time not matched (reference had not drawn the mob). Locomotion capture rate 10 fps (11.6 reference).",
+  "frames": "build/survey-131d-w1/euvhi (git-ignored): ref-idle, ref-chase, ref-melee; Kuluu frames were deleted after viewing, stills k31.jpg, k50.jpg, kidle.jpg, ridle.jpg kept",
+  "not_run": "leg O families and the 'unsampled symbols' remain"
+ },
+ "goldens": "none recorded: pair_drive state exposes player.status and zone only, so a golden would have recorded a parked state, not a paired row. The rows rest on the captures above.",
+ "cleanup": "kill loop; setUnkillable(false); both characters !changejob SMN 99 and !pos 60.989 -2.8 -151.001 103; rows 30-35 OFF; reference and Kuluu /shutdown, both PIDs (3568, 5856) gone without SIGTERM; local 0 lock release removed the stack and reset the database; lease release --all and host_capacity release done."
+}

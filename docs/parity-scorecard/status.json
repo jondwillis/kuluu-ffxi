@@ -1095,7 +1095,7 @@
    "scenario": "Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-ucg3.19.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl | repeat sample survey-131d-w5 2026-12-04: docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json (reference 100% under jitter, 70% floor in blackholes; Kuluu 34 to 92% under jitter, 0% in blackholes)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference HUD stays 100% (S/R about 50 to 200). Kuluu NetStats send_health fluctuates 59 to 100 and send_bps stays about 450 B/s. Kuluu publishes two health values where the reference shows one percentage; the Kuluu HUD was not read, so the comparison is the published values."
@@ -1105,7 +1105,7 @@
    "scenario": "Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-ucg3.19.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b5ref/ b5kul.jsonl | repeat sample survey-131d-w5 2026-12-04: docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json (reference 100% under jitter, 70% floor in blackholes; Kuluu 34 to 92% under jitter, 0% in blackholes)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference falls 100 to 88, 76, then 82 in the c2s blackhole (S 50, R 0) and 94, 82, 70 in the s2c blackhole, then recovers to 100. Kuluu send_health drops to 0 in both blackholes and recv_health 95 then 74; recv_bps falls to 0."

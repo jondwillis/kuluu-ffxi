@@ -421,6 +421,16 @@
    "evidence": "docs/lock-bundle-ak76-0x00e-long-name-paired-observations-20261204-w48.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 a729bac7, survey-ak76-w48 2026-12-04",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Injected s2c 0x00E rule D rename with a 24 byte name at 0x35 (full-length label, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.19",
+   "reason": "Reference draws all 24 characters (ABCDEFGHIJKLMNOPQRSTUVWX). Kuluu draws 16 (ABCDEFGHIJKLMNOP). Kuluu truncates the rule D name; the research rule allows up to 24 bytes.",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json | local lock server slot 1 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de baseline game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944, survey-131d-w5 2026-12-04",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

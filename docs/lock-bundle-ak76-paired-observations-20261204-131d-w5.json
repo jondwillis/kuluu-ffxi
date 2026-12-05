@@ -1,0 +1,56 @@
+{
+ "actor": "survey-131d-w5",
+ "date": "2026-12-04",
+ "bundle": "kuluu-next-ak76",
+ "label": "synthetic provider (not LSB-produced behaviour); local lock server slot 1, ephemeral",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile",
+  "kuluu": "target/debug/kuluu sha256 1240a944, repo HEAD cff809ab"
+ },
+ "setup_findings": [
+  "scripts/ak76_00e_packets.py writes to the shared staged packet dir. A local slot mounts ~/kuluu-local-server-N/packets as /server/synthetic, so the generated files were not visible to the slot server. Write with --out-dir ~/kuluu-local-server-1/packets (a likely cause of the w3 'no actor' result together with darkness).",
+  "!pos takes (x) (y) (z) (zone) (player). The runsheet's trailing '15' is read as a player name ('Player named \"15\" not found') and the command does nothing. Use '!pos x z y 235' with no rotation; heading becomes 0 (east, camera faces east).",
+  "!pos argument order is x, height, depth. The runsheet standing point (-158.4 -4.839 -117) is a dark under-roof spot (luma 14 at Vana'diel 9:04); the zone-in default point (-177, height -8, depth -29.3) is lit (luma 92 to 113).",
+  "Lit start: !addtime 2762 at real time then !zone 234, !zone 235 gave 08:30 on both clocks; frames luma 89/91 at the arrival point. Luma gate passed (>60 both).",
+  "Packets used: ak76-00e builder positions moved to (-174..-173.5, -8, -29.3/-26.3/-32.3), 3.5 yalms east of the standing point, slot 1 offset to the side so the label is not under the self plate. Directly in front of the player the actor is hidden behind the self plate in the reference (smoke5: Kuluu drew 'Turner', reference no label).",
+  "'A command error occurred' prints after each !inject in the reference chat log, also for a known-good fixture (assist-mute-notice); the packet still arrives. No 'Cannot open file' in the map log.",
+  "Reference /shutdown unloaded the control addon and the process stayed alive after 60 s (control port refused). Ended by PID 10628 with SIGTERM. Stderr tail: '[addons] control: a client left / [addons] shutting down: unloading 1 addons / [addons] unloaded control'. Saved under build/survey-131d-w5/keep/ref2-stderr-full.txt (scratch)."
+ ],
+ "R1a_rule_D_24_byte_name": {
+  "gap": "kuluu-next-ak76.1",
+  "packet": "long24 slot 1, ActIndex 1002, name ABCDEFGHIJKLMNOPQRSTUVWX (24 characters), 4 injects 0.8 s apart",
+  "frames": "build/survey-131d-w5/l1b_ref.png, l1b_kuluu.png (scratch)",
+  "reference": "full 24 characters ABCDEFGHIJKLMNOPQRSTUVWX visible above the actor",
+  "kuluu": "16 characters ABCDEFGHIJKLMNOP; the rest is cut (w48 read 14)",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "owner": "kuluu-next-n2df.19"
+ },
+ "R1b_door_kind": {
+  "gap": "kuluu-next-ak76.1",
+  "packet": "door, look size 2 at 0x30, model left 2712, ActIndex 2033, 4 injects",
+  "result": "neither client drew an actor (frames door_ref.png, door_kuluu.png); same as w21 V6. A model-patched door was not tried: zone 235 has no npc_list rows in the slot database, so no real door model id was read.",
+  "status": "unverified; gap stays open with next step: find a door model id from the reference DATs, patch --set 50:u16=<model>"
+ },
+ "N1_network_indicator": {
+  "gap": "kuluu-next-ucg3.19.3",
+  "routing": "zone_settings zoneip 127.0.0.1 zoneport 54312 (proxy-port:54312), udp 54312 to 127.0.0.1:57440, seed 1, schedule build/survey-131d-w5/sched.json (jitter 300+-250 ms both at 60 to 120 s, c2s loss 0.5 at 150 to 210 s, c2s blackhole 25 s at 240 s, s2c blackhole 25 s at 300 s)",
+  "proxy_logs": "build/survey-131d-w5/fp-ref.jsonl, fp-kul.jsonl (scratch)",
+  "sheets": "build/survey-131d-w5/n1ref_sheet.png, n1kul_sheet.png (HUD crops, scratch)",
+  "reference": {
+   "jitter": "100% throughout; S and R values vary (S 92 to 184, R 65 to 130)",
+   "c2s_loss_0.5": "100%; R falls to 16 to 65 per sample",
+   "c2s_blackhole": "R 0 from about +8 s; percentage 100 -> 94 -> 82 -> 70, then back to 100 within 6 s of the end",
+   "s2c_blackhole": "R 0; percentage 100 -> 94 -> 82 -> 70 in steps of about 6 s, back to 100 after the end"
+  },
+  "kuluu": {
+   "jitter": "percentage drops to 34, 84, 75, 59, 84, 75, 84, 92 and recovers to 100 after the jitter ends; colour changes to orange and yellow",
+   "c2s_loss_0.5": "100% (92% once); R falls to 94 to 244",
+   "c2s_blackhole": "0% in red within 6 s; R 0; S continues; back to 100 at the end",
+   "s2c_blackhole": "9% then 0% in red with R 0 for about 20 s; 100% shown again at 329 s",
+   "rates": "Kuluu S 380 to 510 and R 260 to 410 at idle; reference S 160 to 185 and R 114 to 130"
+  },
+  "scored": "jitter row, blackhole row: different, needs-fix (unchanged); repeat of the w60 observations with a second sample. Zone-line walk not run.",
+  "open": "percentage reset on a zone-line walk"
+ }
+}
