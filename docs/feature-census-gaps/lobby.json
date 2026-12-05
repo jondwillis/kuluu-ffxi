@@ -223,7 +223,7 @@
    "owner_bead": "kuluu-next-f6s0.32.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "scored 2026-12-05 (survey-67d9-p47): all branches observed. The hn* handle UI is unreachable (four POL-stub fixtures plus the static layout-DAT closure). The hnbackwi world-entry backdrop is paired live on the LSB trial and is different (needs-fix, kuluu-next-f6s0.32.19): the reference fades in the backdrop with netwait text and fades it out; Kuluu shows none.",
+   "state": "scored 2026-12-05 (survey-67d9-p47, repeated by survey-131d-w65): the hnbackwi world-entry backdrop differs (needs-fix, kuluu-next-f6s0.32.19). The Create Character branch of it is unrun (it creates a character). Proposal: classify the unreachable hn* handle screens and help lines 27-30 as intentional/reference-defect (dormant code, never opened on this pin; see docs/lobby-hnbackwi-survey-131d-w65-20261205.json).",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for the hnbackwi world-entry backdrop (every login Yes); the handle UI is unreachable, so LSB having no handle data does not block anything",

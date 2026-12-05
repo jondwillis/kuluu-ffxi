@@ -1020,7 +1020,7 @@
    "scenario": "world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.19",
-   "evidence": "docs/lobby-world-entry-backdrop-paired-observations-survey-67d9-p47-20261205.json (shared LSB trial, reference baseline, game 30261102_0, 30 fps both sides)",
+   "evidence": "docs/lobby-world-entry-backdrop-paired-observations-survey-67d9-p47-20261205.json (shared LSB trial, reference baseline, game 30261102_0, 30 fps both sides) ; repeat docs/lobby-hnbackwi-survey-131d-w65-20261205.json (menu timeline and frames, same result)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference fades in the title backdrop over 0.7 s, shows 'Resolving PlayOnline handle associations.' with a progress bar over it, then fades it out before the world. Kuluu cuts to a plain dark 'Selecting' panel and black, with no backdrop or progress text."
