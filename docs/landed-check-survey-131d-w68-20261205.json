@@ -1,0 +1,57 @@
+{
+ "schema_version": 1,
+ "actor": "survey-131d-w68",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-zm81.6"],
+ "identity": {
+  "kuluu_main": "5e01d47e (includes 6b7fbbcc) plus other sessions' uncommitted ffxi-event and kuluu-session edits in the shared tree",
+  "kuluu_exe_sha256": "1aa60e790d393fa749ce97195e44508239004f6586ad8d53fdb391199dfc9e98",
+  "kuluu_launch": "run-client.py --sound --graphics-profile saved, private HOME with audio.json bgm false, sfx false, master 0.01, effects 1.0; RUST_LOG=info,audio=info; fps cap from saved graphics.json",
+  "reference": "pin 4cb22de, game 30261102_0, instrumented root /Volumes/Kuluu/src/xi-ref-audio, --silent-audio, --reference-profile baseline, FFXI_SOUND_LOG=1",
+  "server": "xi-trial shared; reference Surveythrr (char 13, sv3ref1114), Kuluu Surveythrn (char 14, sv3nat1114); both Southern San d'Oria 230, about 2.5 yalms apart, solo, level 30 war after staging",
+  "fixture_notes": "Char 14 DB pos_y/pos_z were swapped (160 as height); corrected to -2/160 by UPDATE and kept. Char 13 staged to level 30 war. Levels, hp, mp and exp restored by UPDATE after the run (diff against build/survey-131d-w68/before-*.txt empty). Raise: the reference character cannot send GM lines while dead, so the live Kuluu character sent sendRaise to it by name.",
+  "logs": "build/survey-131d-w68/ref-launch2.log (reference sound log, epoch ms), build/survey-131d-w68/kuluu.log"
+ },
+ "fixture_B_level_up": {
+  "trigger": "!exec player:addExp(3000) sent to both clients through pair_drive chat (second call; the first addExp(5000) did not reach a level)",
+  "reference": [
+   "se012094 open, play vol -367 mB pan 0 (index 119)",
+   "se012094 second play +2 ms, vol -369 mB pan +952 (same buffer hash, no second open)",
+   "se000007 +4 ms, vol -547 mB pan 0 (index 99)",
+   "no later se012094 cue in the next 2 s"
+  ],
+  "kuluu": [
+   "se012094 volume 0.006194 (-417 hundredths dB re master 0.01), index 113, pan 64 (centre)",
+   "se000007 +2 ms, volume 0.005327 (-547), index 99, pan 64",
+   "se012094 again +402 ms, index 110, pan 57 (about -952 on the reference scale)"
+  ],
+  "comparison": {
+   "ids_and_first_order": "match: 12094 then 7",
+   "se000007_gain": "match: -547 / index 99",
+   "se012094_gain": "differs: Kuluu index 113 (-417) against reference 119 (-367) in this pass; the stored band is -298..-367. Camera distance was not paired, so only the direction is firm: Kuluu is quieter.",
+   "second_se012094": "differs: the reference plays a second se012094 2 ms after the first at pan +952; Kuluu plays it 402 ms later at pan 57 (opposite sign) and lower index.",
+   "not_done": "pose and slider sweep (centered, offset, two SE-volume values); first-frame double-slider onset"
+  },
+  "verdict": "still different, needs-fix"
+ },
+ "fixture_A_ko": {
+  "trigger": "!exec player:setHP(0) to both clients; both characters die, so each client hears its own and the other character's voice",
+  "reference": [
+   "se501015 +0 ms pan +952 vol -591 (other character)",
+   "se501016 +363 ms pan 0 vol -547 (own death voice)",
+   "se101010 footstep +1494 ms",
+   "music111 open +1655 ms from the first voice, +1292 ms from the own voice (own voice is about 40 ms after the state)"
+  ],
+  "kuluu": [
+   "own 0x0DF hp=0 at t0; se501016 +141 ms index 99 (-547) pan centre",
+   "se501014 +477 ms index 92 pan 57 (other character, second 0x0DF at +390 ms)",
+   "se101005 +880 ms",
+   "audio::bgm transition (1,107)->(5,111) at +1416 ms from the own hp=0 line"
+  ],
+  "comparison": "Own voice gain -547 and pan centre match; other character's voice is present with an off-centre pan in both clients (sign depends on the pose of the other character). Music 111 at 1.29-1.42 s in both, inside the stored 1.29-1.37 s band plus host load (load 5 to 8). Voice family random in both. Footstep id differs by terrain as before.",
+  "not_done": "revive-before-cue cancellation (GM line pacing 3 s against a 1.3 s cue)",
+  "verdict": "matches; row 'Defeat (K.O.) sound cue presence' stays matched"
+ },
+ "scorecard": "audio 'Level-up sound: mixer gain and positional cue' stays different, needs-fix, reason rewritten; K.O. row unchanged (matched).",
+ "cleanup": "Kuluu PID 38462 exited (slash_line /shutdown); reference PID 34228 exited (reference_stop.py stop); accounts_sessions rows for 1010 and 1011 are 0; leases released."
+}
