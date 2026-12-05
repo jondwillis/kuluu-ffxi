@@ -52,8 +52,8 @@ impl WorldChatMode {
             Self::Say => "Say",
             Self::Tell => "Tell",
             Self::Party => "Party",
-            Self::Linkshell1 => "Linkshell 1",
-            Self::Linkshell2 => "Linkshell 2",
+            Self::Linkshell1 => "Linkshell",
+            Self::Linkshell2 => "Linkshell2",
             Self::Unity => "Unity",
             Self::Shout => "Shout",
         }
@@ -950,7 +950,7 @@ mod tests {
             panic!("two panes");
         };
         let ls1 = &child.rows[3];
-        assert_eq!(ls1.label, "Linkshell 1");
+        assert_eq!(ls1.label, "Linkshell");
         assert_eq!(ls1.note.as_deref(), Some("Surveyls"));
         assert_eq!(ls1.note_icon, Some(NoteIcon::Pearl(pearl)));
         let unity = &child.rows[5];

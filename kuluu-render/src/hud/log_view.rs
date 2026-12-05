@@ -6,6 +6,7 @@
 //! Input keys that move between modes live in the passive cursor handler.
 
 use bevy::prelude::*;
+use kuluu_snapshot::ChatChannel;
 
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, PassiveCursorFocus};
@@ -17,8 +18,7 @@ pub const LOG_WINDOW_HELP: &str = "Press the confirm button to display full-scre
 
 /// Channel tabs of the full-screen log, in the order the reference shows them.
 /// The first entry is Window 1; the key that advances the tab wraps after the
-/// last. Selecting a tab does not filter rows until the reference shows what it
-/// selects (kuluu-next-0v2r.1).
+/// last. Say is the only tab whose filtering the reference showed (kuluu-next-0v2r.1).
 pub const FULL_LOG_TABS: [&str; 10] = [
     "Window 1",
     "Say",
@@ -26,8 +26,8 @@ pub const FULL_LOG_TABS: [&str; 10] = [
     "Party",
     "Linkshell",
     "Linkshell 2",
-    "Assist E",
     "Assist J",
+    "Assist E",
     "Unity",
     "Shout",
 ];
@@ -63,6 +63,24 @@ impl LogViewMode {
 /// The tab after `tab` in the full-screen log, wrapping after the last.
 pub fn next_full_log_tab(tab: usize) -> usize {
     (tab + 1) % FULL_LOG_TABS.len()
+}
+
+/// Whether the full-screen log tab `tab` lists a line of `channel`.
+///
+/// The reference showed only Say lines under Say. The other tabs map by name:
+/// the Linkshell tabs both take the one linkshell channel, and the Assist tabs
+/// take nothing because no channel carries assist text. Window 1 lists all.
+pub fn full_log_tab_shows(tab: usize, channel: ChatChannel) -> bool {
+    match FULL_LOG_TABS.get(tab).copied() {
+        Some("Say") => channel == ChatChannel::Say,
+        Some("Tell") => channel == ChatChannel::Tell,
+        Some("Party") => channel == ChatChannel::Party,
+        Some("Linkshell" | "Linkshell 2") => channel == ChatChannel::Linkshell,
+        Some("Assist J" | "Assist E") => false,
+        Some("Unity") => channel == ChatChannel::Unity,
+        Some("Shout") => channel == ChatChannel::Shout,
+        _ => true,
+    }
 }
 
 /// The tab strip of the full-screen log.
@@ -211,6 +229,21 @@ mod tests {
     }
 
     #[test]
+    fn each_tab_lists_its_own_channel() {
+        let say = ChatChannel::Say;
+        assert!(full_log_tab_shows(0, say) && full_log_tab_shows(0, ChatChannel::Battle));
+        assert!(full_log_tab_shows(1, say));
+        assert!(!full_log_tab_shows(1, ChatChannel::Tell));
+        assert!(!full_log_tab_shows(1, ChatChannel::Battle));
+        assert!(full_log_tab_shows(2, ChatChannel::Tell));
+        assert!(full_log_tab_shows(4, ChatChannel::Linkshell));
+        assert!(full_log_tab_shows(5, ChatChannel::Linkshell));
+        assert!(!full_log_tab_shows(6, say) && !full_log_tab_shows(7, say));
+        assert!(full_log_tab_shows(8, ChatChannel::Unity));
+        assert!(full_log_tab_shows(9, ChatChannel::Shout));
+    }
+
+    #[test]
     fn the_tab_advance_wraps_after_ten_presses() {
         let mut tab = 0;
         for expected in [1, 2, 3] {
@@ -227,6 +260,7 @@ mod tests {
     #[test]
     fn the_tabs_follow_the_reference_order() {
         assert_eq!(&FULL_LOG_TABS[..4], ["Window 1", "Say", "Tell", "Party"]);
+        assert_eq!(&FULL_LOG_TABS[6..8], ["Assist J", "Assist E"]);
         assert_eq!(FULL_LOG_TABS[9], "Shout");
     }
 

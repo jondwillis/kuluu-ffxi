@@ -896,8 +896,13 @@ pub fn update_chat_panel(
             })
             .count();
 
+        let full_log_tab = match &*mode {
+            InputMode::PassiveCursor(s) if chat_expanded => s.full_log_tab,
+            _ => 0,
+        };
         let accepts = |l: &ChatLine| {
             log.panel_accepts(panel.kind, l.channel, graphics.chat_layout)
+                && super::log_view::full_log_tab_shows(full_log_tab, l.channel)
                 && crate::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
         };
         // A positive viewport can clip the newest line when no complete row fits.
@@ -2389,6 +2394,48 @@ mod tests {
         for frame in captures {
             assert!(output.join(format!("frame-{frame:03}.png")).exists());
         }
+    }
+
+    #[test]
+    fn the_full_screen_log_lists_only_the_selected_tab_channel() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 800.0,
+            horizontal: false,
+        });
+        {
+            let chat = &mut app.world_mut().resource_mut::<SceneState>().snapshot.chat;
+            for (channel, text) in [
+                (ChatChannel::Say, "said-line"),
+                (ChatChannel::Tell, "told-line"),
+            ] {
+                chat.push(ChatLine {
+                    channel,
+                    text: text.into(),
+                    ..default()
+                });
+            }
+        }
+        let open = |tab| {
+            InputMode::PassiveCursor(crate::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                full_log_tab: tab,
+                ..crate::input_mode::PassiveCursorState::fresh_chat()
+            })
+        };
+        let shown = |app: &mut App| {
+            settle_chat(app);
+            let world = app.world_mut();
+            let mut spans = world.query_filtered::<&TextSpan, With<ChatRowSpan>>();
+            let all: String = spans.iter(world).map(|s| s.0.as_str()).collect();
+            (all.contains("said-line"), all.contains("told-line"))
+        };
+        *app.world_mut().resource_mut::<InputMode>() = open(0);
+        assert_eq!(shown(&mut app), (true, true));
+        *app.world_mut().resource_mut::<InputMode>() = open(1);
+        assert_eq!(shown(&mut app), (true, false));
+        *app.world_mut().resource_mut::<InputMode>() = open(2);
+        assert_eq!(shown(&mut app), (false, true));
     }
 
     #[test]

@@ -2084,7 +2084,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(page.rows.len(), 7);
-        assert_eq!(page.rows[3].label, "Linkshell 1");
+        assert_eq!(page.rows[3].label, "Linkshell");
         assert_eq!(
             app.world()
                 .resource::<ChatModeDetails>()
@@ -2292,7 +2292,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(page.presentation.surface, MenuSurface::FeatureOwned);
-        assert_eq!(page.rows[3].label, "Linkshell 1");
+        assert_eq!(page.rows[3].label, "Linkshell");
         assert_eq!(
             app.world()
                 .resource::<ChatModeDetails>()
