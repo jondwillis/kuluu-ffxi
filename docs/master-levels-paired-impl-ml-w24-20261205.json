@@ -1,0 +1,23 @@
+{
+ "bead": "kuluu-next-f6s0.64",
+ "actor": "impl-ml-w24",
+ "date": "2026-12-05",
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 1, fixtures master-level-locked/unlocked/highlight-0x061 via !inject",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, root build/reference-november, --skip-agreement, 1280x720",
+  "kuluu": "main 9874be0b (includes 038f57bb), build/impl-ml-w24/target/debug/kuluu sha256 8ba8b289bdb690333636822a560d295aff69c79559ae41c3cc6c6f25d2812373, menu-profile baseline",
+  "zone": 230, "level": 99, "characters": "Surveysixr (ref, charid 20), Surveysixn (kuluu, charid 21)"
+ },
+ "frames": "artifacts/impl-ml-w24/ (not tracked)",
+ "observations": [
+  {"state": "locked", "reference": "Master Levels row dim, focusable, help 'View all master levels achieved so far.'; Enter opens nothing (frame 24). Left panel keeps Level/EXP/NEXT.", "kuluu": "same row, focus, help; Enter opens nothing (17-locked-enter_kuluu)", "result": "matched"},
+  {"state": "unlocked", "reference": "Row bright. Enter opens a Master Levels window: title bar only, empty body. Left panel REPLACES Level/EXP/NEXT with 'M.Level 10', 'Exemplar Points 1,234', 'Next M.Level 5,000' and gauge (frames 12, 14).", "kuluu": "Enter opens window titled Master Levels with row 'Warrior 10'. Panel keeps Level 99/EXP/NEXT and appends 'M. Level 10', 'Exemplar Points 1,234', 'Next M. Level 5,000' (09-unl-enter_kuluu).", "result": "different", "reason_class": "needs-fix", "fix": "replace the three Level/EXP/NEXT lines; empty window body unless per-job data (0x01B) arrives; label spacing 'M.Level' vs 'M. Level'"},
+  {"state": "highlight", "reference": "M.Level 10 line in highlight colour, Exemplar Points 4,999, full gauge (15-highlight_ref).", "kuluu": "normal colour, no gauge (16-kul-highlight_kuluu).", "result": "different", "reason_class": "needs-fix"}
+ ],
+ "reference_quirks": [
+  "Injected 0x061 stats reached the reference panel only on a later inject made while the Status page was open. Injects sent before first opening the menu changed only the row enable state. Reopening Status after the panel update reverted the panel to the real SMN values in some captures.",
+  "The first reference launch showed FFXI-4001 connection timeout after a Kuluu relaunch; reference was stopped with reference_stop.py (forced) and relaunched. char_flags.disconnecting was reset by UPDATE on the disposable slot."
+ ],
+ "golden": "none recorded: reference menu state reads 'statcom2' while Kuluu key-drive menu is null, so no shared state path exists",
+ "cleanup": "both clients exited by PID (Kuluu SIGTERM to own PID, reference via reference_stop.py); local slot database is deleted on lock release"
+}
