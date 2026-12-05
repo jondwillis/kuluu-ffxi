@@ -738,7 +738,7 @@
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
    "reachability": "Lock server (xi-survey) with !addtime and !setweather: Selbina dock suny noon, sun centred, near an edge, 25/50/100% occluded (docs/sun-lens-flare-research-20261202.md).",
-   "state": "open: scenarios 2-8 partly scored 2026-12-04 (survey-131d-w11): near-edge matched, below horizon/off-frame/night matched, scenery occlusion present in both but strength under partial occlusion undecided (cameras not at identical pitch). Remaining: 25/50/100 percent occluder fractions at identical pitch, disc half above the sea horizon, disc above frame (top glow), rain with the sun up, 1024x768, zone 291, weather change fade. Each needs a 6-minute clear window per Vana'diel day.",
+   "state": "scored 2026-12-05 (survey-131d-w31): scenery glare at lamp and ridge different needs-fix fk50.94; sea-horizon gate different needs-fix kuluu-next-fk50.101.1; clear to clouds fade different needs-fix 67jg. Residual split into the 1024x768 and zone 291 gaps. Unpaired: 25/50/100 occluder fractions per frame, rain with the sun up. | Earlier: open: scenarios 2-8 partly scored 2026-12-04 (survey-131d-w11): near-edge matched, below horizon/off-frame/night matched, scenery occlusion present in both but strength under partial occlusion undecided (cameras not at identical pitch). Remaining: 25/50/100 percent occluder fractions at identical pitch, disc half above the sea horizon, disc above frame (top glow), rain with the sun up, 1024x768, zone 291, weather change fade. Each needs a 6-minute clear window per Vana'diel day.",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "lock-server",
@@ -749,11 +749,12 @@
     "world-render: Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)",
     "world-render: Sun near a screen edge (Selbina dock, clear weather, 17:09 and 17:21)",
     "world-render: Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
-    "world-render: Sun below the horizon or outside the frame draws no disc or flare (Selbina sunrise 06:07-06:15, sun off frame 17:44, night 03:46)"
+    "world-render: Sun below the horizon or outside the frame draws no disc or flare (Selbina sunrise 06:07-06:15, sun off frame 17:44, night 03:46)",
+    "world-render: Sun glare through pier lamp and hill ridge as the sun sinks (Selbina dock, look-rot 145, 16:05-17:50, no weather change)",
+    "world-render: Sun flare past altitude 0: sea horizon, Selbina 17:09-18:20, look-rot 128",
+    "world-render: Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)"
    ],
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json",
-   "needs": "kuluu-next-i1uw",
-   "blocker_note": "p29 cycle 2: reference camera framing failed to converge; frame the ridge crossing by !pos, or wait for kuluu-next-i1uw."
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json | docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json"
   },
   {
    "family": "world-render",
@@ -2413,6 +2414,46 @@
     "provider": "lsb"
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b"
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.101",
+   "priority": 3,
+   "confidence": "exists",
+   "existing_row": null,
+   "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "lock-server",
+    "reachable_on_xi_trial": "lock server",
+    "staging": "docs/sun-flare-residual-runsheet-survey-131d-r25-20261205.md"
+   },
+   "scorecard_rows": [],
+   "scenario": "Sun flare box scaling at a 1024x768 window (width ratio 0.8 and height ratio 1.067 in the reference)",
+   "basis": "Branch B3 of the residual run sheet; not run in survey-131d-w31 (needs a relaunch of both clients at 1024x768).",
+   "reachability": "Lock server clock plus a 1024x768 relaunch; Selbina 248 look-rot 138 pitch 0.236 at Vana 17.1.",
+   "state": "open: not run 2026-12-05; Kuluu scales the box by height only (expected different).",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.101",
+   "priority": 3,
+   "confidence": "exists",
+   "existing_row": null,
+   "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "lock-server",
+    "reachable_on_xi_trial": "lock server",
+    "staging": "docs/sun-flare-residual-runsheet-survey-131d-r25-20261205.md"
+   },
+   "scorecard_rows": [],
+   "scenario": "Sun position and flare in zone 291 Reisenjima (zone tilt 36 degrees)",
+   "basis": "Branch B4 of the residual run sheet; the tried pose (-502 -19.4 -484) is under a bamboo canopy and shows no sky in either client (survey-131d-w31 2026-12-05).",
+   "reachability": "Lock server clock; find an open-sky pose with emitter_sightlines.py 291 --prefer-sky, then look-rot 121 pitch 0.232 at Vana 16.9.",
+   "state": "open: pose under cover 2026-12-05; Kuluu has no tilt (expected different, see sun-direction-observations-20261129.json row i).",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
   }
  ]
 }

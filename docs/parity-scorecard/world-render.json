@@ -3673,6 +3673,36 @@
    "reason_class": "needs-fix",
    "reason": "In dusk frames of Buburimu (legs 118-14 to 118-18) Kuluu shows a hard-edged lighter ground rectangle under and left of the player and darker bands left of it. The paired reference frames show uniform ground. The w22 lower-left dark grey rectangle did not reproduce in mandragora 300, skeleton 564 or air elemental frames.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at f644c138, local server slot 0 (synthetic provider (not LSB-produced behaviour)); frames host-local; survey-131d-w31 2026-12-05",
+   "scenario": "Sun glare through pier lamp and hill ridge as the sun sinks (Selbina dock, look-rot 145, 16:05-17:50, no weather change)",
+   "bead": "kuluu-next-fk50.94",
+   "reason": "Reference shows a bloom and glare at the lamp and ridge where the sun is partly hidden; Kuluu shows only the lamp glow after the opening rays. Occluder fractions 25/50/100 were not isolated."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at f644c138, local server slot 0 (synthetic provider (not LSB-produced behaviour)); frames host-local; survey-131d-w31 2026-12-05",
+   "scenario": "Sun flare past altitude 0: sea horizon, Selbina 17:09-18:20, look-rot 128",
+   "bead": "kuluu-next-fk50.101.1",
+   "reason": "Reference keeps a warm glow behind the pier past 18:00; Kuluu draws none once the sun altitude is 0 or below."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at f644c138, local server slot 0 (synthetic provider (not LSB-produced behaviour)); frames host-local; survey-131d-w31 2026-12-05",
+   "scenario": "Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)",
+   "bead": "kuluu-next-67jg",
+   "reason": "Reference rays stay about 11 s and a glow about 20 s; Kuluu loses the rays within 4 s."
   }
  ]
 }

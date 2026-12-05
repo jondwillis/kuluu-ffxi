@@ -1,0 +1,57 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w31",
+ "date": "2026-12-05",
+ "runsheet": "docs/sun-flare-residual-runsheet-survey-131d-r25-20261205.md",
+ "gap_owner": "kuluu-next-fk50.101",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local slot 0 (ports 57431,57430,57001,57002)",
+  "reference": "pin 4cb22de1 baseline profile, game 30261102_0, build/reference-november app, 1280x720 window and UI",
+  "kuluu": "commit f644c138 (clean main at launch), target/debug/kuluu sha256 e7354a85d5254b29afae4daeb3bc460f95464d5c93f58975b3fb199071448183, saved graphics profile, 1280x720 window (captures are 2560x1440)",
+  "pair": "Surveythrr (ref, charid 13) and Surveythrn (Kuluu, charid 14), gmlevel 5",
+  "frames": "build/survey-131d-w31 is not used; frames stay in /tmp/w31/{b1,b2,b4,b5} (host-local, git-ignored, not kept)",
+  "driver": "scripts/pair_drive.py capture (freshness checked pairs, about 3 to 5 s apart), scripts/camera_view.py for both cameras"
+ },
+ "limits": [
+  "No per-frame occluder fraction or ring luminance was measured (no numpy on host); verdicts come from matched frame sheets.",
+  "Kuluu pitch request clamps near 0.09 (B1) or reads 0.04/0.05 above the reference (B2, B5, B4); the reference standoff was 3.0 not 4.0 at pitch 0.2 (B5, B4).",
+  "The sun sat behind the player body at look-rot 128, so no clean half-disc frame was isolated in B2."
+ ],
+ "branches": {
+  "B1": {
+   "pose": "Selbina 248 !pos 44.5 1.04 -44.5, look-rot 145, pitch 0.05, weather 0, HUD 16:05-16:06 both at start, 33 pairs over about 170 s",
+   "result": "Reference shows the sun glare and bloom through the pier lamp and ridge as the sun sinks, strongest at the left lamp; Kuluu shows rays at the start and then only the lamp glow, no ridge bloom. Fractions 25/50/100 not isolated.",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-fk50.94"
+  },
+  "B2": {
+   "pose": "Selbina 248 !pos 46 1.04 -47.5, look-rot 128, pitch about 0, weather 0, HUD 17:09 at first pair, 52 pairs to about 18:20",
+   "result": "At 17:09 both clients draw glow and rays behind the player and pier. From about 17:30 to past 18:00 the reference keeps a warm horizon glow behind the pier and body; Kuluu shows plain sky and lamp glow only.",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-fk50.101.1"
+  },
+  "B3": {"result": "not run: needs a 1024x768 relaunch of both clients; kept as its own census gap", "verdict": "unpaired"},
+  "B4": {
+   "pose": "zone 291 !pos -502 -19.4 -484, look-rot 121, pitch 0.232, hop through 292, weather 0, 14 pairs",
+   "result": "The pose stands under a bamboo canopy; no sky or sun reaches either frame. No disc comparison possible. A pose with open west-south-west sky is needed (emitter_sightlines.py 291 --prefer-sky).",
+   "verdict": "unpaired"
+  },
+  "B5": {
+   "pose": "Selbina 248 !pos 44.5 1.04 -44.5, look-rot 138, pitch 0.2, weather 0 then !setweather 2 sent once to both at t0 (1796473754), 23 pairs from t0-18 s to t0+52 s",
+   "result": "Reference rays fade slowly: still strong at t0+11 s, glow remains at t0+20 s and thins by t0+35 s. Kuluu rays are gone by t0+4 s and only a soft glow remains, thinning by t0+20 s. Kuluu fades faster.",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-67jg"
+  }
+ },
+ "clock": {
+  "B1": "!addtime 1778 at 1796472872, !time 15:48 at 1796472935; HUD 16:06 ref and 16:05 Kuluu",
+  "B2": "!addtime 4915 (D=1); HUD 17:09 ref at first pair",
+  "B5": "!addtime 8002 (D=2)",
+  "B4": "!addtime 11293 (D=3)"
+ },
+ "cleanup": "!setweather 0, !addtime 0, !pos to zone 103 sent; Kuluu exited on /shutdown; reference ignored /shutdown and was ended by reference_stop.py stop on its own pid 69167 (forced exit; the local server was released and discarded afterwards); local slot 0 lock released; leases and reservation released."
+}
