@@ -761,8 +761,8 @@
    "family": "communication",
    "scenario": "Commands > Chat selector: equipped Linkshell 1 and 2 rows with pearl icon, tint and name",
    "status": "different",
-   "evidence": "docs/chat-positive-paired-observations-20261130.json",
-   "reason": "Reference draws a tinted pearl icon (slot 1 beige, slot 2 magenta, from the item extdata colour), the label Linkshell or Linkshell2 and the shell name. Kuluu prints 'Linkshell 1 Surveyls' as plain text with no icon.",
+   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w32): pearl icons with beige and magenta tint and shell names now match. Remaining: reference pill labels read Linkshell and Linkshell2, Kuluu reads Linkshell 1 and Linkshell 2.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
@@ -771,8 +771,8 @@
    "family": "communication",
    "scenario": "Commands > Chat selector: Unity row affiliation name and preference dimming",
    "status": "different",
-   "evidence": "docs/chat-positive-paired-observations-20261130.json",
-   "reason": "Reference shows the Unity leader name 'Pieuje' bright when Unity chat is Active and dimmed when Inactive; the row stays focusable and Enter opens the composer either way. Kuluu shows no name and has no preference state.",
+   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w32): Unity name Pieuje shows on both with no icon in the default state. Active/Inactive dimming was not toggled; row stays different until paired.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
@@ -781,8 +781,8 @@
    "family": "communication",
    "scenario": "Chat composer label for Linkshell 1/2 and Unity",
    "status": "different",
-   "evidence": "docs/chat-positive-paired-observations-20261130.json",
-   "reason": "Reference composer has a label tab with the pearl and shell name, or the Unity name. Kuluu shows 'Linkshell 1>', 'Linkshell 2>' and 'Unity>'. Both open empty and Escape returns to Commands on Chat.",
+   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w32): both open an empty composer and Escape returns to Commands on Chat. Reference draws a grey filled tab above the input line (Linkshell, Linkshell 2, Unity) then italic pearl and name; Kuluu draws an outlined tab inside the input row (Linkshell 1, Linkshell 2, Unity). Reference also shows a Chat Range panel; Kuluu does not.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
@@ -790,10 +790,9 @@
   {
    "family": "communication",
    "scenario": "Commands > Chat selector: Tell row recipient name (self target)",
-   "status": "different",
-   "evidence": "docs/chat-positive-paired-observations-20261130.json",
-   "reason": "Reference Tell row shows the current target's name (self here). Kuluu shows none.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json; artifacts/implement-ec11-w32/b1_selector_*.png",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w32, tp10, Kuluu main ca4efb50): Tell row shows the red arrow icon and the target name on both clients. Kuluu adds a > chevron, within tolerance.",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
   },
@@ -802,7 +801,7 @@
    "scenario": "Commands > Chat selector: Linkshell rows while the chat bypass is on (nation text or hyphens instead of pearl and name)",
    "status": "missing",
    "evidence": "docs/chat-positive-paired-observations-20261130.json#bypass_variants_reference (reference-only client-local injection of copied 0x0B4/0x037; artifacts/survey-c8a2/wa/w2)",
-   "reason": "Reference: with the 0x0B4 bypass word nonzero, both Linkshell rows read San d'Oria, Bastok or Windurst for self variant 2, 3 or 4 (0x037 u32@0x34 >> 21) and twelve hyphens otherwise, with no pearl or name even with pearls equipped; bypass 0 restores them. Kuluu has no label-variant source and always draws the plain shell names.",
+   "reason": "Reference: with the 0x0B4 bypass word nonzero, both Linkshell rows read San d'Oria, Bastok or Windurst for self variant 2, 3 or 4 (0x037 u32@0x34 >> 21) and twelve hyphens otherwise, with no pearl or name even with pearls equipped; bypass 0 restores them. Kuluu has no label-variant source and always draws the plain shell names. Re-trial 2026-12-05 did not pair this: reference needs packet injection and Kuluu has no injection route; unit test only.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"

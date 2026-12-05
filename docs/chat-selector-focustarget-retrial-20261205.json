@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-zdd.32.16", "kuluu-next-f6s0.59"],
+ "actor": "implement-ec11-w32",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, same host (MacBookPro)",
+  "kuluu_main": "ca4efb50 plus uncommitted edits from other sessions in ffxi-event and kuluu-session (event VM and transport, no chat or HUD files)",
+  "kuluu_exe_sha256": "562247db6d2720a884b2787c9b37699c08ede8ceccf65d8c8e5ee63548931e09",
+  "kuluu_settings": "run-client.py default minimal-ui, --menu-profile baseline, hidden window, logical 1280x720 captured at 2560x1440 (2x DPI)"
+ },
+ "fixture": {
+  "pair": "tp10 (Trialjr char 58 reference, Trialjk char 59 Kuluu), Bastok Mines 234, unity_leader 1",
+  "staged": "item 513 LS1 (linkshell 5 Surveyls, slot 30 inserted) and LS2 (linkshell 7 ls, slot 29 overwritten) equipped slots 16 and 17 on both chars; for focustarget the two chars formed a party (/pcmd add, /join) and left it afterwards",
+  "restore": "char_equip rows and inserted slot 30 deleted, slot 29 reset by UPDATE to item 17343 qty 98; accounts_parties empty; no accounts_sessions rows"
+ },
+ "artifacts": "artifacts/implement-ec11-w32/ (b1_selector, c1_ls1, c2_reopen, d1_ls2, d2_unity, f1_target_off, f2_focus_on; _ref and _kuluu and _pair crops)",
+ "chat_selector": {
+  "match": [
+   "Rows Say, Tell, Party, LS1, LS2, Unity, Shout in the same order",
+   "Tell row: red arrow icon and recipient name (self target)",
+   "LS1 and LS2 rows: tinted pearl icon and shell name; beige vs magenta tint",
+   "Unity row: affiliation name Pieuje, no icon",
+   "Selector opens on Say; Enter opens the composer with empty body; Escape returns to Commands on Chat; Right reopens with focus on the last chosen row"
+  ],
+  "differences": [
+   {"id": "row-label-text", "reason_class": "needs-fix", "text": "Reference pill labels read Linkshell and Linkshell2; Kuluu reads Linkshell 1 and Linkshell 2. Kuluu also adds a > chevron on Tell and a pale pearl where the reference tint is beige."},
+   {"id": "composer-label", "reason_class": "needs-fix", "text": "Reference draws a small grey filled tab above the input line, on the last log row, reading Linkshell, Linkshell 2 or Unity, followed by italic pearl and name. Kuluu draws an outlined tab inside the input row reading Linkshell 1, Linkshell 2 or Unity with upright name. The reference also shows a Chat Range panel (Vicinity, Linkshell) at the right of the log with the selector open or after a mode change; Kuluu does not."},
+   {"id": "unity-dimming-unobserved", "reason_class": "undecided", "text": "Active/Inactive Unity chat preference was not toggled in this run; dimming stays unpaired."},
+   {"id": "bypass-unobserved", "reason_class": "needs-fix", "text": "Bypass variant needs reference packet injection plus a Kuluu receipt route; not paired here."}
+  ]
+ },
+ "focustarget": {
+  "match": "With a party member target, focus off shows the plain target name beside the clock line above the log; focus on shows <name> at the same place; 'Focus targeting is enabled. (name)' line equal. Placement fractions equal on both clients (x about 16-23 percent).",
+  "differences": [
+   {"id": "self-target-error", "reason_class": "needs-fix", "text": "/focustarget <t> on self: reference prints the pink line 'Focus targeting can only be applied to other party members.' then '...A command error occurred.'; Kuluu prints only '...A command error occurred.'. Belongs to the row '/focustarget outside and inside a party: lines and command errors'."}
+  ],
+  "scope": "Captured at logical 1280x720 (2560x1440 physical in Kuluu); no separate 1280x720 physical capture."
+ }
+}

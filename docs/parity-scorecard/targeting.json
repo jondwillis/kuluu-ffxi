@@ -346,10 +346,9 @@
   {
    "family": "targeting",
    "scenario": "/focustarget: focus target set and its indicator",
-   "status": "different",
-   "evidence": "docs/solo-command-paired-observations-20261201.json case c02-focustarget (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
-   "reason": "Re-trial 2026-12-01 (implement-cf72): lines and <focust> expansion now match (artifacts/w39/kul/f2-focus-on.png vs artifacts/w39/ref/rft-on.png). The <Name> label differs: Kuluu draws it at the far left edge on top of the chat log, partly hidden; the reference draws it right of the clock line, above the chat log. The reference also shows the plain target name when focus is off; Kuluu draws nothing. Follow-up kuluu-next-f6s0.59.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json; artifacts/implement-ec11-w32/f1_target_off_*.png, f2_focus_on_*.png",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w32, tp10 party, Kuluu main ca4efb50, baseline): focus off shows the plain target name and focus on shows <name> beside the clock line above the log, same fractions as the reference; enabled line equal. Captured at logical 1280x720 (2x physical in Kuluu).",
    "identity": "november",
    "bead": "kuluu-next-f6s0.59"
   },
