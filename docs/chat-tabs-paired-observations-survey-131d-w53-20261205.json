@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-0v2r"
+ ],
+ "actor": "survey-131d-w53",
+ "date": "2026-12-05",
+ "fixture": "sv3 pair (Surveythrr ref char 13, Surveythrn Kuluu char 14), Southern San d'Oria, moved adjacent with !pos; xi-trial; ref build/reference-november; Kuluu minimal-ui fps 15",
+ "observations": [
+  "Reference /yell prints mode 3 'Surveythrr[SSandOria]: yellref'; /y alone sent nothing on either side",
+  "Kuluu: '/yell: not supported yet' (no send)",
+  "Kuluu received reference yell as '[Surveythrr] : yellref' in Window 1; Shout tab shows only shout lines",
+  "Kuluu shout/say lines did not appear in reference log; reference shouts did not reach Kuluu (unresolved)",
+  "Reference F key did nothing in this profile; fullscreen log tabs unobserved on reference"
+ ],
+ "artifacts": "build/survey-131d-w53/"
+}
