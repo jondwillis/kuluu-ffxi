@@ -1,0 +1,32 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-67d9-p35",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-fk50.101",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "host_load": "load average 5.1 at the 1280x720 launch, 18 to 25 during the 1024x768 and weather-1 zone 291 captures (other workers' clients on the host)",
+  "server": "ephemeral local slot 0, ports 57431,57430,57001,57002",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, --window and --ui per launch",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a15b82676d5d16a9b540baca28fd9f9d13428b376f911f663057add1e built 2026-12-05 00:58, FFXI_WINDOW_SIZE per launch",
+  "pair": "Shadecheck (reference, charid 7) and Shadenative (Kuluu, charid 8), gmlevel 5, leased jwref1102 and jwnat1102",
+  "harness": "camera_view.py converged on the reference in Selbina in 3 passes (pitch 0.2359 at 1280x720, 0.2277 at 1024x768); kuluu-next-i1uw did not block this run"
+ },
+ "B3_window_scaling": {
+  "approach": "Fix the Vana weekday. w40 ran the two windows on different weekdays. Here the 1024x768 offset equals the 1280x720 offset plus 27648 s (8 Vana days) with the capture start matched in Vana hour.",
+  "pose": "Selbina 248 !pos 46 1.04 -47.5, weather 0, camera look-rot 138 distance 3, pitch read back 0.236 (ref 1280), 0.2277 (ref 1024), Kuluu -0.222 both, no clamp",
+  "launch_1280x720": "!addtime 777 then hop 249 then 248. Firesday 1518/4/15. Frames build/survey-67d9-p35/b1280/c1..c8 (not committed), HUD 16:22 at c1 (t=1796480929), 17:01 at c4, 17:51 at c8, 30 s apart.",
+  "launch_1024x768": "!addtime 27594 then hop 249 then 248. Firesday 1518/4/23 (8 Vana days later, same weekday). Frames build/survey-67d9-p35/b1024/e1..e8, HUD 16:20 at e1 (t=1796481754), about 25 s apart. Moon phase differs (Last Quarter 48 percent against Waning Crescent 29 percent), as expected from the 8-day against 84-day cycles.",
+  "finding": "On one weekday and a matched hour the two reference skies look the same: pale blue-white cloud field, pink sun glow beside the head, lamp glare at the pier. The w40 saturated star at 1024 against orange sky at 1280 was a weekday effect. The sun disc and glow are on screen in the reference at both window sizes at HUD 16:20 to 16:22 and in Kuluu at both sizes (a dimmer disc, no glare rays).",
+  "box_ratio": "Not scored. Saturated-core and half-maximum extents of the reference sun blob were tried at three thresholds (235, 245, 252). The width ratio 1024/1280 came out 0.86, 0.97 and 0.91 and the height ratio 1.6, 1.08 and 1.6, so the measure follows cloud and head occlusion rather than the glare box. From 16:25 to 17:50 the sun sits behind the hill ridge in both clients, so it gives no clean frame. A ratio needs an occluder edge as ruler or the reference overlay read (null in w8).",
+  "scored": "Disc and glow presence at both window sizes on one weekday: matched. Box width 0.8 and height 1.067 ratio: unpaired."
+ },
+ "B4_zone_291": {
+  "pose": "zone 291 !pos -250 -85 430 (open-sky pose from the run sheet), look-rot 121, pitch target 0.232, distance 3. The slope clamps the camera: reference achieved pitch 0.1294, Kuluu 0.1356 (within 0.006). Standoff reads 3.0 on both, but Kuluu draws the character larger (body 410 against 285 px high) as in Selbina; the horizon sits about 40 px higher in Kuluu.",
+  "weather_0": "Earthsday 1518/4/16, HUD 16:46 at 1280x720 (frames b291/d1..d3). Reference upper 360 rows: 131k of 460k pixels at 254 or above in all channels (white-out), centroid (634,150). Kuluu 86k, centroid (621,122). No disc is separable in either frame.",
+  "weather_1": "Lightsday 1518/4/21, HUD 16:47 at 1024x768 (frames b291w1/g1..g3). Reference upper sky is a clipped pure white to row 230 with a pink horizon band. Kuluu shows a graded white-grey sky with a weak warm tint right of centre. No disc is separable in either frame.",
+  "finding": "The open-sky pose has no mesh between eye and sun, and the reference sky white-clips in the half of the frame around the sun azimuth at both weather ids. Kuluu does not clip (no full-screen glare, fk50.94 and fk50.101.1 family). The tilt of 36 degrees (3 degrees, about 37 px) cannot be read off the white-out, and the camera horizon mismatch is of the same size, so the disc position is not scored.",
+  "scored": "Sky clip around the sun in zone 291: different, needs-fix, owner kuluu-next-fk50.94. Disc position and tilt: unpaired."
+ },
+ "cleanup": "!setweather 0 and !addtime 0 sent. Kuluu exited on /shutdown. Reference pid 18292 and the first reference pid 15080 stopped with scripts/reference_stop.py stop --pid after 45 s (the reference runner logged exit code -14 and left the process alive). chars 7 and 8 restored by UPDATE and read back equal to build/survey-67d9-p35/chars-before.txt. Local slot 0 lock released (database reset from baseline)."
+}

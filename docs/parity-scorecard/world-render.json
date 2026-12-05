@@ -3742,6 +3742,26 @@
    "status": "different",
    "reason": "Reference: yellow-green pillar with ground disc, then purple-blue radial burst. Kuluu: gold pillar, then long blue diagonal streaks.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "reason_class": null,
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05",
+   "scenario": "Sun disc and glow present at 1024x768 and at 1280x720 on one Vana weekday (Selbina dock, Firesday, HUD 16:20 to 16:22, weather 0, look-rot 138)",
+   "bead": "kuluu-next-fk50.101",
+   "reason": "The reference sun disc and glow and the Kuluu sun disc show at both window sizes on the same weekday. The w40 star against orange sky was a weekday difference. Glare strength and box size are scored in other rows."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05",
+   "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
+   "bead": "kuluu-next-fk50.94",
+   "reason": "Reference sky clips to white across the half frame around the sun azimuth. Kuluu keeps a graded sky and shows no disc or full-screen glare. Disc position and the 36 degree tilt cannot be read off the white-out, so they stay unpaired."
   }
  ]
 }

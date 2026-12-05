@@ -2430,12 +2430,14 @@
     "reachable_on_xi_trial": "lock server",
     "staging": "docs/sun-flare-residual-runsheet-survey-131d-r25-20261205.md"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Sun disc and glow present at 1024x768 and at 1280x720 on one Vana weekday (Selbina dock, Firesday, HUD 16:20 to 16:22, weather 0, look-rot 138)"
+   ],
    "scenario": "Sun flare box scaling at a 1024x768 window (width ratio 0.8 and height ratio 1.067 in the reference)",
    "basis": "Branch B3 of the residual run sheet; not run in survey-131d-w31 (needs a relaunch of both clients at 1024x768).",
    "reachability": "Lock server clock plus a 1024x768 relaunch; Selbina 248 look-rot 138 pitch 0.236 at Vana 17.1.",
-   "state": "open: 1280x720 control and 1024x768 pair captured 2026-12-05 (survey-131d-w40) but on different Vana days; the 1024 sky shows a saturated sun with ray star, the 1280 sky is orange with no star at the same HUD hour, so day confounds window size. Ratio not scored. Kuluu draws no glare quads (fk50.94), so only occlusion could size its box. Rerun on one weekday.",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w40-20261205.json"
+   "state": "open: one weekday controlled 2026-12-05 (survey-67d9-p35): 1024x768 Firesday 1518/4/23 16:20 against 1280x720 Firesday 1518/4/15 16:22, skies match, disc and glow present in both clients at both sizes (row matched). Box width 0.8 and height 1.067 ratio still unpaired: blob extents follow cloud and head occlusion, and the sun sits behind the hill ridge from 16:25. Needs an occluder edge as ruler (sun crossing the ridge or a lamp at both sizes) or the reference overlay read.",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json | docs/sun-flare-residual-paired-observations-survey-131d-w40-20261205.json"
   },
   {
    "family": "world-render",
@@ -2450,12 +2452,14 @@
     "reachable_on_xi_trial": "lock server",
     "staging": "docs/sun-flare-residual-runsheet-survey-131d-r25-20261205.md"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)"
+   ],
    "scenario": "Sun position and flare in zone 291 Reisenjima (zone tilt 36 degrees)",
    "basis": "Branch B4 of the residual run sheet; the tried pose (-502 -19.4 -484) is under a bamboo canopy and shows no sky in either client (survey-131d-w31 2026-12-05).",
    "reachability": "Lock server clock; find an open-sky pose with emitter_sightlines.py 291 --prefer-sky, then look-rot 121 pitch 0.232 at Vana 16.9.",
-   "state": "open: pose under cover 2026-12-05; Kuluu has no tilt (expected different, see sun-direction-observations-20261129.json row i).",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
+   "state": "open: open-sky pose -250 -85 430 framed 2026-12-05 (survey-67d9-p35), HUD 16:46 weather 0 and 16:47 weather 1, camera pitch matched within 0.006 (slope-clamped to 0.13). Reference sky white-clips around the sun, Kuluu does not (row different needs-fix fk50.94). Disc position and 36 degree tilt unpaired: no disc separable in either frame, and Kuluu draws the character larger so the horizon sits 40 px higher. Next: a weather id or hour that dims the sky (try 2 clouds at 15:00 to 16:00), or the reference sun projection readback.",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json | docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
   }
  ]
 }
