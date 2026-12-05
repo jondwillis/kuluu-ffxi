@@ -2451,8 +2451,8 @@
    "bead": "kuluu-next-f6s0.27.18.4",
    "evidence": "docs/geas-fete-outcome-survey-131d-w75-20261205.json member Win by timer; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w75/kuluu baseline menu profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w75 2026-12-05",
    "identity": "november",
-   "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved.",
-   "reason_class": "undecided"
+   "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved. Decided 2026-12-05 (survey-131d coordinator): reference runs print it once (w75) or once before the tooth line (w43); Kuluu printed two copies 0.8 s apart in one run, which no reference run shows. Kuluu duplicate print: needs-fix on kuluu-next-f6s0.27.18.4.",
+   "reason_class": "needs-fix"
   }
  ]
 }
