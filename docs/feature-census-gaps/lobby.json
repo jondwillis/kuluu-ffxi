@@ -232,14 +232,12 @@
     "provider": "reachable",
     "client_contract": "hnbackwi record in ROM/119/50.DAT is byte-identical to ptcbgwin (Create Character backdrop). Opened by 0x10241200 with lobyhelp closed and a fade-in; closed with a fade-out 10 frames after the lobby-connect plus world-entry operation succeeds; netwait/netbar progress (table 8 ids 0x10-0x15) shows over it."
    },
-   "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries. | survey-67d9-w24 2026-12-05 static (pin 4cb22de, FFXiMain 30261102_0, ROM/119/50.DAT fc868f04): all 515 calls to the open call 0x1015f920 take a constant or static-table name; only 0x10241200 opens an hn* layout (hnbackwi). The hn* descriptor flags (0x2/0x10002/0x90002) lack the auto-open bits 0x400/0x80 of iterator 0x101609b0; hn* broadcast slots are ret stubs; each hn* name occurs only in its own record header in all six layout archives. Recomp read as evidence only.",
+   "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries. | survey-67d9-w24 2026-12-05 static (pin 4cb22de, FFXiMain 30261102_0, ROM/119/50.DAT fc868f04): all 515 calls to the open call 0x1015f920 take a constant or static-table name; only 0x10241200 opens an hn* layout (hnbackwi). The hn* descriptor flags (0x2/0x10002/0x90002) lack the auto-open bits 0x400/0x80 of iterator 0x101609b0; hn* broadcast slots are ret stubs; each hn* name occurs only in its own record header in all six layout archives. Recomp read as evidence only. | survey-131d-n59 2026-12-05 independent static pass (kuluu-next-f6s0.32.1.3 design): the same closure. hn* names are pushed only before close calls, and the slot objects are only built and freed (f_10163640, f_10164b80). Handle help lines 27-30 (XISTRING 0x73-0x76) have no lobyhelp writer. The hnbackwi opener f_1023fbd0 runs after login confirm and after Create Character, around the POL op-1 progress modal f_1023b530.",
    "scorecard_rows": [
     "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
     "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
     "lobby: a character with no PlayOnline content record is refused at entry with POL-0001"
-   ],
-   "needs": "kuluu-next-f6s0.32.1.3",
-   "blocker_note": "Three live POL-stub fixtures show no hn* screen in the reference; layout-DAT chaining needs a static trace to decide reachable or unreachable."
+   ]
   },
   {
    "family": "lobby",

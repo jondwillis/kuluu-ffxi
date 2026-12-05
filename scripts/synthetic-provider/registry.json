@@ -22748,7 +22748,7 @@
       "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether a model change replays init or pop0 is the probe.",
-      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: model reloads blue and init runs again (kind-0 arm stores the new model and marks it dirty, 0x1009ca35).",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. survey-131d-n59 (kuluu-next-fk50.46.4) traced it: f_100c9c10 serves only the eight s2c 0x075 fence-pillar child actors; its divide by 15 snaps an angle to 15-degree steps, not a game clock. NPC actors get efon/efof only from s2c 0x038 (fixtures sparkle-0x038-2423-*). pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: model reloads blue and init runs again (kind-0 arm stores the new model and marks it dirty, 0x1009ca35).",
       "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
       "lock_bundle": "kuluu-next-ak76"
     },
@@ -22848,8 +22848,264 @@
       "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Third colour for the in-place change.",
-      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: model reloads green and init runs.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. survey-131d-n59 (kuluu-next-fk50.46.4) traced it: f_100c9c10 serves only the eight s2c 0x075 fence-pillar child actors; its divide by 15 snaps an angle to 15-degree steps, not a game clock. NPC actors get efon/efof only from s2c 0x038 (fixtures sparkle-0x038-2423-*). pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: model reloads green and init runs.",
       "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x038-2423-efof",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_ENTITY_ANIMATION",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Caster id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Target id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "FourCC efof",
+            "value": "65666f66"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "Caster index",
+            "value": 501
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "Target index",
+            "value": 501
+          }
+        ]
+      },
+      "layout_source": "s2c 0x038 layout as in fixture dangruf-kan1-0x038. Client handler f_1009dee0 at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (game 30261102_0), read by survey-131d-n59 as evidence only: caster id +0x04, target id +0x08, FourCC +0x0C, caster index +0x10, target index +0x12. It drops the packet unless both indexes resolve to entities whose ids match and whose entity+0x120 bit 9 is set (actor present), then runs the named routine through actor vtable+0x298 (f_100cee40), which looks the tag up in the actor's own model schedulers first (0x100ce480, resource type 7).",
+      "values_note": "Caster = target = the injected Temenos ??? actor 16929269, ActIndex 501, model 2423. FourCC efof.",
+      "probe_variant": "Named routine efof on the sparkle actor through s2c 0x038, the only client path that runs efon/efof on an NPC actor.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37). Inject marker-gate-0x00e-std-2423-s0 first and wait 3 s so the actor exists. Order: efof, efon, dead, efon, pop0. Each !inject reaches only the commanding character."
+      },
+      "expected_reference": "Routine efof of model 2423 (ROM/317/118.DAT) calls kill after 3 routine frames. kill stops glw0 and pk00 at once and kr00 at frame 20. The amber glow and spark stop emitting; live particles end by their own life. No colour change. Static trace kuluu-next-fk50.46.4 (survey-131d-n59); unobserved.",
+      "limits": "Kuluu has no s2c 0x038 decoder, so no change is expected there. The server does not send this packet for the actor.",
+      "cleanup": "Inject sparkle-0x038-2423-efon or marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x038-2423-efon",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_ENTITY_ANIMATION",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Caster id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Target id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "FourCC efon",
+            "value": "65666f6e"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "Caster index",
+            "value": 501
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "Target index",
+            "value": 501
+          }
+        ]
+      },
+      "layout_source": "s2c 0x038 layout as in fixture dangruf-kan1-0x038. Client handler f_1009dee0 at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (game 30261102_0), read by survey-131d-n59 as evidence only: caster id +0x04, target id +0x08, FourCC +0x0C, caster index +0x10, target index +0x12. It drops the packet unless both indexes resolve to entities whose ids match and whose entity+0x120 bit 9 is set (actor present), then runs the named routine through actor vtable+0x298 (f_100cee40), which looks the tag up in the actor's own model schedulers first (0x100ce480, resource type 7).",
+      "values_note": "Caster = target = the injected Temenos ??? actor 16929269, ActIndex 501, model 2423. FourCC efon.",
+      "probe_variant": "Named routine efon on the sparkle actor through s2c 0x038, the only client path that runs efon/efof on an NPC actor.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37). Inject marker-gate-0x00e-std-2423-s0 first and wait 3 s so the actor exists. Order: efof, efon, dead, efon, pop0. Each !inject reaches only the commanding character."
+      },
+      "expected_reference": "Routine efon calls str0 after 5 routine frames. str0 restarts glw0 and pk00 at once and kr00 at frame 2. The amber sparkle returns. Run after efof. Static trace kuluu-next-fk50.46.4 (survey-131d-n59); unobserved.",
+      "limits": "Kuluu has no s2c 0x038 decoder, so no change is expected there. The server does not send this packet for the actor.",
+      "cleanup": "Inject sparkle-0x038-2423-efon or marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x038-2423-dead",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_ENTITY_ANIMATION",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Caster id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Target id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "FourCC dead",
+            "value": "64656164"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "Caster index",
+            "value": 501
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "Target index",
+            "value": 501
+          }
+        ]
+      },
+      "layout_source": "s2c 0x038 layout as in fixture dangruf-kan1-0x038. Client handler f_1009dee0 at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (game 30261102_0), read by survey-131d-n59 as evidence only: caster id +0x04, target id +0x08, FourCC +0x0C, caster index +0x10, target index +0x12. It drops the packet unless both indexes resolve to entities whose ids match and whose entity+0x120 bit 9 is set (actor present), then runs the named routine through actor vtable+0x298 (f_100cee40), which looks the tag up in the actor's own model schedulers first (0x100ce480, resource type 7).",
+      "values_note": "Caster = target = the injected Temenos ??? actor 16929269, ActIndex 501, model 2423. FourCC dead.",
+      "probe_variant": "Named routine dead on the sparkle actor through s2c 0x038, the only client path that runs efon/efof on an NPC actor.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37). Inject marker-gate-0x00e-std-2423-s0 first and wait 3 s so the actor exists. Order: efof, efon, dead, efon, pop0. Each !inject reaches only the commanding character."
+      },
+      "expected_reference": "Routine dead calls kill with no delay. Same end state as efof. Static trace kuluu-next-fk50.46.4 (survey-131d-n59); unobserved.",
+      "limits": "Kuluu has no s2c 0x038 decoder, so no change is expected there. The server does not send this packet for the actor.",
+      "cleanup": "Inject sparkle-0x038-2423-efon or marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x038-2423-pop0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_ENTITY_ANIMATION",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Caster id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Target id (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "FourCC pop0",
+            "value": "706f7030"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "Caster index",
+            "value": 501
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "Target index",
+            "value": 501
+          }
+        ]
+      },
+      "layout_source": "s2c 0x038 layout as in fixture dangruf-kan1-0x038. Client handler f_1009dee0 at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (game 30261102_0), read by survey-131d-n59 as evidence only: caster id +0x04, target id +0x08, FourCC +0x0C, caster index +0x10, target index +0x12. It drops the packet unless both indexes resolve to entities whose ids match and whose entity+0x120 bit 9 is set (actor present), then runs the named routine through actor vtable+0x298 (f_100cee40), which looks the tag up in the actor's own model schedulers first (0x100ce480, resource type 7).",
+      "values_note": "Caster = target = the injected Temenos ??? actor 16929269, ActIndex 501, model 2423. FourCC pop0.",
+      "probe_variant": "Named routine pop0 on the sparkle actor through s2c 0x038, the only client path that runs efon/efof on an NPC actor.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37). Inject marker-gate-0x00e-std-2423-s0 first and wait 3 s so the actor exists. Order: efof, efon, dead, efon, pop0. Each !inject reaches only the commanding character."
+      },
+      "expected_reference": "Routine pop0 fades the actor colour, calls init at frame 0x26 (init calls str0) and then sets colour 80808080. The sparkle pops back in. The client also runs pop0 by itself on a 0x00E spawn whose spawn byte (entity+0x144) is 3 (0x10090a54). Static trace kuluu-next-fk50.46.4 (survey-131d-n59); unobserved.",
+      "limits": "Kuluu has no s2c 0x038 decoder, so no change is expected there. The server does not send this packet for the actor.",
+      "cleanup": "Inject sparkle-0x038-2423-efon or marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
     },
     {
@@ -22948,7 +23204,7 @@
       "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Animation byte is a candidate efon/efof flag source; untraced.",
-      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: no colour change (research doc point 3). Watch for efon/efof or pop0.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. survey-131d-n59 (kuluu-next-fk50.46.4) traced it: f_100c9c10 serves only the eight s2c 0x075 fence-pillar child actors; its divide by 15 snaps an angle to 15-degree steps, not a game clock. NPC actors get efon/efof only from s2c 0x038 (fixtures sparkle-0x038-2423-*). pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: no colour change (research doc point 3). Watch for efon/efof or pop0.",
       "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
       "lock_bundle": "kuluu-next-ak76"
     },
@@ -23054,7 +23310,7 @@
       "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Animationsub is a candidate efon/efof flag source; untraced.",
-      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: Kuluu maps animationsub 1 to ini1 (ffxi-actor/src/actor_state.rs SPECIAL_ROUTINE_TABLE); reference behaviour unknown.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. survey-131d-n59 (kuluu-next-fk50.46.4) traced it: f_100c9c10 serves only the eight s2c 0x075 fence-pillar child actors; its divide by 15 snaps an angle to 15-degree steps, not a game clock. NPC actors get efon/efof only from s2c 0x038 (fixtures sparkle-0x038-2423-*). pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: Kuluu maps animationsub 1 to ini1 (ffxi-actor/src/actor_state.rs SPECIAL_ROUTINE_TABLE); reference behaviour unknown.",
       "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
       "lock_bundle": "kuluu-next-ak76"
     },
@@ -23124,7 +23380,7 @@
       "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether despawn runs dead, efof or nothing is the probe.",
-      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: the sparkle leaves; dead (kill) or efof may run first. A later std-2423-s0 injection respawns it (pop0 or init).",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. survey-131d-n59 (kuluu-next-fk50.46.4) traced it: f_100c9c10 serves only the eight s2c 0x075 fence-pillar child actors; its divide by 15 snaps an angle to 15-degree steps, not a game clock. NPC actors get efon/efof only from s2c 0x038 (fixtures sparkle-0x038-2423-*). pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: the sparkle leaves; dead (kill) or efof may run first. A later std-2423-s0 injection respawns it (pop0 or init).",
       "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
       "lock_bundle": "kuluu-next-ak76"
     },
@@ -29198,9 +29454,13 @@
         "sparkle-0x00e-2423-anim1",
         "sparkle-0x00e-2423-sub1",
         "sparkle-0x00e-despawn",
-        "marker-gate-0x00e-std-1336-s0"
+        "marker-gate-0x00e-std-1336-s0",
+        "sparkle-0x038-2423-efof",
+        "sparkle-0x038-2423-efon",
+        "sparkle-0x038-2423-dead",
+        "sparkle-0x038-2423-pop0"
       ],
-      "route": "Zone 37: inject the Temenos ??? 0x00E sequence (spawn 2423, in place 2424 and 2422, hide and show, animation and animationsub probes, despawn and respawn) and record each routine. The efon/efof flag source is untraced."
+      "route": "Zone 37: inject the Temenos ??? 0x00E sequence (spawn 2423, in place 2424 and 2422, hide and show, animation and animationsub probes, despawn and respawn) and record each routine. Then inject the s2c 0x038 named-routine fixtures in the order efof, efon, dead, efon, pop0 (kuluu-next-fk50.46.4)."
     },
     {
       "scenario": "Marker-class models hidden or untargetable at entity status 2 or 7",

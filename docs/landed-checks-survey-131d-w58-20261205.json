@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "actor": "survey-131d-w58",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-vxne.4", "kuluu-next-vxne.6"],
+ "identity": {
+  "kuluu_main": "4a8a8ef9 plus other sessions' uncommitted ffxi-event and kuluu-session edits in the shared tree",
+  "kuluu_exe_sha256": "7a33c3522f4ab8217f459d4f9e1efae6358b02911baf88650257ac8e5361db98",
+  "profile": "run-client.py default minimal-ui, fps-cap 15, xi-trial, Surveynat (char 10, account svnat1111), Port San d'Oria, solo",
+  "reference_half": "stored: docs/chat-filters-paired-observations-20261202.json (pin 4cb22de1, game 30261102_0, baseline); docs/config-field-consumer-trials-20261120.json (slider 25..50, first right tap from min reads 26). No fresh reference launched."
+ },
+ "vxne.4_889198d5": {
+  "say_on_wire": "Config > Chat Filters Say OFF->ON, page closed: chars.chatfilters_1 0 -> 1 (chatfilters_2 stays 0). Matches reference ON = 1.",
+  "say_hold_wire": "Say Hold, page closed: chatfilters_1 1 -> 0. Matches reference Hold = 0.",
+  "chooser": "Frames: OFF grey, ON blue, Hold green, in that order.",
+  "remembered_category": "Closing Config and reopening it put the cursor on Chat Filters (menu_stack row 1), not Gameplay.",
+  "opening_enter": "Enter into Chat Filters left Say OFF; the first row was not toggled.",
+  "not_checked": "Keyboard Size default (needs a fresh install), ON/Hold multi-window semantics, Effects relation rows, All-effects scope, screen shake.",
+  "scorecard": "Rows 'Say ON/Hold sends the chat filter state' and 'chooser cycles OFF, ON, Hold' already matched; no row changed. Bead stays open (acceptance covers Effects)."
+ },
+ "vxne.6_6752e5d7": {
+  "slider_range": "Misc. > Character Models Displayed opens at Max with a full bar. Left x24 leaves one step above Min, the 25th reaches an empty bar, a Right tap gives one step: 26 positions, consistent with the reference 25..50 and first right tap from min = 26.",
+  "consumer": "No renderer consumer yet (commit says so). Row 'Clipping Plane slider; Character Models Displayed slider' stays different, needs-fix.",
+  "scorecard": "No row changed."
+ },
+ "restore": "Slider returned to Max; Say back to OFF; chars 10 chatfilters_1/2 read 0/0 as before. Client PID 42933 SIGTERM, exited; account lease and host reservation released."
+}
