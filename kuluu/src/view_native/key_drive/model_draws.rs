@@ -1,0 +1,197 @@
+//! The `model_draws` read-only query: which actors the main view submits meshes for this frame.
+//!
+//! It is Kuluu's side of `scripts/reference_model_draws.py`, which records the reference's actor
+//! model calls for each frame. Here an actor is `submitted` when at least one of its actor meshes
+//! is in the operator camera's visible mesh list, that is after visibility and frustum culling.
+//! Visible-list membership does not prove that pixels reach the screen: occlusion is not tested.
+//!
+//! The reply also carries the Character Models Displayed and Clipping Plane positions and the
+//! clipping factors in effect, so a paired worker can record the settings beside the actors.
+//! Kuluu has no Character Models Displayed budget, so no actor is held back by that setting.
+
+use std::any::TypeId;
+use std::collections::BTreeMap;
+
+use bevy::camera::visibility::VisibleEntities;
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+use kuluu_render::dat_mzb::ClippingPlane;
+use kuluu_render::ffxi_actor_render::FfxiActorMeshChild;
+use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::{OperatorCamera, WorldEntity};
+
+const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
+const CLIPPING_PLANE: ConfigKey = ConfigKey::new("clipping_plane");
+
+/// The world state one reading needs.
+#[derive(SystemParam)]
+pub struct Scene<'w, 's> {
+    views: Query<'w, 's, &'static VisibleEntities, With<OperatorCamera>>,
+    meshes: Query<'w, 's, Entity, With<FfxiActorMeshChild>>,
+    parents: Query<'w, 's, &'static ChildOf>,
+    owners: Query<'w, 's, &'static WorldEntity>,
+    values: Option<Res<'w, ConfigFieldValues>>,
+    clipping: Option<Res<'w, ClippingPlane>>,
+}
+
+/// Mesh counts of one actor, keyed by its world entity id.
+#[derive(Debug, Default, PartialEq)]
+struct ActorRow {
+    act_index: u16,
+    kind: serde_json::Value,
+    meshes: u32,
+    visible_meshes: u32,
+}
+
+pub(super) fn reading(scene: &Scene) -> serde_json::Value {
+    let Some(view) = scene.views.iter().next() else {
+        return unavailable();
+    };
+    let visible: std::collections::HashSet<Entity> =
+        view.get(TypeId::of::<Mesh3d>()).iter().copied().collect();
+    let mut rows: BTreeMap<u32, ActorRow> = BTreeMap::new();
+    let mut unowned = 0u32;
+    for mesh in &scene.meshes {
+        let owner = scene
+            .parents
+            .iter_ancestors(mesh)
+            .find_map(|ancestor| scene.owners.get(ancestor).ok());
+        let Some(owner) = owner else {
+            unowned += 1;
+            continue;
+        };
+        let row = rows.entry(owner.id).or_insert_with(|| ActorRow {
+            act_index: owner.act_index,
+            kind: serde_json::to_value(owner.kind).unwrap_or(serde_json::Value::Null),
+            ..default()
+        });
+        row.meshes += 1;
+        row.visible_meshes += u32::from(visible.contains(&mesh));
+    }
+    response(
+        &rows,
+        unowned,
+        scene.values.as_deref(),
+        scene.clipping.as_deref(),
+    )
+}
+
+fn response(
+    rows: &BTreeMap<u32, ActorRow>,
+    unowned_meshes: u32,
+    values: Option<&ConfigFieldValues>,
+    clipping: Option<&ClippingPlane>,
+) -> serde_json::Value {
+    let actors: Vec<_> = rows
+        .iter()
+        .map(|(id, row)| {
+            serde_json::json!({
+                "id": id,
+                "act_index": row.act_index,
+                "kind": row.kind,
+                "meshes": row.meshes,
+                "visible_meshes": row.visible_meshes,
+                "submitted": row.visible_meshes > 0,
+            })
+        })
+        .collect();
+    let submitted = rows.values().filter(|row| row.visible_meshes > 0).count();
+    serde_json::json!({
+        "query": "model_draws",
+        "status": "ok",
+        "actors_with_meshes": rows.len(),
+        "actors_submitted": submitted,
+        "unowned_meshes": unowned_meshes,
+        "character_models": values.map(|v| v.get(CHARACTER_MODELS)),
+        "clipping_plane": values.map(|v| v.get(CLIPPING_PLANE)),
+        "clipping_factors": clipping.map(|c| serde_json::json!({"world": c.world, "actors": c.actors})),
+        "actors": actors,
+    })
+}
+
+/// The reply when the world could not be read.
+pub(super) fn unavailable() -> serde_json::Value {
+    serde_json::json!({"query": "model_draws", "status": "resources_unavailable"})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::view_native::key_drive::{KeyMsg, StateQuery};
+    use bevy::ecs::system::SystemState;
+    use kuluu_snapshot::EntityKind;
+
+    #[test]
+    fn query_parses_without_extra_fields() {
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"query":"model_draws"}"#),
+            Some(KeyMsg::Query(StateQuery::ModelDraws))
+        ));
+        assert!(KeyMsg::from_json_line(r#"{"query":"model_draws","id":"x"}"#).is_none());
+    }
+
+    fn read(world: &mut World) -> serde_json::Value {
+        let mut state: SystemState<Scene> = SystemState::new(world);
+        let scene = state.get(world).unwrap();
+        reading(&scene)
+    }
+
+    #[test]
+    fn no_operator_camera_reports_unavailable() {
+        let mut world = World::new();
+        assert_eq!(read(&mut world)["status"], "resources_unavailable");
+        assert_eq!(unavailable()["status"], "resources_unavailable");
+    }
+
+    #[test]
+    fn actors_count_their_visible_meshes() {
+        let mut world = World::new();
+        let actor = |world: &mut World, id, act_index| {
+            world
+                .spawn(WorldEntity {
+                    id,
+                    act_index,
+                    kind: EntityKind::Pc,
+                })
+                .id()
+        };
+        let near = actor(&mut world, 0x0100_0001, 5);
+        let far = actor(&mut world, 0x0100_0002, 9);
+        // A mesh two levels below its actor, as under a skeleton node.
+        let node = world.spawn(ChildOf(near)).id();
+        let near_body = world.spawn((FfxiActorMeshChild, ChildOf(node))).id();
+        world.spawn((FfxiActorMeshChild, ChildOf(near)));
+        world.spawn((FfxiActorMeshChild, ChildOf(far)));
+        world.spawn(FfxiActorMeshChild);
+        let mut list = VisibleEntities::default();
+        list.push(near_body, TypeId::of::<Mesh3d>());
+        world.spawn((OperatorCamera, list));
+        let mut values = ConfigFieldValues::default();
+        values.set(CHARACTER_MODELS, 25);
+        world.insert_resource(values);
+        world.insert_resource(ClippingPlane::from_position(0));
+
+        let out = read(&mut world);
+        assert_eq!(out["status"], "ok");
+        assert_eq!(out["actors_with_meshes"], 2);
+        assert_eq!(out["actors_submitted"], 1);
+        assert_eq!(out["unowned_meshes"], 1);
+        assert_eq!(out["character_models"], 25);
+        assert_eq!(out["clipping_plane"], CLIPPING_PLANE.initial());
+        assert_eq!(out["clipping_factors"]["actors"], 0.5);
+        let actors = out["actors"].as_array().unwrap();
+        assert_eq!(actors[0]["act_index"], 5);
+        assert_eq!(actors[0]["kind"], "pc");
+        assert_eq!(actors[0]["meshes"], 2);
+        assert_eq!(actors[0]["visible_meshes"], 1);
+        assert_eq!(actors[0]["submitted"], true);
+        assert_eq!(actors[1]["submitted"], false);
+    }
+
+    #[test]
+    fn missing_settings_read_as_null() {
+        let out = response(&BTreeMap::new(), 0, None, None);
+        assert_eq!(out["status"], "ok");
+        assert!(out["character_models"].is_null() && out["clipping_factors"].is_null());
+    }
+}

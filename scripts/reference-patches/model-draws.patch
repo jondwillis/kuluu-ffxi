@@ -1,0 +1,405 @@
+From 4b0789eecb3799dd5a8123d2db2957de50616167 Mon Sep 17 00:00:00 2001
+From: Jon Willis <906671+jondwillis@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 11:08:01 -0800
+Subject: [PATCH] Record the actor model draw calls of captured frames
+ (xi.models)
+
+Adds 2026-11-02 addresses for the actor draw routine's two model call
+sites, its model counter and limit, and the model's primitive count
+field. host/addons/model_draws.c installs the existing model_draw hook
+only while a capture runs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ host/addons/core.c        |   1 +
+ host/addons/host.h        |   7 +
+ host/addons/lua_xi.c      |   3 +
+ host/addons/model_draws.c | 306 ++++++++++++++++++++++++++++++++++++++
+ meta/builds.json          |   7 +-
+ 5 files changed, 323 insertions(+), 1 deletion(-)
+ create mode 100644 host/addons/model_draws.c
+
+diff --git a/host/addons/core.c b/host/addons/core.c
+index ce67ba5..e00ed8e 100644
+--- a/host/addons/core.c
++++ b/host/addons/core.c
+@@ -1202,6 +1202,7 @@ void addons_frame(void)
+     xi_cmd_frame();
+     xi_manage_frame();
+     xi_hooks_frame();
++    xi_model_draws_frame();
+     for (unsigned i = 0; i < g_naddons; ++i)
+     {
+         Addon* a = g_addons[i];
+diff --git a/host/addons/host.h b/host/addons/host.h
+index 1d1f56e..1bd0b03 100644
+--- a/host/addons/host.h
++++ b/host/addons/host.h
+@@ -118,6 +118,13 @@ int xi_chat_game_lines(void);
+ 
+ void xi_hooks_init(void);
+ void xi_hooks_frame(void);            /* chat lines and commands queued for the game */
++
++/* --- model draws (model_draws.c) ------------------------------------------------------------- */
++
++/* Ends a captured frame of actor model draw calls; does nothing unless xi.models.capture runs. */
++void xi_model_draws_frame(void);
++/* Pushes the xi.models table. */
++void xi_model_draws_open(lua_State* L);
+ /* The chat input line: text, open state. */
+ int xi_chat_input(char* out, size_t n);
+ int xi_chat_input_open(void);
+diff --git a/host/addons/lua_xi.c b/host/addons/lua_xi.c
+index 2074203..67a817c 100644
+--- a/host/addons/lua_xi.c
++++ b/host/addons/lua_xi.c
+@@ -10,6 +10,7 @@
+  *   xi.addons  load, unload, reload, list
+  *   xi.fs      host paths, listing, folders
+  *   xi.game    the game's data (game_lua.c), xi.res its resources (res_lua.c)
++ *   xi.models  the actor model draw calls of captured frames (model_draws.c)
+  *   xi.log, xi.clock, xi.time, xi.paths, xi.sjis_to_utf8 / utf8_to_sjis, xi.open_url */
+ #include <errno.h>
+ #include <stdio.h>
+@@ -1068,6 +1069,8 @@ void xi_lua_open(lua_State* L, Addon* a)
+     lua_setfield(L, -2, "game");
+     xi_res_open(L);
+     lua_setfield(L, -2, "res");
++    xi_model_draws_open(L);
++    lua_setfield(L, -2, "models");
+     xi_ashita_open(L), lua_setfield(L, -2, "ashita_native"); /* ashita_native.c */
+     /* paths */
+     lua_newtable(L);
+diff --git a/host/addons/model_draws.c b/host/addons/model_draws.c
+new file mode 100644
+index 0000000..3094f22
+--- /dev/null
++++ b/host/addons/model_draws.c
+@@ -0,0 +1,306 @@
++/* Which actor models the game submits in a frame, for comparing Config model and distance limits.
++ *
++ * The game's actor draw routine calls one model render routine (meta/builds.json hook
++ * "model_draw") from two places. The return address tells them apart:
++ *
++ *   model_budget_ret  the counted path. The actor draw routine adds 1 to the model counter
++ *                     (model_count) before the call. Under the limit (model_limit) the model is
++ *                     called. At or over it the model is still called when its last call stored
++ *                     0 or 1 primitives, or for a few other cases (a mount, an attached object).
++ *                     Otherwise the actor makes no call at all.
++ *   model_exempt_ret  the exempt path. The model is called without the limit test; the counter
++ *                     goes up by 1 after the call.
++ *
++ * At the call, the first stack argument is the actor and ecx is the model object inside it. The
++ * render routine stores the primitive count it submitted in the model object (model_prims_ofs)
++ * when it returns, and 0 when its cull test drops the model. That stored count is read at the
++ * frame's present, so a model called twice in one frame reports its last count for both calls.
++ *
++ * Lua (xi.models):
++ *   info()        nil when the build lacks the addresses; else the build, the addresses and RD
++ *   capture(n)    record the next n whole frames (1 to MODEL_FRAMES); true, or nil and a reason
++ *   state()       "idle", "waiting", "recording" or "done", frames recorded, frames asked for
++ *   frames()      the recorded frames: { frame, count, limit, dropped, entities, calls }.
++ *                 count and limit are read at the frame's present. entities lists the entity
++ *                 map indexes that had an actor then. Each call is { site, ret, actor, model,
++ *                 count, limit, prims, index, server_id, target_index, joins, name }: site is
++ *                 "budget", "exempt" or "other"; count and limit are read at the call; index,
++ *                 server_id, target_index and name come from the entity map entry whose actor
++ *                 pointer is the actor, and joins is how many entries matched (0: none).
++ *
++ * The hook is installed only while a capture runs; otherwise the game runs as without this file.
++ * No lock is taken: like the other addon hooks, the hook, the present and the control port's
++ * Lua are taken to run on the game's thread. */
++#include <stdio.h>
++#include <string.h>
++
++#include "build.h"
++#include "game.h"
++#include "host.h"
++#include "xi.h"
++
++#include "lauxlib.h"
++#include "lua.h"
++
++#if defined(FFXI_HOOK_MODEL_DRAW) && defined(FFXI_MODEL_BUDGET_RET) && defined(FFXI_MODEL_EXEMPT_RET) && \
++    defined(FFXI_MODEL_COUNT) && defined(FFXI_MODEL_LIMIT) && defined(FFXI_MODEL_PRIMS_OFS)
++#define HAVE_MODEL_DRAWS 1
++extern GuestFn rt_hook_model_draw;
++#endif
++
++#define MODEL_CALLS 1024 /* calls kept per frame; more are counted in dropped */
++#define MODEL_FRAMES 16
++#define MODEL_ACTORS 1024 /* entity map entries with an actor, kept per frame */
++
++enum { SITE_OTHER, SITE_BUDGET, SITE_EXEMPT };
++static const char* const SITE_NAME[] = { "other", "budget", "exempt" };
++
++typedef struct
++{
++    uint32_t ret, actor, model;
++    int32_t count, limit;
++    int32_t prims;
++    int32_t index, joins;
++    uint32_t server_id, target_index;
++    uint8_t site;
++    char name[24];
++} Call;
++
++typedef struct
++{
++    uint32_t frame, ncalls, dropped, nactors;
++    int32_t count, limit; /* at the frame's present */
++    Call calls[MODEL_CALLS];
++    uint32_t actor[MODEL_ACTORS];
++    int32_t actor_index[MODEL_ACTORS];
++} Frame;
++
++enum { ST_IDLE, ST_WAITING, ST_RECORDING, ST_DONE };
++static const char* const STATE_NAME[] = { "idle", "waiting", "recording", "done" };
++
++static int g_state;
++static unsigned g_wanted, g_nframes;
++static Frame g_frames[MODEL_FRAMES];
++
++#if HAVE_MODEL_DRAWS
++static uint32_t g_present; /* presents seen while a capture runs */
++
++static void model_draw(Guest* g)
++{
++    if (g_state != ST_RECORDING || g_nframes >= g_wanted)
++        return;
++    Frame* f = &g_frames[g_nframes];
++    if (f->ncalls >= MODEL_CALLS)
++    {
++        f->dropped++;
++        return;
++    }
++    Call* c = &f->calls[f->ncalls++];
++    memset(c, 0, sizeof *c);
++    c->ret = rd32(g->esp) - RD;
++    c->site = c->ret == FFXI_MODEL_BUDGET_RET ? SITE_BUDGET : c->ret == FFXI_MODEL_EXEMPT_RET ? SITE_EXEMPT : SITE_OTHER;
++    c->actor = rd32(g->esp + 4);
++    c->model = g->ecx;
++    c->count = (int32_t)rd32(FFXI_MODEL_COUNT + RD);
++    c->limit = (int32_t)rd32(FFXI_MODEL_LIMIT + RD);
++    c->index = -1;
++}
++
++/* The entity map entries that have an actor: (actor, index) pairs, at most MODEL_ACTORS. */
++static unsigned entity_actors(uint32_t* actor, int32_t* index)
++{
++    int sid = xi_game_struct_id("entity_t");
++    uint32_t extra = 0;
++    const xi_field* f = sid >= 0 ? xi_game_lookup(sid, "ActorPointer", &extra) : NULL;
++    if (!f)
++        return 0;
++    unsigned n = 0;
++    for (uint32_t i = 0, count = xi_game_entity_count(); i < count && n < MODEL_ACTORS; ++i)
++    {
++        uint32_t e = xi_game_entity(i);
++        uint32_t a = e ? xi_game_rd32(xi_game_field_addr(f, e, extra, -1)) : 0;
++        if (a)
++            actor[n] = a, index[n] = (int32_t)i, ++n;
++    }
++    return n;
++}
++
++static uint32_t entity_u32(uint32_t e, int sid, const char* path)
++{
++    xi_value v;
++    uint32_t extra = 0;
++    const xi_field* f = xi_game_lookup(sid, path, &extra);
++    return f && xi_game_read(f, e, extra, -1, &v) == XI_V_NUM ? (uint32_t)v.num : 0;
++}
++
++/* Fills in what is only known once the frame is drawn: primitive counts and entity joins. */
++static void finish_frame(Frame* f)
++{
++    uint32_t* actor = f->actor;
++    int32_t* index = f->actor_index;
++    unsigned na = f->nactors = entity_actors(actor, index);
++    int sid = xi_game_struct_id("entity_t");
++    f->frame = g_present;
++    f->count = (int32_t)rd32(FFXI_MODEL_COUNT + RD);
++    f->limit = (int32_t)rd32(FFXI_MODEL_LIMIT + RD);
++    for (uint32_t i = 0; i < f->ncalls; ++i)
++    {
++        Call* c = &f->calls[i];
++        c->prims = (int32_t)xi_game_rd32(c->model + FFXI_MODEL_PRIMS_OFS);
++        for (unsigned k = 0; k < na; ++k)
++            if (actor[k] == c->actor && c->joins++ == 0)
++                c->index = index[k];
++        uint32_t e = c->index >= 0 ? xi_game_entity((uint32_t)c->index) : 0;
++        if (!e || sid < 0)
++            continue;
++        c->server_id = entity_u32(e, sid, "ServerId");
++        c->target_index = entity_u32(e, sid, "TargetIndex");
++        xi_value v;
++        uint32_t extra = 0;
++        const xi_field* nf = xi_game_lookup(sid, "Name", &extra);
++        if (nf && xi_game_read(nf, e, extra, -1, &v) == XI_V_STR)
++        {
++            /* ASCII only, so the control port's JSON stays valid */
++            size_t n = v.len < sizeof c->name - 1 ? v.len : sizeof c->name - 1;
++            for (size_t j = 0; j < n; ++j)
++                c->name[j] = v.str[j] >= 0x20 && v.str[j] < 0x7f ? v.str[j] : '?';
++            c->name[n] = 0;
++        }
++    }
++}
++#endif
++
++void xi_model_draws_frame(void)
++{
++#if HAVE_MODEL_DRAWS
++    if (g_state == ST_IDLE || g_state == ST_DONE)
++        return;
++    ++g_present;
++    if (g_state == ST_WAITING)
++    {
++        /* the capture starts on a frame boundary, so the first frame is whole */
++        g_state = ST_RECORDING;
++        return;
++    }
++    finish_frame(&g_frames[g_nframes]);
++    if (++g_nframes >= g_wanted)
++    {
++        rt_hook_model_draw = NULL;
++        g_state = ST_DONE;
++        return;
++    }
++    g_frames[g_nframes].ncalls = g_frames[g_nframes].dropped = 0;
++#endif
++}
++
++static int m_info(lua_State* L)
++{
++#if HAVE_MODEL_DRAWS
++    lua_newtable(L);
++    lua_pushstring(L, FFXI_BUILD);
++    lua_setfield(L, -2, "build");
++    const struct { const char* k; uint32_t v; } nums[] = {
++        { "model_draw", FFXI_HOOK_MODEL_DRAW }, { "budget_ret", FFXI_MODEL_BUDGET_RET },
++        { "exempt_ret", FFXI_MODEL_EXEMPT_RET }, { "count", FFXI_MODEL_COUNT }, { "limit", FFXI_MODEL_LIMIT },
++        { "prims_ofs", FFXI_MODEL_PRIMS_OFS }, { "reloc", RD }, { "max_calls", MODEL_CALLS },
++        { "max_frames", MODEL_FRAMES },
++    };
++    for (size_t i = 0; i < sizeof nums / sizeof nums[0]; ++i)
++    {
++        lua_pushnumber(L, (double)nums[i].v);
++        lua_setfield(L, -2, nums[i].k);
++    }
++    return 1;
++#else
++    return lua_pushnil(L), 1;
++#endif
++}
++
++static int m_capture(lua_State* L)
++{
++#if HAVE_MODEL_DRAWS
++    lua_Integer n = luaL_optinteger(L, 1, 1);
++    if (n < 1 || n > MODEL_FRAMES)
++        return luaL_error(L, "capture: frames must be 1 to %d", MODEL_FRAMES);
++    g_wanted = (unsigned)n;
++    g_nframes = 0;
++    g_present = 0;
++    g_frames[0].ncalls = g_frames[0].dropped = 0;
++    g_state = ST_WAITING;
++    rt_hook_model_draw = model_draw;
++    lua_pushboolean(L, 1);
++    return 1;
++#else
++    lua_pushnil(L);
++    lua_pushfstring(L, "build %s has no model draw addresses", FFXI_BUILD);
++    return 2;
++#endif
++}
++
++static int m_state(lua_State* L)
++{
++    lua_pushstring(L, STATE_NAME[g_state]);
++    lua_pushinteger(L, (lua_Integer)g_nframes);
++    lua_pushinteger(L, (lua_Integer)g_wanted);
++    return 3;
++}
++
++static void set_num(lua_State* L, const char* k, double v)
++{
++    lua_pushnumber(L, v);
++    lua_setfield(L, -2, k);
++}
++
++static int m_frames(lua_State* L)
++{
++    lua_newtable(L);
++    for (unsigned i = 0; i < g_nframes && i < MODEL_FRAMES; ++i)
++    {
++        const Frame* f = &g_frames[i];
++        lua_newtable(L);
++        set_num(L, "frame", f->frame);
++        set_num(L, "count", f->count);
++        set_num(L, "limit", f->limit);
++        set_num(L, "dropped", f->dropped);
++        lua_newtable(L);
++        for (uint32_t k = 0; k < f->nactors; ++k)
++        {
++            lua_pushnumber(L, f->actor_index[k]);
++            lua_rawseti(L, -2, (int)k + 1);
++        }
++        lua_setfield(L, -2, "entities");
++        lua_newtable(L);
++        for (uint32_t j = 0; j < f->ncalls; ++j)
++        {
++            const Call* c = &f->calls[j];
++            lua_newtable(L);
++            lua_pushstring(L, SITE_NAME[c->site]);
++            lua_setfield(L, -2, "site");
++            set_num(L, "ret", c->ret);
++            set_num(L, "actor", c->actor);
++            set_num(L, "model", c->model);
++            set_num(L, "count", c->count);
++            set_num(L, "limit", c->limit);
++            set_num(L, "prims", c->prims);
++            set_num(L, "index", c->index);
++            set_num(L, "joins", c->joins);
++            set_num(L, "server_id", c->server_id);
++            set_num(L, "target_index", c->target_index);
++            lua_pushstring(L, c->name);
++            lua_setfield(L, -2, "name");
++            lua_rawseti(L, -2, (int)j + 1);
++        }
++        lua_setfield(L, -2, "calls");
++        lua_rawseti(L, -2, (int)i + 1);
++    }
++    return 1;
++}
++
++static const luaL_Reg MODELS[] = { { "info", m_info }, { "capture", m_capture }, { "state", m_state },
++    { "frames", m_frames }, { NULL, NULL } };
++
++void xi_model_draws_open(lua_State* L)
++{
++    lua_newtable(L);
++    luaL_register(L, NULL, MODELS);
++}
+diff --git a/meta/builds.json b/meta/builds.json
+index e1fcc91..ab5cc27 100644
+--- a/meta/builds.json
++++ b/meta/builds.json
+@@ -1636,7 +1636,12 @@
+         "scene_char_draw": "0x1002dc10",
+         "scene_char_draw_end": "0x1002f0d3",
+         "scene_env": "0x1065dcbc",
+-        "scene_light_pool": "0x106331f8"
++        "scene_light_pool": "0x106331f8",
++        "model_budget_ret": "0x100ccdc6",
++        "model_exempt_ret": "0x100ccdfa",
++        "model_count": "0x1048b500",
++        "model_limit": "0x1048b504",
++        "model_prims_ofs": "0xb4"
+       },
+       "hooks": {
+         "nameplate_scale": "0x100863d6",
+-- 
+2.48.1
+
