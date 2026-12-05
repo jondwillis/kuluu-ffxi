@@ -2110,7 +2110,9 @@
     "provider": "reachable-with-staging",
     "staging": "Cast Slow 56, Silence 59 (0x22) and Paralyze 58, Bind 258 (0x00100000) on a rendered mob, or take a longer Chakra draw-log series: touch draws.txt.go every second from the cast for 6 s and keep each file. Kuluu has no draw log, so compare frames."
    },
-   "bundle": "kuluu-next-obdg.2"
+   "bundle": "kuluu-next-obdg.2",
+   "needs": "kuluu-next-j32f",
+   "blocker_note": "p31: reference half collected; Kuluu half needs an effect draw readback (kuluu-next-j32f)."
   },
   {
    "family": "world-render",

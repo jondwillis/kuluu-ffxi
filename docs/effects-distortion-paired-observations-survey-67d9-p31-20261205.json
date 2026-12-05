@@ -1,0 +1,42 @@
+{
+ "bead": "kuluu-next-fk50.31",
+ "bundle": "kuluu-next-obdg.2",
+ "worker": "survey-67d9-p31",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "result": "STOPPED at the first fixture failure: the Kuluu client never entered the world, so no pair was made and no scorecard row or gap state changed. Reference half collected.",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini); 1-minute load 11 to 14 during the run (other sessions' clients)",
+  "server": "local slot 1, ports 57441,57440,57011,57012, LSB 73e01519 baseline; lock release printed 'released local-server:1' and 'local server removed'; the baseline checksum line was printed at acquire ('database restored ... checksum verified') and not at release",
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720, control port 54341, FFXI_DRAWLOG set (plain pin build); stopped with reference_stop.py (exited, not forced)",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a15b82676d5d16a9b540baca28fd9f9d13428b376f911f663057add1e as built (Dec 5 00:58, not rebuilt), repo 2d48636b, --graphics-profile saved, key-drive 54352, agent socket /tmp/kuluu-p31.sock; two launches both failed at login",
+  "pair": "Surveyref (char 9, reference) and Surveynat (char 10, Kuluu), logins xssvref1111 and xssvnat1111; chars-before Bastok Mines 234, mjob 20/13, sjob 3, 99/49 (build/survey-67d9-p31/chars-before.txt)",
+  "host_reservation": "survey-67d9-p31 kuluu+reference"
+ },
+ "fixture": {
+  "mob": "Forest Funguar 17187262 in West Ronfaure (zone 100) after !pos 147 -49.7 116 100: !mobhere, NO_MOVE/NO_DESPAWN, setUnkillable/clearPath/setAutoAttackEnabled(false), five-argument setPos at +4,-1.5 (distance 4.27 yalms, rendered), lookAt. The synaggro fixture is Northern San d'Oria (zone 231) only, so the p10 Funguar recipe was used.",
+  "reference_character": "!changejob RDM 99, !addspell 56 58 59 258; each cast: delStatusEffectSilent(xi.effect.X), /targetnpc, /ma \"<spell>\" <t>; all four landed (chat 'The Forest Funguar is slowed/silenced/paralyzed/bound')",
+  "incidents": [
+   "First reference launch aborted in the sandbox (RegisterApplication); a first-run GM burst then went out before a valid map session ('bad packet' in the map log) and did nothing. Both clients were stopped, 80 s wait, reference relaunched with host WindowServer access; GM lines then worked. Note: printToPlayer is not a global; use player:printToPlayer.",
+   "Key-drive port 54332 was bound by another actor's Kuluu, so port 54352 was leased; reference-port 54331 was held by survey-67d9-p30, so 54341 was used.",
+   "Fixture failure: Kuluu login ended in 'Login failed: Disconnected from server' on both launches (12:29 and 12:32 server time). Map log: 0x00A for charid 10 ignored (no session or pending session), then a pending session created 20 ms later, expired after 60 s 'client did not connect'. The reference logged in and cast normally on the same server. Not retried further per the stop rule."
+  ]
+ },
+ "reference_observations": {
+  "method": "Draw log (FFXI_DRAWLOG, touch .go) sampled in a loop for 13 s from just before the cast send, about 2 frames per second; clips with capture_windows.py at 1280x748 about 17.7 fps. Files in build/survey-67d9-p31/dl_<spell> and ref_<spell> (git-ignored).",
+  "Slow": "0x22 class: return 0x10042AFC plus fan 0x10042CAC, 16 and 11 offscreen 256x256 draws in two samples at +8.57 s and +9.63 s from sampler start (cast sent about 1.2 s in; cast 2 s; effect 7 s after send). Copy quad about 41.6 x 39.5 texels, scene uv centre (0.56, 0.435) of 1280x720, which is the mob. Sample between them (9.2 s) had none: element lives under 1 s.",
+  "Silence": "0x22 class, 4 draws each in two samples at +9.28 s and +10.32 s. No 0x10043027.",
+  "Paralyze": "One sample at +11.82 s holds the mesh-class copy: return 0x10043027 then 0x10043493, one full-scene copy into the 256x256 target (quad 0..256, uv 0..1) and a displaced triangle-list draw of 47 primitives. w20 saw none in 12 samples; this run saw one in 25.",
+  "Bind": "Ring/mesh-class copy 0x10043027 then 0x1004360E, 3 copy draws in samples at +10.03 s and +13.14 s (the last sample), so the draw lasts at least 3 s; displaced triangle-list draws of 96 primitives. No 0x22 return.",
+  "clips": "ref_slow, ref_silence, ref_para, ref_bind: 247 to 249 frames each, max gap 61 to 112 ms. Pixel differencing of the clips did not isolate the haze (camera noise 0.03 to 0.05 RMSE against effect particles up to 0.15); the draw log is the presence evidence."
+ },
+ "kuluu_observations": "none: the client did not enter the world (login failed twice).",
+ "scorecard_and_gap": "No row written: no paired half. Gap 'world-render: Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw' stays open; the reference half now has draw-log presence for all four spells at one camera and distance (4.27 yalms, character facing +x).",
+ "known_kuluu_side_from_source": "Kuluu draws the 0x22 fan (Slow, Silence) in distortion_pass.rs and hides every bit-0x00100000 mesh or ring element (Paralyze, Bind), owners kuluu-next-fk50.31.2 and kuluu-next-fk50.31.3; fan offset and order owner kuluu-next-fk50.31.4. Static, not a paired observation.",
+ "cleanup": {
+  "reference": "reference_stop.py: exited",
+  "kuluu": "own pid SIGTERM (login screen, never in world)",
+  "characters": "local slot database removed by lock release (baseline restore); no shared database touched",
+  "server": "local slot 1 released on JonathaMini8044.lan"
+ }
+}
