@@ -1,0 +1,38 @@
+{
+ "title": "Fishing: release delay by result on Elvaan F, paired",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p11",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline (reference/xi-on-anything), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-04 21:13), run-client minimal-ui 30 FPS; shared xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396 qty 60; skill 48 row 20.0; sv4 pair (acc 1012/1013, chars 15 reference and 16 Kuluu, level 99 per registry); char_look.race set to 4 (Elvaan F) for both",
+  "fixture": "before dump artifacts/survey-67d9-p11/before.sql (all charid tables, chars 15 and 16); staging artifacts/survey-67d9-p11/stage.py 4 (copy of survey-fish-w24 stage.py with char ids 15,16); restore by artifacts/survey-67d9-p11/restore.sql, verified by a second dump (after.sql). Residual diff after restore: server-driven char_effects/char_recast timestamps, chars playtime/lastupdate and one chars blob byte (AA0F to AB0F), accounts_sessions empty. char_flags.disconnecting was 1 on char 16 before and was restored to 1.",
+  "method": "Same as survey-67d9-p8: Kuluu agent-socket self_server_status events, key-drive /fish and Escape or Enter 3.0 s after status 57; reference control port state poll every 40 ms, chat_send /fish, xi.input.inject Esc or Enter 3.0 s after status 57. Delay = status 60 or 62 to status 0 on one monotonic clock. Timeout and no-bite casts left alone; no-bite also counted from unpressed casts with status 62 and no status 57. Both clients ran concurrently. Host load about 6.",
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "launch_note": "run-reference.py with --skip-agreement but without --character stayed at the lobby (menu loby2win) for 4 min; it logged in at once with --character Surveyfour. That first reference was stopped with reference_stop.py (SIGTERM, no /shutdown response at the lobby); the second reference exited on /shutdown at the end of the run. Kuluu exited on /shutdown."
+ },
+ "cases": [
+  {
+   "id": "ElvaanF-nobite",
+   "reference": "3.71, 4.02, 3.81, 4.02, 3.82 s (mean 3.88, n=5)",
+   "kuluu": "3.67, 3.59, 3.61, 3.66, 3.84, 3.63, 3.75, 3.86 s (mean 3.70, n=8)",
+   "verdict": "matched: 0.18 s apart."
+  },
+  {
+   "id": "ElvaanF-giveup",
+   "reference": "3.60, 4.60, 3.61 s (mean 3.94, n=3)",
+   "kuluu": "3.70, 3.96, 3.60 s (mean 3.75, n=3)",
+   "verdict": "matched: 0.19 s apart; one 4.60 s reference outlier."
+  },
+  {
+   "id": "ElvaanF-timeout",
+   "reference": "4.02, 4.33, 3.71 s (mean 4.02, n=3)",
+   "kuluu": "4.03, 3.98, 3.70 s (mean 3.90, n=3)",
+   "verdict": "matched: 0.12 s apart."
+  },
+  {
+   "id": "ElvaanF-linebreak",
+   "reference": "5.06, 5.15, 4.95 s (mean 5.05, n=3)",
+   "kuluu": "4.06, 3.74, 3.61 s (mean 3.80, n=3)",
+   "verdict": "differs 1.25 s: the reference releases after the longer line-break motion. Kuluu used 3.6 to 4.1 s. needs-fix, owner kuluu-next-dwfc.2.5."
+  }
+ ]
+}

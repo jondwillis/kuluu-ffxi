@@ -922,6 +922,43 @@
    "reason": "Reference idle 4.1-4.2 s after 61 (n=2). Kuluu sends no Release; idle 32 s after 61. Server-forced byte, synthetic.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a no-bite result (status 62), Elvaan F",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p11-20261205.json case ElvaanF-nobite; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 21:13, xi-trial Selbina bank, sv4 pair (chars 15 ref, 16 Kuluu), survey-67d9-p11 2026-12-05",
+   "reason": "Reference 3.88 s (n=5), Kuluu 3.70 s (n=8); 0.18 s apart.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a fight give-up (Esc, status 62), Elvaan F",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p11-20261205.json case ElvaanF-giveup; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 21:13, xi-trial Selbina bank, sv4 pair (chars 15 ref, 16 Kuluu), survey-67d9-p11 2026-12-05",
+   "reason": "Reference 3.94 s (3.60, 4.60, 3.61; n=3), Kuluu 3.75 s (n=3); 0.19 s apart.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a fight timeout (status 62), Elvaan F",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p11-20261205.json case ElvaanF-timeout; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 21:13, xi-trial Selbina bank, sv4 pair (chars 15 ref, 16 Kuluu), survey-67d9-p11 2026-12-05",
+   "reason": "Reference 4.02 s (n=3), Kuluu 3.90 s (n=3); 0.12 s apart.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Elvaan F",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p11-20261205.json case ElvaanF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 21:13, xi-trial Selbina bank, sv4 pair (chars 15 ref, 16 Kuluu), survey-67d9-p11 2026-12-05",
+   "reason": "Reference 5.05 s (n=3), Kuluu 3.80 s (4.06, 3.74, 3.61; n=3). Same as the other races: Kuluu releases on the status 62 time, the reference after the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

@@ -711,7 +711,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-05 (survey-67d9-p8): Hume F and Tarutaru F paired: no-bite, give-up, timeout matched, line break differs (needs-fix dwfc.2.5); Elvaan F residual; | Earlier: partial 2026-12-04 (survey-0a90-w40): server-forced 59 and 61 mid-fight paired on Galka M, both differ (Kuluu sends no Release), needs-fix kuluu-next-f6s0.29.20; natural 59/61 and fsh7-9 remain",
+   "state": "partial 2026-12-05 (survey-67d9-p8): Hume F and Tarutaru F paired: no-bite, give-up, timeout matched, line break differs (needs-fix dwfc.2.5); Elvaan F scored 2026-12-05 (survey-67d9-p11): status 62 results matched, line break differs (needs-fix dwfc.2.5); | Earlier: partial 2026-12-04 (survey-0a90-w40): server-forced 59 and 61 mid-fight paired on Galka M, both differ (Kuluu sends no Release), needs-fix kuluu-next-f6s0.29.20; natural 59/61 and fsh7-9 remain",
    "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
@@ -727,13 +727,18 @@
     "craft: Fishing: release delay after no-bite, give-up and timeout results (status 62), Hume F",
     "craft: Fishing: release delay after a line break (status 60), Hume F",
     "craft: Fishing: release delay after no-bite, give-up and timeout results (status 62), Tarutaru F",
-    "craft: Fishing: release delay after a line break (status 60), Tarutaru F"
+    "craft: Fishing: release delay after a line break (status 60), Tarutaru F",
+    "craft: Fishing: release delay after a no-bite result (status 62), Elvaan F",
+    "craft: Fishing: release delay after a fight give-up (Esc, status 62), Elvaan F",
+    "craft: Fishing: release delay after a fight timeout (status 62), Elvaan F",
+    "craft: Fishing: release delay after a line break (status 60), Elvaan F"
    ],
    "evidence": [
     "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
     "docs/fishing-paired-observations-survey-fish-w16-20261204.json",
     "docs/fishing-paired-observations-survey-0a90-w40-20261204.json",
-    "docs/fishing-paired-observations-survey-67d9-p8-20261205.json"
+    "docs/fishing-paired-observations-survey-67d9-p8-20261205.json",
+    "docs/fishing-paired-observations-survey-67d9-p11-20261205.json"
    ]
   },
   {
@@ -917,14 +922,21 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
-   "reason": "Race 4 (Elvaan F) is the last unpaired race and gender; Elvaan M, Hume F, Tarutaru F, Mithra and Galka are scored.",
+   "state": "scored 2026-12-05 (survey-67d9-p11)",
+   "reason": "Paired on the sv4 pair, Elvaan F: no-bite 3.88 vs 3.70 s, give-up 3.94 vs 3.75 s, timeout 4.02 vs 3.90 s matched; line break reference 5.05 s (n=3) against Kuluu 3.80 s (n=3) differs, needs-fix owner kuluu-next-dwfc.2.5.",
    "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "staging": "sv7 pair (chars 22/23); artifacts/survey-fish-w24/stage.py 4; run-reference.py needs --skip-agreement or the lobby launch times out."
-   }
+   },
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p11-20261205.json",
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a no-bite result (status 62), Elvaan F",
+    "craft: Fishing: release delay after a fight give-up (Esc, status 62), Elvaan F",
+    "craft: Fishing: release delay after a fight timeout (status 62), Elvaan F",
+    "craft: Fishing: release delay after a line break (status 60), Elvaan F"
+   ]
   },
   {
    "family": "craft",
