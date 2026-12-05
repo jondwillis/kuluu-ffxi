@@ -32,7 +32,7 @@ Each admission appends a line to `admissions.jsonl` in the registry directory, w
   python3 scripts/host_capacity.py hook       # Claude Code PreToolUse hook on Agent (context only)
 
 Environment overrides, per host:
-  KULUU_IDLE_RESERVE       idle cores to keep after a launch (default 2)
+  KULUU_IDLE_RESERVE       idle cores to keep after a launch (default 0)
   KULUU_LOAD_LIMIT         expected load per logical CPU, used only without CPU counters (default 1.0)
   KULUU_MEMORY_RESERVE_MB  memory to keep available after a launch (default 1536)
   KULUU_CAPACITY_WAIT      seconds a launch waits for room before it fails (default 900)
@@ -109,7 +109,7 @@ def settings(environment=os.environ):
     return {
         "cpus": cpus,
         "load_limit": float(environment.get("KULUU_LOAD_LIMIT", 1.0)),
-        "idle_reserve": float(environment.get("KULUU_IDLE_RESERVE", 2.0)),
+        "idle_reserve": float(environment.get("KULUU_IDLE_RESERVE", 0.0)),
         "reserve_mb": int(environment.get("KULUU_MEMORY_RESERVE_MB", 1536)),
     }
 
@@ -369,7 +369,7 @@ def load_room(state):
 
 def idle_room(state):
     """Idle cores left above the reserve after the pending launches."""
-    return state["idle_cores"] - state.get("pending_load", 0.0) - state.get("idle_reserve", 2.0)
+    return state["idle_cores"] - state.get("pending_load", 0.0) - state.get("idle_reserve", 0.0)
 
 
 def cpu_room(state, actor=""):
@@ -392,7 +392,7 @@ def cpu_shortfall(state, cost):
         return (f"no CPU counters, and load {state['load1']} plus {pending + cost:.2f} for this and recent launches "
                 f"exceeds {state['load_limit'] * state['cpus']:g} ({state['load_limit']:g} per CPU on {state['cpus']} CPUs)")
     return (f"only {state['idle_cores']:g} cores are idle, less than {pending + cost:.2f} for this and recent launches "
-            f"plus the {state.get('idle_reserve', 2.0):g}-core reserve")
+            f"plus the {state.get('idle_reserve', 0.0):g}-core reserve")
 
 
 def finishes_pair(state, kind, actor):
@@ -629,7 +629,7 @@ def summary(state):
     else:
         windows = ", ".join(f"{name} {cores:g}" for name, cores in (state.get("idle_detail") or {}).items())
         cpu = f"{idle:g} cores idle" + (f" ({windows})" if windows else "")
-        cpu += f", reserve {state.get('idle_reserve', 2.0):g}"
+        cpu += f", reserve {state.get('idle_reserve', 0.0):g}"
     return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients; "
             f"load {state['load1']}{recent} on {state['cpus']} CPUs ({cpu}); available memory {memory} "
             f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s)."

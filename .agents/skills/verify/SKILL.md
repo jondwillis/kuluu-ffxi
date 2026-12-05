@@ -271,7 +271,7 @@ Compare variants in alternating runs of one binary. Baseline CPU on one scene ca
 The gate reads the host's idle cores and free memory. It has no fixed client count.
 A launch waits while either of these holds:
 
-- Fewer than `KULUU_IDLE_RESERVE` cores (default 2) would stay idle after this client and recent launches.
+- Fewer than `KULUU_IDLE_RESERVE` cores (default 0) would stay idle after this client and recent launches.
   A Kuluu client counts as 1.3 cores and a reference client as 0.25. Recent launches fade out over about a minute.
   Idle cores come from the kernel's CPU tick counters, not the load average.
   On the MacBook the load reads 20 or more while 6–7 of 10 cores are idle.
