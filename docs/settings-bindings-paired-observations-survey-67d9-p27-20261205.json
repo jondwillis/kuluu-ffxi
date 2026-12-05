@@ -1,0 +1,24 @@
+{
+ "actor": "survey-67d9-p27",
+ "date": "2026-12-05",
+ "host": "Mac mini JonathaMini8044",
+ "label": "shared-server work on xi-trial; leased pair svref1111 (Surveyref, charid 9, reference) and svnat1111 (Surveynat, charid 10, Kuluu); South Sandoria",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, baseline, control port 54327",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a, --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1"
+ },
+ "font_colors_vxne_14": {
+  "observed": "Commands page 2 reached by '-' on Kuluu and numpad minus on the reference; Config > Font Colors > Chat list, editor with R/G/B bars and OK/Cancel, and Default prompt (Yes/No, cursor opens on No in both; Yes resets) agree. In the Emotes editor R at maximum was set on both. After the Emotes edit, /smile printed a line that stayed white-lilac in both clients.",
+  "not_observed": "A Tell or Say line with a lowered G/B edit. Slider driving after the first slider was unreliable (cursor moves between R/G/B and OK did not read back in the Kuluu menu_stack: the editor is a 'Font Colors' level with no rows), so G/B minimum plus a cross-client /tell was not completed. The effect of an edit on a received line stays unobserved.",
+  "possible_difference_unconfirmed": "Kuluu editor header text recoloured live to red when R went to maximum (Tell/Say header); the reference header colour did not change in the same capture. Not scored: one unrepeatable capture.",
+  "reset": "Default Yes run on both at the end."
+ },
+ "chat_filters_1yjl_20": {
+  "not_attempted": "Line suppression needs ally or NPC action lines (alliance or held NPC fighter on a lock server); not reachable on the shared server."
+ },
+ "restore": {
+  "chars": "chatfilters_1/2 read back 0/1638400 (char 9) and 0/0 (char 10), unchanged from the start; accounts_sessions empty for both accounts",
+  "font_colors": "Default reset on both clients",
+  "clients": "both exited on /shutdown"
+ }
+}
