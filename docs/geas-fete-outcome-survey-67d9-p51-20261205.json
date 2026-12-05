@@ -1,0 +1,50 @@
+{
+ "worker": "survey-67d9-p51",
+ "date": "2026-12-05",
+ "label": "local lock-server slot 0 (ports 57431,57430,57001,57002), synthetic provider Zi'Tah ??? overlay with gfOutcome 1 and 2 (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54510",
+  "kuluu": "build/survey-67d9-p51/kuluu (copy of the p48 build 2026-12-05 09:54), baseline menu profile, fps cap 15, key-drive 54511",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10)"
+ },
+ "setup": "place geas-fete-qm-affi-register-9200-9708 (zone 288); both characters raised, field mobs despawned, setUnkillable; !addkeyitem 2895, !addcurrency escha_silt 1000; Talk ??? 17957437 (index 573), Proffer row 2 (tooth), Commence battle Yes. Monster 17957298 killed with GetMobByID():setHP(0) for the win; loss waits 10 s.",
+ "members": [
+  {
+   "id": "Proffer list and Commence battle? menu",
+   "reference": "Proffer which item? None of these., Wepwawet's tooth., Lydia's vine.; Commence battle? Yes/No cursor No",
+   "kuluu": "same rows and cursor",
+   "frames": "build/survey-67d9-p51/cap/b1,b2",
+   "verdict": "matched"
+  },
+  {
+   "id": "Win after monster kill",
+   "reference": "mode 142: You receive 100 pinches of escha silt for a total of 1100. / You receive 5 escha beads for a total of 5.",
+   "kuluu": "same two lines, log_mode 142, same totals (1100, 5)",
+   "frames": "cap/b4_ref.png, cap/c2_kuluu.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Loss at time up",
+   "reference": "mode 142: Your time for this battle is up... then The monster fades before your eyes, a look of disappointment on its face.",
+   "kuluu": "same two lines, log_mode 142, same order, 10.3 s after start",
+   "events": "build/survey-67d9-p51/kuluu_loss2_events.txt",
+   "verdict": "matched for text and order; monster removal not paired in frames"
+  },
+  {
+   "id": "A monster appears! line",
+   "reference": "mode 142 '??? : A monster appears!'",
+   "kuluu": "channel say, sender ???, rendered with the ??? prefix; speaker prefix now shown",
+   "verdict": "different: channel (needs-fix kuluu-next-f6s0.27.18.4)"
+  }
+ ],
+ "unpaired": [
+  "Monster removal frame on loss",
+  "Real combat kill (setHP(0) used)",
+  "Retail amounts and loss order (probe values)"
+ ],
+ "incidents": [
+  "Field mobs killed both characters at the ??? twice before despawn plus setUnkillable; revived with !raise from the other client",
+  "Repeated starts leave stale DEATH listeners on the shared mob: a later despawn paid the stale win (totals 1200, 1300 on Kuluu). A harness artifact, not client behaviour; run one outcome per fresh mob",
+  "DI teleport leg for kuluu-next-f6s0.27.16.2 skipped: needs a new zone 289 placement with the character offline"
+ ]
+}

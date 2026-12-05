@@ -2081,7 +2081,7 @@
    "bead": "kuluu-next-f6s0.27.18.4",
    "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file",
    "identity": "november",
-   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line.",
+   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line. Fourth sample (survey-67d9-p51): Kuluu channel say with sender ???, reference mode 142; the speaker prefix now shows in both.",
    "reason_class": "needs-fix"
   },
   {
@@ -2426,6 +2426,22 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.16.2",
    "evidence": "docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p48/kuluu baseline profile, Mac mini local lock server slot 0, survey-67d9-p48 2026-12-05, synthetic provider (not LSB-produced behaviour)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: encounter win after monster kill pays silt 100 and beads 5 receipt lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.5",
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p51-20261205.json member Win after monster kill; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p51/kuluu baseline menu profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p51 2026-12-05",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: encounter loss at time up prints time up then monster fades lines, no payout (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.5",
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p51-20261205.json member Loss at time up; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p51/kuluu baseline menu profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p51 2026-12-05",
    "identity": "november"
   }
  ]
