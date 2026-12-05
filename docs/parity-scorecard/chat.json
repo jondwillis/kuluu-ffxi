@@ -979,11 +979,11 @@
   {
    "family": "chat",
    "scenario": "Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-1yjl.68",
-   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
    "reason_class": "needs-fix",
-   "reason": "Reference: dimmed with the mentor flag off; all three enabled on a rank-icon line with the flag on; Warn and Thumbs Up dimmed and Mute enabled on a [GM]-icon line without rank icon. Kuluu has no Assist line menu.",
+   "reason": "Reference rank-6 0x01B opens Mute Player on an Assist J line for a non-mentor at GM level 2 (dimmed before, enabled after; Warn stays dimmed). Kuluu has no Assist line menu, and prints the injected line without the (J) tag and rank icon.",
    "identity": "november"
   },
   {
@@ -1019,11 +1019,11 @@
   {
    "family": "chat",
    "scenario": "Assist line menu Mute Player: confirm 'Add to the Mute list?' reaches the server",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-1yjl.68",
-   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
    "reason_class": "needs-fix",
-   "reason": "Reference confirm text observed; xi-trial answered 'An error has occurred.' (mode 123) for a char without mastery rank, so the success notices stay unobserved. Kuluu has no Mute item.",
+   "reason": "Reference confirm sends c2s 0x0B7 kind 0x26 name Mutetarget and LSB answers mode 123 'An error has occurred.' (rank stub). Kuluu has no Mute item and sends nothing.",
    "identity": "november"
   },
   {
@@ -1148,6 +1148,40 @@
    "reason_class": "intentional",
    "reason": "Reference exits with EXC_BAD_ACCESS in the d_msg getter, twice (null category table when fp_cat is closed, as the static rule predicted). Kuluu must not crash; the server only sends 828 while fp_cat is open.",
    "intent": "reference-defect"
+  },
+  {
+   "family": "chat",
+   "identity": "november",
+   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "scenario": "Assist Mute notices 311 and 313 via s2c 0x009 with string2 and string3 name slots: 'X has added Y to the Mute list.' and 'X has removed Y from the Mute list.' (mode 121)",
+   "status": "matched"
+  },
+  {
+   "family": "chat",
+   "identity": "november",
+   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "scenario": "Assist reply 316 via s2c 0x009: 'Only mentors may chat in this channel.' (mode 123)",
+   "status": "matched"
+  },
+  {
+   "family": "chat",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.69",
+   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "scenario": "Mute List window (/mutelist, title Mute List): search-server query for FLAGS2 bit 29 lists muted online characters",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists Surveynat and Surveyref with 'Search result: 2 people found in all known areas.'. Kuluu prints '/mutelist: not supported yet'. The reference needed a forwarder from its fixed search port 54002."
+  },
+  {
+   "family": "chat",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.69",
+   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "scenario": "Mute List row Delete: confirm 'Remove from the Mute list?' sends c2s 0x0B7 kind 0x27 with the row name",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends 0x0B7 kind 0x27 arg 0 text ' ' and LSB answers mode 123 'An error has occurred.'; the row stays. Kuluu has no Mute List window and no 0x27 sender."
   }
  ]
 }

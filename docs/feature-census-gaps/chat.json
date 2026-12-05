@@ -770,7 +770,7 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); 1yjl.69 is the Kuluu implementation, the reference leg and Kuluu absence are observable now. | Earlier: open (split 2026-12-03 survey-19ec from the Assist moderation pairing)",
+   "state": "scored 2026-12-04 survey-0a90-w29 (docs/assist-mute-paired-observations-20261204.json): notices 311/313/316 matched; rank-6 Mute gate, Mute confirm, Mute List window and removal 0x0B7 kind 0x27 different needs-fix (kuluu-next-1yjl.68, .69). Notices 335/337 carrier and error 199 unobserved. | Earlier: open",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
@@ -778,7 +778,14 @@
     "route_w48": "Blocked: LSB getMasteryRank() is a stub returning 1 and the server never sends notices 311/313 or lists a Mute List (aman.cpp). No GM route; needs Bead kuluu-next-njac (docs/two-client-social-fixtures-20261203.md)."
    },
    "residual_of": "Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315",
-   "needs": "kuluu-next-njac"
+   "scorecard_rows": [
+    "chat: Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
+    "chat: Assist line menu Mute Player: confirm 'Add to the Mute list?' reaches the server",
+    "chat: Assist Mute notices 311 and 313 via s2c 0x009 with string2 and string3 name slots: 'X has added Y to the Mute list.' and 'X has removed Y from the Mute list.' (mode 121)",
+    "chat: Assist reply 316 via s2c 0x009: 'Only mentors may chat in this channel.' (mode 123)",
+    "chat: Mute List window (/mutelist, title Mute List): search-server query for FLAGS2 bit 29 lists muted online characters",
+    "chat: Mute List row Delete: confirm 'Remove from the Mute list?' sends c2s 0x0B7 kind 0x27 with the row name"
+   ]
   },
   {
    "family": "chat",

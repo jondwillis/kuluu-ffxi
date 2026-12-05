@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-04",
+ "worker": "survey-0a90-w29",
+ "beads": ["kuluu-next-njac", "kuluu-next-mlai", "kuluu-next-1yjl.68", "kuluu-next-1yjl.69"],
+ "label": "synthetic provider (not LSB-produced behaviour) for the 0x01B rank byte, the injected Assist line and the 0x009 notices; the Mute List answer and the 0x0B7 server reply are real LSB behaviour",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (build/reference-november build), game 30261102_0, baseline profile, control port 54300",
+  "kuluu": "target/debug/kuluu built 2026-12-04 16:01, menu-profile baseline, fps cap 15, key-drive 55290",
+  "server": "ephemeral local LSB lock server slot 2 (synthetic_provider.py local 2), pair svref1111/svnat1111, chars Surveyref 9 and Surveynat 10, Bastok Markets 235",
+  "bridge": "the reference connects to search port 54002 only. A scratch forwarder 127.0.0.1:54002 to the slot search port 57022 was run for the Mute List and stopped afterwards; without it the Mute List shows 'Search failed.'"
+ },
+ "fixture": {
+  "staging": "char_flags.muted=1 and [ASSIST]Muted var on both chars (assist_mute_sql.py stage), chars.gmlevel 5 lowered to 2 so the GM-level-3 gate stays closed; both chars online in zone 235. Base 0x01B captured from the reference with reference_packet_tap (byte 100/101/102 = 1/1/1), rendered with assist-mute-mastery-rank6-0x01b --base (byte 102 = 6). Assist line: chat-shout-control rendered with Kind 34 and sender Mutetarget, injected on the reference only. Notices: assist-mute-notice-311/313-0x009 and assist-reply-316-0x009 injected on both clients, 2 s apart.",
+  "restore": "assist_mute_sql.py restore and gmlevel 5 on both chars; save output before and after equal (muted 0, no [ASSIST] vars); the slot was then released, which resets the database. Both clients ended with /shutdown and the PIDs exited."
+ },
+ "observations": {
+  "gate_before": "Reference, issuer rank 1, GM level 2, not mentor, Assist J line (mode 220) in Window 2: charlnk menu shows Warn Player dimmed, Thumbs Up enabled (can_thumbs_up_mentor=1 in the base), Mute Player dimmed (frame c1_before_ref.png).",
+  "gate_after": "After injecting the rank-6 0x01B on the same issuer: Mute Player enabled, Warn Player still dimmed (frame c2_rank6_ref.png). The rank byte alone opens the Mute gate at GM level 2.",
+  "mute_confirm": "Mute Player opens 'Add to the Mute list?' (Yes/No, cursor No). Yes sends c2s 0x0B7: b70ce104 26 00 'Mutetarget' ... 0x15 = 0x20 (size 24, kind 0x26, arg 0, name at 6, text ' '). LSB answers mode 123 'An error has occurred.' (getMasteryRank stub); no notice 311.",
+  "notices_0x009": "Reference and Kuluu both print, from the same injected 0x009 packets: 'Surveyref has added Surveyaux to the Mute list.' (311, mode 121), 'Surveyref has removed Surveyaux from the Mute list.' (313) and 'Only mentors may chat in this channel.' (316, mode 123, pink). The string2 and string3 name slots fill in both clients. Frames d1_notices_ref.png and d1_notices_kul.png.",
+  "mute_list": "Reference: /mutelist opens the window titled Mute List and runs a search-server query. With both chars muted and online the Search Results list shows Surveynat and Surveyref and the line 'Search result: 2 people found in all known areas.'. So the LSB search server honours FLAGS2 bit 29 (kuluu-next-mlai). Row menu has one item, Delete, help 'Remove from the Mute list.'. Frames e2_ref.png and e3_ref.png. Kuluu: '/mutelist: not supported yet' (frame e6_kul.png).",
+  "removal": "Delete opens 'Remove from the Mute list?' (cursor No). Yes sends c2s 0x0B7: b70ce306 27 00 'Surveynat' ... 0x15 = 0x20 (kind 0x27, arg 0). LSB answers mode 123 'An error has occurred.'. The row is not removed; char_flags.muted stays 1. Frame e4_ref.png.",
+  "kuluu_absent": "Kuluu has no charlnk Mute Player item, no Mute List window and no 0x0B7 sender. It prints the injected Assist line as a plain Say-window row 'Mutetarget : mute test line' with no (J) tag or rank icon (frame a1_line_kul.png); the reference prints 'Mutetarget(J) : mute test line' in Window 2 with a rank icon."
+ },
+ "unresolved": [
+  "Notices 335 and 337 (ROM/165/72.DAT) still have no known carrier.",
+  "The empty-list error 199 was not run (removal never emptied the list on LSB).",
+  "A server that answers 0x0B7 kind 0x26 and 0x27 with success was not built; the 0x0B7 replies are LSB's error."
+ ]
+}
