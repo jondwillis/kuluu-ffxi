@@ -2943,6 +2943,106 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference keeps the rays for about the first capture, loses them by about 6 s and leaves a soft disc glow past 20 s. Kuluu loses rays and disc within about 3 s and leaves a faint blob. Kuluu fades faster and to a dimmer end level."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Gigas: idle, approach and melee at matched camera (Qufim Island, Giant Ranger 17293341, model 708)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Flock bat: idle, approach and melee at matched camera (Qufim Island, Dark Bats 17293338, model 260)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Bat: idle, approach and melee at matched camera (Qufim Island, Glow Bat 17293340, model 256)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Ghost: idle, approach and melee at matched camera (Qufim Island, Banshee 17293365, model 368)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Worm: idle, approach and melee at matched camera (Qufim Island, Land Worm 17293329, model 424)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Leech: idle, approach and melee at matched camera (Qufim Island, Acrophies 17293478, model 276)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Pugil: idle, approach and melee at matched camera (Qufim Island, Greater Pugil 17293359, model 348)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Light Elemental: idle, approach and melee at matched camera (Qufim Island, 17293353, model 442)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Thunder Elemental: idle, approach and melee at matched camera (Qufim Island, 17293366, model 441)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Skeleton variant Wight: idle, approach and melee at matched camera (Qufim Island, 17293351, model 572)",
+   "status": "matched",
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7.6",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family mandragora (Seed Mandragora 17293643, model 2352): idle, approach and melee (Qufim Island)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the body inside a black and white radial-gradient rectangle with a grey slab in idle and chase frames; the reference draws the body alone."
   }
  ]
 }

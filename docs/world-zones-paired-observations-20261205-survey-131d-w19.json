@@ -1,0 +1,43 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-131d-w19",
+ "recorded": "2026-12-05",
+ "label": "synthetic provider (local slot 1, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, /Users/jon/src/xi-ref-vpad, game 30261102_0, control port 54320, window 1280x720",
+  "kuluu": "target/debug/kuluu sha256 504a7ded8b9ead0ac1ff3f501eaa5f8f310c0dc951e4d83be6232134e533078e (built 2026-12-05 01:02, before HEAD c85550ed), --graphics-profile saved, key-drive 9531, window 1280x720 logical (2560x1440 capture), KULUU_UNFOCUSED_CONTINUOUS=1",
+  "accounts": "xssv5ref1114 (Surveyfivr) and xssv5nat1114 (Surveyfivn) from local 1 creds"
+ },
+ "method": "Both characters at !pos -121 -20.3 312 126 (Qufim Island). One mob at a time: !spawnmob id, NO_MOVE, NO_DESPAWN, setUnkillable, setPos 10 yalms ahead via utils.getNearPosition, idle capture pair, then 12 s capture (reference capture_windows 0.5 scale about 8 fps, Kuluu capture_keydrive 8 fps) starting 2 s before NO_MOVE 0 and updateEnmity(player), end capture pair, despawnmob. Both clients view the same server mob at the same moment. GM lines 2.5 s apart from the Kuluu agent only. Script build/survey-131d-w19/fam.py.",
+ "families_matched": [
+  "Gigas (Giant Ranger 17293341, model 708): model, idle, approach, melee frames and chat lines match",
+  "Flock bat (Dark Bats 17293338, model 260): model, idle, approach, melee frames and chat lines match",
+  "Bat (Glow Bat 17293340, model 256): model, idle, approach, melee frames and chat lines match",
+  "Ghost (Banshee 17293365, model 368): model, idle, approach, melee frames and chat lines match",
+  "Worm (Land Worm 17293329, model 424): model, idle, approach, melee frames and chat lines match",
+  "Leech (Acrophies 17293478, model 276): model, idle, approach, melee frames and chat lines match",
+  "Pugil (Greater Pugil 17293359, model 348): model, idle, approach, melee frames and chat lines match",
+  "Light Elemental (17293353, model 442): model, idle, approach, melee frames and chat lines match",
+  "Thunder Elemental (17293366, model 441): model, idle, approach, melee frames and chat lines match",
+  "Skeleton variant Wight (17293351, model 572): model, idle, approach, melee frames and chat lines match"
+ ],
+ "families_different": [
+  "Mandragora (Seed Mandragora 17293643, model 2352): Kuluu draws the body inside a black and white radial-gradient rectangle with a grey slab; reference draws the body alone. Bead kuluu-next-w7r7.6"
+ ],
+ "not_scored": {
+  "state compare/golden": "pair_drive state for Kuluu returned null for player and entities paths on this build, and --scene fails on the reference recast reader (missing reference/xi-on-anything app); frames were the only comparison",
+  "signature actions": "not run; banshee Stone II, land worm Bind, thunder elemental Enthunder and glow bat Sleepga-type effects appeared in both clients from natural aggro, effect visuals not scored",
+  "slow walk": "setSpeed did not slow the engaged chase (w21)",
+  "crowding": "other regioned mobs (Thunder Elemental, Acrophies) aggro'd during some runs; frames sampled from the target mob only"
+ },
+ "observations": [
+  "Frames sampled at 8 fps; effect frames differ by timing only",
+  "Kuluu chat window shows repeated 'Map markers: save failed' lines (private HOME had no Library/Application Support/kuluu until created mid-run)"
+ ],
+ "artifacts": "build/survey-131d-w19/<family>/{idle_*.png,end_*.png,cw/ref,kd,sheet.jpg} (git-ignored)",
+ "cleanup": "see Bead comment"
+}
