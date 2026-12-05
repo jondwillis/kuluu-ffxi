@@ -445,7 +445,7 @@
       "id": "dremi-talk-9700-9704",
       "kind": "event-overlay",
       "census_gaps": [
-        "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation"
+        "Escha Ru\u2019Aun Vorseal eligibility, purchase, activation and reactivation"
       ],
       "owner_bead": "kuluu-next-f6s0.27.17",
       "zone": {
@@ -1153,7 +1153,7 @@
       "layout_source": "Pinned handler 0x100990e0 copies 64 u32 words (packet 4..259), sets RoE flag bit 2 in 0x1048199c and calls the list callback, which rebuilds the open list live. Word = record id (0xE000+id in ROM/307/16.DAT, file 55672) | count<<12. Lists: Current = slots 63, 42, then 0-29 (slot 42 drawn blue 0x805050a0, completable 0x80909040, active 0x80509050); Vana'Bout (77.DAT 520) = slots 43-62, 43-52 removable with hold dialog 77.DAT 525, 53-62 no action. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc",
       "values_note": "Slots 43-49: VB records 2987, 2988, 2990, 2991, 2992, 2995, 2999 with counts 1-7. Slots 53-59: VBD records 3064, 3077, 3089, 3090, 3095, 3105, 3106 with count 1. Slots 0-42, 50-52, 60-63 zero. Record names from ROM/307/16.DAT, e.g. 2987 'Thanks and Come Again! (VB)', 3064 'Domain Invasion (VBD)'.",
       "staging": {
-        "note": "Any zone, idle, no pending event icon (run 4 lost the main menu after injecting in a stale state). Open Quests > Records of Eminence first and confirm the menu responds. Inject, then open the 'Vana’Bout' row (77.DAT 520). The earlier trial checked only Current and Objective List, which never read slots 43-62; that is why it showed nothing.",
+        "note": "Any zone, idle, no pending event icon (run 4 lost the main menu after injecting in a stale state). Open Quests > Records of Eminence first and confirm the menu responds. Inject, then open the 'Vana\u2019Bout' row (77.DAT 520). The earlier trial checked only Current and Objective List, which never read slots 43-62; that is why it showed nothing.",
         "restore": "Zone or relog so the server resends its own 0x111; or inject roe-activelog-0x111-empty."
       },
       "limits": "Client list only. Removing a slot 43-52 row sends a c2s request to the server, which has no such record; do not confirm the hold dialog. Slot 53-62 role (daily vs. weekly) is inferred from record names only.",
@@ -1164,7 +1164,7 @@
           "bead": "kuluu-next-f6s0.27.2.1"
         }
       ],
-      "expected_reference": "Vana’Bout (77.DAT 520) lists 14 rows in slot order: 'Thanks and Come Again! (VB)', 'Here We Go Again (VB)', 'Waking from a Dream (VB)', 'Mog Garden: Pond (VB)', 'Mog Garden: Ocean (VB)', 'Mighty Sortie (VB)', 'A Time for Dominion (VB)', then 'Domain Invasion (VBD)', 'A Flawless Technique (VBD)', 'Stock and Awe (VBD)', 'Materiel Storm (VBD)', 'Donations (VBD)', 'The Darksmith (VBD)', 'Lizard Skins (VBD)' (ROM/307/16.DAT). Hold on a VB row opens 77.DAT 525 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' (answer No); VBD rows give no action. Current shows no objectives.",
+      "expected_reference": "Vana\u2019Bout (77.DAT 520) lists 14 rows in slot order: 'Thanks and Come Again! (VB)', 'Here We Go Again (VB)', 'Waking from a Dream (VB)', 'Mog Garden: Pond (VB)', 'Mog Garden: Ocean (VB)', 'Mighty Sortie (VB)', 'A Time for Dominion (VB)', then 'Domain Invasion (VBD)', 'A Flawless Technique (VBD)', 'Stock and Awe (VBD)', 'Materiel Storm (VBD)', 'Donations (VBD)', 'The Darksmith (VBD)', 'Lizard Skins (VBD)' (ROM/307/16.DAT). Hold on a VB row opens 77.DAT 525 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' (answer No); VBD rows give no action. Current shows no objectives.",
       "cleanup": "Zone or relog so the server resends its own 0x111; or inject roe-activelog-0x111-empty.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
@@ -4083,7 +4083,7 @@
       "id": "escha-ruaun-ids-text",
       "kind": "event-overlay",
       "census_gaps": [
-        "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+        "Ru\u2019Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
         "Ru'Aun Eschan Droplet pickup, single-item limit and sequential portal travel"
       ],
       "owner_bead": "kuluu-next-f6s0.20.16",
@@ -7767,7 +7767,7 @@
       "id": "vanabout-plaudits-0x110",
       "kind": "packet-injection",
       "census_gaps": [
-        "Vana’Bout: active objectives, Plaudits and personal reward selection"
+        "Vana\u2019Bout: active objectives, Plaudits and personal reward selection"
       ],
       "owner_bead": "kuluu-next-f6s0.21.4.1",
       "packet": {
@@ -7787,7 +7787,7 @@
       "layout_source": "docs/survey-485f-r2-provider-routes-20261201.json gap 526 (survey-485f-r2), pinned recomp 4cb22de1: 0x110 handler 0x10099070 reads u32 at 4, u16 at 8, u16 at 10 and 8 bytes at 12; the Plaudits getter 0x102321a0 returns the u16 stored from packet offset 10 (only caller: window f_10234b70); labels use category 0xc strings 520 and 521 when 0x1011a050(5)==5. Field names at 4-8 and 12 follow LSB 0x110_unity.h (lead): Sparks u24, Deeds u16, RoEUnityShared, RoEUnityLeader.",
       "values_note": "Plaudits 1234 is arbitrary. The recipe says other fields are copied from the character; they are zero here (Sparks, Deeds and the Unity flags are not staged), so those rows may differ from a real character.",
       "staging": {
-        "note": "Any town. Inject, then open Quests and the Vana’Bout views. The alternative is to stage char_points.plaudits and zone with !exec or sql."
+        "note": "Any town. Inject, then open Quests and the Vana\u2019Bout views. The alternative is to stage char_points.plaudits and zone with !exec or sql."
       },
       "limits": "Only the client response. Reward selection is server state.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -11210,12 +11210,12 @@
         ]
       },
       "layout_source": "Recomp pin 4cb22de1, read 2026-12-01 by survey-e1c4-wc. s2c 0x075 handler 0x10098e90: Mode u32 @4 (setter 0x100878b0; 0 clears flags), Timestamp u32 @8, Duration u32 @12, DurationWarn u32 @16, FenceX i32 @20, FenceZ i32 @24, FenceRadius u32 @28, FenceRender u32 @32 (x1000; fence setter 0x10087990 runs on every packet), Flags u8 @36 (1 countdown 0x100878d0 / else clear 0x10087910; 2 rows 0x10087930 / else 0x10087970; 4 help 0x100879e0; 8 gate 0x10087a20), FenceColor u8 @37, GateId u8 @38, union @40 (6 x {i32 percent, 16-byte name} or scoreboard), MesNumTitle u16 @168 (ROM/333/16.DAT entry), MesNumDescription u16 @170 (entry = value + 19); 172 bytes. Row draw 0x10221420 branches only on Mode 0xFFFF/0xFFFE/0x1000; countdown draw 0x1012da60 formats '%d:%02d' below 3600 s and '%d:%02d:%02d' at or above (0x101ca990). Wire cases observed in docs/objective-utility-0x075-observations-20261201.json (survey-d4e1-w3).",
-      "values_note": "Title 12 '★Phase 1★', description 1 (entry 20); row name invented.",
+      "values_note": "Title 12 '\u2605Phase 1\u2605', description 1 (entry 20); row name invented.",
       "staging": {
         "zone": 230,
         "note": "Southern San d'Oria near 159,-2,158.7, as in survey-d4e1-w3. Leave all HUD menus closed; inject on each client after a self /tell forces delivery."
       },
-      "expected_reference": "Help strip '★Phase 1★ | Perform the requisite number of skillchains!' and one pink row 'Phase Gauge' at 60%.",
+      "expected_reference": "Help strip '\u2605Phase 1\u2605 | Perform the requisite number of skillchains!' and one pink row 'Phase Gauge' at 60%.",
       "cleanup": "Inject objective-clear-empty, then objective-help-close.",
       "limits": "Inference: ROM/333/16.DAT has no Odyssey, Sortie or Domain Invasion text and the renderer has no content branch. This proves only the generic phase strip plus one row.",
       "trials": [],
@@ -12545,7 +12545,7 @@
         "restore": "Zone or relog; or inject roe-activelog-0x111-empty."
       },
       "limits": "Shows how the client draws slot 42 only. The server-side automatic acceptance is not exercised.",
-      "expected_reference": "Current lists one row 'Unlocking Alter Ego Points' (ROM/307/16.DAT 1067) in blue 0x805050a0; Vana’Bout empty.",
+      "expected_reference": "Current lists one row 'Unlocking Alter Ego Points' (ROM/307/16.DAT 1067) in blue 0x805050a0; Vana\u2019Bout empty.",
       "cleanup": "Zone or relog; or inject roe-activelog-0x111-empty.",
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -12576,11 +12576,11 @@
       "layout_source": "Pinned handler 0x100990e0 copies 64 u32 words (packet 4..259), sets RoE flag bit 2 in 0x1048199c and calls the list callback, which rebuilds the open list live. Word = record id (0xE000+id in ROM/307/16.DAT, file 55672) | count<<12. Lists: Current = slots 63, 42, then 0-29 (slot 42 drawn blue 0x805050a0, completable 0x80909040, active 0x80509050); Vana'Bout (77.DAT 520) = slots 43-62, 43-52 removable with hold dialog 77.DAT 525, 53-62 no action. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc",
       "values_note": "All 64 words zero. Empty view and cleanup packet.",
       "staging": {
-        "note": "Inject with the RoE menu open; check Current and Vana’Bout.",
+        "note": "Inject with the RoE menu open; check Current and Vana\u2019Bout.",
         "restore": "Zone or relog to restore the server list."
       },
       "limits": "Empty view; true baseline returns only after zone or relog.",
-      "expected_reference": "Current shows no objectives; Vana’Bout has no rows.",
+      "expected_reference": "Current shows no objectives; Vana\u2019Bout has no rows.",
       "cleanup": "Zone or relog to restore the server list.",
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -12622,11 +12622,11 @@
       "layout_source": "Pinned handler 0x10099070 stores Sparks (low 24 bits of u32 at 4), Deeds u16 at 8, Plaudits u16 at 0xA and bytes 0xC-0x13, sets RoE flag bit 1 in 0x1048199c. RoE header draw 0x10234b70: Sparks via 0x10232160 '%d' (colour change above 99999), Deeds via 0x10232180, Plaudits label 77.DAT 521 with value via 0x102321a0 '%d'. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc",
       "values_note": "Sparks 1234, Deeds 56, Plaudits 789: distinct values so each header field is identifiable. Unity bytes 0xC-0x13 zero.",
       "staging": {
-        "note": "Any zone, idle. Quests > Records of Eminence open (header shows Sparks/Deeds). Inject, then open Vana’Bout.",
+        "note": "Any zone, idle. Quests > Records of Eminence open (header shows Sparks/Deeds). Inject, then open Vana\u2019Bout.",
         "restore": "Zone or relog for the server's 0x110; or inject roe-plaudits-0x110-zero."
       },
       "limits": "Client header only; Unity bytes zeroed may change the Unity display until zone.",
-      "expected_reference": "RoE header: Sparks '1234', Deeds '56'; Vana’Bout header 'Plaudits' (77.DAT 521) '789'.",
+      "expected_reference": "RoE header: Sparks '1234', Deeds '56'; Vana\u2019Bout header 'Plaudits' (77.DAT 521) '789'.",
       "cleanup": "Zone or relog for the server's 0x110; or inject roe-plaudits-0x110-zero.",
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -12816,7 +12816,7 @@
       "id": "coordinator-moogle-talk-404",
       "kind": "event-overlay",
       "census_gaps": [
-        "Coordinator Moogle: claim Vana’Bout overall reward"
+        "Coordinator Moogle: claim Vana\u2019Bout overall reward"
       ],
       "owner_bead": "kuluu-next-f6s0.27.32",
       "zone": {
@@ -14414,7 +14414,7 @@
       "kind": "event-overlay",
       "census_gaps": [
         "Monster rearing: choose a creature and parenting style, then observe its growth",
-        "Monster rearing: select, replace and stop Chacharoon’s cheer using shining stars"
+        "Monster rearing: select, replace and stop Chacharoon\u2019s cheer using shining stars"
       ],
       "owner_bead": "kuluu-next-f6s0.27.9",
       "zone": {
@@ -16259,7 +16259,7 @@
       "id": "airship-berth-clock-jeuno",
       "kind": "gm-command",
       "census_gaps": [
-        "Port Jeuno to San d’Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements"
+        "Port Jeuno to San d\u2019Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements"
       ],
       "owner_bead": "kuluu-next-f6s0.30.5",
       "commands": [
@@ -16288,7 +16288,7 @@
       "id": "transport-timekeeper-clock",
       "kind": "gm-command",
       "census_gaps": [
-        "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau"
+        "Ferry timetable attendants: compare the named ship\u2019s arrival, departure and imminent reports in Whitegate and Nashmau"
       ],
       "owner_bead": "kuluu-next-f6s0.30.6",
       "commands": [
@@ -17694,7 +17694,7 @@
       "id": "vorseal-shiftrix-9700-9704",
       "kind": "event-overlay",
       "census_gaps": [
-        "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation"
+        "Escha Ru\u2019Aun Vorseal eligibility, purchase, activation and reactivation"
       ],
       "owner_bead": "kuluu-next-f6s0.27.17.2",
       "zone": {
@@ -25673,7 +25673,7 @@
       "id": "roe-activelog-0x111-vanabout-removed-slot43",
       "kind": "packet-injection",
       "census_gaps": [
-        "Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)"
+        "Vana\u2019Bout: personal reward selection and full-hold removal (c2s 0x10D)"
       ],
       "owner_bead": "kuluu-next-n3wy",
       "packet": {
@@ -25693,12 +25693,12 @@
       "layout_source": "Pinned handler 0x100990e0 copies 64 u32 words (packet 4..259), sets RoE flag bit 2 in 0x1048199c and calls the list callback, which rebuilds the open list live. Word = record id (0xE000+id in ROM/307/16.DAT, file 55672) | count<<12. Lists: Current = slots 63, 42, then 0-29 (slot 42 drawn blue 0x805050a0, completable 0x80909040, active 0x80509050); Vana'Bout (77.DAT 520) = slots 43-62, 43-52 removable with hold dialog 77.DAT 525, 53-62 no action. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc Reply contract: LSB 73e01519 src/map/packets/c2s/0x10d_roe_remove.cpp process() calls roeutils::DelEminenceRecord (roe.cpp), which pushes s2c 0x111 with the shifted log, then pushes s2c 0x110 (GP_SERV_COMMAND_UNITY). LSB tracks 30 slots only and never Vana'Bout slots 43-62, so the 0x111 here is a synthetic stand-in: slots-43-62 with slot 43 (record 2987, count 1) cleared and no shift. Whether the retail server shifts rows is unobserved.",
       "values_note": "Slots 44-49 and 53-59 as in roe-activelog-0x111-slots-43-62; slot 43 is zero. All values are trial values.",
       "staging": {
-        "note": "Any zone, idle. Inject roe-activelog-0x111-slots-43-62, open Quests > Records of Eminence > Vana’Bout, hold Yes on the first row (77.DAT 525 prompt) so the client sends c2s 0x10D (record it), then inject this fixture; inject vanabout-plaudits-0x110 as the second reply packet. Compare the list rebuild.",
+        "note": "Any zone, idle. Inject roe-activelog-0x111-slots-43-62, open Quests > Records of Eminence > Vana\u2019Bout, hold Yes on the first row (77.DAT 525 prompt) so the client sends c2s 0x10D (record it), then inject this fixture; inject vanabout-plaudits-0x110 as the second reply packet. Compare the list rebuild.",
         "restore": "Inject roe-activelog-0x111-empty, or zone or relog so the server resends its own 0x111."
       },
       "limits": "Client list only. The c2s 0x10D is answered by hand; LSB does not know the record.",
       "trials": [],
-      "expected_reference": "The Vana’Bout list rebuilds without 'Thanks and Come Again! (VB)': 13 rows.",
+      "expected_reference": "The Vana\u2019Bout list rebuilds without 'Thanks and Come Again! (VB)': 13 rows.",
       "cleanup": "Inject roe-activelog-0x111-empty, or zone or relog.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
@@ -26984,6 +26984,293 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi",
       "trials": []
+    },
+    {
+      "id": "assist-mute-mastery-rank6-0x01b",
+      "census_gaps": [
+        "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x01B",
+        "name": "GP_SERV_COMMAND_JOB_INFO",
+        "size": 132,
+        "fields": [
+          {
+            "offset": 102,
+            "type": "u8",
+            "name": "mastery_rank (probe)",
+            "value": 6,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x01b_job_info.h (LSB layout lead, GPL): header 4, dancer block 4..95, encumbrance u32 @96, can_thumbs_up_mentor @100, mentor_rank @101, mastery_rank @102, job_mastery_flags u32 @104, job_mastery_levels[0x18] @108; size 0x84. Client reader: mastery_rank (+0x40e9c) gates Mute Player and Mute List removal (docs/assist-channel-research-20261202.md F6, recomp evidence only).",
+      "values_note": "Rank 6 is the minimum the client gate accepts (rank >= 6). The recipe holds only this probe byte, so the packet must be rendered over a captured 0x01B of the same character; encoded alone it would zero every job level.",
+      "requires_base": true,
+      "staging": {
+        "note": "Capture the character's own 0x01B hex (zone in, read the packet), then run: python3 scripts/synthetic_provider.py render assist-mute-mastery-rank6-0x01b --base <hex> --name assist-mute-rank6-<side>. Inject the rendered file on the issuing client only, after the Assist line is in the log."
+      },
+      "expected_reference": "Full-screen log line menu on a received Assist J or E line (mode 0xDC or 0xDE) enables Mute Player; Mute List removal is enabled.",
+      "cleanup": "Re-zone: the server resends its own 0x01B with rank 1.",
+      "limits": "Client gate only. The server still answers a 0x0B7 Mute request with 'An error has occurred.' (getMasteryRank stub), so the success notices come from the assist-mute-notice fixtures. A Mute List contents packet is not identified yet; see kuluu-next-njac notes.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-1yjl.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-njac",
+      "trials": []
+    },
+    {
+      "id": "assist-mute-notice-311-0x009",
+      "census_gaps": [
+        "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 52,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 311
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          },
+          {
+            "offset": 13,
+            "type": "cstr",
+            "name": "Data",
+            "value": "string2 Surveyaux string3 Surveyref"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 311 (<n> has added <n> to the Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
+      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. Name parameters use the 'string2'/'string3' Data form of other LSB 0x009 messages; whether the client fills both <n> slots from them is unverified.",
+      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "cleanup": "None.",
+      "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-1yjl.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-njac",
+      "trials": []
+    },
+    {
+      "id": "assist-mute-notice-313-0x009",
+      "census_gaps": [
+        "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 52,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 313
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          },
+          {
+            "offset": 13,
+            "type": "cstr",
+            "name": "Data",
+            "value": "string2 Surveyaux string3 Surveyref"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 313 (<n> has removed <n> from the Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
+      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. Name parameters use the 'string2'/'string3' Data form of other LSB 0x009 messages; whether the client fills both <n> slots from them is unverified.",
+      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "cleanup": "None.",
+      "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-1yjl.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-njac",
+      "trials": []
+    },
+    {
+      "id": "assist-mute-notice-335-0x009",
+      "census_gaps": [
+        "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 335
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 335 (Target added to Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
+      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. No parameters.",
+      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "cleanup": "None.",
+      "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-1yjl.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-njac",
+      "trials": []
+    },
+    {
+      "id": "assist-mute-notice-337-0x009",
+      "census_gaps": [
+        "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 337
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 337 (Target removed from Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
+      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. No parameters.",
+      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "cleanup": "None.",
+      "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-1yjl.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-njac",
+      "trials": []
+    },
+    {
+      "id": "assist-reply-316-0x009",
+      "census_gaps": [
+        "Assist reply 316 'Only mentors may chat in this channel'"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 316
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 316 (Only mentors may chat in this channel.; docs/assist-channel-research-20261202.md F7, F6). Log mode 123.",
+      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. No parameters.",
+      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "cleanup": "None.",
+      "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-1yjl.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-njac",
+      "trials": []
     }
   ],
   "gaps": [
@@ -27315,7 +27602,7 @@
       "fixture": "mog-garden-chacharoon-1075"
     },
     {
-      "scenario": "Monster rearing: select, replace and stop Chacharoon’s cheer using shining stars",
+      "scenario": "Monster rearing: select, replace and stop Chacharoon\u2019s cheer using shining stars",
       "family": "activities",
       "owner_bead": "kuluu-next-f6s0.27.9",
       "fixture_group": "mog-garden-provider",
@@ -27518,7 +27805,7 @@
       ]
     },
     {
-      "scenario": "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
+      "scenario": "Escha Ru\u2019Aun Vorseal eligibility, purchase, activation and reactivation",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.17",
       "fixture_group": "escha-provider",
@@ -27768,7 +28055,7 @@
       "route": "Same overlay as the reforge gap: Talk starts 1057; a valid or invalid Trade starts 1058 with its p0; settlement confirms through 1059."
     },
     {
-      "scenario": "Vana’Bout: active objectives, Plaudits and personal reward selection",
+      "scenario": "Vana\u2019Bout: active objectives, Plaudits and personal reward selection",
       "family": "quests-roe",
       "owner_bead": "kuluu-next-f6s0.21.4",
       "fixture_group": "quest-progression",
@@ -27785,7 +28072,7 @@
       ]
     },
     {
-      "scenario": "Coordinator Moogle: claim Vana’Bout overall reward",
+      "scenario": "Coordinator Moogle: claim Vana\u2019Bout overall reward",
       "family": "npc",
       "owner_bead": "kuluu-next-f6s0.27.32",
       "fixture_group": "seasonal-event-provider",
@@ -28031,7 +28318,7 @@
       "route": "Image _260 script runs once the runtime flag is set; stage level, ToAU mission and lamp with GM commands."
     },
     {
-      "scenario": "Port Jeuno to San d’Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements",
+      "scenario": "Port Jeuno to San d\u2019Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements",
       "family": "transport",
       "owner_bead": "kuluu-next-f6s0.30.5",
       "fixture_group": "transport-schedules",
@@ -28040,7 +28327,7 @@
       "route": "Image Avijit and berth scripts; shift the lock-server clock with !addtime."
     },
     {
-      "scenario": "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau",
+      "scenario": "Ferry timetable attendants: compare the named ship\u2019s arrival, departure and imminent reports in Whitegate and Nashmau",
       "family": "transport",
       "owner_bead": "kuluu-next-f6s0.30.6",
       "fixture_group": "transport-schedules",

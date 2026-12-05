@@ -309,7 +309,7 @@ def stage(registry):
             entry.unlink()
     mounts = []
     for item in registry['fixtures']:
-        if 'packet' in item:
+        if 'packet' in item and not item.get('requires_base'):
             (packets / f"{item['id']}.bin").write_bytes(injection_file(encode_packet(item['packet'])))
         for overlay in item.get('overlays', [item['overlay']] if 'overlay' in item else []):
             source = PROVIDER / overlay['file']
@@ -534,6 +534,8 @@ def inject_command(registry, fixture_ids, delay=None):
         item = fixture(registry, fixture_id)
         if 'packet' not in item:
             raise SystemExit(f'{fixture_id} is not a packet fixture')
+        if item.get('requires_base'):
+            raise SystemExit(f'{fixture_id} only holds probe fields; render it over a captured packet with `render --base`')
         paths.append(f"synthetic/{item['id']}.bin")
     if delay is None:
         return [f'!inject {path}' for path in paths]
@@ -698,6 +700,8 @@ def cmd_render(args):
             raise SystemExit('--id and --index go together')
         pos = tuple(args.pos) if args.pos else None
         patches = self_patches(args.id, args.index, pos, args.dir) + patches
+    if item.get('requires_base') and not args.base:
+        raise SystemExit(f'{args.fixture} only holds probe fields; pass the captured packet with --base')
     base = parse_base(args.base, item['packet']) if args.base else None
     packet = render_packet(item['packet'], patches, base, [parse_bit(text) for text in args.bit],
                            [parse_field(text) for text in args.field])
