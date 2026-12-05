@@ -979,6 +979,10 @@ pub struct PassiveCursorState {
     /// Chat log expanded to the full-screen scrollback window (retail: confirm
     /// on the focused log window expands it, cancel contracts).
     pub chat_expanded: bool,
+
+    /// Highlighted channel tab of the full-screen log, an index into
+    /// [`crate::hud::log_view::FULL_LOG_TABS`]. Entering the full log resets it.
+    pub full_log_tab: usize,
 }
 
 impl PassiveCursorState {
@@ -987,6 +991,7 @@ impl PassiveCursorState {
             focus: PassiveCursorFocus::Chat,
             status_cursor: 0,
             chat_expanded: false,
+            full_log_tab: 0,
         }
     }
 
@@ -995,6 +1000,7 @@ impl PassiveCursorState {
             focus: PassiveCursorFocus::StatusIcons,
             status_cursor: 0,
             chat_expanded: false,
+            full_log_tab: 0,
         }
     }
 }
