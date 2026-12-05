@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "actor": "survey-131d-w64",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-1yjl.46"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_root": "build/reference-november",
+  "kuluu": "main 363e6b96 working tree, target/debug/kuluu"
+ },
+ "fixture": {
+  "chars": "7 Shadecheck (reference), 8 Shadenative (Kuluu)",
+  "staging": "DB: pos_zone 235 pos 0,0,0 (both left there; both were in West Ronfaure), mentor=1, char var [ASSIST]Eligible=1 pre-login; GM !completerecord 1448 on both; re-zone with !pos in 235 one client at a time",
+  "restore": "mentor=0 and [ASSIST] char vars deleted; RoE 1448 stays complete; position left in Bastok Markets; stale accounts_sessions row for char 8 cleared by timeout after the Kuluu exit; no stale rows"
+ },
+ "method": "Reference and Kuluu logged in by run-reference.py and run-client.py; Kuluu agent socket held by one persistent tee proxy that logged events; slash lines sent with pair_drive chat (reference) and slash_line.py key-drive (Kuluu); reference text read with state --path chat; Kuluu text read from screenshots in the full-screen log (F, Enter). Scratch build/survey-131d-w64.",
+ "results": {
+  "kuluu_to_reference": "Reference chat mode 220 '[GM]Shadenative(J) : kuluuj two', mode 222 '[GM]Shadenative(E) : kuluue two'",
+  "reference_to_kuluu": "Kuluu chat_line assist_j 'refj two' sender Shadecheck, assist_e 'refe two'; drawn 'Shadecheck(J) : refj two'",
+  "colour_avg_glyph_rgb": {
+   "ref_J_recv": [
+    30,
+    134,
+    251
+   ],
+   "ref_E_recv": [
+    31,
+    179,
+    252
+   ],
+   "kuluu_J_recv": [
+    30,
+    127,
+    238
+   ],
+   "kuluu_E_recv": [
+    31,
+    173,
+    238
+   ]
+  },
+  "difference": "Reference prefixes '[GM]' for a GM sender; Kuluu does not. Sender gmlevel 5 on both ends, non-GM unstaged.",
+  "other": "Kuluu /assistj sent through pair_drive chat type route did not echo; key-drive slash_line did. Kuluu login in Assist zone printed notice 318 twice with area names unresolved (known row 1yjl.35.1)."
+ },
+ "rows_scored": {
+  "Kuluu sends /assistj and /assiste text to eligible players": "matched",
+  "received /assistj line in the assist colour with (J) tag": "stays different, needs-fix: [GM] prefix; colour matches",
+  "Config > Font Colors Assist J/E": "stays different; page not opened"
+ }
+}
