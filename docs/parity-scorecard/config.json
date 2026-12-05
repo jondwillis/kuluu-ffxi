@@ -2151,6 +2151,34 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference first-person drag turns about 0.42 degrees per pixel, proportional to travel (120 px = 50 degrees yaw, 70 pitch; 240 px = 101). Kuluu turns about 5 degrees yaw and 6.7 pitch for 120 px and the same for 240 px: only about one 12 px step registers. Third-person Kuluu drag accumulates. Fix target: first-person mouse drag path in kuluu-render mouse.rs and view_native input.rs (Bead kuluu-next-lg9.5)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON/OFF/ON with Relic Excalibur 18276 (PLD 99): sheathed and drawn idle and Fast Blade show no weapon-associated effect in either client",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6.5",
+   "evidence": "docs/weapon-effect-weaponskill-paired-observations-20261204-w38.json (survey-0a90-w38); reference pin 4cb22de1 game 30261102_0 baseline, Kuluu fe2818a0 debug build, local slot 0; w20 docs/lock-bundle-obdg2-paired-observations-20261204-w20.json w1_weapon_effect",
+   "reason": "Excalibur's model has no drawn-weapon effect routine. Both clients show the same sword and the same Fast Blade visuals at ON, OFF and ON; the blue hit sparks are Excalibur's own and appear at both settings.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON then OFF then ON with Fermion Sword 20694 (PLD 99) and Fast Blade on a held mob: the blade glow stays through the weapon skill at ON and is absent at OFF",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/weapon-effect-weaponskill-paired-observations-20261204-w38.json (survey-0a90-w38); reference pin 4cb22de1 game 30261102_0 baseline, Kuluu fe2818a0 debug build, local slot 0; clips clip_fer_on, clip_fer_off_ws, clip_fer_on2 (reference), kclip_fer_on, kclip_fer_off, kclip_fer_on2 (Kuluu)",
+   "reason_class": "needs-fix",
+   "reason": "Reference ON: draw flash, white winged blade glow kept through Fast Blade; OFF before draw: none; ON restored: flash and glow return. Kuluu shows no flash and no glow at ON, OFF or ON, with the action visuals unchanged. Mechanism: vxne.6.9 WeaponEffectPlugin; the setting has no consumer.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect OFF set before the draw: Fast Blade with an effect weapon (Fermion Sword) shows the action visuals and no blade glow",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/weapon-effect-weaponskill-paired-observations-20261204-w38.json (survey-0a90-w38); reference pin 4cb22de1 game 30261102_0 baseline, Kuluu fe2818a0 debug build, local slot 0; clip_fer_off_ws and kclip_fer_off",
+   "reason": "Both clients show the charge column, burst and damage number with no glow on the blade.",
+   "identity": "november"
   }
  ]
 }

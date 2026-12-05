@@ -782,7 +782,7 @@
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (undecided): survey-obdg2-w20 2026-12-04: Fast Blade on a held Funguar; reference with Fermion Sword draws a white winged blade glow through the action with Weapon Effect ON and none with OFF (action visuals otherwise equal); Excalibur shows no glow in either client; Kuluu Fermion Sword clip not run (docs/lock-bundle-obdg2-paired-observations-20261204-w20.json) | open: 2026-12-03 (survey-962a) split from the paired idle and engaged part; no weapon skill was run with Weapon Effect ON and OFF in either client. Reachable on xi-trial with the relic-weapon-glow recipe and a mob in West Ronfaure (w97 found the reference could not target a Forest Hare: 'Unable to see'). | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md)",
+   "state": "scored 2026-12-04 (survey-0a90-w38): paired Fast Blade on a held Funguar with Weapon Effect ON/OFF/ON in both clients (docs/weapon-effect-weaponskill-paired-observations-20261204-w38.json). Excalibur: no effect either client (matched). Fermion Sword: reference blade glow through the weapon skill at ON, none at OFF; Kuluu none at all (different needs-fix, vxne.6.9); OFF matched.",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
@@ -816,7 +816,12 @@
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'. | docs/config-world-visuals-paired-observations-20261201.json",
    "residual_of": "Config > Misc. 3: Weapon Effect ON/OFF gates the drawn and engaged weapon glow, including OFF while drawn (paired part)",
    "bundle": "kuluu-next-obdg.2",
-   "blocker_note": "reference half paired on a held Funguar; the Kuluu Fermion Sword clip is unrun"
+   "blocker_note": "reference half paired on a held Funguar; the Kuluu Fermion Sword clip is unrun",
+   "scorecard_rows": [
+    "config: Config > Misc. 3 Weapon Effect ON/OFF/ON with Relic Excalibur 18276 (PLD 99): sheathed and drawn idle and Fast Blade show no weapon-associated effect in either client",
+    "config: Config > Misc. 3 Weapon Effect ON then OFF then ON with Fermion Sword 20694 (PLD 99) and Fast Blade on a held mob: the blade glow stays through the weapon skill at ON and is absent at OFF",
+    "config: Config > Misc. 3 Weapon Effect OFF set before the draw: Fast Blade with an effect weapon (Fermion Sword) shows the action visuals and no blade glow"
+   ]
   },
   {
    "family": "config",
