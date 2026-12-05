@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-0v2r", "kuluu-next-0x8c.16"],
+ "actor": "survey-67d9-p41",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, --reference-root reference/xi-on-anything, control port 54341",
+  "kuluu_main": "1205b253 after hub sync",
+  "kuluu_exe_sha256": "430100a3e6d8eeb8cff8733f0a6c9f3e0dd0f203529c4bb0a23bf5bd6b5a5ce8",
+  "kuluu_settings": "run-client.py minimal-ui, --menu-profile baseline, --fps-cap 15",
+  "host_load": "load averages 4.85 9.84 14.97 at lease; 7.88 14.71 15.63 at client launch"
+ },
+ "fixture": {
+  "pair": "jwref1102 Shadecheck char 7 (reference), jwnat1102 Shadenative char 8 (Kuluu); both moved from West Ronfaure 100 to Bastok Mines 234 by !pos 75 -16 -137 234",
+  "why_zone": "Bastok Mines zone data allows yell. The server sends a yell to every other character in a yell zone and not to the sender, which is why the 20261205 Bastok Mines run showed no yell line on the sender.",
+  "restore": "chars 7 and 8 reset by UPDATE to zone 100 (-429, -50.44, 368). Reference exited on /shutdown; Kuluu ended by SIGTERM to its own pid. A stale accounts_sessions row for char 8 was left to time out."
+ },
+ "route": "ref '/yell yellref1', Kuluu '/yell yellkul1', ref '/shout shoutref1', Kuluu '/shout shoutkul1', both '/say sayone'; F, Enter opens the full-screen log; numpad+ nine times from Window 1 reaches the Shout tab.",
+ "frames": "build/survey-67d9-p41/shots/w1_ref.png w1_kuluu.png shout_ref.png shout_kuluu.png (not committed)",
+ "results": {
+  "reference_window1": "Shadecheck[BastokMine]: yellref1 (pink), shoutref1, shoutkul1, sayone lines. The reference echoes its own yell locally.",
+  "reference_shout_tab": "yellref1 line first, then shoutref1 and shoutkul1.",
+  "kuluu_window1": "'/yell: not supported yet', then '[Shadecheck] : yellref1' (received yell, salmon), shoutref1, shoutkul1, sayone.",
+  "kuluu_shout_tab": "shoutref1 and shoutkul1 only; the yell line is absent.",
+  "differences": [
+    "Kuluu does not send /yell ('/yell: not supported yet'); the reference sends it. Kuluu-to-reference yell delivery is unobserved for that reason.",
+    "Received yell text: reference 'Name[Zone]: text', Kuluu '[Name] : text' with no zone tag.",
+    "Shout tab: the reference holds yell lines with shout lines, Kuluu does not."
+  ],
+  "matches": ["Shout lines in the Shout tab on both, in the same order", "Window 1 holds the yell, shout and say lines on both"]
+ },
+ "decision": "different, needs-fix, kuluu-next-0x8c.16"
+}
