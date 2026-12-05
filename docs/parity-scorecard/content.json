@@ -2326,8 +2326,8 @@
    "status": "different",
    "bead": "kuluu-next-r0hz",
    "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc; local slot 0; survey-131d-w7 2026-12-05; re-read of w7 frames survey-131d-r12 2026-12-04 (build/survey-131d-w7/R/, local)",
-   "reason_class": "undecided",
-   "reason": "Reference removes Chacharoon and the Moogle at about 7 s, holds event status until 30 to 33 s, then redraws Chacharoon and plays the scene: the 2047 first line and the 2050 dark camera-lock scene match Kuluu's. Kuluu starts each script within 1 to 3 s with no hold or NPC removal. The w7 capture stopped 2 s after the hold, so full scene content is not compared. Hold cause is not found statically (survey-131d-r12); trace and re-trial in kuluu-next-gbpl.",
+   "reason_class": "needs-fix",
+   "reason": "Reference removes Chacharoon and the Moogle at about 7 s, holds event status until 30 to 33 s, then redraws Chacharoon and plays the scene: the 2047 first line and the 2050 dark camera-lock scene match Kuluu's. Kuluu starts each script within 1 to 3 s with no hold or NPC removal. The w7 capture stopped 2 s after the hold, so full scene content is not compared. Hold cause is not found statically (survey-131d-r12); trace and re-trial in kuluu-next-gbpl. Decided needs-fix (survey-67d9 2026-12-05): the hold and NPC removal are observed reference behaviour on the same synthetic inputs, so Kuluu must reproduce them; kuluu-next-r0hz owns the fix once the kuluu-next-gbpl trace names the hold trigger.",
    "identity": "november"
   }
  ]
