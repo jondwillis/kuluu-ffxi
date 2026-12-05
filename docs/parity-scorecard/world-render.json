@@ -3801,6 +3801,16 @@
    "reason": "Kuluu sun is about 6 degrees right and 3 degrees higher than the reference, as the missing 36 degree zone tilt predicts. Reference shows saturated white glow, no distinct disc.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 stays drawn at 28 and 33 yalms and after 2.5 game hours (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/trial-instance-paired-observations-survey-67d9-p42-20261205.json (survey-67d9-p42; local lock server slot 0, JonathaMini8044; reference/xi-on-anything build, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "reason_class": null,
+   "reason": "Both clients draw the amber sparkle at 6, 28 and 33 yalms and after 2.5 game hours with no expiry. Beyond 50 yalms fog hides it in both, so a farther cut-off is not scored.",
+   "identity": "november"
   }
  ]
 }

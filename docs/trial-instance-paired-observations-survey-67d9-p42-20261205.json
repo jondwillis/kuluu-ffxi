@@ -1,0 +1,32 @@
+{
+ "worker": "survey-67d9-p42",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "server": "local lock server slot 0 on JonathaMini8044, released",
+  "reference": "reference/xi-on-anything build (build/reference-november absent), --reference-root reference/xi-on-anything, game 30261102_0, control port 54460, Surveythrr",
+  "kuluu": "target/debug/kuluu baseline menu profile, key-drive 54461, Surveythrn",
+  "frames": "build/survey-67d9-p42/f (git-ignored)"
+ },
+ "gaps": [
+  {
+   "gap_scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+   "result": "paired-partial",
+   "scenario": "zone 37 (Temenos), marker-gate-0x00e-std-2423-s0 (index 501 at x590 y62), both clients facing +x with the marker left of the view axis; viewer at x584 (6.3 yalms), x562 (28 yalms), x556 (33 yalms), x540 (50 yalms), x510 (80 yalms), each after a !pos and a fresh inject, shot 4 s after the inject; separate run at 6.3 yalms with shots 4 s and about 170 s after the inject (game clock 10:42 to 13:14, 2.5 game hours)",
+   "reference": "Amber sparkle drawn at 6.3, 28 and 33 yalms. At 50 yalms a faint dot may remain; at 80 yalms the scene is fogged to white and the sparkle cannot be told apart. Still drawn after 2.5 game hours.",
+   "kuluu": "Same: drawn at 6.3, 28 and 33 yalms, faint or lost to fog at 50 and 80, still drawn after 2.5 game hours.",
+   "verdict": "Distance up to 33 yalms and the game-hour wait match (no cut-off or expiry in either client). A cut-off beyond 33 yalms is not separable from fog and the floorless sky; unresolved.",
+   "residual_branches": ["efon/efof flag source untraced", "distance cut-off between 33 and 50 yalms hidden by fog"]
+  },
+  {
+   "gap_scenario": "Dynamis-Divergence: enter the shared area through the solo entrance",
+   "result": "skipped",
+   "reason": "Not producible: entrance NPC and event ids are unidentified, and zones 230/234/239/243 [D] have no LSB scripts. Gap record carries the static triage (survey-e1c4-wl); no new evidence."
+  },
+  {
+   "gap_scenario": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
+   "result": "skipped",
+   "reason": "The reward predicate is server-side with no client counterpart. The gap aliases the scored treasure-pool rows and keeps its alias_sample requirement."
+  }
+ ]
+}
