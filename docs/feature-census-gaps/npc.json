@@ -839,7 +839,8 @@
     "Ancestry Moogle inspection: empty list prints \"Wait...I can't take anything you have.\""
    ],
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "survey-0a90 2026-12-04: no blocker; f6s0.32.7.1 is the paired trial itself (recipe docs/ancestry-moogle-research-20261202.md section 12) and fixture 2221007e answers the option-3 update; run on a local server"
+   "blocker_note": "Real gender-locked gear inspection has no provider; item-list and empty-list paths are paired and matched (w47).",
+   "needs": "kuluu-next-f6s0.28.22.1"
   },
   {
    "family": "npc",
