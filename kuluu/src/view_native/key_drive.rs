@@ -42,6 +42,8 @@
 //!   {"query":"particle_census","id":"wata","elements":true} read live particle generators; `id` (generator
 //!     or directory) and `elements` (per-element age and position, newest first) optional
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
+//!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
+//!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
 //! Session poses require an identified in-zone publication; readbacks do not establish transport liveness or rendered visibility.
@@ -52,6 +54,7 @@ mod camera_pose;
 mod camera_set;
 mod distortion_draws;
 mod input_injection;
+mod menu_stack;
 mod particle_census;
 mod resize;
 mod rumble;
@@ -208,6 +211,8 @@ pub enum KeyMsg {
     Camera(CameraSet),
     /// Place the camera past the rig's limits until cleared.
     CameraPose(CameraPoseRequest),
+    /// Put the top menu level's cursor on row 0. No reply; read it back with `menu_stack`.
+    MenuCursorReset,
     Close,
     /// Print one local Echo line without typing, for repeatable log trials.
     Echo(String),
@@ -229,6 +234,8 @@ pub enum KeyMsg {
         bool,
         tokio::sync::oneshot::Sender<serde_json::Value>,
     ),
+    /// Internal reply capability for the open menu levels and their cursors.
+    ReadMenuStack(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for the last screen-space haze draw.
     ReadDistortionDraws(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
@@ -279,12 +286,17 @@ impl KeyMsg {
                 "particle_census" => {
                     particle_census::parse_query(query.id, query.elements.unwrap_or(false))
                 }
+                "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
                 _ => None,
             };
+        }
+        if let Some(reset) = v.get("menu_cursor_reset") {
+            return (v.as_object()?.len() == 1 && reset.as_bool()?)
+                .then_some(Self::MenuCursorReset);
         }
         if v.get("camera_pose").is_some() {
             return CameraPoseRequest::parse(line).map(Self::CameraPose);
@@ -518,6 +530,7 @@ pub enum StateQuery {
         elements: bool,
     },
     DistortionDraws,
+    MenuStack,
 }
 
 fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -529,6 +542,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
             particle_census::response(None, None, filter, elements)
         }
         StateQuery::DistortionDraws => distortion_draws::response(None),
+        StateQuery::MenuStack => menu_stack::response(None, None, false),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);
             response["source"] = serde_json::Value::Null;
@@ -574,6 +588,7 @@ async fn queued_state_query_response(
                 KeyMsg::ReadParticleCensus(filter, elements, reply)
             }
             StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(reply),
+            StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -713,6 +728,8 @@ pub struct HostControlRequests<'w> {
     particles: Option<Res<'w, kuluu_render::particle_sim::ParticleSimulator>>,
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
     frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
+    menu: Option<Res<'w, kuluu_render::hud::menu::DynamicMenu>>,
+    graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
 }
 
@@ -734,7 +751,7 @@ pub fn key_drive_system(
     mut controls: HostControlRequests,
     scene: Option<Res<kuluu_render::SceneState>>,
     target: Option<Res<kuluu_render::Target>>,
-    mode: Option<Res<kuluu_render::InputMode>>,
+    mut mode: Option<ResMut<kuluu_render::InputMode>>,
     phase: Option<Res<State<super::AppPhase>>>,
     mut chase: Option<ResMut<kuluu_render::ChaseCamera>>,
     cameras: Query<&Transform, With<kuluu_render::OperatorCamera>>,
@@ -756,27 +773,13 @@ pub fn key_drive_system(
             continue;
         }
         if let KeyMsg::ReadWorldInput(reply) = msg {
-            let mut reading = world_input_response(
-                scene.as_deref(),
-                target.as_deref(),
-                mode.as_deref(),
+            let view = cameras.iter().next();
+            let reading = world_input::full_reading(
+                (scene.as_deref(), target.as_deref(), mode.as_deref()),
                 phase.as_deref().map(State::get),
-                cameras.iter().next().map(|view| CameraReading {
-                    chase_yaw: chase.as_deref().map(|c| c.yaw),
-                    chase_pitch: chase.as_deref().map(|c| c.pitch),
-                    chase_distance: chase.as_deref().map(|c| c.distance),
-                    rotation: view.rotation,
-                    translation: view.translation,
-                }),
+                view.map(|view| (view, chase.as_deref())),
+                &controls,
             );
-            if let Some(camera) = reading["camera"].as_object_mut() {
-                camera.insert(
-                    "pose_override".into(),
-                    camera_pose::pose_json(controls.pose.as_deref()),
-                );
-            }
-            reading["lock_on"] = lock_on_json(controls.lock_on.as_deref());
-            reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
             let _ = reply.send(reading);
             continue;
         }
@@ -792,6 +795,23 @@ pub fn key_drive_system(
                 filter,
                 elements,
             ));
+            continue;
+        }
+        if let KeyMsg::ReadMenuStack(reply) = msg {
+            let _ = reply.send(menu_stack::response(
+                mode.as_deref(),
+                controls.menu.as_deref(),
+                controls
+                    .graphics
+                    .as_deref()
+                    .is_some_and(|g| g.dlss_supported),
+            ));
+            continue;
+        }
+        if matches!(msg, KeyMsg::MenuCursorReset) {
+            if let Some(mode) = mode.as_deref_mut() {
+                menu_stack::reset_top_cursor(mode);
+            }
             continue;
         }
         if let KeyMsg::ReadDistortionDraws(reply) = msg {
@@ -870,6 +890,8 @@ pub fn key_drive_system(
             | KeyMsg::ReadWorldInput(_)
             | KeyMsg::ReadZoneLod(..)
             | KeyMsg::ReadParticleCensus(..)
+            | KeyMsg::MenuCursorReset
+            | KeyMsg::ReadMenuStack(_)
             | KeyMsg::ReadDistortionDraws(_) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
