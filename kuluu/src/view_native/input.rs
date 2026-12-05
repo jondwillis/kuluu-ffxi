@@ -98,10 +98,12 @@ pub struct DispatchLocals {
     /// A server seed not yet placed on its floor. The reference shows the player on the floor from
     /// the first frame after a zone-in, even when the server's point is above it.
     ground_seed: bool,
-    /// The placement has floors only far below its height. The reference keeps the server height
-    /// and ignores travel until the next placement or zone change.
+    /// The placement has floors only beyond the seed's reach above or below. The reference keeps
+    /// the server height and ignores travel until the next placement or zone change.
     floorless_hold: bool,
     /// The last failed surface query; waiting for a load is not a failed query.
+    /// While set, the placement's column has no up-facing surface at all, and travel is held as
+    /// for `floorless_hold`. The query repeats each tick, so a floor that loads later still lands.
     pub grounding_failure: Option<super::grounding::GroundingFailed>,
     /// Continuous body facing (radians) while a standing Q/E turn is held. The
     /// body's wire heading is a u8, and re-deriving the facing from last tick's
@@ -116,6 +118,18 @@ pub struct DispatchLocals {
     /// 0x1F806): while it stands the focal eases toward neutral instead of taking any zoom arm, and it
     /// clears when that ease closes to under one focal unit (M34).
     zoom_neutral_latch: bool,
+}
+
+impl DispatchLocals {
+    /// A server placement with no floor in reach, once its zone collision has loaded. The
+    /// reference keeps the server height there and refuses walking in every direction; turning
+    /// still works. Observed over a far plateau (`!pos -290 102 380 106`) and over a column with
+    /// no surface (`!pos 180 255 1.9 106`, one 2 s walk hold so far):
+    /// docs/floorless-hold-paired-observations-survey-5ef9-w50-20261203.json,
+    /// docs/floorless-hold-eye-y-walk-paired-observations-impl-9wsn-w18-20261205.json.
+    fn placement_holds_travel(&self) -> bool {
+        self.floorless_hold || self.grounding_failure.is_some()
+    }
 }
 
 /// Target acquisition state: the Tab cycle history and the NPC a talk released.
@@ -2229,7 +2243,7 @@ pub fn dispatch_movement_system(
         y += right_y * step * strafe as f32;
     }
 
-    if locals.floorless_hold {
+    if locals.placement_holds_travel() {
         x = basis_pos.x;
         y = basis_pos.y;
     }
@@ -4298,6 +4312,61 @@ mod tests {
             .snapshot
             .zone_generation += 1;
         drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_none());
+    }
+
+    /// Gustaberg 106 at `!pos 180 255 1.9 106`: the column holds no collision surface at all.
+    /// A held W must not move the body or its height while that lasts, and a floor that loads
+    /// into reach afterwards still lands it.
+    #[test]
+    fn placement_over_an_empty_column_holds_height_and_ignores_travel() {
+        use kuluu_render::dat_mzb::{MzbCollisionBlock, MzbCollisionGeometry};
+        let mut drive = MoveDrive::new();
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        let mut empty = MzbCollisionBlock::default();
+        empty.source_file_id = file_id;
+        drive
+            .app
+            .insert_resource(MzbCollisionGeometry::from_block(empty));
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .z = 255.0;
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, 255.0), 0));
+        drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_some());
+        drive.press(KeyCode::KeyW);
+        for (_, xy) in drive.run((2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize) {
+            assert_eq!(xy, Vec2::ZERO);
+        }
+        let held = drive.app.world().resource::<SceneState>().snapshot.self_pos.pos;
+        assert_eq!((held.x, held.y, held.z), (0.0, 0.0, 255.0));
+        drive.release(KeyCode::KeyW);
+
+        drive.app.insert_resource(zone_slab_collision(-257.0, file_id));
+        drive.tick();
+        let landed = drive.app.world().resource::<SceneState>().snapshot.self_pos.pos;
+        assert!((landed.z - 257.0).abs() < 1e-3);
         assert!(drive
             .app
             .world()

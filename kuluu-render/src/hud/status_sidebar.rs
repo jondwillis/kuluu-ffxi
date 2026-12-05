@@ -56,6 +56,8 @@ pub struct StatusSidebarModel {
     pub next: String,
     /// Share of the experience bar that is full, from 0 to 1.
     pub exp_fill: f32,
+    /// M. Level, Exemplar Points and Next M. Level, once s2c 0x061 unlocks them.
+    pub master: Option<[(String, String); 3]>,
 }
 
 /// "Lv 2 Monk", or both jobs in short form when a support job is set. The
@@ -155,7 +157,25 @@ pub fn status_sidebar_model(
         lines[VITAL_LABELS.len() + index] = (label, value);
     }
     let (exp, next) = stats.map_or((0, 0), |stats| (stats.exp, stats.exp_next));
+    let master = stats.filter(|stats| stats.master_levels_unlocked()).map(|stats| {
+        [
+            (
+                super::status_text::MASTER_LEVEL_LABEL,
+                stats.master_level.to_string(),
+            ),
+            (
+                super::status_text::EXEMPLAR_POINTS_LABEL,
+                super::format_grouped_u32(stats.exemplar_points),
+            ),
+            (
+                super::status_text::NEXT_MASTER_LEVEL_LABEL,
+                super::format_grouped_u32(stats.exemplar_next),
+            ),
+        ]
+        .map(|(label, value)| (text.master_label(label).to_string(), value))
+    });
     StatusSidebarModel {
+        master,
         name,
         job: sidebar_job_text(jobs, text),
         lines,
@@ -201,10 +221,16 @@ pub enum StatusSidebarText {
     Exp,
     NextLabel,
     Next,
+    MasterLabel(usize),
+    MasterValue(usize),
 }
 
 #[derive(Component)]
 struct ExpFill;
+
+/// The master level lines; shown only while the unlock bit is set.
+#[derive(Component)]
+struct MasterBlock;
 
 fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &str) {
     parent.spawn((
@@ -288,6 +314,26 @@ fn spawn_status_sidebar(mut commands: Commands) {
                 });
                 panel
                     .spawn((
+                        MasterBlock,
+                        Node {
+                            flex_direction: FlexDirection::Column,
+                            align_self: AlignSelf::Stretch,
+                            display: Display::None,
+                            ..default()
+                        },
+                    ))
+                    .with_children(|block| {
+                        for index in 0..3 {
+                            text(block, StatusSidebarText::MasterLabel(index), "");
+                            block
+                                .spawn(line(JustifyContent::FlexEnd))
+                                .with_children(|row| {
+                                    text(row, StatusSidebarText::MasterValue(index), "");
+                                });
+                        }
+                    });
+                panel
+                    .spawn((
                         Node {
                             align_self: AlignSelf::Stretch,
                             height: space::GUTTER.times(2.0).val(),
@@ -315,6 +361,7 @@ fn update_status_sidebar(
     mut sidebar: Query<&mut Node, (With<StatusSidebar>, Without<ExpFill>)>,
     mut texts: Query<(&StatusSidebarText, &mut Text)>,
     mut fill: Query<&mut Node, (With<ExpFill>, Without<StatusSidebar>)>,
+    mut master: Query<&mut Node, (With<MasterBlock>, Without<StatusSidebar>, Without<ExpFill>)>,
     status_text: Option<Res<super::status_text::StatusText>>,
 ) {
     let Ok(mut node) = sidebar.single_mut() else {
@@ -333,8 +380,24 @@ fn update_status_sidebar(
     }
     let fallback = super::status_text::StatusText::default();
     let model = status_sidebar_model(&state.snapshot, status_text.as_deref().unwrap_or(&fallback));
+    if let Ok(mut block) = master.single_mut() {
+        let display = if model.master.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if block.display != display {
+            block.display = display;
+        }
+    }
     for (role, mut text) in &mut texts {
         let want = match *role {
+            StatusSidebarText::MasterLabel(index) => {
+                model.master.as_ref().map_or("", |m| m[index].0.as_str())
+            }
+            StatusSidebarText::MasterValue(index) => {
+                model.master.as_ref().map_or("", |m| m[index].1.as_str())
+            }
             StatusSidebarText::Name => model.name.as_str(),
             StatusSidebarText::Job => model.job.as_str(),
             StatusSidebarText::Label(index) => model.lines[index].0,
@@ -402,6 +465,27 @@ mod tests {
 
     /// The reported case: the party list carries zeros for the player while
     /// CLISTATUS names Blue Mage 99 / White Mage 49.
+    /// kuluu-next-f6s0.64: fixture master-level-unlocked-0x061.
+    #[test]
+    fn unlocked_master_levels_add_three_lines() {
+        let mut snap = snapshot();
+        assert!(status_sidebar_model(&snap, &Default::default()).master.is_none());
+        let stats = snap.stats.as_mut().unwrap();
+        stats.mastery_flags = 1;
+        stats.master_level = 10;
+        stats.exemplar_points = 1234;
+        stats.exemplar_next = 5000;
+        let master = status_sidebar_model(&snap, &Default::default()).master.unwrap();
+        assert_eq!(
+            master,
+            [
+                ("M. Level".to_string(), "10".to_string()),
+                ("Exemplar Points".to_string(), "1,234".to_string()),
+                ("Next M. Level".to_string(), "5,000".to_string()),
+            ]
+        );
+    }
+
     #[test]
     fn the_jobs_come_from_clistatus_when_the_party_entry_is_empty() {
         let mut snap = snapshot();

@@ -1,0 +1,63 @@
+{
+ "worker": "survey-131d-w81",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local lock-server slot 1 (ports 57441,57440,57011,57012), pair Surveythrr/Surveythrn (xssv3ref1114/xssv3nat1114), overlays domain-invasion-sequence-289, dremi-talk-9700-9704 and the Affi and Shiftrix overlays with DI probes added in this session",
+ "identity": "reference 4cb22de1 baseline, build/reference-november, control port 54830; Kuluu copy of target/debug/kuluu (2026-12-05 10:01) baseline menu profile, fps cap 15, key-drive 54831, agent socket behind a pass-through chat_line logger",
+ "fixture_change": "Affi.lua and Shiftrix.lua gained the vsDi, vsSeal, option 9 phase bits, option 10 seal toggle with status 603, option 11 and 12 and vsTrace probes already in Dremi.lua (luac -p ok).",
+ "members": [
+  {
+   "id": "Elvorseal ribbon icon 603 around !syndomain run",
+   "reference": "baseline ribbon shows two HP icons; a third icon appears after the grant step and is gone after clean",
+   "kuluu": "same third icon appears and clears at the same steps",
+   "frames": "build/survey-131d-w81/cap/r0..r3 and rib_sweep.png (git-ignored)",
+   "verdict": "matched; the phase strip Kuluu does not draw is the existing needs-fix row kuluu-next-ucg3.20"
+  },
+  {
+   "id": "Dremi blessings list",
+   "reference": "vsBless default: None of them. Go back plus Temperance, Fortitude, Piety, Justice, Hope, Wisdom, Compassion, Dignity, Loyalty, Mercy, Courage; staged mask 1049600 shows only None, Temperance, Courage; pick prints the blessing line and the list stays",
+   "kuluu": "same rows, order, mask result and line",
+   "frames": "cap/bu_sweep.png, b5, b6, b8",
+   "verdict": "matched"
+  },
+  {
+   "id": "Dremi explanations menu",
+   "reference": "Ask about what?: Nothing, What is this place?, eschan portals, escha silt, escha beads, tribulenses, grisly trinkets, vorseals, temporary items, the book, this unusual monster; row 10 opens Nothing, About the monster, About elvorseals, About the dropped items, What happens if we defeat it?; the last prints four lines",
+   "kuluu": "same rows, same order, same four lines",
+   "frames": "cap/ex_sweep.png, e3_sweep.png, e4_pair.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Shiftrix menus with DI active",
+   "reference": "main menu 10 rows (no seal): Nothing in particular, Receive elvorseal, Check area blessings, key items, trinket notes, Receive and Return vorseals, Check vorseal effects, temporary items, explanations; explanations list shows ethereal ingresses; DI submenu five rows; defeat answer prints three lines; seal held shows Nothing, Return elvorseal, Teleport to the target monster",
+   "kuluu": "same in every case",
+   "frames": "cap/sm_sweep.png, sx_sweep.png, sd_sweep.png, sl_pair.png, sz_pair.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Affi main menu with DI active",
+   "reference": "9 rows: Nothing in particular, Check area blessings, Receive key items, View grisly trinket notes, Receive vorseals, Return vorseals, Check vorseal effects, Receive temporary items, Hear various explanations (no Receive elvorseal in Zi'Tah)",
+   "kuluu": "same 9 rows",
+   "frames": "cap/an_sweep.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Affi explanations menu",
+   "reference": "11 rows as at Dremi, Zi'Tah wording (eschan portals)",
+   "kuluu": "matched through What temporary items do you have?; the menu then closed (event_dialog exit=Cancelled) in two long sweeps",
+   "verdict": "unpaired remainder on kuluu-next-f6s0.27.90"
+  }
+ ],
+ "unpaired": [
+  "Affi explanations rows after the temporary items row, DI submenu and seal-held menu at Affi (kuluu-next-f6s0.27.90)",
+  "Reference chat quote glyphs in the blessing line (ref straight, Kuluu curly in frames); chat_log text of that line scrolled out of the last 50"
+ ],
+ "incidents": [
+  "Kuluu menu closed with exit=Cancelled twice during Affi sweeps of about 90 s; cause unconfirmed, not seen at Dremi or Shiftrix",
+  "Kuluu key-drive listener vanished after a relaunch plus zone changes (no LISTEN on 54831); relaunched",
+  "A relaunched Kuluu in zone 288 spawns at the ??? ring (-238, 609.5) whatever place wrote; !pos then moved it server-side but its view stayed stale; Geas Fete ??? Talk fired once by an Affi Talk. Both clients moved to Reisenjima for Shiftrix",
+  "pair_drive capture of both sides fails the 0.3 s skew check on this host; frames are still written and were used",
+  "Kuluu input_mode reads world during an event choice menu, so key gating by input_mode is unreliable; an extra Enter selects Nothing and ends the event, or opens the game menu"
+ ],
+ "cleanup": "reference stopped by reference_stop.py on its PID; Kuluu stopped by its PID; server released at the end"
+}

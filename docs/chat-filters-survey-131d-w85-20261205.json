@@ -1,0 +1,39 @@
+{
+ "actor": "survey-131d-w85",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-1yjl.20",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, control port 54850, November build root build/reference-november",
+  "kuluu": "target/debug/kuluu sha256 1aa60e790d39 (built 2026-12-05 10:01), repo HEAD e8b3a174, --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1",
+  "server": "xi-trial shared; leased pair svref1111 Surveyref (char 9, reference) and svnat1111 Surveynat (char 10, Kuluu); Port San d'Oria (232)",
+  "kuluu_chat": "a persistent agent-socket collector (build/survey-131d-w85/coll.py) logged every event; GM lines went through it as chat commands. Reference chat from the control chat_log."
+ },
+ "gap1_list_rows": {
+  "gap": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+  "method": "Config > Chat Filters opened on both clients; cursor moved by Down presses to rows 24, 30, 42 and 48; frames captured side by side (pair_drive capture, Kuluu from key-drive screenshots).",
+  "result": "matched for the list: rows 24-29 (special actions started/effects on/by allies, Attacks, Missed attacks, Attacks evaded, Damage taken by allies), rows 42-45 (special actions started/effects on/by NPCs, Attacks by NPCs, Missed attacks by NPCs), Others' synthesis and fishing results (46), Lot results (47) and Campaign-Related Data (48) have the same text, order and OFF state on both. The page opens at row 1 on both and scrolls with the cursor on the last visible row.",
+  "state_differences_not_client_rule": "Reference Yell and Assist J/E rows opened ON and Kuluu OFF (stored words differ: char 9 0/1638400, char 10 0/0). Kuluu draws a dot beside Tell.",
+  "not_observed": "line suppression by rows 24-29 and 42-45 (needs an alliance or an NPC fighter on a lock server; runsheet groups A and N in docs/config-chat-filters-1yjl20-runsheet-survey-131d-r22-20261205.md). Row 48 produces no line on LSB (only the 0x071 influence packet).",
+  "frames": "build/survey-131d-w85/l24.png l30.png l42.png l48.png (scratch, not committed)"
+ },
+ "gap2_system_lv3_countdowns_and_synthesis": {
+  "gap": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+  "countdown": {
+   "stimulus": "!exec player:countdown(20) and (30) sent once on each character, Lv. 3 OFF, 14 s of log read",
+   "reference": "a timer box 0:15 then 0:00 at the upper left of the screen; no chat line other than the typed GM echo (mode 1)",
+   "kuluu": "no timer box drawn; the collector saw no chat_line other than net_stats events",
+   "result": "no producible countdown chat line on either client, so the Lv. 3 filter has nothing to hide. Different: Kuluu draws no countdown box (known, kuluu-next-ucg3.4)."
+  },
+  "logout": "Reference /logout printed no countdown line and returned to the character list within 8 s on a GM character. The Kuluu chat command sends /logout as Say text (mode 9 echo, no logout), so Kuluu is unobserved. The reference then needed a relaunch.",
+  "synthesis": {
+   "result": "unobserved. Kuluu crafter: Fire crystal plus ear of millioncorn (recipe 70005 Cooking 2 per synth_recipes) printed 'Synthesis canceled. That combination of materials cannot be synthesized.' (mode 121, synthesis_result_received result 3) with the bag full. The reference Synthesis crystal step printed 'Unable to execute that command. Your inventory is full.' (mode 123) at 30 bag rows; after 3 slots were freed, Enter on the reference Commands > Synthesis row opened nothing in five tries and the Kuluu menu key stopped opening the menu, so no crafter line was produced and the row 46 test never ran.",
+   "next": "Retry with a fresh login of both characters (bag with at least 5 free slots), the reference as crafter first."
+  },
+  "lot_results": "unchanged: matched by survey-67d9-p23."
+ },
+ "fixture_changes_and_restore": {
+  "inventory": "Items deleted with !delitem (one unit per call) to free bag slots and re-added with !additem afterwards: char 9 17174, 17284, 573 x2, 513, 515, 17396; char 10 17284, 573 x2, 691, 1126, 17396. 3 ears of millioncorn per character were added and removed. Each character ends one little worm (17396) short and with items in different slots (the bag was full).",
+  "chat_filter_words": "chars.chatfilters_1/2 read 0/1638400 (char 9) and 0/0 (char 10) before and after; no row was toggled.",
+  "clients": "both stopped by own PID (SIGTERM); collector stopped; accounts_sessions rows for accid 1006 and 1007 remained after exit and time out by themselves."
+ }
+}

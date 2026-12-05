@@ -104,8 +104,18 @@ const NO_MAGIC_JOBS: &[u8] = &[1, 2, 6, 9, 11, 12, 14, 17, 18, 19];
 /// disabled screens, and Magic Skl. for a main job without magic. Only a WAR
 /// main was observed; the sub-job case is unobserved.
 pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    if entry.kind == StatusEntryKind::MasterLevels {
+        return !master_levels_open(snap);
+    }
     !entry.enabled
         || (entry.kind == StatusEntryKind::MagicSkill && NO_MAGIC_JOBS.contains(&snap.main_job))
+}
+
+/// s2c 0x061 unlocked master levels and the main job is level 99 (the
+/// reference enables the row on exactly these two conditions).
+pub fn master_levels_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snap.stats.as_ref().is_some_and(|stats| stats.master_levels_unlocked())
+        && crate::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
 }
 
 pub fn status_entry_count() -> usize {
@@ -127,6 +137,8 @@ pub enum StatusPageOpen {
     /// (kuluu-next-zdd.9.1). Escape closing only the panel is unobserved.
     CombatSkills,
     CraftSkills,
+    /// Opened by Enter on Master Levels once s2c 0x061 unlocks it.
+    MasterLevels,
 }
 
 /// A Status page cannot outlive the Status list: closing or replacing the
@@ -438,6 +450,25 @@ pub fn status_page_grid(
                     .collect(),
             ),
         }),
+        StatusPageOpen::MasterLevels => Some(StatusPageGrid {
+            title: "Master Levels",
+            widths: PROFILE_WIDTHS,
+            rows: snap
+                .stats
+                .as_ref()
+                .filter(|stats| stats.master_levels_unlocked())
+                .map(|stats| {
+                    let job = text.job_name(stats.mastery_job).unwrap_or("—");
+                    [[
+                        (job.to_string(), false),
+                        (stats.master_level.to_string(), false),
+                        Default::default(),
+                        Default::default(),
+                    ]]
+                    .into()
+                })
+                .unwrap_or_default(),
+        }),
         StatusPageOpen::CombatSkills => Some(StatusPageGrid {
             title: "Combat Skills",
             widths: PAIR_WIDTHS,
@@ -694,6 +725,42 @@ mod tests {
             !status_entry_dimmed(magic, &snap),
             "BLM main keeps Magic Skl."
         );
+    }
+
+    /// kuluu-next-f6s0.64: the row stays dim until 0x061 unlocks it at 99.
+    #[test]
+    fn master_levels_row_follows_the_unlock_bit() {
+        let row = STATUS_ENTRIES
+            .iter()
+            .find(|e| e.kind == StatusEntryKind::MasterLevels)
+            .unwrap();
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            stats: Some(kuluu_snapshot::CharStats {
+                mastery_flags: 1,
+                mastery_job: 1,
+                master_level: 10,
+                ..Default::default()
+            }),
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 1,
+                main_level: 99,
+                sub_job: 0,
+                sub_level: 0,
+            }),
+            ..Default::default()
+        };
+        assert!(!status_entry_dimmed(row, &snap));
+        let grid = status_page_grid(
+            StatusPageOpen::MasterLevels,
+            &snap,
+            &ActiveOverlay::default(),
+            &Default::default(),
+        )
+        .unwrap();
+        assert_eq!(grid.rows[0][0].0, "Warrior");
+        assert_eq!(grid.rows[0][1].0, "10");
+        snap.stats.as_mut().unwrap().mastery_flags = 0;
+        assert!(status_entry_dimmed(row, &snap));
     }
 
     #[test]

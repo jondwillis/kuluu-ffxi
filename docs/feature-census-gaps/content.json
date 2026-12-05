@@ -2073,15 +2073,15 @@
    "owner_bead": "kuluu-next-f6s0.27.86",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): the status 603 scroll icon shows after the Dremi grant, is gone after Return elvorseal and after !syndomain clean, in both clients, with the same wears-off lines (new row).",
+   "state": "scored 2026-12-05 survey-131d-w81 (docs/domain-invasion-residuals-survey-131d-w81-20261205.json): the ribbon icon appears after the grant and clears after clean in both clients (new row, matched).",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; docs/domain-invasion-syndomain-survey-131d-w77-20261205.json",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
    "scorecard_rows": [
-    "content: Domain Invasion: Elvorseal ribbon icon shows after the Dremi grant and clears after return and after !syndomain clean (synthetic provider)"
+    "content: Domain Invasion: Elvorseal ribbon icon (status 603) appears after the !syndomain grant and clears after clean in both clients (synthetic provider)"
    ],
    "bundle": "kuluu-next-jo28"
   },
@@ -2093,16 +2093,16 @@
    "owner_bead": "kuluu-next-f6s0.27.87",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): the Dremi blessings list (vsBless mask, four active rows) and the DI explanations menu with its monster lines match in both clients (two new rows). Staged one mask only.",
+   "state": "scored 2026-12-05 survey-131d-w81 (docs/domain-invasion-residuals-survey-131d-w81-20261205.json): blessings list (default and staged mask) and the DI explanations menu rows and answer lines match in both clients (two new rows, matched).",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
    "scorecard_rows": [
-    "content: Domain Invasion: Dremi area blessings list shows only the staged active blessings (synthetic provider)",
-    "content: Domain Invasion: Dremi DI explanations menu rows and monster lines (synthetic provider)"
+    "content: Domain Invasion: Dremi area blessings list shows 11 blessings with the default mask and only the staged ones with a mask, and the pick prints the blessing line (synthetic provider)",
+    "content: Domain Invasion: Dremi explanations menu rows, the unusual monster submenu rows and the defeat answer lines (synthetic provider)"
    ],
    "bundle": "kuluu-next-jo28"
   },
@@ -2111,19 +2111,23 @@
    "scenario": "Domain Invasion: Affi and Shiftrix id variants of the Dremi menu",
    "basis": "Square Enix December 2019 update; Affi and Shiftrix run the same script with Zi'Tah and Reisenjima ids.",
    "reachability": "Reachable: overlays geas-fete-qm-affi-register-9200-9708 and vorseal-shiftrix-9700-9704; DI probes may need adding.",
-   "owner_bead": "kuluu-next-f6s0.27.88",
+   "owner_bead": "kuluu-next-f6s0.27.90",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): Affi (Zi'Tah) main menu, blessings list and explanations menu paired and matched; Shiftrix (Reisenjima) main menu matched (new rows). Unpaired: Shiftrix blessings list and explanations in Kuluu. Zone 291 map server replies took 3 s (map CPU 111 percent) and Kuluu cancels an event after 2 s, so the menu opened on 1 of 14 attempts; needs a quieter map server or a lower-latency zone. Affi/Shiftrix elvorseal grant and return not paired. | open 2026-12-05 survey-131d-n66: split from the parent gap",
+   "state": "scored 2026-12-05 survey-131d-w86 (docs/affi-remainder-survey-131d-w86-20261205.json): Affi explanations rows after temporary items, the unusual-monster DI submenu with its four-line answer, the Receive elvorseal answer and teleport query, and the seal-held main menu paired: 4 matched, 0 different. Kuluu menu cancel did not recur in short frame-gated presses. Earlier survey-131d-w81: Shiftrix menus and Affi main menu matched. Unpaired: Teleport to the target monster landing, one Kuluu-only effect-wears-off chat line. | corroborated 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): independent paired run agrees on Dremi blessings, explanations, ribbon icon, Affi menus and the Shiftrix main menu. Kuluu cancels zone 291 events when server replies exceed 2 s (map at 111 percent CPU, replies 3 s), so Shiftrix list legs need a quiet server.",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
    "scorecard_rows": [
-    "content: Domain Invasion: Affi main menu, area blessings list and explanations menu match Dremi with Zi'Tah ids (synthetic provider)",
-    "content: Domain Invasion: Shiftrix main menu with active DI and no seal (synthetic provider)"
+    "content: Domain Invasion: Shiftrix main menu, explanations menus, defeat answer lines and seal-held menu with DI active (synthetic provider)",
+    "content: Domain Invasion: Affi main menu with DI active shows nine rows and no Receive elvorseal (synthetic provider)",
+    "content: Domain Invasion: Affi explanations menu rows after temporary items (the book, unusual monster) and book answer lines (synthetic provider)",
+    "content: Domain Invasion: Affi unusual-monster submenu rows and four-line defeat answer (synthetic provider)",
+    "content: Domain Invasion: Affi Receive elvorseal answer lines and Teleport to the target query default cursor (synthetic provider)",
+    "content: Domain Invasion: Affi seal-held main menu has eleven rows with default cursor on Return elvorseal (synthetic provider)"
    ],
    "bundle": "kuluu-next-jo28"
   },

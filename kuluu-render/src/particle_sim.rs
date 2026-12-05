@@ -2126,6 +2126,26 @@ pub fn spawn_particle_generators(
                             },
                         );
                     }
+                } else if let Some(element) = [
+                    local_assets,
+                    actor_assets,
+                    global.as_ref().map(|g| &g.assets),
+                ]
+                .into_iter()
+                .flatten()
+                .find_map(|a| a.element_defs.get(&gen_id))
+                {
+                    // Kinds 0x23/0x2C/0x5A/0x5C parse into `ElementGeneratorDef`. Their draw
+                    // behaviour is unspecified (kuluu-next-dwfc.5.20 residual), so the spawn
+                    // is an explicit no-draw and the rest of the scheduler effect still plays.
+                    if tracing {
+                        info!(
+                            "animationtest trace: particle stage {} [{}] — element kind {:#04x} recognised, draw unspecified (no-op)",
+                            String::from_utf8_lossy(&gen_id),
+                            String::from_utf8_lossy(&local_dir),
+                            element.class.kind_byte(),
+                        );
+                    }
                 } else if tracing {
                     info!(
                         "animationtest trace: particle stage {} [{}] unresolved — no tier holds the def",

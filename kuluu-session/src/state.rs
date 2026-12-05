@@ -447,6 +447,13 @@ pub struct CharStatsRaw {
     pub su_level: u8,
     pub nation: u8,
     pub rank: u16,
+    /// Master level block of s2c 0x061: job, level, flags (bit 0 unlocked,
+    /// bit 1 highlight), exemplar points and points to the next level.
+    pub mastery_job: u8,
+    pub master_level: u8,
+    pub mastery_flags: u8,
+    pub exemplar_points: u32,
+    pub exemplar_next: u32,
 }
 
 /// s2c 0x00A myroom cluster; present only while inside a Mog House. `model`

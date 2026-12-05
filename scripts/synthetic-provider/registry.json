@@ -18338,7 +18338,7 @@
       },
       "events": {
         "trigger": "Stateful provider, 9700 then 9701, same selectors as dremi-talk-9700-9704; starts at scenario 3 when vsScen is 0.",
-        "params": "Same layout as Dremi with zone index 2 in p2 bits 16-23."
+        "params": "Same layout as Dremi with zone index 2 in p2 bits 16-23. Domain Invasion probes vsDi, vsSeal and vsTrace as in Dremi (survey-131d-w81); teleport landing unprobed."
       },
       "layout_source": "Shiftrix 17969977 binds events 9700-9704 in ROM/342/79.DAT block 52 (docs/escha-vorseal-research-20261202.md S5; hash in docs/geas-fete-research-20261202.md). The image ships no Shiftrix.lua. Option codes and replies as for dremi-talk-9700-9704; unobserved.",
       "staging": {

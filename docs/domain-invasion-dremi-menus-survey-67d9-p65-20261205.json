@@ -1,14 +1,18 @@
 {
  "worker": "survey-67d9-p65",
  "date": "2026-12-05",
- "beads": ["kuluu-next-f6s0.27.86", "kuluu-next-f6s0.27.87", "kuluu-next-f6s0.27.88"],
+ "beads": [
+  "kuluu-next-f6s0.27.86",
+  "kuluu-next-f6s0.27.87",
+  "kuluu-next-f6s0.27.88"
+ ],
  "label": "local lock server slot 0 (ports 57431,57430,57001,57002), Mac mini, host load 15 on 8 CPUs; overlays dremi-talk-9700-9704 (zone 289), geas-fete-qm-affi-register-9200-9708 Affi.lua (zone 288) and vorseal-shiftrix-9700-9704 (zone 291); synthetic provider, not LSB-produced behaviour",
  "identity": {
   "reference": "4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54680",
   "kuluu": "build/survey-67d9-p65/kuluu (copy of the p58 build), baseline menu profile, minimal-ui, fps cap 15, key-drive 54681",
   "pair": "Surveyref (charid 9) and Surveynat (charid 10); staged by UPDATE at zone 289 (-10,-34,-457), zone 288 (-355,0.11,-170.5) and zone 291 (-502,-19.4,-484)"
  },
- "fixture_change": "Affi.lua and Shiftrix.lua gained the Dremi Domain Invasion probes (option 9 phase and seal bit, option 10 seal toggle with status 603, options 11 and 12, vsTrace). Map restarted once to load them.",
+ "fixture_change": "Affi.lua and Shiftrix.lua probe edits made here were dropped in favour of the survey-131d-w86 versions at merge.",
  "setup": "vsScen 3, vsDi 1, vsSeal 0, vsTrace 1, vsBless 1024*(1+4+256+1024) (blessings Temperance, Piety, Loyalty, Courage active), set after staging and never after a !pos. Dremi index 751, Affi 585, Shiftrix 825 (pair_drive keys and agent action talk).",
  "members": [
   {
@@ -76,5 +80,6 @@
   "Shiftrix blessings list and explanations in Kuluu (map server latency)",
   "Affi and Shiftrix elvorseal grant, return and ribbon icon (Dremi grant paired)",
   "Blessing rows for masks other than bits 0, 2, 8 and 10"
- ]
+ ],
+ "scoring": "No scorecard rows were added from this run. survey-131d-w81 and w86 had already scored the same branches (docs/domain-invasion-residuals-survey-131d-w81-20261205.json, docs/affi-remainder-survey-131d-w86-20261205.json) and the three gaps were scored when this run merged. This run is independent corroboration: it agrees on every paired member, and it records the zone 291 Kuluu cancel cause (2 s event stall grace against 3 s server replies at 111 percent map CPU)."
 }
