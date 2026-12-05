@@ -577,6 +577,15 @@
    "evidence": "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json trial_B_spell_target_prompt; ref pin baseline game 30261102_0, Kuluu repo 83e93b71 exe sha256 504a7ded, local lock server slot 0 MacBookPro (synthetic provider), survey-131d-w23 2026-12-05; loaded host",
    "identity": "november",
    "reason": "At the kill the reference closes the Select target of spell prompt and returns to the Magic spell list with the Target box cleared. Kuluu stays in sub_target with the help line and the Funguar Target box on screen for 5 s."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: engaged target dies with Switch Target highlighted on the engaged command menu (menu closure, target lock and disengage)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.3.2",
+   "evidence": "docs/interaction-pairs-switch-target-paired-observations-survey-131d-w39-20261205.json; ref baseline game 30261102_0, Kuluu repo 176da536 exe sha256 4f3ee18d, local lock server slot 1 MacBookPro (synthetic provider), survey-131d-w39 2026-12-05; loaded host, state polls indicative",
+   "identity": "november",
+   "reason": "Engaged Forest Funguar, engaged command menu open with Switch Target highlighted and Enter pressed, then setHP(0) on the mob. Both close the menu, clear the target box and end engagement within 1 s of the GM line. One run per side."
   }
  ]
 }

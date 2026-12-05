@@ -1,0 +1,22 @@
+{
+ "title": "Interaction pair: Switch Target open on the engaged command menu when the target dies (kuluu-next-f6s0.72.3.2)",
+ "actor": "survey-131d-w39",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour) where GM commands staged state (!changejob, !setplayerlevel, !addspell, !pos, !spawnmob, setPos, setHP(0))",
+ "identity": {
+  "host": "MacBookPro.lan, local server slot 1 (synthetic_provider local any lock acquire)",
+  "game": "30261102_0",
+  "reference": "build/reference-november baseline profile, control port 54391",
+  "kuluu": "repo HEAD 176da536, target/debug/kuluu sha256 4f3ee18d, key-drive 54392",
+  "pair": "private local copies xsjwref1102 (Shadecheck, reference) and xsjwnat1102 (Shadenative, Kuluu)",
+  "fixture": "WHM 99, !pos 147 -49.7 116 100; Forest Funguar 17187262 held NO_MOVE/NO_DESPAWN, setPos(149.4,-49.7,115.2)",
+  "driver": "scripts/pair_drive.py script, key, state, capture; frames under build/survey-131d-w39 (not in git)"
+ },
+ "trial": {
+  "premise": "Engage the field mob (Kuluu Tab to Forest Funguar then /attack <t>; reference engaged by /attack <t> after Tab). The engaged command menu opens with Switch Target highlighted (help 'Select a target to auto-attack.'). Enter on Switch Target, then !exec GetMobByID(17187262):setHP(0) from the GM line. Fresh spawn engaged first with each client; a second mob was not needed once the Kuluu client engaged the fresh spawn.",
+  "reference": "Menu closes (menu empty), status 1 to 0, Target box clears, 'The Forest Funguar falls to the ground.' prints. Same at 1 and 3 s.",
+  "kuluu": "Menu closes (input_mode menu to world), lock_on.locked false, selected entity none, Target box clears, mob lies on the ground at +3 s. Same at 1 and 3 s. The chat box was covered by marker-store warning lines, so the defeat line was not read in Kuluu (known gap kuluu-next-im9v class); the mob fall pose matches.",
+  "verdict": "matched"
+ },
+ "residual": "The earlier w23 failure to select a respawned mob after a first kill was not reproduced and was not needed: engaging a fresh spawn first works. Selecting a respawned mob after a kill in the same session stays unobserved; no row claims it."
+}
