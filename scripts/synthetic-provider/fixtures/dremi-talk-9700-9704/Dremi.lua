@@ -165,10 +165,10 @@ end
 local function startStatus(player, action)
     sv(player, 'vsStatus', 0)
     if action == 1 then
-        player:addStatusEffectEx(602, 602, 1, 0, 3600)
+        player:addStatusEffect(602, 1, 0, 3600)
         player:messageSpecial(MSG_GLOW)
     elseif action == 2 then
-        player:addStatusEffectEx(602, 602, 1, 0, 0)
+        player:addStatusEffect(602, 1, 0, 0)
         player:messageSpecial(MSG_GLOW)
     elseif action == 3 then
         player:delStatusEffect(602)
