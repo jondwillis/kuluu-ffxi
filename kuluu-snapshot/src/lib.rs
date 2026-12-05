@@ -188,7 +188,8 @@ pub use self_chat::*;
 // v103: Inventory instances carry Unfinished Escutcheon progress.
 // v104: server chat-filter words accompany the character snapshot.
 // v105: ChatChannel::Linkshell2 separates the second linkshell from the first.
-pub const PROTOCOL_VERSION: u32 = 105;
+// v106: ChatChannel::AssistJ and AssistE carry the Assist channel lines.
+pub const PROTOCOL_VERSION: u32 = 106;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -864,6 +865,12 @@ pub enum ChatChannel {
     /// A line of the second linkshell. The first linkshell keeps
     /// [`ChatChannel::Linkshell`].
     Linkshell2,
+
+    /// A line of the Assist J channel.
+    AssistJ,
+
+    /// A line of the Assist E channel.
+    AssistE,
 }
 
 impl ChatChannel {
@@ -3727,7 +3734,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 105;
+        const VERSION: u32 = 106;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -1566,6 +1566,20 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 handler: |c| chat_channel_or_error(c, kuluu_render::input_mode::ChatComposeChannel::Linkshell2),
             },
             Command {
+                names: &["assistj"],
+                set: CommandSet::Retail,
+                usage: "<text>",
+                summary: "Assist J chat",
+                handler: |c| chat_or_error(c, ffxi_proto::map::chat_kind::ASSIST_J),
+            },
+            Command {
+                names: &["assiste"],
+                set: CommandSet::Retail,
+                usage: "<text>",
+                summary: "Assist E chat",
+                handler: |c| chat_or_error(c, ffxi_proto::map::chat_kind::ASSIST_E),
+            },
+            Command {
                 names: &["unity"],
                 set: CommandSet::Retail,
                 usage: "<text>",
@@ -2505,8 +2519,6 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 /// with no argument (docs/command-sweep-20261111.json). Remove a name when its
 /// command gains a handler.
 const BARE_COMMAND_ERRORS: &[&str] = &[
-    "assistj",
-    "assiste",
     "volunteer",
     "translate",
     "befriend",
@@ -9451,6 +9463,12 @@ pub(crate) mod tests {
             }),
             ("/party hello", |c| {
                 matches!(c, AgentCommand::Chat { kind: 4, .. })
+            }),
+            ("/assistj hello assist", |c| {
+                matches!(c, AgentCommand::Chat { kind: 0x22, text } if text == "hello assist")
+            }),
+            ("/assiste hello assist e", |c| {
+                matches!(c, AgentCommand::Chat { kind: 0x23, text } if text == "hello assist e")
             }),
             ("/tell Bob hi", |c| matches!(c, AgentCommand::Tell { .. })),
             ("\u{002F}\u{002F}zonechange 42", |c| {

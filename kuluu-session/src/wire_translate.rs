@@ -1082,6 +1082,8 @@ pub fn channel_to_wire(c: ChatChannel) -> wire::ChatChannel {
         ChatChannel::Party => wire::ChatChannel::Party,
         ChatChannel::Linkshell => wire::ChatChannel::Linkshell,
         ChatChannel::Linkshell2 => wire::ChatChannel::Linkshell2,
+        ChatChannel::AssistJ => wire::ChatChannel::AssistJ,
+        ChatChannel::AssistE => wire::ChatChannel::AssistE,
         ChatChannel::Yell => wire::ChatChannel::Yell,
         ChatChannel::Unity => wire::ChatChannel::Unity,
         ChatChannel::System => wire::ChatChannel::System,

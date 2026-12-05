@@ -69,7 +69,7 @@ pub fn next_full_log_tab(tab: usize) -> usize {
 ///
 /// The reference showed only Say lines under Say. The other tabs map by name:
 /// each Linkshell tab takes its own linkshell channel, and the Assist tabs
-/// take nothing because no channel carries assist text. Window 1 lists all.
+/// take the Assist E and Assist J channels. Window 1 lists all.
 pub fn full_log_tab_shows(tab: usize, channel: ChatChannel) -> bool {
     match FULL_LOG_TABS.get(tab).copied() {
         Some("Say") => channel == ChatChannel::Say,
@@ -77,7 +77,8 @@ pub fn full_log_tab_shows(tab: usize, channel: ChatChannel) -> bool {
         Some("Party") => channel == ChatChannel::Party,
         Some("Linkshell") => channel == ChatChannel::Linkshell,
         Some("Linkshell 2") => channel == ChatChannel::Linkshell2,
-        Some("Assist J" | "Assist E") => false,
+        Some("Assist J") => channel == ChatChannel::AssistJ,
+        Some("Assist E") => channel == ChatChannel::AssistE,
         Some("Unity") => channel == ChatChannel::Unity,
         Some("Shout") => channel == ChatChannel::Shout,
         _ => true,
@@ -242,6 +243,9 @@ mod tests {
         assert!(full_log_tab_shows(5, ChatChannel::Linkshell2));
         assert!(!full_log_tab_shows(5, ChatChannel::Linkshell));
         assert!(!full_log_tab_shows(6, say) && !full_log_tab_shows(7, say));
+        assert!(full_log_tab_shows(6, ChatChannel::AssistE));
+        assert!(!full_log_tab_shows(6, ChatChannel::AssistJ));
+        assert!(full_log_tab_shows(7, ChatChannel::AssistJ));
         assert!(full_log_tab_shows(8, ChatChannel::Unity));
         assert!(full_log_tab_shows(9, ChatChannel::Shout));
     }

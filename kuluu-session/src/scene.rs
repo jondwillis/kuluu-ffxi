@@ -183,6 +183,8 @@ fn chat_channel_label(c: ChatChannel) -> &'static str {
         ChatChannel::Party => "party",
         ChatChannel::Linkshell => "ls",
         ChatChannel::Linkshell2 => "ls2",
+        ChatChannel::AssistJ => "assist_j",
+        ChatChannel::AssistE => "assist_e",
         ChatChannel::Yell => "yell",
         ChatChannel::Unity => "unity",
         ChatChannel::System => "sys",
