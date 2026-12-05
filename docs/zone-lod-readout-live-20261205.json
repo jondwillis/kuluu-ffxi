@@ -1,0 +1,67 @@
+{
+ "bead": "kuluu-next-dwfc.8.10",
+ "session": "survey-67d9-p1",
+ "date": "2026-12-05",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "identity": "main, target/debug/kuluu (Dec 4 16:28), run-client.py default profile, xi-trial, char Shadenative (charid 8)",
+ "site": "zone 100 placement _ron_w10_m at bevy translation [158.51,59.55,-169.95]; thresholds near 30 mid 50 far 160",
+ "note": "query with no placement filter; names are space padded to 16 bytes, so an exact 'placement' filter with the bare name returns no rows",
+ "gm_steps_4yalm": [
+  {
+   "player_d": 62,
+   "level": "low",
+   "eye_distance": 62.19
+  },
+  {
+   "player_d": 54,
+   "level": "low",
+   "eye_distance": 54.24
+  },
+  {
+   "player_d": 50,
+   "level": "low",
+   "eye_distance": 50.24
+  },
+  {
+   "player_d": 48,
+   "level": "medium",
+   "eye_distance": 48.26
+  },
+  {
+   "player_d": 30,
+   "level": "medium",
+   "eye_distance": 30.43
+  },
+  {
+   "player_d": 28,
+   "level": "high",
+   "eye_distance": 28.46
+  },
+  {
+   "player_d": 18,
+   "level": "high",
+   "eye_distance": 18.63
+  }
+ ],
+ "walk_path_to": {
+  "first_sample_per_level": [
+   [
+    0.0,
+    55.23,
+    "low"
+   ],
+   [
+    2.3,
+    48.9,
+    "medium"
+   ],
+   [
+    6.1,
+    29.76,
+    "high"
+   ]
+  ],
+  "samples": 78,
+  "result": "low -> medium at eye 48.9 (sample gap, boundary 50), medium -> high at eye 29.76 (boundary 30)"
+ }
+}

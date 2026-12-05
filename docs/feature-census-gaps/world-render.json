@@ -822,7 +822,7 @@
     "route_w52": "docs/lod-indoor-static-routes-20261202.md section '1. LOD switch sites': isolated placements A zone 100, B zone 101, C zone 238 with start poses (survey-f8a8-w52)"
    },
    "scorecard_rows": [],
-   "needs": "kuluu-next-dwfc.8.10"
+   "blocker_note": "Kuluu zone_lod readout verified live 2026-12-05 (survey-67d9-p1); reference half still needs FFXI_LODLOG readout, then a paired re-trial."
   },
   {
    "family": "world-render",

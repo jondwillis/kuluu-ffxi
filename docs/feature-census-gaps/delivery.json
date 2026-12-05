@@ -262,7 +262,7 @@
     "reachable_on_xi_trial": "yes",
     "staging": "!addtempitem 5431 1 on a leased pair, then open each list."
    },
-   "needs": "kuluu-next-e4n2"
+   "blocker_note": "Reference Recipient text entry works through scripts/reference_text.py (survey-67d9-p1, 2026-12-05); Kuluu leg and the Tmp badge trial remain."
   }
  ]
 }
