@@ -1902,10 +1902,10 @@
    "scenario": "Chocobo raising: naming flow word lists and completion",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.7.8",
-   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-naming-flow (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded); docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-naming-flow (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded); docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json; docs/retrial-ec11-w24-chocobo-naming-wordlist-header-20261205.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (Kuluu main 83e93b71): 3-letter rows now Ace, Air, Aki as the reference and /logout in the list prints You cannot use that command at this time. Still different: header reads Choose a word.() where the reference reads (???); naming completion not re-run."
+   "reason": "Word-list part matched 2026-12-05 (Kuluu main c08715d4 vs stored reference w17): title Choose a word.(???), rows Ace/Air/Aki, /logout refused with You cannot use that command at this time. Row stays different: naming completion is unpaired, and the Hear-the-report menu and chick model still differ."
   },
   {
    "family": "npc",
