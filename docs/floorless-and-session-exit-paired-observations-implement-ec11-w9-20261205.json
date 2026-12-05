@@ -1,0 +1,56 @@
+{
+ "run": "implement-ec11-w9",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-9wsn",
+  "kuluu-next-vtci"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de baseline profile, build/reference-november, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-04 23:45 from main 4a222a42 plus other sessions' uncommitted ffxi-event and kuluu-session edits (cargo reported sources changed during build), --graphics-profile saved",
+  "server": "shared xi-trial, leased pair sv3ref1114 (char 13 Surveythrr) and sv3nat1114 (char 14 Surveythrn)",
+  "fixture_note": "chars 13 and 14 had gmlevel 5; set to 0 offline for the logout trials (GM logout is immediate) and restored to 5 afterwards"
+ },
+ "9wsn_floorless_hold": {
+  "fixture": "!pos -290 102 380 106 in North Gustaberg, same line in both clients",
+  "reference": "height 102 at placement, after 30 s idle, and after one numpad8 1.0 s hold (x -290, y 380 unchanged); frame shows the character floating over sky",
+  "kuluu": "pose height z 39.498 after 30 s idle; after a 1.0 s numpad8 hold pose x -284.67, z 39.70 (walked on the plateau); frame shows the character on a rock plateau",
+  "result": "different. The landed floorless_hold (7c3a7936) did not fire at this placement in the built client. Expected y 102 +-0.1 not met.",
+  "suspect": "ground_seed_resolution reports Floor or Unresolved, not Floorless, here. Check the column hits at (-290,380): a plateau surface at height 39.5 that the 'nearer floor above wins' rule picks, or fresh_placement_geometry_ready false. The unit test places the floor far on the other side of the seed.",
+  "eye_check": "not measured: no reference motion log in this launch; Kuluu camera view_translation y -39.09",
+  "frames": [
+   "artifacts/implement-ec11-w9 ref-floorless_ref.png",
+   "k-floorless_kuluu.png"
+  ],
+  "golden": "docs/trial-goldens/floorless-hold-gustaberg-106.json (reference values)"
+ },
+ "vtci_session_exit": {
+  "fixture": "Southern San d'Oria (230), gmlevel 0, root menu page 2",
+  "log_out_help": {
+   "reference": "Quit FINAL FANTASY XI and return to title screen.",
+   "kuluu": "Log out from FINAL FANTASY XI and PlayOnline.",
+   "result": "different needs-fix"
+  },
+  "shut_down_help": {
+   "reference": "Log out from FINAL FANTASY XI and PlayOnline.",
+   "kuluu": "same",
+   "result": "matched"
+  },
+  "log_out_prompt": "both open 'Log out?' Yes/No at the lower left, default No, prompt help line blank in both",
+  "escape_on_log_out_prompt": "reference: prompt closes, Commands 2/2 stays with Log Out highlighted, help text returns, no chat line. Kuluu identical. matched",
+  "shut_down_prompt_yes": "both open 'Shut down?', Left moves the cursor to Yes, Enter starts the countdown with the root menu still open and Shut Down highlighted; character kneels in Kuluu (reference frame at 27 s shows countdown 20, 15, 10, 5 s); reference process exited about 37 s after Yes, Kuluu about 36 s after Yes. matched",
+  "typed_logout_at_rest": "both print 'Executing logout in N seconds.' and 'Cancel healing to remain logged in.' every 5 s; both returned to lobby or launcher after the countdown. Text equal.",
+  "countdown_colour": "reference lines pale yellow; Kuluu lines white in both /logout and Shut Down Yes. different (yxn4.47)",
+  "not_checked": "engaged /logout, Mog House /logout, whether Kuluu still prints '/logout: requested' (the top of the log had scrolled off), Log Out Yes destination text beyond lobby/launcher",
+  "goldens": [],
+  "frames": [
+   "p2_ref.png",
+   "p2_kuluu.png",
+   "lg2_ref.png",
+   "lg2_kuluu.png",
+   "y_ref_c.png",
+   "y2_kuluu.png"
+  ],
+  "golden_note": "not recorded: the reference exited with the Shut Down Yes trial and the Kuluu menu state has no pair_state path; reference menu names seen were comyn (prompt) and socialme (Commands) via control state"
+ }
+}

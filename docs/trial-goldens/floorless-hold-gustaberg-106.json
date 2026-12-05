@@ -1,0 +1,20 @@
+{
+ "name": "floorless-hold-gustaberg-106",
+ "specs": [
+  "player.position.z",
+  "player.position.x",
+  "player.position.y",
+  "zone.id"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "",
+ "recorded_at": 1796457307,
+ "ref": {
+  "player.position.z": 102,
+  "player.position.x": -290,
+  "player.position.y": 380,
+  "zone.id": 106
+ },
+ "ref_missing": []
+}

@@ -93,3 +93,10 @@ Poses: wta4 ledge, zone 102, `!pos 379.45 51.86 294.24 102`, rot 139 (emitter ab
 
 - The Kuluu fix for the kill flag is not landed (`kuluu-next-dwfc.5.5` is the ready implementation); K records the difference, not a fix.
 - L acceptance 1 to 3 (theta formula, unit tests, one shipped generator) are static or code work, not a trial.
+
+## Poses run by survey-131d-w13 (2026-12-05, local slot 1)
+
+- Kazham br00: both characters at `!pos -5.75 -17.87 -72.6 250`, camera `--pitch -0.344 --look-rot 53 --distance 4` (eye 32.9). It frames the window in both clients. `!pos` takes no rot argument; set rot in the database before login. `!addtime` is an absolute offset from natural time: 2367 gave dusk 18:32, not 23:45.
+- La Theine wta4: `!pos 372.26 52.62 296.39 102`, `--pitch -0.05 --look-rot 113`, reference standoff read 3.0, Kuluu `--distance 3`. Puff-flower fluff shows in both. `!addtime 1428` with `!setweather 0` gave 13:57; Kuluu still showed Rain.
+- `camera_view.py reference` pitch loop diverged on this reference (positive dy lowers pitch). Use raw `drag` with readback from the motion log until fixed.
+- Record: docs/effects-particle-paired-observations-survey-131d-w13-20261205.json.

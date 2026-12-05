@@ -2237,9 +2237,9 @@
    "scenario": "North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space",
    "status": "different",
    "bead": "kuluu-next-9wsn",
-   "evidence": "docs/residual-routes-paired-w82-20261203.json pose U1 (survey-f8a8-w82); artifacts/survey-f8a8/w82 (git-ignored); docs/floorless-hold-paired-observations-survey-5ef9-w50-20261203.json (survey-5ef9-w50); artifacts/survey-5ef9-w50 (git-ignored)",
+   "evidence": "docs/residual-routes-paired-w82-20261203.json pose U1 (survey-f8a8-w82); artifacts/survey-f8a8/w82 (git-ignored); docs/floorless-hold-paired-observations-survey-5ef9-w50-20261203.json (survey-5ef9-w50); artifacts/survey-5ef9-w50 (git-ignored); docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json 9wsn_floorless_hold",
    "reason_class": "needs-fix",
-   "reason": "At !pos -290 102 380 106 the reference holds y 102.0 over empty space while Kuluu drops the character to y 39.5 on the plateau below; the eyes differ by 62 yalm. Survey-5ef9-w50: the reference holds 102.0 through 30 s idle and ignores walk holds of 0.5 s and 2 s (no fall, no translation); Kuluu falls under 1 s and walks on the plateau (x +2.5 and +10). The server rows show 102.0 and 40.09.",
+   "reason": "At !pos -290 102 380 106 the reference holds y 102.0 over empty space while Kuluu drops the character to y 39.5 on the plateau below; the eyes differ by 62 yalm. Survey-5ef9-w50: the reference holds 102.0 through 30 s idle and ignores walk holds of 0.5 s and 2 s (no fall, no translation); Kuluu falls under 1 s and walks on the plateau (x +2.5 and +10). The server rows show 102.0 and 40.09. implement-ec11-w9 2026-12-05 on main 4a222a42 (floorless_hold 7c3a7936 built in): reference still holds 102 through 30 s idle and a 1.0 s walk; Kuluu still falls to 39.50 and walks (x +5.3, z 39.70). The hold did not fire at this placement.",
    "identity": "november"
   },
   {
@@ -2919,11 +2919,11 @@
    "family": "world-render",
    "scenario": "Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
    "status": "different",
-   "bead": "kuluu-next-fk50.101",
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
+   "bead": "kuluu-next-fk50.94",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w14.json; frames build/survey-131d-w14/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at 017d14c7, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w14 2026-12-05",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Both clients hide the disc behind the character body and clip it at the hill ridge, and both cut the rays at the ridge. At 17:30 the reference keeps a brighter disc on the ridge while Kuluu's disc is almost fully under it. The cameras differ (reference pitch 0.019, Kuluu 0.0), so the strength gap is not isolated. Needs a pair at identical pitch and the 25/50/100 percent occluder fractions before it can be called needs-fix or matched. Question: none for the user yet; this is missing evidence."
+   "reason_class": "needs-fix",
+   "reason": "Paired at identical pitch (reference 0.018, Kuluu 0.019, same look direction, HUD clocks equal): disc position matches and both clients lose the disc at the hill ridge about 17:30. After that the reference keeps a warm glow and pier-lamp starbursts at the ridge until 17:58 while Kuluu shows none, the same gap as the sun-side glow row. Occluder fractions 25/50/100 percent not isolated."
   },
   {
    "family": "world-render",
@@ -2933,6 +2933,16 @@
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
    "identity": "november",
    "reason": "Horizon glow at the same position at sunrise (about 65 percent from the left at 06:07) and no disc above the sea line in either client; sun left of the frame at 17:44 gives no flare in either; at 03:46 nothing sun-related draws in either (Kuluu frame shows the moon because its camera is level). The sea-horizon gate with the disc half above the line and the disc above the frame were not reached."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
+   "status": "different",
+   "bead": "kuluu-next-67jg",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w14.json; frames build/survey-131d-w14/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at 017d14c7, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w14 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the rays for about the first capture, loses them by about 6 s and leaves a soft disc glow past 20 s. Kuluu loses rays and disc within about 3 s and leaves a faint blob. Kuluu fades faster and to a dimmer end level."
   }
  ]
 }

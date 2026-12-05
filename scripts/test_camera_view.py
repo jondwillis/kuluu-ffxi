@@ -8,8 +8,8 @@ import camera_view as cv
 class FakeReference:
     """Control port with a toy camera: arrows turn the yaw, pointer motion moves the pitch."""
 
-    def __init__(self, logfile=None, arrow_sign=1, pitch_gain=cv.PITCH_RAD_PER_PX):
-        self.pitch_gain = pitch_gain
+    def __init__(self, logfile=None, arrow_sign=1, pitch_gain=cv.PITCH_RAD_PER_PX, nonlinear=0.0):
+        self.pitch_gain, self.nonlinear = pitch_gain, nonlinear
         self.yaw, self.pitch = 0.0, cv.RESET_PITCH
         self.held, self.drag, self.seen, self.logfile = None, False, [], logfile
         self.sign = arrow_sign
@@ -45,7 +45,7 @@ class FakeReference:
             else:
                 dy = float(re.search(r"return \{ ok = motion\(([^,]+), ([^)]+)\)", code).group(2))
                 if self.drag:
-                    self.pitch = max(-1.05, min(1.05, self.pitch + dy * self.pitch_gain))
+                    self.pitch = max(-1.05, min(1.05, self.pitch + dy * self.pitch_gain * (1 + self.nonlinear * abs(self.pitch))))
             self.log()
             return {"ok": True}
         self.log()
@@ -115,6 +115,35 @@ class CameraView(unittest.TestCase):
                 fake.log()
                 rep = cv.set_reference(cv.Reference(fake.port), target, 0, motionlog=log, sleep=lambda s: None, start_rot=0)
                 self.assertAlmostEqual(fake.pitch, target, delta=cv.PITCH_TOL, msg=rep)
+
+    def test_closed_loop_probes_the_drag_sign_and_nonlinear_gain(self):
+        for gain, nonlinear, target in ((0.0097, 0.0, 0.0), (-0.0097, 0.0, 0.0), (-0.0055, 0.8, -0.8),
+                                        (-0.011, 0.5, 0.4), (0.0092, 0.6, -0.9), (0.0055, 0.9, 0.2)):
+            with tempfile.TemporaryDirectory() as d:
+                log = str(Path(d) / "m.log")
+                fake = FakeReference(log, pitch_gain=gain, nonlinear=nonlinear)
+                fake.log()
+                rep = cv.set_reference(cv.Reference(fake.port), target, 0, motionlog=log, sleep=lambda s: None, start_rot=0)
+                self.assertAlmostEqual(fake.pitch, target, delta=cv.PITCH_TOL, msg=(gain, nonlinear, rep))
+                self.assertLessEqual(abs(fake.pitch), cv.PITCH_LIMIT + 0.02)
+                self.assertIn("probe_px", rep["passes"][0])
+                self.assertTrue(rep["pitch_within_tolerance"])
+
+    def test_diverging_loop_aborts(self):
+        class Flipper(FakeReference):
+            """Every drag moves the view the opposite way from the one before, so no gain estimate holds."""
+            def handle(self, req):
+                if req["cmd"] == "lua" and "motion(" in req["args"]["code"]:
+                    self.pitch_gain = -self.pitch_gain * 1.3
+                return super().handle(req)
+
+        with tempfile.TemporaryDirectory() as d:
+            log = str(Path(d) / "m.log")
+            fake = Flipper(log, pitch_gain=0.0097)
+            fake.log()
+            with self.assertRaises(cv.CameraError):
+                cv.set_reference(cv.Reference(fake.port), 0.0, 0, motionlog=log, sleep=lambda s: None, start_rot=0)
+        self.assertGreater(fake.pitch, -cv.PITCH_LIMIT - 0.06)
 
     def test_target_beyond_the_limit_is_clamped(self):
         with tempfile.TemporaryDirectory() as d:

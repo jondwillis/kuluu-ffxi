@@ -959,6 +959,56 @@
    "reason": "Reference 5.05 s (n=3), Kuluu 3.80 s (4.06, 3.74, 3.61; n=3). Same as the other races: Kuluu releases on the status 62 time, the reference after the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release after a server-set status 58 (caught) during the fight, Hume M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.20",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json; reference /Users/jon/src/xi-ref-vpad pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 1, Hume M, survey-131d-w9 2026-12-04",
+   "reason": "Reference idle 5.8 s (n=2) after the injected 58. Kuluu sends no Release and idles 26.9-27.3 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release after a server-set status 59 (rod break) during the fight, Hume M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.20",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json; reference /Users/jon/src/xi-ref-vpad pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 1, Hume M, survey-131d-w9 2026-12-04",
+   "reason": "Reference idle 5.0 s (n=2) after the injected 59. Kuluu sends no Release and idles 26.8 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release after a server-set status 60 (line break) during the fight, Hume M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.20",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json; reference /Users/jon/src/xi-ref-vpad pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 1, Hume M, survey-131d-w9 2026-12-04",
+   "reason": "Reference idle 5.0 s (n=2) after the injected 60. Kuluu sends no Release and idles 26.9-27.2 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release after a server-set status 61 (monster) during the fight, Hume M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.20",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json; reference /Users/jon/src/xi-ref-vpad pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 1, Hume M, survey-131d-w9 2026-12-04",
+   "reason": "Reference idle 4.1 s (n=2) after the injected 61. Kuluu sends no Release and idles 26.9-26.95 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release after a server-set status 62 (stop) during the fight, Hume M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.20",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json; reference /Users/jon/src/xi-ref-vpad pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 1, Hume M, survey-131d-w9 2026-12-04",
+   "reason": "Reference idle 3.6-3.9 s (n=3) after the injected 62. Kuluu sends no Release and idles 26.9-27.2 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

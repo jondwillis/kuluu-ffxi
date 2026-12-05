@@ -3244,7 +3244,7 @@ class SurveyR2Fixtures(unittest.TestCase):
 
 
 class FishingMonsterDbFixture(unittest.TestCase):
-    """Selbina fishing_mob staging recipe (kuluu-next-de0d)."""
+    """West Ronfaure fishing_mob staging recipe (kuluu-next-de0d, survey-131d-r15)."""
 
     ID = 'fishing-monster-db-selbina-248'
 
@@ -3253,30 +3253,26 @@ class FishingMonsterDbFixture(unittest.TestCase):
 
     def test_fixture_is_a_labelled_gm_command_in_the_fishing_bundle(self):
         item = self.item()
-        self.assertEqual((item['kind'], item['zone']['id'], item['owner_bead']), ('gm-command', 248, 'kuluu-next-f6s0.29.19'))
+        self.assertEqual((item['kind'], item['zone']['id'], item['owner_bead']), ('gm-command', 100, 'kuluu-next-f6s0.29.19'))
         self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
         census = {g['scenario'] for g in census_gaps_store.load(root=ROOT)['gaps']}
         for scenario in item['census_gaps']:
             self.assertIn(scenario, census)
 
-    def test_inserts_share_one_mob_id_inside_the_selbina_range(self):
+    def test_recipe_updates_a_stock_fished_row_inside_the_zone_range(self):
         commands = self.item()['commands']
-        inserts = [c for c in commands if '"INSERT INTO' in c]
-        self.assertEqual([c.split('INSERT INTO ')[1].split(' ')[0] for c in inserts],
-                         ['mob_groups', 'mob_spawn_points', 'fishing_mob'])
-        zone_first = 17793024
-        self.assertTrue(zone_first <= 17797000 <= zone_first + 4095)
-        for statement in inserts[1:]:
-            self.assertIn('17797000', statement)
-        self.assertIn('9248', inserts[0])
-        self.assertIn('9248', inserts[1])
+        self.assertFalse([c for c in commands if '"INSERT INTO' in c])
+        updates = [c for c in commands if '"UPDATE fishing_mob' in c]
+        self.assertEqual(len(updates), 2)
+        zone_first = 16777216 + 100 * 4096
+        self.assertTrue(zone_first <= 17186819 <= zone_first + 1023)
+        for statement in updates:
+            self.assertIn('mobid=17186819', statement)
 
-    def test_recipe_restarts_the_map_and_reverts_every_insert(self):
+    def test_recipe_restarts_the_map_and_reverts_the_update(self):
         text = ' '.join(self.item()['commands'])
         self.assertIn('restart map', text)
-        for table in ('fishing_mob', 'mob_spawn_points', 'mob_groups'):
-            self.assertIn(table, text.split('revert', 1)[1] + text.split('DELETE FROM ', 1)[1])
-        self.assertIn('DELETE FROM fishing_mob WHERE mobid=17797000', text)
+        self.assertIn('UPDATE fishing_mob SET rarity=1000, areaid=0 WHERE mobid=17186819', text)
 
     def test_commands_never_touch_the_shared_trial_database(self):
         for command in self.item()['commands']:
