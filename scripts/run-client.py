@@ -16,7 +16,7 @@ from launch_focus import keep_user_focus
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard'):
     """Isolate UI verification settings without changing the player's files."""
     if profile == 'saved':
         return None
@@ -52,6 +52,11 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30):
         'depth_of_field': False, 'neural_uplift': False,
         'enhanced_actor_arrival': False, 'render_scale': 1.0, 'ui_scale': ui_scale,
     }
+    keybinds = config / 'keybinds.json'
+    # Without this file the client loads the Compact 2 first-run layout, so numpad keys do nothing.
+    if keyboard and not keybinds.exists():
+        keybinds.write_text(json.dumps({'preset': keyboard}) + '\n')
+        keybinds.chmod(0o600)
     graphics = config / 'graphics.json'
     graphics.write_text(json.dumps(settings, indent=2) + '\n')
     graphics.chmod(0o600)
@@ -87,6 +92,7 @@ def main():
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
     parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
+    parser.add_argument('--keyboard', default='Standard', help="Keyboard preset seeded into a fresh minimal-ui settings directory (default Standard, the Full layout); 'none' seeds nothing, so the client keeps its first-run layout. The saved profile never gets a seeded file.")
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     parser.add_argument('--server-ports', default='58431,58430,58001,58002', help='Loopback auth,data,view,search ports (default: the shared trial relay). The synthetic provider uses 59431,59430,59001,59002.')
     parser.add_argument('--fps-cap', type=int, default=int(os.environ.get('KULUU_VERIFICATION_FPS', '30')), help='Frame cap for the minimal-ui profile, 10 to 120 (default 30, or KULUU_VERIFICATION_FPS). Lower it for checks that do not depend on timing, motion, or frame pacing. Unfocused windows update at most 60 times a second.')
@@ -133,7 +139,7 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard)
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).

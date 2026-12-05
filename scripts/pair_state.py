@@ -5,6 +5,12 @@ Both sides map into one schema, so one path reads the same on each:
   entities  [{"id", "name", "model", "pos": {"x","y","z"}, "anim", "anim_set"}]  nearest first on the reference
   chat      [{"mode", "text"}]                                      oldest first, last CHAT_LINES lines
   config    {"option name": value}                                  selected option values
+  menu_stack {"depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
+  cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
+
+The reference control port `state` has one menu field, the open menu's name. It has no menu stack,
+cursor row or row label, so the reference menu_stack holds at most that one level with row, label
+and length None. Row readback is Kuluu only until the control port gains a cursor field.
 
 The reference adapter names game fields (Race, Look.Head, Animations) only through the control
 port `lua` command. No guest address appears here. Kuluu comes from three key-drive queries,
@@ -15,7 +21,7 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
-SECTIONS = ("entities", "chat", "config")
+SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -107,6 +113,30 @@ def ref_entities(call):
 def ref_chat(call, limit=CHAT_LINES):
     reply = call("chat_log", {"since": 0, "limit": limit}) or {}
     return [{"mode": line.get("mode"), "text": line.get("text")} for line in reply.get("lines", [])]
+
+
+def _level(title, row=None, label=None, length=None):
+    return {"title": title, "row": row, "label": label, "length": length}
+
+
+def menu_stack_of(levels):
+    """The normalised menu_stack section for a list of levels, bottom to top."""
+    return {"depth": len(levels), "levels": levels, "top": levels[-1] if levels else None}
+
+
+def cursor_of(stack):
+    top = stack["top"] or _level(None)
+    return {"title": top["title"], "row": top["row"], "label": top["label"]}
+
+
+def ref_menu_stack(call):
+    """The reference menu as one level named by the control `state` menu field; no row is exposed."""
+    name = (call("state", {}) or {}).get("menu")
+    return menu_stack_of([_level(name)] if name else [])
+
+
+def ref_cursor(call):
+    return cursor_of(ref_menu_stack(call))
 
 
 # Reference raw option value to Kuluu config value. Kuluu key: (option id, converter).
@@ -229,7 +259,8 @@ def ref_config(call, pin=None):
     return config_from_raw(raw)
 
 
-REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config}
+REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
+               "menu_stack": ref_menu_stack, "cursor": ref_cursor}
 
 
 # --- Kuluu adapter --------------------------------------------------------------------------------
@@ -263,7 +294,24 @@ def kuluu_config(query):
     return dict(reply.get("options") or {})
 
 
-KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config}
+def kuluu_menu_stack(query):
+    """The key-drive menu_stack reply. `no_menu` is an empty stack; any other non-ok status is unavailable."""
+    reply = query("menu_stack")
+    status = reply.get("status", "ok")
+    if status == "no_menu":
+        return menu_stack_of([])
+    if status != "ok":
+        raise SceneUnavailable(f"Kuluu menu_stack query status {status!r}")
+    return menu_stack_of([_level(lv.get("title"), lv.get("cursor"), lv.get("label"), lv.get("length"))
+                          for lv in reply.get("levels", [])])
+
+
+def kuluu_cursor(query):
+    return cursor_of(kuluu_menu_stack(query))
+
+
+KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
+                 "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor}
 
 
 def read_sections(readers, transport, sections):

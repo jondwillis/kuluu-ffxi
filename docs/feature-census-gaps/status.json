@@ -434,20 +434,22 @@
    "owner_bead": "kuluu-next-ucg3.19.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: repeated survey-131d-w5 2026-12-04 (jitter, c2s loss 0.5, both blackholes, local slot 1; reference 100% in jitter and a 70% floor in blackholes, Kuluu 34 to 92% in jitter and 0% in blackholes; rows still needs-fix); open: zone-line walk reset. Evidence docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json | Earlier: partial: jitter, upstream loss and blackholes paired; folded residual 'Network indicator: percentage reset on a zone-line walk' back into this gap (survey-0a90 2026-12-04, census depth/blocker rule): open: split survey-5ef9-w60 2026-12-03; optional zone-line step not run in the w54 hold | Earlier: scored survey-5ef9-w60 2026-12-03: jitter, upstream loss and both blackholes paired; reason class decided needs-fix: the reference gives one 3 s-sampled percentage from last-fresh-packet age, so a send-side health that falls to 0 while the link is idle is not a remaster; Kuluu percentage model is kuluu-next-ucg3.19.2; zone-line reset split out | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "state": "scored survey-67d9-p15 2026-12-05: zone-line walk paired for the reference (40% after a 40 s s2c blackhole, then 94, 100 on the new map connection); Kuluu crossed to a new zone under 0.4 loss with no reset to 100 (75%, S 0 R 0, then falling), row different needs-fix ucg3.19.1; open: Kuluu walked-line step (walk stalled at the gate arch, unverified) and the 90 s blackhole disconnect time and message 0xfa1 (never run). Evidence docs/network-zone-change-paired-observations-survey-67d9-p15-20261205.json",
    "reason": "Run the remaining ucg3.19.3 schedule (jitter, c2s loss, blackholes, disconnect timeout, zone change) and read the percentage on both clients.",
    "residual_of": "status: Network indicator: percentage under controlled packet loss and added delay",
    "scorecard_rows": [
     "status: Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
-    "status: Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)"
+    "status: Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)",
+    "status: Network indicator: percentage reset on a zone change after impairment (reference after a 40 s downstream blackhole, Kuluu under 40% downstream loss; local lock slot, synthetic provider)"
    ],
    "bundle": "kuluu-next-ak76",
-   "blocker_note": "the zone-line step is optional and unrun, not blocked",
+   "blocker_note": "Reset-to-100 on a new map connection is the ucg3.19.1 defect; the walked-line and disconnect re-trials run after it and the .19.2 percentage model land.",
    "triage": {
     "fixture_group": "network-private-proxy",
     "provider": "lock-server",
     "staging": "local server with scripts/fault_proxy.py; walk a zone line under a degraded link"
-   }
+   },
+   "needs": "kuluu-next-ucg3.19.1"
   },
   {
    "family": "status",

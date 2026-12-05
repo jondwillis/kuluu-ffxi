@@ -1340,6 +1340,56 @@ class EventOverlayGapFixtures(unittest.TestCase):
         self.assertEqual(self.run_command('on', zone=231), ["Go to Southern San d'Oria (230) first."])
         self.assertEqual('|'.join(self.run_command('bogus')), '!synvalentione [on|dyn|off]')
 
+    def test_synaggro_command_is_registered_lock_only_and_within_gm_line_limit(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'synaggro-mob-231')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertTrue(item['lock_server_only'])
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/synaggro.lua')
+        self.assertTrue((provider.PROVIDER / item['overlay']['file']).is_file())
+        self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+        self.assertIn('9231', item['sql'])
+        for command in item['commands'] + item['trial_commands']:
+            for part in command.split('!')[1:]:
+                gm = '!' + part.split('   #')[0].split(' then')[0].split(',')[0].split(' (')[0].strip()
+                self.assertLessEqual(len(gm.encode()), 130, gm)
+
+    def run_synaggro(self, mode, zone=231, insert_nil=False):
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures/synaggro-mob-231/synaggro.lua'
+        mock_lua = (
+            "local out={} xi={objType={MOB=0}} "
+            "local function mk() local m={} "
+            "for _,n in ipairs({'setSpawn','setDropID','spawn'}) do m[n]=function() out[#out+1]=n end end "
+            "m.setAggressive=function(_,v) out[#out+1]='aggro '..tostring(v) end "
+            "m.addEnmity=function(_,p,a,b) out[#out+1]='enmity '..a..' '..b end "
+            "m.getID=function() return 900002 end return m end "
+            "function DespawnMob(id) out[#out+1]='despawn '..id end "
+            "local zone={insertDynamicEntity=function(_,t) "
+            "out[#out+1]='insert '..t.groupId..' '..t.groupZoneId..' '..t.name return "
+            + ("nil" if insert_nil else "mk()") + " end} "
+            "local player={getZoneID=function() return " + str(zone) + " end,getZone=function() return zone end,"
+            "getRotPos=function() return 0 end,getXPos=function() return 1 end,getYPos=function() return 2 end,"
+            "getZPos=function() return 3 end,printToPlayer=function(_,m) out[#out+1]=m end} "
+            f"local c=dofile('{script}') "
+            "for _,m in ipairs({" + ','.join(json.dumps(m) for m in mode) + "}) do c.onTrigger(player,m) end "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_synaggro_command_holds_releases_and_despawns(self):
+        out = self.run_synaggro(['hold', 'release', 'off'])
+        self.assertIn('insert 9231 231 Goblin_Thug', out)
+        self.assertIn('aggro false', out)
+        self.assertIn('aggro true', out)
+        self.assertIn('enmity 1 1', out)
+        self.assertIn('despawn 900002', out)
+        self.assertEqual(out[-1], 'Despawned 1 mobs.')
+        self.assertIn('Go to Southern or Northern San d\'Oria (230, 231) first.', self.run_synaggro(['hold'], zone=234)[0])
+        self.assertTrue(any('returned nil' in line for line in self.run_synaggro(['hold'], insert_nil=True)))
+        self.assertEqual('|'.join(self.run_synaggro(['bogus'])), '!synaggro [hold|release|off]')
+
 
 class LockBundleStagingRoutes(unittest.TestCase):
     """Staging routes for the four gaps the mixed run sheet called not producible (survey-f8a8-w83)."""

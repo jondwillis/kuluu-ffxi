@@ -154,3 +154,36 @@ pub(super) fn lock_on_json(lock_on: Option<&kuluu_render::lock_on::LockOn>) -> s
         "target_id": lock_on.and_then(|lock| lock.target_id),
     })
 }
+
+/// The `world_input` reply with the camera, pose override, lock-on and rumble count merged in.
+pub(super) fn full_reading(
+    (scene, target, mode): (
+        Option<&kuluu_render::SceneState>,
+        Option<&kuluu_render::Target>,
+        Option<&kuluu_render::InputMode>,
+    ),
+    phase: Option<&AppPhase>,
+    view: Option<(
+        &bevy::transform::components::Transform,
+        Option<&kuluu_render::ChaseCamera>,
+    )>,
+    controls: &super::HostControlRequests,
+) -> serde_json::Value {
+    let camera = view.map(|(view, chase)| CameraReading {
+        chase_yaw: chase.map(|c| c.yaw),
+        chase_pitch: chase.map(|c| c.pitch),
+        chase_distance: chase.map(|c| c.distance),
+        rotation: view.rotation,
+        translation: view.translation,
+    });
+    let mut reading = world_input_response(scene, target, mode, phase, camera);
+    if let Some(camera) = reading["camera"].as_object_mut() {
+        camera.insert(
+            "pose_override".into(),
+            super::camera_pose::pose_json(controls.pose.as_deref()),
+        );
+    }
+    reading["lock_on"] = lock_on_json(controls.lock_on.as_deref());
+    reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
+    reading
+}

@@ -54,6 +54,21 @@ class ClientProfileTests(unittest.TestCase):
             manifest = json.loads((runtime / 'verification-profile.json').read_text())
             self.assertEqual(json.loads(Path(manifest['graphics']).read_text())['fps_cap'], 15)
 
+    def test_ui_profile_seeds_standard_keybinds_unless_opted_out(self):
+        prepare = LAUNCHER['prepare_graphics_profile']
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict(prepare.__globals__, {'ROOT': Path(temp)}):
+                env = {}
+                runtime = prepare(env, 'minimal-ui')
+                found = list(runtime.rglob('keybinds.json'))
+                self.assertEqual(len(found), 1)
+                self.assertEqual(json.loads(found[0].read_text()), {'preset': 'Standard'})
+                self.assertEqual(found[0].parent, next(runtime.rglob('graphics.json')).parent)
+                runtime = prepare({}, 'minimal-ui', keyboard='Compact 1')
+                self.assertEqual(json.loads(next(runtime.rglob('keybinds.json')).read_text()), {'preset': 'Compact 1'})
+                runtime = prepare({}, 'minimal-ui', keyboard=None)
+                self.assertEqual(list(runtime.rglob('keybinds.json')), [])
+
     def test_saved_profile_does_not_change_environment_or_create_settings(self):
         prepare = LAUNCHER['prepare_graphics_profile']
         with tempfile.TemporaryDirectory() as temp:
