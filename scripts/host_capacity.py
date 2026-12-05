@@ -385,14 +385,16 @@ def cpu_rule(state):
     return "load" if state.get("idle_cores") is None else "idle"
 
 
-def cpu_shortfall(state, cost):
-    """Why `cost` more cores do not fit now."""
+def cpu_shortfall(state, cost, actor=""):
+    """Why `cost` more cores do not fit now for `actor`, including cores reserved for other actors."""
     pending = state.get("pending_load", 0.0)
+    held = reserved_for(state, actor)[0]
     if state.get("idle_cores") is None:
         return (f"no CPU counters, and load {state['load1']} plus {pending + cost:.2f} for this and recent launches "
+                f"plus {held:.2f} cores reserved for other actors "
                 f"exceeds {state['load_limit'] * state['cpus']:g} ({state['load_limit']:g} per CPU on {state['cpus']} CPUs)")
     return (f"only {state['idle_cores']:g} cores are idle, less than {pending + cost:.2f} for this and recent launches "
-            f"plus the {state.get('idle_reserve', 0.0):g}-core reserve")
+            f"plus {held:.2f} cores reserved for other actors and the {state.get('idle_reserve', 0.0):g}-core reserve")
 
 
 def finishes_pair(state, kind, actor):
@@ -419,7 +421,7 @@ def decision(state, kind, actor=""):
     elif finishes_pair(state, kind, actor):
         rule = "pair"
     else:
-        return cpu_shortfall(state, cost["cpu"]), None
+        return cpu_shortfall(state, cost["cpu"], actor), None
     memory = state["available_mb"]
     if memory is not None:
         memory -= reserved_for(state, actor)[1]
@@ -441,7 +443,7 @@ def build_refusal(state, actor=""):
     """
     if BUILD_CPU <= cpu_room(state, actor) + 1e-9:
         return None
-    return f"less than {BUILD_CPU:g} core of room: {cpu_shortfall(state, 0.0)}"
+    return f"less than {BUILD_CPU:g} core of room: {cpu_shortfall(state, 0.0, actor)}"
 
 
 def log_admission(directory, record, state, rule):
@@ -581,7 +583,7 @@ def reserve(actor, kinds, ttl_s, *, directory=None, stream=sys.stderr):
         memory = sum(COST[kind]["memory_mb"] for kind in wanted)
         reason = None
         if cpu > cpu_room(state, actor) + 1e-9:
-            reason = cpu_shortfall(state, cpu)
+            reason = cpu_shortfall(state, cpu, actor)
         elif state["available_mb"] is not None and \
                 state["available_mb"] - reserved_for(state, actor)[1] - memory < state["reserve_mb"]:
             reason = f"available memory {state['available_mb']} MB cannot hold {memory} MB more above the reserve"
