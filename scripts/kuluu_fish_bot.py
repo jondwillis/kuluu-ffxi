@@ -8,6 +8,9 @@ It stops when the status leaves the fight (57) for a result status or 0. It neve
   kuluu_fish_bot.py --agent /tmp/x.sock --key-drive 54317 [--left numpad4] [--right numpad6]
   kuluu_fish_bot.py --replay events.jsonl     # print the keys it would send
 
+Keys: numpad4/numpad6 are the Compact 2 preset. Under the Standard preset pass --left left --right right
+(checked live 2026-12-05: numpad keys did nothing under Standard). Cast with the agent command {"cmd":"fish"}.
+
 Statuses: 56 cast, 57 fight. Any other value after a fight is the result.
 """
 import argparse

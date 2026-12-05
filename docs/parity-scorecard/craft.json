@@ -1009,6 +1009,36 @@
    "reason": "Reference idle 3.6-3.9 s (n=3) after the injected 62. Kuluu sends no Release and idles 26.9-27.2 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a natural caught fish (status 58), Hume M",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w18.json; Kuluu natural fights via the fish bot, reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json (pin 4cb22de baseline, game 30261102_0), Kuluu target/debug/kuluu sha256 504a7ded, local slot 0, Hume M, survey-131d-w18 2026-12-05",
+   "reason": "Reference 5.1-6.2 s (n=13), Kuluu 3.66 and 3.57 s (n=2). Kuluu releases on the status 62 constant; the reference follows the result motion. needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a natural monster result (status 61), Hume M",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w18.json; Kuluu natural fights via the fish bot, reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json (pin 4cb22de baseline, game 30261102_0), Kuluu target/debug/kuluu sha256 504a7ded, local slot 0, Hume M, survey-131d-w18 2026-12-05",
+   "reason": "Reference 3.63 and 3.52 s (n=2), Kuluu 2.84 s (n=1), 0.7 s shorter. Natural monster through the fishing_mob route. Re-sample Kuluu after the dwfc.2.5 table lands. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a natural line break (status 60), Hume M",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w18.json; Kuluu natural fights via the fish bot, reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json (pin 4cb22de baseline, game 30261102_0), Kuluu target/debug/kuluu sha256 504a7ded, local slot 0, Hume M, survey-131d-w18 2026-12-05",
+   "reason": "Reference 4.52 and 5.06 s (n=2), Kuluu 3.64 and 3.52 s (n=2). Same as the other races. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
