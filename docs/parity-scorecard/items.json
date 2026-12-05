@@ -3,21 +3,19 @@
   {
    "family": "items",
    "scenario": "Equipment view: ammo stack count on the Ammo slot (96 then 95)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.9",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-gun-equip.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the icon without a count.",
+   "evidence": "docs/equipment-stack-counts-retrial-20261205.md",
+   "reason": "2026-12-05 paired trial (implement-ec11-w29): reference and Kuluu 91cc23eb both show 96 then 95 on the Ammo slot and 98, 96, 9 before the stackable list rows.",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Equipment item list: stack counts before stackable rows",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.9",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-gun-equip.png",
-   "reason_class": "needs-fix",
-   "reason": "No counts in Kuluu.",
+   "evidence": "docs/equipment-stack-counts-retrial-20261205.md",
+   "reason": "2026-12-05 paired trial (implement-ec11-w29): reference and Kuluu 91cc23eb both show 96 then 95 on the Ammo slot and 98, 96, 9 before the stackable list rows.",
    "identity": "november"
   },
   {
