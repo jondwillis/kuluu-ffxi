@@ -209,7 +209,7 @@ log_rows!(
             "Assistance in Japanese (\"Assist J\")",
             "Sample(J): AssistJ text color",
             &[],
-            [29, 134, 250]
+            [31, 170, 255]
         ),
         (
             "assist_e",
@@ -217,7 +217,7 @@ log_rows!(
             "Assistance in English (\"Assist E\")",
             "Sample(E): AssistE text color",
             &[],
-            [30, 183, 251]
+            [31, 222, 255]
         ),
         (
             "unity",
