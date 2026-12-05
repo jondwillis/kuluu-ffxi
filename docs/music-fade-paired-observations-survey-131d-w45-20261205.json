@@ -1,0 +1,41 @@
+{
+ "title": "Server music volume fade (s2c 0x060) paired observation",
+ "actor": "survey-131d-w45",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "owner_bead": "kuluu-next-zm81",
+ "bug_bead": "kuluu-next-zm81.26",
+ "identity": {
+  "server": "ephemeral local lock slot 0 (ports 57431,57430,57001)",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1 baseline, root /Volumes/Kuluu/src/xi-ref-audio (silent-sound-diagnostics + silent-sound-volume-log patches, run-reference.py --silent-audio, FFXI_SOUND_LOG=1); build/reference-november lacks the sound log patch, so it could not measure audio",
+  "kuluu": "target/debug/kuluu --sound, baseline menu profile, RUST_LOG info",
+  "characters": "xssvref1111 Surveyref / xssvnat1111 Surveynat, both in Bastok Mines (234), track 152 playing, Config music volume default 100 on both (not changed)",
+  "fixtures": [
+   "render music-0x060-fade-60-vol0 --set 4:u16=120 --set 6:u16=32 (fade-120-vol32)",
+   "music-0x060-fade-60-vol0",
+   "music-0x060-fade-0-vol0"
+  ],
+  "script": "pair_drive script build/survey-131d-w45/s8.jsonl (not in git): inject 120/32, wait 10 s, inject 60/0, wait 10 s, !pos 0 0 0 235 zone hop, wait 35 s, inject 0/0",
+  "compare": "pair_drive compare not used (no state path replies for audio); logs compared"
+ },
+ "reference": {
+  "readback": "[sound] volume lines for the music stream buffer, hundredths of dB (-10000 = silence), wall clock ms",
+  "inject1_time120_vol32": "ramp from about -503 to -1819 between +5.95 s and +8.13 s (2.2 s, matches 120/60 s); held at -1819 until the next packet; onset 0.3 s after Kuluu logged the packet",
+  "inject2_time60_vol0": "ramp from -1819 to -10000 between +16.15 s and +17.24 s (1.1 s, matches 60/60 s)",
+  "zone_hop": "new track fades in from -4351 to about -298 on the new zone",
+  "inject3_time0_vol0": "single step to -10000 at +61.54 s, 0.47 s after Kuluu logged the packet (immediate, no ramp)",
+  "conclusion": "+4 is a fade time in 1/60 s, +6 the target volume of the live stream; the first word is not a slot index"
+ },
+ "kuluu": {
+  "log": "0x060 MUSIC_VOLUME packet slot=120 volume=32; slot=60 volume=0; slot=0 volume=0",
+  "behaviour": "+4 is decoded as a slot. Slots 120 and 60 are outside the 8 slots, so the render handler ignores them: no fade, no volume change. The 0/0 packet sets slot 0 (ZoneDay) gain to 0 by code reading (kuluu-render/src/audio.rs MusicVolumeChanged), with no ramp. No Kuluu audio readback exists, so the live gain was not read.",
+  "fade": "none"
+ },
+ "verdict": {
+  "row": "audio: Server music volume fade (s2c 0x060)",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-zm81.26"
+ }
+}

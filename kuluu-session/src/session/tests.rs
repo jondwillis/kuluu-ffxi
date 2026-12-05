@@ -5668,7 +5668,7 @@ fn chat_std_decoder_maps_each_channel() {
         ),
         (k::EMOTION, ChatChannel::Emote),
         (k::NS_PARTY, ChatChannel::Party),
-        (k::LINKSHELL2, ChatChannel::Linkshell),
+        (k::LINKSHELL2, ChatChannel::Linkshell2),
         (200u8, ChatChannel::Other),
     ];
     for (kind, expected) in cases {

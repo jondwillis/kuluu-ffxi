@@ -1,0 +1,40 @@
+{
+ "identity": {
+  "date": "2026-12-05",
+  "worker": "survey-131d-w46",
+  "host": "MacBookPro.lan",
+  "server": "local slot 2 ephemeral lock-server copy; synthetic provider (not LSB-produced behaviour); packet injection",
+  "reference": "build/reference-november (pin 4cb22de1, game 30261102_0), baseline profile, control port 54460",
+  "kuluu": "scripts/run-client.py --menu-profile baseline, 30 FPS, key-drive 54461",
+  "characters": "Surveyref and Surveynat placed in zone 261 by SQL",
+  "evidence_dir": "build/survey-131d-w46/shots (gitignored)"
+ },
+ "scenarios": [
+  {
+   "id": "reive-gauge-rerun",
+   "member_bead": "kuluu-next-f6s0.27.62",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "reference_and_kuluu": "Rerun of w46 (2026-12-02): after !inject synthetic/reive-momentum-row-candidate-0x075.bin in zone 261 the reference draws a 'Reive Momentum' gauge at top left. Kuluu draws nothing.",
+   "scorecard_rows": [
+    "content: Reive Momentum gauge after a 0x075 progress row"
+   ],
+   "frames": "gauge_ref.png, gauge_kuluu.png"
+  },
+  {
+   "id": "reive-gauge-zone-change",
+   "member_bead": "kuluu-next-f6s0.27.62",
+   "result": "reference-only",
+   "reference_and_kuluu": "After !zone 230 the reference gauge is gone (Area line shown). Kuluu has no gauge, so no pair. Confirms the Bead acceptance 'zone change clears it' on the reference side.",
+   "frames": "zoned_ref.png, zoned_kuluu.png"
+  },
+  {
+   "id": "odyssey-amplifier-effect-629",
+   "member_bead": "kuluu-next-f6s0.27.10",
+   "result": "unpaired",
+   "reference_and_kuluu": "!exec player:addStatusEffectEx(629,0,1,0,600) showed no status icon in either client. The binding is not verified to apply the effect, so this is a setup failure, not a result. Amplifier use, line 7259 and Gaol branches stay unrun.",
+   "frames": "amp_ref.png, amp_kuluu.png"
+  }
+ ],
+ "limits": "Odyssey purchase and Gaol branches have no provider. Gauge value variants not run (one fixture only). Kuluu agent chat not read."
+}

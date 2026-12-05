@@ -551,7 +551,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon (p37), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun",
+   "state": "partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon via !addeffect 629 1 3600 (p37; resolves the w46 addStatusEffectEx setup failure), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
