@@ -108,6 +108,37 @@ pub enum LinkedDataKind {
     PointLight,
     /// 0x57 — null particle; nothing to resolve.
     Null,
+    /// 0x23, 0x2C, 0x5A and 0x5C — element classes the reference factory creates but whose draw
+    /// behaviour is not yet specified. [`ElementGeneratorDef`] carries them.
+    Element(ElementClass),
+}
+
+/// The four generator kinds that [`ElementGeneratorDef`] parses
+/// (docs/reference-citation-formats-particle-gen-contracts.json FM-C2; the pinned element
+/// factory creates an element for each).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ElementClass {
+    /// 0x23 — 1 shipped generator (ability file 5024).
+    #[default]
+    Kind23,
+    /// 0x2C — 8 shipped generators, including the Dangruf Wadi geyser `wave`.
+    Kind2C,
+    /// 0x5A — 7 shipped generators (ability files 5036, 5069-5071).
+    Kind5A,
+    /// 0x5C — 7 shipped generators (ROM/0/27.DAT dam0/dam1/cur0/cur1/mis0/mis1). The loader
+    /// resolves no linked resource for it.
+    Kind5C,
+}
+
+impl ElementClass {
+    pub const fn kind_byte(self) -> u8 {
+        match self {
+            Self::Kind23 => 0x23,
+            Self::Kind2C => 0x2C,
+            Self::Kind5A => 0x5A,
+            Self::Kind5C => 0x5C,
+        }
+    }
 }
 
 impl LinkedDataKind {
@@ -139,6 +170,10 @@ impl LinkedDataKind {
             Self::AUDIO => Some(Self::Audio),
             Self::POINT_LIGHT => Some(Self::PointLight),
             Self::NULL_PARTICLE => Some(Self::Null),
+            0x23 => Some(Self::Element(ElementClass::Kind23)),
+            0x2C => Some(Self::Element(ElementClass::Kind2C)),
+            0x5A => Some(Self::Element(ElementClass::Kind5A)),
+            0x5C => Some(Self::Element(ElementClass::Kind5C)),
             _ => None,
         }
     }
@@ -3093,6 +3128,67 @@ impl SoundGeneratorDef {
     }
 }
 
+/// A 0x05 Generator whose setup kind is 0x23, 0x2C, 0x5A or 0x5C. The setup, timing and attach
+/// words parse as for any generator. The element's own draw behaviour is unspecified, so the sim
+/// treats it as an explicit no-draw (residual kuluu-next-dwfc.5.20).
+/// [`ParticleGeneratorDef::parse`] declines the same chunks (mirrors [`SoundGeneratorDef`]).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ElementGeneratorDef {
+    pub class: ElementClass,
+    /// The four-character name in the setup record. Only 0x2C and 0x23 may name a resource; the
+    /// loader resolves nothing for 0x5C.
+    pub linked_id: [u8; 4],
+    pub base_position: [f32; 3],
+    pub frames_per_emission: f32,
+    pub emission_variance: f32,
+    pub auto_run: bool,
+    pub continuous: bool,
+    pub max_life_frames: f32,
+    pub attach_type: AttachType,
+    pub attach_mode: u8,
+    pub attach_eid: u8,
+    pub attach_target_reference: u8,
+    pub attach_position_fit: u8,
+    pub attach_model_fit: u8,
+    pub position_fit_factor: f32,
+    pub model_fit_factor: f32,
+}
+
+impl ElementGeneratorDef {
+    pub fn parse(body: &[u8]) -> Result<Option<Self>> {
+        Self::parse_detailed(body, &mut |_, _, _, _, _| {})
+    }
+
+    pub fn parse_detailed(body: &[u8], sink: GeneratorBlockSink<'_>) -> Result<Option<Self>> {
+        let Some((sections, blocks)) = parse_sections(body)? else {
+            return Ok(None);
+        };
+        let Some(LinkedDataKind::Element(class)) = LinkedDataKind::from_byte(sections.kind_byte)
+        else {
+            return Ok(None);
+        };
+        flush_blocks(sink, &blocks);
+        Ok(Some(Self {
+            class,
+            linked_id: sections.mesh_id,
+            base_position: sections.base_position,
+            frames_per_emission: sections.frames_per_emission,
+            emission_variance: sections.emission_variance,
+            auto_run: sections.auto_run,
+            continuous: sections.continuous,
+            max_life_frames: sections.max_life_frames,
+            attach_type: sections.attach_type,
+            attach_mode: sections.attach_mode,
+            attach_eid: sections.attach_eid,
+            attach_target_reference: sections.attach_target_reference,
+            attach_position_fit: sections.attach_position_fit,
+            attach_model_fit: sections.attach_model_fit,
+            position_fit_factor: sections.position_fit_factor,
+            model_fit_factor: sections.model_fit_factor,
+        }))
+    }
+}
+
 /// A 0x05 Generator whose setup links a 0x22 `Distortion` — a screen-space haze/smear element
 /// rather than a particle. [`ParticleGeneratorDef::parse`] rejects the same chunks, so the two
 /// views never overlap (mirrors [`SoundGeneratorDef`]).
@@ -3637,6 +3733,69 @@ mod tests {
         let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
         assert_eq!(def.tod_scale_tracks, [Some(*b"k002"), None, None]);
         assert_eq!(def.tod_scale_driven, [true, false, false]);
+    }
+
+    // Kinds 0x23, 0x2C, 0x5A and 0x5C parse into `ElementGeneratorDef` and are declined by the
+    // mesh particle parser instead of hard-erroring (kuluu-next-dwfc.5.20).
+    #[test]
+    fn element_kinds_parse_into_typed_records() {
+        for class in [
+            ElementClass::Kind23,
+            ElementClass::Kind2C,
+            ElementClass::Kind5A,
+            ElementClass::Kind5C,
+        ] {
+            let mut setup = setup_with_link(class.kind_byte());
+            setup[4 + 8..4 + 12].copy_from_slice(b"wave");
+            setup[4 + 20..4 + 24].copy_from_slice(&5.5f32.to_le_bytes());
+            let body = build(&setup, 1, 1);
+            let def = ElementGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(def.class, class);
+            assert_eq!(&def.linked_id, b"wave");
+            assert_eq!(def.base_position[1], 5.5);
+            assert!(ParticleGeneratorDef::parse(&body).unwrap().is_none());
+        }
+        let mesh = build(&setup_with_link(LinkedDataKind::STATIC_MESH), 1, 1);
+        assert!(ElementGeneratorDef::parse(&mesh).unwrap().is_none());
+    }
+
+    // Dangruf Wadi (zone 191) carries the 0x2C `wave` geyser generators under ekn1..ekn3; the
+    // parser used to refuse every one of them.
+    #[test]
+    fn real_dat_dangruf_wadi_geyser_generators_parse() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(file_id) = crate::zone_dat::zone_id_to_mzb_file_id(191) else {
+            return;
+        };
+        let Ok(loc) = root.resolve(file_id) else {
+            eprintln!("skipping: zone 191 DAT unresolvable");
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            eprintln!("skipping: zone 191 DAT unreadable");
+            return;
+        };
+        let tree = crate::chunk::walk_tree(&bytes);
+        let mut stack = vec![&tree];
+        let mut found = 0;
+        while let Some(node) = stack.pop() {
+            for child in &node.children {
+                stack.push(child);
+                let c = &child.chunk;
+                if crate::kind::ChunkKind::from_u8(c.kind) != Some(crate::kind::ChunkKind::Generator)
+                {
+                    continue;
+                }
+                if let Some(def) = ElementGeneratorDef::parse(c.data).unwrap() {
+                    if def.class == ElementClass::Kind2C && &def.linked_id == b"wave" {
+                        found += 1;
+                    }
+                }
+            }
+        }
+        assert!(found >= 3, "expected ekn1..ekn3 wave generators, found {found}");
     }
 
     // Real-DAT guard for both of the above: West Ronfaure's fine-weather celestial set is the
