@@ -1,0 +1,149 @@
+{
+ "actor": "survey-131d-w88",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-vxne.14",
+ "related": [
+  "kuluu-next-aazp",
+  "kuluu-next-4q4j",
+  "kuluu-next-01x7"
+ ],
+ "host": "MacBookPro.lan",
+ "label": "shared xi-trial; leased pair jwref1102 (Shadecheck, charid 7, reference, control port 54371, PID 47169) and jwnat1102 (Shadenative, charid 8, Kuluu, key-drive 54672, PID 53961); Bastok Markets",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, run-reference.py default root build/reference-november (XI_REFERENCE_ROOT set for the readback adapters)",
+  "kuluu": "build/survey-131d-w88/kuluu (copy of target/debug/kuluu built from main e44bd642 plus other sessions' dirty ffxi-event and kuluu-session files; cargo provenance: sources changed during the build), sha256 5ca34862e11ba7e378a5f81119cd0e1a2a5128dcfcd4d25492b3b914485c86c5, minimal-ui, fps cap 15, 2560x1440 key-drive frames"
+ },
+ "step1_aazp_acceptance": {
+  "pins": "PINS editor.focus/bars were already recorded by survey-67d9-p69 (f8faaf53): focus = textcol3 window cursor +0x4C, levels = textcol3 handler bytes +0x3C..+0x3E (4 x level). No new probe was needed; the live acceptance was rerun.",
+  "command": "pair_drive.py font-color-set Tell 255 0 0 (then --apply)",
+  "result": "Both editors read back focus B and levels [63,0,0] after the drive; --apply, then reopening Tell gave focus OK and [63,0,0] on both. One earlier call failed with want_focus R, got G because a previous editor was still open with Kuluu grabbed on G; escape and repeat from list row 0 passed (the driver requires both cursors on row 0).",
+  "harness_note": "Reference readback needs XI_REFERENCE_ROOT=build/reference-november on the MacBook, otherwise runtime.json is not found."
+ },
+ "step2_script": {
+  "script": "build/survey-131d-w88/scn.jsonl then tail2.jsonl (not committed); captures under build/survey-131d-w88/cap2 (s1-list, s2-editor-r-max, s3-list-after-apply, s4-default-prompt, s5-after-default-yes, s6-world-after-default)",
+  "steps": "list open at Say, capture, font-color-set Tell 255 0 0 (readback both), capture editor, Escape, font-color-set --apply, capture list, Escape to group list, Down x4 to Default, Enter, capture prompt, Up to Yes, Enter, capture, Escape out, compare menu_stack.depth (matched, 0 and 0), golden docs/trial-goldens/font-colors-menus-closed-after-default.json.",
+  "seen": "Reference and Kuluu show the same structure: sample header in the row colour (turned red at R max on both), R/G/B bars with OK and Cancel, the category list, the Default Yes/No box with the cursor on No on both, Yes resetting.",
+  "chat_compare_not_possible": "A Tell chat-line compare and golden failed: Kuluu key-drive has no chat_log query (kuluu-next-j48h). The /tell colour effect was scored by p69.",
+  "unscored": "In the same captures the reference Chat list draws 11 rows (NPC conversations visible) and Kuluu draws 10 with a scroll bar; not re-measured against the earlier 'ten visible' note, so not scored."
+ },
+ "default_levels": {
+  "method": "Default Yes on both, then each Chat row opened and read back (levels 0..63)",
+  "reference": {
+   "Say": [
+    32,
+    32,
+    32
+   ],
+   "Tell": [
+    40,
+    16,
+    40
+   ],
+   "Party": [
+    8,
+    48,
+    40
+   ],
+   "Linkshell": [
+    20,
+    63,
+    24
+   ],
+   "Linkshell 2": [
+    0,
+    51,
+    0
+   ],
+   "Assist J": [
+    0,
+    20,
+    63
+   ],
+   "Assist E": [
+    0,
+    28,
+    63
+   ],
+   "Unity": [
+    63,
+    43,
+    15
+   ],
+   "Emotes": [
+    24,
+    20,
+    40
+   ],
+   "Message": [
+    40,
+    52,
+    52
+   ],
+   "NPC": [
+    32,
+    32,
+    32
+   ]
+  },
+  "kuluu": {
+   "Say": [
+    32,
+    32,
+    32
+   ],
+   "Tell": [
+    32,
+    21,
+    32
+   ],
+   "Party": [
+    12,
+    32,
+    32
+   ],
+   "Linkshell": [
+    25,
+    32,
+    32
+   ],
+   "Linkshell 2": [
+    3,
+    32,
+    9
+   ],
+   "Assist J": [
+    4,
+    21,
+    32
+   ],
+   "Assist E": [
+    4,
+    28,
+    32
+   ],
+   "Unity": [
+    32,
+    32,
+    17
+   ],
+   "Emotes": [
+    26,
+    22,
+    32
+   ],
+   "Message": [
+    32,
+    32,
+    32
+   ],
+   "NPC": [
+    32,
+    32,
+    32
+   ]
+  },
+  "note": "Reference values equal survey-67d9-p73 on kuluu-next-4q4j. Kuluu values differ from p73's Kuluu readback (Tell 30,13,30 there, 32,21,32 here) because this build is newer; every row except Say and NPC still differs."
+ },
+ "capture_skew_01x7": "pair_drive capture with the default limit failed: reference latency 0.138 s, Kuluu key-drive latency 0.535 s, midpoint skew 0.349 s against max_skew 0.3 (limit derived from reference latency only). With --max-skew 0.8 all 8 captures passed and logged latency, t_mid, skew and max_skew.",
+ "restore": "Default Yes was the last Font Colors action on both clients (reference started at the Default values). Kuluu used an isolated minimal-ui profile. Both clients exited on /shutdown, PIDs 47169 and 53961 confirmed gone."
+}
