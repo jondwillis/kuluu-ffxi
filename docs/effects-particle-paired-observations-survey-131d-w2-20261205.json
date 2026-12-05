@@ -1,0 +1,15 @@
+{
+ "worker": "survey-131d-w2",
+ "date": "2026-12-05",
+ "result": "no row moved; stopped at first setup failure (Kazham window view not framed)",
+ "identity": "reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-04 17:26), saved graphics profile; local lock slot 1 (synthetic provider); pair xssv4ref1114/xssv4nat1114, chars Surveyfour (ref) and Surveyfoun (Kuluu)",
+ "gaps_attempted": ["Kazham R2 window glow at the 40 yalm edge (dwfc.5.5)", "La Theine wata spray capture (dwfc.4.4): not reached"],
+ "setup_findings": [
+  "Local slot accounts carry the xs prefix: credentials need synthetic_provider.py local N creds; the shared-server credential files fail with invalid username or password.",
+  "Kuluu GM lines need FFXI_AGENT_LISTEN at launch; without it pair_drive chat fails for Kuluu (typed ! lines are rejected by slash_line.py).",
+  "A killed Kuluu leaves the character online: relaunch within about 60 s gets lobby select refused 201. A 90 s wait cleared it.",
+  "Kazham with !addtime 2367 gave Vana 23:45 night in both clients. Same-zone !pos -37 -22 -99.5 250 put both characters at height about -13.2 (reference z -13.17, Kuluu -13.25) west of the huts.",
+  "Frame pair a37 (build/survey-131d-w2/a1, git-ignored): both cameras face the cliff rock east of the player (yaw persists from San d'Oria), the two characters overlap in the Kuluu frame, and no window is in view. Looking up at br00..br03 needs reference up-arrow pitch and a Kuluu camera_pose with pitch above the 0.18 chase clamp; not done."
+ ],
+ "next": "Re-run the Kazham pose with heading -x: key left on the reference until yaw faces the hut, Kuluu camera_pose yaw 4.71 pitch above 0.5, characters on different z (-99.5 and -92), eye distance 38 to 42 yalms. Expected visual result is identical (alpha 0 beyond far in both); the kill state is already read from the reference census elements (age -1 remaining 1)."
+}
