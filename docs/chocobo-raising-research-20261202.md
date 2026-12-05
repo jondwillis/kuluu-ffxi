@@ -364,6 +364,57 @@ Remaining unknowns:
 - What the reference shows for the 12-, 13- and 14-letter categories, which have no words. A live capture answers this.
 - The visible result of a formatter failure (item 5).
 
+### 8.2 Chosen name in string slots (`<1c>`)
+
+Static research only. Actor `implement-f6s0.27.7.8`, 2026-12-05. No client launch.
+Pin and binary as in 8.1. Recomp read: `funcs_012.c` (VM `0x9D` and `0xB4` handlers, event start), `funcs_013.c` (formatter).
+Event DAT: zone 230 `ROM/21/39.DAT`, SHA-256 `9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81`.
+
+Guest functions cited (provenance only):
+
+| Address | Role |
+| --- | --- |
+| `0x100ba190` | `0x9D` handler. Jump table `0x100ba858` maps sub 2 to `0x100ba2c4` and sub 4 to `0x100ba435` |
+| `0x100b0b16` | `0xB4` case 4. Writes string slot n in tables `0x10489eb8` and `0x10489468` (stride `0x100`) |
+| `0x100b0ab0` | `0xB4` case 1. Reads table `0x10489468` |
+| `0x100aed00` | Event start. Clears the 64 string-table pointers at `0x1048a9a8` |
+| `0x100a0120`, `0x100a0444` | s2c `0x05D` and `0x033` handlers. Both write both slot tables |
+
+Observable specification:
+
+1. `<1c><n>` in 10699 (header) and 10697 ("`<1c><00> <1c><01>`? Yes!") prints event string slot n. The event writes the slots itself.
+2. `0xB4 04 <ws> <n>` (6 bytes): slot `n` gets work string `ws`, byte 15 forced to NUL. An `n` outside 0..3 writes slot 0.
+   The same slot of the table that `0xB4 01` reads also changes. It also sets VM byte `+0x25a`; that effect is not traced.
+3. `0x9D 02 <code offset u16> <t>` (6 bytes): string table `t` (0..63) points at the executing block's event data plus the offset.
+   Event start clears all 64 table pointers.
+4. `0x9D 04 <t> <ws> <i>` (8 bytes): work string `ws` gets the 16 bytes of entry `i` of table `t`, byte 15 forced to NUL.
+   If table `t` was not registered, nothing is written.
+5. The word strings are not read from `d_msg` 55474 here. Block 226 of the zone 230 event DAT (actor 17719583) holds them.
+   Its tag index 9 (code offset 305) is `9D 02 3801 0080` then END: table 0 = its event data + 312.
+   From offset 312 the block holds 831 entries of 16 bytes. All 831 equal `d_msg` 55474 entries 0-830 (checked on install `30261102_0`).
+
+Event 823 flow (actor 17719570, bytecode offsets in that block):
+
+| Offset | Step | Slot effect |
+| --- | --- | --- |
+| 7902-7934 | Naming opens | Slot 3 = slot 0 (saved). Slot 0 = `???` |
+| 9496-9542 | Name reset path | Slot 0 = `???`, slot 1 = empty |
+| 7993-8012 | First word chosen (subroutine returns the DAT index in Z2) | Call 10403, then slot 0 = the word |
+| 8761 and on | Last word chosen | Call 10403, then slot 1 = the word |
+| 10403 | Word fetch subroutine | `0x2F` and `0x29` (REQSET actor 17719583, tag 9) register table 0. `9D 04 0080 3700 0210`: ws `0x37` = word Z2 |
+| 9361, 9570 | Cancel paths | Slot 0 = slot 3 (restores the saved value) |
+| 9404-9439 | Confirm Yes | Z2, Z3 = the two word indices, `0x40` packs, `0x43` sends to the server |
+
+Expected text (derived from the bytecode, not observed live):
+
+- First-name word list: "Choose a word.(???)". This matches w17.
+- Last-name word list after first word "Ace": "Choose a word.(Ace)".
+- Confirm after "Ace" and "Air": "Ace Air? Yes!".
+
+Kuluu gap: the VM steps `0x9D 02`, `0x9D 04` and `0xB4 04` by width, frames carry no string slots, and `clear_event_chocobo_names` prints empty (the "???" fill is a header-only stand-in).
+The REQSET child must also run in the dialog path, or table 0 stays empty.
+Whether the reference needs actor 17719583 spawned for the REQSET is not traced.
+
 ## 9. Paired trial recipe
 
 Use one leased character per side with the same staging. Do not spend irreversible resources.
