@@ -1,0 +1,12 @@
+{
+ "bead": "kuluu-next-dwfc.8.1",
+ "session": "survey-131d-w35",
+ "date": "2026-12-05",
+ "identity": "main, target/debug/kuluu (Kuluu default profile, xi-trial, char Surveyfivn 18); reference build/reference-november pin 4cb22de1 baseline, char Surveyfivr 17; zone 100 _ron_w10_m thresholds near 30 mid 50",
+ "question": "survey-67d9-p28 saw zone_lod drawn=false at low and medium levels for _ron_w10_m. Is the placement undrawn in Kuluu?",
+ "method": "GM !pos steps along the p28 line (player d 62,54,48,46,38,32,28,22 from the placement), zone_lod query (no placement filter) after each step.",
+ "result": "Each leveled placement has three entities, one per mesh variant, all reporting the same level and eye distance. Exactly one has drawn=true. At eye 48.26 (medium) the _ron_w10_m triple is [false,true,false]; at 62.19 and 54.24 (low) [false,false,true]; at 28.46 and 22.51 (high) [true,false,false]. p28 read a sibling entity. The drawn variant matches the level the reference draws.",
+ "levels_by_eye_distance": {"62.19": "low", "54.24": "low", "48.26": "medium", "46.28": "medium", "38.3": "medium", "32.4": "medium", "28.46": "high", "22.51": "high"},
+ "limits": "Camera look direction after the zone hop was not the line direction, so the paired stills (not kept) did not frame the placement and carry no LOD evidence. Switch distances stay as scored in p28.",
+ "fixture": "Surveyfivr and Surveyfivn returned to !pos 117 -67.35 0.99 zone 234; clients stopped by PID; leases and reservation released"
+}

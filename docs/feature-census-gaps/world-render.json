@@ -826,7 +826,7 @@
    "owner_bead": "kuluu-next-dwfc.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05 (survey-67d9-p28): low/medium switch at 50 paired by reference FFXI_DRAWLOG placement draw counts (38+493 low, 749+332 medium, 881+332 high) and Kuluu zone_lod on the same line; both switch at 50 and 30; matched | Earlier: partial 2026-12-05 (survey-67d9-p5) near switch matched",
+   "state": "scored 2026-12-05 (survey-131d-w35 re-check): switch distances unchanged (matched at 50 and 30); the p28 drawn=false reading was a sibling variant entity, exactly one of three per placement is drawn=true at the paired level (docs/zone-lod-drawn-flag-sibling-entities-survey-131d-w35-20261205.json) | Earlier: scored 2026-12-05 (survey-67d9-p28): low/medium switch at 50 paired by reference FFXI_DRAWLOG placement draw counts (38+493 low, 749+332 medium, 881+332 high) and Kuluu zone_lod on the same line; both switch at 50 and 30; matched | Earlier: partial 2026-12-05 (survey-67d9-p5) near switch matched",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
