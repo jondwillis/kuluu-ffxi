@@ -2080,7 +2080,7 @@
    "owner_bead": "kuluu-next-1yjl.76",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: reference half done in party state (rows 30-35 hide none of readies, uses, status, miss, hit, defeat lines); Kuluu Chat Filters page not driven; per-row target still unisolated",
+   "state": "partial: survey-131d-w1 2026-12-05 (docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-131d-w1.json, synthetic provider): non-party self-target, rows 30-35 ON hide none of modes 20 21 28 29 44 100 102 122 191 in the reference, and Kuluu draws hit, miss and defeat lines with all six ON; party state and per-row line unisolated remain | earlier: reference half done in party state (rows 30-35 hide none); Kuluu page not driven",
    "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
    "scorecard_rows": [],
    "triage": {
