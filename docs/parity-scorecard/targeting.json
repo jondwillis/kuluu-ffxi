@@ -559,6 +559,16 @@
    "reason": "Compact 2 on both, Target Cursor Left bound to U, a second player and an NPC nearby. Reference: the sub-target stays on the other player through U, Left and Right. Kuluu: U does nothing, Left clears the target box, Right moves to A.M.A.N. Liaison (an NPC). So Kuluu's sub-target candidates include NPCs and an empty slot, where the reference kept one player. A bound Target Cursor key had no effect on either client.",
    "reason_class": "needs-fix",
    "decision": "Baseline follows the reference: Cure is a player-only spell, so NPC and empty candidates are a Kuluu defect. Reference cycling order with two valid players still needs a fresh trial, recorded on the Bead."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.72.3.1",
+   "evidence": "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json trial_B_spell_target_prompt; ref pin baseline game 30261102_0, Kuluu repo 83e93b71 exe sha256 504a7ded, local lock server slot 0 MacBookPro (synthetic provider), survey-131d-w23 2026-12-05; loaded host",
+   "identity": "november",
+   "reason": "At the kill the reference closes the Select target of spell prompt and returns to the Magic spell list with the Target box cleared. Kuluu stays in sub_target with the help line and the Funguar Target box on screen for 5 s."
   }
  ]
 }

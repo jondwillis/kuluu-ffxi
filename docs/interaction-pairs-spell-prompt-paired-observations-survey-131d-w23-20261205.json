@@ -1,0 +1,44 @@
+{
+ "title": "Interaction pair: spell target prompt open when the target dies (kuluu-next-f6s0.72.3 trial B), partly run",
+ "actor": "survey-131d-w23",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour) where GM commands staged state (!changejob, !setplayerlevel, !addspell, !pos, !spawnmob, setPos, setHP(0))",
+ "identity": {
+  "host": "MacBookPro.lan, local server slot 0 (synthetic_provider local any lock acquire), ports 57431,57430,57001,57002; released at the end",
+  "game": "30261102_0",
+  "reference": "/Users/jon/src/xi-ref-vpad baseline profile, control port 54371",
+  "kuluu": "repo HEAD 83e93b71, target/debug/kuluu sha256 504a7ded8b9ead0a (built 2026-12-05 01:02), minimal-ui profile, --menu-profile baseline, key-drive 54372, agent /tmp/w23ag.sock",
+  "pair": "private local copies xssv4ref1114 (Surveyfour, reference) and xssv4nat1114 (Surveyfoun, Kuluu); shared server not touched",
+  "fixture": "WHM 99, spells 1, 2, 28 added; !pos 147 -49.7 116 100 (West Ronfaure); Forest Funguar 17187262 spawned and set 2.4 yalms away with setPos(149.4,-49.7,115.2) and NO_MOVE/NO_DESPAWN",
+  "driver": "scripts/pair_drive.py (script, key, menu_stack and state verbs) with scratch helpers under build/survey-131d-w23/ (not in git); timings indicative on a loaded host"
+ },
+ "trial_B_spell_target_prompt": {
+  "bead": "kuluu-next-f6s0.72.3",
+  "premise": "No target set (a set target makes the reference cast at once). Main menu, Magic (reference Magic List), White Magic, list to Cure III, Enter: both clients show 'Select target of spell.' (reference menu stack empty with help text; Kuluu input_mode sub_target). The cursor starts on the other player. Tab moved it to Forest Funguar on both. Then !exec GetMobByID(17187262):setHP(0) from the GM line.",
+  "reference": "Prompt closes at the kill and the Magic spell list returns (menu magic, spell cursor still on Cure III, the Magic List window and help line 'Restores target's HP.'); Target box clears; 'The Forest Funguar falls to the ground.' prints. Same at 1, 2.5 and 5 s.",
+  "kuluu": "input_mode stays sub_target at 1, 2.5 and 5 s; the 'Select target of spell.' help line and the Target box (Forest Funguar) stay on screen though the mob is gone; menu_stack empty (no list under the prompt). The defeat line prints. Escape thrice was needed to reach the world.",
+  "frames": "build/survey-131d-w23/cap4/pair_ref.png, pair_kuluu.png (not in git)",
+  "verdict": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-f6s0.72.3.1"
+ },
+ "side_observation": {
+  "detail": "In the spell prompt the reference cycled the cursor with Tab only (Right and Left left the Funguar selected); Kuluu moved it with Left and Right too (Tab to Funguar, Right to the other player, Left back). Matches the open target-cursor row under kuluu-next-f6s0.68; commented there, no new row."
+ },
+ "trial_C_switch_target": {
+  "bead": "kuluu-next-f6s0.72.3",
+  "reference": "Engaged (status 1, Target Locked box), Enter opens the engaged command menu with Switch Target highlighted (help 'Select a target to auto-attack.'). Enter on it kept the same menu. Kill of the engaged mob: menu closes (stack empty), status 1 to 0, defeat line prints. Same as the engaged-menu row already matched.",
+  "kuluu": "not run. After the first engaged kill, the agent engage and set_cursor_target commands selected the other player (target id 15, 'You cannot attack that target.', engage_refused 446) and Tab, /targetnpc and arrow keys could not select the respawned mob, so no engaged menu could be opened. A second mob (17187263, 'Forest_Funguar') was spawned but never seen by the Kuluu client.",
+  "verdict": "unverified"
+ },
+ "G5_menu_choice_event": {
+  "bead": "kuluu-next-f6s0.72.5",
+  "result": "not run",
+  "cause": "No event id with a menu choice is known; this pass spent its time on the 72.3 prompt. Next check stays an id search (try zone 230 NPC event ids through !cs). The possible second !cs defect from survey-67d9-p17 was not re-observed."
+ },
+ "G8_shop_trade": {
+  "bead": "kuluu-next-f6s0.72.8",
+  "result": "skipped",
+  "cause": "survey-67d9-p24 holds the Bead with a live lease (accounts sv3nat1114, sv3ref1114)."
+ }
+}
