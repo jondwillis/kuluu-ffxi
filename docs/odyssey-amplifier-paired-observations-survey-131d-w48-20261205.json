@@ -1,0 +1,15 @@
+{
+ "actor": "survey-131d-w48",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "server": "local slot 0 (ephemeral), baseline database; released after the run",
+ "identities": "reference pin baseline profile, build/reference-november, Surveyref (char 9); Kuluu target/debug/kuluu menu-profile baseline, Surveynat (char 10); zone Bastok Mines 234",
+ "attempts": [
+  {"line": "!exec player:addStatusEffectEx(629,629,1,0,600)", "result": "both clients: Error executing ... attempt to call method 'addStatusEffectEx' (a nil value). The binding does not exist on this server build.", "frames": ["a1_ref", "a1_kuluu"]},
+  {"line": "!exec player:addStatusEffect(629,1,0,600)", "result": "reference: Error executing: stack index 3, expected anything, received number. hasStatusEffect(629) printed false. No icon.", "frames": ["a2_ref"]},
+  {"line": "!addeffect 629 1 3600", "result": "WORKING. Both clients print '<name> gains the effect of Moogle Amplifier.' and draw the Amplifier icon with '59m' at the top left.", "frames": ["b1_ref", "b1_kuluu", "b2_ref", "b2_kuluu"]}
+ ],
+ "verdict": "icon and gain line: same as survey-67d9-p37 (matched, row 'Moogle Amplifier status effect 629' stays matched). Status name/tooltip beyond the gain line not paired: Kuluu Enter opened the Commands menu, menu-goto Status failed (no Kuluu menu), run ended there.",
+ "not_run": ["purchase", "use (item 6608 has no LSB handler)", "Gaol foray and reinforcement points (no LSB provider)"],
+ "frames": "build/survey-131d-w48/shots (local only)"
+}
