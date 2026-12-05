@@ -228,12 +228,12 @@
   {
    "family": "quests-roe",
    "scenario": "Quests > Vana'Bout objective list with progress bars",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout (reference frames q1-r..q15-r) | docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (survey-f8a8-w103 2026-12-03): list repeated with orb icons and bars 1/3 and 6/1000; Kuluu missing",
+   "evidence": "docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the Vana'Bout objective list with progress bars. Kuluu Quests prints 'This command is not available yet.' Missing feature. zz67: reference lists slots 43-62 in a top-left window with 7 visible rows, a progress bar and count per row and state colours; Kuluu has no Quests window."
+   "reason": "14 rows: names, order, counts, bar fill, 7 visible rows and scrolling match. Differences: row text and orb colours not drawn, no scrollbar, no clipped eighth row, no list cursor arrow, no header arrows. Palette in evidence file."
   },
   {
    "family": "quests-roe",
@@ -258,12 +258,11 @@
   {
    "family": "quests-roe",
    "scenario": "Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4.3",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout; frames ref/m1-r..m4-r",
+   "evidence": "docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens Quests with the cursor on Current even with Vana'Bout enabled (contradicts the static prediction); Kuluu has no Quests window."
+   "reason": "Cursor on Current, row enabled, both clients. Kuluu sha256 d1ec878b."
   },
   {
    "family": "quests-roe",
@@ -310,7 +309,7 @@
    "scenario": "Vana'Bout row stays dim with no 0x111 and with a count-only slot 43 (id 0, count 1); 520 caption is the dim row itself (synthetic provider (not LSB-produced behaviour))",
    "status": "missing",
    "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
-   "reason": "Reference: row 4 grey with Plaudits 0 before any inject and after injecting word 0x1000 in slot 43; cursor default on Current; no separate header caption seen. Kuluu has no Quests window.",
+   "reason": "Reference: row 4 grey with Plaudits 0 before any inject and after injecting word 0x1000 in slot 43; cursor default on Current; no separate header caption seen. Kuluu has no Quests window. impl-vb-w21 2026-12-05: count-only slot 43 half observed matched (dim, cursor Current) in docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json; no-0x111 half not observed, row left open.",
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.3"
@@ -318,21 +317,19 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout slot 62 with count 0 enables the row and lists one row 'Lizard Skins (VBD)' 0/1 (synthetic provider (not LSB-produced behaviour))",
-   "status": "missing",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
-   "reason": "Reference: word 3106 in slot 62 enables the row (cursor stays on Current) and the list shows one row with a 0/1 bar. Kuluu has no Quests window.",
+   "status": "matched",
+   "evidence": "docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json",
+   "reason": "Row enabled, cursor on Current, one row Lizard Skins (VBD) 0/1 with bar, both clients. Kuluu sha256 d1ec878b.",
    "identity": "november",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.3"
   },
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout list empties live on s2c 0x111 empty, and the root row is dim again on back out (synthetic provider (not LSB-produced behaviour))",
-   "status": "missing",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
-   "reason": "Reference: with the list open, inject empty: rows vanish at once and the title stays; Escape returns to the root with Vana'Bout dim and the cursor kept on Objective List. Kuluu has no Quests window.",
+   "status": "matched",
+   "evidence": "docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json",
+   "reason": "List empties at once, Escape gives dim row and cursor on Objective List, both clients. Kuluu sha256 d1ec878b.",
    "identity": "november",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"
   },
   {

@@ -1,0 +1,96 @@
+{
+ "actor": "impl-vb-w21",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-f6s0.21.4.3",
+  "kuluu-next-f6s0.21.4.4"
+ ],
+ "identity": "local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu main ee77e8e1 clean worktree build, sha256 d1ec878b23c4b11a04f776c19cef8e2d3079eaf72b2eefe188ecb776198d8abe (PROTOCOL_VERSION 107), chars Surveysixr/Surveysixn, impl-vb-w21 2026-12-05",
+ "fixtures": {
+  "roe-vb-slot43-countonly": "roe-activelog-0x111-empty with u32 0x1000 at offset 0xB0 (slot 43); rendered with synthetic_provider render --set 0xB0:u32=0x1000",
+  "roe-vb-slot62": "roe-activelog-0x111-empty with u32 3106 at offset 0xFC (slot 62); render --set 0xFC:u32=3106",
+  "roe-activelog-0x111-slots-43-62": "registry fixture",
+  "roe-activelog-0x111-empty": "registry fixture"
+ },
+ "method": "Both clients on page 2 of Commands (reference: numpad- toggles page; Kuluu: main-row minus). Quests row, Enter. Frames via pair_drive capture, local under build/impl-vb-w21/cap (not committed).",
+ "steps": [
+  {
+   "step": "1a slot 43 = 0x1000",
+   "reference": "row 4 Vana'Bout dim, cursor on Current",
+   "kuluu": "row 4 dim, cursor on Current",
+   "result": "matched"
+  },
+  {
+   "step": "1b slot 62 = 3106",
+   "reference": "row 4 enabled, cursor on Current; list one row 'Lizard Skins (VBD)' 0/1, orb, bar",
+   "kuluu": "row 4 enabled, cursor on Current; same one row, 0/1 bar",
+   "result": "matched",
+   "kuluu_differences": "no cursor arrow in list, no header arrows, row orb style"
+  },
+  {
+   "step": "2 slots-43-62 injected with list open (live rebuild)",
+   "reference": "14 rows rebuild at once",
+   "kuluu": "rebuilds at once",
+   "result": "matched"
+  },
+  {
+   "step": "3 reopen root after slots-43-62",
+   "reference": "row 4 enabled, cursor on Current",
+   "kuluu": "row 4 enabled, cursor on Current",
+   "result": "matched",
+   "note": "back out from list keeps cursor on Vana'Bout on both"
+  },
+  {
+   "step": "4 14-row list",
+   "reference": "order: Thanks and Come Again! (VB) 1/3, Here We Go Again (VB) 2/1, Waking from a Dream (VB) 3/1, Mog Garden: Pond (VB) 4/3, Mog Garden: Ocean (VB) 5/3, Mighty Sortie (VB) 6/1000, A Time for Dominion (VB) 7/1, Domain Invasion (VBD) 1/80, A Flawless Technique (VBD) 1/2, Stock and Awe, Materiel Storm, Donations, The Darksmith, Lizard Skins (VBD) 1/1 each; 7 full rows plus a clipped eighth, scrollbar at right, scroll one row per Down at the bottom",
+   "kuluu": "same 14 names, order, counts, bar fill; 7 rows, scroll one row per Down",
+   "result": "different",
+   "kuluu_differences": "row colours not drawn (known), no scrollbar, no clipped eighth row, no list cursor arrow, no header arrows, orb style"
+  },
+  {
+   "step": "5 live empty with list open",
+   "reference": "rows vanish, title stays; Escape: row 4 dim, cursor on Objective List",
+   "kuluu": "same",
+   "result": "matched"
+  }
+ ],
+ "reference_palette": {
+  "note": "sampled from reference 1280x720 frames, approximate RGB of brightest text pixels",
+  "cursor_row_text": [
+   255,
+   123,
+   184
+  ],
+  "completable_count_ge_required_text": [
+   255,
+   255,
+   195
+  ],
+  "in_log_count_lt_required_text": [
+   194,
+   255,
+   243
+  ],
+  "orb_in_log": "large bright orb (255,255,179)",
+  "orb_completable": "small dim orb (207,236,174)",
+  "gauge": "pink fill (255,175,215) for count>=required rows; grey-blue (228,230,239) for 6/1000; Domain 1/80 sample inconclusive",
+  "rows": {
+   "Here We Go Again 2/1": "completable",
+   "Waking 3/1": "completable",
+   "Pond 4/3": "completable",
+   "Ocean 5/3": "completable",
+   "Mighty Sortie 6/1000": "in log",
+   "A Time for Dominion 7/1": "completable",
+   "Domain Invasion 1/80": "in log",
+   "A Flawless Technique 1/2": "in log",
+   "Stock and Awe .. Lizard Skins 1/1": "completable"
+  },
+  "disabled_root_row": "Vana'Bout dim grey-lavender when row dim"
+ },
+ "goldens": "none recorded: pair_drive state paths menu_stack.depth differ (reference 1, Kuluu 2) and reference cursor.label is null, so no shared path exists",
+ "gaps": [
+  "no-0x111-at-all baseline (row 31 first half) not observed this trial",
+  "removal prompt, hold, c2s 0x10D not exercised",
+  "0x112 completion colour class not exercised"
+ ]
+}
