@@ -769,10 +769,9 @@
   {
    "family": "communication",
    "scenario": "Commands > Chat selector: Unity row affiliation name and preference dimming",
-   "status": "different",
-   "evidence": "docs/chat-selector-focustarget-retrial-20261205.json",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w32): Unity name Pieuje shows on both with no icon in the default state. Active/Inactive dimming was not toggled; row stays different until paired.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/landed-check-survey-131d-w69-20261205.json",
+   "reason": "Landed re-trial 2026-12-05 (survey-131d-w69, sv4 pair chars 15/16 in Bastok Mines, ref 4cb22de1 game 30261102_0 baseline, Kuluu main f8c17aa3 plus others' uncommitted edits, exe sha256 8921bfab..): both clients set Unity chat Inactive through Status > Unity > Unity Info. With the selector open the Unity row shows name Pieuje dimmed on both (peak RGB ref 108,108,118; Kuluu 116,117,121). Kuluu set to Active reads bright (peak 232,235,242); the reference Active half is the stored bright reading (peak 209,209,219) from docs/chat-positive-paired-observations-20261130.json, same pin. Row order and the LS1 row (Surveyls) also equal.",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
   },

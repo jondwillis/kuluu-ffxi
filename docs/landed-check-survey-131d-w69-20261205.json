@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-zdd.32.16"],
+ "actor": "survey-131d-w69",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, build/reference-november, control port 54490",
+  "kuluu_main": "f8c17aa3 (includes 50c479e0 and 9d87617c), built 2026-12-05 with other sessions' uncommitted edits in ffxi-event and kuluu-session",
+  "kuluu_settings": "run-client.py minimal-ui, --fps-cap 15, hidden window, 2560x1440 capture of logical 1280x720",
+  "host": "MacBookPro"
+ },
+ "fixture": {
+  "pair": "sv4 pair: Surveyfour char 15 (reference), Surveyfoun char 16 (Kuluu); both unity_leader 1, affiliation Pieuje, LS1 Surveyls equipped, no LS2",
+  "staged": "chars.pos moved from zone 106 (180, 1.898/1.895, 255, prevzone 80) to Bastok Mines 234 (75, -16, -137.1) before login",
+  "restore": "positions restored to zone 106 prevzone 80 with the original coordinates; no accounts_sessions rows; reference forced exit (reference_stop.py) so char_flags.disconnecting reset for char 15; Kuluu ended with /shutdown, PID exited. Unity chat preference was left Active on Kuluu and unchanged-by-script (Inactive) on the reference"
+ },
+ "method": "pair_drive key steps on both clients: Status > Unity > Unity Info, Enter on Inactive; close menus; Enter on the other character (target), Enter (target menu), Right (Chat selector). Capture with pair_drive capture. Kuluu then set to Active by the same keys and the selector reopened (Kuluu only). Scratch: build/survey-131d-w69/shots (not committed). Peak colour = brightest pixel in the Unity name box.",
+ "results": {
+  "unity_inactive": "Unity row name Pieuje is dimmed on both: reference peak (108,108,118), Kuluu peak (116,117,121). Row order Say, Tell (Surveyfour/Surveyfoun), Party, Linkshell (Surveyls), Linkshell2 (No Linkshell), Unity, Shout equal.",
+  "unity_active": "Kuluu peak (232,235,242). Reference Active half is the stored reading (209,209,219) from docs/chat-positive-paired-observations-20261130.json at the same pin; the reference was not re-driven to Active because its menu cursor memory diverged from Kuluu.",
+  "chat_range_panel": "Row already matched by implement-ec11-w59 (docs/chat-range-panel-retrial-20261205.json); this run saw Vicinity on both and Target only on the Kuluu Tell row, consistent. Not re-scored.",
+  "bypass_rows": "Not paired. The reference needs packet injection and Kuluu has no label-variant source or injection route; stays missing, needs-fix.",
+  "linkshell_rows_and_composer": "Rows were already matched (docs/chat-selector-fullscreen-tabs-retrial-20261205.json); the selector here again shows Linkshell and Linkshell2 labels with Surveyls on both."
+ },
+ "rows_scored": {
+  "communication: Commands > Chat selector: Unity row affiliation name and preference dimming": "different -> matched"
+ },
+ "golden": "none: Kuluu has no chat_log or config key-drive query (kuluu-next-j48h)."
+}
