@@ -77,10 +77,10 @@
    "scenario": "Level-up sound: mixer gain and positional cue",
    "status": "different",
    "bead": "kuluu-next-zm81.6",
-   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound; docs/landed-check-survey-131d-w68-20261205.json",
+   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound; docs/landed-check-survey-131d-w68-20261205.json; docs/landed-check-impl-zm81-w14-20261205.json",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
-   "reason": "Landed re-trial 2026-12-05 (survey-131d-w68, current main, includes 6b7fbbcc; silent instrumented reference, Kuluu master 0.01): ids and order match (se012094 then se000007), se000007 gain matches (-547, index 99, pan centre). se012094 differs: Kuluu index 113 (-417) against reference 119 (-367), camera distance not paired. The reference plays a second se012094 2 ms later at pan +952 (-369); Kuluu plays it 402 ms later at pan 57 and index 110. Pose/slider sweep and first-frame onset not done. Evidence docs/landed-check-survey-131d-w68-20261205.json."
+   "reason": "Landed re-trial 2026-12-05 (survey-131d-w68, current main, includes 6b7fbbcc; silent instrumented reference, Kuluu master 0.01): ids and order match (se012094 then se000007), se000007 gain matches (-547, index 99, pan centre). se012094 differs: Kuluu index 113 (-417) against reference 119 (-367), camera distance not paired. The reference plays a second se012094 2 ms later at pan +952 (-369); Kuluu plays it 402 ms later at pan 57 and index 110. Pose/slider sweep and first-frame onset not done. Evidence docs/landed-check-survey-131d-w68-20261205.json. Re-run 2026-12-05 (impl-zm81-w14, same binary 1aa60e79, WAR 30 to 31 at 2.5 yalm spacing) reproduced it: se012094 -417 vs -367; the reference second cue is +0 ms pan +952 (-369), Kuluu +67 ms pan 57 index 110 (+402 ms in w68, so the Kuluu offset varies). Evidence docs/landed-check-impl-zm81-w14-20261205.json."
   },
   {
    "family": "audio",

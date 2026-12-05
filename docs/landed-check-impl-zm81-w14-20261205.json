@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "actor": "impl-zm81-w14",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-zm81.6"],
+ "identity": {
+  "kuluu_main": "42a62f08 (includes 6b7fbbcc); no audio, scheduler_runtime or ffxi-dat commit since the survey-131d-w68 check",
+  "kuluu_exe_sha256": "1aa60e790d393fa749ce97195e44508239004f6586ad8d53fdb391199dfc9e98 (target/debug/kuluu, same binary as w68)",
+  "kuluu_launch": "run-client.py --sound --graphics-profile saved, private HOME audio.json bgm false, sfx false, master 0.01, effects 1.0; RUST_LOG=info,audio=info; key-drive 54762",
+  "reference": "pin 4cb22de, game 30261102_0, instrumented root /Volumes/Kuluu/src/xi-ref-audio, --silent-audio --skip-agreement, baseline profile, FFXI_SOUND_LOG=1, control port 54761",
+  "server": "xi-trial shared; reference Surveythrr (char 13), Kuluu Surveythrn (char 14); Southern San d'Oria 230, about 2.5 yalms apart, both staged to WAR 30 with war exp 0",
+  "fixture": "Both characters restored by UPDATE (jobs, stats, exp, flags); a diff of chars/char_jobs/char_exp/char_stats against the before dumps shows only playtime, last_logout and lastupdate. The first reference launch stayed at the agreement menu; it was ended with reference_stop.py (forced exit) and char 13 disconnecting reset; no accounts_sessions row remained for accounts 1010 and 1011.",
+  "logs": "build/impl-zm81-w14/ref.log (reference sound log, epoch ms), build/impl-zm81-w14/kuluu.log (not committed)"
+ },
+ "fixture_B_level_up": {
+  "trigger": "!exec player:addExp(5000) (no level), then !exec player:addExp(3000) (WAR 30 to 31) sent to both clients through pair_drive chat",
+  "reference": [
+   "se012094 play vol -367 mB pan 0 at epoch ms 1796497572994",
+   "se012094 second play same ms, vol -369 mB pan +952, same buffer hash 73cbd22a (no second open)",
+   "se000007 +1 ms, vol -547 mB pan 0",
+   "no later se012094 in the next 1.5 s"
+  ],
+  "kuluu": [
+   "se012094 volume 0.006194 (index 113), pan 64 centre, 19:06:02.610964",
+   "se000007 +2.7 ms, volume 0.005327 (index 99, -547), pan 64",
+   "se012094 again +67 ms, index 110, pan 57 (opposite sign to the reference second cue, lower level)"
+  ],
+  "comparison": {
+   "ids_and_first_order": "match: 12094 then 7",
+   "se000007_gain": "match: -547 / index 99, pan centre",
+   "se012094_gain": "differs: Kuluu -417 (index 113) against reference -367 (index 119); camera distance unpaired",
+   "second_se012094": "differs in time, pan and level: reference +0 ms pan +952 at -369; Kuluu +67 ms pan 57 index 110. The earlier w68 run gave +402 ms, so the Kuluu offset varies between runs; the reference does not.",
+   "not_done": "pose and slider sweep (centered, offset, two SE-volume values); first-frame onset; K.O. fixture A (row already matched and re-confirmed by w68 and w52)"
+  },
+  "verdict": "still different, needs-fix; reproduces w68 on the same binary"
+ },
+ "scorecard": "audio 'Level-up sound: mixer gain and positional cue' stays different, needs-fix; evidence and reason updated.",
+ "cleanup": "Reference exited (/shutdown, pid exit confirmed); Kuluu exited (/shutdown, pid gone); leases released"
+}
