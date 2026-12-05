@@ -1,0 +1,598 @@
+{
+ "schema": "kuluu.lock-bundle-r3-residual/1",
+ "actor": "survey-131d-w11",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "local_slot": 2,
+  "server_ports": "57451,57450,57021,57022",
+  "ref_control_port": 54831,
+  "key_drive_port": 54832,
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline (build /Users/jon/src/xi-ref-vpad via XI_REFERENCE_ROOT)",
+  "kuluu_commit": "ce3ae0a7a3636c70d325553dba0e931ce4854962 at start (working tree dirty by other sessions); exe built 2026-12-04 21:09, not rebuilt",
+  "kuluu_exe_sha256": "1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc",
+  "pair": "sv3ref1114 Surveythrr (charid 13) / sv3nat1114 Surveythrn (charid 14), local logins xssv3*",
+  "window": "1280x720",
+  "clock": "natural (no !addtime, no clock jump); Vana'diel day = 3456 s real, airship phase = clock MOD 864"
+ },
+ "S_sun": {
+  "bead": "kuluu-next-fk50.101",
+  "note": "Selbina dock !pos 44.5 1.04 -44.5 248, weather 0. Reference camera pitch set by right-button drag (camera_view.py drag, because camera_view reference closed loop drives the wrong sign after an overshoot; hand loop in build/survey-131d-w11/pitch.py, 0.0097 rad/px, pitch readback from FFXI_MOTIONLOG absolute path). Kuluu camera by camera_view.py kuluu at the same pitch and look-rot byte. Frame pairs in build/survey-131d-w11/cap/<name>/<name>_ref.png and _kuluu.png. Vana times are the HUD clock.",
+  "scenarios": {
+   "2_sun_near_edge": {
+    "frames": [
+     "cap/s2a (17:09, look-rot 140, sun 35 percent from left)",
+     "cap/s2b (17:21, look-rot 150, sun at the left edge behind pier lamps)"
+    ],
+    "observation": "both clients: sun disc with rays at the matched screen position (about 35 percent from the left in both at s2a); at s2b the sun has dropped behind the hill/pier lamps and only lamp starbursts show in both. Reference rays shorter and softer; Kuluu rays longer, sharper (same presentation difference as scenario 1).",
+    "verdict": "matched on position and edge behaviour; ray length/softness presentation difference inside tolerance (known 67jg)"
+   },
+   "3_occlusion_by_scenery": {
+    "frames": [
+     "cap/c (16:55 sun behind the character body and pier lamps)",
+     "cap/s3a (17:30 sun clipped by the hill ridge with palms)"
+    ],
+    "observation": "Sun partly hidden by scenery in both clients: at 16:55 the character body covers the disc, flare and rays continue around it in both; at 17:30 the hill ridge clips the disc and the rays are cut at the ridge in both, glow above the ridge in both. The reference keeps a brighter disc at the same ridge position; Kuluu shows a dimmer disc almost fully under the ridge (camera pitch 0.019 reference vs 0.0 Kuluu, so geometry is not identical). Fractions 25/50/100 percent were not isolated: the sun cannot be parked at a chosen fraction because the camera pitch is not reproducible below 0.0187 after a zone change.",
+    "verdict": "occlusion exists in both (behaviour matched); strength under partial occlusion differs and is not quantified; stays under the open gap"
+   },
+   "4_5_off_frame": {
+    "frames": [
+     "cap/s6 (17:44, look-rot 160; sun left of frame)"
+    ],
+    "observation": "Sun outside the frame to the left: no disc, no flare and no top glow in either client (lamp glow at the left edge only in Kuluu cropped). The top-glow row (disc above frame) was not reached because the pitch cap holds the sun inside or beside the frame.",
+    "verdict": "off-frame no flare matched; disc above frame unpaired"
+   },
+   "6_horizon": {
+    "frames": [
+     "cap/r2 (06:07, look-rot 244)",
+     "cap/r3 (06:15, cameras differ in yaw)",
+     "cap/s7a (17:57 sun behind hill)"
+    ],
+    "observation": "Sunrise at Selbina east: horizon glow at the matched position in both (about 65 percent from the left at r2) and no disc above the sea line at 06:07 and 06:15 in either client. At sunset 17:44 to 17:57 the disc sits under the hill in both with rays cut by the ridge. The sun was never on the open sea horizon in the same frame, so the sea-horizon gate itself is not isolated.",
+    "verdict": "no disc under the horizon in both (matched); sea horizon gate unpaired"
+   },
+   "7_rain": {
+    "frames": [
+     "cap/s7b (18:05, !setweather 6 rain, 8 s after)"
+    ],
+    "observation": "At 18:05 the sun is below the ridge in both clients, so no sun element was present to compare. Sky colours and lamp starbursts look alike. Weather indicator: Kuluu shows a Rain label bottom-left, reference shows a droplet icon (not the sun feature).",
+    "verdict": "not scorable for the sun (sun already below ridge); rain with sun unpaired"
+   },
+   "8_midnight": {
+    "frames": [
+     "cap/s8 (03:46)"
+    ],
+    "observation": "No sun disc, flare or glare in either client at night. Kuluu shows the moon at the top of frame because its camera pitch is level; the reference camera pitch was -0.17 and the moon was out of frame.",
+    "verdict": "matched: nothing sun-related draws at night"
+   },
+   "9_1024x768": "not run: needs a relaunch of both clients inside the sun window; the sun window closed (about 6 real minutes per Vana'diel day when the pitch cap holds the sun in frame)",
+   "10_zone_291": "not run: window",
+   "11_weather_change": "not run: window; the weather fade needs a centred sun at day"
+  },
+  "overlay_readback": "not repeated: [0x104568FC] read 0 with the xi-ref-vpad build in w8"
+ },
+ "A_airship": {
+  "bead": "kuluu-next-f6s0.30.6.1",
+  "method": "Both characters stand on the NPC. Per sample the reference targets the NPC by index and presses Enter, reads the chat line 0.7 s later, then Escape; Kuluu sends a talk action and reads event_dialog param 0. Send time converted to phase tfrac = (unix - 1009810800) MOD 864 because the reference clock equals unix plus offset -1009810800 (verified in w8, offset constant). Samples are about 2.2 s apart; two cycles per edge (864 s apart) interleave phases.",
+  "npc": {
+   "Louis": "id 17727597 index 109 zone 232",
+   "Majjih Bakrhamab": "id 17801250 index 34 zone 250 (research said 36; reference entity list shows 34)",
+   "Bodaway": "id 17743895 index 23 zone 236"
+  },
+  "samples": {
+   "kazhD": [
+    {
+     "ref_tfrac_send": 384.54,
+     "ref_text": "Majjih Bakrhamab : The next flight is now departing.1",
+     "kuluu_tfrac_send": 384.4,
+     "kuluu_text": "The next flight is now departing.",
+     "kuluu_param0": 384
+    },
+    {
+     "ref_tfrac_send": 386.59,
+     "ref_text": "Majjih Bakrhamab : The next flight is now departing.1",
+     "kuluu_tfrac_send": 386.45,
+     "kuluu_text": "The next flight is now departing.",
+     "kuluu_param0": 386
+    },
+    {
+     "ref_tfrac_send": 388.68,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 388.54,
+     "kuluu_text": "The next flight is now departing.",
+     "kuluu_param0": 386
+    },
+    {
+     "ref_tfrac_send": 391.08,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 390.94,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 388
+    },
+    {
+     "ref_tfrac_send": 393.1,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 392.96,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 391
+    },
+    {
+     "ref_tfrac_send": 395.47,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 395.33,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 393
+    },
+    {
+     "ref_tfrac_send": 397.48,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 397.35,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 396
+    },
+    {
+     "ref_tfrac_send": 399.46,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 399.33,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 398
+    },
+    {
+     "ref_tfrac_send": 401.48,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 401.35,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 400
+    }
+   ],
+   "kazhD2": [
+    {
+     "ref_tfrac_send": 384.67,
+     "ref_text": "Majjih Bakrhamab : The next flight is now departing.1",
+     "kuluu_tfrac_send": 384.56,
+     "kuluu_text": "The next flight is now departing.",
+     "kuluu_param0": 384
+    },
+    {
+     "ref_tfrac_send": 386.82,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 386.68,
+     "kuluu_text": "The next flight is now departing.",
+     "kuluu_param0": 386
+    },
+    {
+     "ref_tfrac_send": 389.11,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 388.98,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 388
+    },
+    {
+     "ref_tfrac_send": 391.57,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 391.43,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 391
+    },
+    {
+     "ref_tfrac_send": 393.97,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 393.84,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 393
+    },
+    {
+     "ref_tfrac_send": 396.3,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 396.16,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 396
+    },
+    {
+     "ref_tfrac_send": 398.63,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 398.49,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 398
+    },
+    {
+     "ref_tfrac_send": 400.76,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1",
+     "kuluu_tfrac_send": 400.61,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 398
+    },
+    {
+     "ref_tfrac_send": 403.12,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 402.98,
+     "kuluu_text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "kuluu_param0": 400
+    },
+    {
+     "ref_tfrac_send": 405.13,
+     "ref_text": "Majjih Bakrhamab : The next flight will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 404.99,
+     "kuluu_text": "The next flight will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 403
+    }
+   ],
+   "kazhA2": [
+    {
+     "ref_tfrac_send": 254.25,
+     "ref_text": "Majjih Bakrhamab : The next flight is now arriving.1",
+     "kuluu_tfrac_send": 254.11,
+     "kuluu_text": "The next flight is now arriving.",
+     "kuluu_param0": 252
+    },
+    {
+     "ref_tfrac_send": 256.3,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 256.16,
+     "kuluu_text": "The next flight is now arriving.",
+     "kuluu_param0": 254
+    },
+    {
+     "ref_tfrac_send": 258.38,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 258.25,
+     "kuluu_text": "The next flight is now arriving.",
+     "kuluu_param0": 256
+    },
+    {
+     "ref_tfrac_send": 260.71,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 260.57,
+     "kuluu_text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 259
+    },
+    {
+     "ref_tfrac_send": 263.1,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 262.96,
+     "kuluu_text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 261
+    },
+    {
+     "ref_tfrac_send": 265.15,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 265.01,
+     "kuluu_text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 264
+    },
+    {
+     "ref_tfrac_send": 267.54,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 267.41,
+     "kuluu_text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 266
+    },
+    {
+     "ref_tfrac_send": 269.81,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (1 minute in Earth time).1",
+     "kuluu_tfrac_send": 269.67,
+     "kuluu_text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 268
+    },
+    {
+     "ref_tfrac_send": 271.96,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (1 minute in Earth time).1",
+     "kuluu_tfrac_send": 271.82,
+     "kuluu_text": "The next flight will depart in less than an hour (1 minute in Earth time).",
+     "kuluu_param0": 271
+    },
+    {
+     "ref_tfrac_send": 274.35,
+     "ref_text": "Majjih Bakrhamab : The next flight will depart in less than an hour (1 minute in Earth time).1",
+     "kuluu_tfrac_send": 274.22,
+     "kuluu_text": "The next flight will depart in less than an hour (1 minute in Earth time).",
+     "kuluu_param0": 273
+    }
+   ],
+   "louisD": [
+    {
+     "ref_tfrac_send": 603.18,
+     "ref_text": "Louis : The airship will depart soon.1",
+     "kuluu_tfrac_send": 603.04,
+     "kuluu_text": "The airship will depart soon.",
+     "kuluu_param0": 602
+    },
+    {
+     "ref_tfrac_send": 605.5,
+     "ref_text": "Louis : The airship will depart soon.1",
+     "kuluu_tfrac_send": 605.36,
+     "kuluu_text": "The airship will depart soon.",
+     "kuluu_param0": 604
+    },
+    {
+     "ref_tfrac_send": 607.86,
+     "ref_text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 607.72,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 607
+    },
+    {
+     "ref_tfrac_send": 610.32,
+     "ref_text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 610.18,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 609
+    },
+    {
+     "ref_tfrac_send": 612.68,
+     "ref_text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 612.54,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 612
+    },
+    {
+     "ref_tfrac_send": 615.24,
+     "ref_text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 615.11,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 614
+    },
+    {
+     "ref_tfrac_send": 617.5,
+     "ref_text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 617.36,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 616
+    },
+    {
+     "ref_tfrac_send": 619.96,
+     "ref_text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 619.83,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 619
+    },
+    {
+     "ref_tfrac_send": 622.42,
+     "ref_text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 622.29,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 621
+    }
+   ],
+   "louisA2": [
+    {
+     "ref_tfrac_send": 453.6,
+     "ref_text": "Louis : The airship will arrive soon.1",
+     "kuluu_tfrac_send": 453.47,
+     "kuluu_text": "The airship will arrive soon.",
+     "kuluu_param0": 451
+    },
+    {
+     "ref_tfrac_send": 456.03,
+     "ref_text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 455.9,
+     "kuluu_text": "The airship will arrive soon.",
+     "kuluu_param0": 456
+    },
+    {
+     "ref_tfrac_send": 458.4,
+     "ref_text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 458.26,
+     "kuluu_text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "kuluu_param0": 458
+    },
+    {
+     "ref_tfrac_send": 460.79,
+     "ref_text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 460.66,
+     "kuluu_text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "kuluu_param0": 458
+    },
+    {
+     "ref_tfrac_send": 463.22,
+     "ref_text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 463.08,
+     "kuluu_text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "kuluu_param0": 463
+    },
+    {
+     "ref_tfrac_send": 465.92,
+     "ref_text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 465.78,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 465
+    },
+    {
+     "ref_tfrac_send": 468.1,
+     "ref_text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 467.97,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 468
+    },
+    {
+     "ref_tfrac_send": 470.57,
+     "ref_text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 470.43,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 470
+    },
+    {
+     "ref_tfrac_send": 472.82,
+     "ref_text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 472.69,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 472
+    },
+    {
+     "ref_tfrac_send": 475.21,
+     "ref_text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 475.07,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 475
+    }
+   ],
+   "bodA": [
+    {
+     "ref_tfrac_send": 26.73,
+     "ref_text": "Bodaway : The airship will arrive soon.1",
+     "kuluu_tfrac_send": 26.59,
+     "kuluu_text": "The airship will arrive soon.",
+     "kuluu_param0": 26
+    },
+    {
+     "ref_tfrac_send": 29.27,
+     "ref_text": "Bodaway : The airship will arrive soon.1",
+     "kuluu_tfrac_send": 29.13,
+     "kuluu_text": "The airship will arrive soon.",
+     "kuluu_param0": 28
+    },
+    {
+     "ref_tfrac_send": 31.47,
+     "ref_text": "Bodaway : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 31.33,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 31
+    },
+    {
+     "ref_tfrac_send": 33.66,
+     "ref_text": "Bodaway : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 33.52,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 31
+    },
+    {
+     "ref_tfrac_send": 35.71,
+     "ref_text": "Bodaway : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 35.57,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 33
+    },
+    {
+     "ref_tfrac_send": 38.14,
+     "ref_text": "Bodaway : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 38.0,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 36
+    },
+    {
+     "ref_tfrac_send": 40.87,
+     "ref_text": "Bodaway : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 40.74,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 38
+    },
+    {
+     "ref_tfrac_send": 43.06,
+     "ref_text": "Bodaway : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 42.92,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 40
+    },
+    {
+     "ref_tfrac_send": 45.25,
+     "ref_text": "Bodaway : The airship will depart in less than an hour (2 minutes in Earth time).1",
+     "kuluu_tfrac_send": 45.12,
+     "kuluu_text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "kuluu_param0": 43
+    }
+   ],
+   "bodD": [
+    {
+     "ref_tfrac_send": 169.24,
+     "ref_text": "Bodaway : The airship will depart soon.1",
+     "kuluu_tfrac_send": 169.1,
+     "kuluu_text": "The airship will depart soon.",
+     "kuluu_param0": 168
+    },
+    {
+     "ref_tfrac_send": 171.74,
+     "ref_text": "Bodaway : The airship will depart soon.1",
+     "kuluu_tfrac_send": 171.6,
+     "kuluu_text": "The airship will depart soon.",
+     "kuluu_param0": 170
+    },
+    {
+     "ref_tfrac_send": 174.06,
+     "ref_text": "Bodaway : The airship will depart soon.1",
+     "kuluu_tfrac_send": 173.93,
+     "kuluu_text": "The airship will depart soon.",
+     "kuluu_param0": 172
+    },
+    {
+     "ref_tfrac_send": 176.45,
+     "ref_text": "Bodaway : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 176.31,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 175
+    },
+    {
+     "ref_tfrac_send": 178.53,
+     "ref_text": "Bodaway : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 178.4,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 177
+    },
+    {
+     "ref_tfrac_send": 180.93,
+     "ref_text": "Bodaway : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 180.79,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 180
+    },
+    {
+     "ref_tfrac_send": 183.32,
+     "ref_text": "Bodaway : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 183.18,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 182
+    },
+    {
+     "ref_tfrac_send": 185.34,
+     "ref_text": "Bodaway : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 185.2,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 184
+    },
+    {
+     "ref_tfrac_send": 187.77,
+     "ref_text": "Bodaway : The airship will arrive in about 4 hours (11 minutes in Earth time).1",
+     "kuluu_tfrac_send": 187.63,
+     "kuluu_text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "kuluu_param0": 187
+    }
+   ]
+  },
+  "edge_brackets_send_time_phase": {
+   "Kazham_A_257": {
+    "reference": "(254.25, 256.30]",
+    "kuluu": "(258.25, 260.57]"
+   },
+   "Kazham_D_388": {
+    "reference": "(386.59, 386.82] (cycle 1 AND cycle 2 intersect; cycle 1 (386.59,388.68], cycle 2 (384.67,386.82])",
+    "kuluu": "(388.54, 388.98]"
+   },
+   "Louis_A_457": {
+    "reference": "(453.60, 456.03]",
+    "kuluu": "(455.90, 458.26]"
+   },
+   "Louis_D_607": {
+    "reference": "(605.50, 607.86]",
+    "kuluu": "(605.36, 607.72]"
+   },
+   "Bodaway_A_30_control": {
+    "reference": "(29.27, 31.47]",
+    "kuluu": "(29.13, 31.33]"
+   },
+   "Bodaway_D_173_control": {
+    "reference": "(174.06, 176.45]",
+    "kuluu": "(173.93, 176.31]"
+   }
+  },
+  "analysis": "The reference intervals relative to the nominal edge are all consistent with ONE constant offset of -1.18 to -1.41 s (Kazham D pins it). That is the delay from the send to the clock read in the event script, so the reference switches exactly at the integer clock second A or D (inferred; the delay was not measured independently). Kuluu switches when param0 (minute resolution, server value) crosses the edge: 0.5 to 1.0 s after the edge at Kazham D, 1.3 to 3.6 s after at Kazham A, within -1.1 to +1.3 s at Louis A, and within -1.6 to +0.7 s at Louis D. Kuluu is therefore 0 to about 2.4 s later than the reference, with a jitter that varies per terminal (Kuluu param0 trails the phase by about 2 s at Kazham and 0 to 1 s at Louis). Bodaway (param 0 control) switches in the same sample window in both clients.",
+  "hours_field_louis_A2": "ref 'less than an hour' first seen in (460.79, 463.22] (clock at read +1.3 s: (462.1, 464.5]); Kuluu 'about 1 hour' at param0 463 and 'less than' at param0 465: same boundary within the 2 s lag; the rounding rule itself is not separated by this data",
+  "not_run": "Kazham A in cycle 1 (typo of index 36 gave no dialog); Louis A and D third cycle; no-zone !addtime repeat"
+ },
+ "incidents": [
+  "Reference relaunched once at the start because FFXI_MOTIONLOG was given as a relative path (the log was never written); old reference ended by /shutdown, new login after 50 s, no login refusal.",
+  "camera_view.py reference closed loop with --distance 6 or the first pass overshot to pitch -1.05 and the later passes stayed stuck (arrow_frames 0); positive drag dy raises the view, opposite to the doc comment in scripts/camera_view.py.",
+  "Kazham first edge run used NPC index 36 (research table); the reference entity list gives 34, so cycle 1 recorded no text."
+ ],
+ "cleanup": "clients shut down, reference ended by SIGTERM on own pid 62316 after 45+ s; see lock release line in the Bead comments"
+}

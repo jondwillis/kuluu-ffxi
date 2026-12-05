@@ -1108,10 +1108,10 @@
    "scenario": "Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.6.2",
-   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "At server phase 455.5 and 605.5 (Louis) and 255.5, 258 and 386 (Majjih) the reference is already past the edge while Kuluu is still before it. Kuluu resolves to the Vana'diel minute; the reference clock runs a few seconds ahead after zone-in. Opcode 0x83 owns the fix; the exact reference second is not isolated."
+   "reason": "Measured 2026-12-04 with samples 2.2 s apart over two cycles. The reference switches at the integer clock second: its brackets at Kazham D 388, Kazham A 257, Louis A 457 and Louis D 607 all fit one constant send-to-read offset of -1.18 to -1.41 s (inferred, not measured separately). Kuluu follows param 0 at minute resolution and switches 0 to about 2.4 s after the reference: Kazham D (388.5, 389.0] vs reference (386.6, 386.8], Kazham A (258.3, 260.6] vs (254.3, 256.3], Louis A (455.9, 458.3] vs (453.6, 456.0], Louis D (605.4, 607.7] vs (605.5, 607.9]. The gap is small against the 864 s cycle but is the opcode 0x83 clock-source difference; the fix is tracked in kuluu-next-f6s0.30.6.2."
   },
   {
    "family": "transport",
@@ -1189,6 +1189,15 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference at t=464 (D-t=143) says 'depart in less than an hour (2 min)'; Kuluu at t=463 (param0 463, D-t=144) says 'depart in about 1 hour (2 min)'. The hours word is information the player reads, so the boundary must follow the reference rounding. Sample skew is 1 s, so the fix is confirmed by the unit test at 143/144."
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Bastok Bodaway: arrival and departure edge, param 0 control (A 30, D 173)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
+   "identity": "november",
+   "reason": "Both clients switch text inside the same sample window at both edges (A: arrive soon to depart in less than an hour in (29.3, 31.5] reference and (29.1, 31.3] Kuluu; D: depart soon to arrive in about 4 hours in (174.1, 176.5] and (173.9, 176.3]). Both read param 0, so they agree to the sample resolution of about 2.2 s."
   }
  ]
 }
