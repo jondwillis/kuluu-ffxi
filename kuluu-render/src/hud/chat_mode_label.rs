@@ -101,16 +101,15 @@ const CHAT_RANGE_TITLE: &str = "Chat Range";
 /// Sorts above the Target panel, whose order is 0.
 const CHAT_RANGE_ORDER: i8 = -1;
 
-/// The range line for a default mode. Only the modes the reference showed
-/// have one; the others are not yet observed.
+/// The range line the reference shows for a default mode.
 fn chat_range(mode: ChatComposeChannel) -> Option<&'static str> {
     match mode {
         ChatComposeChannel::Say => Some("Vicinity"),
         ChatComposeChannel::Linkshell1 => Some("Linkshell"),
         ChatComposeChannel::Shout => Some("Wide area"),
-        ChatComposeChannel::Party | ChatComposeChannel::Linkshell2 | ChatComposeChannel::Unity => {
-            None
-        }
+        ChatComposeChannel::Party => Some("Party members"),
+        ChatComposeChannel::Linkshell2 => Some("Linkshell 2"),
+        ChatComposeChannel::Unity => Some("Unity"),
     }
 }
 
@@ -146,14 +145,13 @@ fn spawn_chat_range_panel(mut commands: Commands) {
             Node {
                 width: style::space::PANEL_WIDTH.val(),
                 padding: UiRect::all(style::space::GUTTER.val()),
-                border: UiRect::all(style::space::GUTTER.val()),
                 flex_direction: FlexDirection::Column,
                 row_gap: style::space::GUTTER.val(),
                 display: Display::None,
                 ..default()
             },
+            // The reference panel has plain chrome with no outline.
             BackgroundColor(style::theme::FRAME_BG),
-            BorderColor::all(style::theme::FRAME_EDGE),
         ))
         .with_children(|panel| {
             panel.spawn(line(CHAT_RANGE_TITLE, style::theme::TITLE));
@@ -325,7 +323,15 @@ mod tests {
             Some("Linkshell")
         );
         assert_eq!(chat_range(ChatComposeChannel::Shout), Some("Wide area"));
-        assert_eq!(chat_range(ChatComposeChannel::Party), None);
+        assert_eq!(
+            chat_range(ChatComposeChannel::Party),
+            Some("Party members")
+        );
+        assert_eq!(
+            chat_range(ChatComposeChannel::Linkshell2),
+            Some("Linkshell 2")
+        );
+        assert_eq!(chat_range(ChatComposeChannel::Unity), Some("Unity"));
     }
 
     fn range_app(input: InputMode, mode: ChatComposeChannel) -> (App, Display, String) {

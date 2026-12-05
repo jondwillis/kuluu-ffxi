@@ -1,0 +1,37 @@
+{
+ "worker": "survey-131d-w49",
+ "date": "2026-12-05",
+ "gap": "lobby-roster: Lobby expansion masks 0x07FF, 0x0FDF and 0x3FFF and feature-mask icons",
+ "label": "synthetic provider (not LSB behaviour); local server slot 1 on this host; lobby provider scripts/lobby_provider.py with two-worlds copies (login.expansions/features set per run, build/survey-131d-w49/m*.json); one provider and one client pair per mask, restarted between masks",
+ "pins": {
+  "reference": "build/reference-november baseline profile",
+  "game": "30261102_0"
+ },
+ "observations": {
+  "S4_mask_0x07FF_features_0x00": {
+   "reference": "Title: ten banners lit, Seekers of Adoulin (k=10) dim; six wardrobe icons 3..8 dim; no bit0 icon.",
+   "kuluu": "No banners or icons; Select character line lists ten names and omits Seekers of Adoulin.",
+   "frames": "m07ff-a_ref, m07ff-b_ref(none), m07ff-b_kuluu",
+   "status": "different (needs-fix, kuluu-next-f6s0.32.1; icons kuluu-next-f6s0.32.18)"
+  },
+  "S6_mask_0x0FDF_features_0xFC": {
+   "reference": "Title: only A Crystalline Prophecy (k=4) dim; six wardrobe icons lit; no bit0 icon. Roster has no box.",
+   "kuluu": "No banners or icons; line omits only A Crystalline Prophecy.",
+   "frames": "m0fdf-a_ref, m0fdf-b_ref, m0fdf-b_kuluu",
+   "status": "different (needs-fix)"
+  },
+  "S8_mask_0x3FFF_features_0x01": {
+   "reference": "Select Character opens one 0xD7 OK box 'Expansion pack data has not been installed. You cannot enter areas that require the expansion pack data.'; OK returns to the title with all eleven banners lit, a Secured bit0 icon at lower left and six dim wardrobe icons.",
+   "kuluu": "No box; roster lists all eleven names; no icons.",
+   "frames": "m3fff-a_ref, m3fff-b_ref, m3fff-a_kuluu, m3fff-b_kuluu",
+   "status": "different (needs-fix, kuluu-next-f6s0.32.17 for the box)"
+  },
+  "S9_feature_icons": {
+   "reference": "Features 0x00 dim x6; 0xFC lit x6; 0x01 bit0 Secured icon plus dim x6.",
+   "kuluu": "No feature icons for any value.",
+   "status": "different (needs-fix, kuluu-next-f6s0.32.18)"
+  }
+ },
+ "cleanup": "Own PIDs ended by SIGTERM, provider stopped, local 1 lock release, leases and reservation released.",
+ "notes": "Run order differs from the plan: one launch per mask instead of one pair_drive script; capture/key via pair_drive verbs. New beads kuluu-next-f6s0.32.17 and .32.18."
+}

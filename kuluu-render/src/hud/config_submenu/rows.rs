@@ -185,7 +185,7 @@ log_rows!(
             "All party members (\"Party\")",
             "(Player) Color of \"party\" text",
             &[ChatChannel::Party],
-            [128, 166, 255]
+            [95, 255, 255]
         ),
         (
             "linkshell",
@@ -193,7 +193,7 @@ log_rows!(
             "Linkshell group (\"Linkshell\")",
             "<Player> Color of \"linkshell\" text",
             &[ChatChannel::Linkshell],
-            [102, 242, 128]
+            [197, 255, 255]
         ),
         (
             "linkshell2",
@@ -201,7 +201,7 @@ log_rows!(
             "Linkshell group 2 (\"Linkshell 2\")",
             "<Player> Color of \"linkshell 2\" text",
             &[],
-            [140, 230, 140]
+            [25, 255, 73]
         ),
         (
             "assist_j",
@@ -209,7 +209,7 @@ log_rows!(
             "Assistance in Japanese (\"Assist J\")",
             "Sample(J): AssistJ text color",
             &[],
-            [140, 170, 255]
+            [70, 255, 255]
         ),
         (
             "assist_e",
@@ -217,7 +217,7 @@ log_rows!(
             "Assistance in English (\"Assist E\")",
             "Sample(E): AssistE text color",
             &[],
-            [140, 170, 255]
+            [70, 255, 255]
         ),
         (
             "unity",

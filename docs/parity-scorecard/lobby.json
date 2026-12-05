@@ -966,6 +966,46 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "The reference sends +0x8C 0x0FF7 (account mask) and +0x8B 0x08; Kuluu sends 0x0FFF and 0x01 as constants."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title banners at mask 0x07FF: Seekers of Adoulin dim",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference dims Seekers of Adoulin; Kuluu draws no banners and only omits the name from its sentence."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title banners at mask 0x0FDF: A Crystalline Prophecy dim",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference dims only A Crystalline Prophecy; Kuluu draws no banners."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Select Character at mask 0x3FFF: 0xD7 expansion-not-installed box",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.17",
+   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows one OK box before the roster; Kuluu shows none."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title feature-mask icons (Secured bit0, Mog Wardrobe 3-8 lit or dim)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.18",
+   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws six wardrobe icons lit or dim by feature bits and a Secured icon for bit0; Kuluu draws none."
   }
  ]
 }

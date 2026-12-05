@@ -1,0 +1,49 @@
+{
+  "bead": "kuluu-next-yxn4.47",
+  "date": "2026-12-05",
+  "question": "Which chat log mode and glyph colour does the reference give 0x053 SYSTEMMES ids 184, 185, 257, 258, 259, compared with the countdown id 7?",
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de, game 30261102_0, macOS Metal",
+    "profile": "baseline (launcher default, generated settings, no texture or DAT overrides)",
+    "server": "local isolated lock-server copy, slot 2 (synthetic provider; not LSB-produced client behaviour, only client response to the same packet)",
+    "character": "Surveythrr (fixture, stale job rows: level 0 job 0), Valkurm Dunes",
+    "capture": "1280x720 windowed, control-port chat_log plus game_screenshot after a 3 s wait"
+  },
+  "method": [
+    "Sent the GM line `!exec player:messageSystem(<id>)` through control chat_send, one id at a time.",
+    "Installed the control packet tap for 0x009, 0x029 and 0x053 with payload. Every probe produced exactly one s2c 0x053 and no 0x009 or 0x029.",
+    "Read the line's mode from control chat_log and sampled the brightest non-white glyph pixels in the bottom-left log area of the screenshot."
+  ],
+  "packet": "s2c 0x053, 16 bytes: id byte 0x53, size byte 0x08, two sequence bytes, 4-byte param0 (0), 4-byte param1 (0 or 30), 2-byte message id (little endian), 2-byte type (0). Layout from the observed payload.",
+  "rows": [
+    {"id": 257, "text": "That command is not supported by the free trial version.", "chat_log_mode": 123, "glyph_rgb_core": [255, 110, 172], "glyph_rgb_light_edge": [255, 132, 185], "colour": "pink"},
+    {"id": 258, "text": "Congratulations! You have reached the maximum level attainable in the free trial version.\nPurchase the full version of the game to continue your adventures!", "chat_log_mode": 123, "glyph_rgb_core": [255, 111, 172], "glyph_rgb_light_edge": [255, 132, 187], "colour": "pink"},
+    {"id": 259, "text": "Initiating tells is not supported by the free trial version.\nTo respond to a tell that has been sent to you, press Ctrl+R to select the player's name.", "chat_log_mode": 123, "glyph_rgb_core": [255, 111, 176], "glyph_rgb_light_edge": [255, 111, 175], "colour": "pink"},
+    {"id": 184, "text": "Unable to enter next area. Expansion pack not registered.", "chat_log_mode": 123, "glyph_rgb_core": [255, 111, 175], "glyph_rgb_light_edge": [255, 133, 190], "colour": "pink"},
+    {"id": 185, "text": "Unable to enter next area. Expansion pack not installed.", "chat_log_mode": 123, "glyph_rgb_core": [255, 111, 176], "glyph_rgb_light_edge": [255, 112, 177], "colour": "pink"},
+    {"id": 7, "param0": 0, "text": "Executing logout in 0 seconds.\nCancel healing to remain logged in.", "chat_log_mode": 136, "glyph_rgb_core": [255, 255, 228], "glyph_rgb_light_edge": [255, 255, 242], "colour": "pale yellow"},
+    {"id": 8, "param0": 30, "text": "Executing temporary logout in 30 seconds.\nCancel healing to remain logged in.", "chat_log_mode": 136, "glyph_rgb_core": [255, 255, 228], "glyph_rgb_light_edge": [255, 255, 232], "colour": "pale yellow"},
+    {"id": 35, "param0": 30, "text": "Executing shutdown in 30 seconds.\nCancel healing to remain logged in.", "chat_log_mode": 136, "glyph_rgb_core": [255, 255, 228], "glyph_rgb_light_edge": [255, 255, 232], "colour": "pale yellow"}
+  ],
+  "comparators": [
+    "Mode 122 (messageBasic 12, 0x029): glyphs are yellow, so no red appears in that range either.",
+    "docs/multi-client-followup-paired-observations-20261128.json samples a mode 123 0x029-class line (full-bag lot refusal) at about (240,112,144); the same mode draws within the same pink-red family here. Different sampler and antialiasing, so only family and mode compare."
+  ],
+  "findings": [
+    "The reference assigns the table mode 123 to 0x053 ids 184, 185, 257, 258 and 259. It does not remap them to another mode.",
+    "The glyphs draw pink (about 255,110,172 at the stroke core), the same colour as mode 123 elsewhere. The earlier survey note that these lines are red in the reference is not reproduced on this build; it likely described pink-red by eye.",
+    "Countdown id 7 (and 8, 35) carries mode 136 and draws pale yellow (255,255,228 core), matching Kuluu's ECHO_TEXT_COLOR (255,255,218) closely.",
+    "Kuluu's mode 123 value (255,127,177) matches the sampled reference family; no recolour of mode 123 is needed on this evidence."
+  ],
+  "artifacts_not_defects": "Control chat_log shows a stray first character (`{` on mode 123 lines, U+FFFD replacing the E of `Executing` on mode 136 lines) and a trailing `1`. Screenshots show clean text, so these are control-port decoding artifacts of leading colour or control bytes.",
+  "uncertain": [
+    "Whether the earlier red came from another build, a different 0x053 type or parameter value, or only wording is unknown; the 8409-m frames are gone.",
+    "The 0x053 handler was not statically researched; the observed mode comes from the running client.",
+    "Param0/param1 variants for ids 184 to 259 and a non-zero type field were not tried."
+  ],
+  "reason_class": {
+    "ids_184_185_257_258_259_mode_123_pink": "matched candidate: a paired trial can score these matched; no Kuluu difference seen",
+    "id_7_8_35_countdown": "matched candidate: pale yellow on both"
+  },
+  "cleanup": "Client ended with /shutdown (exit code logged); local slot 2 released; leases and host reservation released; credentials copy removed. Scratch frames in build/implement-ec11-w52/s/ (not in Git)."
+}

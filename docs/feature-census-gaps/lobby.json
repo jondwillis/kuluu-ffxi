@@ -317,12 +317,19 @@
    "existing_row": null,
    "residual_of": "lobby: Expansion entitlement and update notices in the lobby",
    "reachability": "lobby provider fixtures with login expansions 0x07FF, 0x0FDF, 0x3FFF and features 0x00, 0x01, 0xFC (docs/lobby-expansion-notices-research-20261202.md S4, S6, S8, S9); reference words readable with xi.memory at 0x10457B44 and 0x10457B48.",
-   "state": "open: optional masks not run; banners differ for every mask run so far, so these add icon and box detail only.",
+   "state": "scored 2026-12-05",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider",
     "staging": "Provider run per fixture, both clients, screenshot the title and Select Character."
-   }
+   },
+   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json",
+   "scorecard_rows": [
+    "lobby: Title banners at mask 0x07FF: Seekers of Adoulin dim",
+    "lobby: Title banners at mask 0x0FDF: A Crystalline Prophecy dim",
+    "lobby: Select Character at mask 0x3FFF: 0xD7 expansion-not-installed box",
+    "lobby: Title feature-mask icons (Secured bit0, Mog Wardrobe 3-8 lit or dim)"
+   ]
   }
  ]
 }

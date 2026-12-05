@@ -1,0 +1,17 @@
+{
+ "worker": "survey-131d-w52",
+ "date": "2026-12-05",
+ "gap": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
+ "bead": "kuluu-next-f6s0.32.1 (trial bead kuluu-next-f6s0.32.1.2)",
+ "label": "synthetic provider (not LSB behaviour); local server slot 0 behind scripts/lobby_provider.py two-worlds copy; reference build/reference-pol-stub (pin 4cb22de plus scripts/pol-stub/host64-pol-status-server.patch), game 30261102_0, baseline profile; fixture scripts/pol-stub/three-slots-blanks.json with the roster character (content 13, char 13, world 1) as content index 1 on handle index 2 (free slot before its used slot)",
+ "observations": {
+  "three_slots_blanks_select_and_enter": {
+   "reference": "Title to Select Character (roster Surveythrr, Otherworld; 16/2/14 counts), login confirm, Yes, then the world (Valkurm Dunes, 'Downloading data' banner). No hn* handle screen, naming, Yes/No or Cancel prompt. Stub log: status at lobby entry (handle -2, chr -1), msglist cap 16, then status at select with handle 2, chr 1, class 1: the request names the selected character's handle and content index. Frames t2_ref, t4_ref in build/survey-131d-w52 (scratch, not committed); log pol.jsonl.",
+   "kuluu": "Select character panel with [1] Surveythrn and [2] Otherworld, no PlayOnline layer, no handle data, no POL status request, no hn* screen. World entry not repeated.",
+   "status": "different (needs-fix, kuluu-next-f6s0.32.1: Kuluu has no PlayOnline handle/content layer). The reference shows no handle screen here, so the visible handle UI is unreachable on this path."
+  },
+  "layout_dat_chaining": "Not exercised: no keypress or state led to any hn* layout in this run; reachability through other layout DATs stays unexcluded."
+ },
+ "cleanup": "Provider and Kuluu ended; local 0 lock release; lease released. The reference PID 58938 ignored /shutdown and SIGTERM in zone; no SIGKILL sent.",
+ "notes": "Stray: I acquired reference-port:54381 under actor survey-131d by running lease.py without BEADS_ACTOR; it expires on its TTL."
+}
