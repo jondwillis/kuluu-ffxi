@@ -104,6 +104,8 @@ SETTLE_AFTER_SEND = 0.6
 MAX_PAIR_SKEW = 0.3
 # The default skew limit is raised to the measured reference capture latency plus this margin.
 SKEW_MARGIN = 0.1
+# A single side capture slower than this is a stall, not ordinary latency.
+MAX_CAPTURE_LATENCY = 1.0
 # Mean luma under this value (0 to 255) is a dark frame, not a scene.
 DARK_LUMA = 6.0
 # Reference commands the control chat action ignores; they work as typed key events.
@@ -1030,8 +1032,9 @@ class Pair:
         It waits until `settle` seconds (default 0.6) after the last send. It retries when a frame is
         dark, flat, identical to the previous one (with expect_change), or the two frames are more than
         the skew limit apart, measured between per-side capture midpoints. An explicit `max_skew` is the limit.
-        Otherwise it is max(MAX_PAIR_SKEW, reference capture latency + SKEW_MARGIN), because the sides are
-        captured one after the other and a slow reference frame alone moves the midpoints apart.
+        Otherwise it is max(MAX_PAIR_SKEW, slowest side latency + SKEW_MARGIN), because the sides are
+        captured one after the other and a slow frame on either side moves the midpoints apart.
+        A side capture slower than MAX_CAPTURE_LATENCY fails as a stall.
         The report records each side's latency, midpoint and the measured skew.
         Kuluu comes from key-drive screenshots, the reference from its control capture.
         """
@@ -1051,6 +1054,8 @@ class Pair:
                 info = inspect_frame(png)
                 times[side] = (t0 + t1) / 2
                 info.update(path=png, t_start=t0, t_done=t1, latency=t1 - t0, t_mid=times[side])
+                if t1 - t0 > MAX_CAPTURE_LATENCY:
+                    problems.append(f"{side} capture took {t1 - t0:.2f}s (stall)")
                 if info["mean_luma"] < min_luma:
                     problems.append(f"{side} frame is dark (mean luma {info['mean_luma']:.1f})")
                 elif info["spread"] == 0:
@@ -1063,7 +1068,8 @@ class Pair:
                 skew = abs(times["ref"] - times["kuluu"])
                 limit = max_skew
                 if limit is None:
-                    limit = max(MAX_PAIR_SKEW, report["sides"]["ref"]["latency"] + SKEW_MARGIN)
+                    slowest = max(report["sides"][side]["latency"] for side in times)
+                    limit = max(MAX_PAIR_SKEW, slowest + SKEW_MARGIN)
                 report.update(skew=skew, max_skew=limit)
                 if skew > limit:
                     problems.append(f"frames are {skew:.2f}s apart (limit {limit:.2f})")
@@ -1250,7 +1256,7 @@ def build_parser():
     cp.add_argument("--name", default="pair")
     cp.add_argument("--settle", type=float)
     cp.add_argument("--expect-change", action="store_true")
-    cp.add_argument("--max-skew", type=float, help="seconds between side midpoints; default max(0.3, ref latency + 0.1)")
+    cp.add_argument("--max-skew", type=float, help="seconds between side midpoints; default max(0.3, slowest side latency + 0.1)")
     cm = sub.add_parser("compare", parents=[common], help="diff state paths across both sides")
     cm.add_argument("--path", action="append", required=True, help="P, or REF_PATH=KULUU_PATH; repeatable")
     cm.add_argument("--loose", action="store_true", help="fold case and whitespace in strings")
