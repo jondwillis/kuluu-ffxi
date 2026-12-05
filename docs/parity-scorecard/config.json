@@ -2582,6 +2582,76 @@
    "reason": "At limit 25 the isolated hidden bodies keep their name plate on the reference and on Kuluu. Shadow of a hidden body is unresolved: the reference shows no shadow for the drawn body at that distance.",
    "evidence": "docs/crowd-draw-budget-impl-crowd-w27-20261205.json (impl-crowd-w27; reference xi-ref-modeldraw 4b0789e baseline, Kuluu main e44bd642, game 30261102_0, local lock-server slot 0, synthetic 0x00D crowd)",
    "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Special actions started on/by NPCs' (row 42) ON hides an NPC-versus-NPC 'readies' line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Two unpartied observers, a synthetic Soldier and Funguar fighting. Reference with row 42 ON (menu closed) hides 'The Synth_Funguar readies Frogkick/Spore.' (mode 110); melee, miss and effect lines stay. Kuluu with rows 42-45 ON still shows every line, because chat_filter.rs has no NPC rows. Control rows 36-39 ON hid none.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Special action effects on/by NPCs' (row 43) ON hides an NPC-versus-NPC effect line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Not proven in the reference: no mode 112 'is paralyzed' line was produced while only row 43 was ON (Soldier paralysed, 'No effect' mode 69 shown), and mode 122 'is paralyzed' stays visible with rows 42-45 ON. Kuluu consumes no NPC row, so it hides nothing. Undecided: the reference hide of mode 112 is unproven, so no difference is observed yet. Re-trial: Spore on an unparalysed target with only row 43 ON, menu closed. If the reference hides it, this row becomes needs-fix under the same Bead. Decided needs-fix (survey-67d9 coordinator): Kuluu has no NPC-relation classification for any of rows 42-45, and 1yjl.20.2 adds bit B10 with the others. Capture a mode 112 status line with only row 43 ON to confirm the reference hide.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Attacks by NPCs' (row 44) ON hides NPC-versus-NPC hit, critical and skill-damage lines",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference with row 44 ON hides every mode 40 NPC line (hits, critical, 'uses Frogkick | takes N points'); miss (41), readies (110) and effect lines stay. Kuluu with rows 42-45 ON shows all of them. Mode 40 is shared with others row 38, so Kuluu needs the actor and target relation, not the mode.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Missed attacks by NPCs' (row 45) ON hides NPC-versus-NPC miss lines",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference with row 45 ON hides mode 41 miss lines between the unrelated non-PC entities; hits, readies and effects stay. Kuluu with rows 42-45 ON still shows every miss line.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: list visible row count",
+   "status": "different",
+   "bead": "kuluu-next-4ufe",
+   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "The Chat list has 13 entries on both clients. The reference list box draws 11 rows and Kuluu draws 10, so the bottom view is Party..Yell on the reference and Linkshell..Yell on Kuluu. Fix: kuluu-next-4ufe.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: scroll step, scroll bar and cursor stop at both ends",
+   "status": "matched",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": null,
+   "reason": "Both clients scroll one row when the cursor passes the last visible row, draw a thin scroll bar at the right edge, and stop at Say and Yell with no wrap.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > For Self, For Others and System lists: rows, order and cursor stop",
+   "status": "matched",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": null,
+   "reason": "For Self and For Others have 6 rows and System has 3 on both clients, in the same order and wording. The cursor stops at the last row with no wrap and no scroll.",
+   "identity": "november"
   }
  ]
 }
