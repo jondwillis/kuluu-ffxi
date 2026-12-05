@@ -1309,9 +1309,9 @@
    "scenario": "Config > Effects: All effects during battle with You->monster ON keeps a spell target effect idle and removes it while engaged",
    "status": "different",
    "bead": "kuluu-next-vxne.4.4",
-   "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json",
+   "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json; docs/config-effects-battle-scope-fire-paired-observations-survey-131d-w21-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Reference removes the Banish target effect once Status is 1; Kuluu keeps it because EffectFilter reads self bt_target_id, which stays 0 on engage.",
+   "reason": "Reference removes the Banish target effect once Status is 1; Kuluu keeps it because EffectFilter reads self bt_target_id, which stays 0 on engage. Re-trialed 2026-12-05 (survey-131d-w21) with Fire: idle matched; engaged by GM engage and by real /attack, reference removes the flame, Kuluu keeps it.",
    "identity": "november"
   },
   {

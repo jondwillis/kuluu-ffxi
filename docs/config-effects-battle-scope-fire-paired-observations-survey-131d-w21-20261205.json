@@ -1,0 +1,36 @@
+{
+ "beads": ["kuluu-next-vxne.26", "kuluu-next-vxne.4.4", "kuluu-next-vxne.9.1"],
+ "worker": "survey-131d-w21",
+ "date": "2026-12-05",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, build/reference-november, run-reference.py --reference-profile baseline, control port 54420",
+  "kuluu": "target/debug/kuluu built 2026-12-05 01:02 local (repository HEAD ee3675b2 at survey time), run-client.py minimal-ui 30 FPS, key-drive 54421",
+  "host": "MacBookPro, shared xi-trial LSB server, West Ronfaure (zone 100) at night",
+  "characters": "Surveythrr char 13 (account sv3ref1114, reference) and Surveythrn char 14 (account sv3nat1114, Kuluu), BLM99 via !changejob, Fire taught with !exec player:addSpell(144), MP and recasts reset before each cast",
+  "mobs": "Forest Hare 17186877 (reference) and 17186878 (Kuluu), NO_MOVE and unkillable, player set 3 yalms short and 2 off; /targetnpc then /ma \"Fire\" <t>"
+ },
+ "settings": "Damage Display Both (default). Config > Effects: All effects during battle ON and You->monster ON, every other row OFF, set on both clients through the page.",
+ "cases": [
+  {
+   "id": "fire-idle",
+   "reference": "Fire on the hare while Status 0: cast rings, then a flame on the hare and a '224' popup (artifacts cA sheet, 74 frames at 7 fps).",
+   "kuluu": "Same: flame on the hare and a '224' popup (kA sheet, 240 burst frames at 20 fps).",
+   "verdict": "matched"
+  },
+  {
+   "id": "fire-engaged",
+   "reference": "After !exec player:engage (Status 1 by readback; Switch Target and Disengage menu shown) the cast rings appear, the '224' popup appears, and no flame is drawn on the hare (cB sheet, 69 frames).",
+   "kuluu": "Engaged two ways. GM engage: flame kept (kB sheet). Real '/attack <t>' (battle HUD bars, weapon stance, target engaged): flame kept with the popup (kC sheet).",
+   "verdict": "different, needs-fix, kuluu-next-vxne.4.4. A real client /attack does not turn the scope on either, so the existing cause note (bt_target_id) holds for the /attack path too."
+  }
+ ],
+ "not_run": [
+  "kuluu-next-vxne.15: needs an unobstructed fixture with more than 25 loaded actors; none found",
+  "kuluu-next-vxne.20: no unrun branch (peer panel owners vxne.31 and nuba)",
+  "kuluu-next-vxne.9.4: pinned reference stubs the dictionary mask, so ON and OFF cannot be paired without the patched build",
+  "kuluu-next-vxne.9.5: residuals need the patched idle build (survey-5ef9-w39)",
+  "Monster->party popup with a field mob"
+ ],
+ "restore": "Effects rows were not reset through the menu (menu navigation drifted after the engaged cells: the reference reached Log Settings, Kuluu reached Misc. 3). Both clients use per-launch isolated settings, so nothing persists past exit. Both exited by /shutdown. Chars 13 and 14 restored from before.sql (dump equal), accounts_sessions rows for 1010 and 1011 deleted. The first reference launch hit the agreement screen and was ended with reference_stop (forced), then relaunched with --accept-agreement.",
+ "artifacts": "build/survey-131d-w21 (local, gitignored): cA, cB, kA, kB, kC frame sets and sheets"
+}
