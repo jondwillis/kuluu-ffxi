@@ -95,9 +95,9 @@ class PacketEncoding(unittest.TestCase):
     def test_map_markers_0x072_type1_decodes_as_the_reference_callback_does(self):
         registry = provider.load_registry()
         data = provider.encode_packet(provider.fixture(registry, 'map-markers-0x072-type1-ten')['packet'])
-        # Router 0x100999a0 reads the type at 4; callback 0x101fbdd0 reads ten labels at 8 and ten u32 at 20.
+        # Router 0x100999a0 reads the type at 4; callback 0x101fbdd0 reads ten gauge bytes at 8 and ten u32 at 20.
         self.assertEqual((len(data), data[0] | (data[1] & 1) << 8, data[1] >> 1, data[4]), (60, 0x072, 15, 1))
-        self.assertEqual(list(data[8:18]), list(range(1, 11)))
+        self.assertEqual(list(data[8:18]), list(range(10, 101, 10)))
         entries = []
         for i in range(10):
             word = int.from_bytes(data[20 + 4 * i:24 + 4 * i], 'little')

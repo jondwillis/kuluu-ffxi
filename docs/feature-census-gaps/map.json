@@ -277,11 +277,11 @@
    "owner_bead": "kuluu-next-rvly",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: request half scored matched (survey-131d-w25). Marker draw: survey-67d9-p33 2026-12-05 injected s2c 0x072 type 1 and type 0 in West Ronfaure, both orders (inject before and after Map open); the reference received them and drew nothing, Kuluu also nothing. Draw conditions unresolved (docs/map-markers-0x072-paired-observations-survey-67d9-p33-20261205.json).",
+   "state": "scored: survey-67d9 2026-12-05: p33 pair shows no draw in either client; w18 static research shows the reference overlay is gated to zone 286, absent from its map table; zone-in request covered by the West Ronfaure 0x112 row (rvly.36); matched",
    "basis": "The full Map sends 0x112 and draws the reply as two points or up to ten '#NN' labels. No row or gap names server-provided markers. Low confidence on the reply contents. Packets: c2s 0x112.",
    "reachability": "Open the full Map in a zone where the server provides markers; trace the reply.",
    "scorecard_rows": [
-    "map: Full Map opens without a server location marker request (c2s 0x112) in Northern San d'Oria with no 0x072",
+    "map: Full Map with an injected s2c 0x072 (type 1 or type 0) outside zone 286 draws no server location markers",
     "map: Zone-in sends one c2s 0x112 battlefield request (kind 0, 8 bytes) in West Ronfaure, Horlais Peak, Waughroon Shrine and Bastok Mines"
    ],
    "related_rows": [],
@@ -291,7 +291,7 @@
     "provider": "lsb"
    },
    "feature_id": "map.full-map-server-location-markers-request-0e5c8d",
-   "blocker_note": "Reference draw not reproduced with fixtures map-markers-0x072-type1-ten and -type0-two-points in West Ronfaure. Next: vary entry state, zone, and Wide Scan page; read the draw gate in the recomp (kuluu-next-rvly.35)."
+   "blocker_note": "Static read survey-67d9-w18: the 0x072 type 1 Map overlay draws only when the shown map is zone 286, which has no map-table entry in the pinned build, so no reachable fixture can make it draw; disposition (exclude the draw branch or keep a zone 286 provider question) is for the census owner (kuluu-next-rvly.35)."
   },
   {
    "family": "map",

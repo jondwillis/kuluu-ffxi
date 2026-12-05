@@ -27820,8 +27820,8 @@
           {
             "offset": 8,
             "type": "bytes",
-            "name": "Label[0..9] (u8 each, drawn as #NN)",
-            "value": "0102030405060708090a"
+            "name": "Gauge[0..9] (u8 percent each; bar beside the marker, drawn only when state != 0)",
+            "value": "0a141e28323c46505a64"
           },
           {
             "offset": 20,
@@ -27886,17 +27886,17 @@
         ]
       },
       "decoded": {
-        "labels": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10
+        "gauge_percent": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90,
+          100
         ],
         "entries": [
           {
@@ -27951,8 +27951,8 @@
           }
         ]
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-67d9-w17 on 2026-12-05 for kuluu-next-rvly.35. Router f_100999a0 reads the type byte at packet offset 4 and hands the reply payload (packet offset 8) to a one-shot callback: type 0 to the callback stored at 0x1048904c, any other value 1 to the callback at 0x10489050; each store is cleared after one call, and a reply with no stored callback is dropped. Request senders f_10098080 (kind 0, registers both callbacks), f_100980c0 (kind 1, type 0 only) and f_10098100 (kind 2, type 1 only) send c2s 0x112 with the kind byte at offset 4. Type 1 callback 0x101fbdd0 clears ten entries (state 3), sets the has-markers flag, reads ten label bytes at payload +0..9 and ten u32 at payload +12 (packet offset 20): state = value & 3, x = signed 15 bits at bits 2-16, z = signed 15 bits at bits 17-31. Type 0 callback 0x101fbd00 reads three u32 at payload +0, +4, +8. The Map frame constructor f_101f9cd0 clears both has-data flags. Draw loop f_101fc130 runs entries 0-9; state 0 draws the marker without a label, other states draw the '#NN' label from the label byte; state 3 is the default of an unset entry. LSB names the packet UNKNOWN_072 and has no layout.",
-      "values_note": "Labels 1-10, states 1,2,1,2,1,2,1,2,0,3 so each state value is seen, x -120..120 and z -80..120. The map-to-screen scale of x and z is not measured; the values are arbitrary trial values, not retail values.",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-67d9-w17 on 2026-12-05 for kuluu-next-rvly.35. Router f_100999a0 reads the type byte at packet offset 4 and hands the reply payload (packet offset 8) to a one-shot callback: type 0 to the callback stored at 0x1048904c, any other value 1 to the callback at 0x10489050; each store is cleared after one call, and a reply with no stored callback is dropped. Request senders f_10098080 (kind 0, registers both callbacks), f_100980c0 (kind 1, type 0 only) and f_10098100 (kind 2, type 1 only) send c2s 0x112 with the kind byte at offset 4. Type 1 callback 0x101fbdd0 clears ten entries (state 3), sets the has-markers flag, reads ten gauge bytes at payload +0..9 and ten u32 at payload +12 (packet offset 20): state = value & 3, x = signed 15 bits at bits 2-16, z = signed 15 bits at bits 17-31. Type 0 callback 0x101fbd00 reads three u32 at payload +0, +4, +8. The Map frame constructor f_101f9cd0 clears both has-data flags. Correction by survey-67d9-w18 (same pin, 2026-12-05): the Map draw f_101fbfb0 ends in marker overlay f_101fc130, which draws nothing unless gate f_101fc0c0 holds: the Map shows a map-table entry, the shown map's zone is 286 (0x11E), the player dot is on that map, and one more UI handle exists. The static map table at 0x103832b8 (829 entries) has no zone 286, so in this build the type 1 overlay never draws. When the gate holds, each slot i draws a dot at its x/z map position (dark grey for state 0 or 3, blue for 1, red for 2), the text '#%02d' of the zero-based slot index, and, when state != 0, a bar whose fill is 0.6 * gauge / 100 of full width in the state colour. Type 0 feeds the Ballista HUD f_10220f60 (not the Map), which draws only when the current zone is 286 and the player entity byte +0x1ff is 8 or 9. LSB names the packet UNKNOWN_072 and has no layout.",
+      "values_note": "Gauges 10-100 percent, states 1,2,1,2,1,2,1,2,0,3 so each state value is seen, x -120..120 and z -80..120 (world units). Arbitrary trial values, not retail values. Trial survey-67d9-p33 sent the earlier gauge bytes 1-10; the packet reached the decoder and nothing drew, as the zone 286 gate predicts.",
       "staging": {
         "zone": 100,
         "note": "West Ronfaure (zone 100): the reference sends one c2s 0x112 kind 0 on zone-in there (scored row), which registers both reply callbacks. Order: zone in, open the full Map, then !inject (the Map frame constructor clears marker data, so an inject before the Map opens may draw nothing; record both orders). The callback is one-shot: a second inject needs a new zone-in. Northern San d'Oria sends no 0x112 on zone-in, so no callback exists there and the packet is dropped.",
@@ -27963,7 +27963,7 @@
         "db_rows": "None. The fixture needs no database change."
       },
       "cleanup": "None. Zone out and back in clears the marker data.",
-      "limits": "Draws only on the reference. Kuluu sends no 0x112 and does not handle 0x072, so the Kuluu leg records no marker. State semantics (sprite per state) and the x/z scale are read from instruction order only; trial reading decides them.",
+      "limits": "Draws nothing in any reachable zone: the overlay needs the Map to show zone 286, and the pinned build has no map for zone 286 (see layout_source). The fixture can only confirm that the packet is received and that nothing draws. Kuluu sends no 0x112 and does not handle 0x072.",
       "kind": "packet-injection",
       "owner_bead": "kuluu-next-rvly.35",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -28025,8 +28025,8 @@
           "bits1_3": 2
         }
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-67d9-w17 on 2026-12-05 for kuluu-next-rvly.35. Router f_100999a0 reads the type byte at packet offset 4 and hands the reply payload (packet offset 8) to a one-shot callback: type 0 to the callback stored at 0x1048904c, any other value 1 to the callback at 0x10489050; each store is cleared after one call, and a reply with no stored callback is dropped. Request senders f_10098080 (kind 0, registers both callbacks), f_100980c0 (kind 1, type 0 only) and f_10098100 (kind 2, type 1 only) send c2s 0x112 with the kind byte at offset 4. Type 1 callback 0x101fbdd0 clears ten entries (state 3), sets the has-markers flag, reads ten label bytes at payload +0..9 and ten u32 at payload +12 (packet offset 20): state = value & 3, x = signed 15 bits at bits 2-16, z = signed 15 bits at bits 17-31. Type 0 callback 0x101fbd00 reads three u32 at payload +0, +4, +8. The Map frame constructor f_101f9cd0 clears both has-data flags. Draw loop f_101fc130 runs entries 0-9; state 0 draws the marker without a label, other states draw the '#NN' label from the label byte; state 3 is the default of an unset entry. LSB names the packet UNKNOWN_072 and has no layout.",
-      "values_note": "Arbitrary trial values. The census links type 0 to the Ballista scoreboard HUD (strings 'Base', 'x %d'); what the Map draws from it (the 'two points') is not read yet.",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-67d9-w17 on 2026-12-05 for kuluu-next-rvly.35. Router f_100999a0 reads the type byte at packet offset 4 and hands the reply payload (packet offset 8) to a one-shot callback: type 0 to the callback stored at 0x1048904c, any other value 1 to the callback at 0x10489050; each store is cleared after one call, and a reply with no stored callback is dropped. Request senders f_10098080 (kind 0, registers both callbacks), f_100980c0 (kind 1, type 0 only) and f_10098100 (kind 2, type 1 only) send c2s 0x112 with the kind byte at offset 4. Type 1 callback 0x101fbdd0 clears ten entries (state 3), sets the has-markers flag, reads ten gauge bytes at payload +0..9 and ten u32 at payload +12 (packet offset 20): state = value & 3, x = signed 15 bits at bits 2-16, z = signed 15 bits at bits 17-31. Type 0 callback 0x101fbd00 reads three u32 at payload +0, +4, +8. The Map frame constructor f_101f9cd0 clears both has-data flags. Correction by survey-67d9-w18 (same pin, 2026-12-05): the Map draw f_101fbfb0 ends in marker overlay f_101fc130, which draws nothing unless gate f_101fc0c0 holds: the Map shows a map-table entry, the shown map's zone is 286 (0x11E), the player dot is on that map, and one more UI handle exists. The static map table at 0x103832b8 (829 entries) has no zone 286, so in this build the type 1 overlay never draws. When the gate holds, each slot i draws a dot at its x/z map position (dark grey for state 0 or 3, blue for 1, red for 2), the text '#%02d' of the zero-based slot index, and, when state != 0, a bar whose fill is 0.6 * gauge / 100 of full width in the state colour. Type 0 feeds the Ballista HUD f_10220f60 (not the Map), which draws only when the current zone is 286 and the player entity byte +0x1ff is 8 or 9. LSB names the packet UNKNOWN_072 and has no layout.",
+      "values_note": "Arbitrary trial values. The Map draws nothing from type 0. Its only reader is the Ballista HUD f_10220f60: for team slot 1 (packet offset 12) and slot 2 (offset 8) it shows bits 0-6 and (bits 17-30) / 30 as two per-team values, bits 7-16 as the slot 1 share 500 * v1 / (v1 + v2), and flags bits 1-3. Bit 31 and flags bit 0 have no reader.",
       "staging": {
         "zone": 100,
         "note": "Same as map-markers-0x072-type1-ten. Run it in the same visit: it uses the type 0 callback, which the type 1 inject does not consume.",
@@ -28037,7 +28037,7 @@
         "db_rows": "None."
       },
       "cleanup": "None. Zone out and back in.",
-      "limits": "Field meaning unmeasured. The Ballista HUD needs allegiance staging (see ballista-0x0e6-mode2-scoreboard); here only the Map draw is observed.",
+      "limits": "The HUD draws only when the current zone is 286 and the player entity byte +0x1ff (set from 0x00D and 0x00E) is 8 or 9, with entity flag 0x400 at +0x1d0. No reachable zone meets this; zone 286 has no map entry and no English dialog DAT in the pinned install. Kuluu does not handle 0x072.",
       "kind": "packet-injection",
       "owner_bead": "kuluu-next-rvly.35",
       "provenance": "synthetic provider (not LSB-produced behaviour)",

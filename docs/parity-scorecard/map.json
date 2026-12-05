@@ -446,6 +446,15 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference sends hex 1205030000000000 once per zone-in; the LSB map log says 'Not implemented. Kind: 0', so nothing visible follows on LSB. Kuluu sends no 0x112 after zone-in. The earlier row for Map open stays matched: neither client sends it there."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map with an injected s2c 0x072 (type 1 or type 0) outside zone 286 draws no server location markers",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.35",
+   "evidence": "docs/map-markers-0x072-paired-observations-survey-67d9-p33-20261205.json; gate: docs/map-markers-0x072-draw-gate-static-research-survey-67d9-w18-20261205.json",
+   "identity": "november",
+   "reason": "Paired in West Ronfaure: neither client draws markers, before or after Map open. The reference overlay draws only on zone 286, which its static map table lacks, so the overlay cannot run in this build."
   }
  ]
 }
