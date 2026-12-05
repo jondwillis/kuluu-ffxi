@@ -194,11 +194,10 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Shut Down",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vtci",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
-   "reason_class": "needs-fix",
-   "reason": "November re-trial: reference help 'Log out from FINAL FANTASY XI and PlayOnline.'; 'Shut down?' Yes/No lower left, default No; Escape and No return to Commands page 2 with Shut Down highlighted. Kuluu Commands rows match but Shut Down sends 0x0E7 at once with no prompt.",
+   "evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit (implement-ec11-w9, 2026-12-05)",
+   "reason": "Paired 2026-12-05: Shut Down help identical; 'Shut down?' Yes/No lower left, default No; Yes starts the countdown with the menu open and the process exits about 36 s later in both. Countdown colour is scored on the /logout countdown row.",
    "identity": "november"
   },
   {
@@ -206,10 +205,10 @@
    "scenario": "Root menu row Log Out: confirm prompt",
    "status": "different",
    "bead": "kuluu-next-vtci",
-   "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)",
+   "evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit (implement-ec11-w9, 2026-12-05)",
    "reason_class": "needs-fix",
-   "reason": "Reference Log Out opens a 'Log out?' Yes/No window with the cursor on No; Kuluu starts the logout at once and prints '[menu] Log Out requested ...'.",
-   "identity": "october"
+   "reason": "Prompt, default No and Escape return to Commands 2/2 now match. Remaining difference: Log Out help line. Reference 'Quit FINAL FANTASY XI and return to title screen.'; Kuluu 'Log out from FINAL FANTASY XI and PlayOnline.' (the reference shows that text on Shut Down).",
+   "identity": "november"
   },
   {
    "family": "root-menu",

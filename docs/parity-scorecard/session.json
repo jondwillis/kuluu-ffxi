@@ -5,10 +5,10 @@
    "scenario": "/logout countdown lines and kneel",
    "status": "different",
    "bead": "kuluu-next-vtci",
-   "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)",
+   "evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit (implement-ec11-w9, 2026-12-05)",
    "reason_class": "needs-fix",
-   "reason": "Both kneel and print the countdown, but Kuluu adds '/logout: requested (30s LeaveGame timer ...)' lines and draws the countdown white where the reference is pale yellow.",
-   "identity": "october"
+   "reason": "Countdown wording and 5 s cadence match in typed /logout and Shut Down Yes. Kuluu draws the lines white where the reference is pale yellow (yxn4.47). Whether Kuluu still prints '/logout: requested' was not visible (log scrolled).",
+   "identity": "november"
   },
   {
    "family": "session",
