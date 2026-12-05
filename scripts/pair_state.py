@@ -2,14 +2,16 @@
 
 Both sides map into one schema, so one path reads the same on each:
 
-  entities  [{"id", "name", "model", "pos": {"x","y","z"}, "anim"}]  nearest first on the reference
+  entities  [{"id", "name", "model", "pos": {"x","y","z"}, "anim", "anim_set"}]  nearest first on the reference
   chat      [{"mode", "text"}]                                      oldest first, last CHAT_LINES lines
   config    {"option name": value}                                  selected option values
 
 The reference adapter names game fields (Race, Look.Head, Animations) only through the control
 port `lua` command. No guest address appears here. Kuluu comes from three key-drive queries,
-`entities`, `chat_log` and `config`, which the client does not serve yet (impl Bead kuluu-next-j48h). The reference model, animation and
-config reads are unchecked live (Bead kuluu-next-0bcz).
+`entities`, `chat_log` and `config`, which the client does not serve yet (impl Bead kuluu-next-j48h). `anim` is the base idle motion tag (Animations[0]), not the
+playing motion; `anim_set` lists all ten tags (slots 5-9 follow state). The reference model, animation
+and config reads are unchecked live (Bead kuluu-next-0bcz). Option reads go through
+reference_readback.py, which owns the guest addresses and the code-signature check.
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
@@ -17,6 +19,9 @@ SECTIONS = ("entities", "chat", "config")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
+ANIM_SLOTS = 10
+NPC_MODEL_TYPE = 7
+NPC_MODEL_FLAG = 0x9000
 LOOK_SLOTS = ("Head", "Body", "Hands", "Legs", "Feet", "Main", "Sub", "Ranged")
 
 # One round trip for the per-entity fields the control `entities` command omits. Every read is
@@ -27,9 +32,11 @@ local function get(i, f) local ok, v = pcall(xi.game.entity, i, f) if ok then re
 for _, i in ipairs(ids) do
   local look = {}
   for n, slot in ipairs(%s) do look[n] = get(i, 'Look.' .. slot) end
+  local set = {}
   local anim = get(i, 'Animations')
-  if type(anim) == 'table' then anim = anim[1] end
-  out[#out + 1] = {index = i, race = get(i, 'Race'), look = look, anim = anim}
+  if type(anim) == 'table' then for n = 1, 10 do set[n] = anim[n] end end
+  out[#out + 1] = {index = i, type = get(i, 'Type'), race = get(i, 'Race'), look = look, anim_set = set,
+                   npc_model = get(i, 'Look.unknown0012')}
 end
 return out
 """
@@ -49,6 +56,26 @@ def _lua_list(items):
     return "{" + ",".join(str(int(i)) if isinstance(i, int) else '"%s"' % i for i in items) + "}"
 
 
+def decode_tag(word):
+    """A motion tag word (four ASCII bytes, little-endian, space padded) as text; other values pass through."""
+    if not isinstance(word, int) or isinstance(word, bool) or word <= 0:
+        return word
+    raw = (word & 0xFFFFFFFF).to_bytes(4, "little")
+    if all(32 <= b < 127 for b in raw):
+        return raw.decode("ascii").rstrip()
+    return word
+
+
+def npc_model(raw):
+    """The model number of a Type 7 NPC from the word at +0x10E with its 0x9000 flag stripped, or None."""
+    if isinstance(raw, list):
+        raw = (raw[0] or 0) | ((raw[1] or 0) << 8) if len(raw) >= 2 else None
+    if not isinstance(raw, int) or isinstance(raw, bool):
+        return None
+    word = raw & 0xFFFF
+    return word & ~NPC_MODEL_FLAG if word & NPC_MODEL_FLAG else word
+
+
 def _pos(raw):
     if not isinstance(raw, dict):
         return None
@@ -65,9 +92,15 @@ def ref_entities(call):
     out = []
     for r in rows:
         extra = by_index.get(r.get("index"), {})
-        out.append({"id": r.get("id"), "name": r.get("name"),
-                    "model": {"race": extra.get("race"), "look": extra.get("look")},
-                    "pos": _pos(r.get("position")), "anim": extra.get("anim")})
+        tags = [decode_tag(t) for t in (extra.get("anim_set") or [])]
+        if extra.get("type") == NPC_MODEL_TYPE:
+            # A model-only NPC has no PC look block; its model number replaces race and look.
+            model = {"race": None, "look": [npc_model(extra.get("npc_model"))]}
+        else:
+            model = {"race": extra.get("race"), "look": extra.get("look")}
+        out.append({"id": r.get("id"), "name": r.get("name"), "model": model,
+                    "pos": _pos(r.get("position")), "anim": tags[0] if tags else None,
+                    "anim_set": tags or None})
     return out
 
 
@@ -76,9 +109,121 @@ def ref_chat(call, limit=CHAT_LINES):
     return [{"mode": line.get("mode"), "text": line.get("text")} for line in reply.get("lines", [])]
 
 
-def ref_config(call):
-    """The reference exposes no option readback through the control port. Config paths read as missing."""
-    return {}
+# Reference raw option value to Kuluu config value. Kuluu key: (option id, converter).
+def _same(v):
+    return v
+
+
+def _on_zero(v):
+    return 1 if v == 0 else 0
+
+
+def _on_one(v):
+    return 1 if v == 1 else 0
+
+
+def _table(mapping):
+    return lambda v: mapping.get(v)
+
+
+CONFIG_OPTIONS = {
+    "damage_display": (0x13, _same),                       # Log 0, Both 1, Screen 2 on both sides
+    "shadows": (0x3A, _table({2: 0, 0: 1, 1: 2})),         # reference High 2, Normal 0, Off 1; Kuluu High 0, Normal 1, Off 2
+    "weapon_effect": (0xBE, _on_zero),
+    "area_display": (0xC0, _on_one),
+    "party_icon_display": (0xC2, _on_one),
+    "timer_display": (0xC3, _on_one),
+}
+
+# Bit fields of option 0x99: Kuluu key, bit, Kuluu value when the bit is set.
+CONFIG_BITS_99 = {
+    "icon_type": (2, 0),                   # "1" (0) is the set state
+    "furniture_camera_collision": (6, 0),  # ON (1) is the clear state
+    "target_expressions": (7, 0),          # ON (1) is the clear state
+}
+EFFECT_ROWS = 18
+
+# Chat filter rows 1..55: (server word, bit) and the local Hold bit of option 0x34.
+CHAT_ROW_BITS = {
+    1: ("B", 0), 6: ("C", 19), 7: ("C", 20), 9: ("B", 3), 10: ("B", 1), 11: ("C", 16), 12: ("B", 4),
+    13: ("B", 5), 14: ("B", 6), 15: ("B", 7), 16: ("B", 8), 17: ("B", 9), 18: ("B", 23), 19: ("B", 13),
+    20: ("B", 14), 21: ("B", 15), 22: ("B", 16), 23: ("B", 17), 24: ("B", 24), 25: ("B", 18),
+    26: ("B", 19), 27: ("B", 20), 28: ("B", 21), 29: ("B", 22), 30: ("C", 9), 31: ("C", 8),
+    32: ("C", 4), 33: ("C", 5), 34: ("C", 6), 35: ("C", 7), 36: ("C", 3), 37: ("C", 2), 38: ("B", 28),
+    39: ("B", 29), 40: ("C", 0), 41: ("C", 1), 42: ("B", 25), 43: ("B", 10), 44: ("B", 11),
+    45: ("B", 12), 46: ("B", 26), 47: ("B", 27), 48: ("C", 10), 49: ("C", 11), 50: ("C", 12),
+    51: ("C", 15), 52: ("C", 17),
+}
+CHAT_HOLD_BITS = {1: 0, 10: 1, 2: 2, 3: 3, 4: 4, 9: 5, 52: 6, 8: 7, 5: 8, 6: 9, 7: 10}
+CHAT_SYSTEM_ROWS = {53: 1, 54: 2, 55: 3}
+CHAT_OFF, CHAT_ON, CHAT_HOLD = 0, 1, 2
+
+CONFIG_IDS = sorted({o for o, _ in CONFIG_OPTIONS.values()} | {0x99, 0x92, 0x32, 0x33, 0x34, 0x35})
+
+
+def chat_filter_rows(words):
+    """Rows 1..55 as 0 OFF, 1 ON, 2 Hold from the raw options 0x32..0x35 (Hold wins, then ON, then OFF)."""
+    server = {"B": words[0x32] & 0xFFFFFFFF, "C": words[0x33] & 0xFFFFFFFF}
+    hold, level = words[0x34], words[0x35]
+    rows = {}
+    for row in range(1, 56):
+        if row in CHAT_HOLD_BITS and hold >> CHAT_HOLD_BITS[row] & 1:
+            value = CHAT_HOLD
+        elif row in CHAT_SYSTEM_ROWS:
+            value = CHAT_ON if level >= CHAT_SYSTEM_ROWS[row] else CHAT_OFF
+        elif row in CHAT_ROW_BITS:
+            word, bit = CHAT_ROW_BITS[row]
+            value = CHAT_ON if server[word] >> bit & 1 else CHAT_OFF
+        else:
+            value = CHAT_OFF
+        rows[f"chat_filter_{row}"] = value
+    return rows
+
+
+def config_from_raw(raw):
+    """Convert raw option values {id: int} to Kuluu config values. Pure; the tests drive it directly."""
+    out = {}
+    for key, (option, convert) in CONFIG_OPTIONS.items():
+        if option in raw:
+            out[key] = convert(raw[option])
+    if 0x99 in raw:
+        for key, (bit, set_value) in CONFIG_BITS_99.items():
+            out[key] = set_value if raw[0x99] >> bit & 1 else 1 - set_value
+    if 0x92 in raw:
+        for n in range(EFFECT_ROWS):
+            out[f"effects_{n}"] = raw[0x92] >> n & 1
+    if all(o in raw for o in (0x32, 0x33, 0x34, 0x35)):
+        out.update(chat_filter_rows(raw))
+    return out
+
+
+def _default_pin():
+    import reference_readback as rb
+    commit = rb.read_stamp_commit(rb.REPO / "reference/xi-on-anything")
+    return rb.lookup_pin(commit, "30261102_0")
+
+
+def ref_config(call, pin=None):
+    """Option values read through reference_readback (the adapter that owns guest addresses).
+
+    Fails closed: an unknown pin or a code-signature mismatch raises SceneUnavailable. A reference
+    build with no readable runtime stamp gives no pin identity, so its options read as missing.
+    """
+    import json
+    import reference_readback as rb
+    try:
+        try:
+            pin = pin or _default_pin()
+        except (OSError, KeyError, ValueError):
+            return {}
+        reply = call("lua", {"code": rb.build_code(pin, CONFIG_IDS)})
+        if isinstance(reply, str):
+            reply = json.loads(reply)
+        rb.check_signature(pin, reply["sig"])
+        raw = {int(k): v for k, v in reply["options"].items()}
+    except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference option readback failed: {err}") from err
+    return config_from_raw(raw)
 
 
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config}
@@ -98,7 +243,7 @@ def kuluu_entities(query):
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu entities query status {reply.get('status')!r}")
     return [{"id": e.get("id"), "name": e.get("name"), "model": _kuluu_model(e.get("model")),
-             "pos": _pos(e.get("pos")), "anim": e.get("anim")} for e in reply.get("entities", [])]
+             "pos": _pos(e.get("pos")), "anim": e.get("anim"), "anim_set": e.get("anim_set")} for e in reply.get("entities", [])]
 
 
 def kuluu_chat(query, limit=CHAT_LINES):

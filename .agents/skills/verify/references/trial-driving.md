@@ -33,15 +33,20 @@ printf '%s\n' '{"do":"key","keys":["down","enter"]}' '{"do":"sleep","s":1}' | pa
 `compare` and `golden` read state paths on both sides. `golden NAME --path P...` with the reference attached writes `docs/trial-goldens/NAME.json`. With only Kuluu attached it checks Kuluu against that file, so a landed check needs no reference.
 Beyond the base state, three scene sections have one schema on both sides (`scripts/pair_state.py` owns the adapters, and reference field names stay there):
 
-- `entities[i]`: `id`, `name`, `model` (`race`, `look` list), `pos` (`x`,`y`,`z`), `anim`.
+- `entities[i]`: `id`, `name`, `model` (`race`, `look` list), `pos` (`x`,`y`,`z`), `anim`, `anim_set`.
+  - `anim` is the base idle motion tag (`Animations[0]`, for example `idl`). It is not the playing motion.
+  - `anim_set` lists the 10 tags: slots 0-4 are the base set, slots 5-9 are the active set chosen by state. Compare 5-9 and `Status` for motion.
+  - A Type 7 NPC has no PC look block. Its `model.look` holds one value, the model number from the word at `+0x10E` with `0x9000` removed, and `race` is null.
 - `chat[i]`: `mode` (the numeric chat-log mode) and `text`, oldest first, last 50 lines.
-- `config.OPTION`: a selected option value.
+- `config.OPTION`: a selected option value. The reference side reads options through `scripts/reference_readback.py` (code-signature checked, no addresses in `pair_state.py`) and converts raw values to Kuluu values.
+  Keys: `damage_display`, `shadows`, `weapon_effect`, `area_display`, `party_icon_display`, `timer_display`, the `0x99` bits `icon_type`, `furniture_camera_collision`, `target_expressions`, `effects_0`..`effects_17` (option `0x92` bits), and `chat_filter_1`..`chat_filter_55` (0 OFF, 1 ON, 2 Hold).
+  Option map: `docs/config-option-ids-static-research-20261204.md`. Rows not yet mapped read as missing.
 
 `i` is an index, `-1` for the last item, or `FIELD=VALUE`. Examples: `entities[name=Funguar].anim`, `chat[mode=20].text`, `chat[-1].text`.
 A scene section is read only when a path names it. `state --scene` prints all three. `--tol N` (or `"tol"` in a step) lets numbers such as `pos` differ by N; a golden keeps its recorded tolerance.
 Example step: `{"do":"golden","name":"funguar-hit-lines","paths":["entities[name=Funguar].name","chat[mode=20].text","chat[mode=21].text"]}`.
 
-Status on 2026-12-05: the reference side uses the control `entities`, `chat_log` and `lua` commands. Its model, animation and config reads are unchecked live (`kuluu-next-0bcz`), and config reads as missing there.
+Status on 2026-12-05: the reference side uses the control `entities`, `chat_log` and `lua` commands. Its model, animation and config reads are unchecked live (`kuluu-next-0bcz`). A reference build with no runtime stamp reads config as missing.
 Kuluu needs the key-drive queries `entities`, `chat_log` and `config`, which do not exist yet (`kuluu-next-j48h`). Until then a scene path on Kuluu fails with a drive error, not a silent mismatch.
 
 Read the ports from `XI_CONTROL_PORT`, `FFXI_AGENT_LISTEN`, and `FFXI_KEY_DRIVE`. There is no default port.
