@@ -3703,6 +3703,45 @@
    "scenario": "Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)",
    "bead": "kuluu-next-67jg",
    "reason": "Reference rays stay about 11 s and a glow about 20 s; Kuluu loses the rays within 4 s."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu target/debug/kuluu repo e51bc8c0 saved profile; local slot 1; Surveythrr/Surveythrn, West Ronfaure held Funguar 4 yalms ahead, 2026-12-05 survey-131d-w37",
+   "identity": "november",
+   "scenario": "Slow and Paralyze cast on a held mob: charge, ring and pillars, target burst and halo order",
+   "status": "matched",
+   "reason": "Frame bursts in both clients show the same stage order and look; the screen refraction on the mob is not isolable in frames (see the distortion rows)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu target/debug/kuluu repo e51bc8c0 saved profile; local slot 1; Surveythrr/Surveythrn, West Ronfaure held Funguar 4 yalms ahead, 2026-12-05 survey-131d-w37",
+   "identity": "november",
+   "scenario": "Slow and Silence cast on a held mob: 0x22 screen-copy haze on the target",
+   "status": "different",
+   "reason": "Reference draw log holds the 0x22 copy (Slow 2 of 15 samples, Silence 3 of 15). Kuluu distortion_draws showed no new draw_seq across polled Slow and Silence casts (stale draw_seq 7). Polling was about 10 Hz against a sub-second element, so absence is not firm.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.31.3",
+   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu target/debug/kuluu repo e51bc8c0 saved profile; local slot 1; Surveythrr/Surveythrn, West Ronfaure held Funguar 4 yalms ahead, 2026-12-05 survey-131d-w37",
+   "identity": "november",
+   "scenario": "Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)",
+   "status": "different",
+   "reason": "Reference draw log confirms the ring-class copy (Paralyze 2 of 15 samples, Bind 4 of 15; displaced triangle draws). Kuluu hides every bit-0x00100000 element and the readback shows no draw.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.114",
+   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu target/debug/kuluu repo e51bc8c0 saved profile; local slot 1; Surveythrr/Surveythrn, West Ronfaure held Funguar 4 yalms ahead, 2026-12-05 survey-131d-w37",
+   "identity": "november",
+   "scenario": "Bind cast on a held mob: pillar colour and target burst shape",
+   "status": "different",
+   "reason": "Reference: yellow-green pillar with ground disc, then purple-blue radial burst. Kuluu: gold pillar, then long blue diagonal streaks.",
+   "reason_class": "needs-fix"
   }
  ]
 }

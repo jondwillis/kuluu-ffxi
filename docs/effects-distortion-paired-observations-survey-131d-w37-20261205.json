@@ -1,0 +1,45 @@
+{
+ "bead": "kuluu-next-fk50.31",
+ "bundle": "kuluu-next-obdg.2",
+ "worker": "survey-131d-w37",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 1, ports 57441,57440,57011,57012, LSB 73e01519 baseline",
+  "reference": "reference pin 4cb22de1 baseline, build/reference-november, game 30261102_0, 1280x720, control port 54371, FFXI_DRAWLOG set; frames from the control capture command (screen was locked, so ScreenCaptureKit clips were empty)",
+  "kuluu": "target/debug/kuluu built Dec 5 04:21 at repo e51bc8c0, saved graphics profile, key-drive 54381, agent socket /tmp/kuluu-w37.sock; frames from key-drive screenshots (2560x1440)",
+  "pair": "Surveythrr (char 13, reference, xssv3ref1114) and Surveythrn (char 14, Kuluu, xssv3nat1114)"
+ },
+ "fixture": {
+  "mob": "Forest Funguar 17187262, West Ronfaure (100) at !pos 147 -49.7 116 100: !mobhere, NO_MOVE, NO_DESPAWN, setUnkillable, clearPath, setAutoAttackEnabled(false), five-argument setPos at +4,-1.5, lookAt; /targetnpc then /ma <spell> <t>; delStatusEffectSilent before each cast. One client in zone at a time (other parked in zone 107 or 103).",
+  "jobs": "Slow, Silence, Paralyze cast as RDM 99 on the reference; Bind errors 'A command error occurred' on RDM, so Bind was cast as BLM 99 on both clients. Kuluu Slow, Silence, Paralyze were cast as RDM, Bind as BLM.",
+  "incidents": [
+   "Reference relaunched once to add FFXI_DRAWLOG (clean /shutdown, 70 s wait).",
+   "ref_run.sh capture_windows clips are empty: screen locked.",
+   "A second ref_run.sh overlapped the first for one minute because a sed edit failed; its Bind draw log was discarded and rerun alone.",
+   "The first Kuluu Slow frame set (RDM) was partly overwritten by a later Slow retake (BLM, kept in fr_kuluu_slow_blm)."
+  ]
+ },
+ "reference": {
+  "draw_log": "touch dl.go loop, 15 samples of 14 s per spell, about 1 per second",
+  "Slow": "0x22 class (0x10042AFC/0x10042CAC) in 2 of 15 samples",
+  "Silence": "0x22 class in 3 of 15",
+  "Paralyze": "ring/mesh class copy, return 0x10043027 then 0x10043493, in 2 of 15 (samples s6, s8; one 256x256 copy plus displaced triangle draw)",
+  "Bind": "ring/mesh class copy, return 0x10043027 then 0x100438EF, in 4 of 15 (s4,s5,s7,s8)",
+  "ring_class_confirmed": true,
+  "frames": "fr_ref_<spell>/ (63 to 65 frames in 13 s, about 4.8 fps, with stamps.json); git-ignored under build/survey-131d-w37"
+ },
+ "kuluu": {
+  "frames": "fr_kuluu_<spell>/ (33 frames in 13 s, about 2.5 fps)",
+  "distortion_draws_readback": "polled at about 10 Hz during Slow, Silence, Paralyze, Bind and a second Slow: draw_seq stayed 7 (ds00 field, footprint 150.9 px of 2560x1440, alpha 47) in every poll, so no new haze draw was seen for any of the five casts. The draw_seq 7 value predates the polled casts and came from an earlier unpolled cast.",
+  "casts": "All four landed; stage order seen in frames."
+ },
+ "frame_comparison": "Slow and Paralyze: charge sparkle, ring and pillars, target burst, Paralyze yellow halo, same order in both. Silence frames captured, not examined. Bind: reference yellow-green pillar with ground disc then purple-blue radial burst; Kuluu gold pillar then long blue diagonal streaks. Screen refraction on the mob (about 40x40 texel quad, behind the caster from this camera) is not isolable in frames on either side.",
+ "verdicts": {
+  "slow_paralyze_look": "matched",
+  "distortion_copy_on_target": "different (reference draws 0x22 for Slow and Silence and ring-class for Paralyze and Bind; Kuluu showed no haze draw)",
+  "bind_look": "different, needs-fix kuluu-next-fk50.114"
+ },
+ "cleanup": "both clients /shutdown, local slot 1 released (lock release), leases and reservation released"
+}
