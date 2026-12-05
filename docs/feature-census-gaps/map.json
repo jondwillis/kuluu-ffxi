@@ -277,10 +277,12 @@
    "owner_bead": "kuluu-next-rvly",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "open: request half scored matched (survey-131d-w25 2026-12-05: neither client sends 0x112 on Map open in zone 231 with no 0x072). Residual: marker draw (0x072 type 1), blocked by kuluu-next-rvly.35.",
    "basis": "The full Map sends 0x112 and draws the reply as two points or up to ten '#NN' labels. No row or gap names server-provided markers. Low confidence on the reply contents. Packets: c2s 0x112.",
    "reachability": "Open the full Map in a zone where the server provides markers; trace the reply.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "map: Full Map opens without a server location marker request (c2s 0x112) in Northern San d'Oria with no 0x072"
+   ],
    "related_rows": [],
    "evidence": "docs/census/packet-handlers.json",
    "triage": {

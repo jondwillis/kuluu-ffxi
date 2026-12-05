@@ -137,10 +137,12 @@
    "owner_bead": "kuluu-next-1yjl",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored",
    "basis": "The reference sends 0x02B for /translate with arguments and prints the 0x047 reply as the term with source and target language names. Only the no-argument row exists. Packets: c2s 0x02B, s2c 0x047.",
    "reachability": "Any zone; /translate with an auto-translate term and two language names.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "slash-commands: /translate <term>: request (c2s 0x02B) and the dictionary reply line; language arguments rejected"
+   ],
    "related_rows": [
     "slash-commands: /translate with no argument, outdoors"
    ],
@@ -149,7 +151,9 @@
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "feature_id": "slash-commands.translate-term-with-language-arguments-r-4a0a1e"
+   "feature_id": "slash-commands.translate-term-with-language-arguments-r-4a0a1e",
+   "needs": "kuluu-next-1yjl.78",
+   "blocker_note": "Row differs; fix Bead kuluu-next-1yjl.78 filed."
   },
   {
    "family": "slash-commands",
@@ -157,10 +161,12 @@
    "owner_bead": "kuluu-next-1yjl",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored",
    "basis": "The reference sends 0x01E for /volunteer with text. Only the no-argument row exists. Packets: c2s 0x01E.",
    "reachability": "Any zone; /volunteer with a message, with and without a target.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "slash-commands: /volunteer with text and with a target: request (c2s 0x01E), no reply line"
+   ],
    "related_rows": [
     "slash-commands: /volunteer with no argument, outdoors"
    ],
@@ -169,7 +175,9 @@
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "feature_id": "slash-commands.volunteer-text-with-and-without-a-target-774514"
+   "feature_id": "slash-commands.volunteer-text-with-and-without-a-target-774514",
+   "needs": "kuluu-next-1yjl.77",
+   "blocker_note": "Row differs; fix Bead kuluu-next-1yjl.77 filed."
   }
  ]
 }

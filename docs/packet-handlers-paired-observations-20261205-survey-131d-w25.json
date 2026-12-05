@@ -1,0 +1,89 @@
+{
+ "title": "Packet handlers paired observations (runsheet survey-131d-r20, steps S0-S8, S9 skipped)",
+ "actor": "survey-131d-w25",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour) for every injected packet; /volunteer, /translate, Records menu walk and Map open are real LSB sessions",
+ "identity": {
+  "server": "ephemeral local lock slot 0, ports 57431,57430,57001(,57002)",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1 baseline, build/reference-november, control port 54330, 1280x720",
+  "kuluu": "target/debug/kuluu (built 2026-12-05 02:47), key-drive 54331, baseline menu profile",
+  "pair": "sv4ref1114 Surveyfour / sv4nat1114 Surveyfoun (local slot copies xssv4*), WHM 99, 5000 gil",
+  "position": "Northern San d'Oria x -193.729 y 159.412 z 4.0, same spot as Lucretia (17723440) on both; Lucretia exists only in the zone Lua, not in npc_list, so !pos 0 0 0 231 then !gotoname Lucretia",
+  "scratch": "build/survey-131d-w25/ (not in git)"
+ },
+ "tooling_notes": [
+  "pair_drive chat compare cannot read Kuluu chat: the key-drive chat_log query is missing (kuluu-next-j48h); Kuluu lines were read from key-drive screenshots, reference lines from the control chat_log.",
+  "A second client on the Kuluu agent socket blocks pair_drive agent commands; do not attach an event collector.",
+  "Reference menu walk: root page 1 ends at Map; Quests is on page 2 (Right), not under Status as the runsheet says. pair_drive menu-goto works for Kuluu only."
+ ],
+ "S1_S4_volunteer": {
+  "reference_noarg": "'>> /volunteer' then '...A command error occurred.' (mode 157), no packet",
+  "reference_text": [
+   [
+    30,
+    24,
+    "1e0ca8004c6f6f6b696e6720666f72207061727479000000"
+   ]
+  ],
+  "reference_target": [
+   [
+    30,
+    32,
+    "1e107a014e6565642061206865616c6572205431204c75637265746961000000"
+   ]
+  ],
+  "reference_reply": "none",
+  "kuluu": "no 0x01E; '/volunteer: not supported yet' (and command error echo for the no-arg form)",
+  "verdict": "different, needs-fix kuluu-next-1yjl.77"
+ },
+ "S2_translate": {
+  "reference": [
+   [
+    43,
+    72,
+    "2b241e010101000043757265000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ]
+  ],
+  "reference_lines": "'/translate' and 'Cure e j' / 'Cure en ja': command error; '/translate Cure': mode 121 '{Cure} has been added to your Auto-Translate dictionary.'",
+  "kuluu": "no 0x02B; '/translate: not supported yet' x4",
+  "verdict": "different, needs-fix kuluu-next-1yjl.78"
+ },
+ "S3_lockstyle": {
+  "route": "B fixture only (route A not run)",
+  "reference": "two mode 123 lines: 'The apperance of your aspir knife was unable to be locked.' then '...bronze sword...'",
+  "kuluu": "recv 0x11c, no line",
+  "verdict": "different, needs-fix kuluu-next-1yjl.79",
+  "fixture_note": "item ids at +8 and +10 resolve to aspir knife and bronze sword on the reference; layout reading confirmed by two lines."
+ },
+ "S5_shop_close": {
+  "reference": "Buy list (menu 'shop') closes to the Buy/Sell menu (menu 'shopmain'), no line",
+  "kuluu": "recv 0x040 logged, Buy list stays open",
+  "verdict": "different, needs-fix kuluu-next-tbel.18"
+ },
+ "S6_roe_claim": {
+  "fixture": "roe-activelog-0x111-development-slot42 then render --set 172:u32=5163 (record 0x42B count 1)",
+  "reference": "Quests (page 2) > Records of Eminence Current shows 'Unlocking Alter Ego Points' 0/1, after inject 1/1 (pink row); Enter opens the detail card (Number Required 1/1, rewards 100 Spa. 300 EXP) with prompt 'Receive rewards?' Yes/No; Enter on Yes sends c2s 0x10E",
+  "tap": [
+   [
+    270,
+    8,
+    "0e052d032b040000"
+   ]
+  ],
+  "kuluu": "Quests row shows 'This command is not available yet.', no window, no 0x10E",
+  "verdict": "different, needs-fix kuluu-next-f6s0.21.1 (comment, held by survey-ad08)"
+ },
+ "S7_map_request": {
+  "reference": "Map opens (menu map0), then Markers submenu with 10 empty rows; the c2s 0x112 tap stayed empty after Map open and after Enter on Markers",
+  "kuluu": "Map window with Markers/Wide Scan/Change Map; no 0x112 (outbound opcodes seen: 21, 26, 55 only)",
+  "verdict": "request half matched (neither side sends 0x112 in this zone with no 0x072); draw half still blocked by kuluu-next-rvly.35",
+  "note": "The census claim that the reference sends 0x112 on map open was not observed; check other zones or kinds before treating it as never sent."
+ },
+ "S8_music": {
+  "kuluu": "0x060 MUSIC_VOLUME packet slot=60 volume=0, then slot=0 volume=0: Kuluu decodes +4 as 'slot' (known defect kuluu-next-zm81.26)",
+  "reference": "no audible or logged readback; unmeasured",
+  "verdict": "unscored: reference audio unmeasured"
+ },
+ "S9": "skipped: needs a third client (kuluu-next-tbel.17)"
+}

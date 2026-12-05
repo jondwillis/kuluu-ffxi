@@ -139,6 +139,16 @@
    "evidence": "docs/party-two-client-paired-observations-20261201.json case style_lock_observer_timing; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu exe a626c108 (repo 85ac7e66) minimal-ui 30 FPS; chars Surveythrr/Surveythrn, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w16/; ref and kuluu sl1, sl3, sl4, sl5",
    "reason": "Wearers show the Robe at 3 s after unlock in both clients; observers still show the earlier look at 3, 35 and 95 s in both. Equipment-removal attack not tested.",
    "identity": "november"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Style Lock refusal: one line per item that cannot be locked (s2c 0x11C)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.79",
+   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S3; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints two mode 123 \"The apperance of your <item> was unable to be locked.\" lines for the two-item packet; Kuluu receives 0x11C and prints nothing."
   }
  ]
 }

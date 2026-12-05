@@ -690,6 +690,16 @@
    "identity": "november",
    "reason": "Arlenne shop (zone 231) open, numpad8 held 2 s, 2 runs per side. Reference: the character walks 3.6 to 3.8 yalms with shopmain open and the window closes with no line near 8 yalms from the NPC. Kuluu: position unchanged, input_mode stays shop. Control walk without the window moves Kuluu 5 yalms. Kuluu must let movement through an open shop window and close it out of range.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input",
+   "status": "different",
+   "bead": "kuluu-next-tbel.18",
+   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S5; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes the Buy list to the Buy/Sell menu with no line; Kuluu receives 0x040 and leaves the Buy list open."
   }
  ]
 }

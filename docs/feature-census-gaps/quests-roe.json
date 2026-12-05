@@ -346,17 +346,21 @@
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored",
    "basis": "The shared Records of Eminence sender reaches 0x10E by a jump from a confirmation prompt. The old text join said the reference never sends 0x10E; it does. Low confidence on the exact menu action. Packets: c2s 0x10E.",
    "reachability": "A character with a completable objective in the Records of Eminence menu.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)"
+   ],
    "related_rows": [],
    "evidence": "docs/census/packet-handlers.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "feature_id": "quests-roe.records-of-eminence-claim-a-completable-4841dd"
+   "feature_id": "quests-roe.records-of-eminence-claim-a-completable-4841dd",
+   "needs": "kuluu-next-f6s0.21.1",
+   "blocker_note": "Row differs; owner kuluu-next-f6s0.21.1 held by another session, commented."
   }
  ]
 }

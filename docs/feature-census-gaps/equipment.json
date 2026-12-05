@@ -72,17 +72,21 @@
    "owner_bead": "kuluu-next-1yjl",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored",
    "basis": "For each listed item the reference prints the per-item refusal line (the reference spells it 'The apperance of your <item> was unable to be locked.'). The existing Style Lock gaps cover enable and the empty-set refusal. Packets: s2c 0x11C.",
    "reachability": "Equip an item that Style Lock refuses, then /lockstyle on.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "equipment: Style Lock refusal: one line per item that cannot be locked (s2c 0x11C)"
+   ],
    "related_rows": [],
    "evidence": "docs/census/packet-handlers.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "feature_id": "equipment.lockstyle-or-lockstyleset-with-an-item-t-ca6a62"
+   "feature_id": "equipment.lockstyle-or-lockstyleset-with-an-item-t-ca6a62",
+   "needs": "kuluu-next-1yjl.79",
+   "blocker_note": "Row differs (route B fixture only; route A real refusal not run); fix Bead kuluu-next-1yjl.79 filed."
   }
  ]
 }

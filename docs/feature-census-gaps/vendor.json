@@ -398,10 +398,12 @@
    "owner_bead": "kuluu-next-tbel",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored",
    "basis": "The reference closes the open shop window and discards its list when 0x040 arrives. LSB never names the id. Packets: s2c 0x040.",
    "reachability": "Synthetic-provider recipe (!inject) while an NPC shop window is open.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "vendor: Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input"
+   ],
    "related_rows": [
     "vendor: Vendor: target released after leaving the shop"
    ],
@@ -410,7 +412,9 @@
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
    },
-   "feature_id": "vendor.server-closed-shop-s2c-0x040-the-open-sh-712464"
+   "feature_id": "vendor.server-closed-shop-s2c-0x040-the-open-sh-712464",
+   "needs": "kuluu-next-tbel.18",
+   "blocker_note": "Row differs; fix Bead kuluu-next-tbel.18 filed, re-trial after it lands."
   },
   {
    "family": "vendor",

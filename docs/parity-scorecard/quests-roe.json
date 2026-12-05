@@ -418,6 +418,16 @@
    "reason": "Yes finish c2s 0x5B bytes match in both clients: job points 0x00010044 and Old case +1 0x00010045 (row | 1<<6 | 1<<16), preceded by update option 4. The Old case +1 prompt differs: the reference prints the item name in green and shows an item description pane, Kuluu prints white text and no pane.",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.5"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S6; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: completable row opens the detail card and the \"Receive rewards?\" Yes/No prompt; Yes sends c2s 0x10E with record 0x042B. Kuluu: Quests shows \"This command is not available yet.\" with no window. Owner bead is held by another session; commented, not widened."
   }
  ]
 }

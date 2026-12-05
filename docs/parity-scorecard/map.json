@@ -428,6 +428,14 @@
    "reason_class": "needs-fix",
    "reason": "The reference keeps the allied marker and list row for at least 12 s after the peer zones out while the Map stays open, and drops them on reopen. Kuluu removes the marker within 3 s. Same open-time snapshot mechanism as kuluu-next-rvly.34.",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map opens without a server location marker request (c2s 0x112) in Northern San d'Oria with no 0x072",
+   "status": "matched",
+   "bead": "kuluu-next-rvly",
+   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S7; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "identity": "november"
   }
  ]
 }
