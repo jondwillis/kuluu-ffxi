@@ -189,7 +189,8 @@ pub use self_chat::*;
 // v104: server chat-filter words accompany the character snapshot.
 // v105: ChatChannel::Linkshell2 separates the second linkshell from the first.
 // v106: ChatChannel::AssistJ and AssistE carry the Assist channel lines.
-pub const PROTOCOL_VERSION: u32 = 106;
+// v107: SceneSnapshot.roe_active_log - the Records of Eminence log (s2c 0x111).
+pub const PROTOCOL_VERSION: u32 = 107;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1570,6 +1571,11 @@ pub struct SceneSnapshot {
     /// until the first zone-in. Search > Area counts a region by it.
     #[serde(default)]
     pub zones_visited: Vec<u8>,
+    /// The Records of Eminence log from the last s2c 0x111 of this session.
+    /// None until the first one arrives; the Quests window reads the
+    /// difference.
+    #[serde(default)]
+    pub roe_active_log: Option<RoeActiveLog>,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -1608,6 +1614,24 @@ pub struct ConquestWorld {
     pub tally_days: u8,
     /// Advances for each complete response in the current session.
     pub receipt: u64,
+}
+
+/// One Records of Eminence log slot: an objective id and its progress
+/// count. Id zero is an empty slot.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RoeLogSlot {
+    pub id: u16,
+    pub count: u32,
+}
+
+/// The Records of Eminence log, one entry per log slot in slot order.
+///
+/// The server sends the whole log in each s2c 0x111. The slot number
+/// carries meaning: slots 43 to 62 hold the Vana'Bout objectives
+/// (docs/vanabout-row-unlock-research-20261202.md).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RoeActiveLog {
+    pub slots: Vec<RoeLogSlot>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -3451,6 +3475,7 @@ mod tests {
             conquest_points: None,
             synthesis_result: None,
             zones_visited: Vec::new(),
+            roe_active_log: None,
             containers: Vec::new(),
             furnishings: Vec::new(),
             item_augments: Vec::new(),
@@ -3734,7 +3759,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 106;
+        const VERSION: u32 = 107;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4209,6 +4234,7 @@ mod tests {
             "item_escutcheons",
             "synthesis_result",
             "zones_visited",
+            "roe_active_log",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -4363,7 +4389,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

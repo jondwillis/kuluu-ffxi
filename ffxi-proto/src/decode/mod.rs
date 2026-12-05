@@ -53,6 +53,8 @@ mod weather;
 pub use weather::*;
 mod key_items;
 pub use key_items::*;
+mod roe;
+pub use roe::*;
 mod movement;
 pub use movement::*;
 mod party;

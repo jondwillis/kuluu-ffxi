@@ -1226,6 +1226,20 @@ fn classify_char_npc(
 /// Dedup'd warning for sub-packet payloads that fail to decode in
 /// [`handle_sub_packet`]: WARN on the first failure per opcode (per process),
 /// DEBUG thereafter, so a malformed stream cannot spam the log (kuluu-zkuf).
+/// The semantic log of one s2c 0x111, in slot order.
+fn roe_active_log(log: &decode::RoeActiveLog) -> kuluu_snapshot::RoeActiveLog {
+    kuluu_snapshot::RoeActiveLog {
+        slots: log
+            .words
+            .iter()
+            .map(|&word| kuluu_snapshot::RoeLogSlot {
+                id: decode::RoeActiveLog::record_id(word),
+                count: decode::RoeActiveLog::count(word),
+            })
+            .collect(),
+    }
+}
+
 fn warn_decode_err(opcode: u16, err: impl std::fmt::Display) {
     if first_decode_err(opcode) {
         tracing::warn!(
@@ -2374,6 +2388,15 @@ fn handle_sub_packet(
                         points: response.points,
                         tally_days: response.tally_days,
                     },
+                });
+            }
+        }
+        s2c::ROE_ACTIVELOG => {
+            if let Ok(log) = decode::RoeActiveLog::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::RoeActiveLogReceived {
+                    log: roe_active_log(&log),
                 });
             }
         }
