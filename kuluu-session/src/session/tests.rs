@@ -5648,6 +5648,8 @@ fn chat_std_decoder_maps_each_channel() {
         (k::LINKSHELL, ChatChannel::Linkshell),
         (k::YELL, ChatChannel::Yell),
         (k::UNITY, ChatChannel::Unity),
+        (k::ASSIST_J, ChatChannel::AssistJ),
+        (k::ASSIST_E, ChatChannel::AssistE),
         (
             k::SYSTEM_1,
             ChatChannel::GameMessage {

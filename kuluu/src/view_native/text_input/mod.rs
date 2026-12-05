@@ -1362,6 +1362,8 @@ fn echo_sent_chat(
         4 => ChatChannel::Party,
         5 => ChatChannel::Linkshell,
         27 => ChatChannel::Linkshell2,
+        ffxi_proto::map::chat_kind::ASSIST_J => ChatChannel::AssistJ,
+        ffxi_proto::map::chat_kind::ASSIST_E => ChatChannel::AssistE,
         0x1A => ChatChannel::Yell,
         k if k == ffxi_proto::map::chat_kind::UNITY => ChatChannel::Unity,
         k if k == ffxi_proto::map::chat_kind::EMOTION => ChatChannel::Emote,
