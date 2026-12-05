@@ -1835,7 +1835,7 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Besieged 0x05F night music slot switches the Al Zahbi track during the Vana'diel night period",
-   "state": "open",
+   "state": "scored: survey-67d9-p32 2026-12-05 (docs/lock-bundle-4y3c-paired-observations-p32-20261205.json): night slot switches 178 to 142 in both clients, slot 8 ignored, day slot silent at night; matched",
    "owner_bead": "kuluu-next-f6s0.27.60",
    "residual_of": "content: Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi",
    "reachability": "synthetic-provider music-0x05f-night-142; needs night Vana time on the lock server",
@@ -1846,7 +1846,8 @@
     "fixture_group": "unsupported-content-provider",
     "provider": "synthetic-provider",
     "staging": "music-0x05f-night-142 fixture; night Vana time via !addtime on a local server"
-   }
+   },
+   "json:needs": "null"
   },
   {
    "family": "content",
