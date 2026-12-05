@@ -1,0 +1,35 @@
+{
+ "worker": "survey-131d-w75",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local lock-server slot 2 (ports 57451,57450,57021,57022); released",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, control 54750, PID 56435, char Surveyfour (charid 15, account sv4ref1114)",
+  "kuluu": "build/survey-131d-w75/kuluu (copy of target/debug/kuluu 2026-12-05 10:01), baseline menu profile, fps cap 15, key-drive 54751, PID 56436, char Surveyfoun (charid 16, account sv4nat1114)"
+ },
+ "setup": "place geas-fete-qm-affi-register-9200-9708 (zone 288, -238 0 609.5, DB positions valid before login); Eschan Shadow Dragons stand at the ??? and killed both characters repeatedly; recovered with !exec GetPlayerByName(x):setUnkillable(true) from the Kuluu line and !raise. gfReward 0, gfOutcome 1 with gfAfter 15 (timer win, no kill), key item 2895, escha_silt 1000.",
+ "members": [
+  {
+   "id": "Win by timer (gfOutcome 1, gfAfter 15, no kill)",
+   "reference": "mode 142 in order: tooth and grisly trinket disappear, time limit 30 minutes, '??? : A monster appears!' (once), then 15 s later 'You receive 100 pinches of escha silt for a total of 1100.' and 'You receive 5 escha beads for a total of 5.'",
+   "kuluu": "chat_line log_mode 142 tooth line, time limit line, say sender ??? 'A monster appears!' twice (0.8 s apart), then at 15.2 s the same silt (1100) and bead (5) lines",
+   "events": "build/survey-131d-w75/kev-win.jsonl (git-ignored)",
+   "verdict": "payout lines and totals matched; Kuluu prints the monster line twice, the reference once in this sample (new undecided row)"
+  },
+  {
+   "id": "Loss at time up",
+   "reference": "mode 142 time limit, monster appears, then 10 s later 'Your time for this battle is up...' and 'The monster fades before your eyes, a look of disappointment on its face.'",
+   "kuluu": "not obtained: the second Talk opened no event (the Kuluu character was under dragon attack; Petro Eyes was used on the other character); only a say 'A monster appears!' line was logged",
+   "verdict": "unpaired in this run; docs/geas-fete-outcome-survey-67d9-p51-20261205.json holds the matched loss pair"
+  },
+  {
+   "id": "Revival prompt after raise",
+   "reference": "Allow yourself to be revived? cursor on Yes (frames s0_ref, s2_ref)",
+   "kuluu": "same prompt, cursor on Yes (frame s3_kuluu)",
+   "verdict": "same default cursor; not the Return to Home Point? prompt, so the sibling gap is unchanged"
+  }
+ ],
+ "overlap": "survey-67d9-p51 (commit 9a2d9748) paired win by setHP(0) kill and loss earlier the same day; this run was started before that commit was read and adds the timer-win path only",
+ "unpaired": ["Kuluu loss half in this run", "Monster removal frame on loss", "Real combat kill", "Retail amounts and loss order (probe values)"],
+ "cleanup": "reference stopped with reference_stop.py (forced exit after /shutdown ignored; local server reset, so no stale session); Kuluu exited after /shutdown; both PIDs confirmed gone; local slot 2, pair leases, ports and host reservation released"
+}

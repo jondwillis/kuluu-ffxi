@@ -2443,6 +2443,16 @@
    "bead": "kuluu-next-f6s0.27.18.5",
    "evidence": "docs/geas-fete-outcome-survey-67d9-p51-20261205.json member Loss at time up; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p51/kuluu baseline menu profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p51 2026-12-05",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: 'A monster appears!' printed once or twice after the time limit line (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.18.4",
+   "evidence": "docs/geas-fete-outcome-survey-131d-w75-20261205.json member Win by timer; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w75/kuluu baseline menu profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w75 2026-12-05",
+   "identity": "november",
+   "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved.",
+   "reason_class": "undecided"
   }
  ]
 }
