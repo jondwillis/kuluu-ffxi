@@ -2444,6 +2444,26 @@
    "reason_class": "needs-fix",
    "reason": "The reference draws a 0:15 to 0:00 box at the upper left for the server countdown outside a battlefield. Kuluu draws none (same gap as the battlefield time-limit box).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: Tell edited to R maximum recolours Tell lines in the chat log",
+   "status": "matched",
+   "bead": "kuluu-next-aazp",
+   "evidence": "docs/font-color-editor-paired-observations-survey-67d9-p69-20261205.json (survey-67d9-p69; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu copy sha256 430100a3, minimal-ui; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": null,
+   "reason": "Tell set to R 63 G 0 B 0 and OK on both clients by the scripted slider drive with per-key readback. A tell sent each way drew red on both clients. The own-sent line format difference is scored in the chat family.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: Tell default editor levels",
+   "status": "different",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-editor-paired-observations-survey-67d9-p69-20261205.json (survey-67d9-p69; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu copy sha256 430100a3, minimal-ui; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "The reference Tell editor opens at levels 40,16,40 (bytes 160,64,160); Kuluu opens at 30,13,30 (120,52,120). Say reads 32,32,32 on both. The reference profile was not reset, so its Tell value is probably, not certainly, the default. Fix: set the Kuluu Tell default to 40,16,40, then confirm with Default on the reference.",
+   "identity": "november"
   }
  ]
 }

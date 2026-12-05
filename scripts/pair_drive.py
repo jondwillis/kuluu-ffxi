@@ -731,6 +731,22 @@ COLOR_LEVELS = 63
 EDITOR_CHANNELS = ("R", "G", "B")
 
 
+# Font Colors chat list rows, top to bottom, as the reference draws them. Neither client reports row text there.
+FONT_COLOR_ROWS = ("Say", "Tell", "Party", "Linkshell", "Linkshell 2", "Assist J", "Assist E", "Unity",
+                   "Emotes", "Message", "NPC")
+
+
+def font_color_row(row):
+    """The 0-based Font Colors list row for a label from FONT_COLOR_ROWS or a number."""
+    text = str(row).strip()
+    if text.isdigit() and int(text) < len(FONT_COLOR_ROWS):
+        return int(text)
+    for index, name in enumerate(FONT_COLOR_ROWS):
+        if name.lower() == text.lower():
+            return index
+    raise DriveError(f"unknown Font Colors row {row!r}; use a number or one of {', '.join(FONT_COLOR_ROWS)}")
+
+
 def level_of(value):
     """The editor level 0..63 for a 0..255 colour value."""
     if not 0 <= value <= 255:
@@ -874,54 +890,72 @@ class Pair:
             read["ref"] = pair_state.ref_color_editor(self.ref.call)
         return read
 
-    def _press(self, key, expect):
-        """Send one key to both sides, read both editors back, and require the same focus and levels.
+    def _press(self, key, expect, side="both", settled=()):
+        """Send one key, read both editors back, and require the same focus and the same settled levels.
 
-        `expect(kuluu_reading)` is checked on the Kuluu reading so a key that did nothing is caught.
+        `expect(reading)` is checked on the Kuluu reading, or on the reference reading when only
+        the reference was pressed, so a key that did nothing is caught. `settled` lists the channel
+        indexes already set, which must agree between the sides.
         """
-        self.key([key])
+        self.key([key], side=side)
         self.sleep(0.15)
         read = self._editors()
-        if "ref" in read and (read["ref"]["focus"], read["ref"]["rgb"]) != (read["kuluu"]["focus"], read["kuluu"]["rgb"]):
-            raise StateMismatch(json.dumps({"after_key": key, **read}))
-        if not expect(read["kuluu"]):
-            raise StateMismatch(json.dumps({"after_key": key, "unexpected": read["kuluu"]}))
-        return read["kuluu"]
+        if "ref" in read:
+            ref, kul = read["ref"], read["kuluu"]
+            if ref["focus"] != kul["focus"] or any(ref["rgb"][i] != kul["rgb"][i] for i in settled):
+                raise StateMismatch(json.dumps({"after_key": key, **read}))
+        checked = read["ref"] if side == "ref" else read["kuluu"]
+        if not expect(checked):
+            raise StateMismatch(json.dumps({"after_key": key, "unexpected": checked, "side": side}))
+        return read
 
     def font_color_set(self, row, rgb, apply=False, reset=True):
-        """Edit the Font Colors list row `row` to `rgb` (0..255) with readback on both sides after every key.
+        """Edit the Font Colors list row `row` to `rgb` (0..255), reading both editors back after every key.
 
-        Both sides must have the Font Colors list open on the row's group. The Kuluu cursor is homed and
-        walked to `row` by menu_goto; the reference cursor must start on row 0 of the same list. Both
-        editors are read right after the opening Enter; an unreadable side stops the command there.
+        Both sides must have the Font Colors list open. Neither reports row text there, so `row` is a
+        label from FONT_COLOR_ROWS or a number. Both cursors must start on row 0 of the list
+        (Kuluu menu_cursor_reset wraps to the last row there, so `reset` is ignored). Both then
+        press down to the row. Focus keys go to both sides and must leave the same focus.
+        The sides can start at different levels, so each side steps its own bar to the goal one
+        press at a time, and the bars of finished channels must agree.
         """
         if not self.kuluu:
             raise DriveError("font-color-set needs the Kuluu side attached")
         goal = [level_of(v) for v in rgb]
-        self.menu_goto(row, reset, mirror_ref=bool(self.ref))
+        index = font_color_row(row)
+        if index:
+            self.key(["down"] * index)
+            self.sleep(0.15)
         self.key(["enter"])
         self.sleep(0.2)
         read = self._editors()
         steps = 0
+        settled = []
         for channel, level in zip(EDITOR_CHANNELS, goal):
+            at = EDITOR_CHANNELS.index(channel)
             for key in focus_keys(read["kuluu"]["focus"], channel):
-                read["kuluu"] = self._press(key, lambda r: True)
+                read = self._press(key, lambda r: True, settled=settled)
                 steps += 1
             if read["kuluu"]["focus"] != channel:
                 raise StateMismatch(json.dumps({"want_focus": channel, "got": read["kuluu"]}))
-            read["kuluu"] = self._press("enter", lambda r: r["grabbed"])
-            while read["kuluu"]["rgb"][EDITOR_CHANNELS.index(channel)] != level:
-                at = read["kuluu"]["rgb"][EDITOR_CHANNELS.index(channel)]
-                key = "right" if at < level else "left"
-                want = at + (1 if key == "right" else -1)
-                read["kuluu"] = self._press(key, lambda r, w=want: r["rgb"][EDITOR_CHANNELS.index(channel)] == w)
-                steps += 1
-            read["kuluu"] = self._press("escape", lambda r: not r["grabbed"])
+            read = self._press("enter", lambda r: r["grabbed"], settled=settled)
+            while True:
+                pending = [side for side, got in read.items() if got["rgb"][at] != level]
+                if not pending:
+                    break
+                for side in pending:
+                    now = read[side]["rgb"][at]
+                    key = "right" if now < level else "left"
+                    want = now + (1 if key == "right" else -1)
+                    read = self._press(key, lambda r, w=want: r["rgb"][at] == w, side=side, settled=settled)
+                    steps += 1
+            settled.append(at)
+            read = self._press("escape", lambda r: not r["grabbed"], settled=settled)
         if apply:
-            self._press("right", lambda r: r["focus"] == "OK")
+            read = self._press("right", lambda r: r["focus"] == "OK", settled=settled)
             self.key(["enter"])
         return {"row": row, "levels": goal, "steps": steps, "editor": None if apply else read["kuluu"],
-                "applied": apply, "ref_verified": bool(self.ref)}
+                "applied": apply, "ref_verified": bool(self.ref), "ref_editor": None if apply else read.get("ref")}
 
     def _ref_seek(self, label, steps, max_steps, settle):
         """Press down on the reference until its top row text equals `label`. Returns the presses.

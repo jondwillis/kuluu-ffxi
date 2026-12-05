@@ -1,0 +1,34 @@
+{
+ "actor": "survey-67d9-p69",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-aazp",
+ "host": "Mac mini JonathaMini8044",
+ "label": "shared xi-trial; leased pair svref1111 (Surveyref, charid 9, reference) and svnat1111 (Surveynat, charid 10, Kuluu); Southern San d'Oria",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, control port 54369",
+  "kuluu": "target/debug/kuluu copied to build/survey-67d9-p69/kuluu, sha256 430100a3, minimal-ui, fps cap 15, HEAD 8b587270"
+ },
+ "editor_cells": {
+  "method": "Probed the conftxtc, textcol1, textcol2 and textcol3 windows with reference_menu.py --probe while sending right, left, down and Enter, and diffed the window words, child words and the handler object words.",
+  "focus": "textcol3 window cursor (+0x4C): 1 R, 2 G, 3 B, 4 OK, 5 Cancel. It followed every key on both clients.",
+  "levels": "textcol3 handler object (window +0x0C) bytes R, G, B at +0x3C to +0x3E. Each byte is 4 times the editor level (0 to 63). One right press while grabbed raised one level (4 bytes). Kuluu menu_stack editor readback agreed after every key.",
+  "recorded": "PINS editor.window, focus, focus_names, bars and bar_divisor in scripts/reference_menu.py (reference adapter only)."
+ },
+ "paired_drive": {
+  "command": "pair_drive.py font-color-set Tell 255 0 0, then with --apply",
+  "result": "Both editors read back identical focus after every focus key and identical finished levels. Final readback [63,0,0], focus B (dry run) and after --apply the reopened Tell editor read [63,0,0] on both.",
+  "start_levels": "Say 32,32,32 on both. Tell: reference 40,16,40 (bytes 160,64,160), Kuluu 30,13,30 (bytes 120,52,120). The reference Tell value is the profile as found; it was not reset in this trial, so it is probably the default.",
+  "restore": "Tell restored to the starting levels on each client (reference 40,16,40; Kuluu 30,13,30) by readback. One stray combined run edited the reference Party row to 30,13,30 because the lists were not on the same row; it was restored to 16,21,32, the Kuluu Party value, which may differ from the reference value before the stray edit (unobserved)."
+ },
+ "colour_effect": {
+  "observed": "With Tell applied at R 63 G 0 B 0 on both clients, Kuluu sent /tell Surveyref redtest and the reference sent /tell Surveynat redback. Every Tell line in the chat log drew red on both clients (reference lines '>>Surveynat : redback' and 'Surveynat>> redtest'; Kuluu lines 'Surveyref>> redtest' and 'Surveyref>> redback').",
+  "known_difference": "Kuluu prints its own sent tell in the received form 'Name>> text'; the reference prints '>>Name : text'. This is already scored in the chat family."
+ },
+ "possible_difference": "Tell default levels differ: reference 40,16,40 against Kuluu 30,13,30 (reference text about 255,128,255; Kuluu about 240,104,240 after the x2 scale). Filed as a scorecard row.",
+ "harness_fixes": [
+  "pair_drive font-color-set steps each side's bar by its own readback, because the sides can start at different levels.",
+  "font-color-set takes a row label from FONT_COLOR_ROWS or a number: neither client reports row text in the Font Colors list, and Kuluu menu_cursor_reset wraps from row 0 to the last row there.",
+  "test_pair_drive SceneStateTest missing-config test pins an unstamped reference so it does not depend on the checkout."
+ ],
+ "cleanup": "Both clients exited on /shutdown before the leases were released."
+}
