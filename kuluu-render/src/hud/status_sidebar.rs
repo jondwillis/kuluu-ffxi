@@ -449,11 +449,13 @@ fn update_status_sidebar(
         }
     }
     for (role, mut text, mut color) in &mut texts {
-        if let StatusSidebarText::MasterLabel(0) | StatusSidebarText::MasterValue(0) = *role {
-            let want = if model.master_highlight {
-                MASTER_HIGHLIGHT
-            } else {
-                theme::TEXT
+        // While highlighted, the reference turns the M.Level line blue and
+        // dims the Exemplar Points and Next M.Level lines.
+        if let StatusSidebarText::MasterLabel(index) | StatusSidebarText::MasterValue(index) = *role {
+            let want = match (model.master_highlight, index) {
+                (true, 0) => MASTER_HIGHLIGHT,
+                (true, _) => theme::MUTED,
+                (false, _) => theme::TEXT,
             };
             if color.0 != want {
                 color.0 = want;

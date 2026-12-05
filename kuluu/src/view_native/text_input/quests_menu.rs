@@ -214,7 +214,7 @@ fn vanabout_page(rows: &[VanaboutListRow], owned: bool) -> MenuPageContent {
         MenuSurface::Generic
     };
     let mut content = page("RoE", rows, surface);
-    content.vertical = MenuVerticalPolicy::WrapDown;
+    content.vertical = MenuVerticalPolicy::Wrap;
     content
 }
 
@@ -395,7 +395,7 @@ mod tests {
     #[test]
     fn the_vanabout_page_wraps_down_only() {
         let page = vanabout_page(&[], true);
-        assert_eq!(page.vertical, MenuVerticalPolicy::WrapDown);
+        assert_eq!(page.vertical, MenuVerticalPolicy::Wrap);
     }
 
     #[test]
