@@ -2459,7 +2459,7 @@
    "family": "config",
    "scenario": "Config > Font Colors > Chat: Tell default editor levels",
    "status": "different",
-   "bead": "kuluu-next-aazp",
+   "bead": "kuluu-next-4q4j",
    "evidence": "docs/font-color-editor-paired-observations-survey-67d9-p69-20261205.json (survey-67d9-p69; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu copy sha256 430100a3, minimal-ui; chars Surveyref 9 / Surveynat 10, xi-trial)",
    "reason_class": "needs-fix",
    "reason": "The reference Tell editor opens at levels 40,16,40 (bytes 160,64,160); Kuluu opens at 30,13,30 (120,52,120). Say reads 32,32,32 on both. The reference profile was not reset, so its Tell value is probably, not certainly, the default. Fix: set the Kuluu Tell default to 40,16,40, then confirm with Default on the reference.",
