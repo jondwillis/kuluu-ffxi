@@ -1,0 +1,36 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.7"
+ ],
+ "actor": "survey-131d-w20",
+ "recorded": "2026-12-05",
+ "label": "synthetic provider (local slot 0, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, /Users/jon/src/xi-ref-vpad, game 30261102_0, control port 54320",
+  "kuluu": "target/debug/kuluu sha256 504a7ded8b9e (built 2026-12-05 01:02), --graphics-profile saved, key-drive 9540, KULUU_UNFOCUSED_CONTINUOUS=1",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), local 0 creds"
+ },
+ "method": "Same as survey-131d-w19: both characters at one !pos with zone id, !spawnmob id, NO_MOVE, setUnkillable, setPos 10 yalms ahead, idle pair, 12 s capture (reference capture_windows about 8 fps, Kuluu capture_keydrive 8 fps) from 2 s before release and updateEnmity(player). Qufim at !pos -121 -20.3 312 126, Pashhow at !pos 283 24.2 -50 109.",
+ "families_matched": [
+  "Sea monk (Kraken 17293486, model 352): model, idle, approach, melee frames and chat lines match",
+  "Green mantid (Kaggen 17293649): model, idle, Thundaga III cast frames and lines match; body mostly above frame",
+  "Citrullus (Magh Bihu 17293669): model, idle, approach frames match",
+  "Treant (Dosetsu Tree 17293640, model 395): model, idle, approach, melee frames and chat lines match",
+  "Goobbue (17223736): model, approach, melee frames and lines match",
+  "Quadav Greater Quadav (17223741) and Old Quadav (17224152): model, idle, approach, melee frames and lines match",
+  "Bee Water Wasp (17223773): model, idle, approach, melee frames and lines match",
+  "Clot Septic Boil (17224169): model, idle, approach, melee frames and lines match"
+ ],
+ "families_different": [
+  "Pashhow persistent light column near (283,24.2,-50): Kuluu draws an opaque black rectangle at its base in every frame; reference draws none. Bead kuluu-next-w7r7.7"
+ ],
+ "not_scored": {
+  "red yztarg (Ophiotaurus 17293666)": "neither client showed the body in frame (spawned but not placed in view); inconclusive",
+  "hecteye (Shoggoth 17224175)": "script despawned the mob at once ('The monster fades before your eyes'); not reachable via !spawnmob",
+  "signature actions, slow walk, state compare": "not run",
+  "Buburimu, Valkurm": "not reached"
+ },
+ "artifacts": "build/survey-131d-w20/<family>/{idle_*.png,end_*.png,cw/ref,kd,sheet.jpg} (git-ignored)"
+}

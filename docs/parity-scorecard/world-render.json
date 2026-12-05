@@ -3043,6 +3043,88 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the body inside a black and white radial-gradient rectangle with a grey slab in idle and chase frames; the reference draws the body alone."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Sea monk (Qufim Island, Kraken 17293486, model 352): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model, idle, approach and melee in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Green mantid (Qufim Island, Kaggen 17293649): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model and idle pose; Thundaga III cast frames match. Body is mostly above the frame in both clients, so approach and melee were not separately read."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Citrullus (Qufim Island, Magh Bihu 17293669): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model, idle and approach in both clients across 12 s of frames at 8 fps."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Treant (Qufim Island, Dosetsu Tree 17293640, model 395): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model, idle, approach and melee in both clients across 12 s of frames at 8 fps."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Goobbue (Pashhow Marshlands, 17223736): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model, approach and melee in both clients across 12 s of frames at 8 fps."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Quadav (Pashhow Marshlands, Greater Quadav 17223741 and Old Quadav 17224152): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model, idle, approach and melee for both quadav in both clients across 12 s of frames at 8 fps."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Bee (Pashhow Marshlands, Water Wasp 17223773): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model, idle, approach and melee in both clients across 12 s of frames at 8 fps."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Monster family Clot (Pashhow Marshlands, Septic Boil 17224169): idle, approach and melee at matched camera",
+   "status": "matched",
+   "reason": "Same model, idle, approach and melee in both clients across 12 s of frames at 8 fps."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7.7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w20.json; frames build/survey-131d-w20 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 0 (synthetic provider (not LSB-produced behaviour)); survey-131d-w20 2026-12-05",
+   "identity": "november",
+   "scenario": "Pashhow Marshlands persistent light column near (283,24.2,-50): idle frames",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws an opaque black rectangle at the base of the swirling light column in every frame; the reference draws the column with soft transparent edges and no rectangle."
   }
  ]
 }
