@@ -24,6 +24,19 @@ local talk = {
     { e = 1075, p = { 0, 1, 0, 0, 0, 0, 0, 0 } }, -- p1 cheer key item set
     { e = 1075, p = { 0, 0, 1, 0, 0, 0, 0, 0 } }, -- p2 stored state 1
     { e = 1075, p = { 1048576, 0, 0, 0, 0, 0, 0, 0 } }, -- p0 bit20 set (menu hide probe)
+    { e = 2047, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2047 (zero params, first actor)
+    { e = 2048, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2048 (zero params, first actor)
+    { e = 2050, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2050 (zero params, first actor)
+    { e = 2051, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2051 (zero params, first actor)
+    { e = 2052, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2052 (zero params, first actor)
+    { e = 2055, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2055 (zero params, first actor)
+    { e = 2056, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2056 (zero params, first actor)
+    { e = 2057, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2057 (zero params, first actor)
+    { e = 2058, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2058 (zero params, first actor)
+    { e = 2059, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2059 (zero params, first actor)
+    { e = 2061, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2061 (zero params, first actor)
+    { e = 2066, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2066 (zero params, first actor)
+    { e = 2074, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- result scene 2074 (zero params, first actor)
 }
 
 -- Update replies: { p = { eight parameters } }.
