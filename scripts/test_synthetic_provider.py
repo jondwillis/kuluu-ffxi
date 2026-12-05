@@ -1422,7 +1422,7 @@ class EventOverlayGapFixtures(unittest.TestCase):
 
     def test_synaggro_command_holds_releases_and_despawns(self):
         out = self.run_synaggro(['hold', 'release', 'off'])
-        self.assertIn('insert 9231 231 Goblin_Thug', out)
+        self.assertIn('insert 9231 231 Goblin_Digger', out)
         self.assertIn('aggro false', out)
         self.assertIn('aggro true', out)
         self.assertIn('enmity 1 1', out)
@@ -1478,8 +1478,9 @@ class LockBundleStagingRoutes(unittest.TestCase):
     def test_geas_fete_outcome_selectors_are_in_every_zone(self):
         for name in ('Zi_qm.lua', 'Ru_qm_tribulens.lua', 'Reis_qm.lua'):
             text = self.text('geas-fete-qm-affi-register-9200-9708/' + name)
-            for needle in ("lv(player, 'gfOutcome')", "lv(player, 'gfAfter')", "mob:addListener('DEATH', 'GF_OUTCOME_WIN'",
-                           'p:messageSpecial(7705 + OFF)', 'p:messageSpecial(7706 + OFF)', 'mob:despawn()'):
+            for needle in ("lv(player, 'gfOutcome')", "lv(player, 'gfAfter')", "mob:addListener('DEATH', 'GF_OUTCOME_WIN_' .. player:getID()",
+                           'p:messageSpecial(7705 + OFF)', 'p:messageSpecial(7706 + OFF)', 'DespawnMob(mobId)',
+                           "mob:removeListener('GF_OUTCOME_WIN_' .. p:getID())"):
                 self.assertIn(needle, text, name)
         item = provider.fixture(provider.load_registry(), 'geas-fete-qm-affi-register-9200-9708')
         self.assertIn('gfOutcome', item['selectors'])
@@ -1491,10 +1492,10 @@ class LockBundleStagingRoutes(unittest.TestCase):
         script = ROOT / 'scripts/synthetic-provider/fixtures/geas-fete-qm-affi-register-9200-9708/Zi_qm.lua'
         mock = (
             "local V={gfOutcome=OUT,gfAfter=1,gfPending=2895} local C={} local out={} local timers={} "
-            "local mob={isSpawned=function() return true end,spawn=function() end,despawn=function() out[#out+1]='despawn' end,"
+            "local mob={isSpawned=function() return true end,spawn=function() end,"
             "setHP=function() end,addListener=function(_,e,n,f) out[#out+1]='listen '..e end} "
-            "function GetMobByID() return mob end "
-            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "function GetMobByID() return mob end function DespawnMob() out[#out+1]='despawn' end "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,getID=function() return 7 end,"
             "messageSpecial=function(_,...) out[#out+1]='msg '..table.concat({...},',') end,hasKeyItem=function() return false end,"
             "addCurrency=function(_,k,n) C[k]=(C[k] or 0)+n end,getCurrency=function(_,k) return C[k] or 0 end,"
             "timer=function(_,ms,f) timers[#timers+1]=f out[#out+1]='timer '..ms end} "
@@ -1517,7 +1518,7 @@ class LockBundleStagingRoutes(unittest.TestCase):
                 "local function mobFor(id) return {isSpawned=function() return near[id]~=nil end,"
                 "checkDistance=function() return near[id] end,setRespawnTime=function(_,t) out[#out+1]='norespawn'..(FIRST-id) end,"
                 "setStatus=function(_,s) out[#out+1]='hide'..(FIRST-id) end,"
-                "despawn=function() out[#out+1]='despawn'..(FIRST-id) near[id]=nil end} end "
+                "} end function DespawnMob(id) out[#out+1]='despawn'..(FIRST-id) near[id]=nil end "
                 "function GetMobByID(id) return mobFor(id) end "
                 "local V={gfClear=1,gfMob=FIRST-20} "
                 "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
@@ -1545,7 +1546,8 @@ class LockBundleStagingRoutes(unittest.TestCase):
         mock = (
             "xi={status={DISAPPEAR=18}} local out={} local timers={} local live={[17956864]=true,[17957298]=true,[17957436]=true} "
             "function GetMobByID(id) return {isSpawned=function() return live[id]==true end,"
-            "setRespawnTime=function() end,setStatus=function() end,despawn=function() live[id]=nil out[#out+1]=id end} end "
+            "setRespawnTime=function() end,setStatus=function() end} end "
+            "function DespawnMob(id) live[id]=nil out[#out+1]=id end "
             "local V={} local player={getZoneID=function() return 288 end,getLocalVar=function(_,k) return V[k] or 0 end,"
             "setLocalVar=function(_,k,v) V[k]=v end,printToPlayer=function(_,m) out[#out+1]=m end,"
             "setPos=function(_,x,y,z) out[#out+1]='pos'..x..','..z end,timer=function(_,ms,f) timers[#timers+1]=f end} "

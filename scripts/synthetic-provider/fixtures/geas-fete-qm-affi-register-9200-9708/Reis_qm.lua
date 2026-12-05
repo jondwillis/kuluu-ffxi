@@ -51,7 +51,7 @@ local function clearNear(npc, keep)
             if mob ~= nil and mob:isSpawned() and mob:checkDistance(npc) <= CLEAR_RANGE then
                 pcall(function() mob:setRespawnTime(0) end)
                 pcall(function() mob:setStatus(xi.status.DISAPPEAR) end)
-                mob:despawn()
+                DespawnMob(id)
             end
         end
     end
@@ -192,7 +192,7 @@ entity.onEventFinish = function(player, csid, option, npc)
             if mob ~= nil and mob:isSpawned() then
                 pcall(function() mob:removeListener('GF_OUTCOME_WIN_' .. p:getID()) end)
                 mob:setHP(0)
-                mob:despawn()
+                DespawnMob(mobId)
             end
         end
         if outcome == 1 and after == 0 and mob ~= nil then
