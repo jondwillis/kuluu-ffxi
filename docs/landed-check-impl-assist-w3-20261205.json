@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "actor": "impl-assist-w3",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-1yjl.46"],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu": "main working tree target/debug/kuluu (landed ddeebb31 included)",
+  "server": "xi-trial"
+ },
+ "fixture": {
+  "chars": "13 Surveythrr (reference), 14 Surveythrn (Kuluu); Bastok Markets 235",
+  "staging": "pos_zone 235, mentor=1, [ASSIST]Eligible present; GM !completerecord 1448 on both; both then relogged with chars.gmlevel=0 so neither sender is a GM",
+  "restore": "UPDATE chars gmlevel=5, mentor=0, pos back to zone 230 (159.5,-2,161.021 rot 95 and 157,-2,160 rot 0); RoE 1448 stays complete; no accounts_sessions rows left; both clients exited by /shutdown"
+ },
+ "results": {
+  "reference_to_kuluu": "Kuluu chat_line assist_j 'refj four' sender Surveythrr; drawn 'Surveythrr(E) : refe three' in the log, no [GM] prefix",
+  "kuluu_to_reference": "reference modes 220 and 222; drawn 'Surveythrn(J) : kuluuj three' and 'Surveythrn(E) : kuluue three' with no [GM] prefix and no icon",
+  "note": "Reference control chat text for modes 220/222 reads with leading bytes dropped ('urveythrnJ) : ...'); the rendered frame shows the full name.",
+  "frames": "build/impl-assist-w3/f/pair_ref.png and pair_kuluu.png (scratch, not committed)"
+ },
+ "rows_scored": {
+  "received /assistj line in the assist colour with (J) tag": "matched for a non-GM sender; the [GM] prefix difference was a GM-sender case only; mentor rank icon unobserved (1yjl.67)",
+  "Config > Font Colors Assist J/E": "not opened; unchanged"
+ }
+}
