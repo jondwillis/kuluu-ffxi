@@ -1794,7 +1794,8 @@
    "bundle": "kuluu-next-obdg.2",
    "scorecard_rows": [
     "config: Chat Filters Others' synthesis and fishing results ON and OFF: another player's synthesis success line is hidden with the row ON and shown with it OFF"
-   ]
+   ],
+   "needs": "kuluu-next-d3le"
   },
   {
    "family": "config",
@@ -2188,7 +2189,8 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b"
+   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b",
+   "needs": "kuluu-next-brrx"
   },
   {
    "family": "config",
