@@ -64,6 +64,16 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual([(item['id'], item['rows']) for item in queue], [('kuluu-next-work', 2), ('kuluu-next-bare.2', 0)])
         self.assertEqual(queue[0]['assignee'], 'implement-1')
 
+    def test_a_commit_older_than_the_row_evidence_is_not_landed(self):
+        rows = [self.different(reason_class='needs-fix', bead='kuluu-next-old', evidence='trial 2026-12-04',
+                               reason='Re-trial docs/x-20261203.json still different'),
+                self.different(reason_class='needs-fix', bead='kuluu-next-new', evidence='docs/y-20261203.json')]
+        records = {name: {'status': 'open', 'issue_type': 'task'} for name in ('kuluu-next-old', 'kuluu-next-new', 'kuluu-next-bare')}
+        cited = {'kuluu-next-old': 'aaa1', 'kuluu-next-new': 'bbb2', 'kuluu-next-bare': 'ccc3'}
+        dates = {'aaa1': '2026-12-02', 'bbb2': '2026-12-03', 'ccc3': '2026-11-01'}
+        self.assertEqual(SCORECARD['latest_evidence_date'](rows, 'kuluu-next-old'), '2026-12-04')
+        queue = SCORECARD['landed_queue'](cited, records, rows, dates)
+        self.assertEqual([item['id'] for item in queue], ['kuluu-next-new', 'kuluu-next-bare'])
 
     def test_a_commit_that_only_scores_rows_does_not_land_its_beads(self):
         log = ('\x01abc1234 Fix the row (kuluu-next-work)\n\nkuluu/src/a.rs\ndocs/parity-scorecard.json\n'

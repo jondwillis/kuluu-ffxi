@@ -55,6 +55,9 @@ const ACTOR_FADE_TARGET_OPCODE: u8 = 0x2A;
 const KNOCKBACK_OPCODE: u8 = 0x5E;
 const KNOCKBACK_ALT_OPCODE: u8 = 0xBF;
 const STOP_ROUTINE_OPCODE: u8 = 0x5F;
+// FFXiMain.dll 30261102_0 (sha256 d809ebe3...) handler VA 0x1005946D
+// (docs/door-type-lamp-light-routines-static-research-20261205.md, rule 4).
+const START_LOOPING_ROUTINE_OPCODE: u8 = 0x73;
 const DISPLAY_DEAD_OPCODE: u8 = 0x78;
 // FFXiMain.dll 30261102_0 (sha256 d809ebe3...) jump-table entry `0x10 - 2` at VA 0x1005DC54 points to
 // VA 0x10058C72. That handler reads only the signed duration word `[record+6]`, scaled by the
@@ -745,6 +748,13 @@ pub enum StageKind {
     /// and `init` stops `ini1` this way.
     StopRoutine,
 
+    /// 0x73 - start the routine named by `id` on the same actor and target as a separate
+    /// entry with the loop flag set. The name resolves nearest-first from the running
+    /// routine's directory. A looping routine restarts at its end until a
+    /// [`StageKind::StopRoutine`] names it. A street lamp's `evst` starts its `lton` this way
+    /// (docs/door-type-lamp-light-routines-static-research-20261205.md).
+    StartLoopingRoutine,
+
     /// `FLINCH_CASTER_OPCODE` / `FLINCH_TARGET_OPCODE` - flinch (research/xim
     /// EffectRoutineParser.kt parseFlinchEffect); SE `GetDamageDirId` picks the dfi/dbi/dfm/dbm
     /// front/back clip by hit direction.
@@ -930,6 +940,7 @@ impl StageKind {
             // routine named by `id`. The worm's `ini1` stops `init` and `init` stops `ini1`
             // this way.
             STOP_ROUTINE_OPCODE => Self::StopRoutine,
+            START_LOOPING_ROUTINE_OPCODE => Self::StartLoopingRoutine,
             // research/xim EffectRoutineParser.kt parseSection2 - DisplayDeadRoutine: the actor is
             // dead from this stage on.
             DISPLAY_DEAD_OPCODE => Self::DisplayDead,
@@ -2559,6 +2570,36 @@ mod tests {
             fade.id, NO_STAGE_ID,
             "the fade destination must not read as a DatId"
         );
+    }
+
+    /// A street lamp's `evst` (zone DAT 345, `_l00/ligh/evst`) holds one five-word stage 0x73
+    /// naming `lton`, then its end record at frame 60.
+    #[test]
+    fn looping_start_stage_names_its_routine() {
+        const LOOPING_START_WORDS: u8 = ARGLESS_STAGE_WORDS + 3;
+        const LAMP_PERIOD: u16 = 60;
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            START_LOOPING_ROUTINE_OPCODE,
+            LOOPING_START_WORDS,
+            LAMP_PERIOD,
+            0,
+        ));
+        body.extend_from_slice(b"lton");
+        body.extend_from_slice(&[0u8; 8]);
+        body.extend(timed_stage_bytes(
+            END_ROUTINE_OPCODE,
+            ARGLESS_STAGE_WORDS,
+            0,
+            0,
+        ));
+
+        let s = Scheduler::parse(*b"evst", &body).unwrap();
+        let start = s.stages[0];
+        assert_eq!(start.stage.kind, StageKind::StartLoopingRoutine);
+        assert_eq!(&start.stage.id, b"lton");
+        assert_eq!(start.frame, 0);
+        assert_eq!(s.stages.last().unwrap().frame, u32::from(LAMP_PERIOD));
     }
 
     /// The event camera DAT opens a shot with a dissolve: `lc05` over 30 frames and `lc06`
