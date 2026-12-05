@@ -1191,6 +1191,24 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G5 dialogue event; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
    "identity": "november",
    "reason": "During the Shamonde dialogue event neither client opens the chat line, enters 'hello', scrolls the log, opens the menu or cancels on Escape; Enter advances the pages in both."
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: chat entry, log scroll, menu key and Escape during a cutscene stage before the first dialogue page (inputs consumed, no cancel)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.5",
+   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json G5 motion_stage; xi-trial shared server, pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 498e2567 exe sha256 8113fa8c, survey-67d9-p17 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "In zone 80 !cs 155, '/', typed hello, Enter, PageUp, PageDown, the menu key and Escape sent before the first page open no chat line, no menu and no log line in both, and the event is not cancelled. Page onset differs by about 3 s on a loaded host and Kuluu draws the event black (dwfc.5.1); neither is scored here."
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: chat line open before a playable event starts (line stays open, Enter closes it, event proceeds)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.5",
+   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json G5 chat_line_first; xi-trial shared server, pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 498e2567 exe sha256 8113fa8c, survey-67d9-p17 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "With '/hello' typed and the line open, !cs 155 starts and the line stays open in both; Enter closes it and the event continues; Escape and the menu key afterwards change nothing. One run per side."
   }
  ]
 }

@@ -102,12 +102,14 @@
    "owner_bead": "kuluu-next-f6s0.72.4.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: reachable now; hold numpad8 toward a zone line in zone 100, open the main menu in the last yalm, record movement, trigger and arrival on both clients.",
+   "state": "scored 2026-12-05 (survey-67d9-p17, 418e790c): Southern San d'Oria east gate; row different needs-fix kuluu-next-f6s0.72.4.2",
    "basis": "Residual of the survey-67d9-p12 interaction-pairs trial 2026-12-05.",
    "reachability": "Paired trial on the interaction-pairs fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "zone: Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)"
+   ],
    "residual_of": "zone: Interaction pair: zone line or warp crossed with the main menu, item list and a submenu open (menu stack, focus and HUD after arrival)",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"

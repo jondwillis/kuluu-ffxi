@@ -758,22 +758,25 @@
    "owner_bead": "kuluu-next-f6s0.72.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: numpad4 turn (different, needs-fix kuluu-next-f6s0.72.10), numpad8 control (matched), /check (matched), /ja (different, needs-fix kuluu-next-f6s0.72.9). Unpaired and reachable: T5 second /ma during the cast (Kuluu prints 'Unable to cast spells at this time.'; the reference printed no line in three runs but did once in a manual run, so it needs a clean re-observation with a quiet fixture) and the recast delay after an interrupt.",
+   "state": "open: partly paired by survey-67d9-p12 and survey-67d9-p17 2026-12-05. Scored: numpad4 turn (different, needs-fix f6s0.72.10), numpad8 (matched), /check (matched), /ja (different, needs-fix f6s0.72.9), second /ma (different, needs-fix f6s0.72.11; reference silent inside the gauge, refusal line only after it). Unpaired: recast delay after a cast (reference 3.6 s after the casts line, Kuluu 6.8 to 9.0 s, anchors differ and Kuluu steps 2.2 s; needs the recast timer in state as anchor).",
    "basis": "Movement and damage interruption are scored in gap 'combat: Spell interrupted by movement or damage: interruption line and recast'; this gap keeps the turn-only and command-input branches of kuluu-next-f6s0.72.2.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.2 on one fixture.",
    "scorecard_rows": [
     "combat: Interaction pair: turn input (numpad 4) during Casting Time (interrupt line and character motion)",
     "combat: Interaction pair: movement input (numpad 8) during Casting Time (interrupt line and gauge teardown)",
     "combat: Interaction pair: /check during Casting Time (check line and window, cast completes)",
-    "combat: Interaction pair: /ja during Casting Time (refusal line, cast completes)"
+    "combat: Interaction pair: /ja during Casting Time (refusal line, cast completes)",
+    "combat: Interaction pair: second /ma during Casting Time (refusal line, cast continues)"
    ],
    "related_rows": [],
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "combat.interaction-pair-turning-in-place-or-usi-50e9cd"
+   "feature_id": "combat.interaction-pair-turning-in-place-or-usi-50e9cd",
+   "needs": "kuluu-next-gybk",
+   "blocker_note": "recast-delay branch needs recast timer readback on both clients (kuluu-next-gybk)"
   },
   {
    "family": "combat",
