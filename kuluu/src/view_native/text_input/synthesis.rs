@@ -526,13 +526,21 @@ fn send(
     let request = AgentCommand::Synthesize {
         crystal: crystal.item_no,
         crystal_index: crystal.index,
-        materials,
+        materials: wire_order(materials),
     };
     if command.0.try_send(request).is_err() {
         return false;
     }
     requests.pending = Some((recipe, now));
     true
+}
+
+/// The reference sends the materials of c2s 0x096 in ascending item id,
+/// whatever the grid order; the server refuses other orders. Equal ids
+/// keep placement order, which no capture has yet checked.
+fn wire_order(mut materials: Vec<(u16, u8)>) -> Vec<(u16, u8)> {
+    materials.sort_by_key(|&(item_no, _)| item_no);
+    materials
 }
 
 /// The keys pressed this frame, their bindings and the claims that keep
@@ -1151,4 +1159,11 @@ mod tests {
         press_grid(&mut grid, &rows, NavKey::Confirm);
         assert_eq!(grid.materials(), [(4309, 9), (4309, 9)]);
     }
+
+    #[test]
+    fn wire_order_sorts_materials_by_item_id_with_their_bag_slots() {
+        let grid = vec![(859, 15), (635, 11), (4509, 17)];
+        assert_eq!(wire_order(grid), [(635, 11), (859, 15), (4509, 17)]);
+    }
+
 }
