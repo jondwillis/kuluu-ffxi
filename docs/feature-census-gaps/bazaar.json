@@ -70,7 +70,9 @@
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "feature_id": "bazaar.two-buyers-browse-one-bazaar-the-other-b-74f369"
+   "feature_id": "bazaar.two-buyers-browse-one-bazaar-the-other-b-74f369",
+   "needs": "kuluu-next-tbel.17",
+   "blocker_note": "Needs a third online client as the seller with an open bazaar; fixture bazaar-sell-0x109-other-buyer is registered"
   }
  ]
 }

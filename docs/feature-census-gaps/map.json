@@ -287,7 +287,9 @@
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "feature_id": "map.full-map-server-location-markers-request-0e5c8d"
+   "feature_id": "map.full-map-server-location-markers-request-0e5c8d",
+   "needs": "kuluu-next-rvly.35",
+   "blocker_note": "No 0x072 type 1 fixture and no known content answers c2s 0x112; request half is in docs/packet-handlers-runsheet-survey-131d-r20-20261205.md step S7"
   },
   {
    "family": "map",
