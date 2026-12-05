@@ -11,11 +11,9 @@
   {
    "family": "content",
    "scenario": "Battlefield: entry menu after trading an orb or testimony",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.3",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b22.png, artifacts/parity-survey-61fc/w4/pairs/ss7.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu adds a third row containing only '.'.",
+   "evidence": "impl-ev3 2026-12-04 paired capture (local slot 0, ref 4cb22de, game 30261102_0, baseline profile; artifacts/yxn4.3-ev3/b1_ref.png vs b1_kul.png, build/impl-ev3/cap); scored by impl-rt1",
    "identity": "november"
   },
   {
@@ -57,12 +55,10 @@
   {
    "family": "content",
    "scenario": "Battlefield entry menu rows (Which battlefield will you enter?)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.3",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bf-menu.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu adds a trailing '.' row after 'Charming Trio.' (known)."
+   "evidence": "impl-ev3 2026-12-04 paired capture (local slot 0, ref 4cb22de, game 30261102_0, baseline profile; artifacts/yxn4.3-ev3/b1_ref.png vs b1_kul.png, build/impl-ev3/cap); scored by impl-rt1",
+   "identity": "november"
   },
   {
    "family": "content",
