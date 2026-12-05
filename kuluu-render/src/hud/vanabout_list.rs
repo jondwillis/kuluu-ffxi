@@ -10,9 +10,11 @@
 //! visible rows, a bar and count per row) and result V2 of
 //! docs/lock-bundle-ak76-paired-observations-20261204-w46.json.
 //!
-//! The row colours are not drawn yet. The static colour classes and the
-//! observed row colours disagree, so every row uses the text colour and the
-//! cursor row the cursor colour until a paired trial settles the palette.
+//! Row text, orb and gauge colours follow the row class (see
+//! [`VanaboutRowClass::look`]); the palette comes from the paired observation
+//! docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json.
+//! The window also draws a list cursor arrow, header page arrows, a scrollbar
+//! and a clipped partial row after the seven full rows.
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
@@ -42,16 +44,35 @@ const ROW_HEIGHT: Length = Length::points(32.0);
 const TOP_PADDING: Length = Length::points(8.0);
 const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(38.0);
-const ORB: Length = Length::points(12.0);
+const ORB_LARGE: Length = Length::points(12.0);
+const ORB_SMALL: Length = Length::points(8.0);
+const ARROW: Length = Length::points(7.0);
+const ARROW_STROKE: Length = Length::points(2.0);
+const CURSOR_ARROW_LEFT: Length = Length::points(18.0);
+const HEADER_ARROW_INSET: Length = Length::points(24.0);
+const SCROLLBAR_WIDTH: Length = Length::points(4.0);
+const SCROLLBAR_INSET: Length = Length::points(6.0);
+/// The part of the eighth row that shows below the seventh.
+const CLIPPED_ROW_FRACTION: f32 = 0.5;
 const GAUGE_WIDTH: Length = Length::points(72.0);
 const GAUGE_HEIGHT: Length = Length::points(5.0);
 const GAUGE_RIGHT: Length = Length::points(14.0);
 
-/// The text color of the cursor row, sampled from the reference.
-const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.47, 0.80, 1.0));
-const ORB_CENTRE: Color = Color::Srgba(Srgba::new(0.80, 0.90, 0.30, 1.0));
+const fn rgb8(r: u8, g: u8, b: u8) -> Color {
+    Color::Srgba(Srgba::new(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, 1.0))
+}
+
+/// Row colours, sampled from reference frames (approximate brightest pixels).
+const CURSOR_ROW: Color = rgb8(255, 123, 184);
+const TEXT_COMPLETABLE: Color = rgb8(255, 255, 195);
+const TEXT_IN_LOG: Color = rgb8(194, 255, 243);
+const ORB_COMPLETABLE: Color = rgb8(207, 236, 174);
+const ORB_IN_LOG: Color = rgb8(255, 255, 179);
+const GAUGE_COMPLETABLE: Color = rgb8(255, 175, 215);
+const GAUGE_IN_LOG: Color = rgb8(228, 230, 239);
 const GAUGE_TRACK: Color = Color::Srgba(Srgba::new(0.30, 0.33, 0.45, 1.0));
-const GAUGE_FILL: Color = Color::Srgba(Srgba::new(0.75, 0.82, 0.95, 1.0));
+const SCROLLBAR_TRACK: Color = Color::Srgba(Srgba::new(0.30, 0.33, 0.45, 0.6));
+const SCROLLBAR_THUMB: Color = theme::FRAME_EDGE;
 
 /// Present while this plugin draws the page. The Quests owner publishes the
 /// page as feature-owned only then.
@@ -68,6 +89,45 @@ pub enum VanaboutRowClass {
     /// The objective id is also in log slot 63 or 42.
     Pinned,
     InLog,
+}
+
+/// How a row class is drawn.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RowLook {
+    pub text: Color,
+    pub orb: Color,
+    pub orb_size: Length,
+    pub gauge_fill: Color,
+}
+
+impl VanaboutRowClass {
+    /// The text, orb and gauge look of the class. The reference palette has
+    /// no separate sample for pinned rows, so they look like in-log rows.
+    pub fn look(self) -> RowLook {
+        match self {
+            Self::Completable => RowLook {
+                text: TEXT_COMPLETABLE,
+                orb: ORB_COMPLETABLE,
+                orb_size: ORB_SMALL,
+                gauge_fill: GAUGE_COMPLETABLE,
+            },
+            Self::Pinned | Self::InLog => RowLook {
+                text: TEXT_IN_LOG,
+                orb: ORB_IN_LOG,
+                orb_size: ORB_LARGE,
+                gauge_fill: GAUGE_IN_LOG,
+            },
+        }
+    }
+
+    /// The name colour: the cursor row overrides the class colour.
+    pub fn text_colour(self, selected: bool) -> Color {
+        if selected {
+            CURSOR_ROW
+        } else {
+            self.look().text
+        }
+    }
 }
 
 /// One objective row of the list.
@@ -204,20 +264,21 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     node.top = space::BELOW_TOP_ROW.val();
     node.width = WINDOW_WIDTH.val();
     node.min_height = HEADING_HEIGHT
-        .plus(ROW_HEIGHT.times(VISIBLE_ROWS as f32))
+        .plus(ROW_HEIGHT.times(VISIBLE_ROWS as f32 + CLIPPED_ROW_FRACTION))
         .plus(TOP_PADDING.times(2.0))
         .val();
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::vertical(TOP_PADDING.val());
     let cursor = key.cursor;
-    let first = first_visible_row(cursor, projection.rows.len());
+    let total = projection.rows.len();
+    let first = first_visible_row(cursor, total);
     let shown: Vec<(usize, MenuRowSelection, VanaboutListRow)> = projection
         .rows
         .iter()
         .zip(&key.rows)
         .enumerate()
         .skip(first)
-        .take(VISIBLE_ROWS)
+        .take(VISIBLE_ROWS + 1)
         .map(|(index, (row, view))| {
             let selection = MenuRowSelection {
                 projection: projection.key,
@@ -248,10 +309,105 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                     ..default()
                 },
             ));
-            for (index, selection, row) in shown {
-                spawn_row(panel, index, selection, &row, index == cursor);
-            }
+            spawn_header_arrows(panel, first > 0, first + VISIBLE_ROWS < total);
+            panel
+                .spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    height: ROW_HEIGHT
+                        .times(VISIBLE_ROWS as f32 + CLIPPED_ROW_FRACTION)
+                        .val(),
+                    overflow: Overflow::clip(),
+                    ..default()
+                })
+                .with_children(|rows| {
+                    for (index, selection, row) in shown {
+                        spawn_row(rows, index, selection, &row, index == cursor);
+                    }
+                });
+            spawn_scrollbar(panel, first, total);
         });
+}
+
+/// A chevron that points along `angle` (0 is right), drawn from two borders.
+fn chevron(angle: f32, colour: Color) -> impl Bundle {
+    (
+        Node {
+            width: ARROW.val(),
+            height: ARROW.val(),
+            border: UiRect {
+                top: ARROW_STROKE.val(),
+                right: ARROW_STROKE.val(),
+                ..default()
+            },
+            ..default()
+        },
+        BorderColor::all(colour),
+        UiTransform::from_rotation(Rot2::radians(angle + std::f32::consts::FRAC_PI_4)),
+    )
+}
+
+/// Page arrows in the heading line, lit when more rows lie in that direction.
+fn spawn_header_arrows(panel: &mut ChildSpawnerCommands, more_above: bool, more_below: bool) {
+    for (left, angle, lit) in [
+        (true, std::f32::consts::PI, more_above),
+        (false, 0.0, more_below),
+    ] {
+        let colour = if lit { theme::TEXT } else { theme::MUTED };
+        let mut node = Node {
+            position_type: PositionType::Absolute,
+            top: TOP_PADDING.plus(Length::points(4.0)).val(),
+            ..default()
+        };
+        if left {
+            node.left = HEADER_ARROW_INSET.val();
+        } else {
+            node.right = HEADER_ARROW_INSET.val();
+        }
+        panel.spawn(node).with_children(|slot| {
+            slot.spawn(chevron(angle, colour));
+        });
+    }
+}
+
+/// The right-hand scrollbar, drawn only when the list does not fit.
+fn spawn_scrollbar(panel: &mut ChildSpawnerCommands, first: usize, total: usize) {
+    if total <= VISIBLE_ROWS {
+        return;
+    }
+    let (top, height) = scrollbar_thumb(first, total);
+    panel
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                right: SCROLLBAR_INSET.val(),
+                top: TOP_PADDING.plus(HEADING_HEIGHT).val(),
+                width: SCROLLBAR_WIDTH.val(),
+                height: ROW_HEIGHT.times(VISIBLE_ROWS as f32).val(),
+                ..default()
+            },
+            BackgroundColor(SCROLLBAR_TRACK),
+        ))
+        .with_children(|track| {
+            track.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: Val::Percent(top * 100.0),
+                    width: Val::Percent(100.0),
+                    height: Val::Percent(height * 100.0),
+                    ..default()
+                },
+                BackgroundColor(SCROLLBAR_THUMB),
+            ));
+        });
+}
+
+/// The thumb's start and length as fractions of the track.
+pub fn scrollbar_thumb(first: usize, total: usize) -> (f32, f32) {
+    if total <= VISIBLE_ROWS {
+        return (0.0, 1.0);
+    }
+    let total = total as f32;
+    (first as f32 / total, VISIBLE_ROWS as f32 / total)
 }
 
 fn spawn_row(
@@ -277,21 +433,34 @@ fn spawn_row(
             let Some(progress) = row.progress_text() else {
                 return;
             };
+            let look = row.class.look();
             line.spawn(Node {
                 position_type: PositionType::Absolute,
                 left: ORB_LEFT.val(),
                 top: Length::points(4.0).val(),
-                width: ORB.val(),
-                height: ORB.val(),
+                width: look.orb_size.val(),
+                height: look.orb_size.val(),
+                margin: UiRect::all(ORB_LARGE.plus(look.orb_size.times(-1.0)).times(0.5).val()),
                 border_radius: BorderRadius::all(Val::Percent(50.0)),
                 ..default()
             })
-            .insert(BackgroundColor(ORB_CENTRE));
+            .insert(BackgroundColor(look.orb));
+            if selected {
+                line.spawn(Node {
+                    position_type: PositionType::Absolute,
+                    left: CURSOR_ARROW_LEFT.val(),
+                    top: Length::points(6.0).val(),
+                    ..default()
+                })
+                .with_children(|slot| {
+                    slot.spawn(chevron(0.0, CURSOR_ROW));
+                });
+            }
             line.spawn((
                 Text::new(row.name.clone().unwrap_or_default()),
                 style::text_font(text_size::BODY),
                 style::text_outline(),
-                TextColor(if selected { CURSOR_ROW } else { theme::TEXT }),
+                TextColor(row.class.text_colour(selected)),
             ));
             line.spawn(Node {
                 flex_direction: FlexDirection::Row,
@@ -319,7 +488,7 @@ fn spawn_row(
                                 border_radius: BorderRadius::all(GAUGE_HEIGHT.val()),
                                 ..default()
                             },
-                            BackgroundColor(GAUGE_FILL),
+                            BackgroundColor(look.gauge_fill),
                         ));
                     });
                 gauge.spawn((
@@ -433,6 +602,13 @@ mod tests {
         app
     }
 
+    fn app_with_cursor_at_top() -> App {
+        let rows = (43..57)
+            .map(|slot| view_row(slot, Some("Row"), 0, Some(1)))
+            .collect();
+        app(rows, 0)
+    }
+
     fn texts(app: &mut App) -> Vec<String> {
         app.world_mut()
             .query::<&Text>()
@@ -474,6 +650,30 @@ mod tests {
     }
 
     #[test]
+    fn the_row_class_picks_text_orb_and_gauge_colours() {
+        let done = VanaboutRowClass::Completable;
+        let log = VanaboutRowClass::InLog;
+        assert_eq!(done.look().text, TEXT_COMPLETABLE);
+        assert_eq!(log.look().text, TEXT_IN_LOG);
+        assert_eq!(VanaboutRowClass::Pinned.look(), log.look());
+        assert_eq!(done.look().gauge_fill, GAUGE_COMPLETABLE);
+        assert_eq!(log.look().gauge_fill, GAUGE_IN_LOG);
+        assert_eq!(done.look().orb, ORB_COMPLETABLE);
+        assert_eq!(log.look().orb, ORB_IN_LOG);
+        assert!(done.look().orb_size.pt() < log.look().orb_size.pt());
+        assert_eq!(done.text_colour(true), CURSOR_ROW);
+        assert_eq!(log.text_colour(true), CURSOR_ROW);
+        assert_eq!(done.text_colour(false), TEXT_COMPLETABLE);
+    }
+
+    #[test]
+    fn the_scrollbar_thumb_tracks_the_first_row() {
+        assert_eq!(scrollbar_thumb(0, 5), (0.0, 1.0));
+        assert_eq!(scrollbar_thumb(0, 14), (0.0, 0.5));
+        assert_eq!(scrollbar_thumb(7, 14), (0.5, 0.5));
+    }
+
+    #[test]
     fn seven_rows_show_and_the_window_follows_the_cursor() {
         assert_eq!(first_visible_row(0, 14), 0);
         assert_eq!(first_visible_row(6, 14), 0);
@@ -493,6 +693,10 @@ mod tests {
             .collect();
         assert_eq!(shown.len(), VISIBLE_ROWS);
         assert!(shown.contains(&13) && !shown.contains(&6));
+        let mut app = app_with_cursor_at_top();
+        app.update();
+        let shown = app.world_mut().query::<&Row>().iter(app.world()).count();
+        assert_eq!(shown, VISIBLE_ROWS + 1, "the clipped eighth row is spawned");
     }
 
     #[test]
