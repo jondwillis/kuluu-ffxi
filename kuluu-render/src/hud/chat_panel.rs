@@ -518,6 +518,8 @@ const ACTION_TEXT_COLOR: Color = Color::srgb(1.00, 1.00, 0.20);
 const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
 /// The Unity log colour, measured from the reference's `{name} text` lines
 /// (kuluu-next-0x8c.6): 255, 255, 136.
+/// Assist lines read blue in the reference; its exact RGB is unrecorded.
+const ASSIST_TEXT_COLOR: Color = Color::srgb_u8(115, 158, 255);
 const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 136);
 // The reference shades /echo and mode 121 glyphs from about (255,255,240) at
 // the top to (255,255,170) at the base. Their bright pixels average about
@@ -1173,6 +1175,8 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
                 | ChatChannel::Party
                 | ChatChannel::Linkshell
                 | ChatChannel::Linkshell2
+                | ChatChannel::AssistJ
+                | ChatChannel::AssistE
                 | ChatChannel::Yell
                 | ChatChannel::Unity
                 | ChatChannel::Other
@@ -1192,6 +1196,10 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
         ChatChannel::Linkshell => format!("[1]<{sender}> {text}"),
 
         ChatChannel::Linkshell2 => format!("[2]<{sender}> {text}"),
+
+        ChatChannel::AssistJ => format!("{sender}(J) : {text}"),
+
+        ChatChannel::AssistE => format!("{sender}(E) : {text}"),
 
         ChatChannel::Yell => format!("[{sender}] : {text}"),
 
@@ -1374,6 +1382,7 @@ pub fn channel_color(c: ChatChannel) -> Color {
         ChatChannel::Tell => Color::srgb(0.95, 0.40, 0.95),
         ChatChannel::Party => Color::srgb(0.50, 0.65, 1.00),
         ChatChannel::Linkshell | ChatChannel::Linkshell2 => Color::srgb(0.40, 0.95, 0.50),
+        ChatChannel::AssistJ | ChatChannel::AssistE => ASSIST_TEXT_COLOR,
         ChatChannel::Yell => YELL_TEXT_COLOR,
         ChatChannel::Unity => UNITY_TEXT_COLOR,
         ChatChannel::System => LOG_TEXT_COLOR,
@@ -3135,6 +3144,18 @@ mod tests {
         assert_eq!(
             format_chat_line(ChatChannel::Shout, "Daisy", "hi"),
             "Daisy : hi"
+        );
+    }
+
+    #[test]
+    fn assist_lines_carry_a_channel_tag() {
+        assert_eq!(
+            format_chat_line(ChatChannel::AssistJ, "Daisy", "hi"),
+            "Daisy(J) : hi"
+        );
+        assert_eq!(
+            format_chat_line(ChatChannel::AssistE, "Daisy", "hi"),
+            "Daisy(E) : hi"
         );
     }
 

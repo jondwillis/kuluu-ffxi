@@ -377,6 +377,12 @@ pub enum ChatChannel {
 
     /// A line of the second linkshell.
     Linkshell2,
+
+    /// A line of the Assist J channel.
+    AssistJ,
+
+    /// A line of the Assist E channel.
+    AssistE,
 }
 
 impl ChatChannel {
@@ -391,6 +397,8 @@ impl ChatChannel {
             k::LINKSHELL2 | k::NS_LINKSHELL2 => Self::Linkshell2,
             k::YELL => Self::Yell,
             k::UNITY => Self::Unity,
+            k::ASSIST_J => Self::AssistJ,
+            k::ASSIST_E => Self::AssistE,
             k::SYSTEM_1 | k::SYSTEM_2 | k::SYSTEM_3 => Self::System,
 
             k::EMOTION => Self::Emote,
