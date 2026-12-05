@@ -3858,6 +3858,36 @@
    "bead": "kuluu-next-fk50.101.5",
    "reason_class": "needs-fix",
    "reason": "2026-12-05 survey-67d9-p45, local server (synthetic provider): reference 64 px (W/16, ratio 0.800 to 1280x720), Kuluu 85.33 px (scaled by height, ratio 1.067). Fix is in lens_flare::sun_box_half_px (kuluu-next-fk50.101.5)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 stopped by s2c 0x038 efof and dead (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json (survey-131d-w67; local lock server slot 1, MacBookPro.lan; build/reference-november, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference stops the haze and spark at 1.5 s and 5.5 s after either packet. Kuluu keeps drawing them; it has no 0x038 decoder.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 restored by s2c 0x038 efon (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json (survey-131d-w67; local lock server slot 1, MacBookPro.lan; build/reference-november, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference brings the haze and spark back after efof or dead, with a larger flare at 5.5 s. Kuluu never stopped them, so no restore shows.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 pop-in replay by s2c 0x038 pop0 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json (survey-131d-w67; local lock server slot 1, MacBookPro.lan; build/reference-november, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a bright flare with rays 1.5 s after pop0. Kuluu shows only the steady haze and spark.",
+   "identity": "november"
   }
  ]
 }

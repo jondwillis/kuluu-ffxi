@@ -1,0 +1,31 @@
+{
+ "worker": "survey-131d-w67",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "server": "local lock server slot 1 on MacBookPro.lan (xi-local-1), released",
+  "slot": 1,
+  "host": "MacBookPro.lan",
+  "reference": "build/reference-november (--reference-root), game 30261102_0, control port 54492, Surveythrr (local slot account xssv3ref1114), pid 93595, stopped",
+  "kuluu": "target/debug/kuluu baseline menu profile, key-drive 54493, Surveythrn (local slot account xssv3nat1114), pid 93734, stopped",
+  "frames": "build/survey-131d-w67/f (git-ignored); base, efof, efon, dead, efon2, pop0 each as _a (1.5 s after inject) and _b (about 5.5 s), _ref.png 1280x720 and _kuluu.png 2560x1440"
+ },
+ "gap_scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+ "scenario": "Both characters placed in zone 37 (Temenos) at (588, 0.5, 57.5), then !pos 584 0.5 61 (about 4.7 yalms from the marker at 590, 62), 30 s after zone-in. Inject marker-gate-0x00e-std-2423-s0 and wait 4 s. Then replay in registry order with one GM line each, captured 1.5 s and 5.5 s after each: sparkle-0x038-2423-efof, efon, dead, efon, pop0. Each !inject reaches only its own character.",
+ "observations": [
+  {"step": "base (0x00E spawn, model 2423)", "reference": "Faint amber haze with a small spark left of the character.", "kuluu": "Amber haze with a spark. Same."},
+  {"step": "efof", "reference": "Haze and spark absent at 1.5 s and at 5.5 s.", "kuluu": "Haze and sparks still drawn at both times. No change."},
+  {"step": "efon (after efof)", "reference": "Haze and spark return at 1.5 s; larger flare at 5.5 s.", "kuluu": "Haze and sparks drawn as before. No change."},
+  {"step": "dead (after efon)", "reference": "Haze and spark absent at 1.5 s and at 5.5 s.", "kuluu": "Haze and sparks still drawn at both times. No change."},
+  {"step": "efon (second, after dead)", "reference": "Haze and spark return at 1.5 s and 5.5 s.", "kuluu": "No change."},
+  {"step": "pop0 (after efon)", "reference": "Bright flare with rays and haze at 1.5 s, then haze with sparks at 5.5 s.", "kuluu": "Haze with a single spark at both times. No flare."}
+ ],
+ "verdict": "different. The reference runs the named routine from s2c 0x038: efof and dead stop the effect, efon restores it, pop0 replays the pop-in flare. Kuluu draws the sparkle unchanged through all five packets because it has no 0x038 decoder. Matches the static rule of kuluu-next-fk50.46.4.",
+ "reason_class": "needs-fix",
+ "owner_beads": ["kuluu-next-fk50.46.3", "kuluu-next-fk50.103"],
+ "unpaired_branches": [
+  "pop0 run by itself on a 0x00E spawn whose spawn byte (entity+0x144) is 3: no fixture sets that byte; unobserved.",
+  "Reference ordering of efon after pop0 and the exact flare timing: frame-level capture (burst_capture) not run; frames are 1.5 s and 5.5 s samples."
+ ],
+ "cleanup": "Both clients stopped by PID and confirmed exited. Local slot 1 released (containers, volume and staging removed). Account, port and server leases released."
+}

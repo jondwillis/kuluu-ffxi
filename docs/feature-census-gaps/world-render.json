@@ -1225,13 +1225,16 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. | Earlier: open | survey-a0a0-w29 2026-12-04: in-place 2423 to 2424 and 2422 paired. | survey-a0a0-w54 2026-12-04: status 7 hides and status 0 restores (reference only), sub1 matches. | survey-67d9-p42 2026-12-05: status 2, anim byte 1, respawn (w50) and draw at 28/33 yalms and after 2.5 game hours paired. | survey-131d-n59 2026-12-05 static (kuluu-next-fk50.46.4): efon/efof reach the sparkle only through s2c 0x038; no 30-yalm or game-hour rule exists. Remaining: paired 0x038 replay with fixtures sparkle-0x038-2423-efof/efon/dead/pop0 (lock bundle ak76).",
+   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. | Earlier: open | survey-a0a0-w29 2026-12-04: in-place 2423 to 2424 and 2422 paired. | survey-a0a0-w54 2026-12-04: status 7 hides and status 0 restores (reference only), sub1 matches. | survey-67d9-p42 2026-12-05: status 2, anim byte 1, respawn (w50) and draw at 28/33 yalms and after 2.5 game hours paired. | survey-131d-n59 2026-12-05 static (kuluu-next-fk50.46.4): efon/efof reach the sparkle only through s2c 0x038; no 30-yalm or game-hour rule exists. Remaining: paired 0x038 replay with fixtures sparkle-0x038-2423-efof/efon/dead/pop0 (lock bundle ak76). | survey-131d-w67 2026-12-05: paired 0x038 replay (efof, efon, dead, efon, pop0; local slot 1, MacBookPro.lan): reference stops, restores and flares the sparkle; Kuluu unchanged (no 0x038 decoder). Three needs-fix rows on fk50.46.3 (needs fk50.103). Unpaired: pop0 from spawn byte 3.",
    "scorecard_rows": [
     "world-render: Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
     "world-render: Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)",
     "world-render: Gathering sparkle 2423 hidden at status 7 and restored at status 0; sub-effect byte 1 (synthetic provider, not LSB-produced behaviour)",
     "world-render: Gathering sparkle 2423 hidden at status 2 and restored at status 0; animation byte 1; respawn after despawn (synthetic provider, not LSB-produced behaviour)",
-    "world-render: Gathering sparkle 2423 stays drawn at 28 and 33 yalms and after 2.5 game hours (synthetic provider, not LSB-produced behaviour)"
+    "world-render: Gathering sparkle 2423 stays drawn at 28 and 33 yalms and after 2.5 game hours (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Gathering sparkle 2423 stopped by s2c 0x038 efof and dead (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Gathering sparkle 2423 restored by s2c 0x038 efon (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Gathering sparkle 2423 pop-in replay by s2c 0x038 pop0 (synthetic provider, not LSB-produced behaviour)"
    ],
    "family": "world-render",
    "scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
@@ -1243,7 +1246,7 @@
     "provider": "synthetic-provider",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Gathering sparkle' (survey-f8a8-w26)"
    },
-   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json"
+   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json"
   },
   {
    "family": "world-render",
