@@ -133,10 +133,10 @@ local function spawnMob(player, name, group, dx, dz)
         minLevel = 1,
         maxLevel = 1,
         releaseIdOnDisappear = true,
-        onMobDeath = function(_, killer)
+        onMobDeath = function()
             fightAlive = fightAlive - 1
             if fightAlive <= 0 then
-                steps.wavedone(killer or player)
+                steps.wavedone(player)
             end
         end,
     })

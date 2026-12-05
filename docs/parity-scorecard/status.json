@@ -1047,7 +1047,7 @@
    "scenario": "Objective utility phase help strip and Phase Gauge row from 0x075 (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-phase-help-rows (g231_phase) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-phase-help-rows (g231_phase) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6); reconfirmed in a kill-driven fight by survey-131d-w84 (docs/domain-invasion-fight-survey-131d-w84-20261205.json): reference draws 'Phase 1', 'Phase 2' and 'Phase 3' strips with the Phase Gauge row changing per wave (synthetic titles 13/14 and percentages); Kuluu draws no strip in any phase.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws the help strip \"Phase 1 | Perform the requisite number of skillchains!\" and a \"Phase Gauge\" progress row. Kuluu draws neither because it has no 0x075 objective HUD."

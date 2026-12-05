@@ -2558,6 +2558,14 @@
    "identity": "november",
    "reason": "Reference shows the Yes/No box with no top help bar. Kuluu keeps an empty dark bar across the top. Cursor on No in both. One sample.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: kill-driven fight prints evaluation, Domain Points Acquired and Held and Unity end lines after the boss kill in the same order (synthetic provider; boss kill text 'falls to the ground' and award steps)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.85",
+   "evidence": "docs/domain-invasion-fight-survey-131d-w84-20261205.json; survey-131d-w84 2026-12-05: ref pin 4cb22de1 baseline, Kuluu copy of target/debug/kuluu baseline profile, local lock server slot 2, overlay domain-invasion-sequence-289 (syndomain fight). Synthetic values: phase titles, gauge percents, wave sizes, Goblin_Digger and a Naga_Raja stand-in pool. Both clients printed 'The Naga_Raja falls to the ground.', 'Domain Invasion evaluation: Successful attacks: 5.', 'Domain Points Acquired: 10.' and 'Domain Points Held: 10.', 'The Unity ranking tabulation period has ended.' Currencies 2 not re-read (matched by survey-131d-w77 row); Held line shows +10.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,17 @@
+{
+ "worker": "survey-131d-w84",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour); phase titles 13/14, gauge percents and wave sizes are invented",
+ "host": "MacBookPro, local lock-server slot 2 (ports 57451,57450,57021,57022), overlay domain-invasion-sequence-289 (syndomain fight, 3b7994e6), accounts xssv5ref1114/xssv5nat1114 (Surveyfivr/Surveyfivn)",
+ "identity": "reference 4cb22de1 baseline, build/reference-november, control port 54384; Kuluu copy of target/debug/kuluu, baseline menu profile, fps cap 15",
+ "fixture_fixes": [
+  "Naga_Raja pool: the baseline database has no Naga_Raja mob_pools row and no zone 289 spawn (!naga also fails here). The registry sql now copies Goblin_Digger pool 7668 as pool 9290 named Naga_Raja, so the boss draws a Goblin model and prints the Naga_Raja name.",
+  "Kill route: queryEntitiesByName finds no dynamic entity. Kill with !exec GetMobByID(id):setHP(0), ids from the client entity list (three Goblin_Digger then Naga_Raja).",
+  "syndomain.lua defect: wavedone used the killer of the mob. On the second fight the killer was the other client's character, so phases 2 and 3, the award and the strips went to the wrong player; once that character was offline, injectPacket on the stale killer crashed the map server. Now it uses the player who ran !syndomain fight."
+ ],
+ "reference_run": "Reference ran the fight first (pre-fix overlay, killer was the reference character, correct). Phase 1 strip 'Phase 1 | Perform the requisite number of skillchains!' with a Phase Gauge row; after the 3 Goblin_Digger deaths 'Phase 2' strip with the gauge marker moved; the Naga_Raja spawned; after its death 'Phase 3' strip, then lines 'Domain Invasion evaluation: Successful attacks: 5.', 'Domain Points Acquired: 10.' / 'Domain Points Held: 10.', 'The Unity ranking tabulation period has ended.'. The strip stays after clean. Frames build/survey-131d-w84/cap/p1_ref_ref.png, p2_ref_ref.png, p3_ref_ref.png, end_ref_ref.png (git-ignored).",
+ "kuluu_run": "Kuluu ran the fight after the fix. No phase strip and no Phase Gauge in any phase (reconfirmed, existing row kuluu-next-ucg3.20). Chat: three 'The Goblin Digger falls to the ground.', 'The Naga Raja falls to the ground.', then evaluation 5, 'Domain Points Acquired: 10.|Domain Points Held: 10.' (one message with a newline, two rows), and Unity end, all log_mode 142. Held 10 from a start of 0. Frames r1_k..r5_k (git-ignored). An earlier Kuluu fight attempt (pre-fix) awarded the reference character a second 10 (its Held reached 20) and crashed the map once; the reference process had also exited after that capture; both clients were relaunched after a map restart.",
+ "currencies_2": "Not re-read in the UI this run. The award chat lines show Held 10 on Kuluu and Held 10 then 20 on the reference (second award was the fixture defect). The Currencies 2 Domain Points row already matched (survey-131d-w77).",
+ "scorecard": "one row added to content, matched: kill-driven fight text chain. Existing needs-fix row 'Objective utility phase help strip and Phase Gauge row from 0x075' (kuluu-next-ucg3.20) evidence extended with phase 2 and 3; no duplicate row.",
+ "caveats": "Reference and Kuluu fights ran sequentially, not simultaneously, each with its own player. The reference side values are from the first fight; the boss model is a Goblin stand-in. Both clients stopped; Kuluu by PID, reference exited itself. Registry sql and syndomain.lua fixed in this commit."
+}
