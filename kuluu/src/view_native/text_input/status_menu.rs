@@ -139,6 +139,8 @@ fn confirm_status_row(
         // zdd9 frames 02-03, 12-13: the skill panels open like Job Levels.
         StatusEntryKind::CombatSkill => *page = StatusPageOpen::CombatSkills,
         StatusEntryKind::CraftSkill => *page = StatusPageOpen::CraftSkills,
+        // Opens like Job Levels once 0x061 unlocks it (kuluu-next-f6s0.64).
+        StatusEntryKind::MasterLevels => *page = StatusPageOpen::MasterLevels,
         // zdd92 frames c000, d000: the lists open over the left panel; any
         // Status page closes (zdd9 frame 15).
         StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => {
@@ -155,8 +157,7 @@ fn confirm_status_row(
             push_system_chat_line(scene_state, line);
         }
         // Always dim; handled above.
-        StatusEntryKind::MasterLevels
-        | StatusEntryKind::MeritPoints
+        StatusEntryKind::MeritPoints
         | StatusEntryKind::JobPoints
         | StatusEntryKind::AlterEgoPoints => {}
         StatusEntryKind::Unity if unity_open => {
