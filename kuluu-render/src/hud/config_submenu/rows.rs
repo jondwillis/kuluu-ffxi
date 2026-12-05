@@ -177,7 +177,7 @@ log_rows!(
             "Tell target only (\"Tell\")",
             ">>Player : Color of \"tell\" text",
             &[ChatChannel::Tell],
-            [242, 102, 242]
+            [255, 168, 255]
         ),
         (
             "party",
@@ -209,7 +209,7 @@ log_rows!(
             "Assistance in Japanese (\"Assist J\")",
             "Sample(J): AssistJ text color",
             &[],
-            [70, 255, 255]
+            [29, 134, 250]
         ),
         (
             "assist_e",
@@ -217,7 +217,7 @@ log_rows!(
             "Assistance in English (\"Assist E\")",
             "Sample(E): AssistE text color",
             &[],
-            [70, 255, 255]
+            [30, 183, 251]
         ),
         (
             "unity",
