@@ -277,7 +277,7 @@
    "owner_bead": "kuluu-next-rvly",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: request half scored matched (survey-131d-w25 2026-12-05: neither client sends 0x112 on Map open in zone 231 with no 0x072). Residual: marker draw (0x072 type 1), blocked by kuluu-next-rvly.35.",
+   "state": "open: request half scored matched (survey-131d-w25). Marker draw: survey-67d9-p33 2026-12-05 injected s2c 0x072 type 1 and type 0 in West Ronfaure, both orders (inject before and after Map open); the reference received them and drew nothing, Kuluu also nothing. Draw conditions unresolved (docs/map-markers-0x072-paired-observations-survey-67d9-p33-20261205.json).",
    "basis": "The full Map sends 0x112 and draws the reply as two points or up to ten '#NN' labels. No row or gap names server-provided markers. Low confidence on the reply contents. Packets: c2s 0x112.",
    "reachability": "Open the full Map in a zone where the server provides markers; trace the reply.",
    "scorecard_rows": [
@@ -291,7 +291,7 @@
     "provider": "lsb"
    },
    "feature_id": "map.full-map-server-location-markers-request-0e5c8d",
-   "blocker_note": "Fixtures map-markers-0x072-type1-ten and map-markers-0x072-type0-two-points exist (kuluu-next-rvly.35). Live reference trial remains: zone in West Ronfaure (zone 100), open Map, !inject."
+   "blocker_note": "Reference draw not reproduced with fixtures map-markers-0x072-type1-ten and -type0-two-points in West Ronfaure. Next: vary entry state, zone, and Wide Scan page; read the draw gate in the recomp (kuluu-next-rvly.35)."
   },
   {
    "family": "map",

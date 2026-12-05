@@ -1,0 +1,30 @@
+{
+ "identity": {
+  "date": "2026-12-05",
+  "worker": "survey-67d9-p33",
+  "host": "JonathaMini8044.lan",
+  "label": "synthetic provider (packet injection; not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 0 (ports 57431/57430/57001/57002), acquired and released by survey-67d9-p33",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline, game 30261102_0, control port 54331, character Shadecheck (private login xsjwref1102)",
+  "kuluu": "target/debug/kuluu (built Dec 5 00:58), key-drive 54332, character Shadenative (private login xsjwnat1102)",
+  "bead": "kuluu-next-rvly.35",
+  "fixtures": ["map-markers-0x072-type1-ten", "map-markers-0x072-type0-two-points"],
+  "evidence_dir": "build/survey-67d9-p33/cap (git-ignored): map1..map8 reference frames, kuluu-map-type1b_kuluu.png",
+  "host_load": "load average 3 to 16 during the run (Mac mini, other workers active); no measurement here depends on timing"
+ },
+ "cases": [
+  {"id": "M1-request", "result": "recorded", "detail": "Reference c2s tap (--direction c2s --ids 0x112 --payload) saw hex 1205030000000000 (8 bytes, kind 0) once per zone-in, in zone 101 and zone 100, and no new 0x112 when the full Map opened by '/map'. LSB sends no reply of its own. Kuluu sends no 0x112 (kuluu-next-rvly.36)."},
+  {"id": "M2-type1-inject-after-open", "result": "no draw", "detail": "West Ronfaure zone-in, '/map' open, then '!inject synthetic/map-markers-0x072-type1-ten.bin'. No numbered labels or point sprites on the map (frame map2-type1)."},
+  {"id": "M3-type1-inject-before-open", "result": "no draw", "detail": "Fresh zone-in, inject first, then '/map'. The s2c tap recorded the packet in the reference (hex 721e4200 01000000 0102030405060708090a ...; 60 bytes; delivered once). No labels on the map (map3). Markers submenu (Enter on Markers) lists ten rows with a pink dot and empty text; the same ten rows appear with no inject (map6 baseline), so the rows do not come from 0x072."},
+  {"id": "M4-type0-inject-after-open", "result": "no draw", "detail": "Fresh zone-in, '/map' open, then the type 0 inject. The s2c tap recorded the 20-byte packet twice (hex 720a1500 00000000 09324006 05966089 05000000). Nothing drawn (map7)."},
+  {"id": "M5-type0-inject-before-open", "result": "no draw", "detail": "Fresh zone-in, type 0 inject, then '/map'. Nothing drawn (map8)."},
+  {"id": "K1-kuluu-leg", "result": "recorded", "detail": "Kuluu West Ronfaure, type 1 inject then '/map' (GM line by the agent chat route): Map opens with Markers, Wide Scan and Change Map, player dot only, no markers (kuluu-map-type1b). Kuluu does not handle 0x072. Same picture as the reference, so no difference is observed, but the reference did not draw markers either, so the row is not scored."}
+ ],
+ "unresolved": "The injected packets reach the reference decoder path but nothing draws in either order in West Ronfaure. Not measured: whether a drawn state needs a nonzero state in the entries (entries as authored have states 1 to 3), a different map (zone with a markers dat), the Wide Scan page, or a type 1 reply that the map frame stores before its constructor clears it. The static layout in the Bead notes stays unverified for the draw. No scorecard row was added: no paired observation of a draw exists.",
+ "cleanup": {
+  "reference": "pid 97378 stopped with reference_stop.py",
+  "kuluu": "/shutdown sent, process exited (port 54332 no longer listens)",
+  "server": "local 0 lock release done",
+  "leases_host": "lease.py release --all and host_capacity.py release --actor survey-67d9-p33 done"
+ }
+}
