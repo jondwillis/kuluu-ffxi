@@ -1,0 +1,51 @@
+{
+ "actor": "survey-67d9-p68",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-1yjl.20",
+ "label": "synthetic provider (not LSB-produced behaviour) only for the held mob in the NPC and ally attempts; the synthesis trial is plain LSB",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline, window 1280x720, control port 54368, --reference-root reference/xi-on-anything",
+  "kuluu": "target/debug/kuluu sha256 430100a3e6d8 (built 2026-12-05 08:25), minimal-ui, --chat-keep-visible, key-drive 54869, FFXI_AGENT_LISTEN socket",
+  "server": "local lock server slot 1 (image 3177d4f6, LSB 73e01519), Mac mini; leased pair sv3ref1114 Surveythrr (charid 13, reference) and sv3nat1114 Surveythrn (charid 14, Kuluu), West Ronfaure (100) near 147,-49.7,116",
+  "scratch": "build/survey-67d9-p68/ (not committed): s/ frames, ref_chat_final.txt"
+ },
+ "S_others_synthesis": {
+  "gap": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters (synthesis half)",
+  "row": "Chat Filters row 46 Others' synthesis and fishing results (chatfilters_1 bit 26)",
+  "fixture": "Both characters: !exec player:setSkillLevel(50,600), !additem 4096 6, !additem 649 6. Recipe Bronze Sheet (Smith 4, Fire Crystal, Bronze Ingot). Reference crafter used the Synthesis menu (Commands, Synthesis, crystal, one Bronze Ingot, OK). Kuluu crafter used the agent command synthesize (crystal 4096 slot 13, material 649 slot 16) because the Kuluu bag list did not show the new ingot stack.",
+  "reference_observer": {
+   "crafter": "Kuluu Surveythrn, 3 syntheses of one Bronze Sheet each",
+   "row_OFF_first": "control chat_log mode 121 'Surveythrn synthesized a bronze sheet.' (shown)",
+   "row_ON": "no new line after the synthesis (chat_log unchanged; Kuluu inventory proved the synthesis ran: Bronze Ingot 6 to 4 after two)",
+   "row_OFF_again": "mode 121 'Surveythrn synthesized a bronze sheet.' shown again (two such lines in the log, none for the ON run)",
+   "toggle_frames": "build/survey-67d9-p68/s/r4_ref.png (row ON), r8_ref.png (row OFF)"
+  },
+  "kuluu_observer": {
+   "crafter": "reference Surveythrr, 3 syntheses of one Bronze Sheet each",
+   "row_OFF_first": "log box line 'Surveythrr synthesized a bronze sheet.' (sA_c_kuluu.png)",
+   "row_ON": "no new line (sB_pre and sB_c identical logs, row ON read in c5_kuluu.png; reference mode 121 'You synthesized a bronze sheet.' confirmed the synthesis)",
+   "row_OFF_again": "line shown again; two 'Surveythrr synthesized a bronze sheet.' lines, one per OFF run (sC_c_kuluu.png)"
+  },
+  "verdict": "matched: the row ON hides the other player's synthesis success line in both clients and OFF shows it. The line is mode 121 in the reference. The fishing half is not produced.",
+  "side_note": "Kuluu chat Config page stays on the last cursor row, so 45 downs from it wraps to row 55; an accidental Lv. 3 Countdowns ON was switched back OFF before the third run."
+ },
+ "N_npc_rows": {
+  "gap": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+  "attempt": "Reference character with the trust Shantotto (!exec player:spawnTrust(896), party list shows her), held Forest Funguar placed 2 yalms ahead, player engaged (!exec player:engage(446) after the mob stood ahead), also !trustengage 1 and a second engage. About 150 s of fight.",
+  "result": "unobserved: the trust issued no attack, spell or ability line in the reference chat_log (no Shantotto line after her summon line); the only lines were the player's and the foe's melee lines (modes 20, 21, 28, 29) and 'The Forest Funguar readies Dark Spore' (mode 100). No line of the NPC class exists to filter, so rows 42-45 were not toggled.",
+  "side_findings": "player:getTrusts() does not exist in this LSB image. !exec lines over about 120 bytes are dropped silently by the reference input. A setPos with utils.getNearPosition left the mob 603 yalms away; place with player:getXPos()+2 instead. Zone 107 as the Kuluu login zone stalled at zone-in (no self CHAR_PC); zone 100 worked."
+ },
+ "A_ally_rows": {
+  "result": "not run: an alliance needs two parties of at least two members each plus a third fighter, so four accounts. Only one pair was leased. Needs: two headless Kuluu partner accounts (as alliance-three-client-paired-observations-20261201.json) on a local server.",
+  "rows_unobserved": "24-29"
+ },
+ "C_countdown_and_campaign": {
+  "countdown": "not re-run: survey-131d w29 (comment on kuluu-next-1yjl.20) already found no chat line or bar from player:countdown(20) or /logout in either client.",
+  "campaign": "row 48 not producible on LSB (only the 0x071 influence packet); not run."
+ },
+ "cleanup": {
+  "clients": "reference exited on /shutdown; Kuluu exited after leaving the Synthesis window and /shutdown (pid 84123 gone); no accounts_sessions row left",
+  "server": "local slot 1 released (database volume removed); no change on xi-trial",
+  "leases": "released at hand-back"
+ }
+}

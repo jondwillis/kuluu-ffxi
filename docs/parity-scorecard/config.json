@@ -2290,6 +2290,16 @@
   },
   {
    "family": "config",
+   "scenario": "Chat Filters Others' synthesis and fishing results ON and OFF: another player's synthesis success line is hidden with the row ON and shown with it OFF",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filters-others-synthesis-survey-67d9-p68-20261205.json (survey-67d9-p68; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui; chars Surveythrr 13 / Surveythrn 14, West Ronfaure, local lock server slot 1)",
+   "reason_class": null,
+   "reason": "Observer row 46 OFF, ON, OFF in each client while the other client crafted one Bronze Sheet three times. The line 'X synthesized a bronze sheet.' (mode 121) shows with the row OFF and is absent with it ON in both clients. The fishing half and the allies and NPC rows stay unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen hides monster hit and miss lines on the player and the other PC's lines in the rendered log",
    "status": "different",

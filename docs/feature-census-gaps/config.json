@@ -1779,7 +1779,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
-   "state": "open: Lot results paired (p23). Countdowns (survey-131d-w85 2026-12-05): player:countdown(20) prints no chat line on either client, so Lv. 3 has nothing to hide (scored matched); the reference draws a timer box and Kuluu none (missing, ucg3.4); Kuluu /logout unobserved. Others' synthesis/fishing unpaired: no crafter line was produced (reference Synthesis refused at a full bag, then its Commands row stopped opening; Kuluu server answered 'cannot be synthesized'); retry after fresh logins with 5 free bag slots",
+   "state": "partial: scored 2026-12-05 survey-67d9-p68: others' synthesis row ON hides the other player's synthesis success line (mode 121) and OFF shows it, matched on both clients (docs/chat-filters-others-synthesis-survey-67d9-p68-20261205.json). Lot results paired earlier (survey-67d9-p23). Unpaired: Lv. 3 Countdowns (no chat line or bar from player:countdown(20) or /logout in either client; needs a battlefield or instance timer line, lock server) and the fishing half of others' results (rod, bait, water zone)",
    "residual_of": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
    "triage": {
     "fixture_group": "two-client-social",
@@ -1792,11 +1792,8 @@
    },
    "reason": "Open: synthesis half unpaired.",
    "bundle": "kuluu-next-obdg.2",
-   "blocker_note": "Kuluu chat log box absent from captures (w29,w34); filter rows read from screenshots",
-   "needs": "kuluu-next-im9v",
    "scorecard_rows": [
-    "config: Chat Filters System Lv. 3: player:countdown(20) prints no chat line on either client",
-    "config: GM countdown (player:countdown(20)) draws a timer box at the upper left"
+    "config: Chat Filters Others' synthesis and fishing results ON and OFF: another player's synthesis success line is hidden with the row ON and shown with it OFF"
    ]
   },
   {
@@ -2178,7 +2175,7 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: list rows paired (survey-131d-w85 2026-12-05, docs/chat-filters-survey-131d-w85-20261205.json): labels, order and OFF state of rows 24-29, 42-48 match on both clients (scored matched); wire words matched earlier (p19). Line suppression unobserved: it needs an alliance or an NPC fighter on a lock server (runsheet groups A and N); row 48 has no producible line on LSB",
+   "state": "partial: wire words matched (survey-67d9-p19). Line suppression still unobserved after survey-67d9-p68 2026-12-05: the trust Shantotto (spawnTrust 896) beside a held Forest Funguar issued no attack, spell or ability line in the reference over about 150 s of engaged fight, so no NPC line class exists to filter; allies rows 24-29 need an alliance of two parties of at least two plus a fighter in the third (four accounts, two headless partners on a local server); Campaign row 48 has no LSB source line",
    "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -2191,9 +2188,7 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b",
-   "needs": "kuluu-next-im9v",
-   "blocker_note": "Kuluu chat log box absent from captures (w29,w34); filter rows read from screenshots"
+   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b"
   },
   {
    "family": "config",
