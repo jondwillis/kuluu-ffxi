@@ -1,0 +1,40 @@
+{
+ "worker": "survey-131d-w71",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "server": "local lock server slot 0 on MacBookPro.lan (xi-local), released",
+  "slot": 0,
+  "host": "MacBookPro.lan",
+  "reference": "build/reference-november (--reference-root), game 30261102_0, control port 54492, Surveythrr (local slot account xssv3ref1114), pid 64661, stopped",
+  "kuluu": "target/debug/kuluu baseline minimal-ui profile, key-drive 54493, Surveythrn (local slot account xssv3nat1114), pid 64663, stopped",
+  "frames": "build/survey-131d-w71/f (git-ignored). Temenos: base2, m3_{a,b,c}, m3r_*, ctl_*, m6_*, m6r_* (a about 0.3 s, b about 1 s, c about 5.5 s after inject; reference 1280x720, Kuluu 2560x1440). East Ronfaure: er2..er8, erd10/33/50/80."
+ },
+ "gap_scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+ "start_positions": "DB positions valid for both characters (zone 103, 60.989/-2.8/-151.0). Temenos: !pos 588 0.5 57.5 37, then !pos 584 0.5 61 (marker at 590,0.5,62 was out of view from 588,57.5; same spot as survey-131d-w67). East Ronfaure: the plan spot !pos -200 -10 -100 101 is under the terrain (inverted ground seen, grey void), so !zone 101 default entry was used: reference player x 86.131, height -62, north-south 273.861, heading 0.6136.",
+ "plan_a": {
+  "scenario": "Marker marker-gate-0x00e-std-2423-s0, 4 s, then sparkle-0x05b-2423-mode3; shots at about 0.3, 1 and 5.5 s. Marker re-injected, shots again. Same for mode6. Marker injected last.",
+  "reference_packet_receipt": "reference_packet_tap id 0x05B --payload: 1 record, size 28, hex 5b0eb901...f501 03 00 (index 501, Mode 3). The reference took the packet.",
+  "observations": [
+   {"step": "base (0x00E marker)", "reference": "Faint amber haze with a small spark left of the character.", "kuluu": "Haze with a spark. Same."},
+   {"step": "0x05B mode 3, 0.3/1/5.5 s", "reference": "Haze and spark stay at every sample; no vanish.", "kuluu": "Same, unchanged."},
+   {"step": "marker 0x00E re-injected after mode 3", "reference": "Bright flare at about 1 s, haze at 0.3 s and 5.5 s.", "kuluu": "Haze with sparks, no flare at the sampled times."},
+   {"step": "control: marker 0x00E re-injected with no 0x05B", "reference": "Same flare at about 1 s as after mode 3, so the flare is the sparkle's periodic cycle, not pop0.", "kuluu": "not sampled"},
+   {"step": "0x05B mode 6, 0.3/1/5.5 s, then marker re-injected", "reference": "Haze and spark stay; flare at about 1 s again in the cycle.", "kuluu": "Haze and spark stay."}
+  ],
+  "verdict": "matched at the sampled times: sparkle presence is identical at every step. The static prediction (vanish, then pop0 flare on re-creation) did not show on the reference through this route; the packet reached it. The flare timing in the reference is the sparkle cycle (control), which Kuluu draws as small sparks; that is the existing periodic spark flare, not a 0x05B effect.",
+  "unpaired": "Frame-level timing: the screen was locked, so burst_capture failed (no first frame) and only 5 to 12 fps key-drive stills exist. A vanish shorter than 0.3 s is not excluded. Entity+0x144/+0x120 were not read. Reference vanish on a fresh actor creation path (0x05B then a new actor, not the same actor in place) is unobserved."
+ },
+ "plan_b": {
+  "scenario": "East Ronfaure (zone 101) marker at 10, 33, 50, 80 yalms ahead of the viewer, rendered with --set 12/16/20 f32 (the render --pos flag leaves the packet at 590/0.5/62 and showed nothing).",
+  "observations": [
+   "Reference: glint at 10 yalms (just above the player's name label), a speck at 50, none visible at 33 and 80. The spark is stochastic and sub-pixel at range, so a missing speck is not absence.",
+   "Reference particle census id clon: 2 at d10, 1 at d33, 1 at d50, 2 at d80, None after despawn. The census of the zone's ambient generators varies without a marker, so only clon was used.",
+   "Kuluu: the camera looked down at the paving (default chase pitch differs), no marker area in frame; the Kuluu particle census names no clon generator. No pair."
+  ],
+  "verdict": "unscored. Both clients did not give comparable distance observations. Tracked by kuluu-next-fk50.46.5 (matched camera, Kuluu generator id, flat ground, unlocked screen).",
+  "marker_floating_caveat": "The marker used the viewer's height (-62) at every distance, so beyond the gate it floats above lower grass."
+ },
+ "scorecard_rows_changed": ["Gathering sparkle 2423 stays drawn through s2c 0x05B mode 3 and mode 6 on the live actor: matched (new)"],
+ "cleanup": "Marker despawned (SendFlg 0x20). Both clients stopped with /shutdown; PIDs 64661 and 64663 confirmed exited. Local slot 0 released, reference-port:54492 released. No client account lease was held (local slot accounts)."
+}

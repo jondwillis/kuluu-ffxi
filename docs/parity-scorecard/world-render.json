@@ -3888,6 +3888,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws a bright flare with rays 1.5 s after pop0. Kuluu shows only the steady haze and spark.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 stays drawn through s2c 0x05B mode 3 and mode 6 on the live actor (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-0x05b-distance-survey-131d-w71-20261205.json (survey-131d-w71; local lock server slot 0, MacBookPro.lan; build/reference-november, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "reason_class": null,
+   "reason": "After the marker spawns in Temenos, the reference takes s2c 0x05B mode 3 and mode 6 (packet tap: 1 record, size 28) and keeps the sparkle at 0.3 s, 1.5 s and 5.5 s; re-injecting the 0x00E marker gives the same periodic flare as a control without 0x05B. Kuluu ignores 0x05B for NPCs and shows the same presence at every step. Frame-level timing is unpaired (screen locked, no burst capture).",
+   "identity": "november"
   }
  ]
 }
