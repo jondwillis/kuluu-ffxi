@@ -27244,7 +27244,7 @@
         "zone": 100,
         "note": "West Ronfaure Knightwell fishing area (fishing_area 100/1). Local lock server only, never xi-trial."
       },
-      "limits": "Forces only that a monster catch is likely. Fight outcome, release delay and fsh7-9 still come from the clients. The Selbina SQL-only route (w9) cannot work. The West Ronfaure route is unrun: the areaid 0 versus 1 match is not settled statically.",
+      "limits": "Forces only that a monster catch is likely. Fight outcome, release delay and fsh7-9 still come from the clients. The Selbina SQL-only route (w9) cannot work. Verified 2026-12-05 (survey-131d-w16): areaid 0 gave no monster in 12 casts; with areaid=1 the monster result (status 61, Tree_Crab 17186817 spawned) came on cast 1 and cast 12 of 15. Both UPDATEs and the map restart are required. Bank: !pos -367.755 -9.64 -448.463 100, turn until /fish is accepted. Kill spawns with !exec for i=17186817,17186821 do local m=GetMobByID(i) if m then m:setHP(0) end end.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-f6s0.29.19",
       "recipe": [
