@@ -27227,34 +27227,32 @@
       ],
       "owner_bead": "kuluu-next-f6s0.29.19",
       "zone": {
-        "id": 248,
-        "name": "Selbina"
+        "id": 100,
+        "name": "West Ronfaure"
       },
       "commands": [
-        "python3 scripts/synthetic_provider.py local N sql \"SHOW CREATE TABLE mob_groups\"   # and mob_spawn_points, mob_pools; read-only. Use only the column names printed. Columns verified on the local slot 2026-12-04 (survey-131d-w9): mob_groups has no minLevel or maxLevel; mob_spawn_points carries them",
-        "python3 scripts/synthetic_provider.py local N sql \"SELECT COUNT(*) FROM fishing_mob WHERE zoneid=248\"   # saved w8 schema: 0 rows; if rows exist, skip the INSERTs and use the existing mobid",
-        "python3 scripts/synthetic_provider.py local N sql \"SELECT poolid,name FROM mob_pools WHERE name LIKE '%Crab%' LIMIT 5\"   # pick one poolid P and record it; any pool works, the catch only borrows the mob",
-        "python3 scripts/synthetic_provider.py local N sql \"INSERT INTO mob_groups (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance) VALUES (9248,P,248,'FixtureCrab',0,0,0,100,0,0)\"",
-        "python3 scripts/synthetic_provider.py local N sql \"INSERT INTO mob_spawn_points (mobid,mobname,polutils_name,groupid,minLevel,maxLevel,pos_x,pos_y,pos_z,pos_rot) VALUES (17793524,'FixtureCrab','Fixture Crab',9248,5,5,44.5,1.04,-44.5,0)\"   # mobid 17793524 is Selbina base 17793024 plus 500; the low 12 bits must stay under 0x400; first run SELECT COUNT(*) FROM mob_spawn_points WHERE mobid=17793524, which must print 0",
-        "python3 scripts/synthetic_provider.py local N sql \"INSERT INTO fishing_mob (mobid,name,zoneid,level,min_length,max_length,ranking,difficulty,base_delay,base_move,areaid,rarity) VALUES (17793524,'Fixture Crab',248,5,10,20,1,10,10,5,1,60000)\"   # areaid 1 is Selbina Whole Zone; rarity 60000 outweighs the group 25 rows (500 to 1000 each)",
-        "docker compose -p <slot project> restart map   # spawn points load at map start; relog both clients afterwards",
-        "Both characters: !zone 248, !pos 44.5 1.04 -44.5 248, !additem 17391, !additem 17396, equip rod and bait, then /fish. Repeat casts until a monster result occurs; record the cast count and the 0x037 result status.",
-        "python3 scripts/synthetic_provider.py local N sql \"DELETE FROM fishing_mob WHERE mobid=17793524\"   # revert, then the same for mob_spawn_points mobid=17793524 and mob_groups groupid=9248 zoneid=248, then restart the map\""
+        "python3 scripts/synthetic_provider.py local N sql \"SELECT mobid,name,zoneid,level,areaid,rarity,disabled FROM fishing_mob WHERE zoneid=100\"   # read-only; stock image has 5 rows 17186817 to 17186821 (Tree_Crab, Limicoline_Crab, Land_Crab, Vermivorous_Crab, Passage_Crab), areaid 0, rarity 1000",
+        "python3 scripts/synthetic_provider.py local N sql \"UPDATE fishing_mob SET rarity=60000 WHERE mobid=17186819\"   # Land_Crab row; its template Land_Crab_fished in data/zones/west_ronfaure/mobs.yaml has type fished, so the map instantiates it. If no monster bites after 10 casts, also run UPDATE fishing_mob SET areaid=1 WHERE mobid=17186819 (fishing_area 100/1 Knightwell, fishing_catch group 17) and retry",
+        "docker compose -p <slot project> restart map   # fishing_mob is read at map start; relog both clients afterwards",
+        "Both characters: !zone 100, then go to the Knightwell bank (find a fishable spot with /fish and record the position), !additem 17391, !additem 17396, equip rod and bait, then /fish. Before casting run !exec print(GetMobByID(17186819) ~= nil) or read the server log: it must not print \"Mob doesn't exist\".",
+        "Repeat casts until a monster result occurs; record the cast count and the 0x037 result status.",
+        "python3 scripts/synthetic_provider.py local N sql \"UPDATE fishing_mob SET rarity=1000, areaid=0 WHERE mobid=17186819\"   # revert; the slot lock release resets the database anyway"
       ],
-      "layout_source": "Schema saved in docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json (survey-131d-w8): fishing_mob is keyed by mobid with zoneid, areaid and rarity; Selbina 248 has fishing_area areaid 1 Whole Zone and fishing_catch group 25 (9 rows) but 0 fishing_mob rows and 0 mob_spawn_points rows in the id range 17793024-17797119. vendor/server/sql carries no fishing, mob_groups or mob_spawn_points dump, so no zone with ready fishing_mob rows can be named file-only; the SELECT in the commands settles it on the slot. Rod 17391 and bait 17396 rows exist.",
-      "values_note": "Level 5, lengths 10 to 20, difficulty 10, delay 10, move 5 and rarity 60000 are arbitrary trial values. mob_groups and mob_spawn_points column names were read from the local slot image (survey-131d-w9); poolid 649 Carrion_Crab works as P.",
+      "layout_source": "survey-131d-r15 (static, LSB server image): zone mobs are loaded from data/zones/<zone>/mobs.yaml (spawns section; templates with type fished), not from the mob_spawn_points and mob_groups SQL tables, which only feed instances and dynamic entities. data/zones/selbina has no mobs.yaml, so SQL rows for Selbina never instantiate and GetMobByID says \"Mob doesn't exist\" (survey-131d-w9 finding_2). Zones with ready fished mobs and fishing_mob rows include 1 Phanauet Channel and 100 West Ronfaure (spawn 17186819 Land_Crab_fished). Rod 17391 and bait 17396 rows exist.",
+      "values_note": "Only rarity is changed: 60000 outweighs the fish rows of fishing_catch group 17 (stock mob rarity 1000). Level, length and delay stay as the stock row.",
       "staging": {
-        "zone": 248,
-        "note": "Selbina fishable bank at !pos 44.5 1.04 -44.5 248. Local lock server only, never xi-trial."
+        "zone": 100,
+        "note": "West Ronfaure Knightwell fishing area (fishing_area 100/1). Local lock server only, never xi-trial."
       },
-      "limits": "Forces only that a monster catch is possible and likely. Fight outcome, release delay and fsh7-9 still come from the clients. Run survey-131d-w9 2026-12-04: with these rows the map did not instantiate the mob (GetMobByID nil) and 16 casts gave no monster, so the route is unproven; the forced results still come from the injected 0x037 fixtures.",
+      "limits": "Forces only that a monster catch is likely. Fight outcome, release delay and fsh7-9 still come from the clients. The Selbina SQL-only route (w9) cannot work. The West Ronfaure route is unrun: the areaid 0 versus 1 match is not settled statically.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-f6s0.29.19",
       "recipe": [
         "python3 scripts/synthetic_provider.py local any lock acquire --ttl 2h --note kuluu-next-f6s0.29.19",
         "Run the commands in order (SQL offline, map restart, then both clients).",
-        "python3 scripts/synthetic_provider.py local N lock release   # resets the database; the DELETE lines are for a hold that continues"
-      ]
+        "python3 scripts/synthetic_provider.py local N lock release   # resets the database"
+      ],
+      "fixture_note": "The id keeps its old Selbina name because other records cite it; the zone is now 100."
     },
     {
       "id": "michaela-trophy-trade-staging",
