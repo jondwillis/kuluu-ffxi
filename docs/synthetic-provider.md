@@ -451,19 +451,19 @@ Each gap has a `static_triage_2026_12_01` triage key. The classes are the same a
 ## Aggressive mob in a city zone (`synaggro-mob-231`, kuluu-next-1xu0)
 
 `mob_spawn_points` has no rows in zones 230 and 231, so `!spawnmob` has nothing to spawn there.
-This lock-server-only fixture seeds one group and one spawn point, and the command `!synaggro` inserts a dynamic Goblin Thug beside the player.
-Static only: no server run yet. Verify `setAggressive`, `addEnmity` and `DespawnMob` on the first lock run.
+This lock-server-only fixture seeds one group and one spawn point, and the command `!synaggro` inserts a dynamic Goblin Digger beside the player.
+Verified live 2026-12-05 (survey-67d9-p16, local slot 0): `hold` spawns the passive mob, `release` makes it attack, `off` despawns it.
 
 Seed on the private database only, before the map restart (the command file loads at map start):
 
 ```sql
 INSERT INTO mob_groups (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance)
-  SELECT 9231,poolid,231,'Goblin_Thug',0,0,0,0,0,0 FROM mob_pools WHERE name='Goblin_Thug' LIMIT 1;
+  SELECT 9231,poolid,231,'Goblin_Digger',0,0,0,0,0,0 FROM mob_pools WHERE name='Goblin_Digger' AND aggro=1 LIMIT 1;
 INSERT INTO mob_spawn_points (mobid,spawnslotid,mobname,polutils_name,groupid,minLevel,maxLevel,pos_x,pos_y,pos_z,pos_rot)
-  VALUES (17727400,0,'Goblin_Thug','Goblin Thug',9231,1,1,-182.0,1.7,203.9,0);
+  VALUES (17727400,0,'Goblin_Digger','Goblin Digger',9231,1,1,-182.0,1.7,203.9,0);
 ```
 
-Check `SELECT COUNT(*) FROM mob_groups WHERE groupid=9231` returns 1. If it returns 0, no pool is named Goblin_Thug: pick an aggressive pool (`mob_pools.aggro=1`).
+Check `SELECT COUNT(*) FROM mob_groups WHERE groupid=9231` returns 1. If it returns 0, no aggressive pool is named Goblin_Digger: pick another (`mob_pools.aggro=1`). The pool `Goblin_Thug` does not exist in the baseline; Goblin_Digger is pool 7668. Restart the map container after the seed (`docker restart xi-local-map-1` on slot 0, `xi-local-N-map-1` for N above 0).
 
 Recipe: `!zone 231`, `!pos -188 1.7 198 231` twice, `!synaggro` (held, passive), open the shop on Arlenne (17723446), then `!synaggro release`.
 Cleanup: `!synaggro off`, then `local N lock release`. The release restores the database baseline and removes both seeded rows.

@@ -418,23 +418,22 @@
    "owner_bead": "kuluu-next-f6s0.72.8",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: shop range loss (Arlenne, zone 231; both close within 0.7 s with no line; matched). Unpaired: shop attacked (no mob rows in zones 230 and 231) and the walk-input block with a shop open; the player trade branch is residual gap kuluu-next-f6s0.72.8.1.",
+   "state": "open: partly paired. Scored: shop range loss (survey-67d9-p12) and shop attacked (survey-67d9-p16 2026-12-05: Arlenne shop stays open in both while the Goblin Digger attacks); the player trade attacked branch is scored under residual f6s0.72.8.1. Unpaired: the walk-input block with a shop window open (hold numpad2 while the shop is open).",
    "basis": "Partner range loss and partner zoning during a trade are scored in gap 'trade: Trade cancelled when the partner zones or moves out of range'; this gap keeps the NPC shop and the attacked-player branches.",
-   "reachability": "Paired trial owned by kuluu-next-f6s0.72.8 on one fixture.",
+   "reachability": "Reachable now on a local slot with the synaggro fixture (verified live 2026-12-05).",
    "scorecard_rows": [
-    "vendor: Interaction pair: NPC shop window open when the player is moved out of range (forced close, no line, world return)"
+    "vendor: Interaction pair: NPC shop window open when the player is moved out of range (forced close, no line, world return)",
+    "vendor: Interaction pair: NPC shop window open when an aggressive mob attacks the player (window stays open, attack lines)"
    ],
    "related_rows": [
     "trade: Trade cancelled when the partner moves out of range: line and menu state"
    ],
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621",
-   "needs": "kuluu-next-1xu0",
-   "blocker_note": "No city mob can be spawned beside a shop NPC; the fixture Bead adds one."
+   "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621"
   },
   {
    "family": "vendor",
@@ -442,18 +441,18 @@
    "owner_bead": "kuluu-next-f6s0.72.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs a partner character on each side.",
+   "state": "scored 2026-12-05 (survey-67d9-p16): partner and player trade windows open on both clients; !synaggro release attacks the player; windows stay open in both.",
    "basis": "Residual of the survey-67d9-p12 interaction-pairs trial 2026-12-05.",
    "reachability": "Paired trial on the interaction-pairs fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "vendor: Interaction pair: player trade window open when the player is attacked by a mob (window stays open on both clients)"
+   ],
    "residual_of": "vendor: Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return)",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
-   },
-   "needs": "kuluu-next-ra5h",
-   "blocker_note": "A player trade needs a second leased pair as partner."
+   }
   }
  ]
 }

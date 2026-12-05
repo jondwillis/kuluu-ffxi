@@ -1,7 +1,7 @@
 -----------------------------------
 -- SYNTHETIC PROVIDER GM COMMAND (kuluu-next-1xu0). Not LSB-produced behaviour. Lock server only.
 -- func: synaggro [hold|release|off]
--- desc: Spawns an aggressive Goblin Thug beside the player in a San d'Oria city zone, held until released.
+-- desc: Spawns an aggressive Goblin Digger beside the player in a San d'Oria city zone, held until released.
 -- mob_spawn_points has no rows in zones 230 and 231, so the mob uses the group seeded by
 -- `synthetic_provider.py sql` (see the registry entry synaggro-mob-231). The seed rows are reset by a lock release.
 --   hold (default) inserts the dynamic mob 6 yalms east of the player and sets it passive, so a shop window can open.
@@ -33,7 +33,7 @@ local function insert(player)
     local zone = player:getZone()
     local mob = zone:insertDynamicEntity({
         objtype = xi.objType.MOB,
-        name = 'Goblin_Thug',
+        name = 'Goblin_Digger',
         x = player:getXPos() + 6,
         y = player:getYPos(),
         z = player:getZPos(),

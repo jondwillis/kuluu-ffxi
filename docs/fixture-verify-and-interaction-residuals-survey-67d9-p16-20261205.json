@@ -1,0 +1,74 @@
+{
+ "title": "Fixture verification (ga8y, 1xu0, ra5h) and interaction-pair residuals: shop attacked, player trade attacked, K.O. with pending windows",
+ "actor": "survey-67d9-p16",
+ "date": "2026-12-05",
+ "identity": {
+  "host": "JonathaMini8044.lan (load 6 to 38 during the run from other workers and a build; every timing is indicative)",
+  "server": "ephemeral local server, slot 0 (synthetic_provider local any lock acquire, ttl 3h), ports auth 57431, data 57430, view 57001, search 57002; released at the end",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1 baseline (xi-on-anything), 1280x720",
+  "kuluu": "repo HEAD e91de75b; executable target/debug/kuluu sha256 prefix 8113fa8c3d64c215 (built 2026-12-04 21:13, before 9613b7b6), launched by scripts/run-client.py --menu-profile baseline with no keyboard option and no manual keybinds.json",
+  "players": "jwref1102 Shadecheck (charid 7, reference, index 1024) and jwnat1102 Shadenative (charid 8, Kuluu), copied to local accounts xsjwref1102 / xsjwnat1102 with synthetic_provider.py local 0 creds",
+  "partners": "sv6ref1114 Surveysixr (charid 20) and sv6nat1114 Surveysixn (charid 21), copied the same way (xssv6ref1114 / xssv6nat1114). The first lease choice tp11 was dropped because the baseline snapshot of the slot holds no accounts above accid 1023.",
+  "pose": "zone 231 players at -188 198 1.7, partners at -190 198 1.7; Arlenne (17723446, index 54) 5.9 yalms north",
+  "driver": "scripts/pair_drive.py, scripts/reference_trade.py (open_trade), scripts/slash_line.py; scratch helpers under build/survey-67d9-p16/ (ag.py agent-socket collector, shopatk_*.py, trade_r*.py, tradeatk_r.py, ko_r.py, ktrial.py)",
+  "provenance": "synthetic provider (not LSB-produced behaviour): !synaggro, !exec player:setHP(0) and !raise are GM staging"
+ },
+ "fixture_verification": {
+  "kuluu-next-ga8y": {
+   "result": "verified",
+   "detail": "Fresh run-client.py launch, default minimal-ui. numpad8 held 1.5 s moved Shadenative x 117.0 to 109.25 (input_mode world). numpad minus (pair_drive key menu) set input_mode menu; frame cap/ga8y-menu/pair_kuluu.png shows Commands 1/2 with the cursor on Magic. Escape returned to world. Bead closed."
+  },
+  "kuluu-next-1xu0": {
+   "result": "verified after one fix",
+   "detail": "The committed seed inserted 0 mob_groups rows because mob_pools has no Goblin_Thug. Switched to the aggressive pool Goblin_Digger (7668): lua, registry and docs/synthetic-provider.md edited, spawn point renamed, map restarted with docker restart xi-local-map-1. In zone 231: !synaggro hold 'Held mobs: 1.', release 'Released 1 mobs.' and the mob (actor 17725461) attacked, off 'Despawned 1 mobs.' with no later attack over 6 s. Used four more times in the trials below. Bead closed.",
+   "residual_observations": "Kuluu draws a salmon disc at the mob position (no Goblin model) in every frame with the mob, and the disc stays after 'Despawned 1 mobs.'; the reference draws the Goblin model and removes it. Not scored; fixture entity (dynamic entity) so a real mob in the zone is the comparison. Name in the reference log is 'Goblin_Digger' and in Kuluu 'Goblin Digger'."
+  },
+  "kuluu-next-ra5h": {
+   "result": "verified",
+   "detail": "A second pair (sv6) was leased and copied to the local slot. On the reference the partner offered a trade with Commands then Trade (row 8) ('You offer to trade with Shadecheck.' on the partner, 'Surveysixr wishes to trade with you.' on the player), the player then offered back, and the window opened on both (menus gift and trade; frames cap/trade-p3, trade-q3). On Kuluu the partner and then the player opened Commands, down 7, Enter; input_mode became trade on both, frames cap/ktrial and ktrade-p3, ktrade-q4. The agent trade_request command alone produced no line or window on Kuluu in this trial. Both clients need a mutual offer. Bead closed."
+  },
+  "kuluu-next-k8se": {
+   "result": "Kuluu half verified live; not closed (reference half pending)",
+   "detail": "New build target/idx-pool-1/debug/kuluu (sha256 prefix 28924f9e, built from c5ac4b38 plus the working tree; the older target/debug/kuluu gives no reply to menu_stack). {query:menu_stack}: depth 0 with no menu; menu key gives {Commands, row 0, Status, length 24}; Down Down row 2 Magic; Enter gives two levels with top {Magic, row 0, White Magic, length 8}. {menu_cursor_reset:true} put the top level on row 0 and kept the lower level. pair_drive menu-goto Trade reached Commands row 7 in 7 steps and Items row 3 in 3 steps, verified by readback. The reference side (menu_stack and cursor.row) was not run."
+  }
+ },
+ "blocks": {
+  "G8 shop attacked (kuluu-next-f6s0.72.8)": {
+   "result": "matched",
+   "detail": "Arlenne shop open (Kuluu agent action talk id 17723446 index 54; reference target index 54 then Enter, menu shopmain), !synaggro release. Kuluu: input_mode stays shop for the 14 s sample, no shop_closed event, hit and miss lines, HP 1293 to 1291. Reference: menu stays shopmain, hit lines, HP 1210 to 1209. Frames cap/shopatk-k-after and shopatk-r-after. The attack does 0 damage to a level 99 player, so a damage-driven close was not reachable."
+  },
+  "G8.1 player trade attacked (kuluu-next-f6s0.72.8.1)": {
+   "result": "matched",
+   "detail": "City zone 231 with !synaggro instead of the zone 100 Funguar and updateEnmity (same effect, the sheet's attack branch). Trade windows open on both clients of a side, hold, then release: the windows stay open for 14 s on both sides in both clients (reference menus gift and trade, Kuluu input_mode trade) while hits print. Frames cap/tradeatk-r-P, tradeatk-r-Q, tradeatk-k-P, tradeatk-k-Q."
+  },
+  "G7.1 K.O. with trade open (kuluu-next-f6s0.72.7.1)": {
+   "result": "different, needs-fix kuluu-next-f6s0.72.7.2",
+   "detail": "!exec player:setHP(0). Reference: player menu gift to dead at 2.3 s, partner trade to menuwind at 2.7 s, both logs 'You cannot trade with <other> at this time.' (mode 123). Kuluu: player trade to world with the K.O. window at 1.8 s (trade_left event), partner trade to menu at 1.7 s (trade_result kind 1) with the line shown in its frame; the K.O. player's log shows only 'falls to the ground.' in a frame 10 s later. Frames cap/ko-trade-P, ko-trade-Q, ko-trade-k-P, ko-trade-k-Q. One trial per side."
+  },
+  "G7.1 K.O. with party invite pending": {
+   "result": "matched",
+   "detail": "Partner /pcmd add the player (reference via scripts/slash_line.py; Kuluu likewise after closing the Commands menu). Reference shows the line 'Surveysixr invites you to join a party.' and no window; Kuluu shows no window (a party marker beside the target box). !exec player:setHP(0) then gives the normal K.O. window in both (reference menu dead, Kuluu K.O. window with Time Left and Back to Home Point). The Kuluu invite line was not read back. Raise from the partner (!raise <name>) gives 'Allow yourself to be revived?' in both."
+  }
+ },
+ "not_run": {
+  "G8 walk input with shop open": "Not run; stays in the parent gap state.",
+  "Equipment and Item list at K.O.": "Waits for the k8se reference half."
+ },
+ "beads": {
+  "created": [
+   "kuluu-next-f6s0.72.7.2 needs-fix: K.O. with trade open, missing refusal line on the K.O. player"
+  ],
+  "closed": [
+   "kuluu-next-ga8y",
+   "kuluu-next-1xu0",
+   "kuluu-next-ra5h"
+  ]
+ },
+ "cleanup": {
+  "clients": "Kuluu clients ended with /shutdown (exit confirmed); both reference clients ended with scripts/reference_stop.py stop (exited), not /shutdown. No character UPDATE was needed because lock release removed the slot database.",
+  "server": "local slot 0 released (local server removed)",
+  "leases": "lease.py release --all (accounts jwref1102, jwnat1102, sv6ref1114, sv6nat1114, ports 54361 and 54371, build lease, local-server); host reservation released",
+  "build_note": "A first attempt to pause the build with kill -STOP stopped cargo for about 30 minutes by mistake (resumed with SIGCONT); it delayed the k8se check only."
+ }
+}

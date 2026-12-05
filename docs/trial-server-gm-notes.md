@@ -78,3 +78,14 @@ DELETE FROM delivery_box WHERE charid = 9 AND box = 1 AND slot = 7 AND sender = 
 ```
 
   Stage the Mog House first (see Staging characters). Check `SELECT slot FROM delivery_box WHERE charid = 9 AND box = 1` before choosing the slot.
+
+## Player trade and party invite staging (kuluu-next-ra5h, verified 2026-12-05)
+
+- A player trade opens a window only after both players offer. The partner targets the player and offers; the player targets the partner and offers back.
+  The first offer prints `You offer to trade with <name>.` on the sender and `<name> wishes to trade with you.` on the receiver.
+- Reference: `reference_trade.open_trade` (Commands, then Trade) on each client after control `target {index}`. The client sentinel in `state.target` never changes; read the target from a frame.
+  The player index in the zone is 1024 for the first character in, 1025 for the second.
+- Kuluu: `Tab` to take the partner as target, `menu`, `Down` 7 times, `Enter`, on each client. The agent `trade_request` command alone gave no window in the 2026-12-05 trial.
+- Party invite: `scripts/slash_line.py <side> '/pcmd add <player>'` from the partner after the Commands menu is closed. The reference shows the invite as a line, with no window.
+- Raise a K.O. player from the partner with `!raise <name>`. A K.O. reference refuses typed GM lines.
+- A slot snapshot holds only the accounts that existed when the snapshot was taken, so lease a pair that exists there (`local N sql "SELECT id,login FROM accounts"`).

@@ -1924,6 +1924,25 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G7 T1; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
    "identity": "november",
    "reason": "Both close the main menu and show the K.O. window with the same help text, ignore the menu key, show 'Allow yourself to be revived?' after a GM raise and return to 169 of 339 HP with weakness. Pose after raise and the camera were not compared."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with a player trade window open (window closes on both clients, refusal line)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.7.2",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json block G7 trade pending; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo c5ac4b38 exe built 21:13 (sha256 prefix recorded in the evidence file), local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p16 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both clients close the trade window on both sides at the fall (about 1.8 s after !hp 0) and show the K.O. window; the partner returns to the Commands menu in both. The reference logs 'You cannot trade with <other> at this time.' on the K.O. player and the partner; Kuluu logs it on the partner only. Defect Bead f6s0.72.7.2 carries the fix.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with a party invite pending (no window, normal K.O. window)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.7.1",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json block G7 invite pending; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo c5ac4b38 exe built 21:13 (sha256 prefix recorded in the evidence file), local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p16 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "The partner invites the player with /pcmd add. Neither client shows an invite window (the reference prints 'X invites you to join a party.' as a line). !hp 0 gives the normal K.O. window with Back to Home Point in both, and the raise prompt follows. The Kuluu invite line was not read back."
   }
  ]
 }

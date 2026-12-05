@@ -781,7 +781,7 @@
    "owner_bead": "kuluu-next-f6s0.72.7",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: main menu open at K.O. (menu closes, K.O. window, menu key ignored, Revival prompt and 169 of 339 HP after raise; matched). Unpaired: Equipment and Item list open at K.O. (need cursor readback) and the pending-window branch (residual gap, needs a second pair). The reference refuses GM lines typed while K.O.; raise from the Kuluu agent GM route instead.",
+   "state": "open: partly paired. Scored: main menu open at K.O. (survey-67d9-p12); the pending-window branch (survey-67d9-p16 2026-12-05: trade window different, needs-fix f6s0.72.7.2; party invite matched) under residual f6s0.72.7.1. Unpaired: Equipment and Item list open at K.O., waiting for the menu cursor readback (Kuluu half landed in 9613b7b6, reference half of k8se pending). The reference refuses GM lines typed while K.O.; raise from the partner or the Kuluu agent GM route.",
    "basis": "Defeat rows cover the K.O. window, the menu key while defeated and the Raise prompt; menus already open at the fall are not covered.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.7 on one fixture.",
    "scorecard_rows": [
@@ -791,7 +791,7 @@
     "combat: Defeat: menu key ignored while defeated",
     "combat: Raise: Revival prompt 'Allow yourself to be revived?' and help text"
    ],
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
@@ -806,18 +806,21 @@
    "owner_bead": "kuluu-next-f6s0.72.7.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs a partner character on each side.",
+   "state": "scored 2026-12-05 (survey-67d9-p16): trade window pending at K.O. paired, row different needs-fix f6s0.72.7.2 (missing refusal line on the K.O. player); party invite pending paired, matched.",
    "basis": "Residual of the survey-67d9-p12 interaction-pairs trial 2026-12-05.",
    "reachability": "Paired trial on the interaction-pairs fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: K.O. with a player trade window open (window closes on both clients, refusal line)",
+    "combat: Interaction pair: K.O. with a party invite pending (no window, normal K.O. window)"
+   ],
    "residual_of": "combat: Interaction pair: K.O. with the main menu, equipment or item list open, or a window pending (menu closure and rows allowed while K.O.)",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "needs": "kuluu-next-ra5h",
-   "blocker_note": "The pending-window branch needs a second leased pair as partner."
+   "needs": "kuluu-next-f6s0.72.7.2",
+   "blocker_note": "The scored trade row differs and waits for the defect Bead."
   }
  ]
 }

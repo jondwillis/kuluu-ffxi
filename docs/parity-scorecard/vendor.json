@@ -662,6 +662,24 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G8 shop range; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
    "identity": "november",
    "reason": "With Arlenne's Buy/Sell window open, a 12 yalm server move closes it in both within about 0.7 s with no line; input returns to the world."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: NPC shop window open when an aggressive mob attacks the player (window stays open, attack lines)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.8",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json block G8 shop attacked; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo c5ac4b38 exe built 21:13 (sha256 prefix recorded in the evidence file), local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p16 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Arlenne shop (zone 231) open, then !synaggro release: the Goblin Digger attacks and the Buy/Sell window stays open in both clients (reference menu shopmain for 17 s, Kuluu input_mode shop for 14 s, no shop_closed event) with hit and miss lines. Mob name is 'Goblin_Digger' in the reference log and 'Goblin Digger' in Kuluu; that is a fixture artifact of a dynamic entity name and is not scored."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: player trade window open when the player is attacked by a mob (window stays open on both clients)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.8.1",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json block G8 trade attacked; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo c5ac4b38 exe built 21:13 (sha256 prefix recorded in the evidence file), local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p16 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Partner and player each offer a trade; both windows open (reference menus gift and trade, Kuluu input_mode trade). !synaggro release attacks the player: both windows on both sides stay open for 14 s while hit and miss lines print. The reference damage is 0 on a level 99 player, so no damage-driven close was reached."
   }
  ]
 }

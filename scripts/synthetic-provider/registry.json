@@ -6649,12 +6649,12 @@
         },
         "commands": [
             "!zone 231 then !pos -188 1.7 198 231 (5.9 yalms south of Arlenne, 17723446), a second !pos, then !synaggro",
-            "!synaggro hold    # inserts a passive dynamic Goblin Thug 6 yalms east of the GM",
+            "!synaggro hold    # inserts a passive dynamic Goblin Digger 6 yalms east of the GM",
             "!synaggro release    # setAggressive(true) and addEnmity: the mob attacks",
             "!synaggro off    # DespawnMob on every mob this command inserted"
         ],
-        "sql": "INSERT INTO mob_groups (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance) SELECT 9231,poolid,231,'Goblin_Thug',0,0,0,0,0,0 FROM mob_pools WHERE name='Goblin_Thug' LIMIT 1; INSERT INTO mob_spawn_points (mobid,spawnslotid,mobname,polutils_name,groupid,minLevel,maxLevel,pos_x,pos_y,pos_z,pos_rot) VALUES (17727400,0,'Goblin_Thug','Goblin Thug',9231,1,1,-182.0,1.7,203.9,0)",
-        "layout_source": "Arlenne at (-188.277, 1.738, 203.855) from LSB 73e01519 data/zones/northern_san_doria/npcs.yaml. Dynamic mob parameters follow scripts/commands/fafnir.lua of the same checkout. Row ids are synthetic: groupid 9231 and mobid 17727400 lie in the zone 231 id range 17723392..17727487. Static only; no server run.",
+        "sql": "INSERT INTO mob_groups (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance) SELECT 9231,poolid,231,'Goblin_Digger',0,0,0,0,0,0 FROM mob_pools WHERE name='Goblin_Digger' AND aggro=1 LIMIT 1; INSERT INTO mob_spawn_points (mobid,spawnslotid,mobname,polutils_name,groupid,minLevel,maxLevel,pos_x,pos_y,pos_z,pos_rot) VALUES (17727400,0,'Goblin_Digger','Goblin Digger',9231,1,1,-182.0,1.7,203.9,0)",
+        "layout_source": "Arlenne at (-188.277, 1.738, 203.855) from LSB 73e01519 data/zones/northern_san_doria/npcs.yaml. Dynamic mob parameters follow scripts/commands/fafnir.lua of the same checkout. Row ids are synthetic: groupid 9231 and mobid 17727400 lie in the zone 231 id range 17723392..17727487. Verified live on local slot 0 (survey-67d9-p16, 2026-12-05): hold, release (the mob attacks) and off work.",
         "staging": {
             "zone": 231,
             "pos": [
@@ -6665,7 +6665,7 @@
             ],
             "note": "Seed the rows with `python3 scripts/synthetic_provider.py local N sql \"<sql>\"` before the map restart, open the shop on Arlenne, then run !synaggro release."
         },
-        "limits": "LOCK SERVER ONLY. Never run it on xi-trial. The mob is a Goblin Thug (aggressive pool) at level 1, not a retail city mob. The seed SELECT inserts nothing if no mob_pools row is named Goblin_Thug; check `SELECT COUNT(*) FROM mob_groups WHERE groupid=9231`. setAggressive, addEnmity and DespawnMob are LSB Lua entity calls not exercised here; verify on the first lock run.",
+        "limits": "LOCK SERVER ONLY. Never run it on xi-trial. The mob is a Goblin Digger (aggressive pool 7668) at level 1, not a retail city mob. The original pool name Goblin_Thug does not exist in this database. The seed SELECT inserts nothing if no aggressive mob_pools row is named Goblin_Digger; check `SELECT COUNT(*) FROM mob_groups WHERE groupid=9231`. setAggressive, addEnmity and DespawnMob worked on the first lock run.",
         "provenance": "synthetic provider (not LSB-produced behaviour)",
         "cleanup": "!synaggro off, then `local N lock release`, which restores the database baseline and removes both seeded rows.",
         "trial_commands": [
