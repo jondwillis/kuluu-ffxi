@@ -37,9 +37,13 @@ pub const COMPACT_ROWS: usize = 10;
 
 /// Full compact chat log height: [`COMPACT_ROWS`] rows plus the frame chrome.
 pub const PANEL_MAX_HEIGHT_PX: f32 = panel_max_height_px(COMPACT_ROWS as u16);
-/// Full-screen log height: [`EXPANDED_ROWS`] rows, the frame chrome and the tab strip.
-pub const PANEL_EXPANDED_HEIGHT_PX: f32 =
-    panel_max_height_px(EXPANDED_ROWS as u16) + super::log_view::FULL_LOG_STRIP_PX;
+/// Full-screen log height: [`EXPANDED_ROWS`] rows and the frame chrome. The tab
+/// strip sits above the panel and is not part of it.
+pub const PANEL_EXPANDED_HEIGHT_PX: f32 = panel_max_height_px(EXPANDED_ROWS as u16);
+
+/// The full-screen log's panel top, as a fraction of the frame height
+/// (reference: 7% at 1280x720).
+const FULL_LOG_TOP_FRACTION: f32 = 0.07;
 
 /// Reference idle hide at the default Resize Time: the oldest shown row goes
 /// this long after the last line, then again at each further interval, until
@@ -628,6 +632,7 @@ pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
         },
     ))
     .with_children(|p| {
+        super::log_view::spawn_tab_strip(p);
         spawn_panel(p, ChatKind::Social, Display::Flex);
         spawn_panel(p, ChatKind::Battle, Display::None);
         spawn_panel(p, ChatKind::Debug, Display::None);
@@ -740,6 +745,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
             for slot in 0..EXPANDED_ROWS {
                 p.spawn((
                     ChatRow { slot },
+                    BackgroundColor(Color::NONE),
                     Node {
                         flex_direction: FlexDirection::Row,
                         flex_shrink: 0.0,
@@ -800,6 +806,7 @@ pub fn update_chat_panel(
             &ComputedNode,
             &mut Visibility,
             &mut Node,
+            &mut BackgroundColor,
         ),
         Without<ChatPanel>,
     >,
@@ -862,11 +869,7 @@ pub fn update_chat_panel(
                 InputMode::PassiveCursor(s) if s.chat_expanded && matches!(s.focus, PassiveCursorFocus::Chat)
             );
         let focused = scroll_offset != 0 || chat_focused;
-        let want_border = if chat_focused {
-            theme::CURSOR
-        } else {
-            crate::hud::chrome::panel_edge(&hud_settings)
-        };
+        let want_border = crate::hud::chrome::panel_edge(&hud_settings); // no focus outline
         if border.left != want_border {
             *border = BorderColor::all(want_border);
         }
@@ -874,7 +877,7 @@ pub fn update_chat_panel(
         // Bottom-up logical row heights: the newest line is the last slot.
         let mut row_px = [FALLBACK_ROW_PX; EXPANDED_ROWS];
         for child in panel_children.iter() {
-            if let Ok((row, _, computed, _, _)) = rows.get(child) {
+            if let Ok((row, _, computed, _, _, _)) = rows.get(child) {
                 let h = computed.size().y * computed.inverse_scale_factor();
                 if h > 0.0 {
                     row_px[EXPANDED_ROWS - 1 - row.slot] = h;
@@ -1002,7 +1005,8 @@ pub fn update_chat_panel(
             .collect();
 
         for child in panel_children.iter() {
-            let Ok((row, row_children, _, mut row_visibility, mut row_node)) = rows.get_mut(child)
+            let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_bg)) =
+                rows.get_mut(child)
             else {
                 continue;
             };
@@ -1012,6 +1016,10 @@ pub fn update_chat_panel(
                 Visibility::Hidden
             });
             let line = row_lines.get(row.slot).copied().flatten();
+            let want_bg = line_cursor_colour(&mode, chat_expanded, row.slot, line.is_some());
+            if row_bg.0 != want_bg {
+                row_bg.0 = want_bg;
+            }
             let want_indent = line.map_or(0.0, continuation_indent_px);
             let want_reserve = Val::Px(want_indent);
             if row_node.padding.right != want_reserve {
@@ -1541,13 +1549,21 @@ pub fn apply_chat_layout(
             } else {
                 0.0
             }
-            + CHAT_WINDOW_GAP_PX * rows as f32;
+            + CHAT_WINDOW_GAP_PX * rows as f32
+            + if expanded {
+                super::log_view::FULL_LOG_STRIP_PX
+            } else {
+                0.0
+            };
         let stacked = if rows == 1 {
             tallest
         } else {
             preferred.iter().sum()
         };
-        let region = available_chat_region(viewport, stacked + reserved, reserved, &obstacles);
+        let mut region = available_chat_region(viewport, stacked + reserved, reserved, &obstacles);
+        if expanded {
+            region = full_log_region(region, viewport.y);
+        }
         let room = region.height() - reserved;
         // Stacked windows of different heights each clamp to their own
         // maximum when all fit; otherwise they share the room equally.
@@ -1675,6 +1691,28 @@ fn available_chat_region(
                 .then_with(|| a.width().total_cmp(&b.width()))
         })
         .unwrap_or_default()
+}
+
+/// Row tint of the full-screen log's line cursor; the view stays fixed while it moves.
+fn line_cursor_colour(mode: &InputMode, expanded: bool, slot: usize, filled: bool) -> Color {
+    match mode {
+        InputMode::PassiveCursor(s)
+            if expanded && filled && s.full_log_cursor == EXPANDED_ROWS - 1 - slot =>
+        {
+            theme::CURSOR.with_alpha(0.35)
+        }
+        _ => Color::NONE,
+    }
+}
+
+/// The chat region of the full-screen log. It covers the HUD: the panel top sits
+/// at a fixed fraction of the frame and the tab strip stands above it.
+fn full_log_region(region: Rect, viewport_height: f32) -> Rect {
+    let top = (viewport_height * FULL_LOG_TOP_FRACTION
+        - super::log_view::FULL_LOG_STRIP_PX
+        - CHAT_WINDOW_GAP_PX)
+        .clamp(0.0, region.max.y);
+    Rect::from_corners(Vec2::new(region.min.x, top), region.max)
 }
 
 fn horizontal_chat_layout(layout: ChatLayout, width: f32) -> bool {

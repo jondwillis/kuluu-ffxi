@@ -2516,6 +2516,7 @@ fn handle_passive_cursor_key(
         && matches!(key, Key::Character(c) if c.as_str() == "+")
     {
         state.full_log_tab = kuluu_render::hud::log_view::next_full_log_tab(state.full_log_tab);
+        state.full_log_cursor = 0;
         *scroll_rows = 0;
         return None;
     }
@@ -2548,6 +2549,33 @@ fn handle_passive_cursor_key(
                         && kuluu_render::snapshot::chat_line_visible(line.channel, debug_chat)
                 })
                 .count();
+            // The full-screen log keeps its view fixed: Up and Down move a
+            // line cursor, Left and Right jump it to the oldest and newest
+            // line, and the page keys do nothing.
+            if state.chat_expanded {
+                let oldest = max_back.saturating_sub(1);
+                if bindings.matches_logical(Action::NavUp, key) {
+                    state.full_log_cursor = (state.full_log_cursor + 1).min(oldest);
+                    return None;
+                }
+                if bindings.matches_logical(Action::NavDown, key) {
+                    state.full_log_cursor = state.full_log_cursor.saturating_sub(1);
+                    return None;
+                }
+                if bindings.matches_logical(Action::NavLeft, key) {
+                    state.full_log_cursor = oldest;
+                    return None;
+                }
+                if bindings.matches_logical(Action::NavRight, key) {
+                    state.full_log_cursor = 0;
+                    return None;
+                }
+                if bindings.matches_logical(Action::PageUp, key)
+                    || bindings.matches_logical(Action::PageDown, key)
+                {
+                    return None;
+                }
+            }
             if bindings.matches_logical(Action::NavUp, key) {
                 if *scroll_rows + 1 < max_back {
                     *scroll_rows += 1;
@@ -2586,6 +2614,8 @@ fn handle_passive_cursor_key(
                 if !state.chat_expanded {
                     state.chat_expanded = true;
                     state.full_log_tab = 0;
+                    state.full_log_cursor = 0;
+                    *scroll_rows = 0;
                 }
                 return None;
             }
@@ -2765,6 +2795,38 @@ mod chat_window_tests {
             press(&mut state, Key::Escape),
             Some(InputMode::World)
         ));
+    }
+
+    #[test]
+    fn full_log_page_keys_do_nothing_and_arrows_keep_the_view_fixed() {
+        let mut state = PassiveCursorState::fresh_chat();
+        press(&mut state, Key::Enter);
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut active = ActiveChatTab(ChatKind::Social);
+        let mut rows = 0;
+        for key in [
+            Key::PageUp,
+            Key::PageDown,
+            Key::ArrowUp,
+            Key::ArrowDown,
+            Key::ArrowLeft,
+            Key::ArrowRight,
+        ] {
+            let out = handle_passive_cursor_key(
+                &key,
+                &bindings,
+                &mut state,
+                &mut rows,
+                &mut active,
+                ChatLayout::Unified,
+                &Default::default(),
+                false,
+                &SceneState::default(),
+            );
+            assert!(out.is_none());
+            assert_eq!(rows, 0, "the view does not scroll");
+            assert!(state.chat_expanded);
+        }
     }
 
     #[test]

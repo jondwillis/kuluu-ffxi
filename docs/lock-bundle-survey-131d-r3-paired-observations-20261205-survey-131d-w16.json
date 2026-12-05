@@ -1,0 +1,41 @@
+{
+ "schema": "kuluu.lock-bundle-r3/1",
+ "actor": "survey-131d-w16",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "title": "Fishing monster result through the West Ronfaure fishing_mob route (Hume M, reference half; Kuluu half not reached)",
+ "beads": ["kuluu-next-de0d", "kuluu-next-f6s0.29.19", "kuluu-next-f6s0.29.4", "kuluu-next-f6s0.29.20"],
+ "identity": {
+  "server": "ephemeral local slot 1 (LSB image); fixture fishing-monster-db-selbina-248",
+  "reference": "/Users/jon/src/xi-ref-vpad (pin 4cb22de1), baseline profile, control port 54316, arrow clock listener plan c150",
+  "kuluu": "target/debug/kuluu sha256 e76d4a6ff99b575c8cef2d6706ba30cb32b8a8ebfd7c2c5c9b207015cc078f9c (built 2026-12-04 23:45, not rebuilt), saved graphics profile",
+  "characters": "Surveyref (charid 9, reference) and Surveynat (charid 10, Kuluu), Hume M, Willow Fishing Rod 17391 and Little Worm 17396"
+ },
+ "fixture_recipe_result": {
+  "worked": true,
+  "steps": "UPDATE fishing_mob SET rarity=60000 WHERE mobid=17186819; map restart; 12 reference casts (areaid 0) gave results 58 x4, 59 x1, 60 x1, 62 x4 and no monster; UPDATE ... SET areaid=1 for that mobid and map restart; the first hooked fight ended with status 61.",
+  "area_finding": "areaid 0 never produced a monster (12 casts, 2 more did not reach a bite). With areaid=1 (fishing_area 100/1 Knightwell, bound_type 0, no bounds) a monster result came in 2 of 15 hooked-or-ended casts (casts 1 and 12 of the second run). The areaid=1 fallback is required.",
+  "spawned_mob": "Tree_Crab 17186817 appeared, was reported in view of both clients and attacked Surveyref with misses until killed with !exec for i=17186817,17186821 do local m=GetMobByID(i) if m then m:setHP(0) end end. The raised-rarity row 17186819 (Land_Crab) was not the one chosen; the choice is by area pool.",
+  "bank_position": "!pos -367.755 -9.64 -448.463 100 (river bank south of the Knightwell NPC, ground height -9.6). Reference accepts /fish at heading 1.34. Kuluu accepted /fish after one 0.4 s turn with key d (heading 76). The river in zone 100 is the flat y=-10 band of region s_399; zone coordinates for mobs.yaml regions are x, y(height), z.",
+  "revert": "UPDATE fishing_mob SET rarity=1000, areaid=0 WHERE mobid=17186819 verified; local 1 lock release reset the database."
+ },
+ "reference_results": {
+  "method": "reference_fishing_arrow_clock install plan c150, Enter 1 s after stamina 0, no Kuluu bot",
+  "monster_61": {"n": 2, "status_to_idle_s": [3.63, 3.52], "enter_to_status_s": [0.57, 0.70], "chat": ["Surveyref caught a monster!", "You didn't catch anything."]},
+  "other": {
+   "58_fish": [6.06, 6.16, 5.57, 6.01, 5.1, 5.62, 6.03, 6.16, 5.61, 6.15, 5.58, 5.75, 5.59],
+   "59": [5.06],
+   "60_line_break": [4.52, 5.06],
+   "62": [3.89, 3.39, 4.03, 3.87, 3.87, 3.31, 3.35]
+  },
+  "rod_break": "A second Willow rod (inventory slot 7) disappeared from the equipped range slot during the areaid 0 run after the line-break result 60; the equip row for slot 2 was gone and a spare rod in slot 25 was equipped. The cast path then returned to status 0 at once until a rod was equipped. Not isolated to a cast."
+ },
+ "kuluu_half": {
+  "reached": false,
+  "natural": "Kuluu casts, hooks and publishes fishing_progress with the arrow side, but no arrow bot exists. Early Enter breaks the line (status 60 three times). Natural Kuluu outcomes seen: 62 at hook time twice, 60 after early Enter, and a 30 s fight timeout with 'You lost your catch.'",
+  "inject": "Two real casts with !inject synthetic/r61--Surveynat.bin (rendered with local 1 render, 0x24:u32=10) sent through the agent chat route showed no result packet and no server log line; the Kuluu fight ran to its timeout (62 after 30 s). Cause unverified: route or file mount. w9 typed the line. Retry with a typed GM line."
+ },
+ "limits": "Only the reference half of the monster result exists. No scorecard row moves. The Kuluu agent socket tap needs a connect before the cast to see chat_line, fishing_cast, fish_hooked and self_server_status events.",
+ "tools": ["scripts/reference_fishing_arrow_clock.py", "scripts/pair_drive.py"],
+ "cleanup": "Clients ended by SIGTERM of own PIDs, reference port 54316 free, local slot 1 lock released, leases and host reservation released."
+}

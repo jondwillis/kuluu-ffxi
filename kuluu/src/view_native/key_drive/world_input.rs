@@ -20,6 +20,17 @@ pub(super) fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
     }
 }
 
+/// The reference's menu name for the log view the input mode shows, so goldens recorded against
+/// the reference `menu` field can check Kuluu. Other modes report no name here.
+pub(super) fn log_menu_name(mode: &kuluu_render::InputMode) -> Option<&'static str> {
+    use kuluu_render::hud::log_view::LogViewMode;
+    match LogViewMode::of(mode) {
+        LogViewMode::Normal => None,
+        LogViewMode::Expanded => Some("logwindo"),
+        LogViewMode::FullScreen => Some("fulllog"),
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 enum SessionPublicationStatus {
@@ -109,6 +120,7 @@ pub(super) fn world_input_response(
         "protocol_version": kuluu_snapshot::PROTOCOL_VERSION,
         "target": target.map(|target| serde_json::json!({"id": target.id})),
         "input_mode": mode.map(input_mode_name),
+        "menu": mode.and_then(log_menu_name),
         "selected_entity_status": selected_status,
         "selected_entity": selected.map(|entity| serde_json::json!({
             "id": entity.id, "act_index": entity.act_index, "name": entity.name,
