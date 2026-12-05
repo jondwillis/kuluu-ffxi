@@ -1779,7 +1779,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
-   "state": "partial: others' synthesis row ON hides the other player's synthesis success line (mode 121), OFF shows it, failures print no line: matched on both clients twice (survey-67d9-p68, docs/chat-filters-others-synthesis-survey-67d9-p68-20261205.json; survey-131d-w87, docs/chat-filters-synth-survey-131d-w87-20261205.json, shared xi-trial, both crafter directions). Lot results paired earlier (survey-67d9-p23). Unpaired: Lv. 3 Countdowns (no chat line or bar from player:countdown(20) or /logout in either client; needs a battlefield or instance timer line, lock server) and the fishing half of others' results (rod, bait, water zone)",
+   "state": "scored 2026-12-05 (survey-67d9-p72, docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json): Lv. 3 Countdowns paired in the Waughroon Shrine '3, 2, 1...' battlefield (LSB Time Bomb lines 60 to 1, mode 142): row 55 OFF and ON both draw every line in both clients, so Lv. 3 hides no countdown line. Lot results paired earlier (survey-67d9-p23); others' synthesis paired (survey-67d9-p68, survey-131d-w87). Unpaired: the fishing half of others' results (rod, bait, water zone). Side differences: Self-Destruct move name (kuluu-next-0x8c.13)",
    "residual_of": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
    "triage": {
     "fixture_group": "two-client-social",
@@ -1794,9 +1794,11 @@
    "bundle": "kuluu-next-obdg.2",
    "scorecard_rows": [
     "config: Chat Filters Others' synthesis and fishing results ON and OFF: another player's synthesis success line is hidden with the row ON and shown with it OFF",
-    "config: Chat Filters Others' synthesis: another player's failed synthesis prints no line to the observer with the row OFF"
-   ],
-   "needs": "kuluu-next-d3le"
+    "config: Chat Filters Others' synthesis: another player's failed synthesis prints no line to the observer with the row OFF",
+    "config: Chat Filters Lot results ON and OFF: own and other members' lot lines and the obtain line stay drawn",
+    "config: Chat Filters System Lv. 3 Countdowns OFF: the Waughroon Shrine '3, 2, 1...' Time Bomb countdown lines draw with the same text and order",
+    "config: Chat Filters System Lv. 3 Countdowns ON: the Time Bomb countdown lines stay drawn in both clients"
+   ]
   },
   {
    "family": "config",

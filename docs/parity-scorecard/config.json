@@ -2464,6 +2464,36 @@
    "reason_class": "needs-fix",
    "reason": "The reference Tell editor opens at levels 40,16,40 (bytes 160,64,160); Kuluu opens at 30,13,30 (120,52,120). Say reads 32,32,32 on both. The reference profile was not reset, so its Tell value is probably, not certainly, the default. Fix: set the Kuluu Tell default to 40,16,40, then confirm with Default on the reference.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters System Lv. 3 Countdowns OFF: the Waughroon Shrine '3, 2, 1...' Time Bomb countdown lines draw with the same text and order",
+   "status": "matched",
+   "bead": "kuluu-next-d3le",
+   "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (survey-67d9-p72; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, minimal-ui chat-keep-visible; chars Lobbyrone 26 (reference) / Lobbykone 28 (Kuluu), Waughroon Shrine battlefield '3, 2, 1...', local lock server slot 0 on JonathaMini8044)",
+   "reason_class": null,
+   "reason": "Run A on the shared battlefield: 60........., 30......, 20..., 10..., 5, 4, 3!, 2!!, 1!!! (reference mode 142) draw in both clients, then the self-destruct lines.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters System Lv. 3 Countdowns ON: the Time Bomb countdown lines stay drawn in both clients",
+   "status": "matched",
+   "bead": "kuluu-next-d3le",
+   "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (survey-67d9-p72; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, minimal-ui chat-keep-visible; chars Lobbyrone 26 (reference) / Lobbykone 28 (Kuluu), Waughroon Shrine battlefield '3, 2, 1...', local lock server slot 0 on JonathaMini8044)",
+   "reason_class": null,
+   "reason": "Runs B and C with row 55 ON on both. The reference chat box and chat_log keep every countdown line (the reference also turns Lv. 1 and 2 ON); Kuluu keeps them too. Row 55 hides no countdown line. The Lv. 1 and 2 linking is a separate row (kuluu-next-1yjl.48).",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Battle log: the Time Bomb's Self-Destruct line names the move as the reference does",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.13",
+   "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (survey-67d9-p72; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, minimal-ui chat-keep-visible; chars Lobbyrone 26 (reference) / Lobbykone 28 (Kuluu), Waughroon Shrine battlefield '3, 2, 1...', local lock server slot 0 on JonathaMini8044)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'The Time Bomb uses Self-Destruct.' (mode 28). Kuluu: 'The Time Bomb uses Self-destruct Bomb 321.' Kuluu names the move from the LSB mob_skills identifier; same cause as kuluu-next-0x8c.13.",
+   "identity": "november"
   }
  ]
 }

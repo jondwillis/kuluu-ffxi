@@ -1,0 +1,98 @@
+{
+ "actor": "survey-67d9-p72",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-d3le",
+ "gap": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters (Lv. 3 Countdowns half)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1 baseline profile, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, --menu-profile baseline --chat-keep-visible",
+  "server": "local server slot 0 (LSB 73e01519 image), Mac mini JonathaMini8044",
+  "label": "LSB-produced battlefield (no overlay, no synthetic provider)"
+ },
+ "fixture": {
+  "staging": "UPDATE chars SET pos_zone=144 ... for both before launch (no !pos); XI_CONTROL_PORT=54310; both parties via /pcmd add and /join; Comet Orb 1177 by !additem; !immortal on both",
+  "setup_notes": [
+   "Both characters had a full bag; !delitem of an unequipped item freed a slot. An equipped item (28652, 4409, 17396 on Kuluu) is kept by the server.",
+   "A cracked orb is not reusable; a Comet Orb in a cancelled reference trade stays InTransaction. Kuluu held the fresh orb for later runs and initiated them; the reference entered as the second member by /targetnpc, Enter, down, Enter.",
+   "The Time Bomb (id 17367203) stands at x -177.4, z -142.0 inside the arena; both walked to x -181, z -141.5 (3.5 yalms). The 60 s timer started at the first reference /attack or engage."
+  ]
+ },
+ "countdown_lines": {
+  "reference_chat_log_mode_and_text": {
+   "60": {
+    "mode": 142,
+    "text": "60........."
+   },
+   "30": {
+    "mode": 142,
+    "text": "30......"
+   },
+   "20": {
+    "mode": 142,
+    "text": "20..."
+   },
+   "10": {
+    "mode": 142,
+    "text": "10..."
+   },
+   "5": {
+    "mode": 142,
+    "text": "5"
+   },
+   "4": {
+    "mode": 142,
+    "text": "4"
+   },
+   "3": {
+    "mode": 142,
+    "text": "3!"
+   },
+   "2": {
+    "mode": 142,
+    "text": "2!!"
+   },
+   "1": {
+    "mode": 142,
+    "text": "1!!!"
+   }
+  },
+  "arrival_seconds_after_timer_start": "60 at +0, 30 at +30, 20 at +40, 10 at +50, then 5, 4, 3, 2, 1 at about 1.1 s steps (run A2: +12.4 (30), +22.3 (20), +32.3 (10), +36.8, +37.9, +39.0, +40.1, +41.3 from the capture's own t0; run C: 20 at +8.2, 10 at +18.7, 5 at +23.3, 4 at +25.6, 3 at +26.8, 2 at +29.1, 1 at +31.5)",
+  "self_destruct_after_last_line": "mode 28 'The Time Bomb uses Self-Destruct.' and mode 32 damage lines, then 'Your time in the battlefield is up! Now exiting...' (mode 142) and ejection"
+ },
+ "runs": [
+  {
+   "id": "A",
+   "row_55": "OFF on both (rows 53-55 OFF, cfg8 captures)",
+   "engager": "reference",
+   "reference": "60., 30, 20, 10, 5, 4, 3!, 2!!, 1!!! all in chat_log with mode 142",
+   "kuluu": "30......, 20..., 10..., 5, 4, 3!, 2!!, 1!!! drawn in the chat box (runA2_t31_kuluu.png, runA2_t41_kuluu.png)",
+   "result": "same text and order on both"
+  },
+  {
+   "id": "B",
+   "row_55": "ON on both (cfg9 captures: reference also turned Lv. 1 and Lv. 2 ON; Kuluu changed only Lv. 3)",
+   "engager": "Kuluu (agent engage 17367203)",
+   "reference": "chat_log holds 60, 30, 20, 10, 5, 4, 3!, 2!!, 1!!! (mode 142)",
+   "kuluu": "60........., 30...... drawn at the start (runB_t1_kuluu.png); 4, 3!, 2!!, 1!!! drawn (runB_t41_kuluu.png)",
+   "result": "Kuluu shows every line with the row ON"
+  },
+  {
+   "id": "C",
+   "row_55": "ON on both",
+   "engager": "Kuluu",
+   "reference": "chat box draws 10..., 5, 4, 3!, 2!!, 1!!! (runC_t34_ref.png); chat_log has them as mode 142",
+   "kuluu": "5, 4, 3!, 2!!, 1!!! drawn (runC_t34_kuluu.png)",
+   "result": "row 55 ON hides no countdown line in either client"
+  }
+ ],
+ "frames": "build/survey-67d9-p72/shots/ (not committed; names runA2_t*, runB_t*, runC_t*, cfg1-cfg9)",
+ "findings": [
+  "System Lv. 3 (Countdowns) ON hides no line of the Time Bomb countdown in the reference. The reference chat box and chat_log both keep them. Kuluu also keeps them. Matched.",
+  "Reference Lv. 3 ON raises Lv. 1 and Lv. 2 ON (cfg9_ref.png); Kuluu raises only Lv. 3 (cfg9_kuluu.png). Known difference, kuluu-next-1yjl.48.",
+  "Self-destruct line: reference 'The Time Bomb uses Self-Destruct.' (mode 28); Kuluu 'The Time Bomb uses Self-destruct Bomb 321.' (runA2 and runB_t41 Kuluu frames). Same class as kuluu-next-0x8c.13 (TP move names from LSB mob_skills identifiers).",
+  "The reference draws the battlefield time-limit box (hourglass, 29:58 to 22:31) at the upper left; Kuluu draws none (t4_ref.png vs runC_t34_kuluu.png). Known, kuluu-next-ucg3.4.",
+  "Unresolved: a Kuluu 'Cutscene error: event 32000 in zone 144 stalled at 0x00' line printed after a first entry attempt where menu keys were sent before the battlefield menu was drawn. The next attempts entered cleanly. Not scored.",
+  "Not observed: Kuluu chat mode of each line (no chat query, kuluu-next-j48h); the lines read white like the reference mode 142 lines. The fishing half of others' results stays unpaired."
+ ],
+ "restore": "Rows 55/54/53 were left ON in both clients on the slot accounts; the local slot database was removed by lock release, so nothing persists. No character was deleted."
+}
