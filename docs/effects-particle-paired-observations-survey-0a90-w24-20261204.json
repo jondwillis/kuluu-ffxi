@@ -1,0 +1,24 @@
+{
+ "worker": "survey-0a90-w24",
+ "date": "2026-12-04",
+ "identity": {
+  "reference": "pin 4cb22de, baseline profile, build/reference-november, game 30261102_0",
+  "kuluu": "target/debug/kuluu (built 2026-12-04 16:01), run-client.py --menu-profile baseline --fps-cap 60",
+  "server": "ephemeral local slot 1 (synthetic provider), accounts xssv3ref1114/xssv3nat1114, characters Surveythrr/Surveythrn staged by SQL in zone 250 at (1,-8,-99.5)"
+ },
+ "kazham_r2": {
+  "result": "census paired and equal; fade-band visual not paired",
+  "method": "particle_census over ids br00..br03 (Kazham mado, near 30 far 40; br00/br01 kill flag set, br02/br03 clear) in both clients at the same GM-placed positions along z -99.5, Vana night (2:00 to 2:40). Three samples per stop, 1.5 s apart.",
+  "census_result": "live_particles is 1 for br00, br01, br02 and br03 in both clients at every stop: !pos x 1, 12, 32, 42, 62 (generator distance 4, 15, 35, 45, 65), and walked stops with Kuluu at x 11.8, 23.9, 33.6, 36.4 and reference at x 15.7, 25.7, 36.0, 42.0. A 12 s fast poll at x 62 (Kuluu 52 reads, reference 110 reads, about 9 Hz) never read 0 for any generator in either client.",
+  "interpretation": "The kill flag does not show in the live count in either client. The census cannot separate the two readings: the reference ends the flag-set element and respawns the singleton within a frame, or it does not end it. Kuluu holds the element at zero alpha. Counts match between clients and between flag set and flag clear, so the census gap closes with no difference; the kill (dwfc.5.5) stays only a static-contract fix.",
+  "not_paired": "Window alpha in the 30 to 40 yalm band. Both cameras faced other things: the reference camera needed the Left arrow to turn, then drifted; Kuluu chase camera sat behind a pillar and the two characters overlapped each other. Frames d43, d35, d25 and d15 show no usable window view. Positions differ by 2 to 6 yalms between clients because walking steps differ.",
+  "setup_notes": [
+   "!pos takes (x) (y) (z) (zone ID) (player); there is no rotation argument. A fifth argument is read as a player name (Player named 128 not found). !pos resets heading to 0 (east); the camera yaw persists.",
+   "Floor is y -5.5 for x 0 to 40 and x 1 gives -8 in SQL; beyond x 44 the ground is at about -22. Kuluu snaps to ground, the reference keeps the server height.",
+   "Kuluu: gamepad left_y -0.5 with camera yaw +1.5708 walks west; key-drive numpad4/numpad8 did not move Kuluu. The key-drive listener serves one peer, so a persistent connection blocks pair_drive capture.",
+   "Reference: numpad4 only sets heading to camera-left (-1.5708); turn the camera with the left arrow (about 0.9 rad per 0.5 s), then numpad8 walks."
+  ],
+  "next": "Window view pair: put the characters on different z (for example z -99.5 and z -92), point the reference camera at -x with the left arrow and the Kuluu camera at yaw +1.5708, at x 20 to 38. Kuluu pitch clamp 0.18 limits the view of the upper windows; use the glow on the ground and walls."
+ },
+ "frames": "build/survey-0a90-w24/ (git-ignored): x1, x12, x32, x42, x62, d43, d35, d25, d15 _ref/_kuluu.png, run_*.json, stops.json, fast_x62.json"
+}

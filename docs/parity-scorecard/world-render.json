@@ -2704,6 +2704,15 @@
    "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
    "identity": "november",
    "reason": "With NO_MOVE released and no enmity the mob leaves the held spot and moves out of view to the right in the same hunched gait in both clients, at a similar pace. Walk-versus-run clip selection by speed was not isolated: setSpeed(20) did not slow the chase (server recomputed speed), so no slow-walk sample exists."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Kazham windows br00-br03 (op 0x2E near 30 far 40, br00/br01 kill flag set) live-element census at 4 to 65 yalms: 1 each in both clients",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w24-20261204.json (survey-0a90-w24); reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu baseline menu profile; local slot 1, zone 250 at Vana night",
+   "reason": "particle_census live_particles is 1 for all four generators in both clients at every stop from 4 to 65 yalms, flag set or clear; a 12 s poll at 65 yalms never read 0. Counts only: window glow in the fade band was not framed in either client (residual gap), and the census cannot show whether the reference ends and respawns the flag-set singleton."
   }
  ]
 }

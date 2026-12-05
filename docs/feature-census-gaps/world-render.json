@@ -1172,16 +1172,19 @@
    "priority": 3,
    "confidence": "exists",
    "residual_of": "Particle distance fade (op 0x2E) kill flag, route R1: Korroloka Tunnel smoke sk06 at 2.6 to 21.7 yalms (paired part)",
-   "evidence": "docs/distance-fade-r1-korroloka-paired-w93-20261203.json",
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w24-20261204.json",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
    },
    "scenario": "Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01 (flag set, singleton) beside br02 and br03 (flag clear) fade alike between 30 and 40 yalms",
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
-   "state": "open: residual of the R1 gap scored by survey-f8a8-w93 2026-12-03; R2 needs the server clock for night and was not run.",
+   "state": "scored 2026-12-04 (survey-0a90-w24, local slot 1, Vana night): live-element census br00..br03 equals 1 in both clients at 4 to 65 yalm generator distance, flag set or clear; no difference to isolate; one scorecard row. The window glow view is the residual gap. | Earlier: open: residual of the R1 gap scored by survey-f8a8-w93 2026-12-03; R2 needs the server clock for night and was not run.",
    "bundle": "kuluu-next-sgqb",
-   "blocker_note": "needs night on a local server; !addtime supplies it"
+   "blocker_note": "needs night on a local server; !addtime supplies it",
+   "scorecard_rows": [
+    "world-render: Kazham windows br00-br03 (op 0x2E near 30 far 40, br00/br01 kill flag set) live-element census at 4 to 65 yalms: 1 each in both clients"
+   ]
   },
   {
    "family": "world-render",
@@ -2296,6 +2299,24 @@
     "world-render: Mikage (NIN 99): rings, flash and green haze",
     "world-render: Astral Conduit (SMN 99): orb, flash and rings"
    ]
+  },
+  {
+   "family": "world-render",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared; FM-C2: Kuluu drops the sec3 0x2E kill bit (103 records, for example ROM9/6/116.DAT sb01), owned by dwfc.5.5",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-dwfc.5.5",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01 (flag set, singleton) beside br02 and br03 (flag clear) fade alike between 30 and 40 yalms",
+   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w24-20261204.json",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   },
+   "scenario": "Particle distance fade (op 0x2E) route R2 visual: Kazham window glow br00/br01 versus br02/br03 between 30 and 40 yalms with the windows in frame",
+   "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
+   "state": "open: residual of the R2 census gap scored by survey-0a90-w24 2026-12-04. Cameras never framed the windows in both clients (reference camera turns by arrow key and drifts; Kuluu chase camera sat behind a pillar; characters overlapped).",
+   "bundle": "kuluu-next-sgqb"
   }
  ]
 }
