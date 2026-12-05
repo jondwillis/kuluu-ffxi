@@ -1,0 +1,100 @@
+"""Fake-transport tests for the reference adapters in pair_state: config conversion and entity fields."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import pair_state as ps  # noqa: E402
+import reference_readback as rb  # noqa: E402
+
+PIN = next(iter(rb.PINS.values()))
+
+
+def tag(text):
+    return int.from_bytes(text.ljust(4).encode(), "little")
+
+
+def config_call(raw, sig=None):
+    seen = []
+
+    def call(cmd, args):
+        seen.append((cmd, args))
+        _, w0, w1 = PIN["signature"]
+        return {"sig": sig or [w0, w1], "options": {str(k): v for k, v in raw.items()}}
+    call.seen = seen
+    return call
+
+
+class ConfigTest(unittest.TestCase):
+    def test_reads_through_readback_template_with_every_option(self):
+        call = config_call({})
+        ps.ref_config(call, pin=PIN)
+        cmd, args = call.seen[0]
+        self.assertEqual(cmd, "lua")
+        for n in ps.CONFIG_IDS:
+            self.assertIn(str(n), args["code"])
+        self.assertNotIn("write_", args["code"])
+
+    def test_simple_rows_convert(self):
+        out = ps.ref_config(config_call({0x13: 2, 0x3A: 2, 0xBE: 0, 0xC0: 1, 0xC2: 0, 0xC3: 1}), pin=PIN)
+        self.assertEqual(out, {"damage_display": 2, "shadows": 0, "weapon_effect": 1,
+                               "area_display": 1, "party_icon_display": 0, "timer_display": 1})
+        self.assertEqual(ps.config_from_raw({0x3A: 0})["shadows"], 1)
+        self.assertEqual(ps.config_from_raw({0x3A: 1})["shadows"], 2)
+
+    def test_bits_of_0x99(self):
+        self.assertEqual(ps.config_from_raw({0x99: 0}),
+                         {"icon_type": 1, "furniture_camera_collision": 1, "target_expressions": 1})
+        self.assertEqual(ps.config_from_raw({0x99: (1 << 2) | (1 << 7)}),
+                         {"icon_type": 0, "furniture_camera_collision": 1, "target_expressions": 0})
+
+    def test_effect_bits_of_0x92(self):
+        out = ps.config_from_raw({0x92: 0b101 | 1 << 17})
+        self.assertEqual([out[f"effects_{n}"] for n in (0, 1, 2, 3, 17)], [1, 0, 1, 0, 1])
+        self.assertEqual(len([k for k in out if k.startswith("effects_")]), 18)
+
+    def test_chat_filter_hold_then_server_bit_then_off(self):
+        raw = {0x32: 1 | 1 << 3, 0x33: 1 << 19, 0x34: 1 << 0 | 1 << 2, 0x35: 2}
+        out = ps.config_from_raw(raw)
+        self.assertEqual(out["chat_filter_1"], ps.CHAT_HOLD)   # Say: Hold wins over B0
+        self.assertEqual(out["chat_filter_2"], ps.CHAT_HOLD)   # Tell: Hold bit 2
+        self.assertEqual(out["chat_filter_3"], ps.CHAT_OFF)    # Party: no server bit
+        self.assertEqual(out["chat_filter_9"], ps.CHAT_ON)     # Emotes B3
+        self.assertEqual(out["chat_filter_10"], ps.CHAT_OFF)   # Shout B1 clear
+        self.assertEqual(out["chat_filter_6"], ps.CHAT_ON)     # Assist J C19
+        self.assertEqual([out[f"chat_filter_{n}"] for n in (53, 54, 55)], [1, 1, 0])
+
+    def test_signature_mismatch_fails_closed(self):
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_config(config_call({}, sig=[1, 2]), pin=PIN)
+
+
+class EntityTest(unittest.TestCase):
+    def read(self, extra):
+        def call(cmd, args):
+            if cmd == "entities":
+                return [{"index": 5, "id": 1, "name": "N", "position": {"x": 0, "y": 0, "z": 0}}]
+            return [dict(extra, index=5)]
+        return ps.ref_entities(call)[0]
+
+    def test_type7_model_strips_flag(self):
+        e = self.read({"type": 7, "race": 0, "look": [0] * 8, "npc_model": 0x9000 | 0x123})
+        self.assertEqual(e["model"], {"race": None, "look": [0x123]})
+
+    def test_type7_model_from_byte_pair(self):
+        e = self.read({"type": 7, "npc_model": [0x23, 0x91]})
+        self.assertEqual(e["model"]["look"], [0x123])
+
+    def test_pc_keeps_race_and_look(self):
+        e = self.read({"type": 0, "race": 3, "look": [1, 2], "npc_model": 5})
+        self.assertEqual(e["model"], {"race": 3, "look": [1, 2]})
+
+    def test_anim_is_base_idle_and_set_has_ten_tags(self):
+        tags = ["idl", "si1", "wlk", "run", "ci1", "idl", "idl", "idl", "wlk", "run"]
+        e = self.read({"type": 0, "anim_set": [tag(t) for t in tags]})
+        self.assertEqual(e["anim"], "idl")
+        self.assertEqual(e["anim_set"], tags)
+
+
+if __name__ == "__main__":
+    unittest.main()

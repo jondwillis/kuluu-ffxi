@@ -574,7 +574,7 @@ class FakeQueryKuluu(pd.Kuluu):
 REF_REPLIES = {
     "entities": [{"index": 5, "id": 17, "name": "Funguar", "distance": 3.0, "position": {"x": 1.0, "y": 0.5, "z": 2.0}},
                  {"index": 9, "id": 18, "name": "Bat", "distance": 9.0, "position": {"x": 4.0, "y": 0.0, "z": 4.0}}],
-    "lua": [{"index": 5, "race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0], "anim": 1}, {"index": 9, "anim": 0}],
+    "lua": [{"index": 5, "race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0], "anim_set": [1]}, {"index": 9, "anim_set": [0]}],
     "chat_log": {"last": 3, "lines": [{"seq": 2, "mode": 20, "text": "Funguar hits you.", "sender": ""},
                                       {"seq": 3, "mode": 21, "text": "You hit Funguar.", "sender": ""}]},
 }
@@ -609,7 +609,7 @@ class SceneStateTest(unittest.TestCase):
         state = self.pair.state(sections=("entities", "chat"))
         self.assertEqual(state["ref"]["entities"][0],
                          {"id": 17, "name": "Funguar", "model": {"race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0]},
-                          "pos": {"x": 1.0, "y": 0.5, "z": 2.0}, "anim": 1})
+                          "pos": {"x": 1.0, "y": 0.5, "z": 2.0}, "anim": 1, "anim_set": [1]})
         self.assertEqual(state["ref"]["entities"][1]["model"], {"race": None, "look": None})
         self.assertEqual(state["ref"]["chat"], [{"mode": 20, "text": "Funguar hits you."},
                                                 {"mode": 21, "text": "You hit Funguar."}])
