@@ -3,6 +3,10 @@
 //! Coordinates use Bevy axes. Set FFXI_DAT_PATH to select the game install explicitly.
 //! KULUU_CAPTURE_ALL_LODS=1 restores the former launcher LOD omission for comparison.
 //! KULUU_CAPTURE_NO_FOG=1 exposes distant geometry for diagnostic overviews.
+//! KULUU_CAPTURE_MARKER=X,Y,Z (Bevy axes) draws a small unlit magenta sphere there. It is
+//! depth-tested, so it shows only where the zone mesh leaves a clear line of sight
+//! (`scripts/emitter_sightlines.py` prints the value).
+//! KULUU_CAPTURE_HOUR=H freezes the Vana'diel clock at hour H instead of noon.
 use bevy::app::{AppExit, ScheduleRunnerPlugin};
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::RenderTarget;
@@ -59,9 +63,18 @@ fn main() {
         .with_overlays(vec![]);
     let root = std::sync::Arc::new(root);
     let mut clock = kuluu_render::vana_time::VanaClock::default();
+    let hour = std::env::var("KULUU_CAPTURE_HOUR")
+        .ok()
+        .and_then(|h| h.parse().ok())
+        .unwrap_or(12);
+    let marker: Option<Vec3> = std::env::var("KULUU_CAPTURE_MARKER").ok().map(|m| {
+        let v: Vec<f32> = m.split(',').map(|c| c.trim().parse().unwrap()).collect();
+        assert_eq!(v.len(), 3, "KULUU_CAPTURE_MARKER=X,Y,Z");
+        Vec3::new(v[0], v[1], v[2])
+    });
     clock.freeze_at_day_hour_minute(
         12000,
-        12,
+        hour,
         0,
         kuluu_render::vana_time::ClockHoldOrigin::DebugRow,
     );
@@ -93,7 +106,21 @@ fn main() {
     .add_systems(Startup, kuluu_render::setup_world)
     .add_systems(
         Startup,
-        move |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
+        move |mut commands: Commands,
+              mut images: ResMut<Assets<Image>>,
+              mut meshes: ResMut<Assets<Mesh>>,
+              mut materials: ResMut<Assets<StandardMaterial>>| {
+            if let Some(at) = marker {
+                commands.spawn((
+                    Mesh3d(meshes.add(Sphere::new(0.3))),
+                    MeshMaterial3d(materials.add(StandardMaterial {
+                        base_color: bevy::color::palettes::css::FUCHSIA.into(),
+                        unlit: true,
+                        ..default()
+                    })),
+                    Transform::from_translation(at),
+                ));
+            }
             let mut image = Image::new_fill(
                 Extent3d {
                     width: 1280,
