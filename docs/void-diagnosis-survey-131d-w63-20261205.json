@@ -1,0 +1,24 @@
+{
+  "bead": "kuluu-next-9sod",
+  "actor": "survey-131d-w63",
+  "build": "main 833e7e02 (void first reported on 21bced25), dev profile, native-window",
+  "character": "Shadenative (char 8, account jwnat1102)",
+  "result": "not a render defect: fixture position",
+  "west_ronfaure_login": {
+    "zone_id": 100,
+    "login_pose": {"x": -429.0, "y": -50.0, "z": 368.0},
+    "eye": [-433.0, -365.36, 50.0],
+    "zone_lod_placements": 1062, "drawn": 9, "nearest_placement_eye_distance": 385.7,
+    "screenshot": "grey void, sky only"
+  },
+  "south_gustaberg_after_pos_0_0_0_107": {
+    "pose": {"x": 579.0, "y": -305.0, "z": 0.764}, "placements": 560, "drawn": 262, "nearest": 2.7
+  },
+  "west_ronfaure_after_pos_-426_-50_30_100": {
+    "pose": {"x": -426.0, "y": 30.0, "z": -50.0}, "eye": [-430.0, 52.64, -30.0],
+    "placements": 1230, "drawn": 405, "nearest": 23.6, "screenshot": "terrain and trees render"
+  },
+  "log": "no ERROR lines; MZB, weather, point lights, footstep tables for zone file 200 all loaded; only effect-DAT opcode WARNs",
+  "cause": "Pose z is height with render y = -z. The 0x00A login carries z=368, so the player starts about 396 yalms below the terrain (ground near render y 28). Stored char 8 position is bogus.",
+  "cleanup": "client did not exit on /shutdown within 40 s; own PID 27894 ended with SIGTERM"
+}
