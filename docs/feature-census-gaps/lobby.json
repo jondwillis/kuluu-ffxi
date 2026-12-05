@@ -219,11 +219,11 @@
    "scenario": "PlayOnline handle association: link a character to a handle, create and name a handle",
    "basis": "Layouts hnhead, hnnaming, hnyesno, hncansel, hnwarnin, hnbackwi, hn1/2/3exist and hn1/2/3blank. 10241200 and 102413f0 drive them with ROM/97/36.DAT XISTRING 63-81 ('Create a new handle.', '... is not linked to a handle', 'Handles:%d'). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
-   "reachability": "Remaining branch reachable now: 0x10241200 opens hnbackwi on every login Yes and after Create Character, with or without POL data. The handle UI itself is unreachable in build 30261102_0 (static closure plus four POL-stub fixtures), so no retail or POL staging is needed.",
+   "reachability": "Fully observed. The hnbackwi branch was reached on the plain LSB trial with no POL stub (docs/lobby-world-entry-backdrop-paired-observations-survey-67d9-p47-20261205.json).",
    "owner_bead": "kuluu-next-f6s0.32.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: the hn* handle UI (hnhead, rows, naming, Yes/No, Cancel, warning) is unreachable. Evidence: four POL-stub fixtures paired (w56, w52) and a static layout-DAT closure (survey-67d9-w24 2026-12-05, docs/pol-stub-handle-research-20261202.md#layout-dat-chaining-static-survey-67d9-w24-2026-12-05). Remaining: hnbackwi, the world-entry backdrop after login Yes. It is reachable on the LSB trial without the POL stub; plan on kuluu-next-f6s0.32.1.2.",
+   "state": "scored 2026-12-05 (survey-67d9-p47): all branches observed. The hn* handle UI is unreachable (four POL-stub fixtures plus the static layout-DAT closure). The hnbackwi world-entry backdrop is paired live on the LSB trial and is different (needs-fix, kuluu-next-f6s0.32.19): the reference fades in the backdrop with netwait text and fades it out; Kuluu shows none.",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for the hnbackwi world-entry backdrop (every login Yes); the handle UI is unreachable, so LSB having no handle data does not block anything",
@@ -236,7 +236,8 @@
    "scorecard_rows": [
     "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
     "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
-    "lobby: a character with no PlayOnline content record is refused at entry with POL-0001"
+    "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+    "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world"
    ]
   },
   {

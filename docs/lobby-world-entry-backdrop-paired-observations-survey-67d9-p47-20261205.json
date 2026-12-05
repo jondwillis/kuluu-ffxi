@@ -1,0 +1,38 @@
+{
+ "worker": "survey-67d9-p47",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.32.1.2",
+ "gap": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
+ "label": "shared LSB xi-trial server (no POL stub); reference baseline profile, pin 4cb22de, build 30261102_0, reference root reference/xi-on-anything (build/reference-november absent); chars Surveyref (id 9) and Surveynat (id 10); Kuluu run-client.py --fps-cap 60",
+ "method": {
+  "reference": "capture_windows.py 30 fps 25 s (722 frames, 28.8 fps, max gap 167 ms); Enter at Select Character opened the roster, Enter opened ptc6yesn at t+3 s, Enter on Yes at frame 183 (t_mono 7234095.406); no other key",
+  "kuluu": "key-drive capture_burst 30 fps count 750 (30.0 fps, max gap 364 ms); Enter on the roster at frame 90 sent on the same key-drive connection (a second connection is not served while a burst runs; first run lost its key and was discarded)",
+  "note": "Kuluu has no login confirm (known row 'Login confirm'), so it needs one Enter; the reference needs Enter to open ptc6yesn and Enter on Yes."
+ },
+ "reference_timeline_after_yes": {
+  "roster_fade_to_black_s": [0.3, 1.5],
+  "backdrop_fade_in_s": [1.6, 2.3],
+  "netwait_text": "Resolving PlayOnline handle associations. (4) with a progress bar, visible over the backdrop from about 1.6 s to 2.8 s",
+  "white_flash_s": 2.3,
+  "backdrop_fade_out_s": [2.9, 3.6],
+  "black_s": [3.6, 7.5],
+  "world_first_frame_s": 7.8,
+  "frames": "build/survey-67d9-p47/ref30 (f000183 Yes, f000240 fade-in with netwait, f000252 flash, f000268, f000285 fade-out, f000330 black, f000450 world)"
+ },
+ "kuluu_timeline_after_enter": {
+  "selecting_panel_s": [0.0, 0.1],
+  "black_with_downloading_data_s": [0.1, 2.2],
+  "world_fade_in_s": [2.3, 3.3],
+  "backdrop": "none", "progress_text": "'Selecting Surveynat...' panel and 'Downloading data.' only", "fade_out": "none",
+  "frames": "build/survey-67d9-p47/k30b (f000091, f000130, f000165, f000200)"
+ },
+ "result": {
+  "status": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-f6s0.32.19",
+  "summary": "Reference shows the title backdrop (hnbackwi) fading in, netwait progress text over it, and a fade-out before the world. Kuluu shows no backdrop and no netwait text."
+ },
+ "hn_screens": "Only hnbackwi appeared; no hnhead or row screen on the LSB trial, as the static closure predicts.",
+ "unrun": "Escape during netwait and the no-handle refusal branch were not run.",
+ "cleanup": "Reference stopped with reference_stop.py stop --pid 91533, Kuluu ended by SIGTERM (pids 92383 and 95057, exit confirmed). Characters unchanged."
+}
