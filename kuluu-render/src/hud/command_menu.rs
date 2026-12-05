@@ -70,6 +70,7 @@ impl PluginGroup for CommandMenuPlugins {
             .add(super::party_menu::PartyMenuPlugin)
             .add(super::party_pick_label::PartyPickLabelPlugin)
             .add(super::status_text::StatusTextPlugin)
+            .add(super::session_exit_prompt::SessionExitPromptPlugin)
     }
 }
 

@@ -2771,6 +2771,12 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
             error_message::NOT_AT_THIS_TIME,
         ));
     }
+    // The reference's /logout handler sends its request only for a resting
+    // player; typed while engaged it prints nothing and starts nothing. The
+    // same refusal for /shutdown was not observed (kuluu-next-vtci).
+    if arms && !shutdown && c.facts.attack_stance {
+        return SILENT;
+    }
     if arms {
         SlashOutcome::Commands(vec![
             AgentCommand::ReqLogout { kind },
@@ -6680,6 +6686,43 @@ pub(crate) mod tests {
             other => panic!("expected single Command(ReqLogout(ShutdownOff)), got {other:?}"),
         }
     }
+
+    /// Typed while engaged, `/logout` prints and sends nothing in the
+    /// reference. Its `/shutdown` refusal was not observed, so that arms.
+    #[test]
+    fn logout_is_silent_while_engaged_but_shutdown_still_arms() {
+        let parse = |line: &str| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    attack_stance: true,
+                    ..Default::default()
+                },
+            )
+        };
+        for line in ["/logout", "/logout on"] {
+            assert!(is_silent(&parse(line)), "{line}");
+        }
+        assert!(matches!(parse("/shutdown"), SlashOutcome::Commands(_)));
+        assert!(matches!(
+            parse("/logout off"),
+            SlashOutcome::Command(AgentCommand::ReqLogout {
+                kind: ReqLogoutKind::LogoutOff
+            })
+        ));
+    }
+
     /// The arming forms are refused while an event frame is up and send
     /// nothing; the `off` forms, unobserved there, still go out.
     #[test]

@@ -424,9 +424,32 @@ impl ChatHistory {
     }
 }
 
+/// A root-menu row that ends the session. Each has its own Yes/No prompt.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum SessionExit {
+    LogOut,
+    ShutDown,
+}
+
+impl SessionExit {
+    /// The question the reference prompt shows, recorded for both rows.
+    pub fn question(self) -> &'static str {
+        match self {
+            Self::LogOut => "Log out?",
+            Self::ShutDown => "Shut down?",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum MenuKind {
     Root,
+
+    /// Yes/No prompt over the retained root menu, cursor defaulting to No.
+    /// Only Yes starts the exit; No and Escape return to the root unchanged.
+    SessionExitConfirm {
+        exit: SessionExit,
+    },
 
     Provided {
         route: crate::hud::menu_navigation::MenuRoute,

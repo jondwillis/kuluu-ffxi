@@ -168,9 +168,6 @@ pub(super) fn apply_slash_outcome(
             }
         }
         SlashOutcome::Command(cmd) => {
-            if let Some(toast) = reqlogout_ack_text(&cmd) {
-                push_system_chat_line(scene_state, toast.into());
-            }
             if let Some(request) = logout_request(&cmd) {
                 slash_writers.logout_requested.write(request);
             }
@@ -215,9 +212,6 @@ pub(super) fn apply_slash_outcome(
         }
         SlashOutcome::Commands(cmds) => {
             for cmd in cmds {
-                if let Some(toast) = reqlogout_ack_text(&cmd) {
-                    push_system_chat_line(scene_state, toast.into());
-                }
                 mirror_heal_stance(&cmd, &mut slash_writers.rest_stance);
                 if let Some(request) = logout_request(&cmd) {
                     slash_writers.logout_requested.write(request);
@@ -1289,22 +1283,6 @@ fn logout_request(cmd: &AgentCommand) -> Option<kuluu_render::logout_flow::Logou
     Some(kuluu_render::logout_flow::LogoutRequested { shutdown })
 }
 
-fn reqlogout_ack_text(cmd: &AgentCommand) -> Option<&'static str> {
-    let AgentCommand::ReqLogout { kind } = cmd else {
-        return None;
-    };
-    Some(match kind {
-        ReqLogoutKind::LogoutToggle | ReqLogoutKind::LogoutOn => {
-            "/logout: requested (30s LeaveGame timer; movement or `/logout off` cancels)"
-        }
-        ReqLogoutKind::LogoutOff => "/logout: cancel requested",
-        ReqLogoutKind::ShutdownToggle | ReqLogoutKind::ShutdownOn => {
-            "/shutdown: requested (30s LeaveGame timer; movement or `/shutdown off` cancels)"
-        }
-        ReqLogoutKind::ShutdownOff => "/shutdown: cancel requested",
-    })
-}
-
 fn mirror_heal_stance(cmd: &AgentCommand, rest: &mut kuluu_render::combat_stance::RestStance) {
     use kuluu_render::combat_stance::RestKind;
     let AgentCommand::Heal { mode } = cmd else {
@@ -1327,22 +1305,6 @@ fn mirror_heal_stance(cmd: &AgentCommand, rest: &mut kuluu_render::combat_stance
 #[cfg(test)]
 mod reqlogout_ack_tests {
     use super::*;
-
-    #[test]
-    fn every_reqlogout_kind_has_ack_text() {
-        for kind in [
-            ReqLogoutKind::LogoutToggle,
-            ReqLogoutKind::LogoutOn,
-            ReqLogoutKind::LogoutOff,
-            ReqLogoutKind::ShutdownToggle,
-            ReqLogoutKind::ShutdownOn,
-            ReqLogoutKind::ShutdownOff,
-        ] {
-            let text = reqlogout_ack_text(&AgentCommand::ReqLogout { kind })
-                .unwrap_or_else(|| panic!("no toast for {kind:?}"));
-            assert!(!text.is_empty(), "empty toast for {kind:?}");
-        }
-    }
 
     /// Starts write one logout-flow intent with their flavor; cancels and
     /// unrelated commands write none.
@@ -1370,32 +1332,6 @@ mod reqlogout_ack_tests {
         assert_eq!(req(ReqLogoutKind::ShutdownOff), None);
     }
 
-    #[test]
-    fn arming_variants_mention_cancellation() {
-        for kind in [
-            ReqLogoutKind::LogoutToggle,
-            ReqLogoutKind::LogoutOn,
-            ReqLogoutKind::ShutdownToggle,
-            ReqLogoutKind::ShutdownOn,
-        ] {
-            let text = reqlogout_ack_text(&AgentCommand::ReqLogout { kind })
-                .expect("arming variant has ack")
-                .to_lowercase();
-            assert!(
-                text.contains("cancel") || text.contains("off"),
-                "{kind:?} toast {text:?} should hint at cancellation",
-            );
-        }
-    }
-
-    #[test]
-    fn non_reqlogout_command_returns_none() {
-        let other = AgentCommand::Chat {
-            kind: 0,
-            text: "hi".into(),
-        };
-        assert!(reqlogout_ack_text(&other).is_none());
-    }
 }
 
 #[cfg(test)]
