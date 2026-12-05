@@ -223,7 +223,7 @@
    "owner_bead": "kuluu-next-f6s0.32.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: live POL-stub trial survey-a0a0-w56 2026-12-04 (docs/pol-stub-handle-paired-observations-w56-20261204.json): registered, unlinked and empty fixtures show no hn* screen in the reference (entry, FFXI-3113 host gap, POL-0001); Kuluu has none. Remaining: three-slots-blanks fixture and layout-DAT chaining (kuluu-next-f6s0.32.1.2).",
+   "state": "partial: three-slots-blanks run survey-131d-w52 2026-12-05 (docs/pol-handle-paired-observations-survey-131d-w52-20261205.json): no hn* screen in either client on all four fixtures. Remaining: layout-DAT chaining only (static).",
    "triage": {
     "fixture_group": "lobby-roster (a POL-stub variant of lobby-retail)",
     "reachable_on_xi_trial": "no: the LSB lobby offers no PlayOnline handle data.",
@@ -232,7 +232,12 @@
     "provider": "reachable-with-staging",
     "client_contract": "The strings are ROM/97/36.DAT XISTRING 63-81 and the hn* layouts. The record layouts are not decoded; that is the next static step."
    },
-   "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries."
+   "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries.",
+   "scorecard_rows": [
+    "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+    "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+    "lobby: a character with no PlayOnline content record is refused at entry with POL-0001"
+   ]
   },
   {
    "family": "lobby",

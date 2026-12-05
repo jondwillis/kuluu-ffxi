@@ -889,6 +889,15 @@
   },
   {
    "family": "lobby",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.2",
+   "identity": "november",
+   "scenario": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+   "evidence": "docs/pol-handle-paired-observations-survey-131d-w52-20261205.json ; build/reference-pol-stub (pin 4cb22de plus host64-pol-status-server.patch), game 30261102_0, baseline; synthetic POL table, not retail",
+   "reason": "Reference selects the character and enters the world with no hn* screen, naming, Yes/No or Cancel prompt. Kuluu has no handle screen either. Kuluu has no POL layer, so the status request is absent; that boundary is the POL-0001 row. Layout-DAT chaining stays unobserved."
+  },
+  {
+   "family": "lobby",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.2",
    "identity": "november",
