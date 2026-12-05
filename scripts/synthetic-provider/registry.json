@@ -14529,6 +14529,227 @@
             "e": {
               "Chacharoon": 1075
             }
+          },
+          {
+            "n": 6,
+            "name": "result scene 2047 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2047
+            }
+          },
+          {
+            "n": 7,
+            "name": "result scene 2048 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2048
+            }
+          },
+          {
+            "n": 8,
+            "name": "result scene 2050 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2050
+            }
+          },
+          {
+            "n": 9,
+            "name": "result scene 2051 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2051
+            }
+          },
+          {
+            "n": 10,
+            "name": "result scene 2052 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2052
+            }
+          },
+          {
+            "n": 11,
+            "name": "result scene 2055 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2055
+            }
+          },
+          {
+            "n": 12,
+            "name": "result scene 2056 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2056
+            }
+          },
+          {
+            "n": 13,
+            "name": "result scene 2057 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2057
+            }
+          },
+          {
+            "n": 14,
+            "name": "result scene 2058 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2058
+            }
+          },
+          {
+            "n": 15,
+            "name": "result scene 2059 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2059
+            }
+          },
+          {
+            "n": 16,
+            "name": "result scene 2061 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2061
+            }
+          },
+          {
+            "n": 17,
+            "name": "result scene 2066 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2066
+            }
+          },
+          {
+            "n": 18,
+            "name": "result scene 2074 (zero params, first actor)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 2074
+            }
           }
         ],
         "update": [
@@ -14590,14 +14811,15 @@
           "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
         ]
       },
-      "limits": "Menu and event-update round trip only. No creature, star balance, growth, part-with or relocation state; results 2047..2074 are not traced.",
+      "limits": "Menu and event-update round trip only. No creature, star balance, growth, part-with or relocation state; results 2047..2074 are not traced. Presets 6..18 start the result scenes on the first actor with zero parameters; creature id, growth stage and star slots are still unknown, so a scene that needs them may end at once (observation, not a verdict).",
       "probe_variant": "Hide-mask bit meanings, p2 states and the update reply slots are undecoded; the key item id and all nonzero params are arbitrary probes. Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> mog-garden-chacharoon-1075",
         "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
         "!exec player:setLocalVar('synS',1)  (Talk 8607, query 8609; choose Nothing; repeat with synS 2..5)",
         "!exec player:setLocalVar('synS',3) then !exec player:setLocalVar('synU',2)  (cheer row 6: 8616, update round trip, then 8617)",
-        "xi.packets.last(true,0x5c) on the reference control port shows the reply; xi.packets.last(false,0x5b) shows the update option"
+        "xi.packets.last(true,0x5c) on the reference control port shows the reply; xi.packets.last(false,0x5b) shows the update option",
+        "python3 scripts/synthetic_provider.py ... then !exec player:setLocalVar('synS',6) .. 18 and Talk to the first Chacharoon (17924231): presets 6..18 start the untraced result scenes 2047, 2048, 2050-2052, 2055-2059, 2061, 2066, 2074 with zero parameters. Record which scenes draw a creature, growth stage or effect. The second actor adds its offset to every event id, so use only the first actor for presets 6..18."
       ],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-43ya"
@@ -23783,10 +24005,16 @@
         "script": "NPC[1e5]",
         "source": "vendor/server data/zones/ceizak_battlegrounds/npcs.yaml (actor lead only; model 50, position 0,-9.999,0, no script in the image per survey-e1c4-zz79)"
       },
-      "overlay": {
-        "file": "fixtures/adoulin-nm-box-ceizak-5005/NPC[1e5].lua",
-        "mount": "/server/scripts/zones/Ceizak_Battlegrounds/npcs/NPC[1e5].lua"
-      },
+      "overlays": [
+        {
+          "file": "fixtures/adoulin-nm-box-ceizak-5005/NPC[1e5].lua",
+          "mount": "/server/scripts/zones/Ceizak_Battlegrounds/npcs/NPC[1e5].lua"
+        },
+        {
+          "file": "fixtures/adoulin-nm-box-ceizak-5005/synadoulinbox.lua",
+          "mount": "/server/scripts/commands/synadoulinbox.lua"
+        }
+      ],
       "events": {
         "trigger": "5005 on Talk (zero parameters); synE and synP0..synP7 override",
         "params": "all zero; the 25-byte event reads no parameters"
@@ -23807,17 +24035,18 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi",
       "commands": [
-        "!additem 1065 1   # Orvail Box Key (the key row; the image has no box logic to consume it)",
-        "!zone 261",
-        "!exec GetNPCByID(17846757):setPos(<x>, <y>, <z>, 0)   # place the box beside the character",
-        "!exec GetNPCByID(17846757):setStatus(0)   # show it",
-        "Target the box and Talk (event 5005)"
+        "!zone 261, then !pos 0 -10 8 261 twice (the box starts at the origin)",
+        "!synadoulinbox    # moves the box 2.5 yalms in front of you, setStatus(NORMAL), adds item 1065 once",
+        "Target the box and Talk (event 5005); both clients, compare the open motion and event end",
+        "!synadoulinbox off    # hides the box and returns it to the origin"
       ],
       "recipe": [
-        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-9mxi (stages every registry overlay)",
-        "Both clients: !additem 1065 1, !zone 261, then place and show the box (commands above), Talk, compare the opening motion and event end.",
-        "python3 scripts/synthetic_provider.py lock release"
-      ]
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note <bundle> (stages every registry overlay)",
+        "python3 scripts/synthetic_provider.py stage; docker compose -p xi-survey restart map (the command loads at map start)",
+        "Both clients: !zone 261, a cross-zone !pos plus a second in-zone !pos, !synadoulinbox, Talk, compare the opening motion and event end.",
+        "!synadoulinbox off, then python3 scripts/synthetic_provider.py lock release"
+      ],
+      "new_lock_leg_note": "Bundle kuluu-next-9mxi is closed. Run in a new lock leg; the command needs a map restart after stage."
     },
     {
       "id": "aman-trove-tier-lines-139",

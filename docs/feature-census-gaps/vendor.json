@@ -391,6 +391,46 @@
     "vendor: Mog Cowboy event 72 trade: prize row 9 (FES gobbiedial key), confirm 'Trade 10 brands for an FES gobbiedial key?', option 1401 and exchange lines (synthetic provider, leg L2)",
     "vendor: Mog Cowboy event 72 trade: Not now cancel returns option 0 with no exchange (synthetic provider, leg L2)"
    ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference closes the open shop window and discards its list when 0x040 arrives. LSB never names the id. Packets: s2c 0x040.",
+   "reachability": "Synthetic-provider recipe (!inject) while an NPC shop window is open.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "vendor: Vendor: target released after leaving the shop"
+   ],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider"
+   },
+   "feature_id": "vendor.server-closed-shop-s2c-0x040-the-open-sh-712464"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return)",
+   "owner_bead": "kuluu-next-f6s0.72.8",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "basis": "Partner range loss and partner zoning during a trade are scored in gap 'trade: Trade cancelled when the partner zones or moves out of range'; this gap keeps the NPC shop and the attacked-player branches.",
+   "reachability": "Paired trial owned by kuluu-next-f6s0.72.8 on one fixture.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "trade: Trade cancelled when the partner moves out of range: line and menu state"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621"
   }
  ]
 }

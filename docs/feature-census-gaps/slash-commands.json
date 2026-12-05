@@ -130,6 +130,46 @@
    "scorecard_rows": [
     "slash-commands: /? with no argument, outdoors"
    ]
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/translate <term> with language arguments: request (c2s 0x02B) and the translated-term reply line (s2c 0x047)",
+   "owner_bead": "kuluu-next-1yjl",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference sends 0x02B for /translate with arguments and prints the 0x047 reply as the term with source and target language names. Only the no-argument row exists. Packets: c2s 0x02B, s2c 0x047.",
+   "reachability": "Any zone; /translate with an auto-translate term and two language names.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "slash-commands: /translate with no argument, outdoors"
+   ],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "slash-commands.translate-term-with-language-arguments-r-4a0a1e"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/volunteer <text> with and without a target: request (c2s 0x01E) and the reply or refusal line",
+   "owner_bead": "kuluu-next-1yjl",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference sends 0x01E for /volunteer with text. Only the no-argument row exists. Packets: c2s 0x01E.",
+   "reachability": "Any zone; /volunteer with a message, with and without a target.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "slash-commands: /volunteer with no argument, outdoors"
+   ],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "slash-commands.volunteer-text-with-and-without-a-target-774514"
   }
  ]
 }

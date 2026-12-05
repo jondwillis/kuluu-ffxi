@@ -22,7 +22,8 @@ Verbs (--side ref|kuluu|both, default both):
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
-  trade|burst|windows|keydrive|motion ARGS...   run the existing tool unchanged
+  trade|burst|windows|keydrive|motion|walk ARGS...   run the existing tool unchanged
+                       (walk is waypoint_walk.py: a closed-loop waypoint walk on one side)
 
 Keys use one set of names. Case does not matter. Aliases resolve per side:
   up down left right enter escape tab space backspace delete home end pageup pagedown
@@ -44,6 +45,9 @@ optional "side". Fields by verb:
   {"do":"compare","paths":["menu","cursor=ui.cursor"],"loose":true,"require_match":false}
   {"do":"golden","name":"equip-menu-open","paths":["menu"]}   (records with the reference attached, checks without)
   {"do":"note","text":"free text for the log"}
+  {"do":"walk","waypoints":[[-74,77],[-89,100]],"out":"DIR","name":"w1","motionlog":"F","params":{"radius":1.0}}
+     (waypoint_walk.py on each side at once; one trace per side in DIR/NAME_SIDE.json; the result is
+      the status and stop pose. Add "require_arrival":true to fail the step unless every side arrives)
 Add "optional":true to a step to continue after its failure. Each step prints one result line.
 
 Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 capture not fresh.
@@ -93,6 +97,7 @@ PASSTHROUGH = {
     "windows": "capture_windows.py",
     "keydrive": "capture_keydrive.py",
     "motion": "motion_pair.py",
+    "walk": "waypoint_walk.py",
 }
 
 
@@ -802,6 +807,53 @@ class Pair:
                 break
         return report
 
+    def walk(self, waypoints, side="both", out=None, name="walk", motionlog=None, params=None,
+             walk_key="numpad8", require_arrival=False):
+        """Walk the waypoints on each attached side at the same time with waypoint_walk.py.
+
+        Returns {side: result}. Each side's trace goes to OUT/NAME_SIDE.json when `out` is set.
+        A stop short of the route is an observation, not a drive error, unless `require_arrival`.
+        """
+        import concurrent.futures
+        import dataclasses
+        import waypoint_walk  # imported here: waypoint_walk imports this module
+        try:
+            route = [waypoint_walk.parse_waypoint(w) if isinstance(w, str) else [float(w[0]), float(w[1])]
+                     for w in waypoints]
+            limits = waypoint_walk.Params(**(params or {}))
+            limits.check()
+        except (waypoint_walk.WalkError, TypeError, ValueError, IndexError) as err:
+            raise DriveError(f"walk: {err}")
+        jobs = {}
+        for side_name, client in self.sides(side):
+            if side_name == "ref":
+                conn = {"port": client.port, "motionlog": motionlog, "walk_key": walk_key}
+            else:
+                if not client.key_port:
+                    raise DriveError("no Kuluu key-drive port (--key-drive or FFXI_KEY_DRIVE)")
+                conn = {"key_drive": client.key_port, "walk_key": walk_key}
+            jobs[side_name] = conn
+        results = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+            futures = {s: pool.submit(waypoint_walk.run_side, s, conn, route, dataclasses.replace(limits))
+                       for s, conn in jobs.items()}
+            for side_name, future in futures.items():
+                try:
+                    trace = future.result()
+                except (waypoint_walk.WalkError, OSError) as err:
+                    raise DriveError(f"walk on {side_name}: {err}")
+                result = dict(trace["result"])
+                if out:
+                    path = Path(out) / f"{name}_{side_name}.json"
+                    waypoint_walk.write_trace(trace, path)
+                    result["trace"] = str(path)
+                results[side_name] = result
+        self.last_send = self.clock()
+        missed = {s: r["status"] for s, r in results.items() if r["status"] != "arrived"}
+        if missed and require_arrival:
+            raise StateMismatch(json.dumps({"walk": results}))
+        return results
+
 
 # --- script mode -------------------------------------------------------------------------------
 
@@ -834,6 +886,10 @@ def run_step(pair, step):
     elif verb == "golden":
         return {"golden": pair.golden(step["name"], step.get("paths"), step.get("loose", False),
                                       step.get("require_match", False), step.get("dir"), step.get("note", ""))}
+    elif verb == "walk":
+        return {"walk": pair.walk(step["waypoints"], side, step.get("out"), step.get("name", "walk"),
+                                  step.get("motionlog"), step.get("params"), step.get("walk_key", "numpad8"),
+                                  step.get("require_arrival", False))}
     elif verb == "note":
         pass
     else:

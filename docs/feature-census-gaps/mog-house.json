@@ -250,6 +250,26 @@
     "mog-house: Kuluu host types /logout in the Mog House: a reference visitor is expelled to beside Fulchia and the host leaves the party",
     "mog-house: Reference host leaves through the door: a Kuluu visitor is expelled to beside Fulchia with only the area line"
    ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Event opens the Mog House menu (event opcode 0x85), or the layout menu in one state",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "basis": "The reference opens the Mog House menu from an event script ('menu    myroom', or 'menu    rmlo1' in one state). Kuluu steps over the opcode. Opcodes: 0x85.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "mog-house: Mog House menu: rows and help text"
+   ],
+   "evidence": "docs/census/event-vm-opcodes.md",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "feature_id": "mog-house.event-opens-the-mog-house-menu-event-opc-f47a08"
   }
  ]
 }

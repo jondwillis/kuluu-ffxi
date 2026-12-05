@@ -3169,5 +3169,29 @@ class SurveyW13LockFixtures(unittest.TestCase):
             self.assertIn(f"VALUES ({item_id},0,'{name}'", sql)
 
 
+class SurveyR2Fixtures(unittest.TestCase):
+    """Adoulin box placement command and Chacharoon result-scene presets (survey-131d-r2)."""
+
+    def test_adoulin_box_command_is_mounted_beside_the_npc_overlay(self):
+        item = provider.fixture(provider.load_registry(), 'adoulin-nm-box-ceizak-5005')
+        mounts = {o['mount'] for o in item['overlays']}
+        self.assertIn('/server/scripts/commands/synadoulinbox.lua', mounts)
+        self.assertIn('/server/scripts/zones/Ceizak_Battlegrounds/npcs/NPC[1e5].lua', mounts)
+        for o in item['overlays']:
+            self.assertTrue((provider.PROVIDER / o['file']).is_file())
+        text = (provider.PROVIDER / 'fixtures/adoulin-nm-box-ceizak-5005/synadoulinbox.lua').read_text()
+        for needle in ('Not LSB-produced behaviour', '17846757', 'addItem(ORVAIL_BOX_KEY', 'ORVAIL_BOX_KEY = 1065',
+                       'xi.status.NORMAL', 'xi.status.DISAPPEAR'):
+            self.assertIn(needle, text)
+
+    def test_chacharoon_scene_presets_match_the_overlay(self):
+        item = provider.fixture(provider.load_registry(), 'mog-garden-chacharoon-1075')
+        events = [p['e']['Chacharoon'] for p in item['presets']['talk']]
+        self.assertEqual(events[5:], [2047, 2048, 2050, 2051, 2052, 2055, 2056, 2057, 2058, 2059, 2061, 2066, 2074])
+        self.assertEqual([p['n'] for p in item['presets']['talk']], list(range(1, len(events) + 1)))
+        text = (provider.PROVIDER / item['overlays'][0]['file']).read_text()
+        self.assertEqual([int(e) for e in re.findall(r'\{ e = (\d+), p =', text)][:len(events)], events)
+
+
 if __name__ == '__main__':
     unittest.main()

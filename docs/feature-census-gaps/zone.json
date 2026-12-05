@@ -71,6 +71,26 @@
    "scorecard_rows": [
     "zone: Zone string and event DAT resolver: id bands below 256 (+6420), 256-999 (+85335), 1000-1999 (+56945), 2000+ (+66511) and EventNum2 id selection"
    ]
+  },
+  {
+   "family": "zone",
+   "scenario": "Interaction pair: zone line or warp crossed with the main menu, item list and a submenu open (menu stack, focus and HUD after arrival)",
+   "owner_bead": "kuluu-next-f6s0.72.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "basis": "Existing rows cover a zone line with an event dialogue open and trade cancel on partner zoning, not an open menu stack.",
+   "reachability": "Paired trial owned by kuluu-next-f6s0.72.4 on one fixture.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "feature_id": "zone.interaction-pair-zone-line-or-warp-cross-b1a301"
   }
  ]
 }

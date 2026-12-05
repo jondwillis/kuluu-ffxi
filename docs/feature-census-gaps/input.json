@@ -208,6 +208,96 @@
     "input: Items row press-drag released over open world: press behavior and carried icon"
    ],
    "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Autorun cancellation and the typed /autorun command have rows; the default keys R, Z, F and minus have none.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "input.key-assignment-autorun-toggle-walk-run-s-fb1cec"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Root-menu Ctrl/Alt rows cover Items, Magic, Abilities, Equipment and chat modes; these six Commands-list actions have no row.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "input.key-assignment-commands-list-attack-weap-830411"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: default button assignment of the 13 pad functions in play",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Stick, D-pad, dead-zone and vibration rows exist; button-to-function assignment has one different mapping row and no gap. Remapping lives in FFXiPadConfig.exe (scope exclusion) and hotplug is platform behaviour (scope exclusion).",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "input.gamepad-default-button-assignment-of-the-0aa03f"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: assignable keys beyond letters, digits, period and comma, and the storage scope of an assignment",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "input.key-assignment-assignable-keys-beyond-le-ab8100"
+  },
+  {
+   "family": "input",
+   "scenario": "Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Known fixed shortcuts (F1-F12, Ctrl/Alt letters, macro chords, reset chord) have rows; no static or observed enumeration of the full set exists.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "input.fixed-keyboard-shortcuts-outside-key-ass-e42370"
   }
  ]
 }

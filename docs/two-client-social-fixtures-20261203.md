@@ -42,6 +42,7 @@ Fallback if the map server crashes or the mob is not found: run the same lines i
 Not run: no client was launched. The first paired worker proves the lines and comments the result on `kuluu-next-ktv1`.
 
 Lot results (System Lv. 3): party both characters, then `!exec player:addTreasure(4096)` from one of them. `addTreasure` needs a party pool (`lua_base_entity.cpp`, `PTreasurePool != nullptr`). It was proven for solo only.
+Second actor tool (`kuluu-next-9ko5`): `python3 scripts/two_actor_pool.py pool|recipes|synth` prints the party and pool lines, a read-only recipe query and the crafter's `!additem` lines. It is untried on a live server; the first paired worker confirms the recipe and comments on `kuluu-next-9ko5`.
 Countdown: `!exec player:countdown(20)` pushes the countdown bar through `GP_SERV_COMMAND_BATTLEFIELD::addCountdown`. Whether it prints a chat line is unobserved.
 
 ## F2. Chat-line-windows reference build

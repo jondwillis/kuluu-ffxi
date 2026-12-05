@@ -2315,6 +2315,84 @@
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
    "state": "open: census branch scored by survey-67d9-p7 2026-12-05 (reference sets br00 to age -1 remaining 1 beyond far, br02 stays 0/0; Kuluu census ages grow without reset; Kuluu far poses unverified, second client lost to FFXI-3201). Visual window glow matched at 25-35 yalms (survey-0a90-w37). The 40-yalm visual edge stays unframed; beyond far alpha is 0 in both so only the edge band remains.",
    "bundle": "kuluu-next-sgqb"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
+   "owner_bead": "kuluu-next-f6s0.66",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference makes one actor play a named four-character scheduler routine aimed at a second actor (0x038, for example the fishing hits/hitl routines during a fight) and plays a cast or use animation by action type (0x03A). Event-driven scheduler links are scored separately. Packets: s2c 0x038, s2c 0x03A.",
+   "reachability": "0x038 during a fishing fight on LSB; 0x03A needs a trigger trace or a synthetic-provider recipe.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target"
+   ],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "world-render.server-triggered-scheduler-routines-s2c-d5b874"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server visibility list (s2c 0x077) hides zone actors outside the list and releases them when the list changes",
+   "owner_bead": "kuluu-next-f6s0.66",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference replaces the set of actors it may draw when 0x077 arrives; actors outside the list stay hidden. Implement Bead kuluu-next-fk50.66 is closed, but no row or gap scores the effect. Packets: s2c 0x077.",
+   "reachability": "Find the LSB trigger, or author a synthetic-provider recipe in a zone with several actors in view.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider"
+   },
+   "feature_id": "world-render.server-visibility-list-s2c-0x077-hides-z-98b97e"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
+   ],
+   "evidence": "docs/census/event-vm-opcodes.md",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "basis": "0xA2 is the wait twin of the 0xC7EF scheduler family and yields while that scheduler runs; Kuluu handles the load and end twins but not 0xA2. 0x60 sets a flag or spawns a zone resource by FourCC with sub-dependent widths (4, 6, 2; Kuluu uses 6). 0xAD starts an actor-to-actor motion action. Opcodes: 0xA2 0x60 0xAD.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target"
+   ],
+   "evidence": "docs/census/event-vm-opcodes.md",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b"
   }
  ]
 }

@@ -1783,9 +1783,8 @@
     "staging_w48": "Lot results: party both characters, then '!exec player:addTreasure(4096)' (needs a party pool; proven for solo only). Countdown: '!exec player:countdown(20)' (bar; chat line unobserved). Others' hits need the held mob (Bead kuluu-next-ktv1). Recipe: docs/two-client-social-fixtures-20261203.md F1."
    },
    "reason": "Open: unpaired.",
-   "needs": "kuluu-next-9ko5",
    "bundle": "kuluu-next-obdg.2",
-   "blocker_note": "lot results and others' synthesis need a second actor in the pool; no fixture Bead exists"
+   "blocker_note": "second-actor fixture tool scripts/two_actor_pool.py landed (kuluu-next-9ko5); untried live, first paired worker confirms recipe"
   },
   {
    "family": "config",
@@ -2095,6 +2094,78 @@
    "reachability": "reachable on xi-trial: see triage.staging",
    "bundle": "kuluu-next-obdg.2",
    "blocker_note": "party samples and status lines were not run on the held mob"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Gamma R, G and B sliders change the screen colour balance",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "No gap or effect row covers Gamma; the page row covers labels and choices only.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "config.config-gameplay-gamma-r-g-and-b-sliders-396448"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width change Window 2",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Window 2 Resize Time is scored in chat idle-shrink gaps; Window 1 numeric fields are matched; the other Window 2 fields have no row.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "config.config-windows-window-2-reactive-sizing-7f70bf"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors: colour editor and the Default reset",
+   "owner_bead": "kuluu-next-vxne.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Class-to-message mappings are scored in gap 'config: Config > Font Colors: remaining class-to-message mappings and third-party battle lines'; the editor and Default reset are not.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "config.config-font-colors-colour-editor-and-the-920351"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b"
   }
  ]
 }

@@ -394,6 +394,26 @@
     "fixture_group": "solo-town",
     "provider": "client-local"
    }
+  },
+  {
+   "family": "items",
+   "scenario": "Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "basis": "The reference opens the item info window for an item operand, or closes it for 0, and shares the window routine with 0xCC. Kuluu steps over 0x93. Opcodes: 0x93.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "content: Monstrosity: Odyssean Passage from the Feretory opens the zone list"
+   ],
+   "evidence": "docs/census/event-vm-opcodes.md",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "feature_id": "items.event-item-info-window-event-opcode-0x93-dd4fe6"
   }
  ]
 }

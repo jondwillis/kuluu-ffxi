@@ -270,6 +270,44 @@
     "map: Full Map: allied-party marker when the peer changes zone while the Map stays open"
    ],
    "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-ally-zone-change"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The full Map sends 0x112 and draws the reply as two points or up to ten '#NN' labels. No row or gap names server-provided markers. Low confidence on the reply contents. Packets: c2s 0x112.",
+   "reachability": "Open the full Map in a zone where the server provides markers; trace the reply.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "map.full-map-server-location-markers-request-0e5c8d"
+  },
+  {
+   "family": "map",
+   "scenario": "Event map marker edits (event opcodes 0xA8 open map and reset a marker, 0xB9 edit or rename a marker) change the map as in the reference",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "basis": "0xA8 sub 0 opens a map and resets a marker to the empty default; sub 1 resets without opening. 0xB9 edits or renames a marker. Kuluu steps over both. Opcodes: 0xA8 0xB9.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names"
+   ],
+   "evidence": "docs/census/event-vm-opcodes.md",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48"
   }
  ]
 }

@@ -43,10 +43,14 @@ The counts below use different units. A menu row, command spelling, action recor
 | [System messages](feature-census-system-messages.json) | 527 positions in two original resources | 26 families, 22 unclassified positions, and placeholder, debug and blank ranges. | 22 observed, 3 alias, 12 shared mechanism, 3 gap, 16 excluded |
 | [Battle feedback](feature-census-battle-messages.json) | 1,024 message positions | 27 families, 30 unclassified positions, and control-only, dummy, debug and diagnostic ranges. | 20 observed, 1 alias, 23 shared mechanism, 10 gap, 26 excluded |
 | [Native composition](feature-census-native-composition.json) | 61 registrations in eight audited builders, plus 6 outside-composition areas | Native-only controls, shared providers and optional enhancements have separate dispositions. | 37 observed, 6 alias, 9 shared mechanism, 6 gap, 9 excluded |
+| [Packet handlers](census/packet-handlers.json) | 168 S2C ids with a reference handler and 154 C2S ids the reference sends | Each handler or send site was read for its observable effect and joined to rows by feature. LSB names only nominate. | 213 observed, 8 alias, 27 shared mechanism, 27 gap, 47 excluded |
+| [Event VM opcodes](census/event-vm-opcodes.md) | 216 dispatched opcodes | Most opcodes are script mechanisms that event rows exercise. Opcodes with a visible effect that Kuluu skips link a filed gap. | 11 observed, 166 shared mechanism, 36 gap, 2 excluded, 1 unresolved |
+| [Settings and bindings](census/settings-and-bindings.md) | 112 Config fields, field groups and bindable actions | A row must exercise what the setting does. A row that only shows the field label does not count. | 81 observed, 7 alias, 3 shared mechanism, 16 gap, 5 excluded |
+| [Interaction pairs](census/interaction-pairs.md) | 8 top pairs, 4 covered pairs and 14 later desk candidates | The top pairs link filed gaps. The later candidates wait for a child Bead. | 3 observed, 2 alias, 7 gap, 1 excluded, 13 unresolved |
 
 The English startup path requests two archives containing 460 of the 499 October names. The language selector tables name only the Japanese, English, German and French archive pairs, so the other 39 names are other-locale or unselected legacy records. [Startup selection evidence](feature-census-layout-extension.json)
 
-The [discovery audit](feature-census-discovery-audit.json) gives each of the 1,157 candidates one disposition. No candidate remains unresolved. Candidates that need a live trial link an open census gap with an owner Bead.
+The [discovery audit](feature-census-discovery-audit.json) gives each of the 1,833 candidates one disposition. Fourteen remain unresolved: event opcode 0x9E and 13 later interaction pairs. Each names its owner Bead and research step. Candidates that need a live trial link an open census gap with an owner Bead.
 
 ## Geographic coverage
 
