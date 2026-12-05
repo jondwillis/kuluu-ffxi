@@ -1227,21 +1227,21 @@
   {
    "family": "chat",
    "scenario": "Own sent /t line reads \">>Name : text\" in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.1",
-   "evidence": "docs/chat-batch-retrial-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference prints '>>Trialjk : ref-tell-one' for its sent tell; Kuluu prints 'Trialjr>> kul-tell-one' (the received form) for its own sent tell.",
+   "evidence": "docs/chat-batch-retrial-20261205.json; docs/landed-checks-survey-131d-w56-20261205.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference prints '>>Trialjk : ref-tell-one' for its sent tell; Kuluu prints 'Trialjr>> kul-tell-one' (the received form) for its own sent tell. Re-trial 2026-12-05 (survey-131d-w56, Kuluu 8fa46a3a after 66dae04d, exe 7a33c352): Kuluu prints '>>Shadenative : selftell' for its own sent tell, as the reference form.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Party line colour in the full-screen log (bright cyan)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.1",
-   "evidence": "docs/chat-batch-retrial-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference party line about (89..101,255,255); Kuluu (127,166,255) pale blue.",
+   "evidence": "docs/chat-batch-retrial-20261205.json; docs/landed-checks-survey-131d-w56-20261205.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference party line about (89..101,255,255); Kuluu (127,166,255) pale blue. Re-trial 2026-12-05 (survey-131d-w56, Kuluu 8fa46a3a after 66dae04d, exe 7a33c352): Kuluu party line pixels (95,255,255), inside the reference range 89..101.",
    "identity": "november"
   }
  ]

@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "actor": "survey-131d-w56",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-1yjl.46", "kuluu-next-0v2r", "kuluu-next-0v2r.1", "kuluu-next-zdd.32.16", "kuluu-next-fljh"],
+ "identity": {
+  "kuluu_main": "8fa46a3a (includes 66dae04d, ddeebb31, 914db0e1)",
+  "kuluu_exe_sha256": "7a33c3522f4ab8217f459d4f9e1efae6358b02911baf88650257ac8e5361db98",
+  "profile": "run-client.py default minimal-ui, fps-cap 15, xi-trial, Shadenative (West Ronfaure), solo",
+  "reference_half": "stored: docs/chat-batch-retrial-20261205.json (pin 4cb22de1, game 30261102_0, baseline)"
+ },
+ "goldens_kuluu_only": {
+  "log-window-mode-menu": "match (F: menu logwindo)",
+  "log-window-fullscreen-menu": "match (Enter: menu fulllog)"
+ },
+ "chat_colours_full_log_window1_pixels": {
+  "assist_J_E_sender_echo": "(70,255,255); reference (64..76,255,255): matches. Lines 'Shadenative(J) : hello assist', '(E) : hello e'; Assist E and J tabs list only their lines",
+  "party_line": "(95,255,255); reference (89..101,255,255): matches",
+  "own_sent_tell": "'>>Shadenative : selftell' then received form 'Shadenative>> selftell'; reference sent form '>>Name : text': matches"
+ },
+ "scored_matched": [
+  "Own sent /t line reads \">>Name : text\" in the log",
+  "Party line colour in the full-screen log (bright cyan)"
+ ],
+ "still_open": {
+  "kuluu-next-1yjl.46": "received Assist line, delivery and Font Colors Assist rows not paired (solo launch)",
+  "kuluu-next-0v2r.1": "Linkshell pearl colours not checked (no LS equipped)",
+  "kuluu-next-zdd.32.16": "Chat Range panel and Unity dimming not checked",
+  "kuluu-next-fljh": "chat_filter.rs battle_row_bit unchanged since fce35a5d; rows 12,13,36-41 still differ by source"
+ },
+ "cleanup": "client PID 1054 SIGTERM, exited; leases and reservation released"
+}
