@@ -1,0 +1,32 @@
+{
+ "worker": "survey-131d-w50",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "server": "local lock server slot 0 on MacBookPro, released",
+  "reference": "build/reference-november, pin 4cb22de1 baseline, game 30261102_0, port 54450, Surveyref",
+  "kuluu": "target/debug/kuluu baseline menu profile, key-drive 54451, Surveynat",
+  "frames": "artifacts/w50/ q1..q5 (git-ignored)"
+ },
+ "gaps": [
+  {
+   "gap_scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+   "result": "paired-partial",
+   "scenario": "zone 37, both at (588,57.5), camera on marker; injections marker-gate-0x00e-std-2423-s2, -s0, sparkle-0x00e-2423-anim1, sparkle-0x00e-despawn, marker-gate-0x00e-std-2423-s0; shots 3 s and 6 s after each",
+   "reference": "s2: sparkle hidden. s0: back. anim1: unchanged. despawn: gone. s0 again (pop0): shown.",
+   "kuluu": "s2: sparkle stays visible. s0, anim1: visible. despawn: gone. respawn: shown.",
+   "verdict": "status 2 differs (needs-fix, kuluu-next-fk50.46.3, new row); animation byte 1, despawn and respawn match.",
+   "residual_branches": ["efon/efof flag source untraced", "30-yalm cut-off and one-game-hour timing unobserved"]
+  },
+  {
+   "gap_scenario": "Dynamis-Divergence: enter the shared area through the solo entrance",
+   "result": "skipped",
+   "reason": "not-yet-producible: entrance NPC and event ids unidentified; zones 230/234/239/243 [D] have no LSB scripts (docs/survey-485f-r2-provider-routes-20261201.json index 499)."
+  },
+  {
+   "gap_scenario": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
+   "result": "skipped",
+   "reason": "server-side reward predicate with no client counterpart; aliased to scored treasure-pool rows (index 500)."
+  }
+ ]
+}

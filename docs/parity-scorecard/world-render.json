@@ -2375,6 +2375,16 @@
   },
   {
    "family": "world-render",
+   "scenario": "Gathering sparkle 2423 hidden at status 2 and restored at status 0; animation byte 1; respawn after despawn (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json (survey-131d-w50; local lock server slot 0, MacBookPro; pin 4cb22de1 baseline, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the sparkle at status 2 and shows it at status 0; Kuluu keeps it visible at 3 s. Animation byte 1 leaves it unchanged and a respawn after despawn shows it again in both (match)."
+  },
+  {
+   "family": "world-render",
    "scenario": "La Theine cloud canopy UV scroll direction at a matched sky view (suny and clod, 30 fps)",
    "status": "matched",
    "bead": "kuluu-next-dwfc.8.6",
