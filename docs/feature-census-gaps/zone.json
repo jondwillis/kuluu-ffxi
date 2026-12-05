@@ -78,23 +78,24 @@
    "owner_bead": "kuluu-next-f6s0.72.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: warp with the main menu and one submenu open (menus close, arrival in world mode with the HUD; matched). Unpaired: the Item list and three-deep stack, and the return warp (need menu cursor readback); the zone line branch is residual gap kuluu-next-f6s0.72.4.1.",
+   "state": "scored 2026-12-05: warp with the Magic route (p12) matched; warp with the main menu, the Item list and the Use submenu, and the return warp (survey-67d9-p20) different, needs-fix kuluu-next-f6s0.72.4.3. The zone line branch is residual kuluu-next-f6s0.72.4.1 (bug .72.4.2).",
    "basis": "Existing rows cover a zone line with an event dialogue open and trade cancel on partner zoning, not an open menu stack.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.4 on one fixture.",
    "scorecard_rows": [
-    "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)"
+    "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+    "zone: Interaction pair: warp with the main menu open (menu closure and world input after arrival)",
+    "zone: Interaction pair: warp with the Item list and its Use submenu open (menu stack, focus and HUD after arrival)",
+    "zone: Interaction pair: return warp with the Item list open (menu closure and world input after arrival)"
    ],
    "related_rows": [
     "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
    ],
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "zone.interaction-pair-zone-line-or-warp-cross-b1a301",
-   "needs": "kuluu-next-k8se",
-   "blocker_note": "A three-deep menu stack needs the menu cursor readback harness."
+   "feature_id": "zone.interaction-pair-zone-line-or-warp-cross-b1a301"
   },
   {
    "family": "zone",

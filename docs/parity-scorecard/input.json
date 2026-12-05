@@ -488,6 +488,25 @@
    "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json case commands-check-key",
    "identity": "november",
    "reason": "Neither client printed a line or opened a window after Ctrl+C with the guard targeted. Check on a player or monster was not observed."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: letters, minus and square brackets are assignable; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter are ignored; Ctrl and Shift are stripped",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block key_assignment; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "Movement list row Move Camera Up, Keyboard Size Full, one press per key, row read by frame crop. Both: X, V, Q, minus, [ and ] assign; Space, Tab, Backspace, F1, F5, Numpad5, Numpad8, Home, Delete, PageUp and Enter leave the row unchanged; Ctrl+Q and Shift+Q assign Q; Alt+Q pressed on a row already holding Q clears it on both. Bindings persist across a Keyboard Size change (Full to Compact 2) on both, and Default plus Yes restores the defaults on both. Slash differs (own row)."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: slash key is not assignable",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.1",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block key_assignment; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "Reference leaves the row unchanged when slash is pressed on Move Camera Up; Kuluu assigns [/].",
+   "reason_class": "needs-fix"
   }
  ]
 }

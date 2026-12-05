@@ -278,12 +278,15 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not paired 2026-12-05 (survey-67d9-p18). The Config menu cursor remembers its page and row, so a scripted path into Key Assignment drifted on both clients; start from a verified menu_stack or reference_menu readback.",
+   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found.",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "input: Key Assignment: letters, minus and square brackets are assignable; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter are ignored; Ctrl and Shift are stripped",
+    "input: Key Assignment: slash key is not assignable"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/settings-and-bindings.md",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
@@ -296,7 +299,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not paired 2026-12-05 (survey-67d9-p18). The Config menu cursor remembers its page and row, so a scripted path into Key Assignment drifted on both clients; start from a verified menu_stack or reference_menu readback.",
+   "state": "open: not paired 2026-12-05 (survey-67d9-p20). Menu readback now works, but the sweep of fixed keys in the world was not run in this batch.",
    "basis": "Known fixed shortcuts (F1-F12, Ctrl/Alt letters, macro chords, reset chord) have rows; no static or observed enumeration of the full set exists.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [],
