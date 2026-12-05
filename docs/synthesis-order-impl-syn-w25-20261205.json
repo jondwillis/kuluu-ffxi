@@ -1,0 +1,97 @@
+{
+ "bead": "kuluu-next-zdd.23.5.10",
+ "actor": "impl-syn-w25",
+ "date": "2026-12-05",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, build/reference-november, control port 54325, --skip-agreement",
+  "kuluu": "build/impl-syn-w25/target/debug/kuluu sha256 10d6cc29cddfca7d52b854b0dbb0e11f47994bc33a6a23e54776ee05ca0b7101, main 5000ea95 (contains 4a56692e); working tree also held other sessions' uncommitted ffxi-event and kuluu-session edits at build time; cargo.py exit 2 'Sources changed during Cargo' though cargo reported Finished",
+  "server": "local slot 0 (baseline database, LSB image; no synthetic overlay), host MacBookPro.lan; pair account:sv5ref1114/sv5nat1114 leased, local-slot private logins xssv5ref1114/xssv5nat1114 (chars Surveyfivr charid 17, Surveyfivn charid 18)"
+ },
+ "fixture": "Local DB only: char_storage.inventory=80 for chars 17,18; char_skills leathercraft(53)=400; char_inventory rows slots 31-34 (4103,635,859,4509) and 41-49 (4103, 3x635, 3x859, 2129, 4509), one unit per stack so equal ids sit in different bag slots; GM !addkeyitem 2018 (Tanning). The slot database is deleted by local lock release, so no restore SQL was needed.",
+ "case1_ram_leather_recipe_41515": {
+  "placement": "skin(859, slot33), tea(635, slot32), water(4509, slot34)",
+  "reference": {
+   "c2s_0x096_hex": "9612c701420007101f037b025b039d110000000000000000000020212200000000000000",
+   "crystal": "4103 slot 31",
+   "ItemNo": [
+    635,
+    859,
+    4509
+   ],
+   "TableNo": [
+    32,
+    33,
+    34
+   ],
+   "chat": "mode 121 'You synthesized a square of ram leather.'"
+  },
+  "kuluu": {
+   "log": "c2s 0x096 synthesis request crystal=4103 crystal_index=31 materials=[(635, 32), (859, 33), (4509, 34)]",
+   "s2c_0x06F": "result 0 count 1 item 851",
+   "chat": "You synthesized a square of ram leather."
+  },
+  "result": "matched"
+ },
+ "case2_tie_recipe_41514": {
+  "recipe": "dark crystal + 3x635 + 3x859 + 2129 + 4509; key item 2018, leather skill 35",
+  "placement_slots_by_grid_position": [
+   46,
+   43,
+   47,
+   44,
+   48,
+   45,
+   42,
+   49
+  ],
+  "placement_ids": [
+   859,
+   635,
+   859,
+   635,
+   2129,
+   859,
+   635,
+   4509
+  ],
+  "reference": {
+   "c2s_0x096_hex": "961277030c00071029087b027b027b025b035b035b0351089d112a2b2c2f2e2d30310000",
+   "ItemNo": [
+    635,
+    635,
+    635,
+    859,
+    859,
+    859,
+    2129,
+    4509
+   ],
+   "TableNo": [
+    42,
+    43,
+    44,
+    47,
+    46,
+    45,
+    48,
+    49
+   ],
+   "chat": "You synthesized 3 squares of ram leather."
+  },
+  "kuluu": {
+   "log": "materials=[(635, 43), (635, 44), (635, 42), (859, 46), (859, 47), (859, 45), (2129, 48), (4509, 49)]",
+   "s2c_0x06F": "result 0 count 3 item 851 materials [635,635,635,859,859,859,2129,4509]"
+  },
+  "result": "ids ascending on both; equal-id order differs. Reference: 635 ascending by bag slot, 859 descending by bag slot, neither placement order. Kuluu: placement order. Server accepted both. One sample; reference rule unknown (not a plain stable sort, not slot-ascending)."
+ },
+ "frames": "artifacts/impl-syn-w25/ (git-ignored): ref c1-c8,d0-d5; kuluu k1-k11; taps ref-p1-tap.json, ref-p2-tap.json; kul-launch.log",
+ "harness_notes": [
+  "Kuluu material list cursor resets to the first row on each open; the reference keeps the cursor on the last placed row.",
+  "Kuluu crystal list order differs from the reference for the same bag (Fire, Wind, Fire, Dark vs Fire, Fire, Wind, Dark) on these two characters.",
+  "A synthesis result item takes the lowest free bag slot and adds a row to the Kuluu list, shifting later row indexes by one."
+ ],
+ "scorecard": {
+  "matched": "Synthesis request c2s 0x096 lists the materials in ascending item id whatever the grid order",
+  "new_row_different_needs-fix": "Synthesis request c2s 0x096 orders materials of equal item id (separate bag stacks) as the reference does"
+ }
+}

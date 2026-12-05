@@ -718,11 +718,20 @@
   {
    "family": "craft",
    "scenario": "Synthesis request c2s 0x096 lists the materials in ascending item id whatever the grid order",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.5.10",
+   "evidence": "docs/synthesis-order-impl-syn-w25-20261205.json; ref pin 4cb22de baseline (build/reference-november), game 30261102_0; Kuluu build/impl-syn-w25/target/debug/kuluu sha256 10d6cc29cddfca7d52b854b0dbb0e11f47994bc33a6a23e54776ee05ca0b7101 on main 5000ea95 (4a56692e included); local server slot 0 (baseline, LSB image, not synthetic overlay); pair sv5ref1114/sv5nat1114 via local-slot private accounts; impl-syn-w25 2026-12-05; earlier different observation docs/lock-bundle-4y3c-paired-observations-w98-20261203.json w6-synthesis-material-order",
+   "reason": "Ram Leather with grid skin/tea/water: both clients sent c2s 0x096 ItemNo 635, 859, 4509 (TableNo 32,33,34) and printed 'You synthesized a square of ram leather.' Recipe 41514 in mixed placement: both sent ids ascending and the server accepted (3 squares). Order of equal ids is scored on its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis request c2s 0x096 orders materials of equal item id (separate bag stacks) as the reference does",
    "status": "different",
    "bead": "kuluu-next-zdd.23.5.10",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w6-synthesis-material-order; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "evidence": "docs/synthesis-order-impl-syn-w25-20261205.json; ref pin 4cb22de baseline (build/reference-november), game 30261102_0; Kuluu build/impl-syn-w25/target/debug/kuluu sha256 10d6cc29cddfca7d52b854b0dbb0e11f47994bc33a6a23e54776ee05ca0b7101 on main 5000ea95 (4a56692e included); local server slot 0 (baseline, LSB image, not synthetic overlay); pair sv5ref1114/sv5nat1114 via local-slot private accounts; impl-syn-w25 2026-12-05",
    "reason_class": "needs-fix",
-   "reason": "Reference sends 635, 859, 4509 for every grid order; Kuluu sends grid order and the server refuses the recipe (result 3).",
+   "reason": "Recipe 41514 placed skin46,tea43,skin47,tea44,vat,skin45,tea42,water. Reference TableNo 42,43,44 (tea) then 47,46,45 (skin), not placement order and not one slot direction. Kuluu keeps placement order 43,44,42 then 46,47,45. Server accepts both. One sample; the reference sort rule is unknown.",
    "identity": "november"
   },
   {
