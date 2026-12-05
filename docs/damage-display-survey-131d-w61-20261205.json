@@ -1,0 +1,61 @@
+{
+ "beads": [
+  "kuluu-next-vxne.9.1",
+  "kuluu-next-vxne.38"
+ ],
+ "worker": "survey-131d-w61",
+ "date": "2026-12-05",
+ "frames": "build/survey-131d-w61/cap/{LOG,SCREEN,BOTH}_{melee*,cure*}/{ref,kul} (local, gitignored); popup and log sheets ref_popups.jpg, kul_popups.jpg, ref_rec2.jpg, kul_rec2.jpg, logs.jpg",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, run-reference.py --reference-profile baseline --reference-root build/reference-november, control port 54361; Damage Display read back through config.damage_display (0 Log, 1 Both, 2 Screen)",
+  "kuluu": "target/debug/kuluu sha256 f6e19fe22baaf4da9fcf8da25c12c9b4c898576a8ce183054ea2ec1eb807d5cf (mtime 2026-12-05 08:27), run-client.py minimal-ui 30 FPS, repository HEAD 8bbabe26 at launch",
+  "host": "MacBook, shared xi-trial server, West Ronfaure (100)",
+  "characters": "Surveyref char 9 (account svref1111, reference) and Surveynat char 10 (account svnat1111, Kuluu), both WHM99/WHM49, solo, 10 yalms apart; each fights its own unkillable, NO_MOVE Forest Hare (17187108 reference, 17187093 Kuluu) set with !exec setPos/setUnkillable/setMobMod, engaged with !exec updateEnmity and player:engage",
+  "capture": "screen locked, so no ScreenCaptureKit. Reference control screenshots about 6 fps, Kuluu key-drive burst about 8 fps; Kuluu agent chat_line, combat_popups events stamped on receipt. Popups judged from frames within 0 to 0.9 s of each popup event (melee) or 0.3 to 1.8 s after the recovers line (Cure)."
+ },
+ "method": "Mode set on both clients through Config > Misc. (menu, page key, Config, Misc., Left/Right, Enter), reference readback and Kuluu underline checked. Per mode: 30 s of melee both ways (monster on the player, player on monster, misses both ways), then disengage, set HP 400 and cast Cure on self, with chat lines and popups recorded. Agent chat_line events on Kuluu are pre-filter (they list every line); rendered log crops give what each client shows.",
+ "cases": {
+  "Log melee": {
+   "reference": "Log window lists hit, miss, critical and damage lines. In 12 monster-hit, monster-miss, own-hit and own-miss events over 4 frames each (0 to 0.9 s) there is no floating number or Miss! text; only hit sparks and blood effects show.",
+   "kuluu": "Lines listed, and floating numbers (18, 22, 29) drawn over the hare for own hits. combat_popups events exist for monster hits and misses on the player.",
+   "verdict": "lines matched; popups different, needs-fix vxne.38 (row already recorded)."
+  },
+  "Screen melee": {
+   "reference": "Popups drawn for own hits (27, 20, 18), own misses (Miss!), monster hits on the player (1, 2) and monster misses (Miss!). The rendered log gained no new line in 30 s: no hit, miss, critical, damage-taken lines for the player or for the other PC (four frames across the window byte-identical in text). Only older lines stay.",
+   "kuluu": "Popups drawn for own hits (23, 20, 17, 22). Log lists every hit, miss, critical, damage-taken line, including the other PC's lines.",
+   "verdict": "popups matched for own hits; log lines different, needs-fix vxne.9.1 (hit and miss lines of monster and other PC are new detail)."
+  },
+  "Both melee": {
+   "reference": "Log lines plus popups for own hits (18, 19, 27), own misses, monster hits (1, 2) and monster misses.",
+   "kuluu": "Log lines plus popups for own hits (31, 19, 23, 31). Popups for the monster hitting the player were not resolved: Kuluu's hare did not hit Surveynat in this window (all hits went to Surveyref).",
+   "verdict": "matched for own melee (existing row); monster-on-you popup not compared."
+  },
+  "Log Cure": {
+   "reference": "Cast and recovers lines in the log, no popup in 6 frames (0.3 to 1.8 s) after the recovers line.",
+   "kuluu": "Cast and recovers lines, no popup.",
+   "verdict": "matched (existing row)."
+  },
+  "Screen Cure": {
+   "reference": "Log keeps 'starts casting Cure on X' for the caster and the other PC, and the readies lines; 'casts Cure.', 'recovers 33 HP.' and hit and miss lines are hidden. A recovery popup was not resolved at 6 fps.",
+   "kuluu": "All lines listed: starts casting, casts Cure., recovers 33 HP. and hit lines. No recovery popup event.",
+   "verdict": "different, needs-fix vxne.9.1 (existing row); start-cast line kept on both (new matched row)."
+  },
+  "Both Cure": {
+   "reference": "Starts casting, casts Cure. and recovers 33 HP. lines for the caster and the other PC. A first cast was interrupted by a Whirl Claws hit and repeated. Popup not resolved at 6 fps (the +0.9 s frame shows only a monster hit number).",
+   "kuluu": "Same lines. No recovery popup event and no number in 6 frames.",
+   "verdict": "lines matched (existing row); popup comparison unresolved, Kuluu draws none per the p13 trial (existing needs-fix row)."
+  }
+ },
+ "wire": "Config > Misc. change sends no distinct packet (earlier survey-portal receipt); not re-run.",
+ "pair_drive": "build/survey-131d-w61/final.jsonl: note, compare and golden steps. compare and golden failed on the Kuluu side (no key-drive config query, kuluu-next-j48h); the reference golden docs/trial-goldens/damage-display-both-default.json records config.damage_display = 1.",
+ "not_run": [
+  "party member relations",
+  "weapon skills, ranged attacks, skill chains",
+  "recovery popup at 30 fps for Cure in Screen and Both",
+  "monster-on-you popup comparison on Kuluu in Both and Screen",
+  "Effects page matrix interaction (vxne.26)",
+  "mode persistence across relog (existing matched row)"
+ ],
+ "restore": "Both clients ended with /shutdown, PIDs 70011 and 70012 confirmed gone. Damage Display left at Both on both. chars 9 and 10 position and char_stats and char_skills restored from build/survey-131d-w61/before.sql; fresh dump equals before except chars playtime and logout timestamps. accounts_sessions rows empty.",
+ "leases": "pair svref1111/svnat1111, reference-port:54361, kuluu-keydrive-port:55861 released; host reservation released at hand-back."
+}

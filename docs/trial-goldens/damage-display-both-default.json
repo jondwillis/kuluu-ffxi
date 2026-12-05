@@ -1,0 +1,14 @@
+{
+ "name": "damage-display-both-default",
+ "specs": [
+  "config.damage_display"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796491850,
+ "ref": {
+  "config.damage_display": 1
+ },
+ "ref_missing": []
+}
