@@ -27799,6 +27799,250 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-f6s0.66",
       "trials": []
+    },
+    {
+      "id": "map-markers-0x072-type1-ten",
+      "census_gaps": [
+        "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x072",
+        "name": "UNKNOWN_072 (map location markers, type 1, ten entries)",
+        "size": 60,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Type (1 = markers)",
+            "value": 1
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "Label[0..9] (u8 each, drawn as #NN)",
+            "value": "0102030405060708090a"
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "Marker[0] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 13237793
+          },
+          {
+            "offset": 24,
+            "type": "u32",
+            "name": "Marker[1] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 4284612250
+          },
+          {
+            "offset": 28,
+            "type": "u32",
+            "name": "Marker[2] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 7995153
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Marker[3] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 4289855370
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "Marker[4] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 2621441
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Marker[5] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 122
+          },
+          {
+            "offset": 44,
+            "type": "u32",
+            "name": "Marker[6] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 4292346097
+          },
+          {
+            "offset": 48,
+            "type": "u32",
+            "name": "Marker[7] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 5243242
+          },
+          {
+            "offset": 52,
+            "type": "u32",
+            "name": "Marker[8] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 4287103456
+          },
+          {
+            "offset": 56,
+            "type": "u32",
+            "name": "Marker[9] State bits 0-1 | X bits 2-16 (i15) | Z bits 17-31 (i15)",
+            "value": 15728643
+          }
+        ]
+      },
+      "decoded": {
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "entries": [
+          {
+            "state": 1,
+            "x": -120,
+            "z": 100
+          },
+          {
+            "state": 2,
+            "x": -90,
+            "z": -80
+          },
+          {
+            "state": 1,
+            "x": -60,
+            "z": 60
+          },
+          {
+            "state": 2,
+            "x": -30,
+            "z": -40
+          },
+          {
+            "state": 1,
+            "x": 0,
+            "z": 20
+          },
+          {
+            "state": 2,
+            "x": 30,
+            "z": 0
+          },
+          {
+            "state": 1,
+            "x": 60,
+            "z": -20
+          },
+          {
+            "state": 2,
+            "x": 90,
+            "z": 40
+          },
+          {
+            "state": 0,
+            "x": 120,
+            "z": -60
+          },
+          {
+            "state": 3,
+            "x": 0,
+            "z": 120
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-67d9-w17 on 2026-12-05 for kuluu-next-rvly.35. Router f_100999a0 reads the type byte at packet offset 4 and hands the reply payload (packet offset 8) to a one-shot callback: type 0 to the callback stored at 0x1048904c, any other value 1 to the callback at 0x10489050; each store is cleared after one call, and a reply with no stored callback is dropped. Request senders f_10098080 (kind 0, registers both callbacks), f_100980c0 (kind 1, type 0 only) and f_10098100 (kind 2, type 1 only) send c2s 0x112 with the kind byte at offset 4. Type 1 callback 0x101fbdd0 clears ten entries (state 3), sets the has-markers flag, reads ten label bytes at payload +0..9 and ten u32 at payload +12 (packet offset 20): state = value & 3, x = signed 15 bits at bits 2-16, z = signed 15 bits at bits 17-31. Type 0 callback 0x101fbd00 reads three u32 at payload +0, +4, +8. The Map frame constructor f_101f9cd0 clears both has-data flags. Draw loop f_101fc130 runs entries 0-9; state 0 draws the marker without a label, other states draw the '#NN' label from the label byte; state 3 is the default of an unset entry. LSB names the packet UNKNOWN_072 and has no layout.",
+      "values_note": "Labels 1-10, states 1,2,1,2,1,2,1,2,0,3 so each state value is seen, x -120..120 and z -80..120. The map-to-screen scale of x and z is not measured; the values are arbitrary trial values, not retail values.",
+      "staging": {
+        "zone": 100,
+        "note": "West Ronfaure (zone 100): the reference sends one c2s 0x112 kind 0 on zone-in there (scored row), which registers both reply callbacks. Order: zone in, open the full Map, then !inject (the Map frame constructor clears marker data, so an inject before the Map opens may draw nothing; record both orders). The callback is one-shot: a second inject needs a new zone-in. Northern San d'Oria sends no 0x112 on zone-in, so no callback exists there and the packet is dropped.",
+        "gm_commands": [
+          "!zone 100",
+          "!inject synthetic/map-markers-0x072-type1-ten.bin"
+        ],
+        "db_rows": "None. The fixture needs no database change."
+      },
+      "cleanup": "None. Zone out and back in clears the marker data.",
+      "limits": "Draws only on the reference. Kuluu sends no 0x112 and does not handle 0x072, so the Kuluu leg records no marker. State semantics (sprite per state) and the x/z scale are read from instruction order only; trial reading decides them.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-rvly.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-f6s0.66",
+      "trials": []
+    },
+    {
+      "id": "map-markers-0x072-type0-two-points",
+      "census_gaps": [
+        "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x072",
+        "name": "UNKNOWN_072 (type 0, two packed records)",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Type (0 = two point records)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Record B: bits 0-6, 7-16, 17-30, 31 (stored second)",
+            "value": 104870409
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Record A: bits 0-6, 7-16, 17-30, 31 (stored first)",
+            "value": 2304808453
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Flags: bit 0, bits 1-3",
+            "value": 5
+          }
+        ]
+      },
+      "decoded": {
+        "record_a": {
+          "b0_6": 5,
+          "b7_16": 300,
+          "b17_30": 1200,
+          "b31": 1
+        },
+        "record_b": {
+          "b0_6": 9,
+          "b7_16": 100,
+          "b17_30": 800,
+          "b31": 0
+        },
+        "flags": {
+          "bit0": 1,
+          "bits1_3": 2
+        }
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-67d9-w17 on 2026-12-05 for kuluu-next-rvly.35. Router f_100999a0 reads the type byte at packet offset 4 and hands the reply payload (packet offset 8) to a one-shot callback: type 0 to the callback stored at 0x1048904c, any other value 1 to the callback at 0x10489050; each store is cleared after one call, and a reply with no stored callback is dropped. Request senders f_10098080 (kind 0, registers both callbacks), f_100980c0 (kind 1, type 0 only) and f_10098100 (kind 2, type 1 only) send c2s 0x112 with the kind byte at offset 4. Type 1 callback 0x101fbdd0 clears ten entries (state 3), sets the has-markers flag, reads ten label bytes at payload +0..9 and ten u32 at payload +12 (packet offset 20): state = value & 3, x = signed 15 bits at bits 2-16, z = signed 15 bits at bits 17-31. Type 0 callback 0x101fbd00 reads three u32 at payload +0, +4, +8. The Map frame constructor f_101f9cd0 clears both has-data flags. Draw loop f_101fc130 runs entries 0-9; state 0 draws the marker without a label, other states draw the '#NN' label from the label byte; state 3 is the default of an unset entry. LSB names the packet UNKNOWN_072 and has no layout.",
+      "values_note": "Arbitrary trial values. The census links type 0 to the Ballista scoreboard HUD (strings 'Base', 'x %d'); what the Map draws from it (the 'two points') is not read yet.",
+      "staging": {
+        "zone": 100,
+        "note": "Same as map-markers-0x072-type1-ten. Run it in the same visit: it uses the type 0 callback, which the type 1 inject does not consume.",
+        "gm_commands": [
+          "!zone 100",
+          "!inject synthetic/map-markers-0x072-type0-two-points.bin"
+        ],
+        "db_rows": "None."
+      },
+      "cleanup": "None. Zone out and back in.",
+      "limits": "Field meaning unmeasured. The Ballista HUD needs allegiance staging (see ballista-0x0e6-mode2-scoreboard); here only the Map draw is observed.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-rvly.35",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-f6s0.66",
+      "trials": []
     }
   ],
   "gaps": [

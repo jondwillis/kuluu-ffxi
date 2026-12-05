@@ -291,8 +291,7 @@
     "provider": "lsb"
    },
    "feature_id": "map.full-map-server-location-markers-request-0e5c8d",
-   "needs": "kuluu-next-rvly.35",
-   "blocker_note": "No 0x072 type 1 fixture and no known content answers c2s 0x112; request half is in docs/packet-handlers-runsheet-survey-131d-r20-20261205.md step S7"
+   "blocker_note": "Fixtures map-markers-0x072-type1-ten and map-markers-0x072-type0-two-points exist (kuluu-next-rvly.35). Live reference trial remains: zone in West Ronfaure (zone 100), open Map, !inject."
   },
   {
    "family": "map",

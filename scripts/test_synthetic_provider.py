@@ -92,6 +92,30 @@ class PacketEncoding(unittest.TestCase):
             provider.encode_packet({'opcode': '0x0DE', 'size': 8,
                                     'fields': [{'offset': 6, 'type': 'u32', 'name': 'x', 'value': 1}]})
 
+    def test_map_markers_0x072_type1_decodes_as_the_reference_callback_does(self):
+        registry = provider.load_registry()
+        data = provider.encode_packet(provider.fixture(registry, 'map-markers-0x072-type1-ten')['packet'])
+        # Router 0x100999a0 reads the type at 4; callback 0x101fbdd0 reads ten labels at 8 and ten u32 at 20.
+        self.assertEqual((len(data), data[0] | (data[1] & 1) << 8, data[1] >> 1, data[4]), (60, 0x072, 15, 1))
+        self.assertEqual(list(data[8:18]), list(range(1, 11)))
+        entries = []
+        for i in range(10):
+            word = int.from_bytes(data[20 + 4 * i:24 + 4 * i], 'little')
+            x = (word >> 2) & 0x7FFF
+            z = word >> 17
+            entries.append((word & 3, x - 0x8000 if x & 0x4000 else x, z - 0x8000 if z & 0x4000 else z))
+        self.assertEqual(entries[0], (1, -120, 100))
+        self.assertEqual(entries[8], (0, 120, -60))
+        self.assertEqual(sorted({e[0] for e in entries}), [0, 1, 2, 3])
+
+    def test_map_markers_0x072_type0_has_three_payload_words(self):
+        registry = provider.load_registry()
+        data = provider.encode_packet(provider.fixture(registry, 'map-markers-0x072-type0-two-points')['packet'])
+        self.assertEqual((len(data), data[4]), (20, 0))
+        record_a = int.from_bytes(data[12:16], 'little')
+        self.assertEqual((record_a & 0x7F, record_a >> 7 & 0x3FF, record_a >> 17 & 0x3FFF, record_a >> 31),
+                         (5, 300, 1200, 1))
+
     def test_campaign_0x071_areas_split_over_two_packets(self):
         registry = provider.load_registry()
         first = provider.encode_packet(provider.fixture(registry, 'camp-0x071-z00')['packet'])
