@@ -1250,6 +1250,38 @@
    "evidence": "docs/assist-muted-survey-131d-w78-20261205.json (survey-131d-w78; ref 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu; ephemeral local LSB slot 1)",
    "reason": "Both directions, with an unmuted control sender delivered each time. Muted reference sender: reference echoes (219, 221), Kuluu receiver gets no chat_line. Muted Kuluu sender: reference receiver gets no line, Kuluu emits no refusal chat_line. Kuluu's own sender echo was not observed (no chat_log query, log windows closed).",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log box hides when its last row decays (reactive ON, Minimum lines 0): about 5-6 s per row on both clients",
+   "status": "matched",
+   "bead": "kuluu-next-j48h",
+   "evidence": "docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json#observations.hide_after_decay (survey-67d9-p63; ref xi-on-anything baseline, game 30261102_0, xi-trial)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "A hidden chat log box stays hidden through 110 s idle with no new line on both clients",
+   "status": "matched",
+   "bead": "kuluu-next-j48h",
+   "evidence": "docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json#observations.stays_hidden (survey-67d9-p63; ref xi-on-anything baseline, game 30261102_0, xi-trial)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "A new accepted GM line re-shows the hidden chat log box within about 2 s on both clients",
+   "status": "matched",
+   "bead": "kuluu-next-j48h",
+   "evidence": "docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json#observations.reshow_on_gm_line (survey-67d9-p63; ref xi-on-anything baseline, game 30261102_0, xi-trial)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "A Say line re-shows the hidden chat log box and prints the sender line on both clients (typed Kuluu route; agent route prints no own echo)",
+   "status": "matched",
+   "bead": "kuluu-next-j48h",
+   "evidence": "docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json#observations.reshow_on_say (survey-67d9-p63; ref xi-on-anything baseline, game 30261102_0, xi-trial)",
+   "identity": "november"
   }
  ]
 }

@@ -910,8 +910,15 @@
    "owner_bead": "kuluu-next-j48h",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-05 from survey-67d9-p61 (kuluu-next-im9v): Kuluu hides the box after idle and re-shows on a GM line within 2.7 s; local Say without echo does not re-show. Reference idle-hide unobserved; needs a paired idle trial on a leased pair",
-   "basis": "bd kuluu-next-im9v notes; build/survey-67d9-p61 frames (uncommitted)"
+   "state": "scored 2026-12-05 survey-67d9-p63: paired on xi-trial at default Config > Windows (reactive ON, min 0, max 10 on both). Both hide the box after the last row decays (about 5-6 s per row), stay hidden to 110 s, and re-show on a new GM line (1.3-1.6 s) or Say. All matched. Evidence docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json",
+   "basis": "bd kuluu-next-im9v notes; build/survey-67d9-p61 frames (uncommitted)",
+   "scorecard_rows": [
+    "chat: Chat log box hides when its last row decays (reactive ON, Minimum lines 0): about 5-6 s per row on both clients",
+    "chat: A hidden chat log box stays hidden through 110 s idle with no new line on both clients",
+    "chat: A new accepted GM line re-shows the hidden chat log box within about 2 s on both clients",
+    "chat: A Say line re-shows the hidden chat log box and prints the sender line on both clients (typed Kuluu route; agent route prints no own echo)"
+   ],
+   "evidence": "docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json"
   }
  ]
 }
