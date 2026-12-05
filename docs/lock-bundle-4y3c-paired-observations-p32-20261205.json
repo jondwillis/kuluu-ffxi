@@ -1,0 +1,48 @@
+{
+ "bundle": "kuluu-next-4y3c",
+ "actor": "survey-67d9-p32",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "server": "local slot 1 (ports 57441,57440,57011,57012), ephemeral lock-server copy, checksum verified at acquire",
+  "pair": "jwref1102 Shadecheck (reference, xi-ref-audio root, baseline profile, --silent-audio, FFXI_SOUND_LOG=1) / jwnat1102 Shadenative (Kuluu, --sound, private HOME, audio.json bgm=false master 0.0, RUST_LOG info audio=info)",
+  "game": "30261102_0",
+  "reference_pin": "xi-ref-audio instrumented root, baseline",
+  "kuluu_commit": "9f9592df",
+  "clock": "!addtime 426 sent on the reference, then a zone hop on both clients (zone 230 then 48); server Vana'diel hour about 23 (night) during the run"
+ },
+ "members": [
+  {
+   "id": "A5-night member kuluu-next-f6s0.27.57",
+   "gaps": ["Besieged 0x05F night music slot switches the Al Zahbi track during the Vana'diel night period"],
+   "inputs": "zone 48 at night; GM lines (inject-command music-0x05f-night-142, music-0x05f-slot8-ignored, music-0x05f-day-142, --delay 8), one per client, 15 s apart, each timed packet delivered 8 s after its line",
+   "reference": "night-142 (slot 1): music142.bgw opened 12:57:51 UTC, replacing music178 (the earlier attempt on a disconnected client is excluded). slot8: no open. day-142 (slot 0, track 142) at night: no new open (142 already playing; the day slot is not the audible slot at night).",
+   "kuluu": "night-142: 0x05F MUSIC packet slot=1 track=142 at 12:57:45, audio transition (1,178) -> (1,142) at 12:57:46. slot8: packet logged, no transition. day-142: slot=0 packet updated the slot table, no transition.",
+   "verdict": "matched",
+   "reason_class": "none (matched)",
+   "reasoning": "The night slot switches the Al Zahbi track at night, slot 8 is ignored, and the day slot does not switch at night, in both clients. The delay from timed packet to switch is 2 s in both (reference open after the packet, Kuluu transition at once).",
+   "note": "Kuluu logs 'bgm 142 decode failed: invalid block size 0' after the transition (and for 178 at zone entry): the music is silent, tracked by kuluu-next-zm81.33."
+  },
+  {
+   "id": "audio decode",
+   "gaps": [],
+   "reference": "music142.bgw and music178.bgw open and stream",
+   "kuluu": "WARN audio: bgm 142 decode failed: invalid block size 0; bgm 178 decode failed: invalid block size 0",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Existing defect kuluu-next-zm81.33 covers it; the row is already scored there."
+  }
+ ],
+ "not_reached": [
+  {
+   "id": "E Einherjar chamber music, key item 8059, re-entry, battle condition text, cancel value, reservation expiry",
+   "gaps": ["Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing"],
+   "reason": "Stopped at the first setup failure. Staging worked (EINHERJAR_ENABLED true, WAR60, ToAU mission 1, item 5413 in inventory slot 14, both clients in zone 78 at the Entry Gate). scripts/reference_trade.py slot 0 opened the handover menu and left the reference stuck in menu 'handover' (Escape did not close it), and a second call with --slot 13 failed with 'Trade window did not open'. The Kuluu trade route (Tab, menu, Down x7, Enter, then pick the item) was not tried. The gap keeps needs kuluu-next-vw5n."
+  }
+ ],
+ "incidents": [
+  "First reference session dropped (login_status 0, server cleared session 12:42:56) with no client message; no GM line from the reference reached the server until relaunch. Reference stopped with reference_stop.py stop (forced exit), char_flags.disconnecting reset, relaunched after 60 s.",
+  "Kuluu first launch used a copied audio.json with bgm=true (bgm=true means muted in AudioMuteState), so no 'transition:' lines logged. Relaunched with bgm=false, master 0.0 after /shutdown and a 60 s wait.",
+  "A stale reference process (PID 78032, actor survey-67d9-p31, Surveyref, server ports 57441,57440,57011, 36+ min old) from an earlier slot-1 server was still running on this host; not touched."
+ ]
+}

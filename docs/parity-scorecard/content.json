@@ -2329,6 +2329,15 @@
    "reason_class": "needs-fix",
    "reason": "Paired presets 6-18 with full capture: scene text, camera-lock scenes and the Moogle close-up match, and neither client draws a creature, stage or effect. The reference holds status 4 for 30.7-32.0 s on every preset before any scene text; Kuluu starts in 1-3 s and ends in 8-12 s (presets 15 and 16 run 70-112 s). The reference hold ends 0.6-0.8 s after the s2c 0x00E for participants 17924232-17924238 arrive (+27.7 to +31.3 s, 0.4 s apart), so Kuluu must wait for participant presence (inferred from timing, opcode unread). Owner kuluu-next-f6s0.18.61.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged 0x05F night music slot: at night the night slot (1) switches the Al Zahbi track, slot 8 is ignored, the day slot does not switch",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-p32-20261205.json member A5-night",
+   "identity": "november",
+   "reason": "Slot selection at night agrees in both clients (reference by .bgw open log, Kuluu by 0x05F slot log and audio transition). Audible playback still differs by the Kuluu decode defect kuluu-next-zm81.33."
   }
  ]
 }
