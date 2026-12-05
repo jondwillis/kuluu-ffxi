@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "actor": "impl-vxne4-w15",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-vxne.4"],
+ "identity": {
+  "kuluu_exe_sha256": "1aa60e790d393fa749ce97195e44508239004f6586ad8d53fdb391199dfc9e98",
+  "kuluu_exe_note": "target/debug/kuluu built 2026-12-05 10:01, after 889198d5 (2026-12-01); copy run with run-client.py minimal-ui, fps-cap 15, hidden window, xi-trial, Surveythrn (account sv3nat1114)",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --skip-agreement, xi-trial, Surveythrr (account sv3ref1114), control port 54391, 1280x720",
+  "zone": "Southern San d'Oria, both solo, same spot"
+ },
+ "scorecard_row": "kuluu-next-vxne.4 scores one row: 'Config > Effects: source and target relation toggles suppress battle effects' (docs/parity-scorecard/config.json). It covers battle-effect suppression, not the list pages. The list-page rows (Chat Filters and Effects open with reference fields; Chat Filters Say..Yell list) are already matched. No row changed.",
+ "chat_filters_list": {
+  "top": "Same 14 rows in same order (Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes, Shout, Yell, Special actions started on/by you, Special action effects on/by you, Attacks by you). OFF/ON markers agree: Assist J, Assist E and Yell ON, rest OFF. Tell carries a trailing dot marker on both.",
+  "scrolled_mid": "Rows Special action effects on/by foes .. Attacks by NPCs agree in labels and order; all OFF.",
+  "bottom": "Last 14 rows agree: Special actions started on/by NPCs .. System Lv. 3 (Countdowns); all OFF. Kuluu scrollbar thumb sits at the bottom."
+ },
+ "effects_list": {
+  "top": "Same labels and order: All effects during battle, You->you/monster/party/non-party PC, Monster->4, Party->4, Non-party PC->you.",
+  "bottom": "Same: You->non-party PC .. Non-party PC->non-party PC, Screen shaking last. Total 19 rows on both.",
+  "state_difference": "The reference character shows All effects during battle ON and You->monster ON. The Kuluu character shows all rows OFF. Both are persisted character state, not layout. Not a list-page difference; the stored relation-toggle row already covers the effect behavior."
+ },
+ "other_observations": {
+  "category_list": "Both list Gameplay .. Advanced; Kuluu adds a Graphics row after Advanced (known Kuluu addition under the baseline menu; not part of this Bead).",
+  "paging": "Kuluu Commands page 2 via Right, reference via menu key; Config is row 7 of page 2 on both. Up from the first list row does not wrap on either client."
+ },
+ "golden": "Not recorded. pair_drive compare on config.effects_N and config.chat_filter_N fails with 'no reply to key-drive query config' (kuluu-next-j48h still open).",
+ "changes": "No config value changed. Both clients closed with /shutdown and exited; leases and reservation released."
+}
