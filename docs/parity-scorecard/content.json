@@ -1413,7 +1413,7 @@
    "scenario": "Al Zahbi siege announcement cutscenes 5, 8 and 11: message text and order",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.60",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "evidence": "docs/reive-odyssey-paired-observations-survey-131d-w46-20261205.json (rerun 2026-12-05: same difference; reference gauge clears on zone change); docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
    "identity": "november"
   },
   {

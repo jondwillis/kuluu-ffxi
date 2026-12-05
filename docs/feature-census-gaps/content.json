@@ -452,7 +452,7 @@
    "owner_bead": "kuluu-next-f6s0.27.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): text lines paired and matched; the momentum gauge differs (Kuluu draws none), tracked by kuluu-next-f6s0.27.62",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): text lines paired and matched; the momentum gauge differs (Kuluu draws none), tracked by kuluu-next-f6s0.27.62; survey-131d-w46 2026-12-05 rerun confirms the difference and the reference gauge clears on zone change",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: scorecard row content: Reive entry is excluded because colonization_reives.lua marks announcement, confrontation and lockout TODO; no Wildskeeper Reive.",
@@ -551,7 +551,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-4ce9-w55 2026-12-03 (96a7002e) Pilgrim Moogle menus and text paired; Amplifier use after purchase and line 7259 (zone 298 instance) unrun",
+   "state": "partial: survey-4ce9-w55 2026-12-03 (96a7002e) Pilgrim Moogle menus and text paired; Amplifier use after purchase and line 7259 (zone 298 instance) unrun; survey-131d-w46 2026-12-05 status 629 via !exec showed no icon in either client (setup failure, unpaired)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
