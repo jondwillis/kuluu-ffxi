@@ -2185,6 +2185,15 @@
    "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b",
    "needs": "kuluu-next-im9v",
    "blocker_note": "Kuluu chat log box absent from captures (w29,w34); filter rows read from screenshots"
+  },
+  {
+   "family": "config",
+   "scenario": "Main menu reopens on the last page and row used, including after a zone change",
+   "owner_bead": "kuluu-next-vxne",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-05 from survey-67d9-p56 side observation: Kuluu reopens on last page and row after zoning; reference note (survey-e1c4-zu) only says 'reopened on Missions', ambiguous between remembered row and fresh open",
+   "basis": "docs/config-list-memory-zone-change-survey-67d9-p56-20261205.json; docs/screen-edge-config-memory-reference-observations-20261202.json"
   }
  ]
 }
