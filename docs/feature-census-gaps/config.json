@@ -1779,7 +1779,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
-   "state": "open: Lot results paired (survey-67d9-p23 2026-12-05): row ON hides no lot or obtain line in either client. Unpaired: Lv. 3 Countdowns (player:countdown(20) drew no bar or line outside a battlefield; the reference /logout printed none) and others' synthesis/fishing results (second actor in synthesis)",
+   "state": "open: Lot results paired (p23). Countdowns (survey-131d-w85 2026-12-05): player:countdown(20) prints no chat line on either client, so Lv. 3 has nothing to hide (scored matched); the reference draws a timer box and Kuluu none (missing, ucg3.4); Kuluu /logout unobserved. Others' synthesis/fishing unpaired: no crafter line was produced (reference Synthesis refused at a full bag, then its Commands row stopped opening; Kuluu server answered 'cannot be synthesized'); retry after fresh logins with 5 free bag slots",
    "residual_of": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
    "triage": {
     "fixture_group": "two-client-social",
@@ -1790,10 +1790,14 @@
     "client_contract": "lot results word1 bit27, others' synthesis/fishing bit26; System Lv. 1-3 likely the 2-bit SysMesFilterLevel in word0 (inference).",
     "staging_w48": "Lot results: party both characters, then '!exec player:addTreasure(4096)' (needs a party pool; proven for solo only). Countdown: '!exec player:countdown(20)' (bar; chat line unobserved). Others' hits need the held mob (Bead kuluu-next-ktv1). Recipe: docs/two-client-social-fixtures-20261203.md F1."
    },
-   "reason": "Open: unpaired.",
+   "reason": "Open: synthesis half unpaired.",
    "bundle": "kuluu-next-obdg.2",
    "blocker_note": "Kuluu chat log box absent from captures (w29,w34); filter rows read from screenshots",
-   "needs": "kuluu-next-im9v"
+   "needs": "kuluu-next-im9v",
+   "scorecard_rows": [
+    "config: Chat Filters System Lv. 3: player:countdown(20) prints no chat line on either client",
+    "config: GM countdown (player:countdown(20)) draws a timer box at the upper left"
+   ]
   },
   {
    "family": "config",
@@ -2174,11 +2178,12 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-67d9-p19 2026-12-05 (docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): all eleven rows ON set the same chatfilters words on both clients (scored matched); line suppression unobserved, it needs ally and NPC action lines (an alliance or a held NPC fighter on a lock server) | Earlier: open: filed 2026-12-04",
+   "state": "partial: list rows paired (survey-131d-w85 2026-12-05, docs/chat-filters-survey-131d-w85-20261205.json): labels, order and OFF state of rows 24-29, 42-48 match on both clients (scored matched); wire words matched earlier (p19). Line suppression unobserved: it needs an alliance or an NPC fighter on a lock server (runsheet groups A and N); row 48 has no producible line on LSB",
    "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
-    "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data ON change the saved chat filter words identically"
+    "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data ON change the saved chat filter words identically",
+    "config: Config > Chat Filters: list rows 24-29 (allies), 42-45 (NPCs), Others' synthesis and fishing results, Lot results and Campaign-Related Data show the same labels and order"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",

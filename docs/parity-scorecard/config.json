@@ -2394,6 +2394,36 @@
    "reason": "Reference 0x3e 0, 12 and 25 and Kuluu Clipping 0, 12 and 25 keep the same submitted actor set (only a walking NPC enters or leaves). All actors lie within 41 yalms, so an actor distance cutoff is not exercised.",
    "evidence": "docs/config-model-draws-paired-observations-20261205-p60.json (survey-67d9-p60; reference root xi-ref-modeldraw 4b0789e baseline, Kuluu 7372551e, game 30261102_0, xi-trial; scripts/reference_model_draws.py and key-drive model_draws; scratch build/survey-67d9-p60/)",
    "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: list rows 24-29 (allies), 42-45 (NPCs), Others' synthesis and fishing results, Lot results and Campaign-Related Data show the same labels and order",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filters-survey-131d-w85-20261205.json (survey-131d-w85; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 1aa60e790d39, HEAD e8b3a174, saved profile; chars Surveyref 9 / Surveynat 10, Port San d'Oria, xi-trial)",
+   "reason_class": null,
+   "reason": "Cursor moved to rows 24, 30, 42 and 48 on both clients; every label, the order and the OFF state of these 20 rows agree. Line suppression by the allies and NPC rows is unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters System Lv. 3: player:countdown(20) prints no chat line on either client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filters-survey-131d-w85-20261205.json (survey-131d-w85; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 1aa60e790d39, HEAD e8b3a174, saved profile; chars Surveyref 9 / Surveynat 10, Port San d'Oria, xi-trial)",
+   "reason_class": null,
+   "reason": "Countdown sent once from each character with Lv. 3 OFF. The reference chat log and the Kuluu event collector hold no countdown line, so the Lv. 3 filter has no line to hide. The reference /logout also printed none; Kuluu /logout is unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "GM countdown (player:countdown(20)) draws a timer box at the upper left",
+   "status": "missing",
+   "bead": "kuluu-next-ucg3.4",
+   "evidence": "docs/chat-filters-survey-131d-w85-20261205.json (survey-131d-w85; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 1aa60e790d39, HEAD e8b3a174, saved profile; chars Surveyref 9 / Surveynat 10, Port San d'Oria, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a 0:15 to 0:00 box at the upper left for the server countdown outside a battlefield. Kuluu draws none (same gap as the battlefield time-limit box).",
+   "identity": "november"
   }
  ]
 }
