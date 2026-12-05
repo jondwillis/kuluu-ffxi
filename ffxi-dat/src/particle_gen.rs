@@ -3015,6 +3015,15 @@ pub struct SoundGeneratorDef {
     pub max_life_frames: f32,
 
     pub attach_type: AttachType,
+    // The rest of the attach word and the fit factors, read as for `ParticleGeneratorDef`. An
+    // attached sound sounds from the attach frame a particle with the same values uses.
+    pub attach_mode: u8,
+    pub attach_eid: u8,
+    pub attach_target_reference: u8,
+    pub attach_position_fit: u8,
+    pub attach_model_fit: u8,
+    pub position_fit_factor: f32,
+    pub model_fit_factor: f32,
 
     /// sec2 0x68 KeyFrameValueSetup ("ToD Volume") + section-3 ClockValueUpdater 0x43 — the
     /// keyframe track sampled at the full-day interpolation that multiplies the emitter's gain
@@ -3061,6 +3070,13 @@ impl SoundGeneratorDef {
             continuous: s.continuous,
             max_life_frames: s.max_life_frames,
             attach_type: s.attach_type,
+            attach_mode: s.attach_mode,
+            attach_eid: s.attach_eid,
+            attach_target_reference: s.attach_target_reference,
+            attach_position_fit: s.attach_position_fit,
+            attach_model_fit: s.attach_model_fit,
+            position_fit_factor: s.position_fit_factor,
+            model_fit_factor: s.model_fit_factor,
             tod_volume_track: s.tod_volume_track,
             path_ref: s.sound_path_ref,
         }
@@ -6087,6 +6103,52 @@ mod tests {
         let set = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
         assert_eq!((set.position_fit_factor, set.model_fit_factor), (0.25, 0.5));
         assert_eq!((set.attach_position_fit, set.attach_model_fit), (4, 1));
+    }
+
+    // A sound generator keeps the whole attach word, so it can sound from the attach frame a
+    // particle generator with the same word uses. ROM/13/35.DAT g0s0 is mode 1, reference 1.
+    #[test]
+    fn sound_generators_keep_the_attach_word_a_particle_generator_reads() {
+        let attach_word = u16::from(attach_mode::SOURCE) | (1 << ATTACH_EID_LOW_SHIFT) | 0x0800;
+        let body_linking = |kind| {
+            let mut body = build_attached(&setup_with_link(kind), 1, 0, attach_word, 0x0140);
+            body[POSITION_FIT_FACTOR_OFFSET..POSITION_FIT_FACTOR_OFFSET + 4]
+                .copy_from_slice(&0.25f32.to_le_bytes());
+            body
+        };
+        let sound = SoundGeneratorDef::parse(&body_linking(LinkedDataKind::AUDIO))
+            .unwrap()
+            .unwrap();
+        let mesh = ParticleGeneratorDef::parse(&body_linking(LinkedDataKind::STATIC_MESH))
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(sound.attach_type, AttachType::SourceActor);
+        assert_eq!((sound.attach_mode, sound.attach_eid), (attach_mode::SOURCE, 1));
+        assert_eq!(
+            (
+                sound.attach_type,
+                sound.attach_mode,
+                sound.attach_eid,
+                sound.attach_target_reference,
+                sound.attach_position_fit,
+                sound.attach_model_fit,
+                sound.position_fit_factor,
+                sound.model_fit_factor,
+            ),
+            (
+                mesh.attach_type,
+                mesh.attach_mode,
+                mesh.attach_eid,
+                mesh.attach_target_reference,
+                mesh.attach_position_fit,
+                mesh.attach_model_fit,
+                mesh.position_fit_factor,
+                mesh.model_fit_factor,
+            )
+        );
+        assert_eq!(sound.attach_target_reference, 2);
+        assert_eq!(sound.position_fit_factor, 0.25);
     }
 
     fn real_file(file_id: u32) -> Option<Vec<u8>> {
