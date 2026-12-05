@@ -157,7 +157,7 @@
    "owner_bead": "kuluu-next-f6s0.28.14",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: survey-4ce9-w55 2026-12-03 purchase paired; one-per-hour refusal needs overlay purchase state (kuluu-next-9mxi)",
+   "state": "scored 2026-12-05: survey-131d-w76 paired purchase, silent hourly refusal and line 12789 on both clients; retail refusal form unknown (overlay probe); item pane gap stays on kuluu-next-yxn4.71",
    "evidence": "Pinned resource identifies Shabi actor 17826177 and event 5300. A zero-parameter synthetic trial reached a final line in both clients, but local provider assigns that actor ID to Rewardox and packet/name source is unproven. No actor-bound purchase or hourly refusal is established. See kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -171,7 +171,9 @@
     "npc: Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
     "npc: Shabi offer menu: item-description pane beside the rows (synthetic provider)",
     "npc: Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')",
-    "npc: Shabi Orvail Box Key trade query, Purchase it and No thanks, purchase line and come-back-tomorrow line"
+    "npc: Shabi Orvail Box Key trade query, Purchase it and No thanks, purchase line and come-back-tomorrow line",
+    "npc: Shabi Orvail Box Key hourly refusal is silent on both clients (synthetic provider)",
+    "npc: Shabi Talk inside the hour shows only line 12789 on both clients (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi"
   },

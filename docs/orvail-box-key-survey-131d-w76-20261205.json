@@ -1,0 +1,55 @@
+{
+ "actor": "survey-131d-w76",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-hr5j",
+ "gap": "vendor: Orvail Box Key: purchase and one-per-hour refusal",
+ "owner_bead": "kuluu-next-f6s0.28.14",
+ "label": "synthetic provider overlay shabi-talk-5300 (not LSB-produced behaviour); refusal form is an overlay probe, retail form unknown",
+ "identities": "reference pin 4cb22de baseline, build/reference-november, game 30261102_0; Kuluu target/debug/kuluu sha256 1aa60e79 (repo HEAD 0ceb5b06 plus uncommitted ffxi-event and kuluu-session work of other sessions); local lock-server copy slot 1 on MacBookPro.lan, ports 57441,57440,57011,57012; reference char 9 Surveyref (control 54761, PID 56104), Kuluu char 10 Surveynat (key-drive 54762, PID 56105); both placed with shabi-talk-5300 at zone 256 (26 -0.15 -99); gil set to 30000 with !setgil",
+ "frames": "build/survey-131d-w76/shots/ (git-ignored): pair crops c_<name>.png, raw <name>_ref.png and <name>_kul.png; driver build/survey-131d-w76/t.py",
+ "targeting": "Reference: control target index 385 then Enter worked first try (kuluu-next-0unk did not recur for this NPC). Kuluu: agent action talk id 17826177 index 385.",
+ "setup": "setLocalVar synBuy 0, synH 1, synS 2 (p0=1 offer path)",
+ "scenarios": [
+  {
+   "id": "mode1-first-purchase",
+   "verdict": "matched",
+   "both": "Talk: 'Heheheh...', 'I got a bunch of really old keys...', menu 'What say you?' rows 'Orvail box key: 10000 gil.' and 'Never mind.'; row 1 gives 'An Orvail box key will run you 10000 gil.', 'What will you do?' Purchase it./No thanks. (default No thanks.); Purchase it prints 'Heheheh, pleasure doing business.' '(There really is one born every minute.)' 'If you want another Orvail box key, you'll have to come back tomorrow.' with the item name coloured green."
+  },
+  {
+   "id": "mode1-refusal-inside-hour",
+   "verdict": "matched",
+   "both": "Second Talk shows the full offer again (no gate at Talk). Purchase it ends silently on both clients: the last line stays the price line, no refusal text, no menu, no item line."
+  },
+  {
+   "id": "mode2-talk-inside-hour",
+   "verdict": "matched",
+   "both": "synH 2 Talk prints only 'They're real hard to come across, y'see?' (line 12789) then ends on Enter, in both clients."
+  },
+  {
+   "id": "mode3-staged-recent-purchase",
+   "verdict": "matched",
+   "both": "synBuy 0, synH 3, first Talk shows 'Heheheh...' and the offer; Purchase it ends silently as in mode 1, in both clients."
+  }
+ ],
+ "inventory_and_gil": "char_inventory after the success reply: gil stayed 30000 on both characters and no item 1065 row exists on either. The overlay neither debits gil nor awards the key (server decision is not modelled), so no item receipt or gil change exists to compare; both clients behave the same.",
+ "differences": [
+  {
+   "what": "Reference query menu shows an item header (icon, Rare/Ex tags, 'A box key made by the original leader of the Order of Orvail.'); Kuluu shows only a 'Shabi' title.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.71",
+   "note": "Existing row; seen again."
+  },
+  {
+   "what": "The offer line starts 'An Orvail box key' in both clients in this build.",
+   "reason_class": "none",
+   "note": "Existing row 'Shabi offer line: {ItemArticle} ...' recorded Kuluu 'an'; this build matched, so the row is re-scored matched."
+  },
+  {
+   "what": "Reference echoes the typed GM line in its chat log ('Surveyref : !exec ...'); Kuluu does not.",
+   "reason_class": "undecided",
+   "note": "Observation harness artifact of the typed chat route; not scored."
+  }
+ ],
+ "not_run": "Hour expiry (synBuy over 3600 s old returns the success reply) and the Never mind / No thanks branches were not run this hold. Retail refusal form remains unknown: the overlay probes show both candidate forms render identically on both clients, so the client half is matched whichever form retail uses.",
+ "cleanup": "Locals restored (synH, synBuy, synS, synU 0). Kuluu /shutdown and reference_stop.py stop --pid 56104 exited cleanly; PIDs 56104, 56105 confirmed gone. reference-port:54761 and local-server:1 released (local 1 lock release, database removed); host reservation released."
+}

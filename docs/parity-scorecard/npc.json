@@ -2121,12 +2121,11 @@
   {
    "family": "npc",
    "scenario": "Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.46",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey) ; docs/orvail-box-key-survey-131d-w76-20261205.json (survey-131d-w76; synthetic provider overlay slot 1, reference pin 4cb22de baseline, Kuluu target/debug/kuluu sha256 1aa60e79)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference capitalises the article at line start; Kuluu prints 'an Orvail box key'."
+   "reason": "Both clients print 'An Orvail box key will run you 10000 gil.' (survey-131d-w76, this Kuluu build)."
   },
   {
    "family": "npc",
@@ -3025,6 +3024,26 @@
    "evidence": "docs/ancestry-moogle-paired-observations-survey-131d-w47-20261205.json (survey-131d-w47, local synthetic server, pin 4cb22de baseline, game 30261102_0)",
    "reason_class": null,
    "reason": "Both clients print the client-side refusal line after 'Let's get down to business, kupo.' (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key hourly refusal is silent on both clients (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/orvail-box-key-survey-131d-w76-20261205.json (survey-131d-w76; synthetic provider overlay slot 1, reference pin 4cb22de baseline, Kuluu target/debug/kuluu sha256 1aa60e79)",
+   "reason_class": null,
+   "reason": "Purchase it inside the hour (synH 1 second purchase, synH 3 staged purchase) ends with no line on both clients. Overlay probe; retail form unknown.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Talk inside the hour shows only line 12789 on both clients (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/orvail-box-key-survey-131d-w76-20261205.json (survey-131d-w76; synthetic provider overlay slot 1, reference pin 4cb22de baseline, Kuluu target/debug/kuluu sha256 1aa60e79)",
+   "reason_class": null,
+   "reason": "synH 2 Talk prints \"They're real hard to come across, y'see?\" only, on both clients. Overlay probe; retail form unknown.",
    "identity": "november"
   }
  ]
