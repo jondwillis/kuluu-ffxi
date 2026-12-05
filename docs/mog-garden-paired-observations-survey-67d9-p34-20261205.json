@@ -1,0 +1,99 @@
+{
+ "identity": {
+  "date": "2026-12-05",
+  "worker": "survey-67d9-p34",
+  "bead": "kuluu-next-f6s0.24.8.2",
+  "host": "JonathaMini8044.lan",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 1 (ports 57441/57440/57011/57012), acquired and released by survey-67d9-p34; database reset on release",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline, game 30261102_0, control port 54341, character Shadecheck",
+  "kuluu": "target/debug/kuluu from main 1875772e, sha256 b7f0114a, key-drive 54342, character Shadenative",
+  "evidence_dir": "build/survey-67d9-p34/cap (git-ignored): paired captures; reference text read from control chat_log, Kuluu text read from screenshots"
+ },
+ "host_load_before_branch": {
+  "flotsam_first_try": "16.7 (three map servers at 100 percent): reference event answered only after about 5 minutes; stopped and retried",
+  "flotsam_retry": "7.4 then 5.3 to 6.9",
+  "flotsam_Leave_it_be": "7.6",
+  "flotsam_collect": "5.95",
+  "flotsam_revisit": "5.3",
+  "flotsam_Posthaste": "6.9 reference, 5.6 Kuluu",
+  "synHide_repeat": "6.2 reference, 6.0 Kuluu",
+  "Chacharoon_C1": "5.8, 5.2",
+  "Chacharoon_C2_C3_C6": "5.8, 6.2, 5.7"
+ },
+ "method_note": "Reference: !pos rezone, 17 s wait, resend synS/synU, control target <index> twice, Enter; event text arrives within 10 to 40 s. A target retake without a rezone fails (the Enter then opens a menu), so each reference collection followed a !pos and a resend of the selectors. Kuluu: agent action talk with target_id and target_index (no /targetnpc), Enter through pages, text read from screenshots. Reveal line sent before each collection because the end handler hides the flotsam for both clients.",
+ "scenarios": [
+  {
+   "id": "F2-flotsam-leave-it-be",
+   "result": "match",
+   "detail": "synS 1, synU 3. Both: 'Something has washed ashore.', query What will you do? with cursor on Pick it up.; down and Enter on Leave it be. closes the menu with no Obtained line, no Dispose query and no item delta. The flotsam sparkle stays drawn on both."
+  },
+  {
+   "id": "F3-flotsam-collect",
+   "result": "match",
+   "detail": "synU 2 (update reply p0 zero). Both: Pick it up. ends the event, 'Obtained: Giant donko.' and one more item 4306 in char_inventory (sql); the sparkle disappears (actor hidden). Kuluu completed in under 15 s, with no 'Cutscene error: event 1065 ... stalled' line. The earlier stall is not reproduced and is ruled out as a load effect.",
+   "kuluu_stall": "not reproduced at load 5 to 7; kuluu-next-f6s0.24.8.2 acceptance met (ruled out as host load)"
+  },
+  {
+   "id": "F4-flotsam-revisit",
+   "result": "match",
+   "detail": "While the actor is hidden, reference target 54 plus Enter and Kuluu action talk open no event (status 0, no menu, no chat line). After the reveal line both collect again and print a second 'Obtained: Giant donko.' with a second item row. Reference entity 17924150 stays in the entity list while hidden; Kuluu drops it (known note from w80), the visible result matches."
+  },
+  {
+   "id": "F5-flotsam-posthaste",
+   "result": "match",
+   "detail": "synU 3. Both: Pick it up. opens 'Dispose of the spicy cracker?' Posthaste./Wait. I need that still. with the cursor on Wait.; up moves it to Posthaste.; Enter closes the menu with no Obtained line and no item delta (sql unchanged), and the sparkle disappears. Neither side shows a '7414 You dispose' chat line in chat_log or in the Kuluu frame."
+  },
+  {
+   "id": "F6-flotsam-synHide-repeat",
+   "result": "match",
+   "detail": "synHide 1, synU 2, two collections in a row. Reference: two 'Obtained: Giant donko.' lines and two more item rows (the first reference try after an event needed a !pos rezone). Kuluu: two Obtained lines, two more rows, sparkle stays drawn. The reference sparkle blinks, so it is absent from some frames; entity 17924150 stays listed."
+  },
+  {
+   "id": "C1-chacharoon-synU1",
+   "result": "match",
+   "detail": "synS 5, synU 1 (reply all zero). Both: menu row nine Discuss a cheering effect. prints 'Chacharoon : Ohhhhhh best cheering here! I make great happy noises!', Enter prints 'Let me show good thing to you!' and opens the query 'Select your cheering pleasure.' with rows No changes., Rank 1 monsters. to Rank 7 monsters. and No more cheering. The reply does not change text, rows or cursor against synU 0 (w27)."
+  },
+  {
+   "id": "C2-chacharoon-synU2",
+   "result": "match",
+   "detail": "synU 2 (reply p1 1). Both show the same cheer lines and the same rank query as C1; the key-item form of the cheer line does not appear."
+  },
+  {
+   "id": "C3-chacharoon-synU3",
+   "result": "match",
+   "detail": "synU 3 (reply p2 1). Both show the same cheer lines and rank query as C1."
+  },
+  {
+   "id": "C4-chacharoon-rank-1",
+   "result": "match",
+   "detail": "At the rank query, Rank 1 monsters. opens 'Pick your poison.' with the single row 'Nothing for now.' on both; Enter returns to the rank query 'Select your cheering pleasure.' with No changes. selected. Rank 2 to 7 were not opened (same single-row key-item list expected, no stars)."
+  },
+  {
+   "id": "C5-chacharoon-stop",
+   "result": "match",
+   "detail": "At the rank query, eight downs reach No more cheering. (rows Rank 6, Rank 7, No more cheering. on screen) on both. Enter opens 'Stop receiving Chacharoon's boons?' Yes. I've had enough./No. Continue on. with the cursor on No. Yes prints 'Chacharoon : Hm? You haaad enough of Chacharoon's cheer? No problem!' then 'The effect of Chacharoon's cheer stops.' and returns to the rank query on both (synU 3 run: reference chat_log and Kuluu frame)."
+  },
+  {
+   "id": "C6-chacharoon-free-reply-probe",
+   "result": "match (probe 1 only)",
+   "detail": "synU 99 with synU0 50. Both show the same cheer lines and rank query as C1: no replace, cost or insufficient line. Probes 2 to 5 not run: the host reservation had 20 minutes left. The star balance and cost slot is not named, so the rest stay unpaired (not producible)."
+  }
+ ],
+ "not_run": [
+  {"id": "N1-net-trade-refusal", "cause": "Skipped by instruction: the reference main menu shows no Trade row for the net (p30 finding)."},
+  {"id": "C6 probes 2 to 5", "cause": "reservation time; star balance and cost slot not named in the registry (not producible)"},
+  {"id": "C4 ranks 2 to 7", "cause": "same list shape expected; no star state to produce a list row"}
+ ],
+ "not_producible": [
+  "retail once-a-day limit and day reset of net and flotsam",
+  "shining-star balance and cost",
+  "creature growth"
+ ],
+ "cleanup": {
+  "reference": "/shutdown, process exited",
+  "kuluu": "/shutdown, process exited",
+  "server": "local 1 lock release done (database reset; added items removed)",
+  "leases": "lease.py release --all; host_capacity.py release --actor survey-67d9-p34 done"
+ }
+}
