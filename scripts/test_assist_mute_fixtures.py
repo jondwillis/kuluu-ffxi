@@ -20,6 +20,27 @@ NOTICES = {'assist-mute-notice-311-0x009': 311, 'assist-mute-notice-313-0x009': 
            'assist-reply-316-0x009': 316}
 
 
+class MuteList(unittest.TestCase):
+    def test_list_statement_reads_the_search_server_fields(self):
+        (statement,) = sql.list_sql()
+        self.assertIn('accounts_sessions', statement)
+        self.assertIn('muted=1', statement)
+        self.assertTrue(statement.startswith('SELECT'))
+
+    def test_list_needs_no_char_id(self):
+        self.assertEqual(sql.main(['list']), None)
+
+    def test_stage_still_needs_a_char_id(self):
+        with self.assertRaises(SystemExit):
+            sql.main(['stage'])
+
+    def test_search_server_source_honours_the_bit(self):
+        source = ROOT / 'build/lsb-server/src/search/data_loader.cpp'
+        if not source.exists():
+            self.skipTest('no LSB checkout')
+        self.assertIn('player.flags1 |= 0x20000000', source.read_text())
+
+
 class MasteryRank(unittest.TestCase):
     def setUp(self):
         self.registry = provider.load_registry()

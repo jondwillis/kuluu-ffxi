@@ -162,6 +162,8 @@ No map-server packet fills the Mute List. The list is a search-server (TCP) play
 
 A synthetic map-packet injection cannot fill this list. A fixture needs a search-server answer whose entries carry FLAGS2 bit 29, or a server whose search honours that flag.
 
+LSB answer (`kuluu-next-mlai`, source `build/lsb-server/src/search/data_loader.cpp` at the pinned revision): the search server honours tag 0x16. The request parser stores the 32-bit value as the flag filter. A session with `char_flags.muted = 1` gets FLAGS2 bit 29. The filter keeps entries that share any other set bit. Only online characters (`accounts_sessions`) are listed. No search provider is needed. Recipe: `python3 scripts/assist_mute_sql.py stage --char-id N`, log in, open the list; `list` prints the matching read-only SELECT; `restore` clears it.
+
 ### F7. Server reply messages and warnings
 
 The client has no local Assist warnings except menu enables. The server sends all warnings. Text is in the system table `ROM/27/76.DAT`. `<n>` is a name substitution. Log mode is the `0x1F` byte.

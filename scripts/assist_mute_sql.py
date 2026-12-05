@@ -47,11 +47,27 @@ def save_sql(char_id):
     ]
 
 
+def list_sql():
+    """Read-only statement that mirrors what the LSB search server returns for the Mute List request.
+
+    The search server (src/search/data_loader.cpp) reads `accounts_sessions` joined with `char_flags`. It sets
+    FLAGS2 bit 29 (0x20000000) for `muted = 1`. The Mute List request filters on that bit. Only online
+    characters appear, so stage the SQL, log the character in, then open the list.
+    """
+    return ["SELECT charid,charname FROM accounts_sessions LEFT JOIN chars USING (charid) "
+            "LEFT JOIN char_flags USING (charid) WHERE charname IS NOT NULL AND muted=1 ORDER BY charname;"]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('action', choices=('save', 'stage', 'restore'))
-    parser.add_argument('--char-id', type=int, required=True, help='charid of the leased character that is muted')
+    parser.add_argument('action', choices=('save', 'stage', 'restore', 'list'))
+    parser.add_argument('--char-id', type=int, help='charid of the leased character that is muted')
     args = parser.parse_args(argv)
+    if args.action == 'list':
+        print('\n'.join(list_sql()))
+        return
+    if args.char_id is None:
+        parser.error('--char-id is required for save, stage and restore')
     try:
         lines = {'save': save_sql, 'stage': stage_sql, 'restore': restore_sql}[args.action](args.char_id)
     except ValueError as error:
