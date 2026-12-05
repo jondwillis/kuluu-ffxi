@@ -198,6 +198,16 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G4 warp; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
    "identity": "november",
    "reason": "Both menus close within about 2 s of !zone 230 and both arrive in Southern San d'Oria in world input mode with the HUD back."
+  },
+  {
+   "family": "zone",
+   "scenario": "Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.4.2",
+   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json G4_1; xi-trial shared server, pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 498e2567 exe sha256 8113fa8c, survey-67d9-p17 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Southern San d'Oria east gate: both keep walking with the menu open and the line fires into East Ronfaure. The reference closes the menu at the zone request and arrives with it closed (2 of 2). Kuluu keeps input_mode menu through the zone change and on arrival.",
+   "reason_class": "needs-fix"
   }
  ]
 }

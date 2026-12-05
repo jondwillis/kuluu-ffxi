@@ -1943,6 +1943,16 @@
    "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json block G7 invite pending; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo c5ac4b38 exe built 21:13 (sha256 prefix recorded in the evidence file), local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p16 2026-12-05; loaded host, timings indicative",
    "identity": "november",
    "reason": "The partner invites the player with /pcmd add. Neither client shows an invite window (the reference prints 'X invites you to join a party.' as a line). !hp 0 gives the normal K.O. window with Back to Home Point in both, and the raise prompt follows. The Kuluu invite line was not read back."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: second /ma during Casting Time (refusal line, cast continues)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.11",
+   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json G2 T5; xi-trial shared server, pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 498e2567 exe sha256 8113fa8c, survey-67d9-p17 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Reference ignores a second /ma sent 0.4 to 1.8 s into the gauge with no line (7 of 7) and prints 'Unable to cast spells at this time.' only when sent 2.4 s or later, after the gauge (3 of 3). Kuluu prints that line in 6 of 6 runs, 2 of 2 inside the gauge. The cast completes in both.",
+   "reason_class": "needs-fix"
   }
  ]
 }

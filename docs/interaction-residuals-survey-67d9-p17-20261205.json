@@ -1,0 +1,79 @@
+{
+ "title": "Interaction residuals G2 T5/recast, G5 chat-first and cutscene stage, G4.1 zone line with menu (paired)",
+ "actor": "survey-67d9-p17",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour) where GM commands staged state (!changejob, !setplayerlevel, !addspell, !pos, !zone, !cs, setPos, setMP)",
+ "identity": {
+  "host": "JonathaMini8044.lan, loaded host, every timing indicative",
+  "server": "shared xi-trial (shared-server work on the leased pair only; no world change)",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1 baseline, 1280x720, ports control 54351",
+  "kuluu": "repo 498e2567, target/debug/kuluu sha256 8113fa8c3d64c215, minimal-ui profile with seeded Standard keybinds, --menu-profile baseline, key-drive 54352, agent /tmp/p17ag.sock",
+  "pair": "sv4ref1114 (Surveyfour, charid 15) / sv4nat1114 (Surveyfoun, charid 16)",
+  "fixture": "WHM 99, spells 1,2,3,4,28 added; start pose !pos 147 -49.7 116 100",
+  "restore": "both characters returned to North Gustaberg with !pos 180 1.9 255 106 (their start zone); job/level/spells left as set (disposable trial chars). Chars-before not dumped (first state showed zone 106, 180/255/1.9).",
+  "scratch": "build/survey-67d9-p17/ (not in git)"
+ },
+ "G2": {
+  "bead": "kuluu-next-f6s0.72.2",
+  "gap": "combat: Interaction pair: turning in place or using a command during Casting Time (interrupt line, gauge teardown and recast)",
+  "T5_second_ma": {
+   "reference": "Cure IV via control chat_send then /ma \"Cure III\" <me> via chat_send. Delay after the 'starts casting' line: 0.4 s (2 runs), 1.0 s (2), 1.8 s (2): no line at all, cast completes, no second cast, 6 of 6. Delay 2.4, 3.0, 4.0 s (gauge over, result pending, 3 runs): 'Unable to cast spells at this time.' (mode 122) before 'casts Cure IV.', 3 of 3. 0.05 s: no line, 1 run. Total 6+1 quiet, 3 refusals: the earlier 3-run quiet and 1-run manual line are explained by the send delay.",
+   "kuluu": "Key-drive typed lines (typing takes about 1.2 s, so the line lands 1.6 s or later): 'Unable to cast spells at this time.' in 6 of 6; 2 of 2 inside the gauge at 1.83 and 1.95 s after 'starts casting' (gauge 2.5 s); later ones land after the cast. Cast completes in all.",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.72.11",
+   "note": "Agent socket slash lines do not run as commands (no events), so Kuluu could not be sent faster than the typed route. An unquoted typed reference line '/ma cure iii' gives 'A command error occurred.' (typing cannot produce quotes or <me>), so the key route is not an equal probe."
+  },
+  "recast_delay": {
+   "reference": "After 'casts Cure IV' the retry every 1.2 s gave 'Unable to cast spells at this time.' at 0.0, 1.2, 2.4 s and a new 'starts casting' at 3.6 s (the 'casts' line came 7.7 s after the send on this loaded host, so the anchor lags).",
+   "kuluu": "After 'casts Cure IV' (2.96 s after the send) retries every 2.2 s (typing latency): refusals at 0.0, 2.2, 4.5, 6.8 s, accepted at 9.0 s.",
+   "verdict": "unverified",
+   "detail": "The anchors differ and the Kuluu step is 2.2 s, so a 3.6 s versus 6.8-9.0 s gap cannot be called. Needs a timer-based anchor (recast timer in state). Kept in the parent state."
+  }
+ },
+ "G5": {
+  "bead": "kuluu-next-f6s0.72.5",
+  "gap": "chat: Interaction pair: chat entry, sent line, log scroll and menu keys during a playable event (inputs consumed and cancel binding)",
+  "event": "zone 80 (Southern San d'Oria [S]) !cs 155, the Lilisette and Mayakov scene: a cutscene stage with no dialogue page (reference menu empty), then dialogue pages (reference menu rem4li2, Kuluu input_mode dialog). Zone 126 !cs 1 does nothing without its trigger, so it was dropped.",
+  "motion_stage": {
+   "reference": "At 2.0 s '/', at 3.2 s typed 'hello', 4.0 Enter, 5.2 PageUp, 6.4 PageDown, 7.2 menu key, 8.3 Escape, all in the stage before the first page: chat_input stays empty, menu stays empty, no 'hello' line, the event is not cancelled; the first page opens at 10.8 s (control without inputs: 10.0 s).",
+   "kuluu": "Same schedule: input_mode stays world, no chat line, no menu, event not cancelled, first page (input_mode dialog) at 14.1 s. Kuluu draws a black page for the whole event (known dwfc.5.1).",
+   "verdict": "matched",
+   "detail": "Inputs consumed identically. The page onset differs by about 3 s on a loaded host and is not scored."
+  },
+  "chat_line_first": {
+   "reference": "Chat line opened with typed '/hello' (menu inline, chat_input '/hello'), then !cs 155 through chat_send: the line stays open through the event start; Enter at 6.1 s closes it (menu inline to empty) and the first page opens at 6.6 s; Escape and the menu key afterwards change nothing; event completes.",
+   "kuluu": "Same premise (input_mode chat): !cs 155 through the agent: the line stays open, Enter at 6.2 s closes it (world), the first page opens at 10.6 s; Escape and menu key change nothing.",
+   "verdict": "matched",
+   "detail": "One run per side."
+  },
+  "setup_notes": [
+   "After one !cs 155 and its enter-pressed end, Kuluu's next !cs 155 did nothing until a zone change (!zone 230 then !zone 80); the reference could repeat at once. Not scored (observed once; possible stale event state in Kuluu after the dialogue ends, re-observe).",
+   "A reference event has several page groups: a first Enter-to-menu-empty is not the end; wait for 12 s of a steady empty menu."
+  ],
+  "unpaired": "event with a menu choice (no id known in zones reached)."
+ },
+ "G4_1": {
+  "bead": "kuluu-next-f6s0.72.4.2",
+  "gap": "zone: Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+  "line": "Southern San d'Oria (230) east gate to East Ronfaure (101); the West to East Ronfaure arch was not used (open Kuluu stall bug). !exec player:setPos(109.5,0,-55.1,0), hold numpad8, menu key 0.35 s later (about 3 yalms short of the rect at x 114.35).",
+  "reference": "Control (no menu): zones to 101 about 3.9 s after the hold. With the menu: menuwind opens at x 113.4, the character keeps walking, the menu is empty again 0.3 s later at the line, arrives in 101 with the menu empty. Second run: arrival with the menu empty.",
+  "kuluu": "Control: zone_line_entered at 1.04 s, arrival 101. With the menu (hold and tap on one key-drive connection, position events at 0.1 s steps): the character keeps walking, zone_line_entered at 1.02 s, zone_changed to 101, input_mode stays 'menu' on arrival (and stayed through a further zone change, observed as a stale 'menu' at the next launch of the fixture).",
+  "verdict": "different",
+  "reason_class": "needs-fix",
+  "setup_notes": [
+   "Hold and menu tap must share one key-drive connection; a second connection waits until the hold ends. menu_stack was not answered by this Kuluu build (executable built before 9613b7b6), so the stack is read by input_mode only."
+  ]
+ },
+ "k8se_reference_readback": "reference_menu.py ran once (menuwind readback while the reference sat in an event page): levels rem4line/rem4li2 with row/label null. The six live checks need a clean main menu on both sides and a Kuluu build with menu_stack; not run.",
+ "beads_created": {
+  "kuluu-next-f6s0.72.11": "needs-fix second /ma during the gauge",
+  "kuluu-next-f6s0.72.4.2": "needs-fix menu stays open across a zone line"
+ },
+ "cleanup": {
+  "kuluu": "/shutdown (socket closed)",
+  "reference": "/shutdown refused (chat line held '/hello'); reference_stop.py stop --pid 74186 --port 54351 exited",
+  "leases": "released at hand-back"
+ }
+}
