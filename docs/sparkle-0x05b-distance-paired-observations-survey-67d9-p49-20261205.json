@@ -1,0 +1,35 @@
+{
+  "worker": "survey-67d9-p49",
+  "date": "2026-12-05",
+  "bead": "kuluu-next-fk50.46.3",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identities": {
+    "server": "local lock server slot 1 on JonathaMini8044 (released)",
+    "reference": "reference/xi-on-anything build (build/reference-november absent; --reference-root reference/xi-on-anything), pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, control port 54500, Surveysixr, baseline profile, stopped",
+    "kuluu": "target/debug/kuluu, baseline menu profile, key-drive 54501, Surveysixn, stopped",
+    "frames": "build/survey-67d9-p49/f and clip-m3, clip-m3b, clip-m6, clip-m6b (git-ignored)"
+  },
+  "gap_scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+  "plan_a": {
+    "scenario": "Temenos (37), viewer !pos 582 0.5 62 37 (marker 8 yalms ahead), marker-gate-0x00e-std-2423-s0, then sparkle-0x05b-2423-mode3, marker re-inject, mode6, marker re-inject. Each injection recorded with scripts/burst_capture.py (both windows, 25 to 28 fps, max gap 57 to 84 ms) for 1 s before to 3 s after.",
+    "reference_packet_receipt": "xi.packets.last(false,0x5B) returned the injected packet with Mode 3, then Mode 6 (index 501). The reference took both.",
+    "reference": "Haze and twinkling sparks stay in every frame from -0.4 s to +3 s after mode 3 and mode 6, and after each marker re-injection. No vanish, no pop0 flare outside the sparkle's own random flares. Generator census (clon glw0/pk00/kr00) unchanged: glw0 2, pk00 1-2, kr00 2.",
+    "kuluu": "Same: haze and sparks in every frame, no vanish or flare change.",
+    "verdict": "matched at 40 to 80 ms frame spacing: no vanish and no pop0 in either client. The static prediction (release then pop0 on re-creation) did not show. Closes the frame-timing branch left unpaired by survey-131d-w71.",
+    "unpaired": "entity+0x144/+0x120 not read: ActorPointer from xi.game.entity is the actor object (vtable 0x10331f40, position at +0x34), not the entity record that holds those fields. A fresh-actor 0x05B path is unobserved."
+  },
+  "plan_b": {
+    "scenario": "East Ronfaure (101). The plan spot -200 -10 -100 is under the terrain (inverted ground). Used the recorded flat spot: viewer !pos 381 -38 45 101 (reference floor -37.75), heading 0 faces +x. Ground read with the reference after !pos at x 414, 421, 426, 441, 461 gave height -39.8 to -40.1 (flat). Marker rendered with --set 4:u32=17191920 --set 8:u16=1008 --set 12:f32=381+d --set 16:f32=-34 --set 20:f32=45 for d 33, 40, 45, 50, 60, 80, 120; despawn with SendFlg 0x20. Cameras: Kuluu camera_view.py pitch 0 distance 5; reference pitch set by Up/Down key holds (camera_view is open loop without a motion log), eye standoff about 3 yalms, so framing differs.",
+    "reference": "Generator census clon: baseline glw0 2, kr00 2, pk00 1-2. With the marker at each of d 33, 40, 45, 50, 60, 80, 120: glw0 4, kr00 3-4, pk00 2-4, read twice at 4 s. After despawn: glw0 2 again. The generators stay live to 120 yalms.",
+    "kuluu": "Agent particle_census, ids glw0/pk00/kr00: baseline 2/1/2. d33 4/2/3, d50 4/3/3, d80 4/2/4, d120 5/2/4. After despawn 2/1/2.",
+    "visual": "Neither client shows the sparkle by eye at 33 to 120 yalms: the stream bank and trees hide it and the spark is sub-pixel. Frames do not decide; the census does.",
+    "verdict": "matched at generator level: both clients keep the sparkle generators running to 120 yalms, no cut-off at 30 or 33 yalms. A draw-layer cull that spares the generator is not excluded.",
+    "not_done": "/localsettings clipping value (command returns an error on this server); weather and Vana time recorded only by the game clock (daytime, 12:00 to 16:00)."
+  },
+  "other_observation": "In Temenos the Kuluu haze under the sparkle is brown, the reference haze is pale gold. This matches the existing brown-halo difference on kuluu-next-fk50.46.3; no new row.",
+  "scorecard_rows_changed": [
+    "world-render: Gathering sparkle 2423 stays drawn through s2c 0x05B mode 3 and mode 6, frame-level timing (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Gathering sparkle 2423 generators stay live from 33 to 120 yalms in East Ronfaure (synthetic provider, not LSB-produced behaviour)"
+  ],
+  "cleanup": "Both clients stopped (reference_stop.py stop --pid 3698, SIGTERM 3795), local slot 1 released, leases released."
+}

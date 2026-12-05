@@ -3898,6 +3898,26 @@
    "reason_class": null,
    "reason": "After the marker spawns in Temenos, the reference takes s2c 0x05B mode 3 and mode 6 (packet tap: 1 record, size 28) and keeps the sparkle at 0.3 s, 1.5 s and 5.5 s; re-injecting the 0x00E marker gives the same periodic flare as a control without 0x05B. Kuluu ignores 0x05B for NPCs and shows the same presence at every step. Frame-level timing is unpaired (screen locked, no burst capture).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 stays drawn through s2c 0x05B mode 3 and mode 6, frame-level timing (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-0x05b-distance-paired-observations-survey-67d9-p49-20261205.json (survey-67d9-p49; local lock server slot 1, JonathaMini8044; reference/xi-on-anything build, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "reason_class": null,
+   "reason": "Burst capture at 25 to 28 fps on both windows from 1 s before to 3 s after each injection shows haze and sparks throughout in both clients; the reference census is unchanged and the reference took the packet. No vanish, no pop0.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 generators stay live from 33 to 120 yalms in East Ronfaure (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-0x05b-distance-paired-observations-survey-67d9-p49-20261205.json (survey-67d9-p49; local lock server slot 1, JonathaMini8044; reference/xi-on-anything build, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "reason_class": null,
+   "reason": "Per-generator census (glw0, pk00, kr00) on both clients rises from baseline at d 33, 40, 45, 50, 60, 80 and 120 and returns after despawn. Neither client shows the spark by eye at range (trees, sub-pixel), so a draw-layer cull that spares the generator is not excluded.",
+   "identity": "november"
   }
  ]
 }
