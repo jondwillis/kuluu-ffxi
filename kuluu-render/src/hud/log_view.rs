@@ -7,7 +7,6 @@
 
 use bevy::prelude::*;
 
-use crate::hud::chat_panel::ChatPanel;
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, PassiveCursorFocus};
 
@@ -75,6 +74,9 @@ struct FullLogTabCell(usize);
 
 const STRIP_HEIGHT_PX: f32 = 20.0;
 
+/// Width of one tab; long labels clip, as in the reference.
+const TAB_WIDTH_PX: f32 = 32.0;
+
 /// Height that the strip takes from a full-screen log.
 pub const FULL_LOG_STRIP_PX: f32 = STRIP_HEIGHT_PX;
 
@@ -83,12 +85,10 @@ pub struct LogViewPlugin;
 
 impl Plugin for LogViewPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<LogViewMode>()
-            .add_systems(Update, (sync_log_view_mode, update_tab_strip).chain())
-            .add_systems(
-                Update,
-                spawn_tab_strips.before(sync_log_view_mode),
-            );
+        app.init_resource::<LogViewMode>().add_systems(
+            Update,
+            (sync_log_view_mode, update_tab_strip, hide_compass_and_clock).chain(),
+        );
     }
 }
 
@@ -96,57 +96,70 @@ fn sync_log_view_mode(mode: Res<InputMode>, mut view: ResMut<LogViewMode>) {
     view.set_if_neq(LogViewMode::of(&mode));
 }
 
-fn spawn_tab_strips(mut commands: Commands, panels: Query<(Entity, &ChatPanel), Added<ChatPanel>>) {
-    for (panel, _) in &panels {
-        commands.entity(panel).with_children(|p| {
-            p.spawn((
-                FullLogTabStrip,
-                Node {
-                    position_type: PositionType::Absolute,
-                    top: Val::ZERO,
-                    left: Val::ZERO,
-                    right: Val::ZERO,
-                    height: style::Length::points(STRIP_HEIGHT_PX).val(),
-                    flex_direction: FlexDirection::Row,
-                    display: Display::None,
-                    ..default()
-                },
-                BackgroundColor(theme::FRAME_BG),
-            ))
-            .with_children(|strip| {
-                for (i, label) in FULL_LOG_TABS.iter().enumerate() {
-                    strip
-                        .spawn((
-                            FullLogTabCell(i),
-                            Node {
-                                flex_basis: Val::ZERO,
-                                flex_grow: 1.0,
-                                min_width: Val::ZERO,
-                                overflow: Overflow::clip(),
-                                align_items: AlignItems::Center,
-                                padding: UiRect::horizontal(style::Length::points(2.0).val()),
-                                ..default()
-                            },
-                            BackgroundColor(Color::NONE),
-                        ))
-                        .with_child((
-                            Text::new(*label),
-                            style::text_font(style::text_size::BODY),
-                            TextColor(theme::TEXT),
-                        ));
-                }
-            });
-        });
+/// Spawns the tab strip as the first child of the log window group, so it sits
+/// above the full-screen panel at the left instead of inside it.
+pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        FullLogTabStrip,
+        Node {
+            align_self: AlignSelf::FlexStart,
+            flex_shrink: 0.0,
+            height: style::Length::points(STRIP_HEIGHT_PX).val(),
+            flex_direction: FlexDirection::Row,
+            display: Display::None,
+            ..default()
+        },
+    ))
+    .with_children(|strip| {
+        for (i, label) in FULL_LOG_TABS.iter().enumerate() {
+            strip
+                .spawn((
+                    FullLogTabCell(i),
+                    Node {
+                        width: style::Length::points(TAB_WIDTH_PX).val(),
+                        overflow: Overflow::clip(),
+                        align_items: AlignItems::Center,
+                        padding: UiRect::horizontal(style::Length::points(2.0).val()),
+                        ..default()
+                    },
+                    BackgroundColor(theme::FRAME_BG),
+                ))
+                .with_child((
+                    Text::new(*label),
+                    style::text_font(style::text_size::BODY),
+                    TextColor(theme::TEXT),
+                ));
+        }
+    });
+}
+
+/// The reference draws neither the compass nor the clock over the full-screen
+/// log, so both hide while it is open.
+fn hide_compass_and_clock(
+    view: Res<LogViewMode>,
+    mut panels: Query<
+        &mut Visibility,
+        Or<(
+            With<crate::hud::compass::CompassPanel>,
+            With<crate::hud::vana_clock::VanaClockPanel>,
+        )>,
+    >,
+) {
+    let want = if *view == LogViewMode::FullScreen {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for mut visibility in &mut panels {
+        visibility.set_if_neq(want);
     }
 }
 
-/// Shows the strip on the active panel in full-screen mode and highlights the
+/// Shows the strip while the full-screen log is open and highlights the
 /// selected tab.
 fn update_tab_strip(
     mode: Res<InputMode>,
     view: Res<LogViewMode>,
-    active: Res<crate::hud::chat_panel::ActiveChatTab>,
-    panels: Query<(&ChatPanel, &Children)>,
     mut strips: Query<(&mut Node, &Children), With<FullLogTabStrip>>,
     mut cells: Query<(&FullLogTabCell, &mut BackgroundColor)>,
 ) {
@@ -154,26 +167,24 @@ fn update_tab_strip(
         InputMode::PassiveCursor(s) => s.full_log_tab,
         _ => 0,
     };
-    for (panel, children) in &panels {
-        let shown = *view == LogViewMode::FullScreen && panel.kind == active.0;
-        for child in children.iter() {
-            let Ok((mut node, cell_children)) = strips.get_mut(child) else {
-                continue;
-            };
-            let want = if shown { Display::Flex } else { Display::None };
-            if node.display != want {
-                node.display = want;
-            }
-            for cell in cell_children.iter() {
-                if let Ok((FullLogTabCell(i), mut bg)) = cells.get_mut(cell) {
-                    let want = if *i == selected {
-                        theme::CURSOR.with_alpha(0.35)
-                    } else {
-                        Color::NONE
-                    };
-                    if bg.0 != want {
-                        bg.0 = want;
-                    }
+    let want = if *view == LogViewMode::FullScreen {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for (mut node, cell_children) in &mut strips {
+        if node.display != want {
+            node.display = want;
+        }
+        for cell in cell_children.iter() {
+            if let Ok((FullLogTabCell(i), mut bg)) = cells.get_mut(cell) {
+                let want = if *i == selected {
+                    theme::CURSOR.with_alpha(0.35)
+                } else {
+                    theme::FRAME_BG
+                };
+                if bg.0 != want {
+                    bg.0 = want;
                 }
             }
         }
@@ -183,7 +194,6 @@ fn update_tab_strip(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hud::chat_panel::ChatKind;
     use crate::input_mode::PassiveCursorState;
 
     #[test]
@@ -228,11 +238,15 @@ mod tests {
             full_log_tab: 2,
             ..PassiveCursorState::fresh_chat()
         }))
-        .init_resource::<crate::hud::chat_panel::ActiveChatTab>()
         .add_plugins(LogViewPlugin);
-        app.world_mut().spawn(ChatPanel {
-            kind: ChatKind::Social,
-        });
+        app.world_mut()
+            .commands()
+            .spawn(Node::default())
+            .with_children(spawn_tab_strip);
+        let compass = app
+            .world_mut()
+            .spawn((crate::hud::compass::CompassPanel, Visibility::Inherited))
+            .id();
         app.update();
         app.update();
         let world = app.world_mut();
@@ -245,10 +259,11 @@ mod tests {
         let marked: Vec<usize> = world
             .query::<(&FullLogTabCell, &BackgroundColor)>()
             .iter(world)
-            .filter(|(_, bg)| bg.0 != Color::NONE)
+            .filter(|(_, bg)| bg.0 != theme::FRAME_BG)
             .map(|(c, _)| c.0)
             .collect();
         assert_eq!(marked, [2]);
+        assert_eq!(world.get::<Visibility>(compass), Some(&Visibility::Hidden));
         *world.resource_mut::<InputMode>() = InputMode::World;
         app.update();
         let world = app.world_mut();
@@ -258,5 +273,9 @@ mod tests {
             .unwrap()
             .display;
         assert_eq!(display, Display::None);
+        assert_eq!(
+            world.get::<Visibility>(compass),
+            Some(&Visibility::Inherited)
+        );
     }
 }
