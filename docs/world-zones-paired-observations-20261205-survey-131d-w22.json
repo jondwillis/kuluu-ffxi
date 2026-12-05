@@ -1,0 +1,21 @@
+{
+ "beads": ["kuluu-next-w7r7"],
+ "actor": "survey-131d-w22",
+ "recorded": "2026-12-05",
+ "label": "synthetic provider (local slot 0, seeded baseline; not LSB-produced behaviour); no scorecard rows scored",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, /Users/jon/src/xi-ref-vpad, game 30261102_0, control port 54320",
+  "kuluu": "target/debug/kuluu sha256 504a7ded8b9e (built 2026-12-05 01:02), --graphics-profile saved, key-drive 9540",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), local 0 creds"
+ },
+ "method": "Same as survey-131d-w20 (fam.py copy). Buburimu at !pos -129 15 -254 118 for both characters.",
+ "not_scored": {
+  "red yztarg (Ophiotaurus 17293666)": "Spawned at 6 yalms and at 12 yalms ahead, then setPos to the player's front; neither client drew a body in four frames. Not reachable through !spawnmob in this fixture; no pair.",
+  "Buburimu Peninsula spot (-129,15,-254)": "Fixture failure. Region mobs near the spot were already spawned ('Mob is already spawned'), wandering Bull Dhalmel, Bogy, Carnivorous Crawler, Ghoul and Sylvestre aggroed both characters during every run, and tree trunks hid the placed mob. Ten runs captured (dhalmel, mandragora 300, crawler, air elemental, water elemental, rabbit 269, botulus, skeleton 564, goblin 486, goblin 488); none shows the target mob cleanly in both clients, so none is scored. Loop stopped.",
+  "Valkurm Dunes": "not reached"
+ },
+ "lead": "In several Kuluu-only frames (mandragora 300, skeleton 564, air elemental) a dark grey rectangle sits at lower left of the scene; the reference frames show none. Possible repeat of kuluu-next-w7r7.6 and w7r7.7. Not isolated from the crowded fixture.",
+ "next": "Pair Buburimu and Valkurm from a quiet spot: use NM spawns with fixed 'at' positions only (not region ids), stage at a position with no region spawn within 60 yalms, or set the other mobs unengaged first; drop trunks by choosing open sand.",
+ "artifacts": "build/survey-131d-w22/<family>/ (git-ignored)"
+}
