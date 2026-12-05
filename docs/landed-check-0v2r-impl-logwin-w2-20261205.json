@@ -1,0 +1,22 @@
+{
+ "worker": "impl-logwin-w2",
+ "bead": "kuluu-next-0v2r",
+ "landed_commit": "d67500d3",
+ "generated": "2026-12-05",
+ "identity": {
+  "kuluu": "target/debug/kuluu built 2026-12-05 10:01 (includes d67500d3; sha256 1aa60e79), 15 FPS cap, 1280x720 logical, baseline menu profile, Standard keybinds",
+  "reference": "xi-on-anything pin 4cb22de, build/reference-november, game 30261102_0, baseline profile, 1280x720",
+  "server": "xi-trial, leased pair sv5ref1114/sv5nat1114 (Surveyfivr / Surveyfivn), Bastok Mines"
+ },
+ "fixture": "50 '/echo line N' lines through pair_drive chat on both clients; both in world, no target",
+ "goldens": "pair_drive golden log-window-mode-menu and log-window-fullscreen-menu --side kuluu --require-match: match true, no diffs; both clients also read logwindo then fulllog then logwindo then empty menu live",
+ "results": [
+  {"step": "F", "result": "title Log Window, help line and 10-row log on both; Kuluu has no outline", "status": "matched"},
+  {"step": "Enter", "result": "lines 11-50 (40 rows) on both, panel top about 8 percent vs 7, tab strip above panel, compass and clock hidden", "status": "matched"},
+  {"step": "Left / Right / PageUp / Up", "result": "Left jumps to oldest (area line at top, 40 rows) and Right to newest on both; PageUp no scroll; Up moves a line cursor with the view fixed", "status": "matched"},
+  {"step": "Escape x2", "result": "fulllog to logwindo to world on both", "status": "matched"}
+ ],
+ "remaining": "Kuluu tab strip chrome is plainer and the selected-tab colour is pale tan vs reference orange (within tolerance per earlier rows). Kuluu buff icons overlay under the strip (not this Bead). Tab filtering and charlnk menu are tracked by 0v2r.1 and their own rows.",
+ "frames": "build/impl-fljh-w2/{a0,a1,a2,u3,l1,r1,p1}_{ref,kuluu}.png (ignored scratch)",
+ "cleanup": "both clients exited through /shutdown; leases released"
+}
