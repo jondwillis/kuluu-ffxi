@@ -375,13 +375,12 @@
   },
   {
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json (survey-a0a0-w59, local server slot 0, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 362d1e9b3601da55, chars Shadecheck/Shadenative); run sheet docs/lock-bundle-ak76-plate-bi-runsheet-20261204-w59.md; frames build/w59 local not committed",
+   "evidence": "docs/ballista-retrial-paired-observations-survey-131d-w55-20261205.json (survey-131d-w55, local server slot 0, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu main 440a7d1c)",
    "identity": "november",
    "scenario": "Conflict: remote plate with seeking flag under allegiance 2 (synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-bobe",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the red banner team glyph with the seeking capsule as secondary and a red name; Kuluu draws only the seeking capsule with a pink name. The team marker must outrank seeking in the shared resolver (D3)."
+   "reason": "Re-trial 2026-12-05: both clients draw the red banner team glyph with the seeking capsule secondary and a red-pink name; Target header also matches."
   },
   {
    "scenario": "Injected s2c 0x00E long-name rules B and C: look kind 1, SendFlg 0x57, 0x18 marker, name at 0x44, ActIndex 2032 and 1000 (variants B and C, synthetic provider, not LSB-produced behaviour)",

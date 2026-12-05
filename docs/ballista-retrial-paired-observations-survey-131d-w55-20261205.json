@@ -1,0 +1,34 @@
+{
+ "identities": {
+  "date": "2026-12-05",
+  "worker": "survey-131d-w55",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local server slot 0, released",
+  "reference": "pin 4cb22de1 baseline, build/reference-november, control port 54320, game 30261102_0, Shadecheck id 7",
+  "kuluu": "target/debug/kuluu sha256 7a33c3522f4ab821 (main 440a7d1c), key-drive 54321, Shadenative id 8, baseline profile",
+  "fixtures": "nameplate-0x00d-remote-alleg6-bi0..bi7 and nameplate-0x00d-remote-alleg2-seek, rendered per observer (reference sees id 8 index 1024, Kuluu sees id 7 index 1025)",
+  "method": "scripts/pair_drive.py script; zone 104, characters 3 yalms apart; reference targets the remote with Tab held 0.15 s, Kuluu with /target; inject, wait 2.5 s, capture a fresh pair",
+  "frames": "build/survey-131d-w55/g (local, not committed)",
+  "bead": "kuluu-next-bobe"
+ },
+ "hud_header_ballistainfo": {
+  "scenario": "Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
+  "bi0": "matched: green lion shield, green name",
+  "bi1": "different: reference red banner, red name; Kuluu green lion shield, green name",
+  "bi2": "different: reference blue crest, blue name; Kuluu green lion shield, green name",
+  "bi3": "different: reference yellow tree, yellow name; Kuluu green lion shield, green name",
+  "bi4": "different: reference blue wyvern shield, cyan name; Kuluu green lion shield, green name",
+  "bi5": "matched",
+  "bi6": "different: same as bi4",
+  "bi7": "matched",
+  "score": "different, needs-fix (kuluu-next-f6s0.27.2.8 BallistaInfo decode, still open)"
+ },
+ "nameplate_alleg2_seek": {
+  "scenario": "Conflict: remote plate with seeking flag under allegiance 2 (synthetic provider (not LSB-produced behaviour))",
+  "observation": "reference and Kuluu both draw the red banner team glyph with the seeking capsule as secondary, red-pink name; the Target header shows the red banner and pink name on both",
+  "score": "matched"
+ },
+ "plates_bi": "Kuluu plate for bi1-4/6 also still draws the green lion shield and green name (kuluu-next-f6s0.27.2.10 covers the team marker order only; BallistaInfo type decode is the open part)",
+ "setup_notes": "reference needs the lobby Enter tap; control port 54300 was taken, used 54320; Tab on the reference needs a 0.15 s hold; Kuluu relaunch within 90 s gives select refused 201",
+ "restoration": "both clients ended by PID, local slot released"
+}

@@ -263,10 +263,10 @@
    "scenario": "Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-bobe",
-   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) B1; docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 797 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline profile; frames artifacts/survey-4ce9-w34/{ref,kuluu}/797-*.png)",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) B1; docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 797 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline profile; frames artifacts/survey-4ce9-w34/{ref,kuluu}/797-*.png); docs/ballista-retrial-paired-observations-survey-131d-w55-20261205.json (re-trial survey-131d-w55, Kuluu main 440a7d1c)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Resolved 2026-12-03 by the survey-4ce9-w34 paired capture: the reference header shows a glyph per BallistaInfo (nb0/nb5/nb7 green shield, nb1 red banner, nb2 blue emblem, nb3 yellow emblem, nb4/nb6 blue flag; nbt7 and nbt7g keep the green shield) and recolours the target name (nb1 red, nb2 blue, nb3 yellow, nb4/nb6 cyan, others green). Kuluu draws no header glyph for nb0-nb7 or nbt7g and keeps the name green; only nbt7 shows a red '?'. The earlier lock2 text described Kuluu. Missing team information with no remaster rationale, so needs-fix."
+   "reason": "Resolved 2026-12-03 by the survey-4ce9-w34 paired capture: the reference header shows a glyph per BallistaInfo (nb0/nb5/nb7 green shield, nb1 red banner, nb2 blue emblem, nb3 yellow emblem, nb4/nb6 blue flag; nbt7 and nbt7g keep the green shield) and recolours the target name (nb1 red, nb2 blue, nb3 yellow, nb4/nb6 cyan, others green). Kuluu draws no header glyph for nb0-nb7 or nbt7g and keeps the name green; only nbt7 shows a red '?'. The earlier lock2 text described Kuluu. Missing team information with no remaster rationale, so needs-fix. Re-trial 2026-12-05: bi0/5/7 matched; bi1-4 and bi6 still differ (Kuluu green lion shield and green name); follow-up kuluu-next-f6s0.27.2.8."
   },
   {
    "family": "hud",
