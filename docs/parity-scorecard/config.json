@@ -2559,10 +2559,10 @@
    "family": "config",
    "scenario": "Config > Font Colors > Chat: Say edited at mid levels (32,63,32 and 32,32,63) tints say lines",
    "status": "different",
-   "bead": "kuluu-next-4q4j",
+   "bead": "kuluu-next-6p36",
    "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
-   "reason_class": "undecided",
-   "reason": "With only G (then only B) raised from the 32 default on both clients, the reference lines show a light green (then light blue) tint. The Kuluu lines show no visible tint (core pixels about 227,227,229, reference about 251,255,254). Saturated primaries recolour on both. Cause unmeasured: it may be a brightness or blend difference in how Kuluu applies mid-level colours. Re-trial with a pixel measurement after the defaults fix, then classify.",
+   "reason_class": "needs-fix",
+   "reason": "With only G (then only B) raised from the 32 default on both clients, the reference lines show a light green (then light blue) tint. The Kuluu lines show no visible tint (core pixels about 227,227,229, reference about 251,255,254). Saturated primaries recolour on both. Cause unmeasured: it may be a brightness or blend difference in how Kuluu applies mid-level colours. Re-trial with a pixel measurement after the defaults fix, then classify. Decided needs-fix (survey-67d9 coordinator): the reference renders level 32 near full white while Kuluu renders it about 10% darker, so the level-to-colour scale differs; this is a missing behaviour, not a remaster choice.",
    "identity": "november"
   }
  ]
