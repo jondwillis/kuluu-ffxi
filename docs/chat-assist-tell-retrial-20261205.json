@@ -1,0 +1,40 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-0v2r.1", "kuluu-next-zdd.32.16"],
+ "actor": "implement-ec11-w56",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, MacBookPro, control port 54370, agreement accepted",
+  "kuluu_main": "4e16e1ac (includes 5639a94b) plus other sessions' uncommitted edits in ffxi-event and kuluu-session event transport (no chat or HUD files)",
+  "kuluu_exe_sha256": "f6e19fe22baaf4da9fcf8da25c12c9b4c898576a8ce183054ea2ec1eb807d5cf",
+  "kuluu_settings": "run-client.py minimal-ui, --menu-profile baseline, --fps-cap 15, hidden window, 2560x1440 capture of logical 1280x720"
+ },
+ "fixture": {
+  "pair": "tp10 (docs/chat-colour-retrial-20261205.json): Trialjr char 58 reference, Trialjk char 59 Kuluu; Bastok Mines 234 then !pos to Bastok Markets 235, later Port Jeuno 246",
+  "staged": "no pearls or party. One accidental !changejob WHM 99 sent to both characters (char_stats mjob 5 level 1 became WHM 99 / WHM 49).",
+  "restore": "UPDATE chars position to zone 234 (75,-16,-137.1); UPDATE char_stats mjob=5 mlvl=1 sjob=0 slvl=0 hp=37 mp=30 for 58 and 59. mjob, mlvl, hp and mp are the values read from the reference before the change; sjob and slvl were not read and are a guess. No accounts_sessions rows. Both clients ended with /shutdown."
+ },
+ "method": "pair_drive chat /aj, /ae, /t on each side, full-screen log (F, Enter) captured on both; Chat Range read with the Commands > Chat selector open (Enter on target, Right), default mode set to Unity with Enter on the Unity row, then cursor moved with Up and Down. Scratch build/implement-ec11-w56/shots, not committed.",
+ "results": {
+  "1_assist_echo": "Matches. Average of azure glyph pixels: reference J (31,135,251), E (65,197,253 on the highlighted last row; w54 read 30,183,251). Kuluu J (30,128,239), E (53,179,240). Both tag text as Name(J) : text and Name(E) : text. Received assist lines not observed (no mentor staging).",
+  "2_tell": "Matches. Sent '>>Name : text' and received 'Name>> text' are pastel pink on both (Kuluu earlier magenta (242,102,242)).",
+  "3_chat_range_panel": "Kuluu panel follows the highlighted row. Say Vicinity, Party Party members, Linkshell Linkshell, Linkshell 2 Linkshell 2, Unity Unity, Shout Wide area match. Tell row differs: reference Target only, Kuluu title with no value. Chrome still differs (see chrome).",
+  "4_yell": "Not observed. After !pos to Port Jeuno the reference printed an Abyssea intro dialog ('Start Abyssea?') and then '/y ref-yell' printed no line in the full log. Kuluu printed 'Cutscene error: event 324 in zone 246 stalled at 0x00 (offset 11, animation never finished); cancelled.' and no yell line, and no Abyssea lines. The Kuluu event 324 stall is a separate difference to chase."
+ },
+ "chat_range_chrome": {
+  "reference": "Panel about 112x41 px at 1280x720 (x 1152 to 1264, y 580 to 621), directly above the Target panel. Fill is indigo with a vertical gradient from (16,16,24) at the top to (48,47,89) at the bottom, with 2 px light and dark scanlines. A grey rule (about 90,90,98), 3 px thick, runs along the top edge with a dim inner rule below it. A bright lavender rule (205,205,246), 1 to 2 px, closes the bottom edge above the Target title. Title 'Chat Range' is italic bold white-grey with a dark outline, first row, about 5 px from the left. The value is on the second row in the same italic bold outlined font, indented about 10 px further right than the title and reaching the right edge for long values.",
+  "kuluu": "Flat dark navy box (about 10,14,35), upright regular-weight light-blue title and white value, both at one left indent, no top or bottom rules, no scanlines or gradient.",
+  "crops": "build/implement-ec11-w56/shots/panel_ref_zoom.png and panel_kuluu_zoom.png (not committed)"
+ },
+ "other_observations": [
+  "Kuluu printed no Abyssea 'You are now able to enjoy a new storyline' lines at Port Jeuno arrival; the reference printed both lines and a Start Abyssea dialog."
+ ],
+ "rows_scored": {
+  "chat: Tell, shout, party, emote colours": "stays different, needs-fix; tell now matches, shout and emote unsampled",
+  "chat: Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag": "stays different, needs-fix; echo colour matches, received line unpaired",
+  "chat: Assist channel: Kuluu sends /assistj and /assiste text to eligible players": "stays different; send and echo seen, delivery unproven",
+  "communication: Chat Range panel above the Target panel while the Chat selector is open": "stays different, needs-fix; hover-follow now matches except the Tell row, chrome differs"
+ }
+}

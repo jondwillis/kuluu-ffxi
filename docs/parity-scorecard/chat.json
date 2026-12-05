@@ -13,9 +13,9 @@
    "scenario": "Tell, shout, party, emote colours",
    "status": "different",
    "bead": "kuluu-next-iaz9",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "evidence": "docs/chat-assist-tell-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Tell, shout, party and emote text colours differ: for example party is cyan (88,248,248) in the reference and blue (120,160,248) in Kuluu. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): party now matches. Tell: reference sent and received tell glyphs run pastel pink (255,143..193,255); Kuluu (242,102,242) magenta. Shout and emote colours not re-sampled.",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w56, tp10, Kuluu main 4e16e1ac (includes 5639a94b, exe sha256 f6e19fe2), ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, full-screen log): tell now matches. Sent '>>Name : text' and received 'Name>> text' glyphs are pastel pink on both clients. Party matched earlier (w54). Shout and emote colours are still not sampled, so the row stays different until a paired sample covers them.",
    "identity": "october"
   },
   {
@@ -557,9 +557,9 @@
    "scenario": "Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
    "status": "different",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "docs/chat-colour-retrial-20261205.json",
+   "evidence": "docs/chat-assist-tell-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): no received assist line reached either client, so the received tag stays unpaired. Sender echo colour: reference Name(J) averages (29,134,250) and Name(E) (30,183,251), azure blue; Kuluu draws both about (68..88,243,243) cyan. The earlier cyan reading for the reference was wrong. Kuluu assist echo colour needs the reference azure per mode (J darker than E).",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w56, tp10, Kuluu main 4e16e1ac (includes 5639a94b, exe sha256 f6e19fe2), ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, full-screen log Window 1, /aj and /ae sent): sender echo colour now matches. Average of azure glyph pixels: reference Name(J) (31,135,251) and Name(E) (65,197,253, last row, cursor highlighted; w54 read (30,183,251)); Kuluu (30,128,239) and (53,179,240). J darker than E on both. Received assist lines still unpaired: neither client received the other's line (no mentor staging). Row stays different only for the unobserved received tag and colour.",
    "identity": "november"
   },
   {
@@ -567,9 +567,9 @@
    "scenario": "Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
    "status": "different",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.; docs/chat-batch-retrial-20261205.json",
+   "evidence": "docs/chat-assist-tell-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Kuluu now accepts /assistj and /assiste and echoes 'Name(J) : text' with no error. Delivery to another client is unproven: the reference did not receive the Kuluu line and Kuluu did not receive the reference line in this unstaged pair.",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Kuluu now accepts /assistj and /assiste and echoes 'Name(J) : text' with no error. Delivery to another client is unproven: the reference did not receive the Kuluu line and Kuluu did not receive the reference line in this unstaged pair. Re-trial 2026-12-05 (implement-ec11-w56): Kuluu /aj and /ae sent without an error and echoed 'Name(J) : text' and 'Name(E) : text' in the Assist tabs; delivery to another client is still unproven.",
    "identity": "november"
   },
   {
