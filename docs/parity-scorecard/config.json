@@ -2188,6 +2188,46 @@
    "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_3; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
    "identity": "november",
    "reason": "Reference chat_log modes 110, 112, 69, 122, 40, 41 and 44 stay under every single row; Kuluu draws the same lines with all six rows ON. The line each row targets is still not isolated."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Both self Cure shows a recovery popup over the caster",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "evidence": "docs/config-damage-display-paired-observations-survey-67d9-p13-20261205.json (survey-67d9-p13; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD ecd2122e)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a 33 popup over the caster at the Cure result with the cast and recovery lines. Kuluu draws the heal effect and the lines but no floating number in 0.1 s sampled frames. Recovery popups (message class 2) are not drawn; the Screen row already names vxne.38.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Both shows another non-party PC's Cure recovery popup and lines to the observer",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "evidence": "docs/config-damage-display-paired-observations-survey-67d9-p13-20261205.json (survey-67d9-p13; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD ecd2122e)",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer sees a 33 popup over the other PC plus the recovery line. Kuluu observer sees the cast effect and the lines on the other PC but no popup. Same recovery-popup mechanism as the self case.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Both self Cure cast and recovery lines",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "docs/config-damage-display-paired-observations-survey-67d9-p13-20261205.json (survey-67d9-p13; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD ecd2122e)",
+   "reason_class": null,
+   "reason": "Both clients print the cast and recovery lines for own and for another PC.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Screen choice persists across a client relaunch of the same character",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "docs/config-damage-display-paired-observations-survey-67d9-p13-20261205.json (survey-67d9-p13; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD ecd2122e)",
+   "reason_class": null,
+   "reason": "Reference reads option 0x13 = 2 after relaunch; Kuluu with the saved profile shows the underline on Screen after relaunch. The default minimal-ui launcher isolates settings per launch, so only the saved profile tests this.",
+   "identity": "november"
   }
  ]
 }
