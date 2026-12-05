@@ -1131,7 +1131,7 @@
    "owner_bead": "kuluu-next-f6s0.27.27",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-05 survey-131d-w7 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json): Talk to the synthetic Treasure Box (event 5005) starts and ends the event with no dialogue in both clients (row matched); the box is not drawn in either client and no 30 fps capture was possible, so open motion is unpaired; eligibility, key use, expiry, rewards stay retail-only | earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead https://forum.square-enix.com/ffxi/threads/64574-August-12-2026-%28JST%29-Version-Update; no paired executable trial. Key purchase tracked separately by kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "unsupported-content-provider",

@@ -1,0 +1,481 @@
+{
+ "actor": "survey-131d-w7",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "local_slot": 0,
+  "server_ports": "57431,57430,57001 (Kuluu 57431,57430,57001,57002)",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "game": "30261102_0",
+  "reference": "xi-on-anything pin 4cb22de baseline profile; run from /Users/jon/src/xi-ref-vpad (same pin, virtual-gamepad build) because reference/xi-on-anything/build had no app; reference sha256 per docs/hosts.md 75b23616...2d177bb (not recomputed)",
+  "kuluu_commit": "f7075944 plus other sessions' uncommitted ffxi-event and kuluu-session edits (binary built 2026-12-04 21:09, not rebuilt)",
+  "kuluu_exe_sha256": "1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc",
+  "settings": "--graphics-profile saved --menu-profile baseline, 1280x720, KULUU_UNFOCUSED_CONTINUOUS=1; reference window 1280x720 ui 1280x720",
+  "pair": "jwref1102 (Shadecheck, charid 7) / jwnat1102 (Shadenative, charid 8), local logins xsjwref1102 / xsjwnat1102",
+  "actor": "survey-131d-w7",
+  "date": "2026-12-05 (host date 2026-12-04 PST)",
+  "screen_locked": "ScreenCaptureKit gave blank frames; capture_windows 30 fps unavailable. Frames are reference control captures (about 4 fps) and Kuluu key-drive screenshots (about 3 fps)"
+ },
+ "blocks": {
+  "B": {
+   "bead": "kuluu-next-vjqy",
+   "steps": {
+    "zone": "!zone 261 on both",
+    "box": "!synadoulinbox replied 'Box shown in front of you. Talk to it (event 5005).' (reference chat log)",
+    "reference": "target index 485 (actor 17846757), Enter: s2c 0x034 packet received 0.25 s after Enter, event ended within 6 s, menu empty, no dialogue; target window 'Treasure Box' shown; box not drawn in the 1280x720 frames (entity model race 0, look all zero)",
+    "kuluu": "Enter acquired target Treasure Box (act_index 485); Enter again: agent events cutscene_started, event_start (event_id 1373967245 = 0x51e5138d; low 16 bits 5005) then event_ended with no event_dialog; frames kt0-kt5 show the world with the box not drawn and no dialogue",
+    "frames": "build/survey-131d-w7/B/ (rt0-rt9 reference, kt0-kt5 Kuluu, pre/post)"
+   },
+   "verdict": "matched for event start, no dialogue, event end; open motion could not be compared because neither client draws the box (no model on the synthetic actor) and no 30 fps capture was possible (screen locked)",
+   "unpaired (not producible)": [
+    "eligibility",
+    "key use",
+    "zone re-check",
+    "expiry",
+    "rewards"
+   ],
+   "cleanup": "!synadoulinbox off and !delitem 1065 sent on both; char_inventory has no item 1065 for charid 7 and 8"
+  },
+  "R": {
+   "bead": "kuluu-next-r0hz",
+   "fixture": "mog-garden-chacharoon-1075",
+   "setup": "!pos -9 0.4 8 280, then reveal with !exec for i=17924231,17924232 do ... setStatus(0); Chacharoon at (-10.5, 9.7). Reference target by control index 135; Kuluu '/target Chacharoon'. Zoning clears synS, so synS is set after every !pos.",
+   "presets": [
+    {
+     "synS": 6,
+     "reference": {
+      "event_id": 2047,
+      "event_status_s": [
+       0.2,
+       30.6
+      ],
+      "scene_length_s": 30.4,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/6_ref/"
+     },
+     "kuluu": {
+      "event_id": 2047,
+      "event_started_s": 0.8,
+      "event_ended_s": 11.5,
+      "cues": [
+       "ActorLookAt",
+       "ExtScheduler",
+       "PlayerControl"
+      ],
+      "enters": 2,
+      "frames": "build/survey-131d-w7/R/6_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 7,
+     "reference": {
+      "event_id": 2048,
+      "event_status_s": [
+       0.5,
+       31.8
+      ],
+      "scene_length_s": 31.3,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/7_ref/"
+     },
+     "kuluu": {
+      "event_id": 2048,
+      "event_started_s": 0.7,
+      "event_ended_s": 11.7,
+      "cues": [
+       "ActorLookAt",
+       "ExtScheduler",
+       "PlayerControl"
+      ],
+      "enters": 2,
+      "frames": "build/survey-131d-w7/R/7_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 8,
+     "reference": {
+      "event_id": 2050,
+      "event_status_s": [
+       0.3,
+       31.6
+      ],
+      "scene_length_s": 31.4,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/8_ref/"
+     },
+     "kuluu": {
+      "event_id": 2050,
+      "event_started_s": 2.8,
+      "event_ended_s": 10.1,
+      "cues": [
+       "ActorHide",
+       "ActorLookAt",
+       "ActorMotion",
+       "ActorPlace",
+       "ActorStopAction",
+       "CameraLock",
+       "LocalMode",
+       "PlayerControl",
+       "Scheduler"
+      ],
+      "enters": 1,
+      "frames": "build/survey-131d-w7/R/8_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 9,
+     "reference": {
+      "event_id": 2051,
+      "event_status_s": [
+       0.3,
+       31.6
+      ],
+      "scene_length_s": 31.4,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/9_ref/"
+     },
+     "kuluu": {
+      "event_id": 2051,
+      "event_started_s": 2.9,
+      "event_ended_s": 8.4,
+      "cues": [
+       "ActorHide",
+       "ActorLookAt",
+       "ActorPlace",
+       "ActorStopAction",
+       "CameraLock",
+       "LocalMode",
+       "PlayerControl",
+       "Scheduler"
+      ],
+      "enters": 1,
+      "frames": "build/survey-131d-w7/R/9_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 10,
+     "reference": {
+      "event_id": 2052,
+      "event_status_s": [
+       0.5,
+       31.9
+      ],
+      "scene_length_s": 31.4,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/10_ref/"
+     },
+     "kuluu": {
+      "event_id": 2052,
+      "event_started_s": 1.1,
+      "event_ended_s": 10.0,
+      "cues": [
+       "ActorHide",
+       "ActorLookAt",
+       "ActorMotion",
+       "ActorPlace",
+       "ActorStopAction",
+       "CameraLock",
+       "ExtScheduler",
+       "LocalMode",
+       "PlayerControl",
+       "Scheduler"
+      ],
+      "enters": 1,
+      "frames": "build/survey-131d-w7/R/10_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 11,
+     "reference": {
+      "event_id": 2055,
+      "event_status_s": [
+       0.2,
+       31.8
+      ],
+      "scene_length_s": 31.5,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/11_ref/"
+     },
+     "kuluu": {
+      "event_id": 2055,
+      "event_started_s": 1.0,
+      "event_ended_s": 8.5,
+      "cues": [
+       "ActorLookAt"
+      ],
+      "enters": 1,
+      "frames": "build/survey-131d-w7/R/11_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 12,
+     "reference": {
+      "event_id": 2056,
+      "event_status_s": [
+       0.2,
+       33.1
+      ],
+      "scene_length_s": 32.8,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/12_ref/"
+     },
+     "kuluu": {
+      "event_id": 2056,
+      "event_started_s": 0.9,
+      "event_ended_s": 8.7,
+      "cues": [
+       "ActorLookAt",
+       "ExtScheduler",
+       "PlayerControl"
+      ],
+      "enters": 1,
+      "frames": "build/survey-131d-w7/R/12_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 13,
+     "reference": {
+      "event_id": 2057,
+      "event_status_s": [
+       0.2,
+       31.7
+      ],
+      "scene_length_s": 31.5,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/13_ref/"
+     },
+     "kuluu": {
+      "event_id": 2057,
+      "event_started_s": 0.8,
+      "event_ended_s": 8.5,
+      "cues": [
+       "ActorLookAt",
+       "ExtScheduler",
+       "PlayerControl"
+      ],
+      "enters": 1,
+      "frames": "build/survey-131d-w7/R/13_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 14,
+     "reference": {
+      "event_id": 2058,
+      "event_status_s": [
+       0.2,
+       31.6
+      ],
+      "scene_length_s": 31.4,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/14_ref/"
+     },
+     "kuluu": {
+      "event_id": 2058,
+      "event_started_s": 0.7,
+      "event_ended_s": 8.5,
+      "cues": [
+       "ActorLookAt",
+       "ExtScheduler",
+       "PlayerControl"
+      ],
+      "enters": 1,
+      "frames": "build/survey-131d-w7/R/14_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 15,
+     "reference": {
+      "event_id": 2059,
+      "event_status_s": [
+       0.2,
+       33.7
+      ],
+      "scene_length_s": 33.4,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/15_ref/"
+     },
+     "kuluu": {
+      "event_id": 2059,
+      "event_started_s": 3.5,
+      "event_ended_s": null,
+      "cues": [
+       "ActorHide",
+       "ActorLookAt",
+       "ActorMotion",
+       "ActorMove",
+       "ActorPlace",
+       "ActorStopAction",
+       "ActorTransform",
+       "CameraLock",
+       "ClockHold",
+       "ExtScheduler",
+       "LocalMode",
+       "Scheduler"
+      ],
+      "enters": 17,
+      "frames": "build/survey-131d-w7/R/15_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 16,
+     "reference": {
+      "event_id": 2061,
+      "event_status_s": [
+       0.2,
+       32.5
+      ],
+      "scene_length_s": 32.3,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/16_ref/"
+     },
+     "kuluu": {
+      "event_id": 2061,
+      "event_started_s": 1.8,
+      "event_ended_s": null,
+      "cues": [
+       "ActorHide",
+       "ActorLookAt",
+       "ActorMove",
+       "ActorPlace",
+       "ActorStopAction",
+       "ActorTransform",
+       "CameraLock",
+       "ExtScheduler",
+       "LocalMode",
+       "Scheduler"
+      ],
+      "enters": 17,
+      "frames": "build/survey-131d-w7/R/16_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 17,
+     "reference": {
+      "event_id": 2066,
+      "event_status_s": [
+       0.5,
+       32.0
+      ],
+      "scene_length_s": 31.5,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/17_ref/"
+     },
+     "kuluu": {
+      "event_id": 2066,
+      "event_started_s": -0.1,
+      "event_ended_s": 11.6,
+      "cues": [
+       "ActorLookAt",
+       "ExtScheduler",
+       "PlayerControl"
+      ],
+      "enters": 2,
+      "frames": "build/survey-131d-w7/R/17_kuluu/"
+     },
+     "verdict": "different"
+    },
+    {
+     "synS": 18,
+     "reference": {
+      "event_id": 2074,
+      "event_status_s": [
+       0.2,
+       32.7
+      ],
+      "scene_length_s": 32.5,
+      "creature_drawn": false,
+      "growth_stage_visible": false,
+      "effect_drawn": false,
+      "dialogue_or_chat_lines": false,
+      "frames": "build/survey-131d-w7/R/18_ref/"
+     },
+     "kuluu": {
+      "event_id": 2074,
+      "event_started_s": -0.1,
+      "event_ended_s": 11.6,
+      "cues": [
+       "ActorLookAt",
+       "ExtScheduler",
+       "PlayerControl"
+      ],
+      "enters": 2,
+      "frames": "build/survey-131d-w7/R/18_kuluu/"
+     },
+     "verdict": "different"
+    }
+   ],
+   "procedure": "Enter to start, then one Enter every 3 s after 8 s while the event runs (ref status 4 for the reference; agent event_ended for Kuluu). Reference event id read from s2c 0x034 EventPara via reference_packet_tap (build/survey-131d-w7/R/tap6..18.json).",
+   "findings": [
+    "Reference: all 13 presets sent event ids 2047..2074 as expected; every scene held the player in event status (4) for 30 to 33 s with the ordinary world drawn: no creature, growth stage, effect, camera change or chat text was seen. Chacharoon is drawn at the end of the scene.",
+    "Kuluu: every preset ran the event script and produced cutscene cues; scenes 2047..2058, 2066 and 2074 ended in 8 to 12 s; 2050, 2051, 2052 and 2059 and 2061 add CameraLock, ActorHide and LocalMode (screen dark in the 2050 frame); 2059 and 2061 showed a conversation between Chacharoon, Green Thumb Moogle and Susuroon (about 17 Enter presses, event not ended after 60 s).",
+    "Reference scene length is the same for every preset, so the reference may be waiting on server state (creature parameters) that the zero-parameter overlay cannot give. Cause undecided."
+   ],
+   "stuck": {
+    "15": "Kuluu event 2059 still running at 60 s (17 Enter presses); Escape not pressed in script; client returned to world mode after the run",
+    "16": "Kuluu event 2061 same"
+   },
+   "verdict": "different (all 13 presets); reason class undecided"
+  }
+ },
+ "not_run": [
+  "Box eligibility, key use, expiry, rewards: retail-only",
+  "Golden steps: not recorded (kuluu-next-o90v)"
+ ],
+ "incidents": [
+  "Reference exited on its own after a !pos while scene presets ran (build/survey-131d-w7/ref1.log); relaunched after 80 s and resumed from zone 280.",
+  "The first run of presets 7..18 in the reference used the reposition before synS and replayed event 1075; discarded (build/survey-131d-w7/R/bad1075) and rerun.",
+  "A listener connected to the Kuluu agent socket blocks agent chat lines (one peer at a time); Kuluu presets 10..18 first failed 'Target out of range' after cutscene drift and were rerun with a !pos before each preset."
+ ],
+ "cleanup": {
+  "local_server_release": "released local-server; local server removed",
+  "kuluu_shutdown": "/shutdown; pid 69714 exited",
+  "reference_shutdown": "/shutdown left pid 12944 running; SIGTERM after about 40 s, exited",
+  "leases": "lease.py release --all and host_capacity release done"
+ }
+}

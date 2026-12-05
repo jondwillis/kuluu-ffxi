@@ -2310,6 +2310,25 @@
    "reason_class": "needs-fix",
    "reason": "Reference 0x071 mode 3 (204 bytes) draws the Coalition Rank box (packed nibbles 2-7 at payload offset 16) and the Bayld value (last dword, 123456). Eight middle dwords draw nothing visible. Kuluu receives 0x071 but draws no rank box, no Bayld value and no marker labels. Reference keeps the page without a new packet when the shim is off.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Treasure Box (Ceizak Battlegrounds 5005) Talk: event starts, no dialogue, event ends (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-vjqy",
+   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc; local slot 0; survey-131d-w7 2026-12-05",
+   "reason": "Both clients start event 5005 on Talk and end it with no text. Neither draws the box (synthetic actor has no model), so the open motion was not compared; eligibility, key use and expiry are not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Chacharoon (Mog Garden) result scenes presets 6 to 18 (events 2047 to 2074, zero parameters, synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-r0hz",
+   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc; local slot 0; survey-131d-w7 2026-12-05",
+   "reason_class": "undecided",
+   "reason": "Reference holds event status for 30 to 33 s on every preset and draws the plain world with no creature, stage, effect or text. Kuluu runs the event script: 8 to 12 s scenes for most presets, dark camera-lock scenes for 2050 to 2052, and a long Chacharoon, Moogle and Susuroon conversation for 2059 and 2061 that had not ended at 60 s. The reference may wait for server state the overlay cannot give.",
+   "identity": "november"
   }
  ]
 }
