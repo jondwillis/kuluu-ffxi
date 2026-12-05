@@ -115,5 +115,26 @@ class EffectDrawsTest(unittest.TestCase):
         self.assertEqual(ps.sections_for(["effect_draws.elements[0].class"]), ["effect_draws"])
 
 
+class SunScreenTest(unittest.TestCase):
+    def test_kuluu_reader_flattens_pixel_position(self):
+        reply = {"status": "ok", "hour": 16.5, "sun_altitude": 0.2, "sun_above_horizon": True,
+                 "sun_direction": [0.1, 0.2, 0.9], "target_size_px": [1280, 720],
+                 "screen_px": [700.5, 310.0], "in_front": True, "on_screen": True}
+        out = ps.kuluu_sun_screen(lambda name: reply)
+        self.assertEqual((out["x"], out["y"], out["on_screen"]), (700.5, 310.0, True))
+
+    def test_behind_the_eye_has_no_position(self):
+        reply = {"status": "ok", "screen_px": None, "in_front": False, "on_screen": False}
+        out = ps.kuluu_sun_screen(lambda name: reply)
+        self.assertIsNone(out["x"])
+
+    def test_unavailable_and_reference_raise_and_path_selects_section(self):
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.kuluu_sun_screen(lambda name: {"status": "resources_unavailable"})
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_sun_screen(None)
+        self.assertEqual(ps.sections_for(["sun_screen.x"]), ["sun_screen"])
+
+
 if __name__ == "__main__":
     unittest.main()

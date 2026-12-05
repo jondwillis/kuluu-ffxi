@@ -43,6 +43,7 @@
 //!     or directory) and `elements` (per-element age and position, newest first) optional
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
+//!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
@@ -62,6 +63,7 @@ mod particle_census;
 mod recasts;
 mod resize;
 mod rumble;
+mod sun_screen;
 mod world_input;
 mod zone_lod;
 
@@ -243,8 +245,11 @@ pub enum KeyMsg {
     /// Internal reply capability for the spell and ability recast timers.
     ReadRecasts(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for the last screen-space haze draw.
-    /// The haze draw log, or with `true` the flat effect element list.
-    ReadDistortionDraws(bool, tokio::sync::oneshot::Sender<serde_json::Value>),
+    /// The haze draw log, the flat effect element list, or the sun's projected screen position.
+    ReadDistortionDraws(
+        effect_draws::Read,
+        tokio::sync::oneshot::Sender<serde_json::Value>,
+    ),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -297,6 +302,7 @@ impl KeyMsg {
                 "recasts" => Some(Self::Query(StateQuery::Recasts)),
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
+                "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -540,6 +546,7 @@ pub enum StateQuery {
     },
     DistortionDraws,
     EffectDraws,
+    SunScreen,
     MenuStack,
     Recasts,
 }
@@ -554,6 +561,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         }
         StateQuery::DistortionDraws => distortion_draws::response(None),
         StateQuery::EffectDraws => effect_draws::response(None, None),
+        StateQuery::SunScreen => sun_screen::response(None, None),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::WorldInput => {
@@ -600,8 +608,15 @@ async fn queued_state_query_response(
             StateQuery::ParticleCensus { filter, elements } => {
                 KeyMsg::ReadParticleCensus(filter, elements, reply)
             }
-            StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(false, reply),
-            StateQuery::EffectDraws => KeyMsg::ReadDistortionDraws(true, reply),
+            StateQuery::DistortionDraws => {
+                KeyMsg::ReadDistortionDraws(effect_draws::Read::Haze, reply)
+            }
+            StateQuery::EffectDraws => {
+                KeyMsg::ReadDistortionDraws(effect_draws::Read::Effects, reply)
+            }
+            StateQuery::SunScreen => {
+                KeyMsg::ReadDistortionDraws(effect_draws::Read::SunScreen, reply)
+            }
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Recasts => KeyMsg::ReadRecasts(reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
@@ -732,7 +747,7 @@ mod knob_query_tests {
 
 /// Optional typed outputs keep the input adapter usable without capture consumers.
 #[derive(bevy::ecs::system::SystemParam)]
-pub struct HostControlRequests<'w> {
+pub struct HostControlRequests<'w, 's> {
     rumble: Option<ResMut<'w, rumble::Trace>>,
     captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,
     bursts: Option<ResMut<'w, Messages<super::screenshot::capture_burst::BurstRequest>>>,
@@ -747,6 +762,13 @@ pub struct HostControlRequests<'w> {
     config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
+    sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
+    zone_camera: Query<
+        'w,
+        's,
+        (&'static Camera, &'static GlobalTransform),
+        With<kuluu_render::weather::ZoneViewCamera>,
+    >,
 }
 
 /// First: drain the queue into global `KeyboardInput` events so every
@@ -827,8 +849,8 @@ pub fn key_drive_system(
             }
             continue;
         }
-        if let KeyMsg::ReadDistortionDraws(effects, reply) = msg {
-            let _ = reply.send(effect_draws::reading(effects, &controls));
+        if let KeyMsg::ReadDistortionDraws(read, reply) = msg {
+            let _ = reply.send(effect_draws::reading(read, &controls));
             continue;
         }
         if let KeyMsg::ReadRumble(clear, reply) = msg {

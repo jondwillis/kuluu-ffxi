@@ -75,13 +75,23 @@ pub(super) fn response(
     })
 }
 
-/// The reading for the live haze log and particle simulator. Without `effects` it is the plain
-/// `distortion_draws` reading.
-pub(super) fn reading(effects: bool, controls: &super::HostControlRequests) -> serde_json::Value {
-    if effects {
-        response(controls.distortion.as_deref(), controls.particles.as_deref())
-    } else {
-        super::distortion_draws::response(controls.distortion.as_deref())
+/// Which render-state reading a `ReadDistortionDraws` message asks for.
+#[derive(Debug, Clone, Copy)]
+pub enum Read {
+    Haze,
+    Effects,
+    SunScreen,
+}
+
+/// The reading for the live haze log, particle simulator or zone view.
+pub(super) fn reading(read: Read, controls: &super::HostControlRequests) -> serde_json::Value {
+    match read {
+        Read::Haze => super::distortion_draws::response(controls.distortion.as_deref()),
+        Read::Effects => response(
+            controls.distortion.as_deref(),
+            controls.particles.as_deref(),
+        ),
+        Read::SunScreen => super::sun_screen::reading(controls),
     }
 }
 
