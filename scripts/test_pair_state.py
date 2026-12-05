@@ -128,12 +128,39 @@ class SunScreenTest(unittest.TestCase):
         out = ps.kuluu_sun_screen(lambda name: reply)
         self.assertIsNone(out["x"])
 
-    def test_unavailable_and_reference_raise_and_path_selects_section(self):
+    def test_kuluu_reader_adds_fractional_position(self):
+        reply = {"status": "ok", "target_size_px": [2560, 1440], "screen_px": [1280.0, 360.0]}
+        out = ps.kuluu_sun_screen(lambda name: reply)
+        self.assertEqual((out["u"], out["v"]), (0.5, 0.25))
+
+    def test_unavailable_raises_and_path_selects_section(self):
         with self.assertRaises(ps.SceneUnavailable):
             ps.kuluu_sun_screen(lambda name: {"status": "resources_unavailable"})
-        with self.assertRaises(ps.SceneUnavailable):
-            ps.ref_sun_screen(None)
         self.assertEqual(ps.sections_for(["sun_screen.x"]), ["sun_screen"])
+
+    def test_reference_reader_goes_through_the_readback_adapter(self):
+        import reference_readback as rb
+        from test_reference_readback import sun_reply
+        pin = next(iter(rb.PINS.values()))
+        calls = []
+
+        def call(name, args):
+            calls.append((name, args["code"]))
+            return sun_reply([0, 0, 1])
+        out = ps.ref_sun_screen(call, pin=pin)
+        self.assertEqual((out["x"], out["y"], out["u"], out["on_screen"]), (640.0, 360.0, 0.5, True))
+        self.assertEqual(calls[0][0], "lua")
+
+    def test_reference_reader_fails_closed(self):
+        import reference_readback as rb
+        from test_reference_readback import sun_reply
+        pin = next(iter(rb.PINS.values()))
+        bad = sun_reply([0, 0, 1])
+        bad["sig"][0] = 0
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_sun_screen(lambda name, args: bad, pin=pin)
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_sun_screen(lambda name, args: {"sig": []}, pin={"sun": None})
 
 
 if __name__ == "__main__":

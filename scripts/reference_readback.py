@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Read Config option values and the model-pass counter from an owned reference.
+"""Read Config option values, the model-pass counter, and the sun screen anchor from an owned reference.
 
 Read-only: one `lua` control action built from a fixed template that calls only
-xi.memory.read_uint32 and xi.memory.read_int32. Guest addresses live in PINS
-below, keyed by the pinned reference commit and the game build. A different
-pin, or code bytes that differ from the recorded signature, fails closed.
+xi.memory reads. Guest addresses live in PINS below, keyed by the pinned
+reference commit and the game build. A different pin, or code bytes that differ
+from the recorded signature, fails closed.
+
+The sun reading (--sun) projects the sun disc anchor with the rule of the
+lens-flare draw. See SUN_RULE below and docs/sun-lens-flare-research-20261202.md.
 
 Usage:
   python3 scripts/reference_readback.py --port PORT --option 0x3c --option 0x3e --models
+  python3 scripts/reference_readback.py --port PORT --sun
 """
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -30,6 +35,48 @@ PINS = {
         "model_limit": 0x1048B504,
         # Code bytes that must match before any read: address, two little-endian words.
         "signature": (0x10082D70, 0xC73C6A56, 0x48B50005),
+        "sun": {
+            # From a static reading of the pinned unpacked image; the projection path is unchecked
+            # live. The environment and camera fields were read live in
+            # docs/sun-direction-observations-20261129.json. Contract: docs/sun-lens-flare-research-20261202.md.
+            "environment": 0x1065DCBC,  # pointer to the root environment
+            "travel_dir": 0x24,  # 3 f32: light travel direction D; the sun is at -D
+            "anchor": 0x34,  # 3 f32: disc anchor, camera eye - 1000 D
+            "clock_override": 0x1C8,  # i32 ticks, -1 = none
+            "tilt": 0x1CC,  # i16 whole degrees
+            "game": 0x10457AAC,  # pointer; +0x50 is the main camera
+            "camera_slot": 0x50,
+            "eye": 0x44,  # 3 f32 on the camera
+            "renderer": 0x1047D158,  # pointer to the scene renderer
+            "projection": 0xB10,  # 4x4 f32 projection the flare draw uses
+            "half_size": 0xDC0,  # 2 f32: viewport width / 2, height / 2
+            "device": 0xDC8,  # pointer; the viewport table below
+            "viewport_index": 0x158,  # u8 on the device
+            "viewport_table": 0x98,  # 24-byte records; i32 width at +8, height at +0xC
+            "viewport_stride": 24,
+            "view_holder": 0x1047CD64,  # pointer; +0x10 is the view matrix taken at frame start
+            "view": 0x10,
+            # Code words that must match before any read: (address, little-endian word).
+            "signature": (
+                (0x10015251, 0x10457AAC),  # main camera getter: game global
+                (0x10015255, 0xC350408B),  # ... camera at +0x50
+                (0x10188E6E, 0x1065DCBC),  # celestial update: root environment global
+                (0x10188E74, 0x0001CC88),  # ... tilt word at +0x1CC
+                (0x10188FE9, 0x00B49ED9),  # ... anchor write at +0xB4
+                (0x10189032, 0xD9344689),  # ... anchor copy to +0x34
+                (0x10189067, 0x8B244689),  # ... travel direction copy to +0x24
+                (0x100549D6, 0x1047D158),  # flare draw: renderer global
+                (0x100549E3, 0x0DC480D9),  # ... half height at +0xDC4
+                (0x100549ED, 0x0DC080D9),  # ... half width at +0xDC0
+                (0x100549F7, 0x00000B10),  # ... projection at +0xB10
+                (0x100549FF, 0x1047CD64),  # ... view holder global
+                (0x100441D0, 0x5610738D),  # view snapshot at holder +0x10
+                (0x10009E04, 0x00000158),  # viewport getter: index byte
+                (0x10009E0E, 0x00000098),  # ... table offset
+                (0x1006A2C8, 0x0DC09BD9),  # renderer: half width written each frame
+                (0x1006A2EB, 0x0DC49BD9),  # ... half height
+            ),
+        },
     },
 }
 
@@ -98,6 +145,147 @@ def check_signature(pin, sig):
         )
 
 
+SUN_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+local function floats(a, n)
+  local t = {}
+  for i = 0, n - 1 do t[i + 1] = m.read_float(a + 4 * i) end
+  return t
+end
+local ok, err = pcall(function()
+  local env = m.read_uint32(@ENV@)
+  local rnd = m.read_uint32(@RENDERER@)
+  local holder = m.read_uint32(@HOLDER@)
+  if env == 0 or rnd == 0 or holder == 0 then error('scene objects not created') end
+  out.travel = floats(env + @TRAVEL@, 3)
+  out.anchor = floats(env + @ANCHOR@, 3)
+  out.override = m.read_int32(env + @OVERRIDE@)
+  out.tilt = m.read_int16(env + @TILT@)
+  local cam = m.read_uint32(m.read_uint32(@GAME@) + @CAMSLOT@)
+  if cam ~= 0 then out.eye = floats(cam + @EYE@, 3) end
+  out.view = floats(holder + @VIEW@, 16)
+  out.proj = floats(rnd + @PROJ@, 16)
+  out.half = floats(rnd + @HALF@, 2)
+  local dev = m.read_uint32(rnd + @DEVICE@)
+  local rec = dev + @VPTABLE@ + @VPSTRIDE@ * m.read_uint8(dev + @VPINDEX@)
+  out.viewport = { m.read_int32(rec + 8), m.read_int32(rec + 12) }
+end)
+if not ok then out.error = tostring(err) end
+return out
+"""
+
+# SUN_RULE, in our words, from the lens-flare draw (0x100548D0) and its projection helper:
+# - A point p goes through the view matrix as a row vector (affine part), then through the
+#   projection. Only clip x, clip y and clip w are used.
+# - The point is in front when clip w >= 0; the flare and glare are skipped when w < 0.
+# - Screen x = (x / |w| + 1) * width / 2 and screen y = (1 - y / |w|) * height / 2, in viewport
+#   pixels with y down. A w of exactly 0 counts as 1. The viewport origin is not added.
+# - The disc sits at eye + 1000 S, where S is the unit direction to the sun, so the eye cancels in
+#   view space. The primary reading projects 1000 S through the view rotation; the anchor reading
+#   projects the stored world anchor through the full view as a cross-check of the same frame.
+SUN_DISTANCE = 1000.0
+
+
+def build_sun_code(pin):
+    sun = pin.get("sun")
+    if not sun:
+        raise ReadbackError("this reference pin has no sun layout")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in sun["signature"]),
+        "@ENV@": sun["environment"], "@RENDERER@": sun["renderer"], "@HOLDER@": sun["view_holder"],
+        "@TRAVEL@": sun["travel_dir"], "@ANCHOR@": sun["anchor"],
+        "@OVERRIDE@": sun["clock_override"], "@TILT@": sun["tilt"],
+        "@GAME@": sun["game"], "@CAMSLOT@": sun["camera_slot"], "@EYE@": sun["eye"],
+        "@VIEW@": sun["view"], "@PROJ@": sun["projection"], "@HALF@": sun["half_size"],
+        "@DEVICE@": sun["device"], "@VPTABLE@": sun["viewport_table"],
+        "@VPSTRIDE@": sun["viewport_stride"], "@VPINDEX@": sun["viewport_index"],
+    }
+    code = SUN_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def check_sun_signature(pin, sig):
+    expected = [word for _, word in pin["sun"]["signature"]]
+    got = [int(x) & 0xFFFFFFFF for x in sig or []]
+    if got != expected:
+        bad = next((i for i, (g, e) in enumerate(zip(got, expected)) if g != e), min(len(got), len(expected)))
+        where = pin["sun"]["signature"][bad][0] if bad < len(expected) else pin["sun"]["signature"][-1][0]
+        raise ReadbackError(f"sun code signature mismatch at {where:#x}; this is not the recorded build")
+
+
+def project(point, view, proj, half, translate=True):
+    """Screen (x, y) in viewport pixels, y down, and clip w, by SUN_RULE."""
+    v = [sum(point[i] * view[4 * i + j] for i in range(3)) + (view[12 + j] if translate else 0.0)
+         for j in range(3)]
+    x, y, w = (sum(v[i] * proj[4 * i + j] for i in range(3)) + proj[12 + j] for j in (0, 1, 3))
+    d = abs(w) if w != 0 else 1.0
+    return (x / d + 1.0) * half[0], (1.0 - y / d) * half[1], w
+
+
+def _finite(values, n, name):
+    if not isinstance(values, list) or len(values) != n:
+        raise ReadbackError(f"sun reply field {name} is not {n} numbers")
+    out = [float(v) for v in values]
+    if not all(math.isfinite(v) for v in out):
+        raise ReadbackError(f"sun reply field {name} is not finite")
+    return out
+
+
+def sun_screen_of(reply, pin):
+    """The sun screen anchor from one SUN_TEMPLATE reply, in the pair_state sun_screen schema.
+
+    x, y and screen_px are viewport pixels with y down; u and v divide them by the viewport size.
+    sun_direction uses Kuluu's Bevy axes (x, -y, -z); sun_direction_ffxi keeps FFXI axes (Y down).
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected sun reply: {reply!r}"[:200])
+    check_sun_signature(pin, reply["sig"])
+    if reply.get("error"):
+        raise ReadbackError(f"sun readback failed: {reply['error']}")
+    travel = _finite(reply.get("travel"), 3, "travel")
+    anchor = _finite(reply.get("anchor"), 3, "anchor")
+    view = _finite(reply.get("view"), 16, "view")
+    proj = _finite(reply.get("proj"), 16, "proj")
+    half = _finite(reply.get("half"), 2, "half")
+    width, height = (int(v) for v in _finite(reply.get("viewport"), 2, "viewport"))
+    length = math.sqrt(sum(t * t for t in travel))
+    if length < 1e-6 or half[0] <= 0 or half[1] <= 0:
+        raise ReadbackError("sun direction or viewport is empty")
+    to_sun = [-t / length for t in travel]
+    x, y, w = project([SUN_DISTANCE * s for s in to_sun], view, proj, half, translate=False)
+    ax, ay, aw = project(anchor, view, proj, half)
+    in_front = w >= 0
+    on_screen = in_front and 0 <= x <= width and 0 <= y <= height
+    eye = reply.get("eye")
+    return {
+        "x": round(x, 2) if in_front else None,
+        "y": round(y, 2) if in_front else None,
+        "u": round(x / width, 5) if in_front and width else None,
+        "v": round(y / height, 5) if in_front and height else None,
+        "screen_px": [round(x, 2), round(y, 2)] if in_front else None,
+        "in_front": in_front,
+        "on_screen": on_screen,
+        "target_size_px": [width, height],
+        "sun_direction": [round(to_sun[0], 5), round(-to_sun[1], 5), round(-to_sun[2], 5)],
+        "sun_direction_ffxi": [round(s, 5) for s in to_sun],
+        "sun_above_horizon": to_sun[1] < 0,
+        "anchor_px": [round(ax, 2), round(ay, 2)] if aw >= 0 else None,
+        "tilt_deg": reply.get("tilt"),
+        "clock_override_ticks": reply.get("override"),
+        "eye": [round(float(e), 3) for e in eye] if isinstance(eye, list) else None,
+    }
+
+
+def read_sun_screen(ctl, pin):
+    return sun_screen_of(ctl.lua(build_sun_code(pin)), pin)
+
+
 def read_stamp_commit(reference_root):
     stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
@@ -120,14 +308,18 @@ def main(argv=None):
     ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
     ap.add_argument("--option", action="append", default=[], help="option number, for example 0x3c")
     ap.add_argument("--models", action="store_true", help="also print the model-pass counter and limit")
+    ap.add_argument("--sun", action="store_true", help="print the sun screen anchor instead of options")
     ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     try:
         commit = read_stamp_commit(args.reference_root)
         pin = lookup_pin(commit, args.game_build)
-        options = [int(x, 0) for x in args.option]
-        result = readback(Control(args.port), pin, options, models=args.models)
+        if args.sun:
+            result = read_sun_screen(Control(args.port), pin)
+        else:
+            options = [int(x, 0) for x in args.option]
+            result = readback(Control(args.port), pin, options, models=args.models)
     except (ReadbackError, OSError, KeyError, ValueError) as err:
         print(f"reference_readback: {err}", file=sys.stderr)
         return 2
