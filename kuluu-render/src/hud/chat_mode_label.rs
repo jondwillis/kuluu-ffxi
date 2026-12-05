@@ -14,7 +14,9 @@ use crate::hud::chat_log_settings::{is_multi_window, LogWindow};
 use crate::hud::chat_panel::{ChatKind, ChatPanel};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_navigation::MenuRoute;
+use crate::hud::chrome::PanelChrome;
 use crate::hud::style;
+use crate::hud::typography::CatalogueItalic;
 use crate::hud::world_commands::{WorldChatMode, CHAT_MODES};
 use crate::input_mode::{DefaultChatMode, InputMode, MenuKind};
 
@@ -96,17 +98,20 @@ struct ChatRangePanel;
 #[derive(Component)]
 struct ChatRangeValue;
 
+/// The range line sits further right than the title, as in the reference.
+const VALUE_INDENT: style::Length = style::Length::points(10.0);
+
 const CHAT_RANGE_TITLE: &str = "Chat Range";
 
 /// Sorts above the Target panel, whose order is 0.
 const CHAT_RANGE_ORDER: i8 = -1;
 
 /// The range line the reference shows for the highlighted selector row.
-/// The reference shows no range for Tell in any trial so far.
+/// Tell reaches only the chosen target.
 fn chat_range(mode: WorldChatMode) -> Option<&'static str> {
     match mode {
         WorldChatMode::Say => Some("Vicinity"),
-        WorldChatMode::Tell => None,
+        WorldChatMode::Tell => Some("Target only"),
         WorldChatMode::Linkshell1 => Some("Linkshell"),
         WorldChatMode::Shout => Some("Wide area"),
         WorldChatMode::Party => Some("Party members"),
@@ -132,13 +137,34 @@ fn highlighted_chat_mode(mode: &InputMode) -> Option<WorldChatMode> {
 }
 
 fn spawn_chat_range_panel(mut commands: Commands) {
-    let line = |text: &str, colour: Color| {
-        (
-            Text::new(text),
-            style::text_font(style::text_size::VALUE.val()),
-            style::text_outline(),
-            TextColor(colour),
-        )
+    let line = |panel: &mut ChildSpawnerCommands,
+                marker: Option<ChatRangeValue>,
+                text: &str,
+                colour: Color,
+                indent: Val| {
+        let container = Node {
+            margin: UiRect::left(indent),
+            ..default()
+        };
+        // The italic face comes from `CatalogueItalic`; both lines are outlined.
+        match marker {
+            Some(value) => style::spawn_outlined(
+                panel,
+                container,
+                (value, CatalogueItalic),
+                text,
+                style::text_size::VALUE,
+                colour,
+            ),
+            None => style::spawn_outlined(
+                panel,
+                container,
+                CatalogueItalic,
+                text,
+                style::text_size::VALUE,
+                colour,
+            ),
+        }
     };
     commands
         .spawn((
@@ -146,6 +172,9 @@ fn spawn_chat_range_panel(mut commands: Commands) {
             ChatRangePanel,
             HudPlace::at(HudRegion::RightColumn).order(CHAT_RANGE_ORDER),
             Pickable::IGNORE,
+            // The reference panel has the shared HUD chrome: gradient fill and
+            // top and bottom rules, with the title inside the box.
+            PanelChrome::PLAIN,
             Node {
                 width: style::space::PANEL_WIDTH.val(),
                 padding: UiRect::all(style::space::GUTTER.val()),
@@ -154,12 +183,18 @@ fn spawn_chat_range_panel(mut commands: Commands) {
                 display: Display::None,
                 ..default()
             },
-            // The reference panel has plain chrome with no outline.
             BackgroundColor(style::theme::FRAME_BG),
+            BorderColor::all(style::theme::FRAME_EDGE),
         ))
         .with_children(|panel| {
-            panel.spawn(line(CHAT_RANGE_TITLE, style::theme::TITLE));
-            panel.spawn((ChatRangeValue, line("", style::theme::TEXT)));
+            line(panel, None, CHAT_RANGE_TITLE, style::theme::TEXT, Val::ZERO);
+            line(
+                panel,
+                Some(ChatRangeValue),
+                "",
+                style::theme::TEXT,
+                VALUE_INDENT.val(),
+            );
         });
 }
 
@@ -326,7 +361,7 @@ mod tests {
         assert_eq!(chat_range(WorldChatMode::Party), Some("Party members"));
         assert_eq!(chat_range(WorldChatMode::Linkshell2), Some("Linkshell 2"));
         assert_eq!(chat_range(WorldChatMode::Unity), Some("Unity"));
-        assert_eq!(chat_range(WorldChatMode::Tell), None);
+        assert_eq!(chat_range(WorldChatMode::Tell), Some("Target only"));
     }
 
     fn range_app(input: InputMode) -> (App, Display, String) {
@@ -372,7 +407,7 @@ mod tests {
         // Default mode is Unity; the value tracks the cursor row instead.
         for (cursor, expected) in [
             (0, "Vicinity"),
-            (1, ""),
+            (1, "Target only"),
             (2, "Party members"),
             (6, "Wide area"),
         ] {
@@ -387,6 +422,31 @@ mod tests {
             let (_, display, _) = range_app(hidden);
             assert_eq!(display, Display::None);
         }
+    }
+
+    #[test]
+    fn the_range_panel_has_shared_chrome_and_italic_indented_value() {
+        let (mut app, _, _) = range_app(InputMode::World);
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<(), (With<ChatRangePanel>, With<PanelChrome>)>()
+                .iter(world)
+                .count(),
+            1
+        );
+        let italic = world
+            .query_filtered::<(), (With<ChatRangeValue>, With<CatalogueItalic>)>()
+            .iter(world)
+            .count();
+        assert_eq!(italic, 1);
+        let value_parent = world
+            .query_filtered::<&ChildOf, With<ChatRangeValue>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        let margin = world.get::<Node>(value_parent).unwrap().margin.left;
+        assert_eq!(margin, VALUE_INDENT.val());
     }
 
     #[test]
