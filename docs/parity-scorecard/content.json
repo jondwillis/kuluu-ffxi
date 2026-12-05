@@ -2379,6 +2379,54 @@
    "bead": "kuluu-next-f6s0.27.16",
    "evidence": "docs/domain-invasion-survey-131d-w66-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu copy, local lock server slot 0 on MacBookPro, survey-131d-w66 2026-12-05 (LSB !naga, Escha Ru'Aun; fence pillar scored under Objective area fence)",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Dremi main menu with active DI and no seal shows Receive elvorseal and hides teleport (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p48/kuluu baseline profile, Mac mini local lock server slot 0, survey-67d9-p48 2026-12-05, synthetic provider (not LSB-produced behaviour)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Dremi main menu with seal held shows Return elvorseal and Teleport to the target monster (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p48/kuluu baseline profile, Mac mini local lock server slot 0, survey-67d9-p48 2026-12-05, synthetic provider (not LSB-produced behaviour)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: elvorseal grant dialogue lines and ready prompt (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p48/kuluu baseline profile, Mac mini local lock server slot 0, survey-67d9-p48 2026-12-05, synthetic provider (not LSB-produced behaviour)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: teleport prompt defaults to Not quite yet and the No answer line (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p48/kuluu baseline profile, Mac mini local lock server slot 0, survey-67d9-p48 2026-12-05, synthetic provider (not LSB-produced behaviour)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: elvorseal return lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p48/kuluu baseline profile, Mac mini local lock server slot 0, survey-67d9-p48 2026-12-05, synthetic provider (not LSB-produced behaviour)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: teleport accept with a staged no-move reply ends without fade or move (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p48/kuluu baseline profile, Mac mini local lock server slot 0, survey-67d9-p48 2026-12-05, synthetic provider (not LSB-produced behaviour)",
+   "identity": "november"
   }
  ]
 }
