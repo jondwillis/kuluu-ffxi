@@ -1,0 +1,22 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w40",
+ "date": "2026-12-05",
+ "identity": {
+  "server": "ephemeral local slot 2, ports 57451,57450,57021,57022",
+  "reference": "pin 4cb22de1 baseline, build/reference-november, --window and --ui set per launch",
+  "kuluu": "target/debug/kuluu sha256 4f3ee18d9020be033958b96d88bd799214f783f6de440c1af4247874bc17c3e8, FFXI_WINDOW_SIZE per launch (captures 2x, not measured)",
+  "pair": "Surveyref (reference) and Surveynat (Kuluu), gmlevel 5"
+ },
+ "B3": {
+  "pose": "Selbina 248 !pos 46 1.04 -47.5, camera pitch 0.222 look-rot 138 standoff 3.0 read back on both clients, weather 0",
+  "launch_1280x720": "!addtime 9 then hop 249: HUD 16:42 at first capture, 6 reference+Kuluu pairs at about 16.86 to 17.42 (build/w40/b1280, not committed)",
+  "launch_1024x768": "!addtime 6399 then hop 249: HUD 16:15 at first capture, 23 pairs at 16.25 to 17.47 (build/w40/b1024, not committed). Clocks overlap the 1280 run from 16.93 to 17.42 (frame times from file mtimes anchored on HUD readings, 144 s per Vana hour)",
+  "finding": "At matched Vana time the two runs are not the same scene. At 17.1 the 1024x768 reference sky is pale blue-white with a saturated sun, long ray star and ring glow at x 0.35 W, y 0.41 to 0.52 H. At 17.09 the 1280x720 reference sky is orange, with a faint non-saturated sun glow, no ray star, and only lamp glow at the pier. The two launches ran on different Vana days (offsets 9 and 6399, so a different weekday and moon phase), and the sky and glare differ with the day, not only the window size. A width and height ratio of any flare element cannot be separated from that day difference.",
+  "metric_tried": "Half-maximum extent of the brightest sky blob along four axes (build/w40/meas.py, not committed). The 1280 blob is the pier lamp, not the sun, so no ratio was formed. 1024 sun blob: right 80 to 100 px, down 96 to 144 px, left 124 to 192 px at 16.93 to 17.3 (shrinks as the sun sinks).",
+  "kuluu": "Not measured: Kuluu draws no glare ring or ray quads (known gap fk50.94), so no flare element exists to size; only occlusion can show the box.",
+  "verdict": "unpaired",
+  "next": "Hold the Vana day fixed: run both windows on offsets that differ by whole 8-day weekday cycles (27648 s), or capture 1280x720 and 1024x768 from one launch by changing the reference window setting without a new day. Frame the sun with the body clear and the same weather and weekday, and measure the ray star length per height and width."
+ },
+ "cleanup": "!setweather 0 and !addtime 0 sent; both clients ended with /shutdown (pids 44183 and 44489 gone); slot 2 lock released; leases and reservation released."
+}

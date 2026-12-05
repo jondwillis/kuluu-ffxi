@@ -2434,8 +2434,8 @@
    "scenario": "Sun flare box scaling at a 1024x768 window (width ratio 0.8 and height ratio 1.067 in the reference)",
    "basis": "Branch B3 of the residual run sheet; not run in survey-131d-w31 (needs a relaunch of both clients at 1024x768).",
    "reachability": "Lock server clock plus a 1024x768 relaunch; Selbina 248 look-rot 138 pitch 0.236 at Vana 17.1.",
-   "state": "open: 1024x768 pair captured 2026-12-05 (survey-131d-w34), no 1280x720 control and no clean width/height metric (reference glare saturates far beyond Kuluu, ridge and lamp overlap); ratio not scored. Reference glare is much larger and hotter than Kuluu at 1024x768 (known needs-fix fk50.94). Kuluu scales the box by height only (expected different).",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w34-20261205.json"
+   "state": "open: 1280x720 control and 1024x768 pair captured 2026-12-05 (survey-131d-w40) but on different Vana days; the 1024 sky shows a saturated sun with ray star, the 1280 sky is orange with no star at the same HUD hour, so day confounds window size. Ratio not scored. Kuluu draws no glare quads (fk50.94), so only occlusion could size its box. Rerun on one weekday.",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w40-20261205.json"
   },
   {
    "family": "world-render",
