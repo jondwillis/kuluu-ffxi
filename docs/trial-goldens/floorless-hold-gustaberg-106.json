@@ -1,10 +1,10 @@
 {
  "name": "floorless-hold-gustaberg-106",
  "specs": [
-  "player.position.z",
-  "player.position.x",
-  "player.position.y",
-  "zone.id"
+  "player.position.z=published_self_pose.pos.z",
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y",
+  "zone.id=session.zone_id"
  ],
  "loose": false,
  "tol": 0.1,

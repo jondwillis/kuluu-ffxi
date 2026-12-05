@@ -2372,6 +2372,8 @@ impl GroundRecoveryTracker {
 /// (`vendor/server/src/map/packets/c2s/0x015_pos.cpp`).
 /// Walking cannot leave the player beneath every complete floor in its column.
 /// Fresh placement retains height ownership until its geometry query completes.
+/// A floorless placement keeps it until the next placement or zone change: the
+/// reference holds the server height under a far plateau (Gustaberg 106).
 ///
 /// `pub(crate)` rather than `pub`: view_native is library-public now (the
 /// walker's headless examples), so a bare `pub` would expose the crate-private
@@ -2386,7 +2388,10 @@ pub(crate) fn recover_self_ground_system(
     placement: Option<Res<DispatchLocals>>,
     mut tracker: Local<GroundRecoveryTracker>,
 ) {
-    if placement.as_ref().is_some_and(|locals| locals.ground_seed) {
+    if placement
+        .as_ref()
+        .is_some_and(|locals| locals.ground_seed || locals.floorless_hold)
+    {
         tracker.observe(None, time.delta_secs());
         return;
     }
@@ -2930,6 +2935,64 @@ mod tests {
             matches!(command, AgentCommand::Move { z, .. } if z != 0.0)
         });
         assert!(!falls);
+    }
+
+    /// Gustaberg 106 at `!pos -290 102 380 106`: the only floor is a plateau 62.5 yalms
+    /// past the seed's up reach.
+    /// The session echoes each Move and ground correction into the snapshot, as live. The height
+    /// must not move through a long idle and a held step once the zone has loaded.
+    #[test]
+    fn floorless_hold_under_a_far_plateau_survives_ground_recovery() {
+        const PLATEAU_BEVY_Y: f32 = 62.5;
+        let (mut app, mut commands) = movement_app();
+        app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64))
+            .add_systems(
+                Update,
+                recover_self_ground_system.after(dispatch_movement_system),
+            );
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.speed = kuluu_session::state::BASE_PACKET_SPEED;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.insert_resource(zone_slab_collision(PLATEAU_BEVY_Y, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        let mut tick = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+            app.update();
+            while let Ok(command) = commands.try_recv() {
+                let (x, y, z) = match command {
+                    AgentCommand::Move { x, y, z, .. }
+                    | AgentCommand::GroundCorrection { x, y, z, .. } => (x, y, z),
+                    _ => continue,
+                };
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.self_pos.pos = WireVec3 { x, y, z };
+            }
+            app.world().resource::<SceneState>().snapshot.self_pos.pos
+        };
+        let idle_ticks = (5.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize;
+        for _ in 0..idle_ticks {
+            let pos = tick(&mut app);
+            assert_eq!((pos.x, pos.y, pos.z), (0.0, 0.0, 0.0));
+        }
+        assert!(app.world().resource::<DispatchLocals>().floorless_hold);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyW);
+        for _ in 0..RETAIL_MOVE_TICKS_PER_SEC as usize {
+            let pos = tick(&mut app);
+            assert_eq!((pos.x, pos.y, pos.z), (0.0, 0.0, 0.0));
+        }
+        assert_eq!(
+            app.world().resource::<LocalPlayerPrediction>().pos,
+            Vec3::ZERO
+        );
     }
 
     #[test]
