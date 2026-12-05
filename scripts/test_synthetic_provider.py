@@ -1457,6 +1457,65 @@ class LockBundleStagingRoutes(unittest.TestCase):
                            "player:getCurrency('escha_silt')", 'elseif reward == 2 then'):
                 self.assertIn(needle, text, name)
 
+    def test_geas_fete_outcome_selectors_are_in_every_zone(self):
+        for name in ('Zi_qm.lua', 'Ru_qm_tribulens.lua', 'Reis_qm.lua'):
+            text = self.text('geas-fete-qm-affi-register-9200-9708/' + name)
+            for needle in ("lv(player, 'gfOutcome')", "lv(player, 'gfAfter')", "mob:addListener('DEATH', 'GF_OUTCOME_WIN'",
+                           'p:messageSpecial(7705 + OFF)', 'p:messageSpecial(7706 + OFF)', 'mob:despawn()'):
+                self.assertIn(needle, text, name)
+        item = provider.fixture(provider.load_registry(), 'geas-fete-qm-affi-register-9200-9708')
+        self.assertIn('gfOutcome', item['selectors'])
+        self.assertIn('gfAfter', item['selectors'])
+        self.assertIn('gfOutcome', ' '.join(item['trial_commands']))
+
+    def test_geas_fete_outcome_runs_in_a_mock_player(self):
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures/geas-fete-qm-affi-register-9200-9708/Zi_qm.lua'
+        mock = (
+            "local V={gfOutcome=OUT,gfAfter=1,gfPending=2895} local C={} local out={} local timers={} "
+            "local mob={isSpawned=function() return true end,spawn=function() end,despawn=function() out[#out+1]='despawn' end,"
+            "setHP=function() end,addListener=function(_,e,n,f) out[#out+1]='listen '..e end} "
+            "function GetMobByID() return mob end "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "messageSpecial=function(_,...) out[#out+1]='msg '..table.concat({...},',') end,hasKeyItem=function() return false end,"
+            "addCurrency=function(_,k,n) C[k]=(C[k] or 0)+n end,getCurrency=function(_,k) return C[k] or 0 end,"
+            "timer=function(_,ms,f) timers[#timers+1]=f out[#out+1]='timer '..ms end} "
+            "local npc={showText=function() end,getID=function() return 17957437 end} "
+            f"local e=dofile('{script}') e.onEventFinish(player,9200,0,npc) "
+            "for _,f in ipairs(timers) do f(player) end print(table.concat(out,'|'))")
+        loss = subprocess.run([*lua, '-e', mock.replace('OUT', '2')], capture_output=True, text=True)
+        self.assertEqual(loss.returncode, 0, loss.stderr)
+        self.assertTrue(loss.stdout.strip().endswith('timer 1000|msg 7705|msg 7706|despawn'), loss.stdout)
+        win = subprocess.run([*lua, '-e', mock.replace('OUT', '1')], capture_output=True, text=True)
+        self.assertEqual(win.returncode, 0, win.stderr)
+        self.assertTrue(win.stdout.strip().endswith('timer 1000|msg 7713,100,100|msg 7715,5,5'), win.stdout)
+
+    def test_domain_invasion_sequence_command_is_registered_and_plays_the_recorded_lines(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'domain-invasion-sequence-289')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/syndomain.lua')
+        self.assertEqual(item['lock_bundle'], 'kuluu-next-jo28')
+        self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+        for command in item['commands'] + item['trial_commands']:
+            for part in command.split('!')[1:]:
+                gm = '!' + part.split('    #')[0].split(' then')[0].split(',')[0].split(' (')[0].strip()
+                self.assertLessEqual(len(gm.encode()), 130, gm)
+        ids = {f['id'] for f in registry['fixtures']}
+        text = (ROOT / 'scripts/synthetic-provider/fixtures/domain-invasion-sequence-289/syndomain.lua').read_text()
+        for packet in ('di-fence-blue-naga', 'objective-phase-help-rows', 'di-fence-clear', 'objective-help-close',
+                       'objective-clear-empty'):
+            self.assertIn(packet, ids)
+            self.assertIn(f"'{packet}'", text)
+        for line in ('7041', '7042', '7607', '7772', '7786', '7767', '7789'):
+            self.assertIn(f'messageSpecial({line}', text)
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        for scenario in ('Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points',
+                         'Odyssey, Sortie and Domain Invasion gauges'):
+            gap = gaps[scenario]
+            self.assertIn('domain-invasion-sequence-289', gap.get('fixtures', []) + gap.get('also_fixtures', []))
+        self.assertIn('domain-invasion-sequence-289', item['census_gaps'][0] and [item['id']])
+
     def test_four_gaps_name_their_bundle(self):
         census = census_gaps_store.load(root=ROOT)
         # Open gaps still name their lock bundle, in `bundle` or the older `needs`.

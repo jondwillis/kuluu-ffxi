@@ -22,6 +22,11 @@
 --   gfReward  1 = also send the reward lines (silt 100 total 1100, beads 5 total 25) after the success lines
 --             2 = pay out: addCurrency escha_silt gfSilt (default 100) and escha_beads gfBeads (default 5), lines carry the real totals
 --   gfMob     actor id of the monster to spawn (0 = 0; ignored when no such mob exists)
+--   gfOutcome encounter outcome (kuluu-next-f6s0.27.18.5), needs a successful start (gfPost 0):
+--             1 = win: when the spawned monster dies (DEATH listener) pay out as gfReward 2 (lines 7713 and 7715 with real totals)
+--             2 = loss: time up 7705 then monster fades 7706 and the monster despawns; no payout
+--   gfAfter   seconds after the start at which the outcome fires without a kill (0 = win waits for the monster death; loss default 10).
+--             Use it in zones whose monster ids are not recorded (Ru'Aun, Reisenjima: MOB 0) and for a timer-driven loss.
 -- With gfReward 1 the 0x118 Currencies 2 totals are not changed: set them with `!addcurrency escha_silt N` or
 -- `synthetic_provider.py sql` and reopen Status > Currencies 2. gfReward 2 changes the stored totals itself.
 -----------------------------------
@@ -124,6 +129,53 @@ entity.onEventFinish = function(player, csid, option, npc)
         player:addCurrency('escha_beads', beads)
         player:messageSpecial(7713 + OFF, silt, player:getCurrency('escha_silt'))
         player:messageSpecial(7715 + OFF, beads, player:getCurrency('escha_beads'))
+    end
+
+    local outcome = lv(player, 'gfOutcome')
+    if outcome == 1 or outcome == 2 then
+        local after = lv(player, 'gfAfter')
+        local mob = nil
+        if mobId ~= 0 then
+            mob = GetMobByID(mobId)
+        end
+        local function win(p)
+            local silt = lv(p, 'gfSilt')
+            if silt == 0 then
+                silt = 100
+            end
+            local beads = lv(p, 'gfBeads')
+            if beads == 0 then
+                beads = 5
+            end
+            p:addCurrency('escha_silt', silt)
+            p:addCurrency('escha_beads', beads)
+            p:messageSpecial(7713 + OFF, silt, p:getCurrency('escha_silt'))
+            p:messageSpecial(7715 + OFF, beads, p:getCurrency('escha_beads'))
+        end
+        local function lose(p)
+            p:messageSpecial(7705 + OFF)
+            p:messageSpecial(7706 + OFF)
+            if mob ~= nil and mob:isSpawned() then
+                mob:setHP(0)
+                mob:despawn()
+            end
+        end
+        if outcome == 1 and after == 0 and mob ~= nil then
+            mob:addListener('DEATH', 'GF_OUTCOME_WIN', function(mobArg, killer)
+                win(player)
+            end)
+        else
+            if after == 0 then
+                after = 10
+            end
+            player:timer(after * 1000, function(p)
+                if outcome == 1 then
+                    win(p)
+                else
+                    lose(p)
+                end
+            end)
+        end
     end
 end
 
