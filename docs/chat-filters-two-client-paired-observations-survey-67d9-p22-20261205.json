@@ -1,0 +1,35 @@
+{
+ "actor": "survey-67d9-p22",
+ "date": "2026-12-05",
+ "host": "Mac mini JonathaMini8044",
+ "label": "shared xi-trial (LSB), leased pair sv5ref1114 (Surveyfivr, char 17, reference) and sv5nat1114 (Surveyfivn, char 18, Kuluu); West Ronfaure 100 at 147 -49.7 116; held Forest Funguar 17187262 (docs/two-client-social-fixtures-20261203.md F1)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, control port 54322",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a15b8, repo e1a78e45; first launch --graphics-profile saved (tabbed Chat/Log windows), second launch default minimal-ui (one log window)"
+ },
+ "fixture": {
+  "party": "char 18 was job 23 (MON) and every invite failed with 'You cannot invite that person at this time.' (server refuses invitees in Monstrosity). !changejob 1 99 and !changesjob 5 49 on char 18 fixed it; party formed with /pcmd add and /join. Kuluu /pcmd add ... printed nothing; reference invite worked.",
+  "mob": "!mobhere, setPos +2, NO_MOVE and setUnkillable on the Kuluu character; sample.py (scratch) spawns, engages, !mobskill 308 Frogkick, 309 Spore twice, then setHP(0). !godmode on char 18 when it was the fighter. Reference target by control index 446.",
+  "scratch": "build/survey-67d9-p22/ (not committed)"
+ },
+ "G1_foes_rows_30_35_party_state": {
+  "gap": "config: Config > Chat Filters foes rows 30-35 in the party state and for status-inflicting and defeat lines",
+  "bead": "kuluu-next-1yjl.76",
+  "reference_observer": "rows 30-35 ON by UI (row 30 = 29 Down from the page top, Enter plus Down per row; screenshot cap/m4_ref.png), party of two, Kuluu fights. chat_log modes: 33 dodge x6, 105 readies x3, 109 miss x1, 107 uses+paralyzed x1, 63 no effect x1, 44 defeat x1. None hidden.",
+  "kuluu_observer_all_off": "Log window shows hits, misses, 'readies Frogkick' (screens capk/o_*), run party_off2_kul_obs: events modes 25 x12, 33 x5, 26 x1, 32 x3.",
+  "kuluu_observer_rows_on": "rows 30-35 ON (cap/n3_kuluu.png), run party_on2_kul_obs: window shows readies Frogkick, 'uses Frogkick, but misses', readies Spore, uses Spore, 'is paralyzed', misses and hits (capk/q_*). Nothing hidden.",
+  "result": "matched: no foes row hides any sampled line in the party state in either client, including status and defeat lines (defeat line seen on the reference chat_log, mode 44; not screenshotted in Kuluu).",
+  "not_isolated": "each row alone; the line each foes row targets is still unobserved",
+  "note": "With the saved graphics profile the Kuluu client has Chat and Log tabs; battle lines go to the Log tab, which stays hidden unless active (click via key-drive cursor/button did not switch it). Use the minimal-ui profile for log screenshots. First run with the saved profile showed no lines at all, rows ON or OFF, for this reason."
+ },
+ "G2_system_lv3_lot_results": {
+  "gap": "config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+  "bead": "kuluu-next-1yjl.20",
+  "result": "not paired. In the party, !exec player:addTreasure(4096) on the Kuluu character created a pool (treasure icon at the party list) and returned no error. /lotall typed on the Kuluu side printed no lot line in either client. Reference Lot results (row 48; Others' synthesis is row 46, Campaign row 49) was set ON by UI, then left. No countdown or synthesis was tried (time).",
+  "next": "open the Treasure Pool window through the reference menu and lot from one client, then toggle row 48 on the observer"
+ },
+ "restore": {
+  "chars": "UPDATE only. char 18: char_jobs.rdm 49 -> 1, char_stats hp/mp/mjob/sjob/mlvl/slvl back to 72/0/23/23/1/1, chats filters 0/65536, pos 234 117 0.994 -67.346; char 17: chatfilters 0/1638400, pos 234 117 0.994 -73.229, hp 1293. Verified by SELECT; char_jobs row equals the saved row; accounts_sessions empty for both accounts.",
+  "clients": "Kuluu exited on /shutdown; the reference exited on /shutdown. Leases account:sv5ref1114, account:sv5nat1114, reference-port:54322, kuluu-key-drive:54422 released; host reservation released."
+ }
+}

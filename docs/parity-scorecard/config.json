@@ -2107,6 +2107,15 @@
   },
   {
    "family": "config",
+   "scenario": "Config > Chat Filters: foes rows 30-35 ON in the party state do not hide the foe's readies, status (paralyzed, no effect), miss and defeat lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.76",
+   "evidence": "docs/chat-filters-two-client-paired-observations-survey-67d9-p22-20261205.json (survey-67d9-p22; shared xi-trial, leased pair sv5ref1114/sv5nat1114, West Ronfaure held Forest Funguar, party of two; reference observer chat_log, Kuluu observer log-window screenshots; Kuluu target/debug/kuluu b7f0114a)",
+   "identity": "november",
+   "reason": "Reference observer (rows 30-35 ON, party) still logs modes 105 readies, 107 uses and paralyzed, 63 no effect, 109 miss, 33 dodge and 44 defeat. Kuluu observer with the same six rows ON draws the readies, uses, paralyzed, misses and hit lines, as it does with all rows OFF. Nothing is hidden in either client. The line each row targets is still not isolated."
+  },
+  {
+   "family": "config",
    "scenario": "Config > Mouse/Cam.: first-person right-stick camera under X Inverted with Y Normal and X Normal with Y Inverted: direction flips on the inverted axis only",
    "status": "matched",
    "bead": "kuluu-next-lg9.5",
