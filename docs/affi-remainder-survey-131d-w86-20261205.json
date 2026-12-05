@@ -1,0 +1,55 @@
+{
+ "worker": "survey-131d-w86",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local lock-server slot 0 (ports 57431,57430,57001,57002), pair Shadecheck/Shadenative (xsjwref1102/xsjwnat1102 private copies), overlay geas-fete-qm-affi-register-9200-9708 with Affi.lua DI probes (vsScen 3, vsDi 1)",
+ "identity": "reference 4cb22de1 baseline, build/reference-november, control port 54840; Kuluu copy of build/survey-131d-w81/kuluu (target/debug/kuluu 2026-12-05 10:01) baseline menu profile, fps cap 15, key-drive 54841",
+ "method": "Both clients placed at Affi (-355, 0.11, -170.5) in zone 288. Each Enter was a single press on both clients, then a matched frame pair (pair_drive capture). Reference menu gated by menu==query; Kuluu input_mode reads world during menus, so presses were gated on frames. Kuluu Talk by agent action talk, reference by reference_target.py then Enter.",
+ "members": [
+  {
+   "id": "Affi explanations menu, rows after temporary items",
+   "reference": "11 rows: Nothing, What is this place?, eschan portals, escha silt, escha beads, tribulenses, grisly trinkets, vorseals, temporary items, the book, this unusual monster. Cursor row 9 What's with the book? and row 10 What is this unusual monster?",
+   "kuluu": "same 11 rows, same order and wording; menu stayed open through all sweeps",
+   "book answer": "two lines ('That, eh? Adventurers kept askin...', 'I've gotten ta callin' it Affi's Register of Deeds...') then 'Go an' take a gander!' in both clients, then the list returns with the cursor on the book row",
+   "frames": "build/survey-131d-w86/cap/t5..t7, t15..t19 (git-ignored)",
+   "verdict": "matched"
+  },
+  {
+   "id": "Affi DI submenu (unusual monster)",
+   "reference": "Ask about what?: Nothing, About the monster, About elvorseals, About the dropped items, What happens if we defeat it?; defeat answer prints four lines (Well the adventurers..., Hey you know about them mog tablet powers..., The area blessings can increase..., That ain't the end of it though.), then the submenu returns with the cursor on the last row",
+   "kuluu": "same five rows, same four lines, same return and cursor",
+   "frames": "t8..t14",
+   "verdict": "matched"
+  },
+  {
+   "id": "Affi seal grant and teleport query",
+   "reference": "Receive elvorseal: First things first..., warmth of the elvorseal's divine protection, Alter egos..., Ya can have that one fer free!, Now there's a lot more..., With that elvorseal on ya..., Don' even ask me..., If yer feelin' ready..., query Teleport to the target? I'm ready / Not quite yet with cursor on Not quite yet; Not quite yet prints Hmph. Well come back and let me know when you've grown a pair.",
+   "kuluu": "same lines in the same order and the same two-row query and default cursor",
+   "frames": "u1..u8, w1",
+   "verdict": "matched"
+  },
+  {
+   "id": "Affi seal-held main menu",
+   "reference": "11 rows: Nothing in particular, Return elvorseal (default cursor), Teleport to the target monster, Check area blessings, Receive key items, View grisly trinket notes, Receive vorseals, Return vorseals, Check vorseal effects, Receive temporary items, Hear various explanations (scrolled 3 rows at a time over 9 Down presses)",
+   "kuluu": "same 11 rows, same order, same default cursor on Return elvorseal",
+   "return answer": "What, you ain't gonna fight? ... I'll hold on to this fer now. then The warmth of the elvorseal fades away. in both clients; Kuluu also prints Shadenative's Elvorseal effect wears off. (the reference chat window showed only the last lines in these frames, so that line is unpaired)",
+   "frames": "z0, sd_ref (sd1..sd9), v1, v2",
+   "verdict": "matched"
+  },
+  {
+   "id": "Affi main menu before the blessings query",
+   "reference": "10 rows with Receive elvorseal at the first Talk of a fresh scenario (DI phase not yet read); w81 saw nine rows after the Check area blessings query",
+   "kuluu": "same 10 rows at the same point",
+   "verdict": "matched; the existing nine-row scorecard row describes the state after the DI phase read"
+  }
+ ],
+ "menu_cancel": "The Kuluu event_dialog exit=Cancelled seen by w81 did not recur in about 25 minutes of short, frame-gated presses (about 80 presses) on the Affi menus, explanations, DI submenu and seal-held menu. The w81 incidents came from long sweeps; no difference recorded, no needs-fix Bead (bd search Cancelled checked).",
+ "unpaired": [
+  "Kuluu chat line Shadenative's Elvorseal effect wears off. had no reference frame; Teleport to the target monster row (option 11 landing) was not selected"
+ ],
+ "incidents": [
+  "pair_drive relative --out resolves from the repository root; a stray cap/ directory was moved into build/survey-131d-w86/cap",
+  "Three Enter presses selected a remembered-cursor row (Receive or Return elvorseal) because the menu opens on the reference without an Enter; frames were re-paired in both clients"
+ ],
+ "cleanup": "Kuluu stopped by PID 60577, reference by reference_stop.py on PID 60510; local server slot 0 released; account leases and host reservation released"
+}

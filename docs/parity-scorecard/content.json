@@ -2642,6 +2642,38 @@
    "bead": "kuluu-next-f6s0.27.88",
    "evidence": "docs/domain-invasion-residuals-survey-131d-w81-20261205.json; survey-131d-w81 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 1 (synthetic provider, not LSB-produced behaviour). Same nine rows in order in both clients.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Affi explanations menu rows after temporary items (the book, unusual monster) and book answer lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.90",
+   "evidence": "docs/affi-remainder-survey-131d-w86-20261205.json; survey-131d-w86 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 0 (synthetic provider, not LSB-produced behaviour). Same eleven rows, order and wording; the book answer prints two lines then a third and the list returns with the cursor kept.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Affi unusual-monster submenu rows and four-line defeat answer (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.90",
+   "evidence": "docs/affi-remainder-survey-131d-w86-20261205.json; survey-131d-w86 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 0 (synthetic provider, not LSB-produced behaviour). Same five rows, same four answer lines and return with the cursor on the last row.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Affi Receive elvorseal answer lines and Teleport to the target query default cursor (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.90",
+   "evidence": "docs/affi-remainder-survey-131d-w86-20261205.json; survey-131d-w86 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 0 (synthetic provider, not LSB-produced behaviour). Same eight lines in order, same two-row query with the cursor on Not quite yet, same Hmph answer.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Affi seal-held main menu has eleven rows with default cursor on Return elvorseal (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.90",
+   "evidence": "docs/affi-remainder-survey-131d-w86-20261205.json; survey-131d-w86 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, MacBookPro local lock server slot 0 (synthetic provider, not LSB-produced behaviour). Same eleven rows in order and same default cursor; Return answer lines match. Kuluu prints an extra Elvorseal effect wears off line that the reference chat window did not show in the paired frames.",
+   "identity": "november"
   }
  ]
 }
