@@ -61,6 +61,13 @@
    "game": "30261102_0",
    "reference_app_sha256": "75b23616 (prefix)",
    "host_changes": "Patched xi-ref-vpad virtual gamepad build with --virtual-gamepad --controller-trial-seed; Kuluu main 74f0f11d. See docs/lockon-analog-150-open-ground-paired-observations-20261204.json (survey-0a90-w19)."
+  },
+  "november-instrumented-modeldraw": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_app_sha256": "595ba60eab47ef70 (prefix)",
+   "host_changes": "Host-only model-draw observer (scripts/reference-patches/model-draws.patch at 4b0789e in /Volumes/Kuluu/src/xi-ref-modeldraw); baseline profile. See docs/config-model-draws-paired-observations-20261205-p60.json."
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

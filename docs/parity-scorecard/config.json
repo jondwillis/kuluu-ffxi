@@ -325,9 +325,9 @@
    "scenario": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
    "status": "different",
    "bead": "kuluu-next-vxne.6",
-   "evidence": "docs/config-field-consumer-trials-20261120.json; docs/config-distance-pitch-paired-observations-20261201.json; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case B_clipping_models; docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252) checks clipping-distance-retrial-slider and models-displayed-limit-retrial; docs/config-models-slider-landed-check-20261205.json (impl-vxne6-w13, 5fb15ec7)",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; docs/config-distance-pitch-paired-observations-20261201.json; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case B_clipping_models; docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252) checks clipping-distance-retrial-slider and models-displayed-limit-retrial; docs/config-models-slider-landed-check-20261205.json (impl-vxne6-w13, 5fb15ec7) ; docs/config-model-draws-paired-observations-20261205-p60.json (survey-67d9-p60)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-02 (w35 binary): page rows and slider defaults match; Character Models Displayed has the 25 to 50 range. Clipping Plane still has no visible effect in Kuluu (distant trees stay at minimum; the reference removes far trees per the 2026-11-20 trial) and Character Models Displayed has no consumer. Crowd membership still unobserved. | zz74 2026-12-02 (docs/config-clipping-models-paired-observations-zz74-20261202.json check clipping-distance (survey-e1c4-zz74, 2980723d; xi-trial, pin 4cb22de1 baseline, game 30261102_0, Kuluu f07cd481 at 7a078a82, graphics profile saved; frames artifacts/zz74/)): reference clipping response is smooth from 25 down (no 25-to-24 jump), forest gone from about 12, fog only at 0. The Kuluu slider thumb and horizon did not move under key-drive Left taps or holds; a mouse-drag or ClippingPlane readout re-trial must separate a slider input defect from a driver limit. Models-displayed limit still unobserved. | Round 2 (docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252)): CORRECTION, the earlier 'no response' was a method error (the slider needs Enter to grab it). Kuluu's thumb steps one per Left tap and the forest horizon is gone at 0, as on the reference at 0; no 25-to-24 jump on either client. Fine-gradient equality is unproven: a capture with the server clock held at slider 5, 12 and 20 is needed. Models Displayed: the reference peaked at 23-24 loaded actors in Lower Jeuno (minimum limit 25), so the limit was not exercised; Kuluu's character_models slider (kuluu-render/src/hud/config_page/pages/misc.rs, 25..50) has no consumer and Kuluu has no actor draw budget. The row stays needs-fix for the missing models budget. | Landed check 2026-12-05 (impl-vxne6-w13, Kuluu 5fb15ec7): Character Models Displayed slider opens full, steps to empty (25), half (37), full (50), and Clipping Plane stays full. Still no models consumer; row stays needs-fix.",
+   "reason": "Re-trial 2026-12-02 (w35 binary): page rows and slider defaults match; Character Models Displayed has the 25 to 50 range. Clipping Plane still has no visible effect in Kuluu (distant trees stay at minimum; the reference removes far trees per the 2026-11-20 trial) and Character Models Displayed has no consumer. Crowd membership still unobserved. | zz74 2026-12-02 (docs/config-clipping-models-paired-observations-zz74-20261202.json check clipping-distance (survey-e1c4-zz74, 2980723d; xi-trial, pin 4cb22de1 baseline, game 30261102_0, Kuluu f07cd481 at 7a078a82, graphics profile saved; frames artifacts/zz74/)): reference clipping response is smooth from 25 down (no 25-to-24 jump), forest gone from about 12, fog only at 0. The Kuluu slider thumb and horizon did not move under key-drive Left taps or holds; a mouse-drag or ClippingPlane readout re-trial must separate a slider input defect from a driver limit. Models-displayed limit still unobserved. | Round 2 (docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252)): CORRECTION, the earlier 'no response' was a method error (the slider needs Enter to grab it). Kuluu's thumb steps one per Left tap and the forest horizon is gone at 0, as on the reference at 0; no 25-to-24 jump on either client. Fine-gradient equality is unproven: a capture with the server clock held at slider 5, 12 and 20 is needed. Models Displayed: the reference peaked at 23-24 loaded actors in Lower Jeuno (minimum limit 25), so the limit was not exercised; Kuluu's character_models slider (kuluu-render/src/hud/config_page/pages/misc.rs, 25..50) has no consumer and Kuluu has no actor draw budget. The row stays needs-fix for the missing models budget. | Landed check 2026-12-05 (impl-vxne6-w13, Kuluu 5fb15ec7): Character Models Displayed slider opens full, steps to empty (25), half (37), full (50), and Clipping Plane stays full. Still no models consumer; row stays needs-fix. | Paired 2026-12-05 (survey-67d9-p60, docs/config-model-draws-paired-observations-20261205-p60.json): the models budget is now observed on the reference and scored by its own row (bead kuluu-next-vxne.6.13); Kuluu has no budget. Clipping response with models at 50 left the submitted actor set unchanged on both clients.",
    "identity": "november"
   },
   {
@@ -2366,6 +2366,34 @@
    "reason": "Both clients reopen on page 1 with Trade highlighted after Escape and minus.",
    "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/C3 trace in the JSON",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed 25 versus 37 and 50 in Lower Jeuno changes the actors the main view submits",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.13",
+   "reason_class": "needs-fix",
+   "reason": "Reference at -76.524/0/-113.286: limit 50 and 37 submit all 26 candidates; limit 25 submits 24 and holds back Bluffnix, Creepstix and a Duplidoc (last in call order). Kuluu submits the same 32 to 33 actors at 25, 37 and 50: no model budget exists.",
+   "evidence": "docs/config-model-draws-paired-observations-20261205-p60.json (survey-67d9-p60; reference root xi-ref-modeldraw 4b0789e baseline, Kuluu 7372551e, game 30261102_0, xi-trial; scripts/reference_model_draws.py and key-drive model_draws; scratch build/survey-67d9-p60/)",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed 25 versus 50 with five candidates in Upper Jeuno leaves the submitted actors unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "reason": "Below the limit neither client changes its submitted set between 50 and 25 (reference 5 of 5 calls, counter 5; Kuluu 2 listed, the other 3 outside its frustum). Control at the Upper Jeuno spawn point; Antonia's position is not in the trial database.",
+   "evidence": "docs/config-model-draws-paired-observations-20261205-p60.json (survey-67d9-p60; reference root xi-ref-modeldraw 4b0789e baseline, Kuluu 7372551e, game 30261102_0, xi-trial; scripts/reference_model_draws.py and key-drive model_draws; scratch build/survey-67d9-p60/)",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane Min, mid and Max leave the submitted actors unchanged in Lower Jeuno at Character Models 50",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "reason": "Reference 0x3e 0, 12 and 25 and Kuluu Clipping 0, 12 and 25 keep the same submitted actor set (only a walking NPC enters or leaves). All actors lie within 41 yalms, so an actor distance cutoff is not exercised.",
+   "evidence": "docs/config-model-draws-paired-observations-20261205-p60.json (survey-67d9-p60; reference root xi-ref-modeldraw 4b0789e baseline, Kuluu 7372551e, game 30261102_0, xi-trial; scripts/reference_model_draws.py and key-drive model_draws; scratch build/survey-67d9-p60/)",
+   "identity": "november-instrumented-modeldraw"
   }
  ]
 }
