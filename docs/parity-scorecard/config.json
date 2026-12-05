@@ -2179,6 +2179,15 @@
    "evidence": "docs/weapon-effect-weaponskill-paired-observations-20261204-w38.json (survey-0a90-w38); reference pin 4cb22de1 game 30261102_0 baseline, Kuluu fe2818a0 debug build, local slot 0; clip_fer_off_ws and kclip_fer_off",
    "reason": "Both clients show the charge column, burst and damage number with no glow on the blade.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters foes rows 30-35 each ON alone hide none of the held mob's readies, uses, no-effect, paralyzed and defeat lines for an unpartied observer; Kuluu rows 30-35 ON together hide none of the same lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.76",
+   "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_3; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
+   "identity": "november",
+   "reason": "Reference chat_log modes 110, 112, 69, 122, 40, 41 and 44 stay under every single row; Kuluu draws the same lines with all six rows ON. The line each row targets is still not isolated."
   }
  ]
 }

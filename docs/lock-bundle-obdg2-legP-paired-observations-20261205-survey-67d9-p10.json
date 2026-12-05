@@ -1,0 +1,128 @@
+{
+ "bead": "kuluu-next-obdg.2",
+ "members": [
+  "kuluu-next-ktv1",
+  "kuluu-next-dwfc.4.15",
+  "kuluu-next-1yjl.76",
+  "kuluu-next-w7r7"
+ ],
+ "worker": "survey-67d9-p10",
+ "date": "2026-12-04 local evening (UTC 2026-12-05); run sheet docs/lock-bundle-obdg2-runsheet-20261205.md",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini); 1-minute load 5 to 15 during the run (other sessions' clients)",
+  "server": "local slot 0, ports 57431,57430,57001,57002, LSB 73e01519 baseline; lock release printed 'released local-server' and 'local server removed' (the baseline-restore checksum line was printed at acquire: 'database restored ... checksum verified'; the release output tail did not retain a second checksum line)",
+  "reference": "phases 1 and 2: reference/xi-on-anything pin 4cb22de1 baseline, game 30261102_0, 1280x720, control port 54330, pid 32903. Phases 3 and 4: /Volumes/Kuluu/src/xi-ref-chatwin commit 813fd32 (same pin, chat_log with mode and windows), baseline, control port 54330, pid 43444",
+  "kuluu": "target/debug/kuluu sha256 8113fa8c3d64c215819718466f35e381e98c5fa805f3711a4edbb8216ec05094, built 21:13 at repo 58890b93 (python3 scripts/cargo.py build), --graphics-profile saved, FFXI_WINDOW_SIZE 1280x720, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 54331, agent socket ffxi-agent-33170.sock, pid 33170, menu profile baseline",
+  "pair": "Surveyref (char 9, account svref1111, reference) and Surveynat (char 10, account svnat1111, Kuluu); logins xssvref1111 and xssvnat1111; both started in Bastok Mines 234 (chars-before: 117.0,0.994,-70.6 and 118.751,0.867,-70.6), mjob SCH 99 and NIN 99, sjob WHM 49",
+  "actor": "survey-67d9-p10, host reservation held and released"
+ },
+ "phase_1_ktv1_funguar_gate": {
+  "result": "PASSED on both clients; no refusal line",
+  "reference": "!pos 147 -49.7 116 100, !mobhere 17187262, hold A, hold B, place (2.4,-0.8), face; gate '2.5298173427582 true'; /targetnpc then !getid 'Forest_Funguar's ID is: 17187262'; /attack <t> then updateEnmity engaged; held more than 60 s (reference chat_log seq 25 to 51: hits, crits, misses) with 0 lines matching 446, Unable to see, out of range or cannot attack",
+  "kuluu": "same lines after the reference parked in zone 107; agent {cmd:engage,target_id:17187262} then updateEnmity; 25 s plus 40 s of modes 20/21/28/29 chat_line events; no refusal line",
+  "notes": [
+   "Agent chat_line events carry log mode in line.channel.game_message.log_mode; the agent socket serves one peer at a time, so a logging peer blocks pair_drive's per-command connections.",
+   "!despawnmob then !spawnmob 17187262 answered 'Mob is already spawned' for the reference; !mobhere 17187262 made the reference draw the mob. For the Kuluu fight the despawn/spawn pair worked."
+  ]
+ },
+ "phase_2_swing_timing_dwfc_4_15": {
+  "result": "measured at 30 fps; the visible strike profile differs; total swing wall time is not separable by the pixel detector, so the w52 clip-clock match is neither confirmed nor contradicted",
+  "setup": "!changejob WAR 10 on both; main hand empty on both (getEquipID(0) 0); hand-to-hand; mob auto-attack off (setAutoAttackEnabled(false)) so only the player swings; mob held, gate 2.5298 true; round interval 8.0 s in both clients",
+  "captures": {
+   "reference": "capture_windows.py ref=pid:32903 --fps 30 --scale 0.5: capture 1 20 s 28.1 fps max gap 83 ms (load 9.1); capture 2 42 s 28.7 fps max gap 60 ms (load 7.9 to 6.3); frames build/survey-67d9-p10/s2/ref1, ref2",
+   "kuluu": "capture_keydrive.py --port 54331 --fps 30 --seconds 34 --burst (client at ~56 fps uncapped): 1020 of 1020 frames, 30.0 fps, max gap 54 ms (load 5.0 to 5.5); window frontmost and unoccluded; frames build/survey-67d9-p10/s2/kul1 (1280x720 PNG)",
+   "not_run": "the 640x360 relaunch (route B) and the COMBAT_ACT/CLIP_OK log cross-check (route C) were not needed once route A burst gave 30.0 fps; no RUST_LOG clip log was enabled"
+  },
+  "detectors": {
+   "relative_to_peak (rounds.py)": "mean absolute frame-to-frame change in a player crop (reference crop 200,80,380,260 in the 0.5 frames; Kuluu crop 400,132,760,492 of 1280x720 resized by 0.5), a round starts and ends at 20 percent of its own peak",
+   "rest_pose (rest.py)": "mean absolute difference from the pose 0.4 s before each round, player body crop only, active while above 25 percent of peak",
+   "howling_thresholds": "mean change over 4.5 and over 700 px above 50 resolve only the hit instants (reference 0.33 to 0.37 s, Kuluu 0.28 s runs); too coarse for the swing"
+  },
+  "round_times": {
+   "reference_relative_to_peak_ms": [
+    1582,
+    1767,
+    1653,
+    1653,
+    1334,
+    1641
+   ],
+   "kuluu_relative_to_peak_ms": [
+    995,
+    1144,
+    1102,
+    1130
+   ],
+   "reference_rest_pose_ms": [
+    1736,
+    2845,
+    1362,
+    2832
+   ],
+   "kuluu_rest_pose_ms": [
+    1913,
+    1877,
+    1801
+   ],
+   "intervals_s": {
+    "reference": [
+     8.15,
+     7.96,
+     8.09,
+     7.93
+    ],
+    "kuluu": [
+     8.07,
+     8.03,
+     7.95
+    ]
+   },
+   "w52_clip_clock_for_comparison_ms": {
+    "reference_at00": "1679 to 1815",
+    "kuluu_at00": "1563 to 1603"
+   }
+  },
+  "strike_profile": {
+   "reference": "two strokes per round (right then left hand) in a bent-knee lunge; mean change vs rest shows two plateaus, about 0.12 to 0.95 s and 1.00 to 1.95 s after round start (about 0.85 to 0.95 s each); contact sheet build/survey-67d9-p10/s2/ref_sheet.png",
+   "kuluu": "two quick punches from an upright stance, about 0.20 to 0.48 s and 0.50 to 0.90 s (about 0.3 to 0.4 s each), one recoil bump near 1.05 to 1.15 s, then a slow return that ends near 2.3 s; contact sheet build/survey-67d9-p10/s2/kul_sheet.png",
+   "verdict": "different: Kuluu strikes are about 2.5 times shorter than the reference lunges although both clients play a clip of about 1.6 s wall time (w52) and the round interval matches"
+  },
+  "gap_changes": "New row 'Auto-attack swing strike motion profile (hand-to-hand, bare hands, 30 fps dense pairs)' scored different, needs-fix, Bead kuluu-next-qt5o (animation content of the player attack swing). The earlier row 'Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients' stays matched on the clip clock; this trial does not overturn it."
+ },
+ "phase_3_chat_filters_foes_rows_1yjl_76": {
+  "result": "rows 30-35 hide nothing in either client in the sampled non-party states, including status-inflicting and defeat lines; the line each row targets is still not isolated",
+  "ref_path": "numpad-, 11 Down, Right, 5 Up, Enter, Enter on Chat Filters, 29 Down gives row 30; Enter toggles; leaving the screen applies. After a first open the menu cursor memory lands on Party (page 1), so 'numpad-, Right, Enter, Enter' reaches the list with the cursor at the top",
+  "kuluu_path": "'-' opens the menu (page 1 of 2, NumpadSubtract does not open it through key-drive); '-' flips to page 2; 6 Down is Config; Enter; Chat Filters; Enter; the list cursor is remembered between opens (a wrong assumption toggled rows once; rows verified OFF by screenshot at the end)",
+  "reference_non_party_observer_kuluu_fights": {
+   "sequence": "mob auto-attack on 10 s, !mobskill 308 Frogkick, !mobskill 309 Spore twice, setUnkillable(false) and setHP(0); read of chat_log with windows",
+   "baseline_all_off": "modes 40 x13, 41 x2, 110 x3, 112 x1, 69 x1, 44 x1, 121 x1",
+   "row_30_on": "40 x10, 41 x4, 110 x3, 114 x1, 69 x2, 44 x1",
+   "row_31_on": "40 x12, 41 x3, 110 x3, 112 x1, 69 x1, 44 x1",
+   "row_32_on": "40 x11, 41 x2, 110 x3, 112 x1, 122 x1, 69 x1, 44 x1",
+   "row_33_on": "40 x13, 41 x2, 110 x3, 112 x1, 69 x1, 44 x1",
+   "row_34_on": "40 x4, 41 x4, 110 x3, 122 x3, 69 x2, 44 x1",
+   "row_35_on": "40 x10, 41 x4, 110 x2, 112 x1 inside the window; the defeat line mode 44 'The Forest Funguar falls to the ground.' arrived at seq 166 about 1 s after the window was read (the Kuluu event log shows it at 40.9 s)",
+   "readout": "readies (110), uses (112), no-effect (69), paralyzed (122), hit and miss on the other player (40, 41) and defeat (44) stay under every single row; sample-to-sample differences are skill-roll variance (a skill that resolves as 'No effect' prints 69 instead of 112)"
+  },
+  "kuluu_observer_reference_fights": {
+   "setup": "Kuluu Config > Chat Filters rows 30-35 ON together (screenshot build/survey-67d9-p10/k11.png, six ON); reference fights the held Funguar, !mobskill 308 and 309 twice, defeat",
+   "result": "Kuluu log window shows readies Spore, uses Spore, 'Surveyref is paralyzed', 'No effect on Surveyref', misses and 'The Forest Funguar falls to the ground.' (k12_end.png); nothing hidden. ChatFilterPolicy has no consumer for bits 24-29, so none is expected",
+   "reference_counterpart": "reference rows 30-35 ON in the non-party and self-target states hide none of these modes (this run, survey-131d-w1 and w17 party state)"
+  },
+  "other_observation": "Kuluu Config > Chat Filters opens with Assist J, Assist E and Yell OFF; the reference list at baseline shows them ON (m4.jpg before any toggle). Check the existing default-state rows before filing.",
+  "not_run": "party state (w17 covers the reference; Kuluu party state not repeated), Kuluu per-row single toggles, OCR counts, reverse role with the reference as fighter and per-row sampling (survey-131d-w1 covers the self-target case with rows 30-35)",
+  "restore": "reference rows 30-35 toggled OFF by cf.sh (last call); Kuluu rows verified OFF at k23c.png"
+ },
+ "phase_4_families_w7r7": {
+  "fixture": "both characters at !pos 133 -0.5 718 33 (Al'Taieu), player setUnkillable(true); kill loop over 16912385-16912882, !spawnmob (or !mobhere), NO_MOVE 1, setUnkillable(true), NO_DESPAWN, setPos(141,-0.5,720,0,33); idle capture, then release and updateEnmity while a 10 to 12 s capture ran: reference capture_windows 30 fps (28.2 and 28.0 fps), Kuluu capture_keydrive burst 30 fps (25.0 and 25.8 fps, max gap 98 and 62 ms) at load 15; idle 5 fps reference and 10 fps Kuluu. Frames build/survey-67d9-p10/fam/<name>",
+  "families": {
+   "dark_elemental (Aerns_Elemental 16912421, model 15, skill list 100)": "matched for model, hover and placement (purple spinning star at 8 yalms in both), the cast 'The Aern's Elemental starts casting Stun.' and the Stun ring on the player in both; the mob stayed at range in both runs, so approach and melee were not reached. Kuluu showed it drifting close at the end of its capture",
+   "aern_mnk (Omaern_mnk 16912499, model 1367, hand-to-hand aern variant, not in the p3 list)": "matched: winged purple and white hover pose, flap cycle, approach, melee with 'The Om'aern hits/misses' lines in both; Kuluu drew the same figure from a higher camera"
+  },
+  "not_run": "ufo variant 1149 (no id found in altaieu mobs.yaml), Ulhpemde retry, slow-walk samples, other Om'aern weapon variants (1368 to 1371), leg O zone families",
+  "p3_overlap": "survey-131d-w1 paired euvhi (model 526) in the same leg; this run adds dark_elemental and aern_mnk"
+ },
+ "cleanup": "kill loop; characters back at their chars-before positions in zone 234 (!pos), jobs restored by !changejob SCH 99 and NIN 99, funguar despawned and setUnkillable(false); both clients ended with /shutdown and both PIDs (32903 earlier, 43444, 33170) exited without SIGTERM; local 0 lock release removed the stack and reset the database (job level and experience changes from the Funguar kills were inside the ephemeral server); lease release --all and host_capacity release done",
+ "scratch": "build/survey-67d9-p10 (git-ignored): g.sh, p.sh, kc.py, kk.py, sample.py, fam.py, swing.py, rounds.py, rest.py, p3/*.json, s2, fam"
+}
