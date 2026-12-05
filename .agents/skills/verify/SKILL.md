@@ -246,6 +246,7 @@ The wrapper mutes audio and uses the local certificate.
 It loads the reference baseline game from `reference/baseline.json`, so paired trials read the same game data.
 Before 2026-11-15 the default was the home-directory install (game 30260904_1). Check `FFXI_DAT_PATH` in older Kuluu evidence.
 Use `--sound`, `--game`, or `--executable` when the case requires another setting.
+Use `--chat-keep-visible` when a capture must show the chat log box. It seeds the isolated profile with Config > Windows Window 1 Reactive OFF and Minimum lines 4, for `--character` (charid from `docs/trial-characters.json`, or `--chat-char-id`). By default the box hides about 5 s per line after the last accepted line, so a late capture shows no box. A local Say gets no server echo; send a GM line such as `!pos` to make a log line. The saved profile needs the same two fields set by hand in Config > Windows. Kuluu live 2026-12-05 (kuluu-next-im9v): no box after idle, box after `!pos`, box still drawn after 100 s idle with the option.
 Use `--ui-scale 1.5` to check layout at another UI Scale. It sets the isolated profile only; Kuluu reads it at launch.
 Inspect `docs/network-import.md` for certificate setup and stable Kuluu application identity.
 Do not replace a running application's executable.

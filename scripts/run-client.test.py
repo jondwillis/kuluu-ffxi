@@ -69,6 +69,21 @@ class ClientProfileTests(unittest.TestCase):
                 runtime = prepare({}, 'minimal-ui', keyboard=None)
                 self.assertEqual(list(runtime.rglob('keybinds.json')), [])
 
+    def test_chat_keep_visible_seeds_window_one_for_the_character(self):
+        prepare = LAUNCHER['prepare_graphics_profile']
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict(prepare.__globals__, {'ROOT': Path(temp)}):
+                plain = prepare({}, 'minimal-ui')
+                self.assertEqual(list(plain.rglob('client-config.json')), [])
+                runtime = prepare({}, 'minimal-ui', chat_char_id=18)
+            saved = json.loads(next(runtime.rglob('client-config.json')).read_text())
+            self.assertEqual(saved, {'version': 1, 'chars': {'18': {'log1_reactive': 0, 'log1_min_lines': 4}}})
+
+    def test_character_id_reads_the_trial_registry(self):
+        lookup = LAUNCHER['character_id']
+        self.assertEqual(lookup('surveyfivn'), 18)
+        self.assertIsNone(lookup('No Such Name'))
+
     def test_saved_profile_does_not_change_environment_or_create_settings(self):
         prepare = LAUNCHER['prepare_graphics_profile']
         with tempfile.TemporaryDirectory() as temp:
