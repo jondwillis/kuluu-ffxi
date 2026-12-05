@@ -1,0 +1,43 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-zdd.32.16", "kuluu-next-iaz9"],
+ "actor": "implement-ec11-w59",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, control port 54380, agreement accepted",
+  "kuluu_main": "697a3851 (includes 9d87617c) plus other sessions' uncommitted ffxi-event and kuluu-session edits (no chat or HUD files)",
+  "kuluu_exe_sha256": "5f90c687a26a17e29bdc0aac065f075cf76232eab65c1f16798001e07d844e09",
+  "kuluu_settings": "run-client.py minimal-ui, --menu-profile baseline, --fps-cap 15, 2560x1440 capture of logical 1280x720"
+ },
+ "fixture": {
+  "pair": "tp10: Trialjr char 58 reference, Trialjk char 59 Kuluu; Bastok Mines 234 then !pos -158.4 -4.839 -117 235 (Bastok Markets)",
+  "sjob_check": "Reference Status window reads 'Lv 1 Red Mage' with no sub job, as Kuluu does. This supports the earlier guess sjob=0, slvl=0 for chars 58 and 59. No backup of the original row was found.",
+  "restore": "UPDATE chars pos_zone=234 pos 75,-16,-137.1 and UPDATE char_stats mjob=5 mlvl=1 sjob=0 slvl=0 hp=37 mp=30 for 58 and 59, verified by SELECT. No accounts_sessions rows. Both clients ended with /shutdown."
+ },
+ "route": "Enter with a target selected (Enter targets the other player first), Enter again opens Commands, Right opens the Chat selector. Down moves the cursor over Say, Tell, Party, Linkshell, Linkshell 2, Unity, Shout; each row captured on both clients. Scratch build/implement-ec11-w59/shots, not committed.",
+ "chat_range_rows": {
+  "Say": "Vicinity on both",
+  "Tell": "Target only on both (fixed by 9d87617c)",
+  "Party": "Party members on both",
+  "Linkshell": "Linkshell on both",
+  "Linkshell 2": "Linkshell 2 on both",
+  "Unity": "Unity on both",
+  "Shout": "Wide area on both"
+ },
+ "chat_range_chrome": {
+  "match": "Title row, indented value row, grey top rule, lavender bottom rule, scanlines, italic outlined text, panel directly above the Target panel.",
+  "residual": "Kuluu fill is flat indigo about (38,33,69); the reference column at x 1260 runs from about (24,23,33) at the top through (12,9,27) to (47,46,86) near the bottom. Kuluu glyphs are regular weight where the reference is bold. Kuluu panel is a few px shorter (bottom rule near y 614 against about 620). Scored inside tolerance."
+ },
+ "line_colours": {
+  "method": "/sh, /smile and /s sent to both clients; glyph average of the brightest quarter of pixels per line, log pane.",
+  "say": "reference (255,255,255), Kuluu (235,235,237): match",
+  "shout": "reference (255,170,151) salmon, Kuluu (239,156,109) orange: differs",
+  "emote": "reference (209,176,255) lavender, Kuluu (214,217,224) near-white grey: differs"
+ },
+ "rows_scored": {
+  "communication: Chat Range panel above the Target panel while the Chat selector is open": "matched; chrome gradient and weight differences inside tolerance",
+  "chat: Tell, shout, party, emote colours": "stays different, needs-fix; shout and emote colours differ"
+ }
+}

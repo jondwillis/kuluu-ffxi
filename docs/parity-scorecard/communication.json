@@ -788,10 +788,9 @@
   {
    "family": "communication",
    "scenario": "Chat Range panel above the Target panel while the Chat selector is open (Vicinity, Party members, Linkshell, Linkshell 2, Unity, Wide area)",
-   "status": "different",
-   "evidence": "docs/chat-assist-tell-retrial-20261205.json",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w56, tp10, Kuluu main 4e16e1ac (includes 5639a94b, exe sha256 f6e19fe2), ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, default mode Unity, selector open): Kuluu panel now follows the highlighted row like the reference. Say Vicinity, Party Party members, Linkshell Linkshell, Linkshell 2 Linkshell 2, Unity Unity and Shout Wide area match. Differences: on the Tell row the reference reads Target only and Kuluu shows the title with no value. Chrome differs: the reference panel is about 112x41 px at 1280x720 with a textured indigo fill (vertical gradient from (16,16,24) at the top to (48,47,89) at the bottom with 2 px scanlines), a grey rule (90,90,98) 3 px thick along the top edge, a bright lavender rule (205,205,246) at the bottom edge above the Target title, an italic bold outlined white title 'Chat Range' about 5 px from the left, and the value on a second row indented about 10 px further right. Kuluu draws a flat dark navy box (about 10,14,35) with an upright light-blue title and white value, both at one left indent, no rules and no scanlines.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/chat-range-panel-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w59, tp10, Kuluu main 697a3851 build sha256 5f90c687 (includes 9d87617c), ref 4cb22de1 game 30261102_0 baseline, selector open, cursor on all seven rows). Value text matches on every row including Tell 'Target only'. Title row, value row indented, grey top rule, lavender bottom rule, scanlines, italic outlined text and panel position above the Target panel all match. Residual presentation differences inside the 0.9 tolerance: Kuluu fill is a flat brighter indigo (about 38,33,69) where the reference darkens toward the top (about 12,9,27), Kuluu glyph weight is regular where the reference is bold, and the Kuluu panel is a few px shorter.",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
   },

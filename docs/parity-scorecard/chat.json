@@ -13,9 +13,9 @@
    "scenario": "Tell, shout, party, emote colours",
    "status": "different",
    "bead": "kuluu-next-iaz9",
-   "evidence": "docs/chat-assist-tell-retrial-20261205.json",
+   "evidence": "docs/chat-range-panel-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w56, tp10, Kuluu main 4e16e1ac (includes 5639a94b, exe sha256 f6e19fe2), ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, full-screen log): tell now matches. Sent '>>Name : text' and received 'Name>> text' glyphs are pastel pink on both clients. Party matched earlier (w54). Shout and emote colours are still not sampled, so the row stays different until a paired sample covers them.",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w59, tp10, Kuluu main 697a3851 build sha256 5f90c687 (includes 9d87617c), ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, log pane): say white and tell pink match. Shout differs: glyph average reference (255,170,151) salmon, Kuluu (239,156,109) orange. Emote differs: reference 'Name smiles warmly.' is lavender (209,176,255), Kuluu is near-white grey (214,217,224). Party matched earlier (w54). Needs a colour fix for shout and emote.",
    "identity": "october"
   },
   {
