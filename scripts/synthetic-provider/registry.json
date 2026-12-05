@@ -27505,7 +27505,9 @@
       "lock_bundle": "kuluu-next-f6s0.29.19",
       "recipe": [
         "python3 scripts/synthetic_provider.py local any lock acquire --ttl 2h --note kuluu-next-f6s0.29.19",
-        "Run the commands in order (SQL offline, map restart, then both clients).",
+        "Repeatable staging: python3 scripts/synthetic_provider.py local N fishing-stage apply   # saves the stock row, sets rarity 60000 and areaid 1, restarts the map; add --dry-run to print only",
+        "Then relog both clients and run the cast steps of the commands list (bank, rod, bait, /fish, GetMobByID check).",
+        "python3 scripts/synthetic_provider.py local N fishing-stage revert   # restores the saved row, restarts the map; --stock forces 1000/0",
         "python3 scripts/synthetic_provider.py local N lock release   # resets the database"
       ],
       "fixture_note": "The id keeps its old Selbina name because other records cite it; the zone is now 100."
