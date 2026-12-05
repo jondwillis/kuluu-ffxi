@@ -18224,6 +18224,7 @@
         "gfPost": "1 skips the after-event lines",
         "gfReward": "1 adds the silt and bead reward lines 7713 and 7715",
         "gfOutcome": "1 win: pay out when the spawned monster dies (DEATH listener) or after gfAfter seconds; 2 loss: lines 7705 and 7706 and despawn",
+        "gfClear": "1 clears and holds clear every spawned mob within 50 yalms of the ??? (the Eschan Shadow Dragons) from the Talk and the Yes, for 120 s",
         "gfAfter": "seconds after the start at which the outcome fires without a kill (default 10 for a loss; 0 waits for the kill in a win)",
         "gfNone": "1 shows 7708 and starts no event",
         "gfSwap": "1 swaps the two parameters of the 7709 line",

@@ -1508,6 +1508,31 @@ class LockBundleStagingRoutes(unittest.TestCase):
         self.assertEqual(win.returncode, 0, win.stderr)
         self.assertTrue(win.stdout.strip().endswith('timer 1000|msg 7713,100,100|msg 7715,5,5'), win.stdout)
 
+    def test_geas_fete_clear_runs_in_a_mock_player(self):
+        lua = require_lua(self)
+        for name, first in (('Zi_qm.lua', 17957437), ('Ru_qm_tribulens.lua', 17961699), ('Reis_qm.lua', 17969965)):
+            script = ROOT / 'scripts/synthetic-provider/fixtures/geas-fete-qm-affi-register-9200-9708' / name
+            mock = (
+                "xi={status={DISAPPEAR=18}} local out={} local timers={} local near={[FIRST-5]=30,[FIRST-9]=80,[FIRST-20]=10} "
+                "local function mobFor(id) return {isSpawned=function() return near[id]~=nil end,"
+                "checkDistance=function() return near[id] end,setRespawnTime=function(_,t) out[#out+1]='norespawn'..(FIRST-id) end,"
+                "setStatus=function(_,s) out[#out+1]='hide'..(FIRST-id) end,"
+                "despawn=function() out[#out+1]='despawn'..(FIRST-id) near[id]=nil end} end "
+                "function GetMobByID(id) return mobFor(id) end "
+                "local V={gfClear=1,gfMob=FIRST-20} "
+                "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+                "startEvent=function() out[#out+1]='event' end,timer=function(_,ms,f) timers[#timers+1]=f end} "
+                "local npc={getID=function() return FIRST end} "
+                f"local e=dofile('{script}') e.onTrigger(player,npc) "
+                "print(table.concat(out,'|')..'|timers '..#timers)").replace('FIRST', str(first))
+            result = subprocess.run([*lua, '-e', mock], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), 'norespawn5|hide5|despawn5|event|timers 1', name)
+            text = self.text('geas-fete-qm-affi-register-9200-9708/' + name)
+            self.assertIn("lv(player, 'gfClear') == 1", text, name)
+        item = provider.fixture(provider.load_registry(), 'geas-fete-qm-affi-register-9200-9708')
+        self.assertIn('gfClear', item['selectors'])
+
     def test_domain_invasion_sequence_command_is_registered_and_plays_the_recorded_lines(self):
         registry = provider.load_registry()
         item = provider.fixture(registry, 'domain-invasion-sequence-289')

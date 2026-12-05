@@ -27,6 +27,9 @@
 --             2 = loss: time up 7705 then monster fades 7706 and the monster despawns; no payout
 --   gfAfter   seconds after the start at which the outcome fires without a kill (0 = win waits for the monster death; loss default 10).
 --             Use it in zones whose monster ids are not recorded (Ru'Aun, Reisenjima: MOB 0) and for a timer-driven loss.
+--   gfClear   1 = at the Yes, before the monster spawns, clear every spawned mob of this zone within 50 yalms of the ???
+--             (the Eschan Shadow Dragons that kill the characters): no respawn, hidden and despawned; repeated every 5 s for 120 s from the Talk and from the Yes.
+--             The fixture monster gfMob is kept. Kuluu-next-f6s0.27.84.
 -- With gfReward 1 the 0x118 Currencies 2 totals are not changed: set them with `!addcurrency escha_silt N` or
 -- `synthetic_provider.py sql` and reopen Status > Currencies 2. gfReward 2 changes the stored totals itself.
 -----------------------------------
@@ -38,11 +41,39 @@ local OFF = 119 -- zone message id offset against the Zi'Tah ids (0 Zi'Tah, 119 
 local MASK = 0xFFFFFFFF
 local MOB = 0 -- first monster of this zone, 0 when the monster ids of the zone are not recorded
 
+local ZONE_MOB_BASE = 16777216 + 289 * 4096 -- first mob actor id of the zone; the ??? NPCs follow the mobs
+local CLEAR_RANGE = 50
+
+local function clearNear(npc, keep)
+    for id = ZONE_MOB_BASE, FIRST - 1 do
+        if id ~= keep then
+            local mob = GetMobByID(id)
+            if mob ~= nil and mob:isSpawned() and mob:checkDistance(npc) <= CLEAR_RANGE then
+                pcall(function() mob:setRespawnTime(0) end)
+                pcall(function() mob:setStatus(xi.status.DISAPPEAR) end)
+                mob:despawn()
+            end
+        end
+    end
+end
+
+local function holdClear(player, npc, keep, left)
+    clearNear(npc, keep)
+    if left > 0 then
+        player:timer(5000, function(p)
+            holdClear(p, npc, keep, left - 1)
+        end)
+    end
+end
+
 local function lv(player, name)
     return player:getLocalVar(name)
 end
 
 entity.onTrigger = function(player, npc)
+    if lv(player, 'gfClear') == 1 then
+        holdClear(player, npc, lv(player, 'gfMob') == 0 and MOB or lv(player, 'gfMob'), 24)
+    end
     if lv(player, 'gfNone') == 1 then
         player:messageSpecial(7708 + OFF, 2895)
         return
@@ -103,6 +134,9 @@ entity.onEventFinish = function(player, csid, option, npc)
     local mobId = lv(player, 'gfMob')
     if mobId == 0 then
         mobId = MOB
+    end
+    if lv(player, 'gfClear') == 1 then
+        holdClear(player, npc, mobId, 24)
     end
     if mobId ~= 0 then
         local mob = GetMobByID(mobId)
