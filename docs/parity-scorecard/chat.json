@@ -219,12 +219,11 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: tab strip switches between channel views",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05 (implement-ec11-w38): numpad + steps ten tabs and wraps to Window 1 on both. Reference order is Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout; Kuluu now reads Assist J before Assist E (needs-fix, reverses the earlier match). Selected-tab colour differs slightly."
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, tp10, Kuluu b9c6f16c): ten tabs in the same order on both, Assist E before Assist J; numpad + steps and wraps. Strip chrome is within tolerance."
   },
   {
    "family": "chat",
@@ -258,12 +257,11 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: numpad + advances the channel tab",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/trial-goldens/log-window-mode-menu.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/trial-goldens/log-window-mode-menu.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json",
    "identity": "november",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w38, Kuluu da65a034): numpad + steps and wraps to Window 1 after the Shout tab on both, but the Kuluu strip has Assist J before Assist E where the reference has E before J, so the same press selects a different tab at positions 7 and 8. Earlier match (Kuluu e7754f23) held before that order change.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): numpad + selects the same tab at every position on both clients; the seventh tab is Assist E and the eighth Assist J on both."
   },
   {
    "family": "chat",
@@ -278,12 +276,11 @@
   {
    "family": "chat",
    "scenario": "/assistj and /assiste sender echo 'Name(J) : text' and 'Name(E) : text'",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "docs/social-leftovers-paired-observations-20261201.json observations.assist_je_sender; frames artifacts/survey-c8a2/wt/ref/r_a1, r_a2, kuluu/k_a1, k_a4 (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); earlier: docs/two-client-social-paired-observations-20261128.json case assist; frames artifacts/survey-8409-e/cases/assistj-ref, assiste-ref, assistj-k, assiste-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/social-leftovers-paired-observations-20261201.json observations.assist_je_sender; frames artifacts/survey-c8a2/wt/ref/r_a1, r_a2, kuluu/k_a1, k_a4 (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); earlier: docs/two-client-social-paired-observations-20261128.json case assist; frames artifacts/survey-8409-e/cases/assistj-ref, assiste-ref, assistj-k, assiste-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); docs/chat-batch-retrial-20261205.json",
    "identity": "november",
-   "reason": "Re-trial 2026-12-01: reference prints the J line (mode 219) and the cyan E line (mode 221). Kuluu 22d82199 prints nothing and sends nothing (2026-11-28 Kuluu printed 'not supported yet'). Delivery and moderation notices are unobserved (kuluu-next-1yjl.35).",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Bastok Markets, Kuluu b9c6f16c): reference 'Trialjr(J) : text' and '(E)' lines land in the Assist J and Assist E tabs; Kuluu prints the same form in the same tabs. Line colour is the separate Assist colour rows."
   },
   {
    "family": "chat",
@@ -550,9 +547,9 @@
    "scenario": "Full-screen log: each channel tab filters the log to its channel, and system lines appear only on Window 1",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w38, tp10, Kuluu da65a034): Say (no emotes), Tell, Party, Unity and Shout tabs hold the same lines on both clients and Window 1 holds every line including system, emote and assist lines. Still different: Assist E and J tabs are empty on Kuluu (/assiste not supported yet), Linkshell 2 is not split from Linkshell and lacks the [1] prefix, and Kuluu sent /l2 lands in the Linkshell tab as grey text. Yell under Shout is unobserved: neither client printed /y in Bastok Mines. Pointer clicks on tabs remain unobserved.",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json",
+   "reason_class": "undecided",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Linkshell tab holds [1] lines and Linkshell 2 tab holds [2] lines on both, own /l2 stays out of the Linkshell tab, Assist E and J tabs hold their sender echo lines, Tell, Party and the others match. Open: Yell under Shout was not tried on either client.",
    "identity": "november"
   },
   {
@@ -560,19 +557,19 @@
    "scenario": "Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
    "status": "different",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.",
+   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.; docs/chat-batch-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Reference receiver prints the line in blue with 'Name(J) : text'. Kuluu receives the same s2c chat line but renders it grey with no (J) tag. Visible channel identity is lost.",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49): no received line reached either client (no mentor staging), so received tag and colour stay unpaired. Sender echo lines are bright cyan (about 64..76,255,255) on the reference and pale blue (127,166,255) on Kuluu.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.",
+   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.; docs/chat-batch-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints '/assistj: not supported yet' and sends nothing; the reference sends and the other client receives the line. Server gate: mentor flag, RoE record 1448, assist-flag zone, not muted, eligibility at zone-in (mode 121 notice).",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Kuluu now accepts /assistj and /assiste and echoes 'Name(J) : text' with no error. Delivery to another client is unproven: the reference did not receive the Kuluu line and Kuluu did not receive the reference line in this unstaged pair.",
    "identity": "november"
   },
   {
@@ -1216,6 +1213,36 @@
    "identity": "november",
    "reason": "Explorer Moogle choice menu (!cs 862, 'Teleport to where?'), 2 runs per side. Reference: '/' opens the chat line over the menu, Escape closes it, Enter closes it, the choice stays open and the event is not cancelled; page keys and the menu key change nothing. Kuluu: every key is consumed (input_mode stays dialog) and Enter selects the highlighted Nowhere row and ends the event. Kuluu must open the chat line over a choice menu.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Linkshell lines draw in the shell colour: Linkshell 1 and 2 differ by pearl colour",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.1",
+   "evidence": "docs/chat-batch-retrial-20261205.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference LS1 text about (197,255,255) and LS2 about (25,255,73), following each pearl's colour. Kuluu draws both in (102,242,127).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Own sent /t line reads \">>Name : text\" in the log",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.1",
+   "evidence": "docs/chat-batch-retrial-20261205.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference prints '>>Trialjk : ref-tell-one' for its sent tell; Kuluu prints 'Trialjr>> kul-tell-one' (the received form) for its own sent tell.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Party line colour in the full-screen log (bright cyan)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.1",
+   "evidence": "docs/chat-batch-retrial-20261205.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference party line about (89..101,255,255); Kuluu (127,166,255) pale blue.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-0v2r.1", "kuluu-next-zdd.32.16", "kuluu-next-1yjl.46"],
+ "actor": "implement-ec11-w49",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, MacBookPro, control port 54349",
+  "kuluu_main": "d112ee8f (includes 2046ec95, 6706a386, 06ff8c7e, ddeebb31) plus other sessions' uncommitted edits in ffxi-event and kuluu-session event transport (no chat or HUD files)",
+  "kuluu_exe_sha256": "b9c6f16c53fdb81f674321927e40b544f7887fc00a159d6e3de8fdc1adc7c5f2",
+  "kuluu_settings": "run-client.py minimal-ui, --menu-profile baseline, --fps-cap 15, hidden window, 2560x1440 capture of logical 1280x720"
+ },
+ "fixture": {
+  "pair": "tp10: Trialjr char 58 (reference), Trialjk char 59 (Kuluu), Bastok Mines 234 then Bastok Markets 235 by !pos",
+  "staged": "item 513 LS1 (Surveyls, extdata id 5) inserted at slot 30 and LS2 (ls, extdata id 7) written over slot 29, equipped at slots 16 and 17 on both chars; party formed by /pcmd add and /join, ended by /pcmd breakup",
+  "restore": "char_equip rows and slot 30 deleted, slot 29 reset by UPDATE to item 17343 qty 98, chars position set back to zone 234 (75,-16,-137.1) by UPDATE; no accounts_sessions or accounts_parties rows; char_flags.disconnecting 0. Both clients exited on /shutdown."
+ },
+ "artifacts": "build/implement-ec11-w49/shots (t0, tab1..tab9, party, b0..b8, r_party, r_ls2, r_unity, r_shout, win2, ae2, ae3; _ref and _kuluu); not committed",
+ "A_fullscreen_log": {
+  "route": "F, Enter, numpad+ . Lines sent: /l and /l2 each way, /t each way, /p each way after a party join.",
+  "match": [
+   "Tab order on both: Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout (Kuluu now Assist E before Assist J). Selecting the seventh tab shows only (E) lines and the eighth only (J) lines on both.",
+   "Linkshell tab: [1]<name> text for own and other lines on both; Linkshell 2 tab: [2]<name> text, one channel each. Own /l2 appears in the Linkshell 2 tab on Kuluu and not in the Linkshell tab.",
+   "Received tell: reference 'Trialjk>> text', Kuluu 'Trialjr>> text' (receiver form equal).",
+   "Party lines '(Name) text' on both."
+  ],
+  "colours_rgb_from_screenshots": {
+   "reference_LS1_text": "about (197,255,255) pale cyan (pearl colour bytes 77F7)",
+   "reference_LS2_text": "about (25,255,73) bright green (pearl colour bytes 25A5)",
+   "reference_party_text": "about (89..101,255,255) bright cyan",
+   "reference_assist_E_J_sender_echo": "about (64..76,255,255) bright cyan",
+   "kuluu_LS1_and_LS2_text": "(102,242,127) both, one fixed green",
+   "kuluu_party_text": "(127,166,255) pale blue",
+   "kuluu_assist_sender_echo": "(127,166,255) pale blue"
+  },
+  "differences": [
+   "Line colours: Kuluu draws LS1 and LS2 in the same green; reference colours each from its pearl (pale cyan, bright green). Party and Assist lines pale blue on Kuluu, bright cyan on the reference.",
+   "Own sent tell: reference '>>Trialjk : text'; Kuluu prints 'Trialjr>> text' (the received form) for its own sent tell.",
+   "Reference prints '[1]< Surveyls: Surveyref >' and the dated message at zone-in; Kuluu prints neither.",
+   "Line cursor: reference arrow at the left of the last row, Kuluu a gold band across the row.",
+   "Yell under Shout not tried."
+  ]
+ },
+ "B_chat_range_panel": {
+  "reference_values_default_mode": {"Say": "Vicinity", "Party": "Party members", "Linkshell 2": "Linkshell 2", "Unity": "Unity", "Shout": "Wide area", "Linkshell": "Linkshell (earlier run)"},
+  "kuluu": "Panel shown with Vicinity (Say) and Wide area (Shout). No panel for Party, Linkshell 2 and Unity defaults (chat_range returns none for them). Kuluu draws it as a white-outlined dark box; the reference has the plain two-row panel chrome. Placement above Target on both.",
+  "route": "Select a target, Enter (target menu), Enter (Commands > Chat with Right), pick row, Enter, Escape, Right to reopen with the selector open."
+ },
+ "C_assist_in_bastok_markets": {
+  "sender_echo": "Reference modes 219 (J) and 221 (E): 'Trialjr(J) : text', 'Trialjr(E) : text'. Kuluu prints 'Trialjk(J) : text' and 'Trialjk(E) : text' in the matching Assist tabs. Text, tag and tab routing equal; colour differs (see above).",
+  "received": "Neither client received the other's line in this run (no mentor/eligibility staging), so received tag and colour are unobserved.",
+  "kuluu_send": "Kuluu sent without a command error; delivery is unproven here."
+ }
+}

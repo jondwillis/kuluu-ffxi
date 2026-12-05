@@ -787,10 +787,10 @@
   },
   {
    "family": "communication",
-   "scenario": "Chat Range panel above the Target panel while the Chat selector is open (Vicinity, Linkshell, Wide area)",
+   "scenario": "Chat Range panel above the Target panel while the Chat selector is open (Vicinity, Party members, Linkshell, Linkshell 2, Unity, Wide area)",
    "status": "different",
-   "evidence": "docs/chat-selector-fullscreen-tabs-retrial-20261205.json",
-   "reason": "Reference shows a two-row Chat Range panel (title, default mode: Vicinity for Say, Linkshell, Wide area for Shout) at the right edge above the Target panel only while Commands > Chat selector is open; hidden at Commands root, in the composer and in the world. Kuluu has no panel.",
+   "evidence": "docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Kuluu now draws the panel above Target with Vicinity (Say) and Wide area (Shout), as the reference. Reference also shows Party members, Linkshell 2 and Unity for those defaults; Kuluu shows no panel for them. Kuluu panel has a white outline box where the reference has plain panel chrome.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
