@@ -2467,6 +2467,36 @@
   },
   {
    "family": "config",
+   "identity": "november",
+   "evidence": "docs/font-colors-survey-131d-w88-20261205.json (survey-131d-w88; reference pin 4cb22de baseline, game 30261102_0; Kuluu build sha256 5ca34862e11b, minimal-ui; chars Shadecheck 7 / Shadenative 8, xi-trial); captures build/survey-131d-w88/cap2",
+   "scenario": "Config > Font Colors > Chat: scripted editor drive Tell to 255,0,0 reads back the same focus and levels, and OK keeps them on reopen",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.14",
+   "reason_class": null,
+   "reason": "pair_drive font-color-set with per-key readback left both editors at focus B and levels 63,0,0; with OK and reopen both read focus OK and 63,0,0. The sample header turned red on both."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "evidence": "docs/font-colors-survey-131d-w88-20261205.json (survey-131d-w88; reference pin 4cb22de baseline, game 30261102_0; Kuluu build sha256 5ca34862e11b, minimal-ui; chars Shadecheck 7 / Shadenative 8, xi-trial); captures build/survey-131d-w88/cap2",
+   "scenario": "Config > Font Colors > Default: the Yes/No box opens on No and Yes resets an edited Tell row on both clients",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.14",
+   "reason_class": null,
+   "reason": "From the group list Down x4 and Enter opened the Yes/No box with the cursor on No in both captures; Yes returned to the group list and the previously edited Tell row (63,0,0) read back as that client's default on both. Default values themselves are scored in the default-levels row."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "evidence": "docs/font-colors-survey-131d-w88-20261205.json (survey-131d-w88; reference pin 4cb22de baseline, game 30261102_0; Kuluu build sha256 5ca34862e11b, minimal-ui; chars Shadecheck 7 / Shadenative 8, xi-trial); captures build/survey-131d-w88/cap2",
+   "scenario": "Config > Font Colors > Chat: default editor levels of the Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes and Message rows",
+   "status": "different",
+   "bead": "kuluu-next-4q4j",
+   "reason_class": "needs-fix",
+   "reason": "After Default on both, the reference reads Party 8,48,40, Linkshell 20,63,24, Linkshell 2 0,51,0, Assist J 0,20,63, Assist E 0,28,63, Unity 63,43,15, Emotes 24,20,40, Message 40,52,52. Kuluu reads 12,32,32, 25,32,32, 3,32,9, 4,21,32, 4,28,32, 32,32,17, 26,22,32, 32,32,32. Say and NPC match (32,32,32). Fix: replace the Kuluu Chat defaults table with the reference values (kuluu-next-4q4j, scope widened there)."
+  },
+  {
+   "family": "config",
    "scenario": "Chat Filters System Lv. 3 Countdowns OFF: the Waughroon Shrine '3, 2, 1...' Time Bomb countdown lines draw with the same text and order",
    "status": "matched",
    "bead": "kuluu-next-d3le",

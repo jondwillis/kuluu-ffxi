@@ -2157,13 +2157,16 @@
    "owner_bead": "kuluu-next-vxne.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-67d9-p19 (docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): editor structure, OK, reopen values and Default matched. survey-67d9-p69 2026-12-05 (docs/font-color-editor-paired-observations-survey-67d9-p69-20261205.json): scripted slider drive with per-key readback agreed on both clients (kuluu-next-aazp); Tell edited to R max drew every Tell line red on both (scored matched). Tell default editor levels differ, reference 40,16,40 against Kuluu 30,13,30 (scored different, needs-fix). Remaining: Kuluu Tell default fix, then re-trial; other categories (Emotes, Party) and G/B edits not paired",
+   "state": "partial: survey-131d-w88 2026-12-05 (docs/font-colors-survey-131d-w88-20261205.json): aazp acceptance reran live (font-color-set Tell 255 0 0 identical readback, apply and reopen identical); editor drive, OK persistence and the Default Yes/No box paired and scored matched. Default editor levels differ on 9 of 11 rows (all but Say and NPC) (needs-fix kuluu-next-4q4j, scope widened). Remaining: Kuluu defaults fix then re-trial; G/B edits on other categories and a received-line colour check beyond Tell not paired; Chat list visible-row count (11 reference, 10 Kuluu) not measured",
    "basis": "Class-to-message mappings are scored in gap 'config: Config > Font Colors: remaining class-to-message mappings and third-party battle lines'; the editor and Default reset are not.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
     "config: Config > Font Colors: colour editor opens with R/G/B sliders and OK/Cancel, and Default restores the sliders",
     "config: Config > Font Colors > Chat: Tell edited to R maximum recolours Tell lines in the chat log",
-    "config: Config > Font Colors > Chat: Tell default editor levels"
+    "config: Config > Font Colors > Chat: Tell default editor levels",
+    "config: Config > Font Colors > Chat: scripted editor drive Tell to 255,0,0 reads back the same focus and levels, and OK keeps them on reopen",
+    "config: Config > Font Colors > Default: the Yes/No box opens on No and Yes resets an edited Tell row on both clients",
+    "config: Config > Font Colors > Chat: default editor levels of the Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes and Message rows"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",

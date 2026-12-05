@@ -1,0 +1,14 @@
+{
+ "name": "font-colors-menus-closed-after-default",
+ "specs": [
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Menu depth 0 on both after Font Colors Default Yes and Escape out (survey-131d-w88)",
+ "recorded_at": 1796510104,
+ "ref": {
+  "menu_stack.depth": 0
+ },
+ "ref_missing": []
+}
