@@ -849,13 +849,14 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w55); waits for the provider",
-   "needs": "kuluu-next-njac",
+   "state": "scored: paired 2026-12-04 survey-0a90-w29 (8feeeefa), both clients print the 0x009 316 line identically",
    "triage": {
     "fixture_group": "synthetic-provider",
     "provider": "needs-provider"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "chat: Assist reply 316 via s2c 0x009: 'Only mentors may chat in this channel.' (mode 123)"
+   ]
   }
  ]
 }
