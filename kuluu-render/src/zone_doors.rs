@@ -2095,4 +2095,187 @@ mod tests {
             "the second leaf is the first mirrored"
         );
     }
+
+    const PROMYVION_HOLLA_ZONE_DAT: u32 = 116;
+    const STREAM: [u8; 4] = *b"_0g1";
+    const STREAM_ROUTINES: [u8; 4] = *b"snwg";
+    // The generators `snwg/wk0s` stops with stage 0x2D.
+    const STREAM_STOPPED: [[u8; 4]; 4] = [*b"mar1", *b"krb1", *b"kra1", *b"mawa"];
+    // The routines `snwg/lph1` starts with stage 0x73 and `snwg/wk0s` stops with stage 0x5F.
+    const STREAM_LOOPS: [[u8; 4]; 5] = [*b"lpa1", *b"lpa2", *b"lpa3", *b"lpa4", *b"lpa5"];
+    const STREAM_LOOP_START_FRAME: u32 = 80;
+    // The longest stream loop, `lpa5`, runs 300 frames.
+    const STREAM_LONGEST_LOOP_FRAMES: u32 = 300;
+
+    #[derive(Resource, Default)]
+    struct StageLog(Vec<(Entity, StageKind, [u8; 4])>);
+
+    fn log_stages(mut events: MessageReader<SchedulerStageEvent>, mut log: ResMut<StageLog>) {
+        log.0.extend(
+            events
+                .read()
+                .map(|ev| (ev.actor, ev.stage.stage.kind, ev.stage.stage.id)),
+        );
+    }
+
+    /// Promyvion-Holla's memory stream `_0g1` holds only its four entry routines directly.
+    /// The routines they call and the generators those start sit in the nested `snwg` and
+    /// `wg01` directories. Animation 8 runs `open`: `snwg/ws0s` starts the swirl, and 80
+    /// frames later `snwg/lph1` loops `lpa1` to `lpa5`. Animation 9 runs `clos`: `snwg/wk0s`
+    /// stops emission on `mar1`, `krb1`, `kra1` and `mawa` with stage 0x2D and stops the loops
+    /// (docs/feature-census-gaps/world-render.json, gap "Effect stop (0x2D) on a live generator
+    /// or haze field"). That the live particles then play out is
+    /// [`crate::particle_sim::ParticleSimulator::stop_generator`]'s contract.
+    #[test]
+    fn real_dat_promyvion_holla_stream_starts_on_8_and_stops_emission_on_9() {
+        let Some(bytes) = crate::weather_particles::tests::zone_dat(PROMYVION_HOLLA_ZONE_DAT)
+        else {
+            return;
+        };
+        let stream = door_dirs(&bytes)
+            .remove(&u32::from_le_bytes(STREAM))
+            .expect("_0g1 is a door directory");
+        assert_eq!(
+            stream.kind,
+            DoorKind::Swing,
+            "_0g1 keys an MZB placement group"
+        );
+        assert_eq!(
+            stream.routine_for(animation::OPEN_DOOR, false),
+            Some(SWING_ROUTINES.open)
+        );
+        assert_eq!(
+            stream.routine_for(animation::CLOSE_DOOR, false),
+            Some(SWING_ROUTINES.close)
+        );
+
+        let tree = &stream.assets.routine_tree;
+        let nested = [STREAM, STREAM_ROUTINES];
+        for name in STREAM_LOOPS.iter().chain([b"ws0s", b"wk0s"]) {
+            let routine = tree
+                .resolve(&nested, name)
+                .unwrap_or_else(|| panic!("{} resolves", String::from_utf8_lossy(name)));
+            for t in &routine.stages {
+                if t.stage.kind != StageKind::Particle {
+                    continue;
+                }
+                let id = t.stage.id;
+                assert!(
+                    stream.assets.particle_def(t.stage.local_dir, &id).is_some()
+                        || stream.assets.sound_defs.contains_key(&id),
+                    "{} starts {}, which the directory tree holds",
+                    String::from_utf8_lossy(name),
+                    String::from_utf8_lossy(&id)
+                );
+            }
+        }
+
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<ZoneDoors>()
+            .init_resource::<StageLog>()
+            .add_message::<SchedulerStageEvent>()
+            .add_message::<crate::scheduler_runtime::CutsceneMotionDone>()
+            .add_systems(
+                Update,
+                (
+                    trigger_zone_doors,
+                    crate::scheduler_runtime::tick_active_schedulers,
+                    crate::scheduler_runtime::dispatch_start_looping_routine_stages,
+                    crate::scheduler_runtime::dispatch_stop_routine_stages,
+                    log_stages,
+                )
+                    .chain(),
+            );
+        app.world_mut()
+            .resource_mut::<ZoneDoors>()
+            .dirs
+            .insert(u32::from_le_bytes(STREAM), stream);
+        let npc = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(DOOR_ENTITY_ID, npc);
+        let see_stream = |app: &mut App, animation: u8| {
+            let mut door = door_entity(DOOR_ENTITY_ID, animation);
+            door.look = Some(EntityLook::Door {
+                size: 2,
+                door_id: Some(STREAM),
+            });
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities = vec![door];
+            step(app, 0.0);
+        };
+        let run = |app: &mut App, frames: u32| {
+            for _ in 0..frames {
+                step(app, 1.0);
+            }
+        };
+        let take_log =
+            |app: &mut App| std::mem::take(&mut app.world_mut().resource_mut::<StageLog>().0);
+        let ids = |log: &[(Entity, StageKind, [u8; 4])], kind: StageKind| -> HashSet<[u8; 4]> {
+            log.iter()
+                .filter(|(actor, k, _)| *actor == npc && *k == kind)
+                .map(|(_, _, id)| *id)
+                .collect()
+        };
+        let loops = |app: &App| -> HashSet<[u8; 4]> {
+            app.world()
+                .get::<ActiveSchedulers>(npc)
+                .map(|s| {
+                    s.routine_names()
+                        .filter(|name| STREAM_LOOPS.contains(name))
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+
+        see_stream(&mut app, animation::CLOSE_DOOR);
+        run(&mut app, 2);
+        assert!(
+            ids(&take_log(&mut app), StageKind::Particle).is_empty(),
+            "a stream that arrives closed starts nothing"
+        );
+
+        see_stream(&mut app, animation::OPEN_DOOR);
+        run(&mut app, 1);
+        let started = ids(&take_log(&mut app), StageKind::Particle);
+        for id in &STREAM_STOPPED[..3] {
+            assert!(
+                started.contains(id),
+                "8 starts {} through snwg/ws0s",
+                String::from_utf8_lossy(id)
+            );
+        }
+        run(&mut app, STREAM_LOOP_START_FRAME + 10);
+        assert_eq!(
+            loops(&app),
+            HashSet::from(STREAM_LOOPS),
+            "snwg/lph1 loops lpa1 to lpa5"
+        );
+        assert!(
+            ids(&take_log(&mut app), StageKind::Particle).contains(b"mawa"),
+            "snwg/lpa5 starts mawa"
+        );
+
+        see_stream(&mut app, animation::CLOSE_DOOR);
+        run(&mut app, 1);
+        assert_eq!(
+            ids(&take_log(&mut app), StageKind::StopParticle),
+            HashSet::from(STREAM_STOPPED),
+            "9 stops emission on the four stream generators of the door NPC"
+        );
+        assert!(loops(&app).is_empty(), "9 stops every stream loop");
+
+        run(&mut app, STREAM_LONGEST_LOOP_FRAMES + 10);
+        let restarted = ids(&take_log(&mut app), StageKind::Particle);
+        assert!(
+            STREAM_STOPPED.iter().all(|id| !restarted.contains(id)),
+            "no stream generator restarts after 9: {restarted:?}"
+        );
+    }
 }
