@@ -3028,6 +3028,16 @@
   },
   {
    "family": "npc",
+   "scenario": "Ancestry Moogle inspection: real gender-locked Dancer's pieces carried by the character are listed for male and female models",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22.1",
+   "evidence": "docs/ancestry-moogle-gear-survey-131d-w79-20261205.json (survey-131d-w79, local synthetic server slot 2, pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Both clients print the same 'Your dancer's ...' lines in the same order and 'That should cover it!' for four male-model pieces and for two female-model pieces (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
    "scenario": "Shabi Orvail Box Key hourly refusal is silent on both clients (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.14",

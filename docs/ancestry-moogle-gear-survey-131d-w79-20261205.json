@@ -1,0 +1,30 @@
+{
+ "survey": "survey-131d-w79",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.28.22.1",
+ "identity": {
+  "server": "local ephemeral lock-server copy slot 2 (synthetic provider overlay ancestry-moogle-talk-479-480, selector synI 100, fixture commit f5539671; not LSB-produced behaviour)",
+  "reference": "build/reference-november, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, control port 54479",
+  "kuluu": "target/debug/kuluu, baseline menu profile, agent socket /tmp/w79.sock, key-drive 47979",
+  "characters": "Surveysixr (char 20, reference) and Surveysixn (char 21, Kuluu), Hume males, gmlevel 5, placed in Port Bastok by local place; six inventory rows each deleted by SQL while offline to make room",
+  "selectors": "synS 6 (event 480 cooldown preset), synI 100, synG 0 then 1",
+  "limits": "Reference targeted by the control target command and Talk by Enter; Kuluu by agent action talk. Kuluu chat read from a persistent agent-socket collector. Only two of the four female pieces fit in the inventory in the synG 1 run. Both clients logged in once more after the inventory edit."
+ },
+ "scenarios": [
+  {
+   "id": "inspect-real-male-gear",
+   "result": "matched",
+   "detail": "After !additem 16138 14578 15002 15659 both clients print welcome, thanks, trade-offer, 'Let me see if you have any.', ineligible-items line, query, Yes, 'Let's get down to business, kupo.', 'I can take the following:', Your dancer's tiara / casaque / bangles / tights, 'That should cover it!'. Four pieces on both."
+  },
+  {
+   "id": "inspect-real-female-gear",
+   "result": "matched",
+   "detail": "With synG 1 and !additem 16139 14579 (the other two did not fit) both clients list Your dancer's tiara and casaque, then 'That should cover it!'. The female-model ids are listed, not the male ones that are also carried."
+  }
+ ],
+ "unpaired": [
+  "five-piece pair (toe shoes 15746/15747) not staged",
+  "race, face, size and camera rows (kuluu-next-f6s0.32.7.1)",
+  "actual gender change and trade-based swap"
+ ]
+}
