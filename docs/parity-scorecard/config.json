@@ -2277,6 +2277,16 @@
    "reason_class": null,
    "reason": "All eleven rows ON on a character with words 0/1638400 (reference) and 0/65536 (Kuluu): chatfilters_1 becomes 58465280 (bits 10,11,12,18-22,24,25) and chatfilters_2 gains 1024 (bit 10) on both. Rows toggle ON/OFF with one Enter. Line suppression is unobserved.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters Lot results ON and OFF: own and other members' lot lines and the obtain line stay drawn",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/lot-results-and-menu-levels-survey-67d9-p23-20261205.json (survey-67d9-p23; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, minimal-ui; chars Surveyref 9 / Surveynat 10, West Ronfaure, xi-trial)",
+   "reason_class": null,
+   "reason": "Party of two, one pooled Fire Crystal, lots cast from each client in turn with the Lot results row (48) OFF and ON on both. With the row ON both clients still draw \"X's lot for the fire crystal: N points.\" for the own and the other member and the obtain line; both send chatfilters_1 bit 27. Countdowns and others' synthesis/fishing results are unpaired.",
+   "identity": "november"
   }
  ]
 }

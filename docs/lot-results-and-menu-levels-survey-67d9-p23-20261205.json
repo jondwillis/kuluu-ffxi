@@ -1,0 +1,40 @@
+{
+ "actor": "survey-67d9-p23",
+ "date": "2026-12-05",
+ "host": "Mac mini JonathaMini8044",
+ "label": "shared xi-trial (LSB), leased pair svref1111 (Surveyref, char 9, reference, WHM 99) and svnat1111 (Surveynat, char 10, Kuluu, WHM 99); West Ronfaure 100 at 147 -49.7 116; scratch build/survey-67d9-p23/ (not committed)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile, control port 54323",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a15b8, default minimal-ui profile (one log window), key-drive 54423"
+ },
+ "T1_reference_menu_levels": {
+  "bead": "kuluu-next-5he3",
+  "result": "pass, Bead closed",
+  "idle_main_menu": "reference menu_stack depth 1 (menuwind, row 0 Status); no stale hidden windows.",
+  "magic_list": "Main menu > Magic List > White Magic gave levels menuwind (row 2, Magic List), mgcmenu (row 0), magic (row 0): depth 3, top label null, top row 0 equal to the Kuluu top row 0 (Kuluu levels Commands, Magic, Magic list 'Cure'). mgcsortw is present in windows with state 0 and absent from levels; menuwind and mgcmenu show state 14.",
+  "close": "Four Escape presses on each side gave depth 0 and levels [] on both.",
+  "menu_goto_mirror": "pair_drive menu-goto Items --mirror-ref: Kuluu verified true (3 steps), ref verified true (row 3 Items). menu-goto Magic --mirror-ref: Kuluu verified true; ref verified false with 'the reference row text differs from the label' because the reference row order differs after the cursor wrap (the mirror sends equal presses by design).",
+  "note": "Kuluu opens the Commands menu with the numpad minus key (subtract). Enter with a target selected runs the check or opens the target menu instead. The reference main menu has two pages of 12 rows (Right switches); Config is page 2 row 6. Reference Treasure Pool: select the party member, Enter, Treasure is row 6 of the target menu."
+ },
+ "T2_lot_results_filter": {
+  "gap": "config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+  "bead": "kuluu-next-1yjl.20",
+  "fixture": "Party formed from the reference side ('/pcmd add Surveynat', Kuluu '/join'; both WHM 99, no changejob needed). '!exec player:addTreasure(4096)' sent as GM from the Kuluu character put one Fire Crystal in the pool (chest icon on both party lists). Treasure Pool opened through each client's target menu (Treasure row, same position in both). Rows: Lot results is the 48th Chat Filters row; Enter toggles OFF/ON directly on both. chatfilters_1 became 134217728 (bit 27) on both characters with the row ON, the sent word read from the database.",
+  "off": {
+   "reference_lots_kuluu_observes": "Kuluu log: \"Surveyref's lot for the fire crystal: 873 points.\" (screens cap/t4_kuluu.png).",
+   "kuluu_lots_reference_observes": "Reference log shows \"Surveyref's lot ...: 873 points.\", \"Surveynat's lot ...: 956 points.\", \"Surveynat obtains a fire crystal.\" (chat_log modes 121, 121, 127; cap/t7_ref.png). Kuluu shows its own lot and obtain lines (cap/t7_kuluu.png)."
+  },
+  "on": {
+   "reference_lots_kuluu_observes": "Kuluu log still shows \"Surveyref's lot for the fire crystal: 395 points.\" (cap/e2_kuluu.png). The reference also still shows its own lot line (cap/e2r_ref.png).",
+   "kuluu_lots_reference_observes": "Reference log shows Surveyref's lot 395, Surveynat's lot 274 and \"Surveyref obtains a fire crystal.\" (cap/e4r_ref.png); Kuluu shows the same lines (cap/e4_kuluu.png)."
+  },
+  "result": "matched: the Lot results row ON hides no lot or obtain line, for own or other members, in either client. Both clients send bit 27 of chatfilters_1.",
+  "not_paired": "System Lv. 3 Countdowns: '!exec player:countdown(20)' from the Kuluu character drew no bar and no chat line in either client (not in a battlefield); the reference /logout also printed none (survey-f8a8-w94). Others' synthesis/fishing results: not tried. Both stay in the gap state.",
+  "fixture_notes": "The Kuluu character's bag was full (30/30) after the first award, and the lot was refused with 'You cannot cast lots. Your inventory is full.' on Kuluu. One crystal was removed with !exec player:delItem(4096,1) and another disposed from the Items menu so the second lot went through. A GM delItem of 11 crystals was refused by the permission classifier and not retried."
+ },
+ "restore": {
+  "chars": "UPDATE only. chars: chatfilters_1 134217728 -> 0 on 9 and 10; positions put back to char 9 zone 100 -2.675 -0.100 -105.287 rot 164 and char 10 zone 234 117.000 0.994 -74.833 rot 127 (settings 134250500 / 134217728, chatfilters_2 1638400 / 0 unchanged). char_stats char 10 hp 1356 -> 1207. char_inventory char 10 crystal slot 25 quantity 11 -> 12. Verified by SELECT; accounts_sessions empty.",
+  "not_restored": "UPDATE cannot remove rows: char 9 gained one extra Fire Crystal row (location 0 slot 30, quantity 1) and char 10 has one disposed Fire Crystal row in the recycle bin (location 17 slot 1). Both are harmless fixture residue."
+ },
+ "clients_and_leases": "Kuluu exited on /shutdown. Reference stopped with reference_stop.py on PID 34252. Leases account:svref1111, account:svnat1111, reference-port:54323, kuluu-key-drive:54423 released; host reservation released."
+}

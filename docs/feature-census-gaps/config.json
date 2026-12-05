@@ -1775,7 +1775,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
-   "state": "open: Lv. 3 Countdowns: the reference /logout printed no countdown line within 9 s with Lv. 3 ON and the Kuluu half was not run; lot results and others' synthesis/fishing need a second actor in the treasure pool or synthesis (2026-12-03 survey-f8a8-w94)",
+   "state": "open: Lot results paired (survey-67d9-p23 2026-12-05): row ON hides no lot or obtain line in either client. Unpaired: Lv. 3 Countdowns (player:countdown(20) drew no bar or line outside a battlefield; the reference /logout printed none) and others' synthesis/fishing results (second actor in synthesis)",
    "residual_of": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
    "triage": {
     "fixture_group": "two-client-social",
@@ -1788,7 +1788,7 @@
    },
    "reason": "Open: unpaired.",
    "bundle": "kuluu-next-obdg.2",
-   "blocker_note": "second-actor fixture tool scripts/two_actor_pool.py landed (kuluu-next-9ko5); untried live, first paired worker confirms recipe"
+   "blocker_note": "lot results row scored in config.json; Countdowns need a countdown source (battlefield timer or /logout line with Lv. 3), synthesis needs a crafting second actor; two_actor_pool.py pool recipe works live (kuluu-next-9ko5)"
   },
   {
    "family": "config",
