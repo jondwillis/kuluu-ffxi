@@ -1,0 +1,34 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w34",
+ "date": "2026-12-05",
+ "identity": {
+  "server": "ephemeral local slot 1",
+  "reference": "pin 4cb22de1 baseline, build/reference-november, 1024x768 window and ui",
+  "kuluu": "target/debug/kuluu sha256 4f3ee18d9020be033958b96d88bd799214f783f6de440c1af4247874bc17c3e8 (built 04:21), FFXI_WINDOW_SIZE 1024x768 (captures 2048x1536, normalised to 1024x768 by LANCZOS before measuring)",
+  "pair": "Surveythrr (reference) and Surveythrn (Kuluu), gmlevel 5"
+ },
+ "B3": {
+  "pose": "Selbina 248 !pos 46 1.04 -47.5, look-rot 138, weather 0, !addtime 2929 then hop through 249; HUD 16:34 at the first frame on both clients, frames to about 17:20",
+  "camera": "ref pitch 0.2215, look-rot within 0.02 rad, standoff 3.0 (fixed); Kuluu pitch 0.222, distance 3.0 matched to the reference standoff",
+  "frames": "build/w34/b3 f1..f6 and t (not committed); sun in view in both clients, sun left of the body, ridge and pier lamp at the horizon",
+  "measurement": "Saturated-blob extent at the sun (threshold 225, 768 px frame height): reference 194x230 at f1 falling to 57x128 at f6; Kuluu 135x56 at f1 and 1x1 by f5. The reference glare saturates a far larger area, so the extent mixes glow with the quad box and gives no width/height ratio. No 1280x720 control was launched, so the 0.8 and 1.067 ratios were not measured.",
+  "result": "Qualitative: reference glare and rays are much larger and hotter than Kuluu at 1024x768 (the known glare gap, kuluu-next-fk50.94). Box aspect scaling is unmeasured.",
+  "verdict": "unpaired",
+  "next": "Relaunch both at 1280x720 at the same hour and compare an isolated ring quad (needs a flare strength that does not saturate, e.g. sun just behind a ridge)."
+ },
+ "K3": {
+  "row": "content: Battlefield forced time-up: time-left duration text",
+  "method": "!exec player:messageBasic(202, N) sent on the Kuluu agent socket (s2c 0x029 to the commanding character), chat_line events read from the same socket; 3 s apart",
+  "results": [
+   {"seconds": 59, "text": "Time left: (0:00:59)", "log_mode": 209},
+   {"seconds": 3661, "text": "Time left: (1:01:01)", "log_mode": 209},
+   {"seconds": 1, "text": "Time left: (0:00:01)", "log_mode": 209},
+   {"seconds": 30, "text": "Time left: (0:00:30)", "log_mode": 209},
+   {"seconds": 10, "text": "Time left: (0:00:10)", "log_mode": 209}
+  ],
+  "against": "docs/time-left-message-observations.json (reference: 59 and 3661 print the same text at mode 209)",
+  "colour": "Not sampled: the chat log window was hidden in the captures",
+  "verdict": "row stays different (needs-fix): formatter matches, solo forced time-up leg not run"
+ }
+}

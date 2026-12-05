@@ -826,7 +826,7 @@
    "owner_bead": "kuluu-next-dwfc.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05 (survey-67d9-p28): low/medium switch at 50 paired by reference FFXI_DRAWLOG placement draw counts (38+493 low, 749+332 medium, 881+332 high) and Kuluu zone_lod on the same line; both switch at 50 and 30; matched | Earlier: partial 2026-12-05 (survey-67d9-p5) near switch matched",
+   "state": "scored 2026-12-05 (survey-131d-w35 re-check): switch distances unchanged (matched at 50 and 30); the p28 drawn=false reading was a sibling variant entity, exactly one of three per placement is drawn=true at the paired level (docs/zone-lod-drawn-flag-sibling-entities-survey-131d-w35-20261205.json) | Earlier: scored 2026-12-05 (survey-67d9-p28): low/medium switch at 50 paired by reference FFXI_DRAWLOG placement draw counts (38+493 low, 749+332 medium, 881+332 high) and Kuluu zone_lod on the same line; both switch at 50 and 30; matched | Earlier: partial 2026-12-05 (survey-67d9-p5) near switch matched",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -2434,8 +2434,8 @@
    "scenario": "Sun flare box scaling at a 1024x768 window (width ratio 0.8 and height ratio 1.067 in the reference)",
    "basis": "Branch B3 of the residual run sheet; not run in survey-131d-w31 (needs a relaunch of both clients at 1024x768).",
    "reachability": "Lock server clock plus a 1024x768 relaunch; Selbina 248 look-rot 138 pitch 0.236 at Vana 17.1.",
-   "state": "open: not run 2026-12-05; Kuluu scales the box by height only (expected different).",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
+   "state": "open: 1024x768 pair captured 2026-12-05 (survey-131d-w34), no 1280x720 control and no clean width/height metric (reference glare saturates far beyond Kuluu, ridge and lamp overlap); ratio not scored. Reference glare is much larger and hotter than Kuluu at 1024x768 (known needs-fix fk50.94). Kuluu scales the box by height only (expected different).",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w34-20261205.json"
   },
   {
    "family": "world-render",

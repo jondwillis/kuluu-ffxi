@@ -515,8 +515,8 @@
    "scenario": "Battlefield forced time-up: time-left duration text",
    "status": "different",
    "bead": "kuluu-next-0x8c.4",
-   "evidence": "artifacts/parity-survey-e366p/b18/pairs/tu1-tu14.png, ko38.png, ref-chatlog-b18.json and nat-chatlog-b18.json; ref2 and nat2 identities",
-   "reason": "In the solo forced time-up trial the reference displayed 0:00:30 and 0:00:10; Kuluu displayed an empty Time left duration. Exact timing and count need a common anchor.",
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/tu1-tu14.png, ko38.png, ref-chatlog-b18.json and nat-chatlog-b18.json; ref2 and nat2 identities; docs/sun-flare-residual-paired-observations-survey-131d-w34-20261205.json (K3 injection)",
+   "reason": "Earlier solo forced time-up trial: reference displayed 0:00:30 and 0:00:10, Kuluu an empty duration. 2026-12-05 (survey-131d-w34, build 8e8ec020+): controlled s2c 0x029 message 202 injection (59, 3661, 1, 30, 10 s) printed 'Time left: (h:mm:ss)' at log mode 209 in Kuluu, matching the stored reference formatter record. The solo battlefield time-up leg was not run, so the row stays different until that leg is paired.",
    "reason_class": "needs-fix",
    "identity": "november"
   },
