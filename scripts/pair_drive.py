@@ -21,6 +21,8 @@ Verbs (--side ref|kuluu|both, default both):
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
   menu-goto LABEL      put the menu cursor on the row named LABEL and verify it by readback
                        (--no-reset keeps the cursor; --mirror-ref sends the same presses to the reference)
+  font-color-set CHANNEL R G B   with the Font Colors list open, edit row CHANNEL to R G B (0 to 255)
+                       key by key with readback on both sides; --apply presses OK at the end
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
@@ -720,6 +722,33 @@ def check_line(line, limit=MAX_LINE_BYTES):
 
 # --- the pair ----------------------------------------------------------------------------------
 
+COLOR_LEVELS = 63
+EDITOR_CHANNELS = ("R", "G", "B")
+
+
+def level_of(value):
+    """The editor level 0..63 for a 0..255 colour value."""
+    if not 0 <= value <= 255:
+        raise DriveError(f"colour value {value} is outside 0..255")
+    return round(value * COLOR_LEVELS / 255)
+
+
+def focus_keys(current, target):
+    """The keys that move the editor focus from `current` to the channel `target` (R, G or B).
+
+    Left from OK and Right from Cancel enter the bars on G. Up and Down cycle the bars.
+    """
+    keys = []
+    if current == "OK":
+        keys, current = ["left"], "G"
+    elif current == "Cancel":
+        keys, current = ["right"], "G"
+    delta = (EDITOR_CHANNELS.index(target) - EDITOR_CHANNELS.index(current)) % 3
+    if delta:
+        keys.append("down" if delta == 1 else "up")
+    return keys
+
+
 class Pair:
     def __init__(self, ref=None, kuluu=None, clock=time.monotonic, sleep=time.sleep):
         self.ref, self.kuluu, self.clock, self.sleep = ref, kuluu, clock, sleep
@@ -832,6 +861,62 @@ class Pair:
                 out["ref"]["steps"] = ref_steps
         self.last_send = self.clock()
         return out
+
+    def _editors(self):
+        """Both sides' editor readings, raising when either cannot be read."""
+        read = {"kuluu": pair_state.kuluu_color_editor(self.kuluu.query)}
+        if self.ref:
+            read["ref"] = pair_state.ref_color_editor(self.ref.call)
+        return read
+
+    def _press(self, key, expect):
+        """Send one key to both sides, read both editors back, and require the same focus and levels.
+
+        `expect(kuluu_reading)` is checked on the Kuluu reading so a key that did nothing is caught.
+        """
+        self.key([key])
+        self.sleep(0.15)
+        read = self._editors()
+        if "ref" in read and (read["ref"]["focus"], read["ref"]["rgb"]) != (read["kuluu"]["focus"], read["kuluu"]["rgb"]):
+            raise StateMismatch(json.dumps({"after_key": key, **read}))
+        if not expect(read["kuluu"]):
+            raise StateMismatch(json.dumps({"after_key": key, "unexpected": read["kuluu"]}))
+        return read["kuluu"]
+
+    def font_color_set(self, row, rgb, apply=False, reset=True):
+        """Edit the Font Colors list row `row` to `rgb` (0..255) with readback on both sides after every key.
+
+        Both sides must have the Font Colors list open on the row's group. The Kuluu cursor is homed and
+        walked to `row` by menu_goto; the reference cursor must start on row 0 of the same list. Both
+        editors are read right after the opening Enter; an unreadable side stops the command there.
+        """
+        if not self.kuluu:
+            raise DriveError("font-color-set needs the Kuluu side attached")
+        goal = [level_of(v) for v in rgb]
+        self.menu_goto(row, reset, mirror_ref=bool(self.ref))
+        self.key(["enter"])
+        self.sleep(0.2)
+        read = self._editors()
+        steps = 0
+        for channel, level in zip(EDITOR_CHANNELS, goal):
+            for key in focus_keys(read["kuluu"]["focus"], channel):
+                read["kuluu"] = self._press(key, lambda r: True)
+                steps += 1
+            if read["kuluu"]["focus"] != channel:
+                raise StateMismatch(json.dumps({"want_focus": channel, "got": read["kuluu"]}))
+            read["kuluu"] = self._press("enter", lambda r: r["grabbed"])
+            while read["kuluu"]["rgb"][EDITOR_CHANNELS.index(channel)] != level:
+                at = read["kuluu"]["rgb"][EDITOR_CHANNELS.index(channel)]
+                key = "right" if at < level else "left"
+                want = at + (1 if key == "right" else -1)
+                read["kuluu"] = self._press(key, lambda r, w=want: r["rgb"][EDITOR_CHANNELS.index(channel)] == w)
+                steps += 1
+            read["kuluu"] = self._press("escape", lambda r: not r["grabbed"])
+        if apply:
+            self._press("right", lambda r: r["focus"] == "OK")
+            self.key(["enter"])
+        return {"row": row, "levels": goal, "steps": steps, "editor": None if apply else read["kuluu"],
+                "applied": apply, "ref_verified": bool(self.ref)}
 
     def _ref_seek(self, label, steps, max_steps, settle):
         """Press down on the reference until its top row text equals `label`. Returns the presses.
@@ -1020,6 +1105,8 @@ def run_step(pair, step):
                                       step.get("require_match", False), step.get("dir"), step.get("note", ""), step.get("tol", 0.0))}
     elif verb == "menu_goto":
         return {"menu_goto": pair.menu_goto(step["label"], step.get("reset", True), step.get("max_steps", 40), step.get("mirror_ref", False))}
+    elif verb == "font_color_set":
+        return {"font_color_set": pair.font_color_set(step["row"], step["rgb"], step.get("apply", False), step.get("reset", True))}
     elif verb == "walk":
         return {"walk": pair.walk(step["waypoints"], side, step.get("out"), step.get("name", "walk"),
                                   step.get("motionlog"), step.get("params"), step.get("walk_key", "numpad8"),
@@ -1131,6 +1218,11 @@ def build_parser():
     mg.add_argument("--no-reset", action="store_true", help="start from the current row")
     mg.add_argument("--max-steps", type=int, default=40)
     mg.add_argument("--mirror-ref", action="store_true", help="send the same down presses to the reference, unverified")
+    fc = sub.add_parser("font-color-set", parents=[common], help="step the Font Colors editor sliders to R G B with readback")
+    fc.add_argument("row", metavar="CHANNEL", help="the Font Colors list row label, for example Tell")
+    fc.add_argument("rgb", type=int, nargs=3, metavar=("R", "G", "B"))
+    fc.add_argument("--apply", action="store_true", help="press OK at the end")
+    fc.add_argument("--no-reset", action="store_true", help="start from the current list row")
     sub.add_parser("reset", parents=[common])
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
@@ -1179,6 +1271,8 @@ def main(argv=None):
             print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note, args.tol)))
         elif args.verb == "menu-goto":
             print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
+        elif args.verb == "font-color-set":
+            print(json.dumps(pair.font_color_set(args.row, args.rgb, args.apply, not args.no_reset)))
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":

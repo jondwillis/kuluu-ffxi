@@ -135,5 +135,55 @@ class PairStateReader(unittest.TestCase):
             ps.ref_menu_stack(self.call_with(reply(sig=[0, 0])), pin=PIN)
 
 
+SYNTH = dict(PIN, editor=dict(PIN["editor"], focus=(0x10, 1), focus_names={0: "R", 1: "G", 2: "B", 3: "OK", 4: "Cancel"},
+                              bars=((0x20, 2), (0x22, 2), (0x24, 4))))
+
+
+def probe_reply(words, name="conftxtc", sig=None):
+    return {"sig": sig or SIG, "windows": [{"name": f"menu    {name}".ljust(16), "addr": 0x2000, "words": words}]}
+
+
+class EditorProbe(unittest.TestCase):
+    def test_probe_template_reads_only(self):
+        code = rm.build_probe(PIN)
+        self.assertNotIn("@", code)
+        self.assertIn("conftxtc", code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_reads_focus_and_levels_from_synthetic_memory(self):
+        words = [0] * 16
+        words[4] = 0x0002  # focus byte at 0x10 reads 2 (B)
+        words[8] = 63 | (12 << 16)  # R at 0x20, G at 0x22
+        words[9] = 5  # B as a 32-bit field at 0x24
+        self.assertEqual(rm.editor_reading(probe_reply(words), SYNTH), {"focus": "B", "rgb": [63, 12, 5]})
+
+    def test_unrecorded_layout_fails_closed(self):
+        with self.assertRaises(ReadbackError):
+            rm.editor_reading(probe_reply([0] * 16), PIN)
+
+    def test_no_editor_window_and_bad_signature_and_bad_focus(self):
+        with self.assertRaises(ReadbackError):
+            rm.editor_reading(probe_reply([0] * 16, name="inventor"), SYNTH)
+        with self.assertRaises(ReadbackError):
+            rm.editor_reading(probe_reply([0] * 16, sig=[0, 0]), SYNTH)
+        words = [0] * 16
+        words[4] = 9
+        with self.assertRaises(ReadbackError):
+            rm.editor_reading(probe_reply(words), SYNTH)
+
+    def test_field_outside_dump_is_refused(self):
+        with self.assertRaises(ReadbackError):
+            rm._field([0, 0], 0x40, 2)
+
+    def test_pair_state_wraps_failures(self):
+        call = lambda cmd, args: probe_reply([0] * 16)  # noqa: E731
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_color_editor(call, pin=PIN)
+        words = [0] * 16
+        got = ps.ref_color_editor(lambda cmd, args: probe_reply(words), pin=SYNTH)
+        self.assertEqual(got["focus"], "R")
+
+
 if __name__ == "__main__":
     unittest.main()
