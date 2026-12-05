@@ -118,6 +118,7 @@ impl ChatTimestamp {
                 | ChatChannel::Tell
                 | ChatChannel::Party
                 | ChatChannel::Linkshell
+                | ChatChannel::Linkshell2
                 | ChatChannel::Echo
         ) {
             return None;

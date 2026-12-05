@@ -374,6 +374,9 @@ pub enum ChatChannel {
     GameMessage {
         log_mode: Option<u8>,
     },
+
+    /// A line of the second linkshell.
+    Linkshell2,
 }
 
 impl ChatChannel {
@@ -384,7 +387,8 @@ impl ChatChannel {
             k::SHOUT | k::NS_SHOUT => Self::Shout,
             k::TELL => Self::Tell,
             k::PARTY | k::NS_PARTY => Self::Party,
-            k::LINKSHELL | k::NS_LINKSHELL | k::LINKSHELL2 | k::NS_LINKSHELL2 => Self::Linkshell,
+            k::LINKSHELL | k::NS_LINKSHELL => Self::Linkshell,
+            k::LINKSHELL2 | k::NS_LINKSHELL2 => Self::Linkshell2,
             k::YELL => Self::Yell,
             k::UNITY => Self::Unity,
             k::SYSTEM_1 | k::SYSTEM_2 | k::SYSTEM_3 => Self::System,
