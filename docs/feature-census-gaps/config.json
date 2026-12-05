@@ -1788,7 +1788,8 @@
    },
    "reason": "Open: unpaired.",
    "bundle": "kuluu-next-obdg.2",
-   "blocker_note": "lot results row scored in config.json; Countdowns need a countdown source (battlefield timer or /logout line with Lv. 3), synthesis needs a crafting second actor; two_actor_pool.py pool recipe works live (kuluu-next-9ko5)"
+   "blocker_note": "Kuluu chat log box absent from captures (w29,w34); filter rows read from screenshots",
+   "needs": "kuluu-next-im9v"
   },
   {
    "family": "config",
@@ -2181,7 +2182,9 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b"
+   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b",
+   "needs": "kuluu-next-im9v",
+   "blocker_note": "Kuluu chat log box absent from captures (w29,w34); filter rows read from screenshots"
   }
  ]
 }
