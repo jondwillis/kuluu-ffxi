@@ -21,6 +21,14 @@ Use the [gameplay map](gameplay-coverage.json) for native implementation leads a
 | Prepare repeated actions | [Macros](feature-census-macros.json) records book navigation, editing and keyboard execution. Equipment-set application and multiline execution remain open. |
 | Listen to game audio | [Audio](feature-census-audio.json) separates visible controls, media availability and playback evidence. The inspected camera recordings contain video only. |
 
+## Scope exclusions
+
+User decisions of 2026-12-04. Reopen a scope only with a new decision.
+
+- PlayOnline viewer, launcher and configuration utility: excluded. They are outside `FFXiMain.dll`, and Kuluu replaces them.
+- Other locales: excluded for 1.0. This covers Japanese, German and French text, language selection and IME input. The 39 other-locale layout names stay excluded on this basis.
+- Platform behavior: out of scope for now. This covers window modes, resolution change, focus loss, screenshots, disconnect and reconnect, and crash recovery.
+
 ## Discovery coverage
 
 The counts below use different units. A menu row, command spelling, action record and observed workflow can describe the same player action.
