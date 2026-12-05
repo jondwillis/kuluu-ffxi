@@ -737,8 +737,14 @@ class FontColorSetTest(unittest.TestCase):
         self.kuluu, self.ref = EditorSim(), EditorSim()
         self.sent = []
         self.pair = pd.Pair(FakeCallReference({}), MenuFakeKuluu(["Chat"]), sleep=lambda s: None)
-        self.pair.menu_goto = lambda *a, **k: {}
-        self.pair.key = lambda names, *a, **k: [self.sent.append(n) or self.kuluu.press(n) or self.ref.press(n) for n in names]
+        def key(names, side="both", *a, **k):
+            for n in names:
+                self.sent.append(n)
+                if side in ("both", "kuluu"):
+                    self.kuluu.press(n)
+                if side in ("both", "ref"):
+                    self.ref.press(n)
+        self.pair.key = key
         for mod, name, sim in ((pd.pair_state, "kuluu_color_editor", "kuluu"), (pd.pair_state, "ref_color_editor", "ref")):
             patcher = mock.patch.object(mod, name, lambda *a, sim=sim: getattr(self, sim).reading())
             patcher.start()
@@ -762,18 +768,30 @@ class FontColorSetTest(unittest.TestCase):
         self.assertEqual(self.kuluu.rgb, [63, 0, 0])
         self.assertEqual(self.ref.rgb, self.kuluu.rgb)
         self.assertFalse(self.kuluu.grabbed)
-        self.assertEqual(self.sent.count("right"), 53)
+        self.assertEqual(self.sent.count("right"), 106)  # 53 presses on each side
 
     def test_apply_presses_ok_from_the_last_bar(self):
         self.pair.font_color_set("Tell", [0, 0, 0], apply=True)
         self.assertEqual(self.sent[-2:], ["right", "enter"])
         self.assertEqual(self.kuluu.focus, "OK")
 
-    def test_a_desynced_reference_stops_at_the_first_differing_key(self):
+    def test_a_stuck_reference_bar_is_caught_on_its_own_press(self):
         self.ref.stuck_right = True
         with self.assertRaises(pd.StateMismatch):
             self.pair.font_color_set("Tell", [255, 255, 255])
-        self.assertEqual(self.sent.count("right"), 1)
+        self.assertEqual(self.sent.count("right"), 2)
+
+    def test_sides_that_start_at_different_levels_each_reach_the_goal(self):
+        self.ref.rgb = [20, 5, 40]
+        out = self.pair.font_color_set("Tell", [255, 0, 128])
+        self.assertEqual(out["levels"], [63, 0, 32])
+        self.assertEqual(self.kuluu.rgb, [63, 0, 32])
+        self.assertEqual(self.ref.rgb, [63, 0, 32])
+
+    def test_row_labels_and_numbers(self):
+        self.assertEqual([pd.font_color_row(r) for r in ("Say", "tell", "1", "NPC")], [0, 1, 1, 10])
+        with self.assertRaises(pd.DriveError):
+            pd.font_color_row("Shout9")
 
     def test_a_key_that_does_nothing_is_caught(self):
         self.kuluu.stuck_right = self.ref.stuck_right = True
@@ -785,7 +803,7 @@ class FontColorSetTest(unittest.TestCase):
             raise pd.pair_state.SceneUnavailable("layout unrecorded")
         with mock.patch.object(pd.pair_state, "ref_color_editor", refuse), self.assertRaises(pd.pair_state.SceneUnavailable):
             self.pair.font_color_set("Tell", [255, 0, 0])
-        self.assertEqual(self.sent, ["enter"])
+        self.assertEqual(self.sent, ["down", "enter"])
 
     def test_script_step(self):
         out = pd.run_step(self.pair, {"do": "font_color_set", "row": "Tell", "rgb": [0, 255, 0]})
@@ -838,7 +856,9 @@ class SceneStateTest(unittest.TestCase):
         self.assertTrue(self.pair.compare(pos, tol=0.01)["match"])
 
     def test_compare_reports_a_missing_config_value_on_the_reference(self):
-        out = self.pair.compare(["config.Language"])
+        # A checkout with a reference stamp resolves a pin and the fake lua reply is no readback; pin the unstamped case.
+        with mock.patch.object(pd.pair_state, "_default_pin", side_effect=OSError("no stamp")):
+            out = self.pair.compare(["config.Language"])
         self.assertEqual(out["diffs"][0]["missing"], ["ref"])
 
     def test_golden_replays_on_kuluu_alone(self):

@@ -135,7 +135,7 @@ class PairStateReader(unittest.TestCase):
             ps.ref_menu_stack(self.call_with(reply(sig=[0, 0])), pin=PIN)
 
 
-SYNTH = dict(PIN, editor=dict(PIN["editor"], focus=(0x10, 1), focus_names={0: "R", 1: "G", 2: "B", 3: "OK", 4: "Cancel"},
+SYNTH = dict(PIN, editor=dict(PIN["editor"], window=None, bar_divisor=None, focus=(0x10, 1), focus_names={0: "R", 1: "G", 2: "B", 3: "OK", 4: "Cancel"},
                               bars=((0x20, 2), (0x22, 2), (0x24, 4))))
 
 
@@ -158,9 +158,23 @@ class EditorProbe(unittest.TestCase):
         words[9] = 5  # B as a 32-bit field at 0x24
         self.assertEqual(rm.editor_reading(probe_reply(words), SYNTH), {"focus": "B", "rgb": [63, 12, 5]})
 
-    def test_unrecorded_layout_fails_closed(self):
+    def test_recorded_pin_reads_cursor_focus_and_handler_bytes(self):
+        words = [0] * 64
+        words[19] = 4  # cursor 4 is OK
+        reply = probe_reply(words, name="textcol3")
+        reply["windows"][0]["handler"] = [0] * 15 + [0x00809884]
+        self.assertEqual(rm.editor_reading(reply, PIN), {"focus": "OK", "rgb": [0x84 // 4, 0x98 // 4, 0x80 // 4]})
+        words[19] = 1
+        reply["windows"][0]["handler"][15] = 0x0000FCFC
+        self.assertEqual(rm.editor_reading(reply, PIN), {"focus": "R", "rgb": [63, 63, 0]})
+        del reply["windows"][0]["handler"]
         with self.assertRaises(ReadbackError):
-            rm.editor_reading(probe_reply([0] * 16), PIN)
+            rm.editor_reading(reply, PIN)
+
+    def test_unrecorded_layout_fails_closed(self):
+        bare = dict(PIN, editor=dict(PIN["editor"], focus=None, bars=None))
+        with self.assertRaises(ReadbackError):
+            rm.editor_reading(probe_reply([0] * 16), bare)
 
     def test_no_editor_window_and_bad_signature_and_bad_focus(self):
         with self.assertRaises(ReadbackError):
@@ -179,7 +193,7 @@ class EditorProbe(unittest.TestCase):
     def test_pair_state_wraps_failures(self):
         call = lambda cmd, args: probe_reply([0] * 16)  # noqa: E731
         with self.assertRaises(ps.SceneUnavailable):
-            ps.ref_color_editor(call, pin=PIN)
+            ps.ref_color_editor(call, pin=dict(PIN, editor=dict(PIN["editor"], focus=None, bars=None)))
         words = [0] * 16
         got = ps.ref_color_editor(lambda cmd, args: probe_reply(words), pin=SYNTH)
         self.assertEqual(got["focus"], "R")

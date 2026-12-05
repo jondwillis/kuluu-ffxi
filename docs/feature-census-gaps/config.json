@@ -2154,11 +2154,13 @@
    "owner_bead": "kuluu-next-vxne.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-67d9-p19 2026-12-05 (docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): editor structure, OK, reopen values and Default matched (scored); the Say line stayed white in both clients after OK with R at maximum, so the colour effect of an edit is unobserved (retry another category such as Tell or Emotes) | Earlier: open: filed 2026-12-04",
+   "state": "partial: survey-67d9-p19 (docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): editor structure, OK, reopen values and Default matched. survey-67d9-p69 2026-12-05 (docs/font-color-editor-paired-observations-survey-67d9-p69-20261205.json): scripted slider drive with per-key readback agreed on both clients (kuluu-next-aazp); Tell edited to R max drew every Tell line red on both (scored matched). Tell default editor levels differ, reference 40,16,40 against Kuluu 30,13,30 (scored different, needs-fix). Remaining: Kuluu Tell default fix, then re-trial; other categories (Emotes, Party) and G/B edits not paired",
    "basis": "Class-to-message mappings are scored in gap 'config: Config > Font Colors: remaining class-to-message mappings and third-party battle lines'; the editor and Default reset are not.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
-    "config: Config > Font Colors: colour editor opens with R/G/B sliders and OK/Cancel, and Default restores the sliders"
+    "config: Config > Font Colors: colour editor opens with R/G/B sliders and OK/Cancel, and Default restores the sliders",
+    "config: Config > Font Colors > Chat: Tell edited to R maximum recolours Tell lines in the chat log",
+    "config: Config > Font Colors > Chat: Tell default editor levels"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
@@ -2166,9 +2168,7 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "config.config-font-colors-colour-editor-and-the-920351",
-   "needs": "kuluu-next-aazp",
-   "blocker_note": "p27: editor sliders desync between clients; needs editor readback and scripted slider drive (kuluu-next-aazp)."
+   "feature_id": "config.config-font-colors-colour-editor-and-the-920351"
   },
   {
    "family": "config",

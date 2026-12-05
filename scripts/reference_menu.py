@@ -62,17 +62,20 @@ PINS = {
         "walk_limit": 64,
         # Code bytes that must match before any read: the menu-name pattern site.
         "signature": (0x101613B2, 0x850C488B, 0x8B1F74C9),
-        # The Font Colors editor. The menu table pairs the resource names "conftxtc" and
-        # "textcol1" to "textcol3" with the colour screens, but static reading did not place the
-        # focus cell or the three bar levels. "focus" and "bars" stay None until a live probe
-        # records them; editor_reading then fails closed. A field is (window offset, byte width).
+        # The Font Colors editor, located by a live probe (kuluu-next-aazp, survey-67d9-p69).
+        # The window "textcol3" holds the focus as its cursor (1 R, 2 G, 3 B, 4 OK, 5 Cancel).
+        # Its handler object holds the preview colour as bytes R, G, B at 0x3C to 0x3E (0x38 holds the same colour as B, G, R, A).
+        # Each byte is 4 times the level, which runs 0 to 63. A field is (offset, byte width).
         "editor": {
             "windows": ("conftxtc", "textcol1", "textcol2", "textcol3"),
+            "window": "textcol3",
             "dump_words": 64,
             "child_words": 24,
-            "focus": None,
-            "focus_names": {},
-            "bars": None,
+            "handler_words": 16,
+            "focus": (0x4C, 2),
+            "focus_names": {1: "R", 2: "G", 3: "B", 4: "OK", 5: "Cancel"},
+            "bars": ((0x3C, 1), (0x3D, 1), (0x3E, 1)),
+            "bar_divisor": 4,
         },
     },
 }
@@ -156,6 +159,8 @@ local ok, err = pcall(function()
       local name = res ~= 0 and text(res + @NAME@, 16) or nil
       if name and (@MATCH@) then
         local e = { name = name, addr = w, words = words(w, @DUMP@), kids = {} }
+        local h = m.read_uint32(w + @WHAND@)
+        if h ~= 0 then e.handler = words(h, @HWORDS@) end
         local c, k = m.read_uint32(w + @WKIDS@), 0
         while c ~= 0 and k < 64 do
           k = k + 1
@@ -213,7 +218,7 @@ def build_probe(pin):
         "@LIMIT@": p["walk_limit"], "@NNEXT@": p["node_next"], "@NDATA@": p["node_data"],
         "@NDEAD@": p["node_dead"], "@WRES@": p["w_resource"], "@NAME@": p["name_offset"],
         "@WKIDS@": p["w_children"], "@MATCH@": match, "@DUMP@": ed["dump_words"],
-        "@CWORDS@": ed["child_words"],
+        "@CWORDS@": ed["child_words"], "@WHAND@": p["w_handler"], "@HWORDS@": ed.get("handler_words", 16),
     }
     code = PROBE
     for key, value in subs.items():
@@ -245,17 +250,20 @@ def editor_reading(reply, pin):
     ed = pin.get("editor") or {}
     if not ed.get("focus") or not ed.get("bars"):
         raise ReadbackError("the reference editor focus and bar cells are not recorded for this build; run --probe")
-    wanted = {name for name in ed["windows"]}
     by_name = {short_name(w.get("name")): w for w in reply.get("windows") or []}
-    wname = next((n for n in ed["windows"] if n in by_name), None)
-    if wname is None or wanted.isdisjoint(by_name):
+    wname = ed.get("window") or next((n for n in ed["windows"] if n in by_name), None)
+    if wname not in by_name:
         raise ReadbackError("no reference Font Colors editor window is open")
     words = by_name[wname]["words"]
     focus_raw = _field(words, *ed["focus"])
     focus = ed["focus_names"].get(focus_raw)
     if focus is None:
         raise ReadbackError(f"unrecognised editor focus value {focus_raw}")
-    return {"focus": focus, "rgb": [_field(words, *cell) for cell in ed["bars"]]}
+    bar_words = by_name[wname].get("handler") if ed.get("bar_divisor") else words
+    if not bar_words:
+        raise ReadbackError("the reference editor handler object is not readable")
+    divisor = ed.get("bar_divisor") or 1
+    return {"focus": focus, "rgb": [_field(bar_words, *cell) // divisor for cell in ed["bars"]]}
 
 
 def read_editor(ctl_call, pin):
