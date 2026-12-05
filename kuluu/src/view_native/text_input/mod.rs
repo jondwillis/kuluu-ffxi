@@ -2556,18 +2556,34 @@ fn handle_passive_cursor_key(
                 let oldest = max_back.saturating_sub(1);
                 if bindings.matches_logical(Action::NavUp, key) {
                     state.full_log_cursor = (state.full_log_cursor + 1).min(oldest);
+                    *scroll_rows = kuluu_render::hud::chat_panel::follow_full_log_cursor(
+                        state.full_log_cursor,
+                        *scroll_rows,
+                    );
                     return None;
                 }
                 if bindings.matches_logical(Action::NavDown, key) {
                     state.full_log_cursor = state.full_log_cursor.saturating_sub(1);
+                    *scroll_rows = kuluu_render::hud::chat_panel::follow_full_log_cursor(
+                        state.full_log_cursor,
+                        *scroll_rows,
+                    );
                     return None;
                 }
                 if bindings.matches_logical(Action::NavLeft, key) {
                     state.full_log_cursor = oldest;
+                    *scroll_rows = kuluu_render::hud::chat_panel::follow_full_log_cursor(
+                        state.full_log_cursor,
+                        *scroll_rows,
+                    );
                     return None;
                 }
                 if bindings.matches_logical(Action::NavRight, key) {
                     state.full_log_cursor = 0;
+                    *scroll_rows = kuluu_render::hud::chat_panel::follow_full_log_cursor(
+                        state.full_log_cursor,
+                        *scroll_rows,
+                    );
                     return None;
                 }
                 if bindings.matches_logical(Action::PageUp, key)
@@ -2642,6 +2658,46 @@ mod chat_window_tests {
     use kuluu_render::graphics_settings::ChatLayout;
     use kuluu_render::hud::chat_panel::ChatKind;
     use kuluu_render::input_mode::PassiveCursorState;
+
+    #[test]
+    fn the_full_log_view_follows_the_line_cursor() {
+        use kuluu_render::hud::chat_panel::EXPANDED_ROWS;
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut scene = SceneState::default();
+        scene.snapshot.chat = (0..55)
+            .map(|i| kuluu_snapshot::ChatLine {
+                channel: kuluu_snapshot::ChatChannel::Say,
+                text: format!("line {i}"),
+                ..Default::default()
+            })
+            .collect();
+        let mut state = PassiveCursorState {
+            chat_expanded: true,
+            ..PassiveCursorState::fresh_chat()
+        };
+        let mut active = ActiveChatTab(ChatKind::Social);
+        let mut rows = 0;
+        let mut press = |key: Key, state: &mut PassiveCursorState, rows: &mut usize| {
+            handle_passive_cursor_key(
+                &key,
+                &bindings,
+                state,
+                rows,
+                &mut active,
+                ChatLayout::Tabbed,
+                &Default::default(),
+                true,
+                &scene,
+            );
+        };
+        press(Key::ArrowUp, &mut state, &mut rows);
+        assert_eq!((state.full_log_cursor, rows), (1, 0));
+        press(Key::ArrowLeft, &mut state, &mut rows);
+        assert_eq!(state.full_log_cursor, 54);
+        assert_eq!(rows, 54 + 1 - EXPANDED_ROWS);
+        press(Key::ArrowRight, &mut state, &mut rows);
+        assert_eq!((state.full_log_cursor, rows), (0, 0));
+    }
 
     #[test]
     fn unified_chat_keeps_focus_on_the_single_log() {

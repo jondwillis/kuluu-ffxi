@@ -1016,7 +1016,13 @@ pub fn update_chat_panel(
                 Visibility::Hidden
             });
             let line = row_lines.get(row.slot).copied().flatten();
-            let want_bg = line_cursor_colour(&mode, chat_expanded, row.slot, line.is_some());
+            let want_bg = line_cursor_colour(
+                &mode,
+                chat_expanded,
+                row.slot,
+                line.is_some(),
+                scroll_offset,
+            );
             if row_bg.0 != want_bg {
                 row_bg.0 = want_bg;
             }
@@ -1043,41 +1049,58 @@ pub fn update_chat_panel(
                         segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
                     }
                 }
-                for (i, span_child) in span_children
-                    .into_iter()
-                    .flat_map(|children| children.iter())
-                    .enumerate()
-                {
-                    let Ok((mut span_text, mut span_color)) = span_q.get_mut(span_child) else {
-                        continue;
-                    };
-                    let (want_text, want_color): (&str, Color) = segments
-                        .get(i)
-                        .map(|(t, c)| (t.as_str(), *c))
-                        .unwrap_or(("", theme::TEXT));
-                    if span_text.as_str() != want_text {
-                        **span_text = want_text.to_string();
-                    }
-                    if span_color.0 != want_color {
-                        span_color.0 = want_color;
-                    }
-                }
-                let existing = span_children.map_or(0, |children| children.len());
-                if segments.len() > existing {
-                    commands.entity(body_child).with_children(|body| {
-                        for (text, color) in segments.iter().skip(existing) {
-                            body.spawn((
-                                ChatRowSpan,
-                                TextSpan::new(text.clone()),
-                                style::text_font(style::text_size::BODY),
-                                LineHeight::Px(FALLBACK_ROW_PX),
-                                TextColor(*color),
-                            ));
-                        }
-                    });
-                }
+                sync_row_spans(
+                    &mut commands,
+                    body_child,
+                    span_children,
+                    &segments,
+                    &mut span_q,
+                );
             }
         }
+    }
+}
+
+/// Writes `segments` into the body's span children and spawns the missing ones.
+fn sync_row_spans(
+    commands: &mut Commands,
+    body_child: Entity,
+    span_children: Option<&Children>,
+    segments: &[(String, Color)],
+    span_q: &mut Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
+) {
+    for (i, span_child) in span_children
+        .into_iter()
+        .flat_map(|children| children.iter())
+        .enumerate()
+    {
+        let Ok((mut span_text, mut span_color)) = span_q.get_mut(span_child) else {
+            continue;
+        };
+        let (want_text, want_color): (&str, Color) = segments
+            .get(i)
+            .map(|(t, c)| (t.as_str(), *c))
+            .unwrap_or(("", theme::TEXT));
+        if span_text.as_str() != want_text {
+            **span_text = want_text.to_string();
+        }
+        if span_color.0 != want_color {
+            span_color.0 = want_color;
+        }
+    }
+    let existing = span_children.map_or(0, |children| children.len());
+    if segments.len() > existing {
+        commands.entity(body_child).with_children(|body| {
+            for (text, color) in segments.iter().skip(existing) {
+                body.spawn((
+                    ChatRowSpan,
+                    TextSpan::new(text.clone()),
+                    style::text_font(style::text_size::BODY),
+                    LineHeight::Px(FALLBACK_ROW_PX),
+                    TextColor(*color),
+                ));
+            }
+        });
     }
 }
 
@@ -1520,8 +1543,11 @@ pub fn apply_chat_layout(
             .iter()
             .map(|node| node.size().y * node.inverse_scale_factor())
             .fold(0.0_f32, f32::max);
-    let tabbed = graphics.chat_layout == ChatLayout::Tabbed;
     let expanded = matches!(&*mode, InputMode::PassiveCursor(state) if state.chat_expanded);
+    // The full-screen log replaces the tab bar with its own strip and covers
+    // the tools, so neither takes room from its rows.
+    let tabbed = graphics.chat_layout == ChatLayout::Tabbed && !expanded;
+    let tools_height = if expanded { 0.0 } else { tools_height };
     // Each window's preferred height follows its Maximum lines.
     let preferred: Vec<f32> =
         ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
@@ -1693,11 +1719,33 @@ fn available_chat_region(
         .unwrap_or_default()
 }
 
-/// Row tint of the full-screen log's line cursor; the view stays fixed while it moves.
-fn line_cursor_colour(mode: &InputMode, expanded: bool, slot: usize, filled: bool) -> Color {
+/// The scroll offset that keeps the full-screen log's line cursor in view.
+/// `cursor` and `scroll` count lines back from the newest; the view holds
+/// [`EXPANDED_ROWS`] lines from `scroll`. It stays put while the cursor is inside.
+pub fn follow_full_log_cursor(cursor: usize, scroll: usize) -> usize {
+    if cursor < scroll {
+        cursor
+    } else if cursor >= scroll + EXPANDED_ROWS {
+        cursor + 1 - EXPANDED_ROWS
+    } else {
+        scroll
+    }
+}
+
+/// Row tint of the full-screen log's line cursor. `scroll` is the view's
+/// offset from the newest line.
+fn line_cursor_colour(
+    mode: &InputMode,
+    expanded: bool,
+    slot: usize,
+    filled: bool,
+    scroll: usize,
+) -> Color {
     match mode {
         InputMode::PassiveCursor(s)
-            if expanded && filled && s.full_log_cursor == EXPANDED_ROWS - 1 - slot =>
+            if expanded
+                && filled
+                && s.full_log_cursor.checked_sub(scroll) == Some(EXPANDED_ROWS - 1 - slot) =>
         {
             theme::CURSOR.with_alpha(0.35)
         }
@@ -2035,6 +2083,46 @@ mod tests {
             continuation_indent_px(&unattributed(ChatChannel::System, "")),
             0.0
         );
+    }
+
+    #[test]
+    fn the_full_log_cursor_pulls_the_view_only_when_it_leaves_it() {
+        assert_eq!(follow_full_log_cursor(0, 0), 0);
+        assert_eq!(follow_full_log_cursor(39, 0), 0);
+        assert_eq!(follow_full_log_cursor(40, 0), 1);
+        // Left jumps to the oldest of 55 lines: the view ends on it.
+        assert_eq!(follow_full_log_cursor(54, 0), 15);
+        assert_eq!(follow_full_log_cursor(54, 15) + EXPANDED_ROWS - 1, 54);
+        assert_eq!(follow_full_log_cursor(0, 15), 0);
+        assert_eq!(follow_full_log_cursor(20, 15), 15);
+    }
+
+    #[test]
+    fn the_full_log_region_leaves_room_for_forty_rows_at_720p() {
+        let region = full_log_region(
+            Rect::from_corners(Vec2::new(16.0, 300.0), Vec2::new(900.0, 703.0)),
+            720.0,
+        );
+        assert!(
+            (region.min.y + super::super::log_view::FULL_LOG_STRIP_PX + CHAT_WINDOW_GAP_PX
+                - 720.0 * FULL_LOG_TOP_FRACTION)
+                .abs()
+                < 0.01
+        );
+        let room = region.height() - super::super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX;
+        assert!(room >= PANEL_EXPANDED_HEIGHT_PX, "room {room}");
+    }
+
+    #[test]
+    fn the_line_cursor_row_follows_the_view_offset() {
+        let mode = InputMode::PassiveCursor(crate::input_mode::PassiveCursorState {
+            chat_expanded: true,
+            full_log_cursor: 54,
+            ..crate::input_mode::PassiveCursorState::fresh_chat()
+        });
+        // Scrolled to 15, the oldest line (54) sits in the top slot.
+        assert_ne!(line_cursor_colour(&mode, true, 0, true, 15), Color::NONE);
+        assert_eq!(line_cursor_colour(&mode, true, 0, true, 0), Color::NONE);
     }
 
     #[test]

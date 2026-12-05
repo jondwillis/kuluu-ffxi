@@ -74,9 +74,6 @@ struct FullLogTabCell(usize);
 
 const STRIP_HEIGHT_PX: f32 = 20.0;
 
-/// Width of one tab; long labels clip, as in the reference.
-const TAB_WIDTH_PX: f32 = 32.0;
-
 /// Height that the strip takes from a full-screen log.
 pub const FULL_LOG_STRIP_PX: f32 = STRIP_HEIGHT_PX;
 
@@ -116,8 +113,7 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
                 .spawn((
                     FullLogTabCell(i),
                     Node {
-                        width: style::Length::points(TAB_WIDTH_PX).val(),
-                        overflow: Overflow::clip(),
+                        flex_shrink: 0.0,
                         align_items: AlignItems::Center,
                         padding: UiRect::horizontal(style::Length::points(2.0).val()),
                         ..default()
@@ -126,6 +122,10 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
                 ))
                 .with_child((
                     Text::new(*label),
+                    TextLayout {
+                        linebreak: bevy::text::LineBreak::NoWrap,
+                        ..default()
+                    },
                     style::text_font(style::text_size::BODY),
                     TextColor(theme::TEXT),
                 ));
