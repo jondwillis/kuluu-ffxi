@@ -3772,6 +3772,16 @@
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.94",
    "reason": "Reference sky clips to white across the half frame around the sun azimuth. Kuluu keeps a graded sky and shows no disc or full-screen glare. Disc position and the 36 degree tilt cannot be read off the white-out, so they stay unpaired."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun position in zone 291 Reisenjima with the sun beside the body (-250 -85 430, look-rot 127, Vana 16:34 to 17:44)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.101.2",
+   "evidence": "docs/sun-residual-paired-observations-survey-131d-w42-20261205.json (synthetic provider, reference november baseline game 30261102_0, Kuluu aaf4b7f3)",
+   "reason": "Kuluu sun is about 6 degrees right and 3 degrees higher than the reference, as the missing 36 degree zone tilt predicts. Reference shows saturated white glow, no distinct disc.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
