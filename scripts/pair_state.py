@@ -321,14 +321,19 @@ def ref_effect_draws(call):
     raise SceneUnavailable("effect_draws has no reference scene reader; read the reference draw log")
 
 
-def ref_sun_screen(call):
-    """The control port exposes no sun, celestial or camera-matrix state, so the reference has no reader.
+def ref_sun_screen(call, pin=None):
+    """The sun disc screen anchor read through reference_readback (the adapter that owns guest addresses).
 
-    Reading it takes a read-only guest-memory readback behind a code-signature check in
-    reference_readback.py: the sun generator's anchor plus the scene view and projection, or the
-    projected anchor the flare draw computes each frame. The adapter owns the guest addresses.
+    It projects the disc anchor with the lens-flare draw's rule, in viewport pixels with y down.
+    Fails closed: an unknown pin, a missing runtime stamp or a code-signature mismatch raises
+    SceneUnavailable. Kuluu reports physical pixels, so compare u and v when the sizes differ.
     """
-    raise SceneUnavailable("sun_screen has no reference reader; the control port exposes no sun or camera matrices")
+    import reference_readback as rb
+    try:
+        pin = pin or _default_pin()
+        return rb.sun_screen_of(call("lua", {"code": rb.build_sun_code(pin)}), pin)
+    except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference sun readback failed: {err}") from err
 
 
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
@@ -431,6 +436,8 @@ def kuluu_sun_screen(query):
     out = {k: reply.get(k) for k in keys}
     px = reply.get("screen_px")
     out["x"], out["y"] = (px[0], px[1]) if px else (None, None)
+    size = reply.get("target_size_px")
+    out["u"], out["v"] = (px[0] / size[0], px[1] / size[1]) if px and size and all(size) else (None, None)
     return out
 
 

@@ -173,3 +173,43 @@ Record camera+0x324 and the flare vertex alpha in the reference at each step.
 | 9 | Selbina dock | suny | 12:00 | Sun at centre, window 1024x768 | Box scaling on both axes (row b) |
 | 10 | Zone 291 | fine | 12:00 | Sun area | Tilted sun placement (row i) |
 | 11 | Selbina dock | suny to clouds via `!setweather` | 12:00 | Sun at centre | Flare fade frames at matched delays (row m, `67jg`) |
+
+## Sun screen readback contract (2026-12-05)
+
+Static reading by survey-67d9-w22, same pin and game. No client launch. Owner Bead `kuluu-next-fk50.101.4`.
+Implemented as `scripts/reference_readback.py --sun` and the `sun_screen` section of `scripts/pair_state.py`.
+The projection path is unchecked live. The environment and camera fields were read live in `docs/sun-direction-observations-20261129.json`.
+
+### Projection rule of the flare draw
+
+- The draw at `0x100548D0` projects one point through a math helper (vtable slot `+0x80` of the object at `[0x1047E12C]`).
+- Its inputs are the frame view, the frame projection, and the viewport half-sizes.
+- View: the matrix at `[0x1047CD64] + 0x10`. `0x100441C0` copies the device view transform there at frame start.
+- The same holder keeps the projection at `+0x50` and a view copy without translation at `+0x90`.
+- Projection: `[0x1047D158] + 0xB10`. `0x1006A180` sets it as the device projection each frame.
+- Half-sizes: `[0x1047D158] + 0xDC0` and `+0xDC4`, written each frame as viewport width / 2 and height / 2.
+- Viewport: the device at `[0x1047D158] + 0xDC8`. Record index = byte `+0x158`, record = device + `0x98` + 24 x index. Width is i32 `+8`, height i32 `+0xC`.
+- The point goes through the view as a row vector (affine part). Only clip x, clip y and clip w are kept.
+- In front means clip w >= 0. When w < 0 the flare and glare are skipped. A w of exactly 0 counts as 1.
+- Screen x = (x / |w| + 1) x width / 2. Screen y = (1 - y / |w|) x height / 2. Pixels are viewport pixels, y down. No viewport origin is added.
+
+### Input point
+
+- The flare takes one of two inputs. An attached generator uses the direction from the camera eye to the attached object, scaled by the camera far distance (`[0x10457AAC] + 0x2E0`). Other generators use the generator field `+0x54`.
+- Which path the weather flare generator takes was not traced. The readback does not depend on it.
+- The disc anchor is the camera eye + 1000 S, where S is the unit direction to the sun. In view space the eye cancels (draw-log check in `docs/sun-direction-observations-20261129.json`).
+- Root environment `[0x1065DCBC]`: travel direction D = -S at `+0x24`, world anchor at `+0x34`, clock override i32 `+0x1C8`, tilt i16 `+0x1CC`.
+- Main camera `[[0x10457AAC] + 0x50]`, eye at `+0x44`.
+
+### Readback output
+
+- Primary: project 1000 S through the view rotation (no translation). This is the disc centre and is the rule Kuluu's `sun_screen` query uses.
+- Cross-check `anchor_px`: project the stored world anchor through the full view. It must agree with the primary reading when the camera is still.
+- Fields: `x`, `y`, `screen_px`, `u` and `v` (fractions of the viewport), `in_front`, `on_screen`, `target_size_px`, `sun_direction` (Bevy axes), `sun_direction_ffxi`, `sun_above_horizon`, `tilt_deg`, `clock_override_ticks`, `eye`.
+- 17 code words guard the read (`PINS[...]["sun"]["signature"]`). `scripts/test_reference_readback.py` checks them against the pinned unpacked image.
+
+### Remaining uncertainty
+
+- The live reading is not yet checked against a frame where the disc is visible.
+- If the weather flare uses the attached path, its anchor ignores the eye translation. The angular error is about |eye| / far radians and was not measured. The disc reading is not affected.
+- Kuluu reports physical pixels and the reference reports viewport pixels. Compare `u` and `v` when the sizes differ.
