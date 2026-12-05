@@ -1,0 +1,668 @@
+{
+ "survey": "survey-67d9-p28",
+ "date": "2026-12-05",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "beads": {
+  "lod": "kuluu-next-dwfc.8.1",
+  "ferry": "kuluu-next-f6s0.30.1"
+ },
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, --lod game (the game's own picks), FFXI_MOTIONLOG and FFXI_DRAWLOG (measurement aids), game 30261102_0, char Shadecheck (7) on shared xi-trial",
+  "kuluu": "target/debug/kuluu sha256 prefix b7f0114a, run-client.py default profile with FFXI_KEY_DRIVE, char Shadenative (8) on shared xi-trial"
+ },
+ "lod": {
+  "site": "zone 100 _ron_w10_m placement translation (158.51,-59.55,169.95), thresholds near 30 mid 50 far 160. Both characters started at (158.51,-59.5,235.95) rot 64, camera pitch 0 look-rot 64 via scripts/camera_view.py, then numpad8 holds of 0.2 s (about 1.2 yalm per step) toward the placement.",
+  "method_reference": "FFXI_DRAWLOG frame capture at each stop (touch <path>.go). The draws whose world translation equals the placement translation (within 0.01) are the placement's submeshes. Their draw counts name the LOD level: low 38+493, medium 749+332, high 881+332 triangles. Eye distance is the 3D distance from the FFXI_MOTIONLOG eye row to the placement translation, the same quantity as zone_lod eye_distance in Kuluu.",
+  "method_kuluu": "key-drive zone_lod query row for _ron_w10_m (level, eye_distance) after each step.",
+  "reference_levels": "low (38,493) at eye 63.99 to 50.92; medium (749,332) at 49.72 to 30.55; high (881,332) at 29.34 to 24.54",
+  "reference_switches": {
+   "low_to_medium": "between eye 50.92 and 49.72",
+   "medium_to_high": "between eye 30.55 and 29.34"
+  },
+  "kuluu_switches": {
+   "low_to_medium": "between eye 50.04 (low) and 48.78 (medium)",
+   "medium_to_high": "between eye 30.14 (medium) and 28.64 (high)"
+  },
+  "result": "Both clients switch low to medium near 50 and medium to high near 30. The brackets overlap at the static thresholds (reference [49.72,50.92], Kuluu [48.78,50.04]; reference [29.34,30.55], Kuluu [28.64,30.14]). Step size 1.2 yalm limits resolution. Matched.",
+  "observation": "Kuluu zone_lod reports drawn=false for this placement at low and medium levels and drawn=true at high, while the reference draws the low and medium meshes (38+493 and 749+332 triangles) in view. Not scored here: the flag may mean frustum or level-mask culling and was not traced.",
+  "reference_samples": [
+   {
+    "eye_d": 63.99,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 62.81,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 61.64,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 60.46,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 59.27,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 58.07,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 56.88,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 55.68,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 54.5,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 53.31,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 52.12,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 50.92,
+    "draws": [
+     [
+      38,
+      40
+     ],
+     [
+      493,
+      495
+     ]
+    ]
+   },
+   {
+    "eye_d": 49.72,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 48.51,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 47.32,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 46.12,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 44.92,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 43.72,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 42.53,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 41.34,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 40.16,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 38.96,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 37.77,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 36.57,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 35.37,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 34.16,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 32.96,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 31.76,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 30.55,
+    "draws": [
+     [
+      749,
+      751
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 29.34,
+    "draws": [
+     [
+      881,
+      883
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 28.14,
+    "draws": [
+     [
+      881,
+      883
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 26.93,
+    "draws": [
+     [
+      881,
+      883
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 25.73,
+    "draws": [
+     [
+      881,
+      883
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   },
+   {
+    "eye_d": 24.54,
+    "draws": [
+     [
+      881,
+      883
+     ],
+     [
+      332,
+      334
+     ]
+    ]
+   }
+  ],
+  "kuluu_samples": [
+   {
+    "eye_d": 65.54,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 64.37,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 63.2,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 61.72,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 60.47,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 59.13,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 57.88,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 56.46,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 55.21,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 53.97,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 52.55,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 51.3,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 50.04,
+    "level": "low",
+    "drawn": false
+   },
+   {
+    "eye_d": 48.78,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 47.28,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 45.95,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 44.7,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 43.37,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 41.97,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 40.72,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 39.31,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 38.14,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 36.9,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 35.57,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 34.16,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 32.74,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 31.32,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 30.14,
+    "level": "medium",
+    "drawn": false
+   },
+   {
+    "eye_d": 28.64,
+    "level": "high",
+    "drawn": true
+   },
+   {
+    "eye_d": 27.3,
+    "level": "high",
+    "drawn": true
+   },
+   {
+    "eye_d": 25.97,
+    "level": "high",
+    "drawn": true
+   },
+   {
+    "eye_d": 24.56,
+    "level": "high",
+    "drawn": true
+   },
+   {
+    "eye_d": 23.16,
+    "level": "high",
+    "drawn": true
+   },
+   {
+    "eye_d": 21.76,
+    "level": "high",
+    "drawn": true
+   },
+   {
+    "eye_d": 20.53,
+    "level": "high",
+    "drawn": true
+   },
+   {
+    "eye_d": 19.37,
+    "level": "high",
+    "drawn": true
+   }
+  ]
+ },
+ "ferry": {
+  "route": "Mhaura (249) to Ship bound for Selbina (220) to Selbina (248), staged by DB UPDATE of pos to zone 249 (0,-3.43,-8) plus !addkeyitem 101 on both characters; boarded at the 16:00 Vana departure, unix 1796471280",
+  "capture": "build/survey-67d9-p28/ride.py: one pair_drive capture loop per side (reference control capture, Kuluu key-drive screenshot), 1.5 to 4 s per frame under two loops (not 1 Hz); frames artifacts/survey-67d9-p28/ride/d{ref,kuluu}<unix>_*.png (departure 1796471235 to 1796471420) and a{ref,kuluu}<unix>_*.png (arrival 1796472110 to 1796472250), git-ignored",
+  "departure_timeline": "Reference cutscene frames from unix 1796471282 to 1796471322, black at 1796471325 to 1796471328, ship cabin zone by 1796471332. Kuluu cutscene frames from 1796471283 to 1796471319, black 1796471323 to 1796471326 (10 s dark gap), cabin by 1796471336. Cutscene length matches (about 42 s vs about 38 s).",
+  "departure_shots": "Reference +5 s: sea-level view of the ship leaving, white wake, sails open, HUD icons shown, no PC nameplates near the camera. +19 s: close hull with wake. Kuluu +4 s: static dock camera, ship beside the arch with sails open, PCs and nameplates drawn on the dock and ship, no HUD icons, no wake. +16 s: ship small at the arch with sails furled.",
+  "arrival_timeline": "Reference black loading frame with the Downloading data bar and the log line 'We are now docking in Selbina.' from 1796472227 to 1796472243, then a low docking shot with torch posts, log window and HUD icons. Kuluu black 1796472227 to 1796472229, then a high docking shot with the dock crowd and nameplates, no log window, no HUD icons.",
+  "matched_by_earlier_survey": "boarding, zone 220, ride length (about 890 s)",
+  "still_unpaired": "airship routes (San d'Oria and Jeuno cabins, charts, spline playback) and per-frame spline positions: the per-frame ship position was not read from 0x00E in either client, only frames at 1.5 to 4 s",
+  "beads": {
+   "departure_row": "kuluu-next-yxn4.11",
+   "arrival_row": "kuluu-next-yxn4.103"
+  }
+ }
+}

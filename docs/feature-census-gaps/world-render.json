@@ -751,7 +751,9 @@
     "world-render: Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
     "world-render: Sun below the horizon or outside the frame draws no disc or flare (Selbina sunrise 06:07-06:15, sun off frame 17:44, night 03:46)"
    ],
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json"
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json",
+   "needs": "kuluu-next-i1uw",
+   "blocker_note": "p29 cycle 2: reference camera framing failed to converge; frame the ridge crossing by !pos, or wait for kuluu-next-i1uw."
   },
   {
    "family": "world-render",
@@ -823,7 +825,7 @@
    "owner_bead": "kuluu-next-dwfc.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-05 (survey-67d9-p5): near (high/medium) switch paired and scored matched at eye 30 (reference FFXI_LODLOG --lod near high-pick count rises between eye 30.95 and 29.76; Kuluu zone_lod 29.76). Low/medium switch at 50 not paired: FFXI_LODLOG cannot split medium from low. Next: reference FFXI_DRAWLOG first-submesh count (881 h / 749 m / 38 l per zone-render-gap-research item 2) across eye 56-46 against Kuluu zone_lod 48.9 | Earlier: partial 2026-12-02 (w54, w51); open",
+   "state": "scored 2026-12-05 (survey-67d9-p28): low/medium switch at 50 paired by reference FFXI_DRAWLOG placement draw counts (38+493 low, 749+332 medium, 881+332 high) and Kuluu zone_lod on the same line; both switch at 50 and 30; matched | Earlier: partial 2026-12-05 (survey-67d9-p5) near switch matched",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -831,8 +833,10 @@
     "route_w52": "docs/lod-indoor-static-routes-20261202.md section '1. LOD switch sites': isolated placements A zone 100, B zone 101, C zone 238 with start poses (survey-f8a8-w52)"
    },
    "scorecard_rows": [
-    "world-render: Zone placement LOD high/medium switch distance (near threshold, West Ronfaure _ron_w10_m)"
-   ]
+    "world-render: Zone placement LOD high/medium switch distance (near threshold, West Ronfaure _ron_w10_m)",
+    "world-render: Zone placement LOD low/medium switch distance (mid threshold, West Ronfaure _ron_w10_m)"
+   ],
+   "evidence": "docs/solo-field-paired-observations-survey-67d9-p28-20261205.json"
   },
   {
    "family": "world-render",

@@ -11,6 +11,7 @@ for menu levels, and the absolute row of dynamic lists (Magic, Items).
 
 Usage:
   python3 scripts/reference_menu.py --port PORT
+  python3 scripts/reference_menu.py --port PORT --probe   dump the open Font Colors editor windows
 """
 import argparse
 import json
@@ -61,6 +62,18 @@ PINS = {
         "walk_limit": 64,
         # Code bytes that must match before any read: the menu-name pattern site.
         "signature": (0x101613B2, 0x850C488B, 0x8B1F74C9),
+        # The Font Colors editor. The menu table pairs the resource names "conftxtc" and
+        # "textcol1" to "textcol3" with the colour screens, but static reading did not place the
+        # focus cell or the three bar levels. "focus" and "bars" stay None until a live probe
+        # records them; editor_reading then fails closed. A field is (window offset, byte width).
+        "editor": {
+            "windows": ("conftxtc", "textcol1", "textcol2", "textcol3"),
+            "dump_words": 64,
+            "child_words": 24,
+            "focus": None,
+            "focus_names": {},
+            "bars": None,
+        },
     },
 }
 
@@ -119,6 +132,50 @@ return out
 """
 
 
+PROBE = """
+local m = xi.memory
+local out = { sig = { m.read_uint32(@SIG@), m.read_uint32(@SIG@ + 4) }, windows = {} }
+local function text(p, n)
+  if p == 0 then return nil end
+  local s = m.read_string(p, n)
+  if not s then return nil end
+  return (s:gsub('%z.*', ''))
+end
+local function words(a, n)
+  local t = {}
+  for i = 0, n - 1 do t[#t + 1] = m.read_uint32(a + 4 * i) end
+  return t
+end
+local ok, err = pcall(function()
+  local node, n = m.read_uint32(@MGR@ + @HEAD@), 0
+  while node ~= 0 and n < @LIMIT@ do
+    n = n + 1
+    if m.read_uint8(node + @NDEAD@) == 0 then
+      local w = m.read_uint32(node + @NDATA@)
+      local res = m.read_uint32(w + @WRES@)
+      local name = res ~= 0 and text(res + @NAME@, 16) or nil
+      if name and (@MATCH@) then
+        local e = { name = name, addr = w, words = words(w, @DUMP@), kids = {} }
+        local c, k = m.read_uint32(w + @WKIDS@), 0
+        while c ~= 0 and k < 64 do
+          k = k + 1
+          local it = m.read_uint32(c + @NDATA@)
+          if m.read_uint8(c + @NDEAD@) == 0 and it ~= 0 then
+            e.kids[#e.kids + 1] = { addr = it, words = words(it, @CWORDS@) }
+          end
+          c = m.read_uint32(c + @NNEXT@)
+        end
+        out.windows[#out.windows + 1] = e
+      end
+    end
+    node = m.read_uint32(node + @NNEXT@)
+  end
+end)
+if not ok then out.error = tostring(err) end
+return out
+"""
+
+
 def lookup_pin(commit, game):
     pin = PINS.get((commit, game))
     if pin is None:
@@ -145,6 +202,65 @@ def build_code(pin):
     for key, value in subs.items():
         code = code.replace(key, str(value))
     return guard(code)
+
+
+def build_probe(pin):
+    """The read-only probe that dumps the editor windows' raw words, to locate focus and bar cells."""
+    p, ed = pin, pin["editor"]
+    match = " or ".join('name:find("%s", 5, true)' % w for w in ed["windows"])
+    subs = {
+        "@SIG@": p["signature"][0], "@MGR@": p["manager"], "@HEAD@": p["list_head"],
+        "@LIMIT@": p["walk_limit"], "@NNEXT@": p["node_next"], "@NDATA@": p["node_data"],
+        "@NDEAD@": p["node_dead"], "@WRES@": p["w_resource"], "@NAME@": p["name_offset"],
+        "@WKIDS@": p["w_children"], "@MATCH@": match, "@DUMP@": ed["dump_words"],
+        "@CWORDS@": ed["child_words"],
+    }
+    code = PROBE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def _field(words, offset, width):
+    """An unsigned little-endian field of `width` bytes at byte `offset` of a word dump."""
+    index = offset // 4
+    if width not in (1, 2, 4) or offset % width or index >= len(words):
+        raise ReadbackError(f"editor field {offset:#x}/{width} is outside the dump")
+    return (int(words[index]) >> (8 * (offset % 4))) & ((1 << (8 * width)) - 1)
+
+
+def editor_reading(reply, pin):
+    """The Font Colors editor from one probe reply: {"focus": name, "rgb": [r, g, b]}.
+
+    Raises ReadbackError when the pin has no recorded focus or bar cells, when no editor window is
+    open, or when the signature differs. The values are the reference's own scale, unconverted.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected editor probe reply: {reply!r}"[:200])
+    check_signature(pin, reply["sig"])
+    if reply.get("error"):
+        raise ReadbackError(f"editor probe failed: {reply['error']}")
+    ed = pin.get("editor") or {}
+    if not ed.get("focus") or not ed.get("bars"):
+        raise ReadbackError("the reference editor focus and bar cells are not recorded for this build; run --probe")
+    wanted = {name for name in ed["windows"]}
+    by_name = {short_name(w.get("name")): w for w in reply.get("windows") or []}
+    wname = next((n for n in ed["windows"] if n in by_name), None)
+    if wname is None or wanted.isdisjoint(by_name):
+        raise ReadbackError("no reference Font Colors editor window is open")
+    words = by_name[wname]["words"]
+    focus_raw = _field(words, *ed["focus"])
+    focus = ed["focus_names"].get(focus_raw)
+    if focus is None:
+        raise ReadbackError(f"unrecognised editor focus value {focus_raw}")
+    return {"focus": focus, "rgb": [_field(words, *cell) for cell in ed["bars"]]}
+
+
+def read_editor(ctl_call, pin):
+    """The editor reading through `ctl_call(code)`, which runs one lua template and returns its reply."""
+    return editor_reading(ctl_call(build_probe(pin)), pin)
 
 
 def check_signature(pin, sig):
@@ -258,10 +374,17 @@ def main(argv=None):
     ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
     ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
+    ap.add_argument("--probe", action="store_true", help="dump the raw words of the Font Colors editor windows")
     args = ap.parse_args(argv)
     try:
         commit = read_stamp_commit(args.reference_root)
-        result = read_menu(Control(args.port), lookup_pin(commit, args.game_build))
+        pin = lookup_pin(commit, args.game_build)
+        if args.probe:
+            reply = Control(args.port).lua(build_probe(pin))
+            result = json.loads(reply) if isinstance(reply, str) else reply
+            check_signature(pin, result.get("sig", [0, 0]))
+        else:
+            result = read_menu(Control(args.port), pin)
     except (ReadbackError, OSError, KeyError, ValueError) as err:
         print(f"reference_menu: {err}", file=sys.stderr)
         return 2

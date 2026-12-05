@@ -1,0 +1,33 @@
+{
+ "schema": "kuluu.paired-observations/1",
+ "actor": "survey-67d9-p29",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "bead": "kuluu-next-fk50.101",
+ "gap": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "server": "ephemeral local lock server, slot 0, client ports 57431,57430,57001,57002; released with checksum verified, local server removed",
+  "pair": "svref1111 Surveyref / svnat1111 Surveynat (local logins xssvref1111, xssvnat1111)",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, 1280x720, FFXI_MOTIONLOG on (second launch)",
+  "kuluu": "target/debug/kuluu sha256 prefix b7f0114a at commit 5df84ca1, saved graphics profile, menu-profile baseline, 1280x720",
+  "clock": "!addtime on the own slot, then a hop to Rabao (247) and back to Selbina (248); HUD clocks equal in both clients at every capture (16:47, 16:59, 17:43 checked). Each hop pair costs about 40 Vana'diel minutes.",
+  "weather": "!setweather 1 (SUNSHINE) in both clients after each zone-in; zone-in resets weather to natural"
+ },
+ "cycle1_identical_pose": {
+  "setup": "Selbina shore at the dock (!pos 44.5 1.04 -44.5 248), camera pitch about 0.02 look-rot 145 distance 4 in both clients; 56 pair captures every about 3.5 s from 15:52 to 17:43 (build/survey-67d9-p29/cap/L00-L55, git-ignored). A pose check at 18:16 (cap/a1) showed the same horizon and scenery in both.",
+  "observations": [
+   "16:47 to 16:59 (L26 to L32): an unoccluded sun glow sits near 27 percent from the left and 20 percent from the top in both clients. Disc position and size agree. No lens-flare ring chain is visible in either client at this unoccluded sun (matches the earlier no-flare finding).",
+   "The reference draws large starbursts on the pier lamps from 16:00 to 17:43; Kuluu draws only a small halo on the lamps. This is lamp light, owned by kuluu-next-45l.4, not the sun.",
+   "17:00 to 17:43 (L34 to L55): the sun sinks into the haze above the hill ridge. Both clients show only a faint glow at the ridge. The reference keeps a warmer, stronger glow along the ridge; Kuluu is flatter and pinker. Same gap as the sun-side glow row (kuluu-next-fk50.94). No frame shows the disc at 25, 50 or 100 percent behind the ridge, so the fractions are not isolated."
+  ]
+ },
+ "cycle2_not_paired": {
+  "setup": "A second clock jump aimed at a lower camera pitch (about +0.06 in the reference convention) to put the ridge across the disc at 16:50.",
+  "failure": "Fixture failure: after the zone hop the reference camera reset to yaw -90 degrees and pitch -0.36. The closed pitch loop of scripts/camera_view.py does not converge. Drag gain changed by a factor of 2 to 3 between calls and the sign flipped once (+12 px lowered the view, +/-10 px reversed). Kuluu clamps chase pitch to +0.057, so a lower view cannot be matched in the Kuluu camera either. The reference was 100 degrees off in yaw at 16:44 and the sun window had passed. Stopped at this failure as required; no frames are scored.",
+  "hint_for_next_worker": "Frame the ridge crossing from the Kuluu clamp (pitch +0.057) and move the character instead of the pitch: !pos a few yalms toward the pier so the ridge or lamp post covers the disc. Take reference yaw by arrow keys against the motion log and verify with a screenshot pair before the clock jump window opens. Set the clock to arrive at about 16:20."
+ },
+ "not_run": "1024x768 (needs a relaunch of both clients), zone 291, sea-horizon half disc, occluder fractions 25/50/100, disc above the frame strength.",
+ "cleanup": "!setweather 0 and !addtime 0 sent before shutdown. Both clients stopped by /shutdown; no owned process remained. Local server slot 0 released (database reset from the baseline, checksum verified). Leases account:svref1111, account:svnat1111, reference-port:54841, kuluu-key-drive:54842 and the pair released; host reservation released. Characters returned to their baseline rows by the database reset (before: Surveyref and Surveynat in Bastok Mines 234).",
+ "scorecard": "No new row. The existing row 'Sun partly hidden by scenery: character body, pier lamps and hill ridge' replicated at a matching pose (different, needs-fix kuluu-next-fk50.94, lamp starbursts kuluu-next-45l.4)."
+}

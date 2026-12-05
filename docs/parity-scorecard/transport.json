@@ -1169,7 +1169,17 @@
    "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "At +20 s after departure the reference shows the ship close with sails open; Kuluu already shows it small at the cave arch with sails furled. At +40 s the reference ship is a small mark at the arch; Kuluu shows none. Camera angles differ. Samples are 20 s apart on both clients, so playback timing and start offset are not separated; needs a 1 s capture around the event. Decided needs-fix (survey-67d9): sails furled in Kuluu vs open in the reference is a model-state difference that no start offset explains, and the camera angle differs; the 1 s capture refines the timing part under the same Bead."
+   "reason": "At +20 s after departure the reference shows the ship close with sails open; Kuluu already shows it small at the cave arch with sails furled. At +40 s the reference ship is a small mark at the arch; Kuluu shows none. Camera angles differ. Samples are 20 s apart on both clients, so playback timing and start offset are not separated; needs a 1 s capture around the event. Decided needs-fix (survey-67d9): sails furled in Kuluu vs open in the reference is a model-state difference that no start offset explains, and the camera angle differs; the 1 s capture refines the timing part under the same Bead. Refined by survey-67d9-p28 2026-12-05 (frames every 1.5 to 4 s, docs/solo-field-paired-observations-survey-67d9-p28-20261205.json): both cutscenes last about 40 s and end in black, so the start offset and length match; the shots differ. The reference views the ship leaving from sea level with a white wake and the HUD icons shown; Kuluu holds a static dock camera with PCs and nameplates drawn, no wake and no HUD icons, and shows the sails furled by +16 s."
+  },
+  {
+   "family": "transport",
+   "scenario": "Mhaura ferry arrival cutscene at Selbina: loading interval and first docking shots",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.103",
+   "evidence": "docs/solo-field-paired-observations-survey-67d9-p28-20261205.json section ferry; frames artifacts/survey-67d9-p28/ride/a{ref,kuluu}<unix> (git-ignored); ref pin 4cb22de1 baseline, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p28 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: black loading frame with the Downloading data bar and the log line We are now docking in Selbina for 16 s, then a low docking shot from the water with torch posts, the chat log window and HUD icons. Kuluu: black for 2 s, then a high shot of the ship approaching the dock with the dock crowd and nameplates, no log window and no HUD icons. The loading length is the reference host's DAT load and is not required; the first shot, camera height, log window and HUD are the observable differences (kuluu-next-yxn4.103)."
   },
   {
    "family": "transport",

@@ -159,6 +159,16 @@ def ref_menu_stack(call, pin=None):
     return menu_stack_of([_level(lv["title"], lv["row"], lv["label"], lv["length"]) for lv in levels])
 
 
+def ref_color_editor(call, pin=None):
+    """The reference Font Colors editor as {"focus", "rgb"}. Raises SceneUnavailable when unreadable."""
+    import reference_menu as rm
+    try:
+        pin = pin or _default_menu_pin()
+        return rm.read_editor(lambda code: call("lua", {"code": code}), pin)
+    except (rm.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference colour editor readback failed: {err}") from err
+
+
 def ref_cursor(call):
     return cursor_of(ref_menu_stack(call))
 
@@ -351,6 +361,17 @@ def kuluu_menu_stack(query):
         raise SceneUnavailable(f"Kuluu menu_stack query status {status!r}")
     return menu_stack_of([_level(lv.get("title"), lv.get("cursor"), lv.get("label"), lv.get("length"))
                           for lv in reply.get("levels", [])])
+
+
+def kuluu_color_editor(query):
+    """The Kuluu Font Colors editor as {"focus", "rgb", "grabbed"}. Raises SceneUnavailable when closed."""
+    reply = query("menu_stack")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu menu_stack query status {reply.get('status')!r}")
+    editor = reply.get("editor")
+    if not editor:
+        raise SceneUnavailable("no Kuluu Font Colors editor is open")
+    return {"focus": editor["focus"], "rgb": list(editor["rgb"]), "grabbed": bool(editor["grabbed"])}
 
 
 def kuluu_cursor(query):

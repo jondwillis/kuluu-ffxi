@@ -696,6 +696,102 @@ class MenuStackTest(unittest.TestCase):
         self.assertEqual(out["menu_goto"]["kuluu"]["row"], 1)
 
 
+class EditorSim:
+    """The Font Colors editor rules as observed: bars R G B, then OK and Cancel; Enter grabs a bar."""
+
+    def __init__(self, focus="R", rgb=(10, 10, 10), stuck_right=False):
+        self.focus, self.rgb, self.grabbed, self.stuck_right = focus, list(rgb), False, stuck_right
+        self.opened = False
+
+    def press(self, key):
+        bars = ("R", "G", "B")
+        if not self.opened:  # the first Enter opens the editor from the list
+            self.opened = key == "enter"
+            return
+        if self.grabbed:
+            i = bars.index(self.focus)
+            if key == "right" and not self.stuck_right:
+                self.rgb[i] = min(63, self.rgb[i] + 1)
+            elif key == "left":
+                self.rgb[i] = max(0, self.rgb[i] - 1)
+            elif key in ("enter", "escape"):
+                self.grabbed = False
+        elif key == "enter" and self.focus in bars:
+            self.grabbed = True
+        elif self.focus in bars and key in ("down", "up"):
+            self.focus = bars[(bars.index(self.focus) + (1 if key == "down" else 2)) % 3]
+        elif self.focus in bars and key == "right":
+            self.focus = "OK"
+        elif self.focus == "OK" and key == "left":
+            self.focus = "G"
+        elif self.focus == "Cancel" and key == "right":
+            self.focus = "G"
+
+    def reading(self):
+        return {"focus": self.focus, "rgb": list(self.rgb), "grabbed": self.grabbed}
+
+
+class FontColorSetTest(unittest.TestCase):
+    def setUp(self):
+        os.environ["KULUU_TRIAL_TIMING"] = "off"
+        self.kuluu, self.ref = EditorSim(), EditorSim()
+        self.sent = []
+        self.pair = pd.Pair(FakeCallReference({}), MenuFakeKuluu(["Chat"]), sleep=lambda s: None)
+        self.pair.menu_goto = lambda *a, **k: {}
+        self.pair.key = lambda names, *a, **k: [self.sent.append(n) or self.kuluu.press(n) or self.ref.press(n) for n in names]
+        for mod, name, sim in ((pd.pair_state, "kuluu_color_editor", "kuluu"), (pd.pair_state, "ref_color_editor", "ref")):
+            patcher = mock.patch.object(mod, name, lambda *a, sim=sim: getattr(self, sim).reading())
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_levels_scale_and_clamp(self):
+        self.assertEqual([pd.level_of(v) for v in (0, 255, 128)], [0, 63, 32])
+        with self.assertRaises(pd.DriveError):
+            pd.level_of(256)
+
+    def test_focus_keys_from_every_stop(self):
+        self.assertEqual(pd.focus_keys("R", "R"), [])
+        self.assertEqual(pd.focus_keys("R", "G"), ["down"])
+        self.assertEqual(pd.focus_keys("R", "B"), ["up"])
+        self.assertEqual(pd.focus_keys("OK", "G"), ["left"])
+        self.assertEqual(pd.focus_keys("Cancel", "B"), ["right", "down"])
+
+    def test_sets_all_three_sliders_and_both_editors_agree(self):
+        out = self.pair.font_color_set("Tell", [255, 0, 0])
+        self.assertEqual(out["levels"], [63, 0, 0])
+        self.assertEqual(self.kuluu.rgb, [63, 0, 0])
+        self.assertEqual(self.ref.rgb, self.kuluu.rgb)
+        self.assertFalse(self.kuluu.grabbed)
+        self.assertEqual(self.sent.count("right"), 53)
+
+    def test_apply_presses_ok_from_the_last_bar(self):
+        self.pair.font_color_set("Tell", [0, 0, 0], apply=True)
+        self.assertEqual(self.sent[-2:], ["right", "enter"])
+        self.assertEqual(self.kuluu.focus, "OK")
+
+    def test_a_desynced_reference_stops_at_the_first_differing_key(self):
+        self.ref.stuck_right = True
+        with self.assertRaises(pd.StateMismatch):
+            self.pair.font_color_set("Tell", [255, 255, 255])
+        self.assertEqual(self.sent.count("right"), 1)
+
+    def test_a_key_that_does_nothing_is_caught(self):
+        self.kuluu.stuck_right = self.ref.stuck_right = True
+        with self.assertRaises(pd.StateMismatch):
+            self.pair.font_color_set("Tell", [255, 0, 0])
+
+    def test_unreadable_reference_stops_after_the_opening_enter(self):
+        def refuse(*a):
+            raise pd.pair_state.SceneUnavailable("layout unrecorded")
+        with mock.patch.object(pd.pair_state, "ref_color_editor", refuse), self.assertRaises(pd.pair_state.SceneUnavailable):
+            self.pair.font_color_set("Tell", [255, 0, 0])
+        self.assertEqual(self.sent, ["enter"])
+
+    def test_script_step(self):
+        out = pd.run_step(self.pair, {"do": "font_color_set", "row": "Tell", "rgb": [0, 255, 0]})
+        self.assertEqual(out["font_color_set"]["levels"], [0, 63, 0])
+
+
 class SceneStateTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
