@@ -401,6 +401,8 @@ impl KeyMsg {
             "numpad9" => (KeyCode::Numpad9, Key::Character("9".into())),
             "numpadsubtract" => (KeyCode::NumpadSubtract, Key::Character("-".into())),
             "numpadadd" => (KeyCode::NumpadAdd, Key::Character("+".into())),
+            "minus" => (KeyCode::Minus, Key::Character("-".into())),
+            "equal" => (KeyCode::Equal, Key::Character("=".into())),
             // F-keys and PrintScreen: the headless drive's reach into
             // keybind-only actions (screenshot = Action::Screenshot on
             // PrintScreen in the default preset).
