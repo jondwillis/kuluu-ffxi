@@ -514,7 +514,10 @@
    "residual_of": "status: Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
    "reachability": "synthetic-provider (packet-injection): fixture ballista-sysmes227-0x009-checks-data (s2c 0x009 MesNo 227, Data 'string2 <name> ')",
    "reason": "Inject the identified carrier of message 227 with full parameters and compare the line on both clients.",
-   "state": "open: carrier identified survey-0a90-w5 2026-12-04 (s2c 0x009 text key string2 fills the name slot; kuluu-next-f6s0.27.2.21 closed); paired line 227 trial runs in kuluu-next-f6s0.27.2.20 | Earlier: open: split survey-5ef9-w60 2026-12-03; line 227 not run in the w54 hold"
+   "state": "scored survey-0a90-w35 2026-12-04: 0x009 string2 fixture paired with and without the Check window open; same line, mode 0xD0 colour, window unchanged",
+   "scorecard_rows": [
+    "instances: Ballista: system message 227 checks your Ballista data from 0x009 (synthetic provider)"
+   ]
   }
  ]
 }

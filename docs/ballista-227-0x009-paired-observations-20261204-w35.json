@@ -1,0 +1,29 @@
+{
+ "actor": "survey-0a90-w35",
+ "date": "2026-12-04",
+ "bead": "kuluu-next-f6s0.27.2.20",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "reference_build": "build/reference-november (default run-reference.py baseline profile)",
+  "server": "ephemeral local slot 0 (synthetic_provider.py local any lock acquire)",
+  "fixture": "ballista-sysmes227-0x009-checks-data (s2c 0x009 MesNo 227, Data 'string2 Synthchecker ')",
+  "inject": "!inject synthetic/ballista-sysmes227-0x009-checks-data.bin, one GM line per client, 2 s apart"
+ },
+ "scenarios": {
+  "S1_plain": {
+   "reference": "chat_log mode 208 (0xD0), on-screen lilac line 'Synthchecker checks your Ballista data.' (chat_log text carries control-code artifacts only: first glyph U+FF90 and trailing '1')",
+   "kuluu": "agent chat_line game_message log_mode 208, text 'Synthchecker checks your Ballista data.', drawn lilac in the log"
+  },
+  "S2_check_window_open": {
+   "setup": "/check <me> on each client (equipment grid window with View Wares open), then inject",
+   "reference": "Check window unchanged; line printed in the log below it",
+   "kuluu": "Check window unchanged; same line printed in the log below it"
+  }
+ },
+ "result": "matched for text, colour, mode and window behaviour",
+ "not_scored": "Log pane height (reference shows several rows including the GM echo, Kuluu one row without the GM echo) is a general chat-log layout difference, not specific to 227.",
+ "not_observed": "Whether retail sends 227 through s2c 0x009. Reference prints no dedicated Ballista block in the Check window for 227.",
+ "artifacts": "build/survey-0a90-w35/ (ref227_crop.png, ref_chk_s.png, kul227b_s.png, kul_chk_s.png); scratch, not committed"
+}

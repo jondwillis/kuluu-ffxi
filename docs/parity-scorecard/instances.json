@@ -283,6 +283,15 @@
    "bead": "kuluu-next-f6s0.27.2.2",
    "evidence": "docs/lock-bundle-ak76-refusal-paired-observations-20261204-w51.json (survey-a0a0-w51; synthetic provider, local lock server slot 0, pin 4cb22de1, game 30261102_0, baseline)",
    "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system message 227 checks your Ballista data from 0x009 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/ballista-227-0x009-paired-observations-20261204-w35.json (survey-0a90-w35; synthetic provider, local server, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason": "Fixture ballista-sysmes227-0x009-checks-data injected on both clients, with and without the Check window open: both print 'Synthchecker checks your Ballista data.' in log mode 0xD0 colour; the Check window is unchanged on both. Retail use of 0x009 for 227 is not observed."
   }
  ]
 }
