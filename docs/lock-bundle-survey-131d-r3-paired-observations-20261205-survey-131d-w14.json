@@ -1,0 +1,42 @@
+{
+ "schema": "kuluu.lock-bundle-r3-residual/1",
+ "actor": "survey-131d-w14",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "local_slot": 2, "ref_control_port": 54841, "key_drive_port": 54842, "window": "1280x720",
+  "pair": "svref1111 Surveyref / svnat1111 Surveynat (local logins xssvref1111, xssvnat1111)",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, build /Users/jon/src/xi-ref-vpad",
+  "kuluu_exe": "target/debug/kuluu at commit 017d14c7 (working tree dirty by other sessions)",
+  "clock": "!addtime on the own local server, then a hop to Mhaura (249) and back to Selbina (248): a running client re-reads the clock only at zone-in (HUD clocks were equal in both clients at each capture)"
+ },
+ "camera_view_pitch_loop": {
+  "result": "does not converge in this launch",
+  "observed": "camera_view.py reference --pitch 0.1 --look-rot 130 --distance 4 with FFXI_MOTIONLOG (absolute path): pass 1 moved pitch -0.36 to -0.60, passes 2-4 slammed to -1.05 and stayed. A raw 'camera_view.py drag --dy +20' lowered pitch by about 0.04 rad and '--dy -20' raised it, so positive dy LOWERS the reference view here; the commit 6edf8a09 sign (positive raises) is wrong for this launch. A hand loop with dy = -(target - pitch)/gain (gain 0.004 first, learned about 0.011 rad/px) converged in 3 drags to 0.105 (target 0.1), 0.018 (0.02) and 0.056 (0.05). Yaw by arrow keys and Kuluu --pitch/--look-rot readbacks converged every time.",
+  "note": "w11 reported the opposite sign; the two launches disagree, so a closed loop should learn the sign from the first move, not assume it."
+ },
+ "scenarios": {
+  "occlusion_identical_pitch": {
+   "setup": "Selbina dock (44.5, 1.04, -44.5, rot 248), weather 0, both cameras pitch 0.02 (reference readback 0.0183, Kuluu 0.0194) look-rot 145 distance 4, captures every 14-22 s while the sun set behind the hill ridge, pier lamps and palms, HUD 16:28 to 17:58.",
+   "frames": "build/survey-131d-w14/cap/a and cap/occ o0..o11 (git-ignored; montages o*_m.png)",
+   "observation": "Framing is identical in both clients. The disc position matches at 16:52, 17:03 and 17:1x (about 27-29 percent from the left, 20 percent from the top at 16:52). Both clients lose the disc as it reaches the ridge at about 17:30. After that the reference keeps a warm sun glow and pier-lamp starbursts at the ridge and lamp position until 17:58, and the sky near the horizon stays warm; Kuluu shows no glow or lamp starburst there and a flatter pink sky. This is the same gap as row 'Sun-side sky glow ... just above the cliff line' (fk50.94).",
+   "verdict": "disc visible and cut at the ridge in both (matched); glow after the disc passes behind scenery differs (needs-fix, owner kuluu-next-fk50.94). Occluder fractions 25/50/100 were not isolated; the sun crosses the ridge in under 2 real minutes."
+  },
+  "11_weather_change_fade": {
+   "setup": "16:09 clear, pitch 0.056 both, !setweather 6 sent once to both, captures w0..w8 every about 3 s (wx).",
+   "observation": "Reference: rays and disc stay for the first capture, rays are gone by the third, a soft disc glow persists through the ninth capture (about 25 s). Kuluu: rays and disc are almost gone at the first capture after the change and only a faint blob remains.",
+   "verdict": "different: Kuluu fades the sun faster and to a dimmer end level (needs-fix, owner kuluu-next-67jg generator fade)."
+  },
+  "disc_above_frame": {
+   "setup": "16:42-16:52, pitch -0.18 reference (-0.2 requested), Kuluu -0.2, rot 131. Rain was still set at 16:42, clear weather at 16:52.",
+   "observation": "Rain: no sun element in either. Clear: Kuluu draws a ray starburst at the top edge; the reference shows only a weak brightening at the top. Not scored: the row needs a measured glow level.",
+   "verdict": "unscored (top glow presence agrees; strength differs but is not measured)"
+  },
+  "not_run": "9 (1024x768 needs a relaunch of both clients), 10 (zone 291), sea-horizon half disc, occluder fractions 25/50/100. Stopped for time: the clear sun window is about 5 real minutes per Vana'diel day and each time jump costs a zone hop of about 80 s."
+ },
+ "incidents": [
+  "The reference client exited on its own before the final shutdown (its log ends with 'recomp quit' and port 54841 was closed); no cause recorded. The last captures were taken before that.",
+  "First addtime call did not move the client clocks until a zone change."
+ ],
+ "cleanup": "Kuluu stopped by SIGTERM on own pid 99647; local server 2 released; leases and host reservation released."
+}

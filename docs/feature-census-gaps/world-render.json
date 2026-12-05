@@ -714,7 +714,7 @@
    "owner_bead": "kuluu-next-67jg",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-5ef9-w5): no disc, flare or glare in either client with the sun behind cloud (matched) and the Selbina west sun-glow above the cliff line (different needs-fix kuluu-next-fk50.94) paired through its two scorecard_rows. Residual: flare elements, visibility and occlusion by scenery. | Earlier: partial: 2026-12-02 (survey-f8a8-w58) Selbina west Vana 16:58 at a matched camera: reference glow above the cliff line, Kuluu none (row needs-fix kuluu-next-fk50.94); no disc or flare element visible in either, elements and occlusion stay on kuluu-next-fk50.101 | Earlier: partial: static rule recorded (docs/sun-lens-flare-research-20261202.md); paired lock trial queued on kuluu-next-fk50.101",
+   "state": "scored 2026-12-05 (survey-131d-w14): occlusion at identical pitch paired (disc matches, post-occlusion glow differs, needs-fix fk50.94); weather-change fade needs-fix 67jg. Residual unpaired: 25/50/100 occluder fractions, disc above frame strength, sea-horizon half disc, 1024x768, zone 291. | Earlier: scored 2026-12-03 (survey-5ef9-w5): no disc, flare or glare in either client with the sun behind cloud (matched) and the Selbina west sun-glow above the cliff line (different needs-fix kuluu-next-fk50.94) paired through its two scorecard_rows. Residual: flare elements, visibility and occlusion by scenery. | Earlier: partial: 2026-12-02 (survey-f8a8-w58) Selbina west Vana 16:58 at a matched camera: reference glow above the cliff line, Kuluu none (row needs-fix kuluu-next-fk50.94); no disc or flare element visible in either, elements and occlusion stay on kuluu-next-fk50.101 | Earlier: partial: static rule recorded (docs/sun-lens-flare-research-20261202.md); paired lock trial queued on kuluu-next-fk50.101",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "reachable_on_xi_trial": "yes: any outdoor zone, daytime via !addtime (lease server:lock on the lock server)",
@@ -723,7 +723,9 @@
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts.",
    "scorecard_rows": [
     "world-render: sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client",
-    "world-render: Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)"
+    "world-render: Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)",
+    "world-render: Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
+    "world-render: Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)"
    ]
   },
   {
