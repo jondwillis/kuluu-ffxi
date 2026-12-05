@@ -2337,6 +2337,35 @@
    "reason_class": "needs-fix",
    "reason": "Reference: lines, no popup in 210 frames. Kuluu: lines and Miss! popups in 3 events. Same defect as the Log mode row, owned by kuluu-next-vxne.38.",
    "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c2_log"
+  },
+  {
+   "family": "config",
+   "scenario": "Main menu closed on page 2 reopens on page 1 at the same row position",
+   "status": "different",
+   "bead": "kuluu-next-vxne.52",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the row position but resets to page 1 (Bazaar page 2 row 4 -> Synthesis page 1 row 4). Kuluu reopens on page 2 with Bazaar. Owned by kuluu-next-vxne.52.",
+   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/B3_ref.png B3_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Main menu row position survives a zone change and reopens on page 1",
+   "status": "different",
+   "bead": "kuluu-next-vxne.52",
+   "reason_class": "needs-fix",
+   "reason": "After !zone 109 the reference reopens on page 1 at the remembered row position (Synthesis); Kuluu reopens on page 2 (Bazaar). Same defect as the no-zone row, owned by kuluu-next-vxne.52.",
+   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/Z1_ref.png Z1_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Main menu closed on page 1 reopens on the same row",
+   "status": "matched",
+   "bead": "kuluu-next-vxne",
+   "reason": "Both clients reopen on page 1 with Trade highlighted after Escape and minus.",
+   "evidence": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json (survey-67d9-p57, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 15 FPS; xi-trial Bastok Mines/Pashhow Marshlands); frames build/survey-67d9-p57/C3 trace in the JSON",
+   "identity": "november"
   }
  ]
 }
