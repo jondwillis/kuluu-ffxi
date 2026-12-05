@@ -1,0 +1,20 @@
+{
+  "worker": "implement-ec11-w24",
+  "bead": "kuluu-next-f6s0.27.7.8",
+  "generated": "2026-12-05",
+  "host": "MacBookPro.lan",
+  "identity": {
+    "kuluu": "target/debug/kuluu built from main c08715d4 (includes header fix da00209a); sha256 bbc66514941ccddbdea95e0d90bab5b4c6c874b1b2e0b336163f755c0111931f; 15 FPS cap, baseline profile. The main worktree carried other sessions' uncommitted ffxi-event and kuluu-session edits during the build.",
+    "reference_half": "stored: docs/chocobo-naming-escape-logout-observations-20261205-w17.json (pin 4cb22de, game 30261102_0, baseline). No new reference run.",
+    "server": "xi-trial, leased account sv3nat1114 (Surveythrn, charid 14, zone 230). Recipe of docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json with charid 14 because svnat1111 (charid 10) was leased elsewhere."
+  },
+  "fixture": "egg 2312 REPLACE INTO char_inventory slot 30 (charid 14); !gotoid 17719570; agent npc_trade offer [[30,1]] to Hantileon (index 274); UPDATE char_chocobos created minus 4 day; agent action talk; Enter; trainer menu Down x3 Enter (Name your chocobo); category Down x2 Enter (3-letter).",
+  "results": [
+    {"step": "word list title", "ref": "Choose a word.(???)", "kuluu": "Choose a word.(???)", "status": "matched", "artifact": "build/implement-ec11-w24/t8s.png (ignored scratch)"},
+    {"step": "3-letter rows", "ref": "Ace, Air, Aki", "kuluu": "Ace, Air, Aki, Ayu, Bat ... (first three match)", "status": "matched"},
+    {"step": "/logout (agent chat) in list", "ref": "You cannot use that command at this time.", "kuluu": "same system line, list stays", "status": "matched on text; route differs (chat_send vs agent chat)", "artifact": "build/implement-ec11-w24/t9s.png"}
+  ],
+  "observations": "In this run the talk after the four-day shift opened 'Hello, Surveythrn. I have some information to relay to you regarding .' (the egg or chocobo name slot is empty) and went straight to the trainer menu after one Enter, with no 'Hear the report?' menu and an adult-sized chocobo model. Both stay different from the reference (w17).",
+  "restore": "gen_restore.py from build/implement-ec11-w24/before.sql; before and after dumps identical outside accounts_sessions; char_chocobos row gone; slot 30 back to item 28652. Client killed by own PID 3332 (logout is blocked in the list); accounts_sessions row for accid 1011 deleted after exit. Lease and host reservation released.",
+  "not_run": "Naming completion paired with the reference was not run (needs a reference launch and a second fixture)."
+}
