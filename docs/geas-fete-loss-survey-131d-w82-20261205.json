@@ -1,0 +1,30 @@
+{
+ "worker": "survey-131d-w82",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local lock-server slot 0 (ports 57431,57430,57001,57002), released",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, control 54820, PID 87872, char Surveyfour (charid 15, local account xssv4ref1114)",
+  "kuluu": "build/survey-131d-w82/kuluu (copy of target/debug/kuluu 2026-12-05 10:01), baseline menu profile, fps cap 15, key-drive 54821, PID 90563, char Surveyfoun (charid 16, local account xssv4nat1114)"
+ },
+ "setup": "local slot 0 from baseline; place geas-fete-qm-affi-register-9200-9708 for both characters (zone 288, -238 0 609.5); then login, gfClear 1, key item 2895 and escha_silt 1000 sent as GM lines (not confirmed in effect).",
+ "result": "FIXTURE FAILURE. Both characters were K.O. on arrival in zone 288, before any Talk, so gfClear (applied at Talk and Yes only) could not act. The 60 s survival check, gfOutcome 2 monster removal and the combat kill did not run. !raise from either line did not revive them. A GM !exec loop despawning mob ids 17956864-17957436, sent once, left the dragons drawn on the reference. Follow-up: kuluu-next-f6s0.27.89.",
+ "members": [
+  {
+   "id": "K.O. help text and Back to Home Point row after dragon death",
+   "reference": "top bar 'Wait for someone to revive you within the time limit, or give up and return to your current home point.', Time Left box, Back to Home Point row selected",
+   "kuluu": "same text, Time Left box and row",
+   "frames": "build/survey-131d-w82/cap/a (git-ignored)",
+   "verdict": "same"
+  },
+  {
+   "id": "Return to Home Point? prompt",
+   "reference": "Yes/No box, cursor on No, no top help bar",
+   "kuluu": "Yes/No box, cursor on No, top help bar drawn empty",
+   "frames": "build/survey-131d-w82/cap/c (git-ignored)",
+   "verdict": "cursor matched again (existing matched row unchanged); empty top bar differs: needs-fix kuluu-next-f6s0.27.18.6"
+  }
+ ],
+ "unpaired": ["60 s survival with gfClear", "Monster removal frame on loss", "Real combat kill"],
+ "cleanup": "Kuluu exited after /shutdown; reference ignored /shutdown and was ended with reference_stop.py (forced exit, local server reset on release so no stale session); local slot 0 and leases released"
+}

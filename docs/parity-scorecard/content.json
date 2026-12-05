@@ -2548,6 +2548,16 @@
    "evidence": "docs/dynamis-divergence-entrance-survey-131d-w80-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 0, Kuluu target/debug/kuluu; survey-131d-w80 2026-12-05",
    "reason": "Both clients zone from 230, 234, 239 and 243 to 294, 295, 296 and 297 and print the Area line.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: top help bar while the Return to Home Point? prompt is open (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.18.6",
+   "evidence": "docs/geas-fete-loss-survey-131d-w82-20261205.json member Return to Home Point? prompt",
+   "identity": "november",
+   "reason": "Reference shows the Yes/No box with no top help bar. Kuluu keeps an empty dark bar across the top. Cursor on No in both. One sample.",
+   "reason_class": "needs-fix"
   }
  ]
 }
