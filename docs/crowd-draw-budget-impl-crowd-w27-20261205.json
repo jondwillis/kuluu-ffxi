@@ -1,0 +1,246 @@
+{
+ "schema": "paired observation",
+ "worker": "impl-crowd-w27",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-agai",
+  "kuluu-next-4y3c",
+  "kuluu-next-gqop"
+ ],
+ "identity": {
+  "reference": "xi-ref-modeldraw commit 4b0789e (pin 4cb22de plus scripts/reference-patches/model-draws.patch), launcher baseline profile, --skip-agreement, game 30261102_0, macOS Metal, 1280x720. The plain baseline reference at build/reference-november was launched first and relaunched on the instrumented root to read per-actor calls; the counter reads 41 on both (reference_readback.py 0x1048b500 >= 30 holds).",
+  "kuluu": "clean main e44bd642 (contains be6a4357) built in detached worktree, target build/impl-crowd-w27/target, run-client.py --menu-profile baseline, window 2560x1440, key-drive model_draws query (submitted = actor has a mesh in the camera visible list after the budget)",
+  "server": "local lock-server slot 0 (synthetic provider, not LSB behaviour), accounts xssvref1111 and xssvnat1111; fixture is s2c 0x00D injected per viewer via !exec player:injectPacket (40 packets, delivered in one loop; spawns draw without 0x00E)",
+  "characters": "reference Surveyref (charid 9), Kuluu Surveynat (charid 10)"
+ },
+ "fixture": {
+  "zone": "115 West Sarutabaruta, no mobs in view at either spot",
+  "reference_position": "x 320 y -85 z -4 (state order), camera east by !pos reset",
+  "kuluu_position": "x 320 y -200 z -4, key-drive camera yaw -1.5708 pitch -0.05 (east); the two clients are 115 yalms apart so neither sees the other PC",
+  "layout": "build/impl-crowd-w27/tools/layout.py (ignored): 36 bodies as 9 rows x 4 columns, rows 2 yalms apart in depth, columns at lateral -3,-1,1,3 staggered 0.5 yalm; plus Crowd037..040 isolated at depths 25.0..26.5 and lateral -14,14,-7,7. Depth range 6.0 to 26.5 yalms. Names Crowd001..Crowd040. Consecutive depths differ by at least 0.5 yalm.",
+  "first_attempt": "Packet position order is x, y(horizontal), z(height) in control-state order; a first layout with y and z swapped put bodies 81 yalms away and drew none.",
+  "candidates": "41 per client (self exempt + 40 crowd)"
+ },
+ "method": {
+  "limit_setting": "reference: /localsettings charanum N via control chat_send; Kuluu: Config > Misc. Character Models Displayed slider (Enter grab, Left/Right, Enter)",
+  "wait": "at least 4 s (about 120 frames at 30 FPS) after each change, then 4 captures",
+  "order": "25, 30, 37, 50 on each client",
+  "hidden_rule": "reference: crowd actor with no model call (reference_model_draws.py); Kuluu: actor not in visible list"
+ },
+ "results_per_limit": {
+  "25": {
+   "reference": {
+    "option_0x3c": {
+     "0x3c": 25
+    },
+    "counter_end": 41,
+    "limit_end": 25,
+    "calls": {
+     "exempt": 1,
+     "admitted": 23,
+     "over_limit": 0,
+     "other": 0
+    },
+    "hidden_count": 17,
+    "hidden": [
+     "Crowd024",
+     "Crowd025",
+     "Crowd026",
+     "Crowd027",
+     "Crowd028",
+     "Crowd029",
+     "Crowd030",
+     "Crowd031",
+     "Crowd032",
+     "Crowd033",
+     "Crowd034",
+     "Crowd035",
+     "Crowd036",
+     "Crowd037",
+     "Crowd038",
+     "Crowd039",
+     "Crowd040"
+    ],
+    "frames": 4
+   },
+   "kuluu": {
+    "character_models": 25,
+    "submitted": 24,
+    "hidden_count": 17,
+    "hidden": [
+     "Crowd024",
+     "Crowd025",
+     "Crowd026",
+     "Crowd027",
+     "Crowd028",
+     "Crowd029",
+     "Crowd030",
+     "Crowd031",
+     "Crowd032",
+     "Crowd033",
+     "Crowd034",
+     "Crowd035",
+     "Crowd036",
+     "Crowd037",
+     "Crowd038",
+     "Crowd039",
+     "Crowd040"
+    ],
+    "frames_identical": true,
+    "frames": 4
+   },
+   "sets_equal": true,
+   "cut_depth_yalm": {
+    "max_drawn": 17.0,
+    "min_hidden": 17.5
+   }
+  },
+  "30": {
+   "reference": {
+    "option_0x3c": {
+     "0x3c": 30
+    },
+    "counter_end": 41,
+    "limit_end": 30,
+    "calls": {
+     "exempt": 1,
+     "admitted": 28,
+     "over_limit": 0,
+     "other": 0
+    },
+    "hidden_count": 12,
+    "hidden": [
+     "Crowd029",
+     "Crowd030",
+     "Crowd031",
+     "Crowd032",
+     "Crowd033",
+     "Crowd034",
+     "Crowd035",
+     "Crowd036",
+     "Crowd037",
+     "Crowd038",
+     "Crowd039",
+     "Crowd040"
+    ],
+    "frames": 4
+   },
+   "kuluu": {
+    "character_models": 30,
+    "submitted": 29,
+    "hidden_count": 12,
+    "hidden": [
+     "Crowd029",
+     "Crowd030",
+     "Crowd031",
+     "Crowd032",
+     "Crowd033",
+     "Crowd034",
+     "Crowd035",
+     "Crowd036",
+     "Crowd037",
+     "Crowd038",
+     "Crowd039",
+     "Crowd040"
+    ],
+    "frames_identical": true,
+    "frames": 4
+   },
+   "sets_equal": true,
+   "cut_depth_yalm": {
+    "max_drawn": 19.5,
+    "min_hidden": 20.0
+   }
+  },
+  "37": {
+   "reference": {
+    "option_0x3c": {
+     "0x3c": 37
+    },
+    "counter_end": 41,
+    "limit_end": 37,
+    "calls": {
+     "exempt": 1,
+     "admitted": 35,
+     "over_limit": 0,
+     "other": 0
+    },
+    "hidden_count": 5,
+    "hidden": [
+     "Crowd036",
+     "Crowd037",
+     "Crowd038",
+     "Crowd039",
+     "Crowd040"
+    ],
+    "frames": 4
+   },
+   "kuluu": {
+    "character_models": 37,
+    "submitted": 36,
+    "hidden_count": 5,
+    "hidden": [
+     "Crowd036",
+     "Crowd037",
+     "Crowd038",
+     "Crowd039",
+     "Crowd040"
+    ],
+    "frames_identical": true,
+    "frames": 4
+   },
+   "sets_equal": true,
+   "cut_depth_yalm": {
+    "max_drawn": 23.0,
+    "min_hidden": 23.5
+   }
+  },
+  "50": {
+   "reference": {
+    "option_0x3c": {
+     "0x3c": 50
+    },
+    "counter_end": 41,
+    "limit_end": 50,
+    "calls": {
+     "exempt": 1,
+     "admitted": 40,
+     "over_limit": 0,
+     "other": 0
+    },
+    "hidden_count": 0,
+    "hidden": [],
+    "frames": 4
+   },
+   "kuluu": {
+    "character_models": 50,
+    "submitted": 41,
+    "hidden_count": 0,
+    "hidden": [],
+    "frames_identical": true,
+    "frames": 4
+   },
+   "sets_equal": true,
+   "cut_depth_yalm": {
+    "max_drawn": 26.5,
+    "min_hidden": null
+   }
+  }
+ },
+ "kuluu_mesh_cull": "At limit 25 the hidden actors keep their skinned meshes (Crowd024 38, Crowd037 32, Crowd040 38) and report visible_meshes 0; unowned_meshes 0; actors_with_meshes 41 versus actors_submitted 24. The meshes are removed from the visible list, not just flagged.",
+ "R9": {
+  "name_plate": {
+   "reference": "Name plate of hidden isolated bodies stays drawn at limit 25 while the body is absent (build/impl-crowd-w27/ref_L25.png vs ref_L50.png crops).",
+   "kuluu": "Name plates Crowd037 and Crowd038 stay drawn at limit 25 with the body absent (k_L25.png vs k_L50.png).",
+   "verdict": "both keep the name plate of a hidden body; matched"
+  },
+  "shadow": "Unresolved. The reference shows no shadow under the isolated body at limit 50 at this distance, so its hidden shadow cannot be compared. Kuluu shows a faint shadow ellipse under hidden Crowd038 at 25 and none at 50 in the crops; lighting differed between captures. Needs a close-range probe."
+ },
+ "optional_probe_0x728": "not run",
+ "cleanup": {
+  "kuluu": "/shutdown through key-drive; process 42970 exited",
+  "reference": "its own /shutdown through reference_stop.py on port 54377 ended it (exit code -14 in log). INCIDENT: I passed reference_stop.py the wrong PID (22784, taken from an earlier process list, not my relaunched client); the tool sent SIGTERM to that PID and reported terminated. 22784 was a baseline reference under build/reference-november that was not launched by this worker (probably survey-131d-w88). Its owner must check for a stale session on its account.",
+  "server_leases_worktree": "local slot 0 released (database checksum verified at start); all leases and host reservation released; build worktree removed"
+ },
+ "tolerance": "exact named-set match except cut depths within 0.5 yalm; every cut had a gap of 0.5 yalm and sets were exactly equal"
+}

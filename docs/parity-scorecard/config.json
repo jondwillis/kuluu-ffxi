@@ -2564,6 +2564,24 @@
    "reason_class": "needs-fix",
    "reason": "With only G (then only B) raised from the 32 default on both clients, the reference lines show a light green (then light blue) tint. The Kuluu lines show no visible tint (core pixels about 227,227,229, reference about 251,255,254). Saturated primaries recolour on both. Cause unmeasured: it may be a brightness or blend difference in how Kuluu applies mid-level colours. Re-trial with a pixel measurement after the defaults fix, then classify. Decided needs-fix (survey-67d9 coordinator): the reference renders level 32 near full white while Kuluu renders it about 10% darker, so the level-to-colour scale differs; this is a missing behaviour, not a remaster choice.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed 25, 30, 37 and 50 with a 40-body synthetic crowd in open ground hides the same farthest named bodies",
+   "status": "matched",
+   "bead": "kuluu-next-agai",
+   "reason": "Counter 41 on the reference. Hidden sets by name equal on both clients at every limit: 17 (Crowd024-040) at 25, 12 at 30, 5 at 37, 0 at 50; Kuluu stable over 4 captures; hidden Kuluu actors keep their meshes but have 0 visible meshes. Scene has no other actors; cut gaps 0.5 yalm. One scene, not a dense zone with NPCs.",
+   "evidence": "docs/crowd-draw-budget-impl-crowd-w27-20261205.json (impl-crowd-w27; reference xi-ref-modeldraw 4b0789e baseline, Kuluu main e44bd642, game 30261102_0, local lock-server slot 0, synthetic 0x00D crowd)",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: name plate of a body hidden by Character Models Displayed stays drawn",
+   "status": "matched",
+   "bead": "kuluu-next-agai",
+   "reason": "At limit 25 the isolated hidden bodies keep their name plate on the reference and on Kuluu. Shadow of a hidden body is unresolved: the reference shows no shadow for the drawn body at that distance.",
+   "evidence": "docs/crowd-draw-budget-impl-crowd-w27-20261205.json (impl-crowd-w27; reference xi-ref-modeldraw 4b0789e baseline, Kuluu main e44bd642, game 30261102_0, local lock-server slot 0, synthetic 0x00D crowd)",
+   "identity": "november-instrumented-modeldraw"
   }
  ]
 }
