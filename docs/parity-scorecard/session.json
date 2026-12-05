@@ -7,7 +7,7 @@
    "bead": "kuluu-next-vtci",
    "evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit (implement-ec11-w9, 2026-12-05)",
    "reason_class": "needs-fix",
-   "reason": "Countdown wording and 5 s cadence match in typed /logout and Shut Down Yes. Kuluu draws the lines white where the reference is pale yellow (yxn4.47). Whether Kuluu still prints '/logout: requested' was not visible (log scrolled).",
+   "reason": "Countdown wording and 5 s cadence match in typed /logout and Shut Down Yes. Kuluu draws the lines white where the reference is pale yellow (yxn4.47). Whether Kuluu still prints '/logout: requested' was not visible (log scrolled). survey-131d-w30 2026-12-05: still gated on kuluu-next-yxn4.47 (colour); not re-run.",
    "identity": "november"
   },
   {
@@ -27,7 +27,7 @@
    "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: typed /logout while engaged (mob Lv150 attacking, godmode) does nothing: no countdown, no kneel, no chat line, stays in game (r3/lo3.png). Kuluu logs out within seconds and returns to character select (n1/n-e3.png, events.jsonl disconnected server logout state=1)."
+   "reason": "Reference: typed /logout while engaged (mob Lv150 attacking, godmode) does nothing: no countdown, no kneel, no chat line, stays in game (r3/lo3.png). Kuluu logs out within seconds and returns to character select (n1/n-e3.png, events.jsonl disconnected server logout state=1). survey-131d-w30 2026-12-05: not scored; needs a fresh reference run (g6 notes absent), recorded as the blocker."
   },
   {
    "family": "session",
@@ -71,12 +71,10 @@
   {
    "family": "session",
    "scenario": "Shut Down Yes: kneel and countdown lines every 5 s with the root menu kept open, then exit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vtci",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
-   "identity": "november",
-   "reason": "Reference keeps Commands open with Shut Down highlighted and exits about 35 s after Yes (gmlevel 0). Kuluu sends at once and closes the menu; it has no prompt.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/retrial-k1-k2-p1-paired-observations-survey-131d-w30-20261205.json k2_session_exit_vtci.shut_down_yes (survey-131d-w30, 2026-12-05); docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json",
+   "identity": "november"
   },
   {
    "family": "session",

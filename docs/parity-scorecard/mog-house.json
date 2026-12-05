@@ -904,12 +904,10 @@
   {
    "family": "mog-house",
    "scenario": "Host /logout in the Mog House: reference prints no chat text or countdown; session ends in about 3-5 s",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vtci",
-   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case B2; frame artifacts/zz63/kuluu/lo1.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '/logout: requested (30s LeaveGame timer; movement or /logout off cancels)' in the Mog House; the reference prints nothing. Kuluu's logout status text treats the Mog House like the field (kuluu-next-vtci drops the native status lines)."
+   "evidence": "docs/retrial-k1-k2-p1-paired-observations-survey-131d-w30-20261205.json k2_session_exit_vtci.mog_house_host_logout (survey-131d-w30, 2026-12-05); docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json B2",
+   "identity": "november"
   },
   {
    "family": "mog-house",

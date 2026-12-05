@@ -2235,11 +2235,9 @@
   {
    "family": "world-render",
    "scenario": "North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-9wsn",
-   "evidence": "docs/residual-routes-paired-w82-20261203.json pose U1 (survey-f8a8-w82); artifacts/survey-f8a8/w82 (git-ignored); docs/floorless-hold-paired-observations-survey-5ef9-w50-20261203.json (survey-5ef9-w50); artifacts/survey-5ef9-w50 (git-ignored); docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json 9wsn_floorless_hold",
-   "reason_class": "needs-fix",
-   "reason": "At !pos -290 102 380 106 the reference holds y 102.0 over empty space while Kuluu drops the character to y 39.5 on the plateau below; the eyes differ by 62 yalm. Survey-5ef9-w50: the reference holds 102.0 through 30 s idle and ignores walk holds of 0.5 s and 2 s (no fall, no translation); Kuluu falls under 1 s and walks on the plateau (x +2.5 and +10). The server rows show 102.0 and 40.09. implement-ec11-w9 2026-12-05 on main 4a222a42 (floorless_hold 7c3a7936 built in): reference still holds 102 through 30 s idle and a 1.0 s walk; Kuluu still falls to 39.50 and walks (x +5.3, z 39.70). The hold did not fire at this placement.",
+   "evidence": "docs/retrial-k1-k2-p1-paired-observations-survey-131d-w30-20261205.json k1_floorless_hold_9wsn (survey-131d-w30, 2026-12-05); golden floorless-hold-gustaberg-106",
    "identity": "november"
   },
   {

@@ -203,11 +203,9 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Log Out: confirm prompt",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vtci",
-   "evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit (implement-ec11-w9, 2026-12-05)",
-   "reason_class": "needs-fix",
-   "reason": "Prompt, default No and Escape return to Commands 2/2 now match. Remaining difference: Log Out help line. Reference 'Quit FINAL FANTASY XI and return to title screen.'; Kuluu 'Log out from FINAL FANTASY XI and PlayOnline.' (the reference shows that text on Shut Down).",
+   "evidence": "docs/retrial-k1-k2-p1-paired-observations-survey-131d-w30-20261205.json k2_session_exit_vtci.log_out_help_and_prompt (survey-131d-w30, 2026-12-05); w9 reference record",
    "identity": "november"
   },
   {

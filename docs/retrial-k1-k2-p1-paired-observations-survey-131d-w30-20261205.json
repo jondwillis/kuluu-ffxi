@@ -1,0 +1,27 @@
+{
+ "survey": "survey-131d-w30",
+ "date": "2026-12-05",
+ "host": "MacBookPro.lan",
+ "server": "shared xi-trial, pair sv4ref1114 (Surveyfour charid 15) and sv4nat1114 (Surveyfoun charid 16)",
+ "build": "main 69c734eb plus other sessions' uncommitted ffxi-event and kuluu-session edits; target/debug/kuluu sha256 e7354a85d5254b29afae4daeb3bc460f95464d5c93f58975b3fb199071448183",
+ "k1_floorless_hold_9wsn": {
+  "kuluu_only": "!pos -290 102 380 106, 30 s startup wait. golden floorless-hold-gustaberg-106 --require-match passed at idle and after a 1.0 s numpad8 hold (4 paths, no diffs: y 102 held, x -290, y 380, zone 106). world_input view_translation y -99.4 (eye about 2.6 yalm from the held player height, 62 yalm off before the fix).",
+  "result": "matched"
+ },
+ "k2_session_exit_vtci": {
+  "log_out_help_and_prompt": "Kuluu Commands 2/2 Log Out help 'Quit FINAL FANTASY XI and return to title screen.' (equals the reference text in the w9 record). Enter opens 'Log out?' Yes/No, default No, blank help line; Escape returns to Commands 2/2 with Log Out highlighted and its help line. Equal to the w9 reference observation. Frames build/survey-131d-w30/k2 (git-ignored).",
+  "shut_down_yes": "Scored from the w9 paired record (reference exit about 37 s, Kuluu about 36 s, countdown 20/15/10/5 with the menu open).",
+  "mog_house_host_logout": "Fixture: chars row 16 set to gmlevel 0, moghouse 16, pos_zone 230 pos 0,0,0 (before: gmlevel 5, moghouse 0, pos_zone 106, prevzone 80, pos -290 102 380 rot 0; restored and read back equal). '/logout' in the room: reqlogout 0x0E7 sent, agent stream shows only {type:disconnected, reason:'server logout state=1'} and no chat_line event; session at launcher 1.4 s after the request. The string '/logout: requested' no longer exists in kuluu/src. Reference per case B2: no chat text, session ends in 3 to 5 s.",
+  "not_scored": {
+   "logout_countdown_lines_and_kneel": "Stays different: colour white vs pale yellow, kuluu-next-yxn4.47 not landed.",
+   "logout_refused_while_engaged": "Needs a fresh reference run (artifacts/parity-survey-61fc/g6/notes.md absent in this checkout). Not run."
+  }
+ },
+ "p1_equipment_ammo_f6s0_22_9": {
+  "fixture": "!changejob RNG 99, !additem 17152 1 (Shortbow), !additem 17320 96 on both sides; Iron Arrow equipped to Ammo. No shot fired: the count went 96 to 95 with !exec player:delItem(17320,1) on both sides.",
+  "ammo_slot": "Both draw the arrow icon with the count at the lower right of the Ammo slot: 96, then 95.",
+  "item_list": "Ammo item list in both: stackable rows show the count before the name (Iron Arrow 96/95, Judge's Arrow 98, Bronze Bullet 96, Little Worm 1 and 9) in the same order.",
+  "frames": "build/survey-131d-w30/p1: ammo96_*, ammo95_* (git-ignored)",
+  "result": "both rows matched"
+ }
+}
