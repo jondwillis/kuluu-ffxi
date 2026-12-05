@@ -1,0 +1,18 @@
+{
+ "actor": "impl-fontcol-w8",
+ "bead": "kuluu-next-1yjl.46",
+ "row": "Config > Font Colors > Chat: Assist J and Assist E rows with the reference default blue",
+ "date": "2026-12-05",
+ "kuluu": "build of main at fd913b55 plus unrelated dirty ffxi-event and kuluu-session files, target build/impl-fontcol-w8, Reference Minimum 15 FPS, 2560x1440 capture",
+ "reference": "build/reference-november (pin 4cb22de), game 30261102_0, baseline profile, 1280x720, Southern San d'Oria",
+ "path": "Commands page 2 > Config > Font Colors > Chat, cursor on Assist J then Assist E",
+ "layout": "matched: the Chat list has the same row order and labels. Assist J is row 6 and Assist E is row 7 in both, with the same help text and the same sample line (Sample(E): AssistE text color).",
+ "swatch_pixels": {
+  "method": "bright saturated pixels of the sample line above the list, top quarter by brightness, hue in degrees",
+  "assist_j": {"reference": [31, 170, 255], "reference_hue": 203, "kuluu": [32, 135, 247], "kuluu_hue": 211},
+  "assist_e": {"reference": [31, 222, 255], "reference_hue": 189, "kuluu": [32, 184, 248], "kuluu_hue": 198}
+ },
+ "kuluu_editor_assist_e_levels": [4, 23, 31],
+ "gaps": "Reference editor readback has no recorded cell layout for this build, so the exact reference default RGB is unread. The reference editor bars did not map clearly to the glyph colour. Kuluu draws both rows 8 to 9 degrees of hue toward violet and about 35 darker in green than the reference glyphs.",
+ "cleanup": "Both clients exited after /shutdown (reference PID 94092, Kuluu PID 99119). No config value changed."
+}
