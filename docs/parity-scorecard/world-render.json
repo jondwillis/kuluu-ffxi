@@ -2786,6 +2786,15 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Aligned on the first cast: width (about 5.6 percent of window) and duration (about 1.0 s) match. Reference column is lime-green (hue about 72) with no ring; Kuluu is amber gold (about 50) with a cyan-white base ring; target-side columns paler in Kuluu. Fix tracked in kuluu-next-w7r7.3."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Kazham windows br00-br03 glow at 25, 30 and 35 yalm camera distance: flag-set and flag-clear pairs",
+   "status": "matched",
+   "identity": "november",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "survey-0a90-w37 2026-12-04, local slot 2, reference 4cb22de1 baseline, Kuluu rebuilt at main f02fe3a2+ with camera_pose; reference stand !pos -24..-34 -8 -99.5 heading 0, Kuluu on deck !pos -3 -8 -99.5 camera_pose yaw 4.71 pitch 0.06 distance 25/30/35; frames build/survey-0a90-w37/e-24_ref.png, e-29_ref.png, f-34_ref.png, kp_d25.png, kp_d30.png, kp_d35.png (git-ignored)",
+   "reason": "Lower-row windows glow at equal strength in both clients at all three distances; no fade or cull, br00/01 identical to br02/03. Reference eye distance estimated as |x+3|+~4. The 40-yalm fade edge is not covered by this row."
   }
  ]
 }
