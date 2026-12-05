@@ -15,8 +15,8 @@ use crate::hud::chat_panel::{ChatKind, ChatPanel};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_navigation::MenuRoute;
 use crate::hud::style;
-use crate::hud::world_commands::CHAT_MODES;
-use crate::input_mode::{ChatComposeChannel, DefaultChatMode, InputMode, MenuKind};
+use crate::hud::world_commands::{WorldChatMode, CHAT_MODES};
+use crate::input_mode::{DefaultChatMode, InputMode, MenuKind};
 
 /// From the log window's right edge to the label's centre.
 const CENTRE_INSET_PX: f32 = 56.5;
@@ -87,8 +87,8 @@ fn spawn_holder(commands: &mut Commands, window: LogWindow) {
         });
 }
 
-/// The Chat Range panel: a title row, then the range of the default chat
-/// mode. The reference shows it above the Target panel while the Commands
+/// The Chat Range panel: a title row, then the range of the highlighted
+/// Chat selector row. The reference shows it above the Target panel while the Commands
 /// Chat selector is open (docs/chat-selector-fullscreen-tabs-retrial-20261205.json).
 #[derive(Component)]
 struct ChatRangePanel;
@@ -101,30 +101,34 @@ const CHAT_RANGE_TITLE: &str = "Chat Range";
 /// Sorts above the Target panel, whose order is 0.
 const CHAT_RANGE_ORDER: i8 = -1;
 
-/// The range line the reference shows for a default mode.
-fn chat_range(mode: ChatComposeChannel) -> Option<&'static str> {
+/// The range line the reference shows for the highlighted selector row.
+/// The reference shows no range for Tell in any trial so far.
+fn chat_range(mode: WorldChatMode) -> Option<&'static str> {
     match mode {
-        ChatComposeChannel::Say => Some("Vicinity"),
-        ChatComposeChannel::Linkshell1 => Some("Linkshell"),
-        ChatComposeChannel::Shout => Some("Wide area"),
-        ChatComposeChannel::Party => Some("Party members"),
-        ChatComposeChannel::Linkshell2 => Some("Linkshell 2"),
-        ChatComposeChannel::Unity => Some("Unity"),
+        WorldChatMode::Say => Some("Vicinity"),
+        WorldChatMode::Tell => None,
+        WorldChatMode::Linkshell1 => Some("Linkshell"),
+        WorldChatMode::Shout => Some("Wide area"),
+        WorldChatMode::Party => Some("Party members"),
+        WorldChatMode::Linkshell2 => Some("Linkshell 2"),
+        WorldChatMode::Unity => Some("Unity"),
     }
 }
 
-/// Whether the Chat selector is the current Commands page.
-fn chat_selector_open(mode: &InputMode) -> bool {
+/// The selector row under the cursor while the Chat selector is the current
+/// Commands page. The reference panel follows this row, not the default mode.
+fn highlighted_chat_mode(mode: &InputMode) -> Option<WorldChatMode> {
     let InputMode::Menu(stack) = mode.menu_presentation() else {
-        return false;
+        return None;
     };
-    stack.current().is_some_and(|level| {
-        level.kind
-            == MenuKind::Provided {
-                route: MenuRoute::WorldCommands,
-                page: CHAT_MODES,
-            }
-    })
+    let level = stack.current()?;
+    (level.kind
+        == MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page: CHAT_MODES,
+        })
+    .then(|| WorldChatMode::ALL.get(level.cursor).copied())
+    .flatten()
 }
 
 fn spawn_chat_range_panel(mut commands: Commands) {
@@ -161,14 +165,11 @@ fn spawn_chat_range_panel(mut commands: Commands) {
 
 fn update_chat_range_panel(
     input: Option<Res<InputMode>>,
-    mode: Option<Res<DefaultChatMode>>,
     mut panels: Query<&mut Node, With<ChatRangePanel>>,
     mut values: Query<&mut Text, With<ChatRangeValue>>,
 ) {
-    let range = input
-        .filter(|input| chat_selector_open(input))
-        .and_then(|_| chat_range(mode.map(|mode| mode.0).unwrap_or_default()));
-    let display = if range.is_some() {
+    let highlighted = input.and_then(|input| highlighted_chat_mode(&input));
+    let display = if highlighted.is_some() {
         Display::Flex
     } else {
         Display::None
@@ -179,7 +180,8 @@ fn update_chat_range_panel(
             ..node.clone()
         });
     }
-    if let Some(range) = range {
+    if let Some(mode) = highlighted {
+        let range = chat_range(mode).unwrap_or_default();
         for mut text in &mut values {
             if text.0 != range {
                 text.0 = range.to_string();
@@ -276,6 +278,7 @@ fn update_chat_mode_label(
 mod tests {
     use super::*;
     use crate::hud::menu_navigation::MenuPageId;
+    use crate::input_mode::ChatComposeChannel;
 
     #[test]
     fn the_label_centre_sits_at_the_reference_inset_on_the_top_border() {
@@ -316,31 +319,23 @@ mod tests {
     }
 
     #[test]
-    fn the_range_follows_the_default_mode() {
-        assert_eq!(chat_range(ChatComposeChannel::Say), Some("Vicinity"));
-        assert_eq!(
-            chat_range(ChatComposeChannel::Linkshell1),
-            Some("Linkshell")
-        );
-        assert_eq!(chat_range(ChatComposeChannel::Shout), Some("Wide area"));
-        assert_eq!(
-            chat_range(ChatComposeChannel::Party),
-            Some("Party members")
-        );
-        assert_eq!(
-            chat_range(ChatComposeChannel::Linkshell2),
-            Some("Linkshell 2")
-        );
-        assert_eq!(chat_range(ChatComposeChannel::Unity), Some("Unity"));
+    fn the_range_follows_the_highlighted_row() {
+        assert_eq!(chat_range(WorldChatMode::Say), Some("Vicinity"));
+        assert_eq!(chat_range(WorldChatMode::Linkshell1), Some("Linkshell"));
+        assert_eq!(chat_range(WorldChatMode::Shout), Some("Wide area"));
+        assert_eq!(chat_range(WorldChatMode::Party), Some("Party members"));
+        assert_eq!(chat_range(WorldChatMode::Linkshell2), Some("Linkshell 2"));
+        assert_eq!(chat_range(WorldChatMode::Unity), Some("Unity"));
+        assert_eq!(chat_range(WorldChatMode::Tell), None);
     }
 
-    fn range_app(input: InputMode, mode: ChatComposeChannel) -> (App, Display, String) {
+    fn range_app(input: InputMode) -> (App, Display, String) {
         #[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
         struct Spawn;
         let mut app = App::new();
         app.init_schedule(Spawn)
             .insert_resource(input)
-            .insert_resource(DefaultChatMode(mode))
+            .insert_resource(DefaultChatMode(ChatComposeChannel::Unity))
             .add_plugins(ChatModeLabelPlugin::new(Spawn));
         app.world_mut().run_schedule(Spawn);
         app.update();
@@ -359,7 +354,7 @@ mod tests {
         (app, display, value)
     }
 
-    fn menu_at(page: Option<MenuPageId>) -> InputMode {
+    fn menu_at(page: Option<MenuPageId>, cursor: usize) -> InputMode {
         let kind = |page| MenuKind::Provided {
             route: MenuRoute::WorldCommands,
             page,
@@ -367,20 +362,29 @@ mod tests {
         let mut stack = crate::MenuStack::direct(kind(MenuPageId::ROOT));
         if let Some(page) = page {
             stack.push(kind(page));
+            stack.current_mut().unwrap().cursor = cursor;
         }
         InputMode::Menu(stack)
     }
 
     #[test]
-    fn the_range_panel_shows_only_while_the_chat_selector_is_open() {
-        let (_, display, value) = range_app(menu_at(Some(CHAT_MODES)), ChatComposeChannel::Shout);
-        assert_eq!((display, value.as_str()), (Display::Flex, "Wide area"));
+    fn the_range_panel_follows_the_cursor_while_the_chat_selector_is_open() {
+        // Default mode is Unity; the value tracks the cursor row instead.
+        for (cursor, expected) in [
+            (0, "Vicinity"),
+            (1, ""),
+            (2, "Party members"),
+            (6, "Wide area"),
+        ] {
+            let (_, display, value) = range_app(menu_at(Some(CHAT_MODES), cursor));
+            assert_eq!((display, value.as_str()), (Display::Flex, expected));
+        }
         for hidden in [
-            menu_at(None),
+            menu_at(None, 0),
             InputMode::World,
             InputMode::Chat(Default::default()),
         ] {
-            let (_, display, _) = range_app(hidden, ChatComposeChannel::Say);
+            let (_, display, _) = range_app(hidden);
             assert_eq!(display, Display::None);
         }
     }
