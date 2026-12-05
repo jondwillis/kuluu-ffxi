@@ -1,0 +1,51 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-05",
+ "actor": "survey-131d-w73",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "server": "local lock server slot 0 (client ports 57431,57430,57001,57002), released with checksum-verified baseline; fixtures staged at acquire (395), restaged once mid-hold (400) after commit 7a406347 for the npc-away fixtures",
+  "reference": "pin 4cb22de1, baseline profile, build/reference-november, game 30261102_0, control port 54373, pid 19110",
+  "kuluu": "target/debug/kuluu built Dec 5 10:01, sha256 prefix 1aa60e790d393fa7, main 71e6a6ab, --menu-profile baseline, pid 19111, key-drive 55373",
+  "characters": "Surveyfivr (reference, charid 17) and Surveyfivn (Kuluu, charid 18), DB position checked valid before login: zone 230, x 11, height 1.7, north-south -30.5",
+  "pids_exited": "19110 and 19111 sent SIGTERM and confirmed gone before release"
+ },
+ "method": "one pair_drive.py script per leg; reference text from control chat_log; Kuluu text from key-drive screenshots (no chat_log query, kuluu-next-j48h)",
+ "scenarios": [
+  {
+   "id": "A1",
+   "bead": "kuluu-next-yxn4.73",
+   "scenario": "Zone 101 inject zone-msg-dialog-7f93-string-101-11011",
+   "reference": "\"Hi there! I'm Survey, your friendly neighborhood smile sergeant!\" then the second line (mode 142, chat_log seq 11)",
+   "kuluu": "\"Hi there! I'm , your friendly neighborhood smile sergeant!\" The comma is kept (e8937912 fix holds); the String argument is not substituted",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "build/survey-131d-w73/shots/a1_7f93_kuluu.png, a1_7f93_ref.png"
+  },
+  {
+   "id": "B1",
+   "bead": "kuluu-next-yxn4.73",
+   "scenario": "Zone 44 after !setallegiance 5, inject zone-msg-brenner-44-7472, then !setallegiance 1",
+   "reference": "'Survey has captured the Flamme from   Flammen-Brenner!   receive 0 points.' (chat_log seq 17)",
+   "kuluu": "'has captured the Flamme from   Flammen-Brenner!   receive 0 points.' without the name",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "build/survey-131d-w73/shots/b1_7472_kuluu.png"
+  },
+  {
+   "id": "D5",
+   "bead": "kuluu-next-hyg2",
+   "scenario": "Zone 230 inject npc-away-0x00e-ceraule-s5/s6/s7/s0 with Ceraule targeted",
+   "reference": "NOT OBSERVED. The control 'target' command (index 1), /targetnpc, /target Ceraule and Tab left the reference target index at 3887118678 (none), so no Target header existed to read. The first pass also lost its injects: the slot was staged before 7a406347, so the packet files were missing (map log 'Cannot open file'); the packets were restaged and the pass repeated.",
+   "kuluu": "Target window shows 'Ceraule' with no header glyph at baseline, s5, s6, s7 and s0 (crop build/survey-131d-w73/shots/d5_kuluu_headers.png)",
+   "status": "unpaired",
+   "note": "Reference half needs a way to select Ceraule on the reference. The Kuluu half is consistent with the recorded D5 expectation that Kuluu's resolver returns nothing for non-PC kinds; the reference glyphs 0xAE/0xAF/0xB0 stay a static prediction."
+  },
+  {
+   "id": "not-run",
+   "note": "kuluu-next-yxn4.78 (7F B4 gil): no registry fixture exists for basic message 565 plus zone 7592. Other ak76 members were already scored by earlier holds and their gaps no longer name ak76 except Style Lock, which w103 scored."
+  }
+ ],
+ "release": "local 0 lock release: local server removed; leases reference-port:54373 and kuluu-keydrive-port:55373 released"
+}
