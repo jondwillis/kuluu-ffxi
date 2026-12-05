@@ -1,0 +1,112 @@
+//! The `effect_draws` read-only query: live effect elements as one flat list, for paired readback.
+//!
+//! Screen-copy elements come from the haze pass log, with a screen rect in viewport pixels. Particle
+//! elements come from the simulator census and carry no rect, because no projection is kept for
+//! them. Kuluu draws no mesh-class distortion copies, so that class never appears.
+
+use kuluu_render::distortion_pass::DistortionDrawLog;
+use kuluu_render::particle_sim::ParticleSimulator;
+
+fn text(id: [u8; 4]) -> String {
+    String::from_utf8_lossy(&id).into_owned()
+}
+
+fn screen_copy_elements(log: &DistortionDrawLog) -> (Option<u64>, Vec<serde_json::Value>) {
+    let Some(record) = log.snapshot() else {
+        return (None, Vec::new());
+    };
+    let elements = record
+        .fields
+        .iter()
+        .map(|field| {
+            let rect = field.drawn.then(|| {
+                let half = field.footprint_px * 0.5;
+                let lo = field.center_px - half;
+                serde_json::json!({
+                    "x": lo.x, "y": lo.y,
+                    "w": field.footprint_px.x, "h": field.footprint_px.y,
+                })
+            });
+            serde_json::json!({
+                "effect_id": field.generator.map(text),
+                "class": "screen-copy",
+                "rect_px": rect,
+                "center_px": field.drawn.then(|| field.center_px.to_array()),
+                "age_secs": field.age_secs,
+                "drawn": field.drawn,
+            })
+        })
+        .collect();
+    (Some(record.draw_seq), elements)
+}
+
+fn particle_elements(sim: &ParticleSimulator) -> Vec<serde_json::Value> {
+    sim.generator_census(None)
+        .into_iter()
+        .flat_map(|row| {
+            let id = text(row.id);
+            row.elements.into_iter().map(move |e| {
+                serde_json::json!({
+                    "effect_id": id,
+                    "class": "particle",
+                    "rect_px": null,
+                    "age_frames": e.age_frames,
+                })
+            })
+        })
+        .collect()
+}
+
+/// `status` is `resources_unavailable` when neither source exists. The screen-copy list holds the
+/// last frame that drew any haze, so `screen_copy_draw_seq` shows whether it advanced.
+pub(super) fn response(
+    haze: Option<&DistortionDrawLog>,
+    sim: Option<&ParticleSimulator>,
+) -> serde_json::Value {
+    let (draw_seq, mut elements) = haze.map_or((None, Vec::new()), screen_copy_elements);
+    if let Some(sim) = sim {
+        elements.extend(particle_elements(sim));
+    }
+    serde_json::json!({
+        "query": "effect_draws",
+        "status": if haze.is_some() || sim.is_some() { "ok" } else { "resources_unavailable" },
+        "screen_copy_draw_seq": draw_seq,
+        "elements": elements,
+    })
+}
+
+/// The reading for the live haze log and particle simulator. Without `effects` it is the plain
+/// `distortion_draws` reading.
+pub(super) fn reading(effects: bool, controls: &super::HostControlRequests) -> serde_json::Value {
+    if effects {
+        response(controls.distortion.as_deref(), controls.particles.as_deref())
+    } else {
+        super::distortion_draws::response(controls.distortion.as_deref())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::view_native::key_drive::{KeyMsg, StateQuery};
+
+    #[test]
+    fn query_parses_without_extra_fields() {
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"query":"effect_draws"}"#),
+            Some(KeyMsg::Query(StateQuery::EffectDraws))
+        ));
+        assert!(KeyMsg::from_json_line(r#"{"query":"effect_draws","id":"wata"}"#).is_none());
+    }
+
+    #[test]
+    fn response_reports_unavailable_and_idle_states() {
+        let none = response(None, None);
+        assert_eq!(none["status"], "resources_unavailable");
+        assert!(none["elements"].as_array().unwrap().is_empty());
+        let log = DistortionDrawLog::default();
+        let idle = response(Some(&log), None);
+        assert_eq!(idle["status"], "ok");
+        assert!(idle["elements"].as_array().unwrap().is_empty());
+    }
+}

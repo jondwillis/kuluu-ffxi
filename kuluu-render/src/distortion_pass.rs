@@ -235,6 +235,10 @@ pub struct FieldDrawRecord {
     pub footprint_px: Vec2,
     /// Capture texels per axis the footprint is sampled at.
     pub capture_texels: Vec2,
+    /// Seconds since the field started.
+    pub age_secs: f32,
+    /// Unshifted center vertex in viewport pixels, origin top left. Zero when not drawn.
+    pub center_px: Vec2,
 }
 
 /// The fields of the last frame that drew any, shared between the render world that fills it and the
@@ -285,6 +289,8 @@ pub fn field_draw_record(
         displacement_px: Vec2::ZERO,
         footprint_px: Vec2::ZERO,
         capture_texels: Vec2::ZERO,
+        age_secs: now.saturating_duration_since(field.started_at).as_secs_f32(),
+        center_px: Vec2::ZERO,
     };
     if let Some(fan) = fan {
         let Some(center) = fan.first() else {
@@ -301,6 +307,10 @@ pub fn field_draw_record(
         record.displacement_px = record.displacement_ndc * half_viewport;
         record.footprint_px = extent_ndc * half_viewport;
         record.capture_texels = extent_ndc / center.capture_step;
+        record.center_px = Vec2::new(
+            (center.sample_ndc.x * 0.5 + 0.5) * viewport_px.x,
+            (0.5 - center.sample_ndc.y * 0.5) * viewport_px.y,
+        );
     }
     record
 }

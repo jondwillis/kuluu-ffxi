@@ -42,6 +42,7 @@
 //!   {"query":"particle_census","id":"wata","elements":true} read live particle generators; `id` (generator
 //!     or directory) and `elements` (per-element age and position, newest first) optional
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
+//!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
@@ -54,6 +55,7 @@
 mod camera_pose;
 mod camera_set;
 mod distortion_draws;
+mod effect_draws;
 mod input_injection;
 mod menu_stack;
 mod particle_census;
@@ -241,7 +243,8 @@ pub enum KeyMsg {
     /// Internal reply capability for the spell and ability recast timers.
     ReadRecasts(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for the last screen-space haze draw.
-    ReadDistortionDraws(tokio::sync::oneshot::Sender<serde_json::Value>),
+    /// The haze draw log, or with `true` the flat effect element list.
+    ReadDistortionDraws(bool, tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -293,6 +296,7 @@ impl KeyMsg {
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
                 "recasts" => Some(Self::Query(StateQuery::Recasts)),
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
+                "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -535,6 +539,7 @@ pub enum StateQuery {
         elements: bool,
     },
     DistortionDraws,
+    EffectDraws,
     MenuStack,
     Recasts,
 }
@@ -548,6 +553,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
             particle_census::response(None, None, filter, elements)
         }
         StateQuery::DistortionDraws => distortion_draws::response(None),
+        StateQuery::EffectDraws => effect_draws::response(None, None),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::WorldInput => {
@@ -594,7 +600,8 @@ async fn queued_state_query_response(
             StateQuery::ParticleCensus { filter, elements } => {
                 KeyMsg::ReadParticleCensus(filter, elements, reply)
             }
-            StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(reply),
+            StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(false, reply),
+            StateQuery::EffectDraws => KeyMsg::ReadDistortionDraws(true, reply),
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Recasts => KeyMsg::ReadRecasts(reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
@@ -820,8 +827,8 @@ pub fn key_drive_system(
             }
             continue;
         }
-        if let KeyMsg::ReadDistortionDraws(reply) = msg {
-            let _ = reply.send(distortion_draws::response(controls.distortion.as_deref()));
+        if let KeyMsg::ReadDistortionDraws(effects, reply) = msg {
+            let _ = reply.send(effect_draws::reading(effects, &controls));
             continue;
         }
         if let KeyMsg::ReadRumble(clear, reply) = msg {
@@ -899,7 +906,7 @@ pub fn key_drive_system(
             | KeyMsg::MenuCursorReset
             | KeyMsg::ReadMenuStack(_)
             | KeyMsg::ReadRecasts(_)
-            | KeyMsg::ReadDistortionDraws(_) => unreachable!(),
+            | KeyMsg::ReadDistortionDraws(..) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
                     window_state.resolution.set(size.x as f32, size.y as f32);
