@@ -12,7 +12,7 @@ Bead: kuluu-next-f6s0.27.81. Status: route found by file research, NOT yet run.
 - The effect id is below 768, the icon range limit noted in the yaml.
 - Item 6608 `moogle_amplifier` is `-- TODO: Not implemented` in `sql/item_usable.sql`. No LSB script purchases or uses it. Purchase, use and Gaol points have no server provider.
 
-## Staging (zone 261 or any zone; 129-byte limit per `!exec` line is 130)
+## Staging (any zone; w46 used 261; each `!exec` line stays under 130 bytes)
 
 1. `!exec player:addStatusEffectEx(629,629,1,0,600)` (47 bytes). Expect the reference status bar to show icon 629 for 600 s.
 2. If no icon appears, try the plain form `!exec player:addStatusEffect(629,1,0,600)`. Then read `player:hasStatusEffect(629)` with `!exec player:printToPlayer(tostring(player:hasStatusEffect(629)))`.
