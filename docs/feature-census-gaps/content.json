@@ -863,8 +863,7 @@
     "content: Domain Invasion: teleport accept with a staged no-move reply ends without fade or move (synthetic provider)"
    ],
    "bundle": "kuluu-next-jo28",
-   "blocker_note": "run chain stops after admit (setPos zone reload); Kuluu chat fade hid Unity/warmth/end/Acquired lines; Currencies 2 not opened",
-   "needs": "kuluu-next-f6s0.27.83"
+   "blocker_note": "run chain stops after admit (setPos zone reload); Kuluu chat fade hid Unity/warmth/end/Acquired lines; Currencies 2 not opened"
   },
   {
    "family": "content",
