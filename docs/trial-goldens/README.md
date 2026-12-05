@@ -3,6 +3,8 @@
 Each `<name>.json` holds reference-client state values for one paired scenario.
 `python3 scripts/pair_drive.py golden <name> --path P ...` writes it when the reference is attached.
 With only Kuluu attached, the same command compares Kuluu against the stored values. Exit 6 means a difference.
+Write a spec as `R=K` when the two clients name the value differently, for example `player.position.z=published_self_pose.pos.z`.
+A bare path is read on both sides, so Kuluu reports it missing when it has no such path.
 
 - A golden records state, not frames. Appearance decisions still need a paired capture.
 - Name a golden after its scorecard row, and cite the golden in the row's evidence.
