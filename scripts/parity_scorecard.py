@@ -132,12 +132,38 @@ def cited_in(subjects):
     return cited
 
 
-def landed_queue(cited, records, rows):
+EVIDENCE_DATE = re.compile(r'(20\d\d)-(\d\d)-(\d\d)|(?<!\d)(20\d\d)(\d\d)(\d\d)(?!\d)')
+
+
+def latest_evidence_date(rows, bead):
+    """Return the newest `YYYY-MM-DD` date that the unsettled rows of `bead` cite in evidence or reason, or ''."""
+    found = []
+    for row in rows:
+        if row.get('bead') != bead or settled(row):
+            continue
+        for match in EVIDENCE_DATE.finditer(f"{row.get('evidence', '')} {row.get('reason', '')}"):
+            year, month, day = (match.group(1, 2, 3) if match.group(1) else match.group(4, 5, 6))
+            found.append(f'{year}-{month}-{day}')
+    return max(found, default='')
+
+
+def commit_dates(cited):
+    """Map each cited abbreviated hash to its commit date as `YYYY-MM-DD`."""
+    hashes = sorted(set(cited.values()))
+    if not hashes:
+        return {}
+    result = subprocess.run(['git', 'log', '--no-walk', '--format=%h %cs', *hashes], capture_output=True, text=True)
+    return dict(line.split() for line in result.stdout.splitlines() if line.strip())
+
+
+def landed_queue(cited, records, rows, dates=None):
     """List the cited Beads that hold landed work, each with its count of unsettled rows.
 
     A commit that cites a Bead usually implements it. While the Bead stays open, its rows are
     not in the re-trial queue, so this list is where that work stays visible.
     An epic is cited by commits for its children and is left out.
+    With `dates` (hash to commit date), a commit older than the newest evidence date of the
+    Bead's unsettled rows is left out: a later check already ran on a build that holds it.
     """
     unsettled = collections.Counter(
         row['bead'] for row in rows
@@ -146,6 +172,9 @@ def landed_queue(cited, records, rows):
     for name, commit in cited.items():
         bead = records.get(name)
         if not bead or bead.get('issue_type') == 'epic' or bead.get('status') not in ('open', 'in_progress'):
+            continue
+        newest = latest_evidence_date(rows, name) if dates else ''
+        if newest and dates.get(commit, '9999') < newest:
             continue
         queue.append({'id': name, 'status': bead['status'], 'assignee': bead.get('assignee') or '',
                       'commit': commit, 'title': bead.get('title', ''), 'rows': unsettled[name]})
@@ -333,7 +362,8 @@ def main(argv):
     if check_beads:
         records = bead_records()
         states = {name: bead['status'] for name, bead in records.items()}
-        landed = landed_queue(cited_beads(), records, doc['rows'])
+        cited = cited_beads()
+        landed = landed_queue(cited, records, doc['rows'], commit_dates(cited))
         queue, unknown = retrial_queue(doc['rows'], states)
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
