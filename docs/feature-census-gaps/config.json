@@ -2186,12 +2186,16 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: wire words matched (survey-67d9-p19). Line suppression still unobserved after survey-67d9-p68 2026-12-05: the trust Shantotto (spawnTrust 896) beside a held Forest Funguar issued no attack, spell or ability line in the reference over about 150 s of engaged fight, so no NPC line class exists to filter; allies rows 24-29 need an alliance of two parties of at least two plus a fighter in the third (four accounts, two headless partners on a local server); Campaign row 48 has no LSB source line",
+   "state": "partial: wire words matched (survey-67d9-p19). NPC rows 42-45 paired by survey-67d9-p74 2026-12-05 (docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic): the reference hides unrelated non-PC lines under the rows once the Config menu closes (row 42 readies mode 110, row 44 mode 40, row 45 mode 41; row 43 mode 112 not produced, unproven); Kuluu hides none, so rows 42, 44, 45 are different needs-fix and row 43 undecided under kuluu-next-1yjl.20.2. Still unpaired: allies rows 24-29 need an alliance of two parties of at least two plus a fighter in the third (four accounts, two headless partners on a local server); Campaign row 48 has no LSB source line",
    "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
     "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data ON change the saved chat filter words identically",
-    "config: Config > Chat Filters: list rows 24-29 (allies), 42-45 (NPCs), Others' synthesis and fishing results, Lot results and Campaign-Related Data show the same labels and order"
+    "config: Config > Chat Filters: list rows 24-29 (allies), 42-45 (NPCs), Others' synthesis and fishing results, Lot results and Campaign-Related Data show the same labels and order",
+    "config: Chat Filters 'Special actions started on/by NPCs' (row 42) ON hides an NPC-versus-NPC 'readies' line",
+    "config: Chat Filters 'Special action effects on/by NPCs' (row 43) ON hides an NPC-versus-NPC effect line",
+    "config: Chat Filters 'Attacks by NPCs' (row 44) ON hides NPC-versus-NPC hit, critical and skill-damage lines",
+    "config: Chat Filters 'Missed attacks by NPCs' (row 45) ON hides NPC-versus-NPC miss lines"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",

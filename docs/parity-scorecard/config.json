@@ -2564,6 +2564,46 @@
    "reason_class": "needs-fix",
    "reason": "With only G (then only B) raised from the 32 default on both clients, the reference lines show a light green (then light blue) tint. The Kuluu lines show no visible tint (core pixels about 227,227,229, reference about 251,255,254). Saturated primaries recolour on both. Cause unmeasured: it may be a brightness or blend difference in how Kuluu applies mid-level colours. Re-trial with a pixel measurement after the defaults fix, then classify. Decided needs-fix (survey-67d9 coordinator): the reference renders level 32 near full white while Kuluu renders it about 10% darker, so the level-to-colour scale differs; this is a missing behaviour, not a remaster choice.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Special actions started on/by NPCs' (row 42) ON hides an NPC-versus-NPC 'readies' line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Two unpartied observers, a synthetic Soldier and Funguar fighting. Reference with row 42 ON (menu closed) hides 'The Synth_Funguar readies Frogkick/Spore.' (mode 110); melee, miss and effect lines stay. Kuluu with rows 42-45 ON still shows every line, because chat_filter.rs has no NPC rows. Control rows 36-39 ON hid none.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Special action effects on/by NPCs' (row 43) ON hides an NPC-versus-NPC effect line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "undecided",
+   "reason": "Not proven in the reference: no mode 112 'is paralyzed' line was produced while only row 43 was ON (Soldier paralysed, 'No effect' mode 69 shown), and mode 122 'is paralyzed' stays visible with rows 42-45 ON. Kuluu consumes no NPC row, so it hides nothing. Undecided: the reference hide of mode 112 is unproven, so no difference is observed yet. Re-trial: Spore on an unparalysed target with only row 43 ON, menu closed. If the reference hides it, this row becomes needs-fix under the same Bead.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Attacks by NPCs' (row 44) ON hides NPC-versus-NPC hit, critical and skill-damage lines",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference with row 44 ON hides every mode 40 NPC line (hits, critical, 'uses Frogkick | takes N points'); miss (41), readies (110) and effect lines stay. Kuluu with rows 42-45 ON shows all of them. Mode 40 is shared with others row 38, so Kuluu needs the actor and target relation, not the mode.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Missed attacks by NPCs' (row 45) ON hides NPC-versus-NPC miss lines",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference with row 45 ON hides mode 41 miss lines between the unrelated non-PC entities; hits, readies and effects stay. Kuluu with rows 42-45 ON still shows every miss line.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,84 @@
+{
+ "actor": "survey-67d9-p74",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-ij6n",
+ "gap": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+ "runsheet": "docs/chat-filters-npc-rows-battle-source-runsheet-survey-67d9-w32-20261205.md",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "xi-on-anything 4cb22de, baseline profile, game 30261102_0, --reference-root reference/xi-on-anything",
+  "kuluu": "main HEAD 30edde0a, target/debug/kuluu sha256 430100a3e6d8eeb8..., run-client.py --chat-keep-visible, minimal-ui",
+  "server": "local slot 0 (lock server copy), LSB 73e01519, fixture npc-battle-lines-synnpcfight",
+  "observers": "reference Surveyfour (charid 15), Kuluu Surveyfoun (charid 16), both unpartied, West Ronfaure zone 100 at 147,-49.7,116 staged by UPDATE on chars before launch (no !pos)",
+  "scratch": "build/survey-67d9-p74/ (cap/*.png screenshots, chat_*.json reference chat_log dumps); not in Git"
+ },
+ "provenance": "Both combatants, Synth_Soldier (allegiance PLAYER, PC look) and Synth_Funguar (allegiance MOB), are synthetic provider entities (not LSB-produced behaviour). Lines come from `!synnpcfight hold`, `fight`, `skill 308`, `skill 309`, `off`.",
+ "method_notes": [
+  "The reference applies Chat Filters rows to new lines only after the Config menu is closed (Esc out of every level). Passes taken with the menu still open showed every line and are void (rows-on and on-309 captures).",
+  "Reference chat is read through the control chat_log command (filtered log, with mode). Kuluu has no chat query (kuluu-next-j48h), so Kuluu is read from screenshots.",
+  "Frogkick (308) and Spore (309) also hit the two observers as 0-damage lines (modes 40 and 28); those are others/you rows, not NPC rows, and stayed visible."
+ ],
+ "relation_rule": "confirmed in the reference: lines whose actor and target are both unrelated non-PC entities are filed under rows 42-45. Rows 36-39 ON with rows 42-45 OFF hid none of them (control).",
+ "rows": [
+  {
+   "row": 42,
+   "label": "Special actions started on/by NPCs",
+   "stimulus": "skill 308 and 309 (Funguar readies Frogkick/Spore), autonomous Numbshroom/Dark Spore",
+   "line": "The Synth_Funguar readies Frogkick.",
+   "reference_mode": 110,
+   "off": "shown in both",
+   "on_alone_reference": "readies line hidden; melee (40), miss (41), effect (69, 122) lines stayed",
+   "on_all_four_reference": "hidden",
+   "on_kuluu": "shown (all four rows ON: nothing hidden)",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "screenshots": ["build/survey-67d9-p74/cap/off-309_kuluu.png", "build/survey-67d9-p74/cap/on2-309_ref.png", "build/survey-67d9-p74/cap/on2-309_kuluu.png", "build/survey-67d9-p74/cap/s42a_ref.png"],
+   "reference_dump": "build/survey-67d9-p74/chat_s42.json"
+  },
+  {
+   "row": 43,
+   "label": "Special action effects on/by NPCs",
+   "stimulus": "skill 309 Spore on the Soldier",
+   "line": "The Synth_Funguar uses Spore. | The Synth_Soldier is paralyzed. (mode 112, seen with rows OFF and with row 45 alone)",
+   "on_alone_reference": "no mode 112 line was produced in three row-43-only passes (Soldier stayed paralysed: 'No effect', mode 69, shown); modes 110, 69 and 122 stayed visible",
+   "on_all_four_reference": "no mode 112 line was produced; mode 122 'The Synth_Soldier is paralyzed.' stayed visible",
+   "on_kuluu": "shown",
+   "verdict": "unobserved",
+   "note": "The row's own line class (mode 112) was not generated while the row was ON, so the hide is not proven. Mode 122 is not hidden by rows 42-45. Kuluu consumes no NPC row, so it hides nothing either way.",
+   "reference_dump": "build/survey-67d9-p74/chat_s43.json, chat_s43b.json, chat_s43c.json"
+  },
+  {
+   "row": 44,
+   "label": "Attacks by NPCs",
+   "stimulus": "melee hits, critical hit, Frogkick damage",
+   "line": "The Synth_Soldier hits the Synth_Funguar for N points of damage.",
+   "reference_mode": 40,
+   "off": "shown in both",
+   "on_alone_reference": "all mode 40 lines hidden (hits, crit, 'uses Frogkick | takes N points'); mode 41 misses, 110 readies, 69 and 122 stayed",
+   "on_all_four_reference": "hidden",
+   "on_kuluu": "shown",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_dump": "build/survey-67d9-p74/chat_s44.json",
+   "screenshots": ["build/survey-67d9-p74/cap/on2-309_ref.png", "build/survey-67d9-p74/cap/on2-309_kuluu.png"]
+  },
+  {
+   "row": 45,
+   "label": "Missed attacks by NPCs",
+   "stimulus": "melee miss, Spore no effect",
+   "line": "The Synth_Soldier misses the Synth_Funguar.",
+   "reference_mode": 41,
+   "off": "shown in both",
+   "on_alone_reference": "mode 41 misses hidden; 40, 110, 112, 122 stayed; the 'No effect' (mode 69) line was not seen in this pass",
+   "on_all_four_reference": "hidden",
+   "on_kuluu": "shown",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_dump": "build/survey-67d9-p74/chat_s45.json"
+  }
+ ],
+ "control": "rows 36-39 ON, rows 42-45 OFF, menu closed: reference kept every NPC line (modes 40, 41, 110, 69, 122). Kuluu kept them too. build/survey-67d9-p74/chat_ctl1.json, cap/ctl-after_ref.png",
+ "unobserved_classes": "mode 52 'starts casting' (Garrison WAR has no MP); modes 64, 65, 91, 92, 111, 191 of row 43; evade/damage-taken classes (no row 42-45 label exists for them in this build)",
+ "restore": "rows 42-45 OFF and rows 36-41 OFF on both observers (final Chat Filters pages captured, cap/ref-restore_ref.png and cap/kl7_kuluu.png); both clients /shutdown and exited; local server released (database reset by lock release); no SQL restore needed beyond the UPDATE on chars staging; nothing deleted",
+ "kuluu_defect": "kuluu-render/src/chat_filter.rs has no rows 42-45, so Kuluu hides nothing. See the needs-fix Bead for the contract."
+}
