@@ -1,0 +1,14 @@
+{
+ "name": "log-window-mode-menu",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796459490,
+ "ref": {
+  "menu": "logwindo"
+ },
+ "ref_missing": []
+}
