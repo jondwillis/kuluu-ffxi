@@ -12,6 +12,7 @@ Code bytes at three recorded addresses must match before install; a different
 build fails closed. Kuluu code must not use these addresses.
 
   reference_fishing_arrow_clock.py --port P fight --out evidence.json [--plan n,c200,w500]
+      [--enter-after-zero-ms 1000 | --enter-after-hook-ms 3000]
   reference_fishing_arrow_clock.py --port P install --plan n,c200 | read --out raw.json | remove
   reference_fishing_arrow_clock.py summarize raw.json
 
@@ -19,6 +20,7 @@ build fails closed. Kuluu code must not use these addresses.
 ends (c2s 0x110 mode 3 or 4) or a timeout, removes the listener, and writes the
 evidence JSON. Plan entries apply to arrows in order and repeat: `n` sends no
 press, `cMS` the correct key and `wMS` the wrong key MS ms after the onset frame.
+Without an --enter-after option the tool never presses Enter and a fight ends at the server timeout (status 62).
 Time resolution is one frame (33 ms at 30 FPS).
 """
 import argparse
@@ -72,7 +74,8 @@ for i, s in ipairs({ @SIGS@ }) do
   if sig[i][1] ~= s[2] or sig[i][2] ~= s[3] then return { installed = false, sig = sig } end
 end
 T = { ring = {}, n = 0, frame = 0, max = 20000, arrow = 0, plan = @PLAN@, hold = @HOLD@,
-      keys = { [0] = inp.code('@KEY0@'), [1] = inp.code('@KEY1@') } }
+      keys = { [0] = inp.code('@KEY0@'), [1] = inp.code('@KEY1@') },
+      ez = @ENTERZERO@, eh = @ENTERHOOK@, enter_done = false }
 _G['@TAP@'] = T
 local function stamp() return string.format('%.6f', clk()) end
 local function push(r)
@@ -100,6 +103,7 @@ local function packet(dir, e)
   if not ((dir == 'in' and e.id == 0x115) or (dir == 'out' and e.id == 0x110)) then return end
   local d, h = e.data or '', {}
   for i = 1, math.min(#d, 32) do h[#h + 1] = string.format('%02x', d:byte(i)) end
+  if dir == 'in' and e.id == 0x115 then T.hook_t = clk() end
   push({ k = 'pkt', t = stamp(), dir = dir, id = e.id, hex = table.concat(h) })
 end
 local function release(t)
@@ -125,6 +129,21 @@ xi.events.on('frame', function()
   end
   if s.ph ~= L.ph or s.st ~= L.st or s.dir ~= L.dir or s.gold ~= L.gold or (s.ph == 2 and s.win ~= L.win) then
     push({ k = 's', t = t, a = T.arrow, ph = s.ph, win = s.win, dir = s.dir, st = s.st, mx = s.mx, gold = s.gold, tk = string.format('%.3f', s.tk) })
+  end
+  if T.edown and now - T.edown >= 0.1 then
+    inp.inject(0x1C, false)
+    push({ k = 'enter_up', t = t })
+    T.edown = nil
+  end
+  if not T.enter_done then
+    if T.ez >= 0 and s.mx > 0 and s.st == 0 and not T.zero_t then T.zero_t = now end
+    local by_zero = T.ez >= 0 and T.zero_t and now - T.zero_t >= T.ez
+    local by_hook = T.eh >= 0 and T.hook_t and now - T.hook_t >= T.eh
+    if by_zero or by_hook then
+      inp.inject(0x1C, true)
+      T.edown, T.enter_done = now, true
+      push({ k = 'enter_down', t = t, why = by_zero and 'zero' or 'hook' })
+    end
   end
   if T.down then
     if now - T.down.t0 >= T.hold then release(t) end
@@ -201,7 +220,15 @@ def lua_plan(plan):
     return "{" + ",".join(f"{{'{k}',{ms / 1000:.3f}}}" for k, ms in plan) + "}"
 
 
-def build_install(pin, plan, hold_ms=150, keys=("numpad6", "numpad4")):
+def enter_lua(ms):
+    return "-1" if ms is None else f"{ms / 1000:.3f}"
+
+
+def build_install(pin, plan, hold_ms=150, keys=("numpad6", "numpad4"), enter_zero_ms=None, enter_hook_ms=None):
+    """Enter (DIK 0x1C) once per install: `enter_zero_ms` after stamina reaches 0, or `enter_hook_ms` after s2c 0x115."""
+    for ms in (enter_zero_ms, enter_hook_ms):
+        if ms is not None and not 0 <= ms <= 60000:
+            raise ArrowClockError(f"enter delay {ms} ms out of range 0-60000")
     for k in keys:
         if k not in ALLOWED_KEYS:
             raise ArrowClockError(f"key {k!r} not allowed; use one of {sorted(ALLOWED_KEYS)}")
@@ -213,6 +240,8 @@ def build_install(pin, plan, hold_ms=150, keys=("numpad6", "numpad4")):
         "@SIGS@": sigs,
         "@PLAN@": lua_plan(plan),
         "@HOLD@": f"{hold_ms / 1000:.3f}",
+        "@ENTERZERO@": enter_lua(enter_zero_ms),
+        "@ENTERHOOK@": enter_lua(enter_hook_ms),
         "@KEY0@": keys[0],
         "@KEY1@": keys[1],
         "@PHASE@": str(pin["phase"]),
@@ -328,8 +357,8 @@ def read_raw(ctl, since=0, packets_only=False):
     return res
 
 
-def install(ctl, pin, plan, hold_ms, keys):
-    res = ctl.lua(build_install(pin, plan, hold_ms, keys))
+def install(ctl, pin, plan, hold_ms, keys, enter=(None, None)):
+    res = ctl.lua(build_install(pin, plan, hold_ms, keys, *enter))
     if isinstance(res, str):
         res = json.loads(res)
     check_signature(pin, res.get("sig"))
@@ -339,9 +368,9 @@ def install(ctl, pin, plan, hold_ms, keys):
 
 
 def run_fight(ctl, pin, plan, hold_ms, keys, attempts=6, hook_wait=45.0, fight_wait=45.0, after=2.0,
-              poll=0.5, sleep=time.sleep, now=time.monotonic):
+              poll=0.5, sleep=time.sleep, now=time.monotonic, enter=(None, None)):
     """Install, cast until 0x115, record until 0x110 mode 3/4 plus `after` seconds, then remove."""
-    install(ctl, pin, plan, hold_ms, keys)
+    install(ctl, pin, plan, hold_ms, keys, enter)
     try:
         hooked_at = None
         for _ in range(attempts):
@@ -431,6 +460,8 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--plan", default="n,c150,w300,n,c600,w900,c1200,n,w150,c450")
         p.add_argument("--hold-ms", type=int, default=150)
+        p.add_argument("--enter-after-zero-ms", type=int, help="press Enter this long after stamina reaches 0 (catch attempt)")
+        p.add_argument("--enter-after-hook-ms", type=int, help="press Enter this long after s2c 0x115 (early Enter ends the fight as a line break, 60)")
         p.add_argument("--dir-keys", default="numpad6,numpad4", help="key for direction 0, then direction 1")
         if name == "fight":
             p.add_argument("--out", required=True)
@@ -457,10 +488,11 @@ def main(argv=None):
             keys = tuple(args.dir_keys.split(","))
             if len(keys) != 2:
                 raise ArrowClockError("--dir-keys takes two keys")
+            enter = (args.enter_after_zero_ms, args.enter_after_hook_ms)
             if args.cmd == "install":
-                print(json.dumps(install(ctl, pin, plan, args.hold_ms, keys)))
+                print(json.dumps(install(ctl, pin, plan, args.hold_ms, keys, enter)))
                 return 0
-            raw = run_fight(ctl, pin, plan, args.hold_ms, keys, attempts=args.attempts)
+            raw = run_fight(ctl, pin, plan, args.hold_ms, keys, attempts=args.attempts, enter=enter)
             doc = evidence(raw, pin, commit, args.game_build, plan, args.hold_ms, keys, args.scenario)
             Path(args.out).write_text(json.dumps(doc, indent=1) + "\n")
             print(json.dumps({"out": args.out, "counts": doc["counts"]}))

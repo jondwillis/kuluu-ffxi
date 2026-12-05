@@ -55,7 +55,8 @@ Do not paired-run the rows below before the implementation lands. Check `git log
 - Cast on Kuluu with the agent command `{"cmd":"fish"}`. Typed `/fish` through key-drive produced no cast. Cast on the reference with `python3 scripts/slash_line.py reference --port <P> '/fish'`.
 - Kuluu arrows: `python3 scripts/kuluu_fish_bot.py --agent <sock> --key-drive <K> --left left --right right`. The default numpad4/numpad6 do nothing under Standard. The bot reads `fishing_progress` and `self_server_status`, taps one key per arrow, taps Enter at fish_hp 0, and stops at the result status. Its output is `{"result": N, "keys": M}`.
 - Never tap numpad4 or numpad6 outside a fight. Each stray tap turns the character about 130 heading bytes and breaks the water gate for the next `/fish`. The key-drive port takes one TCP connection at a time: open and close per tap, so a held connection blocks the cast.
-- Reference arrows: `python3 scripts/reference_fishing_arrow_clock.py --port <P> install --plan c150` (correct key 150 ms after onset, Enter about 1 s after stamina 0), `read --out raw.json`, `remove`. Use `fight --out evidence.json --plan c150` for a single cast. It retries `/fish` until 0x115 arrives.
+- Reference arrows: `python3 scripts/reference_fishing_arrow_clock.py --port <P> install --plan c150 --enter-after-zero-ms 1000`, then `read --out raw.json`, `remove`. Use `fight --out evidence.json --plan c150 --enter-after-zero-ms 1000` for a single cast. It retries `/fish` until 0x115 arrives.
+- Enter on the reference: the tool never presses Enter unless asked (before survey-131d-n45 the sheet said it did; it did not). Without Enter every fight ends at the 30 s timeout as 62. `--enter-after-zero-ms 1000` injects Enter (DIK 0x1C, 100 ms hold) once, 1.0 s after stamina reads 0: the catch attempt, which yields 58, 59 or 61. `--enter-after-hook-ms 3000` injects Enter 3.0 s after s2c 0x115 (w36 used 2.4-4.4 s after status 57): that is an early Enter and always ends as 60 line break. Never use the hook form for Leg A or B.
 - Esc during the fight is the give-up control. It is already matched; use it only to reset a stuck fight.
 
 ## Measurement (both clients)
@@ -67,12 +68,19 @@ Do not paired-run the rows below before the implementation lands. Check `git log
 
 ## Leg A: natural rod break (59), reference first
 
-The reference never reached 59 naturally: every monster hook ended as 62 "too large to catch with this rod", every fish as 58. Rod break needs a fish above the rod rank with stamina 4 or less (p21).
-1. Read only: `python3 scripts/synthetic_provider.py local N sql "SHOW CREATE TABLE fishing_catch"`, then `fishing_rod`, `fishing_fish`, `fishing_area`, and `SELECT * FROM fishing_rod WHERE rodid=17391` (use only names `SHOW TABLES LIKE 'fishing_%'` prints).
-2. Candidate routes, each unverified: lower the Willow rod's rank or size limit in `fishing_rod`; raise a large fish's rarity in `fishing_catch` for area 1 so it hooks often. Try one change at a time with a map restart, then 20 casts on the reference with the arrow plan.
-3. Success is one reference result 59 with the `Your rod breaks.` line and the rod leaving the slot. Then repeat the same fixture on Kuluu with the bot. Compare the two release delays.
-4. If 20 casts per variant give no 59, record Leg A as not producible on the local image and stop. Do not score from forced 59 as if natural. The forced reference 59 (4.9-5.3 s) is a comparison value only.
-5. A reference rod break removes the rod. Re-equip with `!additem 17391` between casts.
+Why w36 and p21 got no reference 59 or 61 in about 60 casts (survey-131d-n45, from the evidence files; the server fishing C++ is not in `vendor/server`, only `src/map/utils/fishingutils.h`, so the roll itself is unread):
+- w36 injected Enter 2.4-4.4 s after status 57. An Enter during the fight is the line-break control, so those casts ended as 60 (n=26) and never reached the catch attempt. 59 and 61 are decided only at the catch attempt (stamina 0 then Enter), so the w36 method could not produce them.
+- p21 did Enter 1.0 s after stamina 0, so it reached the attempt. Reference monster hooks ended as 62 "too large to catch with this rod" and Kuluu got one 59 on the same fixture. The header shows the server keeps a `rbreak` chance and a `lose` chance per hook (`fishresponse_t`) and a `breakable` rod flag with `brokenRodId`. Working hypothesis: at the attempt the server rolls rbreak first and otherwise reports 62 "too large", so 59 is a chance, not a gate. The p21 note "stamina 4 or less" is the arrow-play condition to reach the attempt, not the break condition.
+- Monster 61 (w16, p21, w18) needs a `fishing_mob` hook and a won fight (stamina 0 then Enter). w36 never reached it for the same reason as 59.
+
+Staging recipe, one change at a time, map restart after each SQL change (the fishing tables load at map start):
+1. Read only first: `SHOW TABLES LIKE 'fishing_%'`, `SHOW CREATE TABLE` on `fishing_rod`, `fishing_catch`, `fishing_fish`, `fishing_mob`, `fishing_area`, `fishing_group`, `fishing_bait`, and `SELECT * FROM fishing_rod WHERE rodid=17391`. Record the column names; the names below are the header's field names and may differ in SQL.
+2. Rod: for rod 17391 set `breakable=1`, `brokenRodId` to a valid item (the Broken Willow Rod), and lower `maxRank` and `minRank` to 0. This makes any hooked fish exceed the rod and raises the rbreak chance. Verify with a Kuluu cast first: Kuluu already produced 59 on the p21 fixture, so Kuluu is the control that the fixture can break a rod.
+3. Fish pool: use the p21 fixture (`UPDATE fishing_mob SET rarity=60000 WHERE mobid=16785409`, zone 2 Snipper row, areaid 0, Central Landing bank (-184.10, -0.837, 109.79) rot 16) for 59. Prefer a row whose difficulty is far above the rod (largest `fishing_fish.difficulty` in the area) so rbreak is high. For 61, use the w16 fixture in West Ronfaure (rarity 60000 on mob 17186819, areaid=1, bank `!pos -367.755 -9.64 -448.463 100`), which gave reference natural 61 twice. Both areas must be re-checked with `/fish` accepted on both clients (the reference refused one spot in p21).
+4. Character: skill 48 value 200 or higher (`!setskill`-style GM line used in p21), Willow rod 17391, Little Worm 17396 x60, level 99. Keep the same bait on both clients; bait power changes the hook.
+5. Run: `fight --plan c150 --enter-after-zero-ms 1000` on the reference, `kuluu_fish_bot.py` on Kuluu (Enter at fish_hp 0). Take at least 20 attempts per client per fixture, same server slot, same fixture, same session. Count 58, 59, 61, 62 per client.
+6. If Kuluu gives 59 and the reference gives none in 20 attempts under the same rbreak setting, the difference is real: record the counts and the server rows as evidence, and open the question of how the reference client reports the attempt (the packet 0x037 status byte, not a chat line). If both give 59 at similar rates, sample for the delay.
+7. A broken rod leaves the slot on both clients: `!additem 17391` between casts. Kill monster spawns after each 61 (see Leg B step 4).
 
 ## Leg B: monster (61), natural, both clients, race loop
 
@@ -105,7 +113,7 @@ Reference side works. Kuluu side stays different until f6s0.29.20 lands, so run 
 
 ## Unproducible branches
 
-- fsh7-9: minigame nudge routines that play during the arrow phase, not results. Neither client drives them (docs/fishing-rod-observations.json), and no server input selects them. They have no release delay. Record "no release-delay observation possible"; propose the gap's fsh7-9 clause be rescoped as nudge-motion observation. Not producible by SQL or Lua here.
+- fsh7-9: nudge motions that play during the arrow phase, not results, so they have no release delay (docs/fishing-rod-observations.json). Neither client drives them and no server input selects them. The gaps carry a proposed rescoping to nudge-motion observation; do not drop the clause without that evidence.
 - Natural rod break on the reference: unproduced until Leg A finds a table route. LSB fishing is C++ over database pools, so a Lua overlay cannot choose a catch.
 - Forced results on the Kuluu side before f6s0.29.20 lands: Kuluu never releases. Score nothing from them.
 - Race and rod grid beyond Hume M for rod break and monster: only as far as Leg A and B produce them. A second rod (Bamboo 17389) was never run.

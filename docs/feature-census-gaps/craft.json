@@ -743,7 +743,8 @@
     "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json",
     "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json",
     "docs/craft-fishing-residuals-survey-67d9-p21-20261205.json"
-   ]
+   ],
+   "observation": "survey-131d-n45 2026-12-05 proposal: fsh7-9 are arrow-phase nudge motions with no result status or release, so the release-delay clause should be rescoped to nudge-motion observation. Clause kept until a paired nudge observation or a server-side check shows otherwise. Reference natural 59 and 61 were missed in w36 because Enter went in 2.4-4.4 s after hook (line break 60); use scripts/reference_fishing_arrow_clock.py --enter-after-zero-ms 1000. Recipe in docs/fishing-release-delay-runsheet-survey-131d-r23-20261205.md Leg A."
   },
   {
    "family": "craft",
@@ -960,7 +961,8 @@
     "provider": "lock-server"
    },
    "blocker_note": "Selbina has no fishing_mob or mob_spawn_points rows; a monster route needs those inserts and a map restart (fixture kuluu-next-de0d), then result forcing in f6s0.29.19.",
-   "evidence": "docs/fishing-paired-observations-survey-131d-w36-20261205.json"
+   "evidence": "docs/fishing-paired-observations-survey-131d-w36-20261205.json",
+   "observation": "survey-131d-n45 2026-12-05 proposal: fsh7-9 are arrow-phase nudge motions with no result status or release, so the release-delay clause should be rescoped to nudge-motion observation. Clause kept until a paired nudge observation or a server-side check shows otherwise. Reference natural 59 and 61 were missed in w36 because Enter went in 2.4-4.4 s after hook (line break 60); use scripts/reference_fishing_arrow_clock.py --enter-after-zero-ms 1000. Recipe in docs/fishing-release-delay-runsheet-survey-131d-r23-20261205.md Leg A."
   },
   {
    "family": "craft",

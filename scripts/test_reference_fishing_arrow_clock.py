@@ -43,6 +43,16 @@ class ArrowClock(unittest.TestCase):
         for word in ("write_", "ffi.", "os.", "io."):
             self.assertNotIn(word, code)
 
+    def test_enter_options(self):
+        off = ac.build_install(PIN, ac.parse_plan("c200"))
+        self.assertIn("ez = -1, eh = -1", off)
+        on = ac.build_install(PIN, ac.parse_plan("c200"), enter_zero_ms=1000, enter_hook_ms=3000)
+        self.assertIn("ez = 1.000, eh = 3.000", on)
+        self.assertIn("inp.inject(0x1C, true)", on)
+        self.assertNotIn("@", on)
+        with self.assertRaises(ac.ArrowClockError):
+            ac.build_install(PIN, [("c", 1)], enter_zero_ms=-5)
+
     def test_guard_and_key_checks(self):
         with self.assertRaises(ac.ArrowClockError):
             ac.guard("xi.memory.write_uint32(1, 2)")
