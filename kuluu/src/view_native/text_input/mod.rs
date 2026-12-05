@@ -2509,6 +2509,17 @@ fn handle_passive_cursor_key(
 
     let icons = &scene_state.snapshot.status_icons;
 
+    // In the full log the numpad plus key advances the channel tab, and the
+    // reference also puts the line cursor back at the newest line.
+    if state.focus == PassiveCursorFocus::Chat
+        && state.chat_expanded
+        && matches!(key, Key::Character(c) if c.as_str() == "+")
+    {
+        state.full_log_tab = kuluu_render::hud::log_view::next_full_log_tab(state.full_log_tab);
+        *scroll_rows = 0;
+        return None;
+    }
+
     if bindings.matches_logical(Action::SelectActiveWindow, key) {
         if state.focus == PassiveCursorFocus::Chat
             && kuluu_render::hud::chat_panel::advance_split_focus(
@@ -2572,7 +2583,10 @@ fn handle_passive_cursor_key(
             // Confirm expands the log to full-screen; cancel contracts it,
             // then a second cancel releases focus (retail's log window).
             if bindings.matches_logical(Action::NavConfirm, key) {
-                state.chat_expanded = true;
+                if !state.chat_expanded {
+                    state.chat_expanded = true;
+                    state.full_log_tab = 0;
+                }
                 return None;
             }
             if bindings.matches_logical(Action::NavCancel, key) {
@@ -2718,6 +2732,55 @@ mod chat_window_tests {
             &scene,
         );
         assert_eq!(rows, 0);
+    }
+
+    fn press(state: &mut PassiveCursorState, key: Key) -> Option<InputMode> {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut active = ActiveChatTab(ChatKind::Social);
+        let mut rows = 3;
+        handle_passive_cursor_key(
+            &key,
+            &bindings,
+            state,
+            &mut rows,
+            &mut active,
+            ChatLayout::Unified,
+            &Default::default(),
+            false,
+            &SceneState::default(),
+        )
+    }
+
+    #[test]
+    fn confirm_opens_the_full_log_once_and_cancel_steps_back() {
+        let mut state = PassiveCursorState::fresh_chat();
+        assert!(press(&mut state, Key::Enter).is_none());
+        assert!(state.chat_expanded);
+        state.full_log_tab = 4;
+        assert!(press(&mut state, Key::Enter).is_none());
+        assert_eq!(state.full_log_tab, 4);
+        assert!(press(&mut state, Key::Escape).is_none());
+        assert!(!state.chat_expanded);
+        assert!(matches!(
+            press(&mut state, Key::Escape),
+            Some(InputMode::World)
+        ));
+    }
+
+    #[test]
+    fn numpad_plus_steps_the_full_log_tab_only_in_the_full_log() {
+        let mut state = PassiveCursorState::fresh_chat();
+        press(&mut state, Key::Character("+".into()));
+        assert_eq!(state.full_log_tab, 0);
+        press(&mut state, Key::Enter);
+        for expected in [1, 2, 3] {
+            press(&mut state, Key::Character("+".into()));
+            assert_eq!(state.full_log_tab, expected);
+        }
+        for _ in 0..7 {
+            press(&mut state, Key::Character("+".into()));
+        }
+        assert_eq!(state.full_log_tab, 0);
     }
 }
 

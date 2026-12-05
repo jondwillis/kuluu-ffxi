@@ -25,10 +25,10 @@ pub const CHAT_LOG_Z: i32 = super::style::WINDOW_Z - 2;
 pub const VISIBLE_ROWS: usize = 12;
 
 /// Rows shown when the focused log is expanded to the full-screen window
-/// (retail: confirm on the focused Log Window). Also the number of rows
+/// (reference: 40 single-line rows at 1280x720). Also the number of rows
 /// pre-spawned per panel, since the extra rows above the compact viewport are
 /// simply clipped until an expand reveals them.
-pub const EXPANDED_ROWS: usize = 24;
+pub const EXPANDED_ROWS: usize = 40;
 
 /// Rows the compact log holds before older lines scroll away: the default
 /// Maximum lines displayed. The reference baseline shows 10 rows at a 16 px
@@ -37,7 +37,9 @@ pub const COMPACT_ROWS: usize = 10;
 
 /// Full compact chat log height: [`COMPACT_ROWS`] rows plus the frame chrome.
 pub const PANEL_MAX_HEIGHT_PX: f32 = panel_max_height_px(COMPACT_ROWS as u16);
-pub const PANEL_EXPANDED_HEIGHT_PX: f32 = 440.0;
+/// Full-screen log height: [`EXPANDED_ROWS`] rows, the frame chrome and the tab strip.
+pub const PANEL_EXPANDED_HEIGHT_PX: f32 =
+    panel_max_height_px(EXPANDED_ROWS as u16) + super::log_view::FULL_LOG_STRIP_PX;
 
 /// Reference idle hide at the default Resize Time: the oldest shown row goes
 /// this long after the last line, then again at each further interval, until
@@ -2036,7 +2038,7 @@ mod tests {
                     commands
                         .spawn(Node {
                             width: Val::Px(320.0),
-                            height: Val::Px(600.0),
+                            height: Val::Px(800.0),
                             flex_direction: FlexDirection::Column,
                             justify_content: JustifyContent::FlexEnd,
                             ..default()
@@ -2126,7 +2128,7 @@ mod tests {
             resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0),
             ..default()
         };
-        window.set_cursor_position(Some(Vec2::new(100.0, 560.0)));
+        window.set_cursor_position(Some(Vec2::new(100.0, 700.0)));
         app.world_mut().spawn((window, PrimaryWindow));
         for _ in 0..4 {
             app.update();
@@ -2453,7 +2455,7 @@ mod tests {
         use bevy::ecs::system::RunSystemOnce;
         let mut app = chat_layout_app();
         app.world_mut().spawn(ChatArea {
-            panel_height: 600.0,
+            panel_height: 800.0,
             horizontal: false,
         });
         settle_chat(&mut app);
@@ -2500,7 +2502,7 @@ mod tests {
                 commands
                     .spawn(Node {
                         width: Val::Px(320.0),
-                        height: Val::Px(600.0),
+                        height: Val::Px(800.0),
                         flex_direction: FlexDirection::Column,
                         justify_content: JustifyContent::FlexEnd,
                         ..default()
@@ -2579,7 +2581,7 @@ mod tests {
         app.world_mut()
             .get_mut::<ChatArea>(area)
             .unwrap()
-            .panel_height = 600.0;
+            .panel_height = 800.0;
         *app.world_mut().resource_mut::<InputMode>() =
             InputMode::PassiveCursor(crate::input_mode::PassiveCursorState {
                 chat_expanded: true,
