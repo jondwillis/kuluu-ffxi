@@ -2840,6 +2840,17 @@ class FellowMarkerFixtures(unittest.TestCase):
         self.assertEqual(self.packet('sparkle-0x00e-2423-sub1')[0x2A], 1)
         self.assertEqual(self.packet('sparkle-0x00e-despawn')[10], 0x20)
 
+    def test_sparkle_wpos_modes_set_the_spawn_byte_on_the_marker(self):
+        # s2c 0x05B: id at 0x10, index at 0x14, Mode at 0x16 (survey-67d9-w26).
+        marker = self.packet('marker-gate-0x00e-std-2423-s0')
+        for fixture_id, mode in (('sparkle-0x05b-2423-mode3', 3), ('sparkle-0x05b-2423-mode6', 6)):
+            packet = self.packet(fixture_id)
+            self.assertEqual(len(packet), 28, fixture_id)
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x05B, fixture_id)
+            self.assertEqual(packet[0x10:0x14], marker[4:8], fixture_id)
+            self.assertEqual(packet[0x14:0x16], marker[8:10], fixture_id)
+            self.assertEqual(packet[0x16], mode, fixture_id)
+
     def test_fellow_spawn_is_an_equipped_long_name_dynamic_entity(self):
         packet = self.packet('fellow-0x00e-spawn-zone102')
         actor = int.from_bytes(packet[4:8], 'little')
