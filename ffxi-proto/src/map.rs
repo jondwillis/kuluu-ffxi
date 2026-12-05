@@ -655,6 +655,10 @@ pub mod s2c {
     pub const CURRENCIES_1: u16 = 0x113;
     pub const CURRENCIES_2: u16 = 0x118;
 
+    // GP_SERV_COMMAND_ROE_ACTIVELOG, vendor/server/src/map/packets/s2c/
+    // 0x111_roe_activelog.h. The whole Records of Eminence log.
+    pub const ROE_ACTIVELOG: u16 = 0x111;
+
     // GP_SERV_COMMAND_FISH, vendor/server/src/map/enums/packet_s2c.h. Sent to start
     // the fishing mini-game with the hooked fish's stats.
     pub const FISH: u16 = 0x115;

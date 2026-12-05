@@ -3089,6 +3089,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TradeLeft => (),
         AgentEvent::TradeSlot { .. } => (),
         AgentEvent::CurrenciesUpdated { .. } => (),
+        AgentEvent::RoeActiveLogReceived { .. } => (),
         AgentEvent::ConquestUpdated { .. } => (),
         AgentEvent::SynthesisResultReceived { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
@@ -6198,4 +6199,32 @@ mod automaton_tests {
         });
         assert_eq!(state.self_automaton, None);
     }
+}
+
+#[test]
+fn roe_active_log_replaces_the_log_and_clears_on_disconnect() {
+    let mut state = SessionState::default();
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).roe_active_log,
+        None
+    );
+    let mut slots = vec![kuluu_snapshot::RoeLogSlot::default(); 64];
+    slots[62] = kuluu_snapshot::RoeLogSlot { id: 3106, count: 0 };
+    let log = kuluu_snapshot::RoeActiveLog { slots };
+    let event = AgentEvent::RoeActiveLogReceived { log: log.clone() };
+    assert!(state.apply_event(&event));
+    assert!(!state.apply_event(&event), "repeat is unchanged");
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).roe_active_log,
+        Some(log)
+    );
+    let empty = kuluu_snapshot::RoeActiveLog {
+        slots: vec![kuluu_snapshot::RoeLogSlot::default(); 64],
+    };
+    assert!(state.apply_event(&AgentEvent::RoeActiveLogReceived { log: empty.clone() }));
+    assert_eq!(state.roe_active_log, Some(empty));
+    state.apply_event(&AgentEvent::Disconnected {
+        reason: String::new(),
+    });
+    assert_eq!(state.roe_active_log, None);
 }

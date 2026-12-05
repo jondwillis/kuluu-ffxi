@@ -665,6 +665,10 @@ pub struct SessionState {
     /// The last crystal synthesis result of this session.
     #[serde(default)]
     pub synthesis_result: Option<kuluu_snapshot::SynthesisResult>,
+
+    /// The Records of Eminence log from the last s2c 0x111 of this session.
+    #[serde(default)]
+    pub roe_active_log: Option<kuluu_snapshot::RoeActiveLog>,
     #[serde(default)]
     pub synthesis_receipt: u64,
 
@@ -2534,6 +2538,11 @@ impl SessionState {
                 });
                 true
             }
+            AgentEvent::RoeActiveLogReceived { log } => {
+                let changed = self.roe_active_log.as_ref() != Some(log);
+                self.roe_active_log = Some(log.clone());
+                changed
+            }
             AgentEvent::CurrenciesUpdated { page, body } => {
                 let slot = if *page == 2 {
                     &mut self.currencies_2
@@ -2890,7 +2899,9 @@ impl SessionState {
                     || self.cs_mount_armed
                     || self.conquest_world.is_some()
                     || self.conquest_points.is_some()
-                    || self.synthesis_result.is_some();
+                    || self.synthesis_result.is_some()
+                    || self.roe_active_log.is_some();
+                self.roe_active_log = None;
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.synthesis_result = None;
@@ -4221,6 +4232,10 @@ pub enum AgentEvent {
         item_no: u16,
         count: u32,
         inv_index: u8,
+    },
+    /// s2c 0x111: the whole Records of Eminence log, in slot order.
+    RoeActiveLogReceived {
+        log: kuluu_snapshot::RoeActiveLog,
     },
     /// Raw s2c 0x113 (page 1) or 0x118 (page 2) CURRENCIES body.
     CurrenciesUpdated {
