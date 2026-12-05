@@ -141,7 +141,8 @@
    "basis": "The reference sends 0x02B for /translate with arguments and prints the 0x047 reply as the term with source and target language names. Only the no-argument row exists. Packets: c2s 0x02B, s2c 0x047.",
    "reachability": "Any zone; /translate with an auto-translate term and two language names.",
    "scorecard_rows": [
-    "slash-commands: /translate <term>: request (c2s 0x02B) and the dictionary reply line; language arguments rejected"
+    "slash-commands: /translate <term>: request (c2s 0x02B) and the dictionary reply line; language arguments rejected",
+    "slash-commands: /translate <term> with one language word: en or english sends language byte 1 and prints the dictionary line; ja or japanese sends byte 0 and prints the not-found line"
    ],
    "related_rows": [
     "slash-commands: /translate with no argument, outdoors"

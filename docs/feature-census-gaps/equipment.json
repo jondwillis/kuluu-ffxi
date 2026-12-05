@@ -76,7 +76,8 @@
    "basis": "For each listed item the reference prints the per-item refusal line (the reference spells it 'The apperance of your <item> was unable to be locked.'). The existing Style Lock gaps cover enable and the empty-set refusal. Packets: s2c 0x11C.",
    "reachability": "Equip an item that Style Lock refuses, then /lockstyle on.",
    "scorecard_rows": [
-    "equipment: Style Lock refusal: one line per item that cannot be locked (s2c 0x11C)"
+    "equipment: Style Lock refusal: one line per item that cannot be locked (s2c 0x11C)",
+    "equipment: /lockstyle on with a weapon and body armor equipped prints only the enable line and no per-item refusal"
    ],
    "related_rows": [],
    "evidence": "docs/census/packet-handlers.json",

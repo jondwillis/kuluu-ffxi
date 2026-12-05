@@ -1,0 +1,68 @@
+{
+ "title": "Packet handlers paired observations on the shared trial server (fixture group packet-handlers, survey-67d9-p25)",
+ "actor": "survey-67d9-p25",
+ "date": "2026-12-05",
+ "label": "All cases are real LSB sessions on the shared xi-trial server with GM lines on leased characters only. No packet was injected and no lock-server work was run.",
+ "overlap_note": "survey-131d-w25 scored the same group on an ephemeral local server (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json) while this worker ran. Its commit reached this checkout after the first sync, so the batch list used here was stale. Cases Z2 to Z5 repeat or refine its steps S1 to S6 on a second server. Case Z1 corrects its S7 reading of when the reference sends c2s 0x112.",
+ "identity": {
+  "server": "xi-trial (shared LSB containers on the Mac mini), reached from host JonathaMini8044",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1, run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline, control port 54340",
+  "kuluu": "target/debug/kuluu sha256 prefix b7f0114a, not rebuilt, key-drive 54440, fps cap 15, RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x02B,0x01E,0x112,0x10E,0x0DD,0x04E, KULUU_TRACE_IN_IDS=0x047,0x040,0x060,0x109,0x11C,0x113,0x01E",
+  "pair": "jwref1102 Shadecheck (charid 7, reference) and jwnat1102 Shadenative (charid 8, Kuluu), GM level 5",
+  "tools": "scripts/pair_drive.py, scripts/slash_line.py, scripts/reference_packet_tap.py (c2s and s2c), key-drive screenshots for Kuluu chat (no chat_log query yet, kuluu-next-j48h)",
+  "scratch": "build/survey-67d9-p25 (not in git)"
+ },
+ "Z1_zone_in_battlefield_request": {
+  "question": "Does the reference send c2s 0x112 when the full Map opens?",
+  "reference": "No for Map open: the c2s tap stayed empty on Map open in West Ronfaure (Map and Markers rows), and in Horlais Peak the Map row prints 'There is no map for this area.' with no packet. A c2s 0x112 of size 8, hex 1205030000000000, arrives once per zone-in: Horlais Peak (!zone 139 from West Ronfaure, then again from Horlais Peak itself), West Ronfaure, Waughroon Shrine (144) and Bastok Mines (234). Frames 2298, 9026, 11723, 12534, 13341 in the tap.",
+  "server": "xi-trial-map-1 log: 'GP_CLI_COMMAND_BATTLEFIELD_REQ: Not implemented. Kind: 0'. LSB answers nothing, so no visible output follows.",
+  "kuluu": "No 0x112 after any zone-in (map_packet TRACE with KULUU_TRACE_OUT_IDS=0x112 logged only outbound 0x015). Kuluu opens a blank Horlais Peak map window where the reference refuses with 'There is no map for this area.' (see Z1b).",
+  "Z1b_no_map_zone": "Horlais Peak: reference Map row Enter prints 'There is no map for this area.' and the Commands menu stays open. Kuluu opens the Map window with Markers, Wide Scan and Change Map rows and a player dot over an empty field. Not scored: the reference key press count per press could not be separated from the zone-in packet, and the message text is in the client string table. Left for a re-trial in a map-less zone.",
+  "verdict": "different, needs-fix kuluu-next-rvly.36 (packet only; no visible LSB effect)",
+  "order_not_captured": "The tap held only 0x112. Its place among the other zone-in sends is not known."
+ },
+ "Z2_translate_language_arguments": {
+  "reference": [
+   ["/translate cure", "c2s 0x02B size 72, bytes 01 01 00 00 then term 'cure'", "{Cure} has been added to your Auto-Translate dictionary. (mode 121)"],
+   ["/translate cure en", "0x02B, bytes 01 01 00 00", "{Cure} has been added ... (mode 121)"],
+   ["/translate cure english", "0x02B, bytes 01 01 00 00", "{Cure} has been added ... (mode 121)"],
+   ["/translate cure ja", "0x02B, bytes 00 01 00 00", "The item cure does not exist. (J)=>(E) (mode 121)"],
+   ["/translate cure japanese", "0x02B, bytes 00 01 00 00", "The item cure does not exist. (J)=>(E) (mode 121)"],
+   ["/translate", "none", ">> /translate then ...A command error occurred. (mode 157)"],
+   ["/translate cure en ja", "none", "command error"],
+   ["/translate cure japanese english", "none", "command error"]
+  ],
+  "kuluu": "No 0x02B in any case. '/translate: not supported yet' for /translate cure and /translate cure ja (screenshots tr2 and tr3).",
+  "verdict": "different, needs-fix kuluu-next-1yjl.78 (commented with the one-language rule)"
+ },
+ "Z3_roe_claim_on_plain_lsb": {
+  "staging": "Accept record 1 First Step Forward through Quests (page 2, Right) > Records of Eminence > Objective List > Tutorial > Basics > Enter, Enter. Then !exec player:setEminenceProgress(1,1,1) makes it 1/1 and claimable. No packet injection.",
+  "reference": "Current row Enter, Enter shows the detail card with 'Receive rewards?' Yes/No. Yes sends c2s 0x10E size 8 hex 0e05c30101000000. Lines in order: mode 127 completion, mode 127 first-time bonus 300 sparks for a total of 300, mode 131 experience, mode 121 special bonus item strip of meat jerky x6, mode 142 'Obtained key item: Memorandoll.'",
+  "kuluu": "Quests row help reads 'This command is not available yet.' and Enter opens nothing; no 0x10E.",
+  "verdict": "different, needs-fix kuluu-next-f6s0.21.1 (existing row covers it; recipe added to the Bead)"
+ },
+ "Z4_lockstyle_on_with_items": {
+  "fixture": "Butterfly axe in main and bronze harness in body on both characters (GM !additem, then /equip on the reference and !exec player:equipItem on Kuluu after !changejob WAR 99).",
+  "reference": "'/lockstyle on' after off prints only 'Style lock mode enabled.' and sends no s2c 0x11C (tap saw only 0x051). A quick second toggle prints 'You must wait longer before repeating that action.'",
+  "kuluu": "'/lockstyle on' prints 'Style lock mode enabled.' (screenshot ls1).",
+  "verdict": "matched for /lockstyle on; the per-item refusal lines (s2c 0x11C) come with /lockstyleset N on a saved set, already scored different (survey-131d-w25 S3, h22 of survey-8409). Not paired here: a saved set needs the Macros > Edit Equip. Set menu on both clients."
+ },
+ "Z5_volunteer": {
+  "reference": "'/volunteer hello trial' sends c2s 0x01E size 20, hex 1e0ad10268656c6c6f20747269616c0000000000, no reply line. '/volunteer hi <me>' sends text 'hi Shadecheck'. '/volunteer' prints the command error and sends nothing.",
+  "kuluu": "'/volunteer: not supported yet', no 0x01E.",
+  "verdict": "different, needs-fix kuluu-next-1yjl.77 (agrees with survey-131d-w25 S1 and S4)"
+ },
+ "not_paired": {
+  "server_closed_shop_0x040": "Scored by survey-131d-w25 S5. Not repeated: it needs synthetic injection on a local server.",
+  "music_volume_fade_0x060": "No LSB producer: the map binary has changeMusic (s2c 0x05F) and no volume binding, and the scripts name none. The census provider label lsb is wrong; it needs !inject on a local server. The reference fade is audio and stays unmeasured.",
+  "two_buyers_one_bazaar_0x109": "Needs a third leased character with an open bazaar and a second buyer client (kuluu-next-tbel.17). Only two characters were leased and capacity allowed one pair."
+ },
+ "fixture_restoration": {
+  "saved": "Complete dump of every table with a charid column for charids 7 and 8 before the first change (build/survey-67d9-p25/before.sql).",
+  "changed": "added items and equip rows, job (char 8 BLM to WAR 99), isstylelocked (char 8), Records of Eminence record 1 and its sparks, experience, key item and jerky for char 7, positions and zone, recast times.",
+  "restored": "UPDATE-only restore of chars, char_exp, char_jobs, char_look, char_points, char_stats, char_style and char_history from the dump; the character equip rows and the added gear were removed through the server (!exec player:unequipItem, !delitem) with each client logged in.",
+  "verified": "A new dump differs from the saved one only in chars.lastupdate (auto-updated) and char_recast times, and one row: char 7 inventory slot 18 still holds strip of meat jerky x4 (the RoE reward). The server reported the delete but left the row, and a DELETE was refused. It is harmless fixture residue.",
+  "sessions": "accounts_sessions empty for charids 7 and 8 after both clients exited through /shutdown and reference_stop.py."
+ }
+}

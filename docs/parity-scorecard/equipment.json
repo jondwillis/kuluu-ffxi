@@ -149,6 +149,14 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints two mode 123 \"The apperance of your <item> was unable to be locked.\" lines for the two-item packet; Kuluu receives 0x11C and prints nothing."
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle on with a weapon and body armor equipped prints only the enable line and no per-item refusal",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json case Z4; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu b7f0114a, survey-67d9-p25 2026-12-05",
+   "identity": "november"
   }
  ]
 }

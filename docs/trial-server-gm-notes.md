@@ -27,6 +27,8 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
 - `!exec player:addTreasure(<item>)` on a solo character awards the item at once (`<name> obtains a ...`) and creates no treasure pool.
   Treasure pool, Cast Lot, and Pass trials need a party of at least two.
 
+- Records of Eminence claim without injection (verified 2026-12-05): accept record 1 in the Objective List (Tutorial > Basics), then `!exec player:setEminenceProgress(1,1,1)`. The record reads 1/1 and the Current row opens `Receive rewards?`. `!delitem` and `delItem` refuse equipped items (`!exec player:unequipItem(slot)` first), and a deleted stack can leave its `char_inventory` row.
+
 ## Server time and weather
 
 - `!addtime` needs `gmlevel` 5. It takes an offset in real seconds and resets any earlier offset.
