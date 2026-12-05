@@ -2087,7 +2087,7 @@
    "state": "scored: survey-67d9-p22 2026-12-05 (docs/chat-filters-two-client-paired-observations-survey-67d9-p22-20261205.json, shared xi-trial, LSB): party state, rows 30-35 ON hide none of readies, uses, paralyzed, no effect, miss, dodge or defeat lines in either client (matched row added). The line each row targets stays unisolated | earlier: partial: survey-67d9-p10 2026-12-05",
    "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
    "scorecard_rows": [
-    "config: Chat Filters: foes rows 30-35 ON in the party state do not hide the foe's readies, status (paralyzed, no effect), miss and defeat lines"
+    "config: Config > Chat Filters: foes rows 30-35 ON in the party state do not hide the foe's readies, status (paralyzed, no effect), miss and defeat lines"
    ],
    "triage": {
     "fixture_group": "two-client-social",
