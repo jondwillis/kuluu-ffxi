@@ -1,0 +1,62 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-zdd.32.16", "kuluu-next-0v2r.1"],
+ "actor": "implement-ec11-w38",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, MacBookPro, control port 54338",
+  "kuluu_main": "fe2f6abe plus other sessions' uncommitted edits in ffxi-event and kuluu-session (event VM and transport; no chat or HUD files)",
+  "kuluu_exe_sha256": "da65a034f75018876dc8044c1a78206956c04dec2e8cae33d329bd0b3e4d1690",
+  "kuluu_settings": "run-client.py minimal-ui, --menu-profile baseline, --fps-cap 15, hidden window, 2560x1440 capture of logical 1280x720"
+ },
+ "fixture": {
+  "pair": "tp10: Trialjr char 58 (reference), Trialjk char 59 (Kuluu), Bastok Mines 234, unity_leader 1",
+  "staged": "item 513 LS1 (linkshell 5 Surveyls) inserted at slot 30 and LS2 (linkshell 7 ls) overwriting slot 29, equipped slots 16 and 17, same extdata as docs/chat-selector-focustarget-retrial-20261205.json; group 2 formed a party by /pcmd add and /join, then /pcmd breakup",
+  "restore": "char_equip rows and slot 30 deleted, slot 29 reset by UPDATE to item 17343 qty 98 with empty signature and extra; accounts_parties and accounts_sessions empty. The reference ignored /shutdown, so reference_stop.py ended its pid and char_flags.disconnecting was reset for char 58."
+ },
+ "artifacts": "build/implement-ec11-w38/ (b1, c1, e1-e6, g1-g3, h1-h3, tab1..tab10, pt; _ref, _kuluu, _pair); not committed",
+ "group1_selector": {
+  "match": [
+   "Rows Say, Tell, Party, Linkshell, Linkshell2, Unity, Shout in the same order with the same pill labels (Kuluu now reads Linkshell and Linkshell2)",
+   "Pearl icons beige and magenta tint and shell names Surveyls and ls; Unity shows Pieuje with no icon",
+   "Composer tab: grey filled tab above the input line reading Linkshell, Linkshell 2 or Unity with an italic name; both clients agree",
+   "Selector reopens with the cursor on the last chosen row"
+  ],
+  "differences": [
+   "Reference tab holds only the mode word and the pearl and name sit outside it on the log row; Kuluu puts the pearl and name inside one wider grey tab",
+   "Kuluu Tell row keeps a > chevron; pearl art is a flat sphere (within tolerance)",
+   "Reference Chat Range panel: see chat_range_panel; Kuluu has none"
+  ]
+ },
+ "chat_range_panel": {
+  "what": "A two-row panel titled Chat Range at the right edge of the screen, directly above the Target panel (about x 1152-1264, y 580-622 at 1280x720). Row 1 is the title, row 2 names the default chat mode.",
+  "values_seen": {"Say": "Vicinity", "Linkshell": "Linkshell", "Shout": "Wide area"},
+  "shown": "While the Chat selector (Commands > Chat) is open, with the cursor row not affecting it. The value is the current default mode at open (Say Vicinity first, Linkshell after choosing Linkshell, Shout Wide area after choosing Shout).",
+  "hidden": "On the Commands root (before Right), in the composer after Enter, after Escape back to Commands, and in the world after Escape. Not shown on Kuluu in any of these.",
+  "marked_row": "The selector cursor (orange row) starts on the last chosen mode, not on the Say default; the Chat Range value follows the default mode, not the cursor row. The log title tab at the right of the log reads the same default (Say, Linkshell, Shout)."
+ },
+ "group2_fullscreen_tabs": {
+  "route": "F, Enter, then numpad+ through ten tabs on both clients; the eleventh press wraps to Window 1 on both.",
+  "tab_order_reference": "Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout. Kuluu now reads Assist J, Assist E (reversed; needs-fix, introduced by the Assist J then Assist E change).",
+  "lines_sent": "Same line on both clients: /s, /sh, /y, /smile, /l, /l2, /u, /ae, /aj, one /t each way, then /p after party join.",
+  "matches": [
+    "Say tab holds only the two say lines on both: emotes are excluded",
+    "Shout tab holds the shout lines on both",
+    "Unity tab holds the unity lines on both",
+    "Tell tab holds the sent and received tell lines on both",
+    "Party tab holds only party lines on both",
+    "Window 1 holds every line (system lines, say, shout, emote, shell, unity, assist, tell) on both"
+  ],
+  "differences": [
+    "Assist E and Assist J tabs: reference holds 'Trialjr(E) : text' and 'Trialjr(J) : text'; Kuluu prints '/assiste: not supported yet' and the tabs stay empty (existing assist rows)",
+    "Linkshell and Linkshell 2: reference holds [1]<name> and [2]<name> lines, one channel each; Kuluu holds LS1 lines without the [1] prefix, shows LS1 lines under both tabs, and its own /l2 line came out grey as 'Trialjk : ls2-one' in the LS1 tab and in Window 1 (own LS2 send misrouted)",
+    "Received tell: reference 'Trialjk>> text'; Kuluu prints '>>Trialjr : text' for a received tell",
+    "Party line colour: reference bright cyan, Kuluu pale blue; party-one from the reference did not reach Kuluu (sent within seconds of the join, unresolved)",
+    "Line cursor: reference arrow at the left of the last row; Kuluu a gold band across it",
+    "Yell: neither client printed the /y line in Bastok Mines, so the Shout-includes-Yell question stays open"
+  ],
+  "unobserved": "Pointer clicks on tabs (no click verb in pointer_window.py); Yell under Shout; Assist tab contents on Kuluu; Unity Active/Inactive dimming"
+ }
+}

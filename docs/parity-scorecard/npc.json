@@ -2998,6 +2998,14 @@
    "identity": "november",
    "reason": "First line matches. Reference prints 'You cannot obtain the .' then 'Come back after sorting your inventory.' indented two cells. Kuluu prints 'You cannot obtain the ..' (an extra period from a '.' item span) and does not indent the second line. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vorseal effect wears off line mode 191 (GM-staged status 602, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/escha-provider-paired-observations-survey-131d-w43-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main aaf4b7f3 baseline menu profile, local lock server slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w43 2026-12-05",
+   "identity": "november"
   }
  ]
 }

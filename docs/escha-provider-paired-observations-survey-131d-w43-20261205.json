@@ -1,0 +1,40 @@
+{
+ "worker": "survey-131d-w43",
+ "date": "2026-12-05",
+ "host": "MacBookPro (local lock-server copy slot 1, ports 57441,57440,57011,57012; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, control 54370, char Surveyref",
+  "kuluu": "main aaf4b7f3 plus working tree, copy of target/debug/kuluu, baseline menu profile, char Surveynat, agent events through a logging proxy (build/survey-131d-w43/klog.py)"
+ },
+ "geas_fete_yes_path": {
+  "gap": "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+  "inputs": "zone 288, mobs despawned and both unkillable (no combat spam), gfRefuse 0, gfReward 2, gfMob 5 (no mob), key item 2895, silt 1000, Talk to ??? 573, Down, Enter on Wepwawet's tooth, Up, Enter on Yes",
+  "reference_chat_log": [
+   "142 '??? : A monster appears!'",
+   "142 The Wepwawet's tooth and the grisly trinket disappear!",
+   "142 The time limit for this battle is 30 minutes.",
+   "142 '??? : A monster appears!'",
+   "142 You receive 100 pinches of escha silt for a total of 1100.",
+   "142 You receive 5 escha beads for a total of 5."
+  ],
+  "kuluu_chat_lines": [
+   "142 The Wepwawet's tooth and the grisly trinket disappear!",
+   "142 The time limit for this battle is 30 minutes.",
+   "say sender '???' 'A monster appears!'",
+   "142 You receive 100 pinches of escha silt for a total of 1100.",
+   "142 You receive 5 escha beads for a total of 5.",
+   "say sender '???' 'A monster appears!' (1.2 s later)"
+  ],
+  "verdict": "Tooth, time limit, silt and bead receipt lines now captured in the reference and equal in text and count to Kuluu. Residuals unchanged: monster line is mode 142 with prefix in the reference versus say channel in Kuluu (needs-fix kuluu-next-f6s0.27.18.4), and the reference prints one monster line before the tooth line."
+ },
+ "vorseal_wears_off": {
+  "gap": "Escha Ru'Aun Vorseal eligibility, purchase, activation and reactivation",
+  "inputs": "zone 289; GM addStatusEffect(602, table) then delStatusEffect(602) on each client",
+  "reference": "mode 191 \"Surveyref's Vorseal effect wears off.\"",
+  "kuluu": "game_message mode 191 \"Surveynat's Vorseal effect wears off.\"",
+  "verdict": "matched; Kuluu effect-wears-off line residual closed"
+ },
+ "dremi_talk_unpaired": "Kuluu has no Dremi target after /targetnpc and set_cursor_target 751 (no name, no cursor; known needs-fix kuluu-next-n2df.17). Reference Talk with control target index 751 works (vsStatus 1 printed 'The vorseal begins to glow softly.'). So overlay-driven vsStatus, vsScen 10 effect pages and vsScen 2-7, 9 stay unpaired this run.",
+ "not_run": "Domain Invasion (kuluu-next-f6s0.27.16): another session (survey-67d9-p36) holds that Bead.",
+ "cleanup": "clients shut down with /shutdown, PIDs exited; server slot 1, leases and host reservation released"
+}

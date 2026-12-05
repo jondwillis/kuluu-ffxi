@@ -43,11 +43,10 @@
   {
    "family": "combat",
    "scenario": "/attack <t> with a selected target",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.22.7",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Historical reference evidence shows /attack <t> engaged the selected Tunnel Worm while Kuluu did nothing. A target-token fix landed in b4e889d9ca10bc6569594dace2e1545cf46a20bc, but current-source paired verification is still needed.",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.17",
+   "evidence": "Kuluu half 2026-12-05 (implement-ec11-w39, main fe2f6abe, debug build sha256 f2b33d32a066, local slot 1, West Ronfaure Bomb 17187061 held at 2.4 yalms): typed /targetnpc gave SetTarget and target.id 17187061; typed /attack <t> gave AttackOnCurrentTarget, goal engaged attack_issued true, server status 1, player hit and bomb swing lines. Reference half stored: survey-a0a0-w14 (docs/lock-bundle-obdg2-paired-observations-20261204-w14.json) and 27cp, where /attack <t> engaged with melee lines.",
+   "reason": "Both engage on the typed /attack <t> with the selected target and print melee lines. The 2026-12-04 Kuluu failure predates the target-token fix and does not reproduce on main fe2f6abe.",
    "identity": "october"
   },
   {
