@@ -2002,7 +2002,8 @@
    "scorecard_rows": [
     "content: Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
     "content: Geas Fete: 'A monster appears!' printed once or twice after the time limit line (synthetic provider)",
-    "content: Geas Fete: top help bar while the Return to Home Point? prompt is open (synthetic provider)"
+    "content: Geas Fete: top help bar while the Return to Home Point? prompt is open (synthetic provider)",
+    "content: Geas Fete: Return to Home Point? prompt after death keeps the cursor on No (synthetic provider)"
    ]
   },
   {
