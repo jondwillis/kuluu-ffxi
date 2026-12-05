@@ -2157,7 +2157,7 @@
    "owner_bead": "kuluu-next-vxne.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-131d-w88 2026-12-05 (docs/font-colors-survey-131d-w88-20261205.json): aazp acceptance reran live (font-color-set Tell 255 0 0 identical readback, apply and reopen identical); editor drive, OK persistence and the Default Yes/No box paired and scored matched. Default editor levels differ on 9 of 11 rows (all but Say and NPC) (needs-fix kuluu-next-4q4j, scope widened). Remaining: Kuluu defaults fix then re-trial; G/B edits on other categories and a received-line colour check beyond Tell not paired; Chat list visible-row count (11 reference, 10 Kuluu) not measured",
+   "state": "partial: survey-67d9-p73 2026-12-05 (docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json): reference Default read back (Tell 40,16,40 is the default; all 11 Chat rows recorded); Emotes, Party and Say G-only/B-only primaries paired and recolour their lines on both clients (matched). Open: Kuluu Chat defaults differ on 9 of 11 rows (needs-fix kuluu-next-4q4j) and Say mid-level G/B edits tint on the reference only (undecided, re-measure after the fix); Chat list visible-row count (11 reference, 10 Kuluu) not measured",
    "basis": "Class-to-message mappings are scored in gap 'config: Config > Font Colors: remaining class-to-message mappings and third-party battle lines'; the editor and Default reset are not.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -2166,7 +2166,11 @@
     "config: Config > Font Colors > Chat: Tell default editor levels",
     "config: Config > Font Colors > Chat: scripted editor drive Tell to 255,0,0 reads back the same focus and levels, and OK keeps them on reopen",
     "config: Config > Font Colors > Default: the Yes/No box opens on No and Yes resets an edited Tell row on both clients",
-    "config: Config > Font Colors > Chat: default editor levels of the Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes and Message rows"
+    "config: Config > Font Colors > Chat: default editor levels of the Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes and Message rows",
+    "config: Config > Font Colors > Chat: Emotes edited to R maximum recolours emote lines in the chat log",
+    "config: Config > Font Colors > Chat: Party edited to R and G maximum recolours party lines in the chat log",
+    "config: Config > Font Colors > Chat: Say edited to a G-only or B-only primary (0,63,0 and 0,0,63) recolours say lines",
+    "config: Config > Font Colors > Chat: Say edited at mid levels (32,63,32 and 32,32,63) tints say lines"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",

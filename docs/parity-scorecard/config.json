@@ -2460,9 +2460,9 @@
    "scenario": "Config > Font Colors > Chat: Tell default editor levels",
    "status": "different",
    "bead": "kuluu-next-4q4j",
-   "evidence": "docs/font-color-editor-paired-observations-survey-67d9-p69-20261205.json (survey-67d9-p69; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu copy sha256 430100a3, minimal-ui; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
    "reason_class": "needs-fix",
-   "reason": "The reference Tell editor opens at levels 40,16,40 (bytes 160,64,160); Kuluu opens at 30,13,30 (120,52,120). Say reads 32,32,32 on both. The reference profile was not reset, so its Tell value is probably, not certainly, the default. Fix: set the Kuluu Tell default to 40,16,40, then confirm with Default on the reference.",
+   "reason": "After Default > Yes on the reference, its Tell editor reads 40,16,40 (bytes 160,64,160), so that is the reference default. Kuluu opens at 30,13,30 (120,52,120). Say reads 32,32,32 on both. Fix: set the Kuluu Tell default to 40,16,40 as part of the whole Chat defaults table (kuluu-next-4q4j).",
    "identity": "november"
   },
   {
@@ -2493,7 +2493,7 @@
    "status": "different",
    "bead": "kuluu-next-4q4j",
    "reason_class": "needs-fix",
-   "reason": "After Default on both, the reference reads Party 8,48,40, Linkshell 20,63,24, Linkshell 2 0,51,0, Assist J 0,20,63, Assist E 0,28,63, Unity 63,43,15, Emotes 24,20,40, Message 40,52,52. Kuluu reads 12,32,32, 25,32,32, 3,32,9, 4,21,32, 4,28,32, 32,32,17, 26,22,32, 32,32,32. Say and NPC match (32,32,32). Fix: replace the Kuluu Chat defaults table with the reference values (kuluu-next-4q4j, scope widened there)."
+   "reason": "After Default on both, the reference reads Party 8,48,40, Linkshell 20,63,24, Linkshell 2 0,51,0, Assist J 0,20,63, Assist E 0,28,63, Unity 63,43,15, Emotes 24,20,40, Message 40,52,52. Kuluu reads 12,32,32, 25,32,32, 3,32,9, 4,21,32, 4,28,32, 32,32,17, 26,22,32, 32,32,32. Say and NPC match (32,32,32). Fix: replace the Kuluu Chat defaults table with the reference values (kuluu-next-4q4j, scope widened there). Re-read 2026-12-05 (survey-67d9-p73, Kuluu build 430100a3e6d8): reference values repeat exactly. Kuluu reads Party 16,21,32, Linkshell 13,30,16, Linkshell 2 18,29,18, Assist J 18,21,32, Assist E 18,21,32, Unity 32,32,17, Emotes 29,29,30, Message 32,32,32 (these differ from the w88 build; every row but Say and NPC still differs). Evidence docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json"
   },
   {
    "family": "config",
@@ -2523,6 +2523,46 @@
    "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (survey-67d9-p72; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, minimal-ui chat-keep-visible; chars Lobbyrone 26 (reference) / Lobbykone 28 (Kuluu), Waughroon Shrine battlefield '3, 2, 1...', local lock server slot 0 on JonathaMini8044)",
    "reason_class": "needs-fix",
    "reason": "Reference: 'The Time Bomb uses Self-Destruct.' (mode 28). Kuluu: 'The Time Bomb uses Self-destruct Bomb 321.' Kuluu names the move from the LSB mob_skills identifier; same cause as kuluu-next-0x8c.13.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: Emotes edited to R maximum recolours emote lines in the chat log",
+   "status": "matched",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
+   "reason_class": null,
+   "reason": "Emotes set to 63,0,0 and OK on both by the scripted drive with per-key readback. /smile on each client drew both 'smiles warmly.' lines red on both.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: Party edited to R and G maximum recolours party lines in the chat log",
+   "status": "matched",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
+   "reason_class": null,
+   "reason": "Party set to 63,63,0 and OK on both. After /pcmd add and /join, /p lines sent each way drew yellow '(Name) text' on both.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: Say edited to a G-only or B-only primary (0,63,0 and 0,0,63) recolours say lines",
+   "status": "matched",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
+   "reason_class": null,
+   "reason": "Say set to 0,63,0 then 0,0,63 on both. /s lines drew green then blue on both clients. Kuluu glyphs are darker than the reference's; the hue matches.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: Say edited at mid levels (32,63,32 and 32,32,63) tints say lines",
+   "status": "different",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-defaults-and-edits-paired-observations-survey-67d9-p73-20261205.json (survey-67d9-p73; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui chat-keep-visible; chars Surveythrr 13 / Surveythrn 14, xi-trial)",
+   "reason_class": "undecided",
+   "reason": "With only G (then only B) raised from the 32 default on both clients, the reference lines show a light green (then light blue) tint. The Kuluu lines show no visible tint (core pixels about 227,227,229, reference about 251,255,254). Saturated primaries recolour on both. Cause unmeasured: it may be a brightness or blend difference in how Kuluu applies mid-level colours. Re-trial with a pixel measurement after the defaults fix, then classify.",
    "identity": "november"
   }
  ]

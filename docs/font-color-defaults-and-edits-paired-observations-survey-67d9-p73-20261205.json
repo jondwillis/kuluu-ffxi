@@ -1,0 +1,29 @@
+{
+ "actor": "survey-67d9-p73",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-4q4j",
+ "host": "Mac mini JonathaMini8044",
+ "label": "shared xi-trial; leased pair sv3ref1114 (Surveythrr, charid 13, reference) and sv3nat1114 (Surveythrn, charid 14, Kuluu); Southern San d'Oria",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, reference-root reference/xi-on-anything, control port 54320",
+  "kuluu": "target/debug/kuluu copied to build/survey-67d9-p73/kuluu, sha256 430100a3e6d8, HEAD 1c9ffe2d, minimal-ui, fps cap 15, chat-keep-visible"
+ },
+ "method": "Config > Font Colors > Default > Yes on both, then each Chat row opened and read back with the editor readback (levels 0..63; Cancel closes it). Edits by pair_drive font-color-set ... --apply with per-key readback. Chat lines were sent from each client to the other and the log crops compared.",
+ "default_levels_after_default": {
+  "reference": {"Say": [32,32,32], "Tell": [40,16,40], "Party": [8,48,40], "Linkshell": [20,63,24], "Linkshell 2": [0,51,0], "Assist J": [0,20,63], "Assist E": [0,28,63], "Unity": [63,43,15], "Emotes": [24,20,40], "Message": [40,52,52], "NPC": [32,32,32]},
+  "kuluu": {"Say": [32,32,32], "Tell": [30,13,30], "Party": [16,21,32], "Linkshell": [13,30,16], "Linkshell 2": [18,29,18], "Assist J": [18,21,32], "Assist E": [18,21,32], "Unity": [32,32,17], "Emotes": [29,29,30], "Message": [32,32,32], "NPC": [32,32,32]},
+  "conclusion": "40,16,40 is the reference default for Tell. The reference values match the survey-131d-w88 readings exactly. The Kuluu values differ from w88 (Party 12,32,32 there) because w88 used another Kuluu build (sha 5ca34862e11b); both builds differ from the reference on every row but Say and NPC."
+ },
+ "edits": {
+  "Emotes 63,0,0": "Applied on both clients (194 steps, identical readback). /smile on both: 'Surveythrr smiles warmly.' and 'Surveythrn smiles warmly.' drew red on both. Captures build/survey-67d9-p73/em_ref.png, em_kuluu.png.",
+  "Party 63,63,0": "Applied on both (235 steps). Party formed with /pcmd add and /join. '/p partytest' and '/p partyback' drew yellow on both. Captures pt_ref.png, pt_kuluu.png.",
+  "Say 32,63,32 (G only changed from 32)": "Applied on both. Reference lines 'gonly' and 'gonlyback' show a light green tint. Kuluu lines show no visible tint (core pixels about 227,227,229 against reference about 251,255,254). Captures gs_ref.png, gs_kuluu.png.",
+  "Say 32,32,63 (B only changed)": "Reference shows a light blue tint, Kuluu none visible. Captures bs_ref.png, bs_kuluu.png.",
+  "Say 63,0,0": "Both red. Captures rs_ref.png, rs_kuluu.png.",
+  "Say 0,63,0 (green primary)": "Both green; Kuluu glyphs are darker than the reference. Captures greensay_ref.png, greensay_kuluu.png.",
+  "Say 0,0,63 (blue primary)": "Both blue; Kuluu glyphs are darker than the reference. Captures bluesay_ref.png, bluesay_kuluu.png."
+ },
+ "editor_note": "A reopened editor starts on the focus left at the last OK (OK), on both clients.",
+ "restore": "Font Colors Default > Yes on both. Readback after: Say, Party, Emotes and Tell equal the default values above on each client. The party was dissolved (Kuluu /pcmd leave, reference /pcmd breakup).",
+ "cleanup": "Both clients exited on /shutdown; their PIDs were confirmed gone."
+}
