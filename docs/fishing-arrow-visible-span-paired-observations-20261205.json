@@ -1,0 +1,191 @@
+{
+ "identity": {
+  "bead": "kuluu-next-dwfc.2.2",
+  "worker": "survey-131d-w96",
+  "date": "2026-12-05",
+  "reference": "4cb22de game 30261102_0 baseline, 640x480, 30 fps, Surveyfour, window opened with xi.ui.capture every frame during the fight; phase read from the pinned locators of scripts/reference_fishing_arrow_clock.py",
+  "kuluu": "build/survey-131d-w95/kuluu binary (main working tree 2026-12-05), baseline, 60 fps cap, capture_burst 60 fps (2560x1440), Surveyfoun",
+  "server": "local slot 0 xi-survey-shim:73e01519 fishing-0x115-fight-serve-known; no presses (all arrows expired)",
+  "method": "Reference: per-frame backbuffer capture inside the frame listener, arrow chevron detected by pixel difference against a pre-onset frame; visible frames counted against the phase-2 frame run. Kuluu: burst frames, panel triangle detected by bright-pixel count, span from client request_s stamps plus one frame. Frames kept in git-ignored build/survey-131d-w96/."
+ },
+ "reference_arrows": [
+  {
+   "onset_frame": 2912,
+   "window_ticks_first_read": 56,
+   "phase2_frames": 28,
+   "first_visible_offset": 5,
+   "last_visible_offset": 28,
+   "visible_frames": 24,
+   "visible_s": 0.8
+  },
+  {
+   "onset_frame": 2971,
+   "window_ticks_first_read": 36,
+   "phase2_frames": 18,
+   "first_visible_offset": 2,
+   "last_visible_offset": 18,
+   "visible_frames": 17,
+   "visible_s": 0.567
+  },
+  {
+   "onset_frame": 3020,
+   "window_ticks_first_read": 76,
+   "phase2_frames": 38,
+   "first_visible_offset": 2,
+   "last_visible_offset": 38,
+   "visible_frames": 37,
+   "visible_s": 1.233
+  },
+  {
+   "onset_frame": 3089,
+   "window_ticks_first_read": 46,
+   "phase2_frames": 23,
+   "first_visible_offset": 2,
+   "last_visible_offset": 23,
+   "visible_frames": 22,
+   "visible_s": 0.733
+  },
+  {
+   "onset_frame": 3143,
+   "window_ticks_first_read": 56,
+   "phase2_frames": 28,
+   "first_visible_offset": 2,
+   "last_visible_offset": 28,
+   "visible_frames": 27,
+   "visible_s": 0.9
+  },
+  {
+   "onset_frame": 3202,
+   "window_ticks_first_read": 56,
+   "phase2_frames": 28,
+   "first_visible_offset": 2,
+   "last_visible_offset": 28,
+   "visible_frames": 27,
+   "visible_s": 0.9
+  },
+  {
+   "onset_frame": 3261,
+   "window_ticks_first_read": 76,
+   "phase2_frames": 38,
+   "first_visible_offset": 2,
+   "last_visible_offset": 38,
+   "visible_frames": 37,
+   "visible_s": 1.233
+  },
+  {
+   "onset_frame": 3330,
+   "window_ticks_first_read": 66,
+   "phase2_frames": 33,
+   "first_visible_offset": 2,
+   "last_visible_offset": 33,
+   "visible_frames": 32,
+   "visible_s": 1.067
+  },
+  {
+   "onset_frame": 3394,
+   "window_ticks_first_read": 36,
+   "phase2_frames": 18,
+   "first_visible_offset": 2,
+   "last_visible_offset": 18,
+   "visible_frames": 17,
+   "visible_s": 0.567
+  },
+  {
+   "onset_frame": 3443,
+   "window_ticks_first_read": 16,
+   "phase2_frames": 8,
+   "first_visible_offset": 2,
+   "last_visible_offset": 8,
+   "visible_frames": 7,
+   "visible_s": 0.233
+  },
+  {
+   "onset_frame": 3482,
+   "window_ticks_first_read": 46,
+   "phase2_frames": 23,
+   "first_visible_offset": 2,
+   "last_visible_offset": 23,
+   "visible_frames": 22,
+   "visible_s": 0.733
+  },
+  {
+   "onset_frame": 3536,
+   "window_ticks_first_read": 46,
+   "phase2_frames": 23,
+   "first_visible_offset": 2,
+   "last_visible_offset": 23,
+   "visible_frames": 22,
+   "visible_s": 0.733
+  },
+  {
+   "onset_frame": 3590,
+   "window_ticks_first_read": 16,
+   "phase2_frames": 8,
+   "first_visible_offset": 2,
+   "last_visible_offset": 8,
+   "visible_frames": 7,
+   "visible_s": 0.233
+  },
+  {
+   "onset_frame": 3629,
+   "window_ticks_first_read": 86,
+   "phase2_frames": 43,
+   "first_visible_offset": 2,
+   "last_visible_offset": 43,
+   "visible_frames": 42,
+   "visible_s": 1.4
+  },
+  {
+   "onset_frame": 3703,
+   "window_ticks_first_read": 46,
+   "phase2_frames": 23,
+   "first_visible_offset": 2,
+   "last_visible_offset": 23,
+   "visible_frames": 22,
+   "visible_s": 0.733
+  }
+ ],
+ "kuluu_arrows": [
+  {
+   "frames": 38,
+   "visible_s": 0.649,
+   "ticks_at_60": 38.9
+  },
+  {
+   "frames": 58,
+   "visible_s": 0.995,
+   "ticks_at_60": 59.7
+  },
+  {
+   "frames": 58,
+   "visible_s": 0.997,
+   "ticks_at_60": 59.8
+  },
+  {
+   "frames": 68,
+   "visible_s": 1.166,
+   "ticks_at_60": 69.9
+  },
+  {
+   "frames": 38,
+   "visible_s": 0.653,
+   "ticks_at_60": 39.2
+  },
+  {
+   "frames": 86,
+   "visible_s": 1.475,
+   "ticks_at_60": 88.5
+  },
+  {
+   "frames": 39,
+   "visible_s": 0.67,
+   "ticks_at_60": 40.2
+  },
+  {
+   "frames": 58,
+   "visible_s": 0.997,
+   "ticks_at_60": 59.8
+  }
+ ],
+ "finding": "Reference draws the arrow 2 frames after the first phase-2 frame and shows it until 1 frame after the last phase-2 frame, so visible span = phase2_frames-1 = (10k-4)/2-1 frames = (10k-6)/60 s. Kuluu visible span = 10k/60 s. Matching k: ref 0.567 s vs Kuluu 0.65 s (k=4); 0.9 vs 0.995 (k=6); 1.067 vs 1.166 (k=7); 1.4 vs 1.475 (k=9). Kuluu is longer on screen by 0.075-0.1 s (2.3-3 reference frames), more than one frame. The 2-frame draw delay does not cancel the difference; it explains only part of it."
+}

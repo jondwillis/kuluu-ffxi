@@ -1069,10 +1069,10 @@
    "scenario": "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
    "status": "different",
    "bead": "kuluu-next-dwfc.2.2",
-   "evidence": "docs/fishing-arrow-window-paired-observations-20261205.json (reference docs/fishing-arrow-clock-observations-20261205.json); ref 4cb22de game 30261102_0 baseline, Kuluu main working tree 2026-12-05 baseline menu profile, local slot 0 shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known, survey-131d-w92 and survey-131d-w95 2026-12-05",
-   "reason_class": "undecided",
+   "evidence": "docs/fishing-arrow-window-paired-observations-20261205.json (reference docs/fishing-arrow-clock-observations-20261205.json); ref 4cb22de game 30261102_0 baseline, Kuluu main working tree 2026-12-05 baseline menu profile, local slot 0 shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known, survey-131d-w92 and survey-131d-w95 2026-12-05; docs/fishing-arrow-visible-span-paired-observations-20261205.json (survey-131d-w96, per-frame captures both clients)",
+   "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Both clients run 2.0 ticks per 30 FPS frame and 10-tick window steps. The reference first-read window is 10k-4 ticks (16-86, shown 0.27-1.47 s); Kuluu spans are 10k ticks (0.33-1.16 s), about 2 frames (0.067 s) longer. The reference may spend 2 frames before the arrow is drawn; a frame capture of the reference onset is needed to decide."
+   "reason": "Per-frame captures (survey-131d-w96): the reference draws the arrow 2 frames after the first phase-2 frame and removes it 1 frame after the last, so its visible span is (10k-6)/60 s (k=4: 0.567 s, k=9: 1.4 s). Kuluu shows 10k/60 s (0.65 s, 1.475 s). Kuluu is 0.075-0.1 s (about 3 reference frames) longer on screen, outside one frame. Kuluu must shorten the visible arrow by 6 ticks."
   }
  ]
 }
