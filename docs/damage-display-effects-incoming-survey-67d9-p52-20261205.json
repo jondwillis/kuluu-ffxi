@@ -1,0 +1,36 @@
+{
+ "beads": ["kuluu-next-vxne.26", "kuluu-next-vxne.38", "kuluu-next-upt2"],
+ "worker": "survey-67d9-p52",
+ "date": "2026-12-05",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline, control port 54560 (build/reference-november absent)",
+  "kuluu": "target/debug/kuluu built 2026-12-05 08:25 local, run-client.py minimal-ui 30 FPS, key-drive 54561",
+  "server": "xi-trial, West Ronfaure (100); pair jwref1102/jwnat1102, Shadecheck (7) reference, Shadenative (8) Kuluu; mobs Forest Hare 17186877 (reference) and 17186878 (Kuluu)",
+  "frames": "build/survey-67d9-p52/c1_screen_mon2you, c2_log, c3_screen_party (reference 12 fps 0.5 scale, Kuluu 20 fps key-drive burst; sheet_*_a.png contact sheets); local, not committed"
+ },
+ "setup": "Reference character at -429 -50.4 368, Kuluu character at -400 -17.03 -214, so neither client saw the other's hit. Each hare was moved next to its own character with setPos, made unkillable, then updateEnmity(player). Settings were set through Config on both clients; reference readback confirmed option 0x13 and Effects bits. Effects rows Monster->you and Monster->party were ON, All effects during battle OFF.",
+ "cases": [
+  {
+   "id": "screen-mon2you",
+   "settings": "Damage Display Screen, Effects Monster->you ON, Monster->party ON",
+   "reference": "Miss! popups and red damage numbers (0 and 1) over the player; the log window stayed empty.",
+   "kuluu": "Miss! popups over the player (5 in 280 frames) and a red hit flash on the head. No damage number for any hit. The log printed 'hits Shadenative for 0/1 points of damage' and miss lines.",
+   "verdict": "different, needs-fix: Kuluu prints lines under Screen (kuluu-next-vxne.38) and draws no hit number (kuluu-next-upt2). Miss! popups match, so the Effects rows did not gate popups in either client."
+  },
+  {
+   "id": "log-mon2you",
+   "settings": "Damage Display Log, Effects Monster->you ON, Monster->party ON",
+   "reference": "No popup of any kind in 210 frames; hit and miss lines printed.",
+   "kuluu": "Miss! popups in 3 events of 280 frames; hit and miss lines printed.",
+   "verdict": "different, needs-fix: kuluu-next-vxne.38 (same defect as the default-Effects Log row)."
+  },
+  {
+   "id": "screen-party-popup",
+   "settings": "Damage Display Screen, parties formed with /pcmd add and /join, both characters moved to one spot, then 5 yalms apart",
+   "result": "not scored. The other character never appeared in either client's view at 0 to 12 yalms, so a popup over the partner could not be told from a popup over self.",
+   "verdict": "unverified: Monster->party popup stays untested. Next try needs the partner in sight (camera yaw set through key-drive and control) and a hare that hits only the partner."
+  }
+ ],
+ "not_run": "Monster->party popup under Log and Screen; Effects relation cells with party and non-party sources; spell and weapon skill popups",
+ "restore": "Both hares set killable with HP 0; both characters returned to Bastok Markets 10 10 0 by !pos; reference Damage Display set back to Both and Effects bits cleared (readback 1 and 0); Kuluu used an isolated launch profile; char_flags.disconnecting reset for charids 7 and 8 after the reference forced exit; both clients confirmed exited."
+}
