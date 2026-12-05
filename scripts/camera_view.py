@@ -33,8 +33,10 @@ from reference_packet_tap import Control  # noqa: E402
 TAU = 2 * math.pi
 RESET_PITCH = -0.359  # zone-in and !pos view (docs/mouse-cam-view-and-mouse-control-observations.json)
 ARROW_RAD_PER_FRAME = 0.0558  # Arrow Left/Right orbit rate, same document
-PITCH_RAD_PER_PX = 0.0097  # rad per px of positive dy, which RAISES the view (live w11: 0.0097 closed pitch in 2 passes)
+PITCH_RAD_PER_PX = 0.0097  # open-loop guess only. The sign differs per launch (w11 positive raised, w13 and w14 lowered); 0.0055-0.0110 rad/px
 PITCH_LIMIT = 1.0  # the reference pitch stalls near 1.05; never aim past this
+PROBE_PX = 10  # first drag of a closed loop: small, so a wrong guess of the sign costs about 0.1 rad
+DAMP = 0.8  # fraction of the computed step sent per pass, so a nonlinear gain does not overshoot
 DRAG_MAX_PX = 150  # per-pass drag cap so one bad gain cannot slam the limit
 KEY_LATENCY_FRAMES = 4  # a held arrow keeps turning about this many frames after key-up (measured live, w37)
 STEP_PX = 12  # pointer travel per frame; the yaw limiter shows the rig rate-limits
@@ -150,7 +152,7 @@ class Reference(Control):
 
 
 def drag_dy(ctl, total_dy):
-    """Right-button drag of total_dy pixels down the screen (positive raises the view, negative lowers it)."""
+    """Right-button drag of total_dy pixels down the screen (the sign of its effect on pitch differs per reference launch)."""
     ctl.pointer("down")
     ctl.wait(2)
     left = total_dy
@@ -247,7 +249,13 @@ def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep)
 
 
 def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_positive="right",
-                  passes=4, sleep=time.sleep):
+                  passes=6, sleep=time.sleep):
+    """Turn the reference camera to pitch and look rotation.
+
+    Closed loop (with a motionlog): the drag sign differs between reference launches and the gain is
+    nonlinear, so the first pitch pass is a small probe drag. Each pass then re-learns the signed gain
+    from the readback, sends a damped step, and aborts when the error grows twice in a row.
+    """
     target_yaw = look_rot * TAU / 256
     cur_pitch, cur_yaw = RESET_PITCH, (start_rot * TAU / 256 if start_rot is not None else None)
     log = read_motionlog(motionlog) if motionlog else None
@@ -257,36 +265,61 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
         raise CameraError("need --start-rot (the !pos rotation byte) or --motionlog")
     report = {"passes": []}
     pitch = max(-PITCH_LIMIT, min(PITCH_LIMIT, pitch))
-    gain = PITCH_RAD_PER_PX
+    gain = None if motionlog else PITCH_RAD_PER_PX  # signed rad per px; None until probed
+    grown = 0
     for i in range(passes if motionlog else 1):
         dyaw, dpitch = wrap(target_yaw - cur_yaw), pitch - cur_pitch
         if motionlog and abs(dyaw) < YAW_TOL and abs(dpitch) < PITCH_TOL:
             break
         frames = turn_yaw(ctl, dyaw, key_for_positive)
         sent_dy = 0.0
-        if dpitch:
-            sent_dy = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, dpitch / gain))
+        probe = False
+        if abs(dpitch) > (PITCH_TOL if motionlog else 0):
+            if gain is None:
+                probe = True
+                sent_dy = math.copysign(PROBE_PX, dpitch)  # assume positive raises; the readback decides
+            else:
+                sent_dy = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, dpitch / gain * (DAMP if motionlog else 1.0)))
             drag_dy(ctl, sent_dy)
         ctl.wait(SETTLE_FRAMES)
         entry = {"dyaw": dyaw, "dpitch": dpitch, "arrow_frames": frames, "key_for_positive": key_for_positive}
+        if probe:
+            entry["probe_px"] = sent_dy
         if motionlog:
             sleep(0.2)
             seen = read_motionlog(motionlog)
             if not seen:
                 raise CameraError(f"no camera rows in {motionlog}")
             moved = seen[0] - cur_pitch
-            if abs(sent_dy) > 5 and abs(moved) > 0.01 and moved * sent_dy > 0:
-                gain = moved / sent_dy  # learn rad per px; a wrong-sign or stalled move keeps the old gain
-            entry["pitch_gain"] = gain
+            if abs(sent_dy) >= 3 and abs(moved) > 0.004:
+                gain = moved / sent_dy  # signed, so a flipped drag direction is learned here
+                entry["pitch_gain"] = gain
+            elif probe:
+                gain = None  # the probe did not move the view; probe again, larger
+                entry["probe_stalled"] = True
+            if abs(sent_dy) >= 3 and abs(moved) > 0.004 and moved * dpitch < 0:
+                entry["moved_away"] = True
             cur_pitch, cur_yaw = seen
+            new_err = abs(pitch - cur_pitch)
+            grown = grown + 1 if new_err > abs(dpitch) + 0.02 and not probe else 0
+            if grown >= 2:
+                report["passes"].append(entry)
+                raise CameraError(f"pitch loop diverged (error {new_err:.3f} rad after {i + 1} passes); report {report}")
             err = abs(wrap(target_yaw - cur_yaw))
             if frames and err > abs(dyaw) + 0.2:
                 key_for_positive = {"left": "right", "right": "left"}[key_for_positive]
                 entry["flipped_key"] = True
             entry["achieved"] = {"pitch": cur_pitch, "look_rot_rad": cur_yaw}
+            standoff = read_motionlog_distance(motionlog)
+            if standoff is not None:
+                entry["standoff"] = standoff
         report["passes"].append(entry)
     report["assumed_open_loop"] = not motionlog
     report["target"] = {"pitch": pitch, "look_rot_rad": target_yaw}
+    if motionlog:
+        report["pitch_within_tolerance"] = abs(pitch - cur_pitch) <= PITCH_TOL
+        if abs(cur_pitch) > PITCH_LIMIT + 0.02:
+            raise CameraError(f"reference pitch {cur_pitch:.3f} is past the {PITCH_LIMIT} limit")
     return report
 
 
