@@ -2073,14 +2073,16 @@
    "owner_bead": "kuluu-next-f6s0.27.86",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with the existing !syndomain fixture.",
+   "state": "scored 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): the status 603 scroll icon shows after the Dremi grant, is gone after Return elvorseal and after !syndomain clean, in both clients, with the same wears-off lines (new row).",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; docs/domain-invasion-syndomain-survey-131d-w77-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "content: Domain Invasion: Elvorseal ribbon icon shows after the Dremi grant and clears after return and after !syndomain clean (synthetic provider)"
+   ],
    "bundle": "kuluu-next-jo28"
   },
   {
@@ -2091,14 +2093,17 @@
    "owner_bead": "kuluu-next-f6s0.27.87",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with the existing Dremi overlay (vsBless).",
+   "state": "scored 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): the Dremi blessings list (vsBless mask, four active rows) and the DI explanations menu with its monster lines match in both clients (two new rows). Staged one mask only.",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "content: Domain Invasion: Dremi area blessings list shows only the staged active blessings (synthetic provider)",
+    "content: Domain Invasion: Dremi DI explanations menu rows and monster lines (synthetic provider)"
+   ],
    "bundle": "kuluu-next-jo28"
   },
   {
@@ -2109,14 +2114,17 @@
    "owner_bead": "kuluu-next-f6s0.27.88",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with existing overlays.",
+   "state": "partial 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): Affi (Zi'Tah) main menu, blessings list and explanations menu paired and matched; Shiftrix (Reisenjima) main menu matched (new rows). Unpaired: Shiftrix blessings list and explanations in Kuluu. Zone 291 map server replies took 3 s (map CPU 111 percent) and Kuluu cancels an event after 2 s, so the menu opened on 1 of 14 attempts; needs a quieter map server or a lower-latency zone. Affi/Shiftrix elvorseal grant and return not paired. | open 2026-12-05 survey-131d-n66: split from the parent gap",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "content: Domain Invasion: Affi main menu, area blessings list and explanations menu match Dremi with Zi'Tah ids (synthetic provider)",
+    "content: Domain Invasion: Shiftrix main menu with active DI and no seal (synthetic provider)"
+   ],
    "bundle": "kuluu-next-jo28"
   },
   {

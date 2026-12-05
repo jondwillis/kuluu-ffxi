@@ -2602,6 +2602,46 @@
    "bead": "kuluu-next-f6s0.27.85",
    "evidence": "docs/domain-invasion-fight-survey-131d-w84-20261205.json; survey-131d-w84 2026-12-05: ref pin 4cb22de1 baseline, Kuluu copy of target/debug/kuluu baseline profile, local lock server slot 2, overlay domain-invasion-sequence-289 (syndomain fight). Synthetic values: phase titles, gauge percents, wave sizes, Goblin_Digger and a Naga_Raja stand-in pool. Both clients printed 'The Naga_Raja falls to the ground.', 'Domain Invasion evaluation: Successful attacks: 5.', 'Domain Points Acquired: 10.' and 'Domain Points Held: 10.', 'The Unity ranking tabulation period has ended.' Currencies 2 not re-read (matched by survey-131d-w77 row); Held line shows +10.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "bead": "kuluu-next-f6s0.27.87",
+   "identity": "november",
+   "scenario": "Domain Invasion: Dremi area blessings list shows only the staged active blessings (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p65/kuluu baseline minimal-ui profile, Mac mini local lock server slot 0, survey-67d9-p65 2026-12-05, synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "family": "content",
+   "bead": "kuluu-next-f6s0.27.87",
+   "identity": "november",
+   "scenario": "Domain Invasion: Dremi DI explanations menu rows and monster lines (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p65/kuluu baseline minimal-ui profile, Mac mini local lock server slot 0, survey-67d9-p65 2026-12-05, synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "family": "content",
+   "bead": "kuluu-next-f6s0.27.86",
+   "identity": "november",
+   "scenario": "Domain Invasion: Elvorseal ribbon icon shows after the Dremi grant and clears after return and after !syndomain clean (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p65/kuluu baseline minimal-ui profile, Mac mini local lock server slot 0, survey-67d9-p65 2026-12-05, synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "family": "content",
+   "bead": "kuluu-next-f6s0.27.88",
+   "identity": "november",
+   "scenario": "Domain Invasion: Affi main menu, area blessings list and explanations menu match Dremi with Zi'Tah ids (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p65/kuluu baseline minimal-ui profile, Mac mini local lock server slot 0, survey-67d9-p65 2026-12-05, synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "family": "content",
+   "bead": "kuluu-next-f6s0.27.88",
+   "identity": "november",
+   "scenario": "Domain Invasion: Shiftrix main menu with active DI and no seal (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p65/kuluu baseline minimal-ui profile, Mac mini local lock server slot 0, survey-67d9-p65 2026-12-05, synthetic provider (not LSB-produced behaviour); Kuluu menu opened on 1 of 14 attempts because zone 291 server replies took 3 s against Kuluu's 2 s event stall grace"
   }
  ]
 }

@@ -1,0 +1,80 @@
+{
+ "worker": "survey-67d9-p65",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.27.86", "kuluu-next-f6s0.27.87", "kuluu-next-f6s0.27.88"],
+ "label": "local lock server slot 0 (ports 57431,57430,57001,57002), Mac mini, host load 15 on 8 CPUs; overlays dremi-talk-9700-9704 (zone 289), geas-fete-qm-affi-register-9200-9708 Affi.lua (zone 288) and vorseal-shiftrix-9700-9704 (zone 291); synthetic provider, not LSB-produced behaviour",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54680",
+  "kuluu": "build/survey-67d9-p65/kuluu (copy of the p58 build), baseline menu profile, minimal-ui, fps cap 15, key-drive 54681",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10); staged by UPDATE at zone 289 (-10,-34,-457), zone 288 (-355,0.11,-170.5) and zone 291 (-502,-19.4,-484)"
+ },
+ "fixture_change": "Affi.lua and Shiftrix.lua gained the Dremi Domain Invasion probes (option 9 phase and seal bit, option 10 seal toggle with status 603, options 11 and 12, vsTrace). Map restarted once to load them.",
+ "setup": "vsScen 3, vsDi 1, vsSeal 0, vsTrace 1, vsBless 1024*(1+4+256+1024) (blessings Temperance, Piety, Loyalty, Courage active), set after staging and never after a !pos. Dremi index 751, Affi 585, Shiftrix 825 (pair_drive keys and agent action talk).",
+ "members": [
+  {
+   "id": "Dremi area blessings list shows only the staged active blessings",
+   "reference": "Menu 'Which active blessing will you check?' rows None of them. Go back., Temperance., Piety., Loyalty., Courage.; lead lines 'Here's a list of effects that are now active in our neck of the woods.'; Courage line 'Courage: Increases the \"Rare enemy+\" effects of vorseals.'",
+   "kuluu": "same menu title, rows, order and lead lines; same Courage line. Kuluu cursor trails the reference by one key press but ends on the same row.",
+   "frames": "build/survey-67d9-p65/cap/bl_all.png (bl1-bl4 crops), r1_crop.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Dremi DI explanations menu rows and monster lines",
+   "reference": "'Ask about what?' rows Nothing., About the monster., About elvorseals., About the dropped items., What happens if we defeat it?; the last row prints 'Well, every time Naga Raja is defeated, good things come out of it for ...' then the mog tablet, escha silt and Different people lines",
+   "kuluu": "same rows in the same order; same four lines in the same order",
+   "frames": "cap/x_all_s.png, cap/w_all_s.png, cap/x1_crop.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Elvorseal ribbon icon 603 after the Dremi grant",
+   "reference": "After 'Receive elvorseal' one scroll icon with a yellow seal shows at the top left of the screen (cap/g2_ico.png top)",
+   "kuluu": "the same scroll icon at the top left (g2_ico.png bottom)",
+   "verdict": "matched"
+  },
+  {
+   "id": "Elvorseal ribbon icon after Return elvorseal",
+   "reference": "'Surveyref's Elvorseal effect wears off.' (mode 191), 'The warmth of the elvorseal fades away.'; the scroll icon is gone (cap/d1_ico.png left)",
+   "kuluu": "same two lines (wears off line first in the Kuluu log), icon gone (d1_ico.png right)",
+   "verdict": "matched"
+  },
+  {
+   "id": "Elvorseal ribbon icon during and after !syndomain run clean",
+   "reference": "The icon shows through the run (s1, s2); after clean (s3) the ribbon is empty",
+   "kuluu": "icon shows through the run and is gone after clean",
+   "frames": "cap/s_ico.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Affi Zi'Tah main menu, area blessings list and explanations menu",
+   "reference": "Menu 'What would you like to do?' with Nothing in particular., Receive elvorseal., Check area blessings. (active DI, no seal); lines 'Oh right, the area blessings...', 'These are the blessings currently in effect throughout the area...'; list Temperance, Piety, Loyalty, Courage; 'Piety: Increases the effect duration of vorseals.'; explanations menu 'Ask about what?' with Nothing., What is this place?, What are eschan portals?, What temporary items do you have?, What's with the book?, What is this \"unusual monster\"?; monster submenu Nothing., About the monster., About elvorseals., About the dropped items.; 'It ain't yer garden-variety vorseal, this thing. It's enchanted wi' a bless...', 'Now I ain't no expert on magic artifacts...'",
+   "kuluu": "same menus, rows, lines and order. Zi'Tah message ids resolve the same text.",
+   "frames": "cap/af3_crop.png, af67.png, af89.png, ax12.png, ay234.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Shiftrix Reisenjima main menu with active DI and no seal",
+   "reference": "Intro then 'What you want, Man?' and menu Nothing in particular., Receive elvorseal., Check area blessings.",
+   "kuluu": "same greeting and menu rows (cap/sh6_crop.png), gender token now resolved as 'Man'",
+   "verdict": "matched"
+  },
+  {
+   "id": "Shiftrix blessings list and explanations (Kuluu leg)",
+   "reference": "'Man want check blessings for rock? Okay.' 'Here. Shiftrix write them down. See? Smart.' then menu 'Which active blessing will you check?' None of them. Go back., Temperance., Piety.",
+   "kuluu": "same two lines (cap/sb1_crop.png); the menu did not open: 'Cutscene error: event 9701 in zone 291 stalled at 0x43 (offset 1000, server did not answer); cancelled.'",
+   "cause": "In zone 291 the local map server ran at 111 percent CPU and its replies to options 14, 8 and 9 reached Kuluu 3.0 to 3.4 s after the request. Kuluu cancels an event after 2 s (STALL_GRACE_DEAD, kuluu-session event_dialog.rs). The reference sends the next option without waiting (options 8 and 9 arrived 9 ms apart in p53) and kept going. 14 scripted Kuluu attempts reached the menu once and the blessings list never.",
+   "verdict": "unpaired; zone 291 Kuluu leg needs a quieter map server"
+  }
+ ],
+ "incidents": [
+  "A Kuluu client with no server packets for 60 s returned to the launcher in the first Dremi run (reference kept going); relaunched after char_flags.disconnecting was already 0",
+  "Pair_drive capture skew warning (0.4 to 0.7 s) on every capture; frames taken per side",
+  "A Kuluu leg in the Affi elvorseal grant desynced from the reference after one extra Enter, so the Affi grant lines were not paired",
+  "The Kuluu input_mode stays 'dialog' for several seconds after an event ends; /shutdown over pair_drive failed until it returned to world, one client ended with SIGTERM of the launcher wrapper (own PID)",
+  "Restored characters 9 and 10 to zone 234 by UPDATE; accounts_sessions empty; local slot 0 released"
+ ],
+ "unpaired": [
+  "Shiftrix blessings list and explanations in Kuluu (map server latency)",
+  "Affi and Shiftrix elvorseal grant, return and ribbon icon (Dremi grant paired)",
+  "Blessing rows for masks other than bits 0, 2, 8 and 10"
+ ]
+}

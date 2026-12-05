@@ -30,6 +30,7 @@
 -- vsE picks another start event: 9702 (KI pick, hide bits in vsHide), 9703 or 9704 (hide mask vsHide in p1). 0 = 9700 then 9701.
 -- vsStatus (acts on the next Talk, no event): 1 apply status 602 for 3600 s plus the "glows" line, 2 apply it with no expiry,
 -- 3 remove it plus the "wanes" line. The image takes addStatusEffect(effect, table); verified live 2026-12-05 (survey-67d9-p4).
+-- Domain Invasion probes as in dremi-talk-9700-9704 (vsDi, vsSeal, vsTrace, vsTpP7; kuluu-next-f6s0.27.88).
 -- Free probes: vsNotes (trinket-note row bits, default 0x1FFFFF), vsBless (option 9 reply p0, default blessings 10-20),
 -- vsUnlock (unlock word for p1-p6, default 0xFFFFFFFF; set vsUnlockSet to 1 first to lock every vorseal with 0), vsT0/vsT1 (temporary-item ownership words).
 -----------------------------------
@@ -213,6 +214,9 @@ entity.onEventUpdate = function(player, csid, option, npc)
     local op = option % 256
     local sub = math.floor(option / 256) % 256
     local amt = math.floor(option / 65536) % 65536
+    if lv(player, 'vsTrace') == 1 then
+        print(string.format('SHIFTRIX update csid=%d option=%d', csid, option))
+    end
     if op == 14 then
         reply(player, lv(player, 'vsT0'), lv(player, 'vsT1'))
     elseif op == 1 then
@@ -233,7 +237,25 @@ entity.onEventUpdate = function(player, csid, option, npc)
         if bless == 0 then
             bless = 0x7FF * 1024
         end
-        reply(player, bless)
+        local di = lv(player, 'vsDi')
+        local phase = (di == 1 and 2) or (di == 2 and 1) or 0
+        reply(player, bless + phase + (lv(player, 'vsSeal') == 1 and 0x80000000 or 0))
+    elseif op == 10 then
+        local phase = (lv(player, 'vsDi') == 2) and 1 or 2
+        if lv(player, 'vsSeal') == 0 then
+            sv(player, 'vsSeal', 1)
+            player:addStatusEffect(603, { power = 1, duration = 0, origin = player, tick = 0, icon = 603 })
+            reply(player, phase + 0x80000000, 0, 0, 0, 0, 0, 1, 0)
+        else
+            sv(player, 'vsSeal', 0)
+            player:delStatusEffect(603)
+            reply(player, phase, 0, 0, 0, 0, 0, 0, 0)
+        end
+    elseif op == 11 then
+        reply(player, 0x80000000, 0, 0, 0, 0, 0, 0, lv(player, 'vsTpP7'))
+    elseif op == 12 then
+        -- position report: no reply, so the server applies the reported position
+        return
     elseif op == 2 then
         -- gratuity: charge 10, set eligible and gate-skip flags
         sv(player, 'vsSilt', lv(player, 'vsSilt') - 10)
@@ -286,6 +308,10 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+    if lv(player, 'vsTrace') == 1 then
+        print(string.format('SHIFTRIX finish csid=%d option=%d pos=%.3f,%.3f,%.3f,%d', csid, option,
+            player:getXPos(), player:getYPos(), player:getZPos(), player:getRotPos()))
+    end
 end
 
 return entity
