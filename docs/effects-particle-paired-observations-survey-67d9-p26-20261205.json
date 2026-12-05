@@ -1,0 +1,36 @@
+{
+ "actor": "survey-67d9-p26",
+ "date": "2026-12-05",
+ "identity": {
+  "host": "JonathaMini8044.lan (pair reservation survey-67d9-p26)",
+  "server": "xi-trial shared server, natural Vana clock, leased pair sv3ref1114/sv3nat1114 chars 13 Surveythrr (reference) / 14 Surveythrn (Kuluu)",
+  "reference": "reference/xi-on-anything pin 4cb22de, baseline profile, game 30261102_0, control port 54626, PID 46482, --reference-root reference/xi-on-anything",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a (no rebuild), --menu-profile baseline --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 55626",
+  "capture": "reference capture_windows.py 28.2 fps (max gap 57-60 ms); Kuluu capture_keydrive.py 20.0 fps (max gap 59-60 ms), clean run, no stale frames",
+  "camera": "scripts/camera_view.py: Kuluu pitch and yaw read back, distance 3 (La Theine) or 4 (Kazham); reference open loop, no motionlog so its standoff is unverified. Avatar fills about 25% (reference) vs 50% (Kuluu) of frame height at La Theine."
+ },
+ "la_theine_wata_sway": {
+  "pose": "!pos 372.26 52.62 296.39 102 both; camera pitch -0.05 look-rot 113; HUD Vana 17:09 to 17:25 (daylight, reference fog without rain badge, Kuluu Rain badge: weather presentation differs, already seen by survey-131d-w13)",
+  "frames": "build/survey-67d9-p26/lt/ref_seq (284 frames, 10 s, 28.3 fps), lt/kul_seq (200 frames, 10 s, 20 fps), sheets lt/sheet_ref.png lt/sheet_kul.png (git-ignored)",
+  "visual": "Both clients draw the same puff-flower stalks at the same relative places and a sparse stream of small white fluff seeds drifting through the left half of the frame; no waterfall spray column exists at wata in either client.",
+  "rate": "Frames with a transient fluff blob above 40 pixels in the left background region (median-background difference, tool build/survey-67d9-p26/blob.py): reference 16.2 percent of frames, Kuluu 15.5 percent (the first 15 Kuluu frames also hold fading chat text).",
+  "limits": "Per-element sway amplitude (pi/4 static finding) and frequency (pi/3) cannot be resolved from 20 to 28 fps frames of a few seeds; the static oscillation-handler difference stays with kuluu-next-dwfc.4.4. Element counts 16 vs 8 are a separate row (defect kuluu-next-vjqo).",
+  "result": "matched within tolerance for presence, placement, drift region and fluff visibility rate; sway amplitude stays a static needs-fix on dwfc.4.4"
+ },
+ "kazham_window_glow": {
+  "clock": "HUD Vana 19:45 dusk (reference lit windows slightly earlier in one still), 20:10 to 21:07 night for the sequences",
+  "poses": "base !pos -5.75 -17.87 -72.6 250, pitch -0.344 look-rot 53 (eye 32.9 to br00); alt !pos -0.79 -18.6 -69.61 250, pitch -0.334 look-rot 58 (eye 35.9); !pos 1.6 -18.6 -66.2 (eye about 39.7)",
+  "frames": "build/survey-67d9-p26/kz: s33c (pair), ref_seq/kul_seq (8 s base pose), ref_seq36/kul_seq36 (6 s alt pose), s36, s40 (git-ignored)",
+  "visual": "At eye 33, 36 and about 40 both clients draw the lit pale-yellow shutter windows on the huts and the lantern at the hut base; same count and placement; no pop or fade-out over 6 to 8 s at a fixed distance.",
+  "numbers": "Bright pixel count in the hut crop: base pose reference 2813 (sd 55) vs Kuluu 2767 (sd 48); alt pose 3090 vs 2858. Mean luma 38.1 vs 30.9 (Kuluu darker overall, scene lighting not the glow).",
+  "not_reached": "Eye above 40: poses past z -66 put the Kuluu camera in palm fronds or a trunk and the reference camera stands higher (s38, s44), so frames differ in view; the beyond-far sample and the br00/br01 versus br02/br03 contrast were not isolated visually. Kuluu ground height at x 1.6 z -66.2 is -20.1 vs reference -18.6. The kill state stays covered by the census row (needs-fix dwfc.5.5).",
+  "result": "matched within tolerance at 33 to 40 yalms"
+ },
+ "cleanup": {
+  "reference": "/shutdown, PID 46482 exited",
+  "kuluu": "typed /shutdown through pair_drive, process exited",
+  "db": "UPDATE chars for charid 13 and 14 restored to zone 230 prev 106 rot 95 pos 159.5 -2.0 161.021 / 158.408, verified by SELECT diff against build/survey-67d9-p26/before-pos.txt",
+  "releases": "lease.py release --all; host_capacity release"
+ },
+ "failures": "first run-reference.py launch used the wrong --reference-root and the second ran without BEADS_ACTOR (waited on capacity); both stopped (own PID 45645 killed with kill) and relaunched. No fixture failure."
+}

@@ -1144,14 +1144,15 @@
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "survey-131d-w13 2026-12-05 (same record): wta4 pose from emitter_sightlines framed in both clients at Vana 13:57: puff-flower fluff visible in both; no waterfall spray exists at wata; Kuluu showed Rain, reference fog without rain badge. Census wta2-4 reference 16 vs Kuluu 8, newest-element age within 8 frames, positions random so sway not fitted. camera_view.py reference pitch loop diverged (positive dy lowers pitch here). Verdict undecided. | Earlier: partial: survey-67d9-p4 2026-12-05 (docs/survey-67d9-p4-paired-observations-20261205.json): per-age census paired on a local lock slot, both clients with elements (kuluu-next-dwfc.12.2 closed). Per-age fall matches within 0.1 yalm; Kuluu birth y spread sd 0.58 vs reference 0.38, horizontal radius about 9 percent larger at old ages, z drift +2.4 vs +0.7. Spray visuals not captured. Residual: paired 30 fps capture (dwfc.4.4 AC4). | Earlier: partial: survey-a0a0-w83 2026-12-04: w81 census read at 7 Hz: reference first element is the newest, Kuluu first_particle_world is an older element, so per-age sway needs kuluu-next-dwfc.12.2 (newest or all elements with age). Counts 16 vs 8 already a scorecard row. | Earlier: partial: needs dropped 2026-12-04 (survey-stale-w15): kuluu-next-dwfc.12 is closed and the per-generator particle census answers in both clients, so the sway trial can run. | Earlier: partial: 2026-12-03 survey-4ce9-w36 (docs/effects-la-theine-spray-paired-observations-20261203-w36.json): no identifiable spray in either client (rain, dark scene, alpha <= 0.28); frames cannot decide; needs per-generator particle counts (kuluu-next-dwfc.12). | Earlier: partial: survey-f8a8-w48 2026-12-02: wta4 base pose paired, no spray in either client at Vana 07:52; wta2 ledge shot unmatched (reference still loading); sway untested | Earlier: partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera. | 2026-12-03 survey-4ce9-w25 (docs/sgqb-spray-gate-research-20261203.md, 42b6e059): no time, weather, event or scheduler gate; only a 30-yalm camera cull. Shared-server reachable: start at !pos 379.45 51.86 294.24 102 139, camera within 25 yalms, 30 fps 10 s frame diff. Also compare density: the DAT holds effe/wata twice; the reference builds both, Kuluu drops exact duplicate generators. | 2026-12-03 survey-4ce9-w42: census harness live-check passed; sway still unmeasured because the frame of first_particle_local is unestablished",
+   "state": "scored 2026-12-05 (survey-67d9-p26, docs/effects-particle-paired-observations-survey-67d9-p26-20261205.json): paired 28 fps reference and 20 fps Kuluu 10 s sequences at the wta4 pose: same puff-flower stalks and fluff seed stream, fluff-blob frames 16.2 vs 15.5 percent. Amplitude and frequency not resolvable from frames; static finding stays needs-fix on dwfc.4.4.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'La Theine spray sway' (survey-f8a8-w26)"
    },
    "scorecard_rows": [
-    "world-render: La Theine wta4 base pose: no waterfall spray in either client"
+    "world-render: La Theine wta4 base pose: no waterfall spray in either client",
+    "world-render: La Theine wta4 puff-flower fluff drift at the wta4 pose: same stalks and a sparse seed stream in both clients over 10 s"
    ],
    "blocker_note": "sk7u poses on dwfc.4.4 (wata are puff-flower emitters)"
   },
@@ -2316,16 +2317,20 @@
    "priority": 3,
    "confidence": "exists",
    "residual_of": "Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01 (flag set, singleton) beside br02 and br03 (flag clear) fade alike between 30 and 40 yalms",
-   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w24-20261204.json",
+   "evidence": "docs/effects-particle-paired-observations-survey-67d9-p26-20261205.json",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
    },
    "scenario": "Particle distance fade (op 0x2E) route R2 visual: Kazham window glow br00/br01 versus br02/br03 between 30 and 40 yalms with the windows in frame",
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
-   "state": "survey-131d-w13 2026-12-05 (local slot 1, docs/effects-particle-paired-observations-survey-131d-w13-20261205.json): br00 pose from emitter_sightlines framed in both clients (eye 32.9, fade band): window pane shows no glow in either, frames same within tolerance; clock was Vana 18:32 dusk (addtime 2367 gave dusk), distances 40+ and 25 not sampled. Census br00/br01 age -1 vs br02/br03 0 state difference unchanged (needs-fix dwfc.5.5). | Earlier: open: census branch scored by survey-67d9-p7 2026-12-05 (reference sets br00 to age -1 remaining 1 beyond far, br02 stays 0/0; Kuluu census ages grow without reset; Kuluu far poses unverified, second client lost to FFXI-3201). Visual window glow matched at 25-35 yalms (survey-0a90-w37). The 40-yalm visual edge stays unframed; beyond far alpha is 0 in both so only the edge band remains.",
+   "state": "scored 2026-12-05 (survey-67d9-p26, docs/effects-particle-paired-observations-survey-67d9-p26-20261205.json): shared xi-trial at Vana night, pose from emitter_sightlines at eye 33, 36 and about 40 yalms, 20 fps Kuluu vs 28 fps reference sequences: lit windows and lantern the same in both, stable over 6 to 8 s; bright pixels within 8 percent. Beyond-far sample not reachable (foliage). Kill state stays the census row under dwfc.5.5.",
    "bundle": "kuluu-next-sgqb",
-   "blocker_note": "sk7u poses br00/br03 on dwfc.5.5; br01/br02 unframeable"
+   "blocker_note": "sk7u poses br00/br03 on dwfc.5.5; br01/br02 unframeable",
+   "scorecard_rows": [
+    "world-render: Kazham windows br00-br03 (op 0x2E near 30 far 40, br00/br01 kill flag set) live-element census at 4 to 65 yalms: 1 each in both clients",
+    "world-render: Kazham hut window glow at 33 to 40 yalms from br00 (op 0x2E near 30 far 40): lit shutter windows and lantern present at the same places in both clients"
+   ]
   },
   {
    "family": "world-render",

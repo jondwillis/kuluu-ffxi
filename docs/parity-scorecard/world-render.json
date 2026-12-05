@@ -2716,6 +2716,24 @@
   },
   {
    "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Kazham hut window glow at 33 to 40 yalms from br00 (op 0x2E near 30 far 40): lit shutter windows and lantern present at the same places in both clients",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/effects-particle-paired-observations-survey-67d9-p26-20261205.json (survey-67d9-p26); reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a baseline menu profile; shared xi-trial, zone 250 at Vana night 20:10 to 21:07; reference 28 fps, Kuluu 20 fps sequences",
+   "reason": "Same lit windows and lantern at eye 33, 36 and about 40, no pop or fade over 6 to 8 s; bright pixel counts 2813 vs 2767 (base pose) and 3090 vs 2858 (alt pose). Kuluu is darker overall (luma 31 vs 38). The beyond-far sample was not reachable (camera in foliage); the kill state is the census needs-fix row under dwfc.5.5."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "La Theine wta4 puff-flower fluff drift at the wta4 pose: same stalks and a sparse seed stream in both clients over 10 s",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-paired-observations-survey-67d9-p26-20261205.json (survey-67d9-p26); reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a baseline menu profile; shared xi-trial, zone 102 at Vana 17:09 to 17:25; reference 28.3 fps, Kuluu 20 fps",
+   "reason": "Both draw the same puff-flower stalks and a sparse fluff seed stream through the left half of the frame; frames with a fluff blob over 40 pixels: reference 16.2 percent, Kuluu 15.5 percent. No spray column at wata in either. Per-element sway amplitude and frequency are below what 20 to 28 fps frames of a few seeds resolve; the static pi/4 and pi/3 oscillation difference stays needs-fix on dwfc.4.4. Weather badge differs (Kuluu Rain, reference none) and counts 16 vs 8 are separate rows."
+  },
+  {
+   "family": "world-render",
    "scenario": "Monster family Fly (Pashhow Marshlands Gadfly 17223686, model 448): held idle, chase-run locomotion and arrival melee",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
