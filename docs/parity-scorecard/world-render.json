@@ -3830,6 +3830,34 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "2026-12-05 survey-67d9-p43, local server (synthetic provider): at equal direction Kuluu sits 77 px left and 55 px above the reference. Cause is the camera projection, not the sun: reference zoom focal 410 (config slot 0x49) against Kuluu 350 (kuluu-next-ray3), and the reference horizontal scale 1.0546 times its vertical (aspect term, kuluu-next-fk50.90). Reference vertical offset equals a pinhole model at focal 410 to 0.01. Re-trial the sun screen position after both beads land."
+  },
+  {
+   "family": "world-render",
+   "evidence": "docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json",
+   "identity": "november",
+   "scenario": "Sun glare box size at 1280x720 (Selbina 248, weather 0, sun on screen, state readback of the occlusion box)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101.3",
+   "reason": "2026-12-05 survey-67d9-p45, local server (synthetic provider): both clients read 80 x 45 px, 5 of 5 readings on the projected sun, spread 0.0 percent."
+  },
+  {
+   "family": "world-render",
+   "evidence": "docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json",
+   "identity": "november",
+   "scenario": "Sun glare box height at 1024x768 (Selbina 248, weather 0, state readback of the occlusion box)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101.3",
+   "reason": "2026-12-05 survey-67d9-p45: both clients read 48 px high at 1024x768 (height ratio 1.067 against 1280x720)."
+  },
+  {
+   "family": "world-render",
+   "evidence": "docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json",
+   "identity": "november",
+   "scenario": "Sun glare box width at 1024x768 (Selbina 248, weather 0, state readback of the occlusion box)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.101.5",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-05 survey-67d9-p45, local server (synthetic provider): reference 64 px (W/16, ratio 0.800 to 1280x720), Kuluu 85.33 px (scaled by height, ratio 1.067). Fix is in lens_flare::sun_box_half_px (kuluu-next-fk50.101.5)."
   }
  ]
 }

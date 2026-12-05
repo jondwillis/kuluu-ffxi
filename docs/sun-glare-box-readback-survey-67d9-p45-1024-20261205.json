@@ -1,0 +1,475 @@
+{
+ "label": "d1024",
+ "ref": {
+  "identity": {
+   "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  },
+  "samples": [
+   {
+    "sun": {
+     "x": 317.2,
+     "y": 108.1,
+     "u": 0.30976,
+     "v": 0.14075,
+     "screen_px": [
+      317.2,
+      108.1
+     ],
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024,
+      768
+     ],
+     "sun_direction": [
+      -0.8876,
+      0.46062,
+      0.0
+     ],
+     "sun_direction_ffxi": [
+      -0.8876,
+      -0.46062,
+      -0.0
+     ],
+     "sun_above_horizon": true,
+     "anchor_px": [
+      317.2,
+      108.1
+     ],
+     "tilt_deg": 0,
+     "clock_override_ticks": -1,
+     "eye": [
+      49.888,
+      0.571,
+      -48.441
+     ]
+    },
+    "box": {
+     "left": 285.0,
+     "top": 84.0,
+     "right": 349.0,
+     "bottom": 132.0,
+     "width": 64.0,
+     "height": 48.0,
+     "centre": [
+      317.0,
+      108.0
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      -0.2,
+      -0.1
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492193.581
+   },
+   {
+    "sun": {
+     "x": 317.17,
+     "y": 108.71,
+     "u": 0.30974,
+     "v": 0.14154,
+     "screen_px": [
+      317.17,
+      108.71
+     ],
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024,
+      768
+     ],
+     "sun_direction": [
+      -0.8879,
+      0.46003,
+      0.0
+     ],
+     "sun_direction_ffxi": [
+      -0.8879,
+      -0.46003,
+      -0.0
+     ],
+     "sun_above_horizon": true,
+     "anchor_px": [
+      317.17,
+      108.71
+     ],
+     "tilt_deg": 0,
+     "clock_override_ticks": -1,
+     "eye": [
+      49.888,
+      0.571,
+      -48.441
+     ]
+    },
+    "box": {
+     "left": 285.0,
+     "top": 85.0,
+     "right": 349.0,
+     "bottom": 133.0,
+     "width": 64.0,
+     "height": 48.0,
+     "centre": [
+      317.0,
+      109.0
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      -0.17,
+      0.29
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492194.129
+   },
+   {
+    "sun": {
+     "x": 317.15,
+     "y": 109.31,
+     "u": 0.30971,
+     "v": 0.14234,
+     "screen_px": [
+      317.15,
+      109.31
+     ],
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024,
+      768
+     ],
+     "sun_direction": [
+      -0.8882,
+      0.45945,
+      0.0
+     ],
+     "sun_direction_ffxi": [
+      -0.8882,
+      -0.45945,
+      -0.0
+     ],
+     "sun_above_horizon": true,
+     "anchor_px": [
+      317.15,
+      109.31
+     ],
+     "tilt_deg": 0,
+     "clock_override_ticks": -1,
+     "eye": [
+      49.888,
+      0.571,
+      -48.441
+     ]
+    },
+    "box": {
+     "left": 285.0,
+     "top": 85.0,
+     "right": 349.0,
+     "bottom": 133.0,
+     "width": 64.0,
+     "height": 48.0,
+     "centre": [
+      317.0,
+      109.0
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      -0.15,
+      -0.31
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492194.679
+   },
+   {
+    "sun": {
+     "x": 317.06,
+     "y": 111.27,
+     "u": 0.30963,
+     "v": 0.14488,
+     "screen_px": [
+      317.06,
+      111.27
+     ],
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024,
+      768
+     ],
+     "sun_direction": [
+      -0.88917,
+      0.45758,
+      0.0
+     ],
+     "sun_direction_ffxi": [
+      -0.88917,
+      -0.45758,
+      -0.0
+     ],
+     "sun_above_horizon": true,
+     "anchor_px": [
+      317.06,
+      111.27
+     ],
+     "tilt_deg": 0,
+     "clock_override_ticks": -1,
+     "eye": [
+      49.888,
+      0.571,
+      -48.441
+     ]
+    },
+    "box": {
+     "left": 285.0,
+     "top": 87.0,
+     "right": 349.0,
+     "bottom": 135.0,
+     "width": 64.0,
+     "height": 48.0,
+     "centre": [
+      317.0,
+      111.0
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      -0.06,
+      -0.27
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492195.227
+   },
+   {
+    "sun": {
+     "x": 317.03,
+     "y": 112.07,
+     "u": 0.3096,
+     "v": 0.14593,
+     "screen_px": [
+      317.03,
+      112.07
+     ],
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024,
+      768
+     ],
+     "sun_direction": [
+      -0.88957,
+      0.4568,
+      0.0
+     ],
+     "sun_direction_ffxi": [
+      -0.88957,
+      -0.4568,
+      -0.0
+     ],
+     "sun_above_horizon": true,
+     "anchor_px": [
+      317.03,
+      112.07
+     ],
+     "tilt_deg": 0,
+     "clock_override_ticks": -1,
+     "eye": [
+      49.888,
+      0.571,
+      -48.441
+     ]
+    },
+    "box": {
+     "left": 285.0,
+     "top": 88.0,
+     "right": 349.0,
+     "bottom": 136.0,
+     "width": 64.0,
+     "height": 48.0,
+     "centre": [
+      317.0,
+      112.0
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      -0.03,
+      -0.07
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492195.782
+   }
+  ]
+ },
+ "kuluu": {
+  "samples": [
+   {
+    "sun": {
+     "x": 352.068603515625,
+     "y": 203.88638305664062,
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024.0,
+      768.0
+     ]
+    },
+    "box": {
+     "left": 309.4019470214844,
+     "top": 179.88638305664062,
+     "right": 394.7352600097656,
+     "bottom": 227.88638305664062,
+     "width": 85.33331298828125,
+     "height": 48.0,
+     "centre": [
+      352.068603515625,
+      203.88638305664062
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      0.0,
+      0.0
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492195.852
+   },
+   {
+    "sun": {
+     "x": 352.023681640625,
+     "y": 204.65281677246094,
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024.0,
+      768.0
+     ]
+    },
+    "box": {
+     "left": 309.3570251464844,
+     "top": 180.65281677246094,
+     "right": 394.6903381347656,
+     "bottom": 228.65281677246094,
+     "width": 85.33331298828125,
+     "height": 48.0,
+     "centre": [
+      352.023681640625,
+      204.65281677246094
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      0.0,
+      0.0
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492196.413
+   },
+   {
+    "sun": {
+     "x": 351.9767761230469,
+     "y": 205.45394897460938,
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024.0,
+      768.0
+     ]
+    },
+    "box": {
+     "left": 309.31011962890625,
+     "top": 181.45394897460938,
+     "right": 394.6434326171875,
+     "bottom": 229.45394897460938,
+     "width": 85.33331298828125,
+     "height": 48.0,
+     "centre": [
+      351.9767761230469,
+      205.45394897460938
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      0.0,
+      0.0
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492196.967
+   },
+   {
+    "sun": {
+     "x": 351.9339904785156,
+     "y": 206.18458557128906,
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024.0,
+      768.0
+     ]
+    },
+    "box": {
+     "left": 309.267333984375,
+     "top": 182.18458557128906,
+     "right": 394.60064697265625,
+     "bottom": 230.18458557128906,
+     "width": 85.33331298828125,
+     "height": 48.0,
+     "centre": [
+      351.9339904785156,
+      206.18458557128906
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      0.0,
+      0.0
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492197.532
+   },
+   {
+    "sun": {
+     "x": 351.8875732421875,
+     "y": 206.97738647460938,
+     "in_front": true,
+     "on_screen": true,
+     "target_size_px": [
+      1024.0,
+      768.0
+     ]
+    },
+    "box": {
+     "left": 309.2209167480469,
+     "top": 182.97738647460938,
+     "right": 394.5542297363281,
+     "bottom": 230.97738647460938,
+     "width": 85.33331298828125,
+     "height": 48.0,
+     "centre": [
+      351.8875732421875,
+      206.97738647460938
+     ],
+     "consistent": true,
+     "clamped": false,
+     "centre_error_px": [
+      0.0,
+      0.0
+     ],
+     "matches_sun": true
+    },
+    "t": 1796492198.093
+   }
+  ]
+ }
+}

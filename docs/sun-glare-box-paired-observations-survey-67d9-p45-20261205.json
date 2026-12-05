@@ -1,0 +1,27 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-67d9-p45",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-fk50.101.3",
+ "identity": {
+  "host": "JonathaMini8044.lan (load average 22 to 35, other workers' clients)",
+  "server": "ephemeral local slot 0, ports 57431,57430,57001,57002",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, reference/xi-on-anything (build/reference-november absent), --window and --ui per launch",
+  "kuluu": "target/idx-pool-1/debug/kuluu rebuilt 2026-12-05 09:22 from main 4e16e1ac (features native-window), FFXI_WINDOW_SIZE per launch",
+  "pair": "Surveythrr (reference, charid 13) and Surveythrn (Kuluu, charid 14), local xs accounts"
+ },
+ "pose": "Selbina 248 !pos 46 1.04 -47.5, weather 0, Firesday Vana 16:08 to 16:18, camera look-rot 138; reference pitch set open loop until the sun projected on screen, Kuluu pitch 0.236 distance 3. Sun on screen in both clients at both sizes, 5 readings each, spread 0.0 percent, every reading on the projected sun (centre error under 1 px).",
+ "clock": "1280x720: !addtime 17846; 1024x768: !addtime 44775 (17127 + 27648 s, 8 Vana days, same weekday). Each followed by zone hop 249 then 248.",
+ "frames": "build/survey-67d9-p45/d1280 and d1024 (not committed); readings in the two sun-glare-box-readback files",
+ "result": {
+  "1280x720": {"reference": [80, 45], "kuluu": [80, 45]},
+  "1024x768": {"reference": [64, 48], "kuluu": [85.3333, 48]},
+  "ratio_1024_over_1280": {"reference": [0.800, 1.067], "kuluu": [1.067, 1.067]}
+ },
+ "finding": "Reference box is W/16 by H/16 of the viewport, as the static rule says. Kuluu scales both sides by height only (lens_flare::sun_box_half_px), so at 1024x768 the Kuluu box is 85.3 px wide against 64 px. Height matches. Width differs by 33 percent at 1024x768.",
+ "scored": {
+  "1280x720 box size": "matched (80 x 45 both)",
+  "1024x768 box height": "matched (48 both)",
+  "1024x768 box width": "different, needs-fix (64 against 85.3)"
+ }
+}

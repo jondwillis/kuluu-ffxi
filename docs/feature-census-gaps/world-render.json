@@ -2437,15 +2437,15 @@
     "staging": "docs/sun-flare-residual-runsheet-survey-131d-r25-20261205.md"
    },
    "scorecard_rows": [
-    "world-render: Sun disc and glow present at 1024x768 and at 1280x720 on one Vana weekday (Selbina dock, Firesday, HUD 16:20 to 16:22, weather 0, look-rot 138)"
+    "world-render: Sun glare box size at 1280x720 (Selbina 248, weather 0, sun on screen, state readback of the occlusion box)",
+    "world-render: Sun glare box height at 1024x768 (Selbina 248, weather 0, state readback of the occlusion box)",
+    "world-render: Sun glare box width at 1024x768 (Selbina 248, weather 0, state readback of the occlusion box)"
    ],
    "scenario": "Sun flare box scaling at a 1024x768 window (width ratio 0.8 and height ratio 1.067 in the reference)",
    "basis": "Branch B3 of the residual run sheet; not run in survey-131d-w31 (needs a relaunch of both clients at 1024x768).",
    "reachability": "Lock server clock plus a 1024x768 relaunch; Selbina 248 look-rot 138 pitch 0.236 at Vana 17.1.",
-   "state": "open: reviewed 2026-12-05 (survey-67d9-p43, kuluu-next-fk50.101.4): the sun screen readback does not change this gap. The box ratio needs the --sun-box readback at 1280x720 and 1024x768 (kuluu-next-fk50.101.3); the sun must be above the horizon for Kuluu box_px, and the reference zoom focal 410 / aspect term do not affect the box size rule. | Earlier: open: rerun 2026-12-05 (survey-131d-w42) on one weekday (offsets 27648 s apart, both Watersday). Reference ray-star tip about 0.16-0.22 H at 1280x720 and 0.14-0.19 H at 1024x768 by eye, pixel ratio 0.92-0.96; not separable from 0.8 or 1.067. Kuluu does draw a ray star and streak (earlier no-flare note stale). Unpaired. | Earlier: open: one weekday controlled 2026-12-05 (survey-67d9-p35): 1024x768 Firesday 1518/4/23 16:20 against 1280x720 Firesday 1518/4/15 16:22, skies match, disc and glow present in both clients at both sizes (row matched). Box width 0.8 and height 1.067 ratio still unpaired: blob extents follow cloud and head occlusion, and the sun sits behind the hill ridge from 16:25. Needs an occluder edge as ruler (sun crossing the ridge or a lamp at both sizes) or the reference overlay read.",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json | docs/sun-flare-residual-paired-observations-survey-131d-w40-20261205.json; docs/sun-residual-paired-observations-survey-131d-w42-20261205.json | docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
-   "needs": "kuluu-next-fk50.101.3",
-   "blocker_note": "Glare box ratio cannot be read off blob extents (they follow cloud and head occlusion); needs an occluder-edge ruler or a reference overlay read"
+   "state": "scored: 2026-12-05 (survey-67d9-p45, kuluu-next-fk50.101.3) live paired readback at both sizes. Reference 80x45 then 64x48 (ratio 0.800 x 1.067). Kuluu 80x45 then 85.33x48 (1.067 x 1.067). Width differs: needs-fix Bead kuluu-next-fk50.101.5.",
+   "evidence": "docs/sun-glare-box-paired-observations-survey-67d9-p45-20261205.json"
   },
   {
    "family": "world-render",
