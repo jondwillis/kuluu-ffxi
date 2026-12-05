@@ -547,9 +547,9 @@
    "scenario": "Full-screen log: each channel tab filters the log to its channel, and system lines appear only on Window 1",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json",
-   "reason_class": "undecided",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Linkshell tab holds [1] lines and Linkshell 2 tab holds [2] lines on both, own /l2 stays out of the Linkshell tab, Assist E and J tabs hold their sender echo lines, Tell, Party and the others match. Open: Yell under Shout was not tried on either client.",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json | docs/chat-tabs-paired-observations-survey-131d-w53-20261205.json",
+   "reason_class": "needs-fix",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Linkshell tab holds [1] lines and Linkshell 2 tab holds [2] lines on both, own /l2 stays out of the Linkshell tab, Assist E and J tabs hold their sender echo lines, Tell, Party and the others match.  2026-12-05 survey-131d-w53 (Southern San d'Oria, svnat/sv3 pair, same spot): Kuluu has no /yell send ('/yell: not supported yet'); reference /yell prints 'Name[Zone]: text' (mode 3). Kuluu shows the received yell as '[Name] : text' in Window 1 and not under its Shout tab, which holds only shouts. Reference full-screen log tabs could not be opened (F inert in this profile), so Yell under Shout on the reference stays unobserved; needs-fix on Kuluu send and format.",
    "identity": "november"
   },
   {
