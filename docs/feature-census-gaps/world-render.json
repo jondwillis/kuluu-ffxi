@@ -1240,7 +1240,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Gathering sparkle' (survey-f8a8-w26)"
-   }
+   },
+   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json"
   },
   {
    "family": "world-render",
