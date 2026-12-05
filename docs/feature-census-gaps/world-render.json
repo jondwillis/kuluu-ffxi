@@ -1246,7 +1246,9 @@
     "provider": "synthetic-provider",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Gathering sparkle' (survey-f8a8-w26)"
    },
-   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json"
+   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json",
+   "needs": "kuluu-next-fk50.103",
+   "blocker_note": "survey-131d-w67 2026-12-05: Kuluu ignores 0x038 efon/efof/pop0/dead; remaining branches (spawn byte-3 pop0, frame timing) are paired after the fk50.103 decoder lands."
   },
   {
    "family": "world-render",
