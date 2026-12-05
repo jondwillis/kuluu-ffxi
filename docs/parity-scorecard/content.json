@@ -1101,12 +1101,10 @@
   {
    "family": "content",
    "scenario": "Einherjar event 5 temporary item picker: bottom-left menu window with 3 visible rows and a scroll bar (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap609-event5-picker (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1 re-trial 2026-12-03: same status)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference uses the standard bottom-left event menu window with 3 visible rows and a scroll bar. Kuluu opens a centred window titled '???' with every row. Same mechanism as the Dremi and Rendezvous long menus (yxn4.82); Kuluu's own event 17/18 menus already use the bottom-left window."
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap609-event5-picker (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1 re-trial 2026-12-03: same status); qm2 preset synS 6 (nine rows), Talk: bottom-left window, header 'What do you take?', 3 rows (Nothing., Dusty potion (1 remaining), Dusty ether (2 remaining)) with scroll bar, no title (e2.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -1233,11 +1231,9 @@
   {
    "family": "content",
    "scenario": "Abyssea: Atma Infusionist atma list window ('Which atma will you have infused?')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/m2.png, artifacts/w5/kuluu/a5.png",
-   "reason": "Same first rows (None for now, Atma of the Lion, Atma of the Stout Arm). Reference shows a 3-row scrolling list with highlighted atma names. Kuluu shows a titled 11-row paged window with 'Next page.'. Question: does paging versus scrolling count as the same behaviour at the 0.9 tolerance? Needs a reference scroll and page-count trial. Decision: needs-fix. Scrolling versus paging is behavior, and the same mechanism as the long event menu (3 visible rows, scroll bar, bottom-left window) owned by kuluu-next-yxn4.82.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/m2.png, artifacts/w5/kuluu/a5.png; Abyssea La Theine, !gotoid 17318504, Infuse me with atma: 'Which atma will you have infused?' bottom-left untitled 3-row window with scroll bar, rows None for now./Atma of the Lion./Atma of the Stout Arm. (b6.png). Names are white; item-name colour belongs to yxn4.84. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
    "identity": "november"
   },
   {
@@ -1335,10 +1331,10 @@
    "family": "content",
    "scenario": "Abyssea and Nyzul: NPC page text shown in a centred dialog window versus the reference log-only pages",
    "status": "different",
-   "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Same text and order, but Kuluu moves the information: the reference prints the pages in the chat log with a continue arrow and keeps only the choice menu bottom-left; Kuluu opens a centred titled window per page and per menu. Location and window type are layout and emphasis, so this is outside the 0.9 tolerance (survey-19ec decision 2026-12-03). Same presentation owner as the long event menu case, needs kuluu-next-yxn4.82.",
+   "bead": "kuluu-next-yxn4.102",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial); Abyssea Atma Infusionist pages in log: build/survey-0a90-w22/b1c.png..b4c.png. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "reason_class": "undecided",
+   "reason": "Abyssea half re-trialed: Atma Infusionist pages now print in the chat log with the continue marker and the choice menu draws bottom-left, matching the recorded reference (a3 b1-b6 frames). The Nyzul Rune pages were not re-run, so the row stays different until they are. Follow-up kuluu-next-yxn4.102.",
    "identity": "november"
   },
   {
@@ -1523,12 +1519,10 @@
   {
    "family": "content",
    "scenario": "Temenos Furnace event 1034 'Which?' menu placement",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf2-*; kuluu/lf2-*",
-   "identity": "november",
-   "reason": "Event 1034: both show 'Create alabaster earring. / Create alabaster mantle. / None of these.' with the same rows. The reference draws a lower-left box without a title; Kuluu draws a centred titled panel with a taller frame. Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.82.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf2-*; kuluu/lf2-*; synProbe 1034, Talk, Enter: 'Which?' lower-left untitled 3-row box Create alabaster earring./Create alabaster mantle./None of these. (f2.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -1938,12 +1932,10 @@
   {
    "family": "content",
    "scenario": "Geas Fete: ??? Proffer list opens as a long list, Commence battle? Yes/No and refusal reopens the list (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444 (pair-f444-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03",
-   "identity": "november",
-   "reason": "Reference opens the Proffer list as the 3-row bottom-left window with scroll bar; Kuluu showed about 14 rows at once under a '???' title in the w56 build. Rows, order, Commence battle? prompt (cursor on No) and refusal reopen match. The 2026-12-04 build e98b0c43 draws the Dremi vorseal list in the 3-row window, so re-trial this list on a current build before closing yxn4.82.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444 (pair-f444-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03; Zi'Tah ???, gfMask 33554431 plus key item 2895: 'Proffer which item?' bottom-left untitled 3-row window with scroll bar, None of these./Wepwawet's tooth./Lydia's vine. (g7.png). Commence battle? prompt and refusal reopen were not re-run on this build; the row's earlier text match stands. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "identity": "november"
   },
   {
    "family": "content",

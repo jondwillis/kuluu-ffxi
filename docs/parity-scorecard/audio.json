@@ -311,7 +311,7 @@
    "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.window_height (survey-19ec-sp2)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Same mechanism as kuluu-next-yxn4.82 (Dremi, rendezvous): long event menus use the standard bottom-left 3-row window with a scroll bar. A 16-row panel changes layout and paging behaviour beyond the 0.9 tolerance; Kuluu should use the shared event-menu window. Decided survey-19ec 2026-12-03."
+   "reason": "Same mechanism as kuluu-next-yxn4.82 (Dremi, rendezvous): long event menus use the standard bottom-left 3-row window with a scroll bar. A 16-row panel changes layout and paging behaviour beyond the 0.9 tolerance; Kuluu should use the shared event-menu window. Decided survey-19ec 2026-12-03. Re-trial 2026-12-04 survey-0a90-w22 could not capture Kuluu: the Orchestrion cannot be placed without the reference Layout menu (follow-up kuluu-next-zm81.34); row unchanged."
   },
   {
    "family": "audio",

@@ -1997,12 +1997,10 @@
   {
    "family": "npc",
    "scenario": "Dremi key item and temporary item lists: menu window placement, visible rows and scroll bar (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference uses the bottom-left menu window with 3 visible rows and a scroll bar; Kuluu opens a centred window titled \"Dremi\" with 11 or 15 rows."
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json; vsScen 4 (Receive key items) and vsScen 11 (Receive temporary items): bottom-left untitled 3-row windows with scroll bar, rows Never mind./Tribulens: 1000 silt./Reaper: 50 silt. and Nothing./Scroll of Instant Reraise: 30 silt./Daedalus wing: 150 silt. (d8.png, dremi_temp_full.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -2105,12 +2103,10 @@
   {
    "family": "npc",
    "scenario": "Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the offer menu in the bottom-left menu window; Kuluu draws a centred window titled 'Shabi'."
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey); synS 2: 'What say you?' Orvail box key: 10000 gil./Never mind. and 'What will you do?' Purchase it./No thanks. draw bottom-left, untitled (h3/h4). Description pane absent: tracked on kuluu-next-yxn4.101. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -2143,12 +2139,10 @@
   {
    "family": "npc",
    "scenario": "Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (reconfirms: Kuluu draws a 12-row centred panel headed 'blank'; reference a 3-row scroller) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the prize list and the confirm menu in a centred titled window with the title 'blank'; the reference uses the bottom-left menu window with no title."
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (reconfirms: Kuluu draws a 12-row centred panel headed 'blank'; reference a 3-row scroller) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline); synS 7 on actor 17719720 staged: 'Ask about which? (100 pt.)', 'Purchase which? (100 pt.)' prize list and 'Purchase the Trust magic tome? (100 pt.)' Yes/No all bottom-left untitled 3-row windows, no 'blank' title (n3.png, n5.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -2685,10 +2679,10 @@
    "family": "npc",
    "scenario": "Adventuring Fellow Points: item list shows 3 rows with a scroll bar, green names and an item help box",
    "status": "different",
-   "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "bead": "kuluu-next-yxn4.101",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0); synS 1, synU 1, fellow_point 500 (m2.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
    "reason_class": "needs-fix",
-   "reason": "Reference scrolls 3 rows with an item help box; Kuluu shows all 8 rows in one tall window, white names, no help box. Information (help box) is missing; same mechanism as yxn4.82.",
+   "reason": "Re-trial: the list now draws as the bottom-left 3-row window with a scroll bar (Which item? (Your points: 500). None / Flask of metamorphose balsam(30) / perfume(30), m2.png), so the window part of yxn4.82 is fixed. Still different: names are white and there is no item help box (reference green names plus help box over the cursor row). Follow-up kuluu-next-yxn4.101.",
    "identity": "november"
   },
   {
@@ -2831,10 +2825,10 @@
    "family": "npc",
    "scenario": "Mog Cowboy prize list: item-row menu window and green item names (synthetic provider, build e98b0c43)",
    "status": "different",
-   "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); identities in that file",
+   "bead": "kuluu-next-yxn4.101",
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Mog Cowboy event 72 (shots/pair_c3.png); identities in that file; synAward 1, !additem 2677 12 (q1.png, q2.png). survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
    "identity": "november",
-   "reason": "Reference draws a bottom-left 3-row window with scroll bar and green item names for the prize list and the confirm prompt. Kuluu draws a centred untitled 10-row window at once with no item highlight, while the same build draws the Dremi vorseal list in the 3-row window. The item-row menu path is a residual of yxn4.82; the highlight belongs to yxn4.10 and yxn4.84.",
+   "reason": "Re-trial: the prize list now draws as the bottom-left 3-row window with a scroll bar (Trade in for a prize? Not now./A jug of miracle milk (2 brands)./A drover's mantle (3 brands)., q1.png), so the window residual of yxn4.82 is fixed. Still different: item names are white, not green (reference green names). Confirm prompt not reached on the synAward route. Follow-up kuluu-next-yxn4.101 (item colour also kuluu-next-yxn4.84).",
    "reason_class": "needs-fix"
   },
   {
