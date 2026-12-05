@@ -151,6 +151,7 @@ One JSON object per line. Full list: the header of `kuluu/src/view_native/key_dr
 | `{"query":"knobs"}` | Reply: what this build can drive. |
 | `{"cursor":[x,y]}`, `{"button":"left","down":true}` | Pointer input in logical pixels. |
 | `{"camera":{"pitch":0.0,"yaw":-1.57}}` | Set the chase camera in radians. `world_input` reads it back. `scripts/camera_view.py` maps reference values. |
+| `{"camera_pose":{"yaw":1.5,"pitch":0.9,"distance":25}}` | Diagnostics only. Orbit the camera about the player's anchor past the rig's pitch and distance limits (radial yalms, pitch short of vertical, distance 0.1..200). Omitted fields keep their value. Collision does not apply. `{"camera_pose":{"clear":true}}` returns control. `world_input` `camera.pose_override` reads it back, null when clear. |
 | `{"reset":true}` | Release all synthetic input. |
 
 Key-drive input needs no OS focus.

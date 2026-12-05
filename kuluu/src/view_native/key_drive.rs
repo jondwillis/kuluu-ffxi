@@ -24,6 +24,10 @@
 //!     `camera` adds the chase rig and operator view rotation (null outside the game)
 //!   {"camera":{"pitch":0.2,"yaw":1.5,"distance":4.5}} set the chase rig angles (radians) and standoff
 //!     (yalms); any field alone, pitch and distance clamp to range, `world_input` camera reads back
+//!   {"camera_pose":{"yaw":1.5,"pitch":0.9,"distance":25}} place the camera on an orbit of the player's
+//!     anchor past the rig's pitch and distance limits (radial yalms, pitch short of vertical); omitted
+//!     fields keep their value. {"camera_pose":{"clear":true}} returns control. `world_input` camera
+//!     `pose_override` reads it back, null when clear
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"motion":[12,-6]}        send a raw device delta independently of absolute cursor position
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
@@ -41,17 +45,22 @@
 //!
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
+mod camera_pose;
 mod camera_set;
 mod input_injection;
 mod resize;
 mod rumble;
+mod world_input;
 mod zone_lod;
 
+pub use camera_pose::CameraPoseOverride;
+use camera_pose::CameraPoseRequest;
 use camera_set::CameraSet;
 use input_injection::{Injection, Request, SyntheticInput};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use world_input::{camera_json, lock_on_json, world_input_response, CameraReading};
 
 use bevy::input::keyboard::{Key, KeyCode, KeyboardInput};
 use bevy::input::ButtonState;
@@ -120,6 +129,15 @@ impl Plugin for KeyDrivePlugin {
         app.add_message::<KeyboardInput>()
             .init_resource::<KeyDriveQueue>()
             .init_resource::<SyntheticInput>()
+            .init_resource::<CameraPoseOverride>()
+            .add_systems(
+                Update,
+                camera_pose::apply_camera_pose
+                    .after(super::camera_collision::resolve_camera)
+                    .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
+                    .run_if(resource_exists::<kuluu_render::CameraMode>)
+                    .run_if(resource_exists::<kuluu_render::cutscene::CutsceneMode>),
+            )
             .insert_resource(KeyDriveListener {
                 addr: self.listen_addr,
                 task: None,
@@ -183,6 +201,8 @@ pub enum KeyMsg {
     CaptureBurst(super::screenshot::capture_burst::BurstRequest),
     /// Set the chase rig angles in radians; a missing field stays unchanged.
     Camera(CameraSet),
+    /// Place the camera past the rig's limits until cleared.
+    CameraPose(CameraPoseRequest),
     Close,
     /// Print one local Echo line without typing, for repeatable log trials.
     Echo(String),
@@ -239,6 +259,9 @@ impl KeyMsg {
                 "zone_lod" => zone_lod::parse_query(query.placement),
                 _ => None,
             };
+        }
+        if v.get("camera_pose").is_some() {
+            return CameraPoseRequest::parse(line).map(Self::CameraPose);
         }
         if v.get("camera").is_some() {
             return CameraSet::parse(line).map(Self::Camera);
@@ -533,83 +556,6 @@ fn session_publication(
     })
 }
 
-// Queue order does not wait for Update consumers of preceding input.
-fn world_input_response(
-    scene: Option<&kuluu_render::SceneState>,
-    target: Option<&kuluu_render::Target>,
-    mode: Option<&kuluu_render::InputMode>,
-    phase: Option<&super::AppPhase>,
-    camera: Option<CameraReading>,
-) -> serde_json::Value {
-    let snapshot = scene.map(|scene| &scene.snapshot);
-    let selected = target
-        .and_then(|target| target.id)
-        .zip(snapshot)
-        .and_then(|(id, snapshot)| snapshot.entities.iter().find(|entity| entity.id == id));
-    let selected_status = match target {
-        None => "target_unavailable",
-        Some(target) if target.id.is_none() => "no_target",
-        Some(_) if snapshot.is_none() => "scene_unavailable",
-        Some(_) if selected.is_none() => "unresolved",
-        Some(_) => "resolved",
-    };
-    serde_json::json!({
-        "query": "world_input",
-        "status": if scene.is_some() && target.is_some() && mode.is_some() { "ok" } else { "resources_unavailable" },
-        "source": {
-            "target": target.map(|_| "ecs_target"),
-            "input_mode": mode.map(|_| "ecs_input_mode"),
-            "scene": scene.map(|_| "published_scene_snapshot"),
-        },
-        "protocol_version": kuluu_snapshot::PROTOCOL_VERSION,
-        "target": target.map(|target| serde_json::json!({"id": target.id})),
-        "input_mode": mode.map(input_mode_name),
-        "selected_entity_status": selected_status,
-        "selected_entity": selected.map(|entity| serde_json::json!({
-            "id": entity.id, "act_index": entity.act_index, "name": entity.name,
-        })),
-        "self_char_id": snapshot.and_then(|snapshot| snapshot.self_char_id),
-        "zone_id": snapshot.and_then(|snapshot| snapshot.zone_id),
-        "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
-        "published_self_pose": snapshot.map(|snapshot| snapshot.self_pos),
-        "session": session_publication(phase, snapshot),
-        "camera": camera.map(camera_json),
-    })
-}
-
-/// The operator camera as the render sees it: the chase rig's yaw, pitch and distance, and the
-/// view transform's rotation. Harness diagnostic only.
-#[derive(Clone, Copy)]
-struct CameraReading {
-    chase_yaw: Option<f32>,
-    chase_pitch: Option<f32>,
-    chase_distance: Option<f32>,
-    rotation: bevy::math::Quat,
-    translation: bevy::math::Vec3,
-}
-
-fn camera_json(camera: CameraReading) -> serde_json::Value {
-    let (yaw, pitch, roll) = camera.rotation.to_euler(bevy::math::EulerRot::YXZ);
-    serde_json::json!({
-        "chase_yaw": camera.chase_yaw,
-        "chase_pitch": camera.chase_pitch,
-        "chase_distance": camera.chase_distance,
-        "view_rotation_quat_xyzw": camera.rotation.to_array(),
-        "view_rotation_matrix_cols": bevy::math::Mat3::from_quat(camera.rotation).to_cols_array(),
-        "view_euler_yxz": [yaw, pitch, roll],
-        "view_translation": camera.translation.to_array(),
-    })
-}
-
-/// The lock-on state the camera and movement read: `locked` is false when the resource is absent,
-/// and `target_id` is the locked entity id. Harness diagnostic only.
-fn lock_on_json(lock_on: Option<&kuluu_render::lock_on::LockOn>) -> serde_json::Value {
-    serde_json::json!({
-        "locked": lock_on.map(|lock| lock.is_active()),
-        "target_id": lock_on.and_then(|lock| lock.target_id),
-    })
-}
-
 #[derive(Clone, Copy, Debug)]
 pub enum StateQuery {
     Rumble(bool),
@@ -800,6 +746,7 @@ pub struct HostControlRequests<'w> {
     echoes: Option<ResMut<'w, Messages<kuluu_render::ToastEvent>>>,
     zone_lod: Option<Res<'w, kuluu_render::zone_lod_readout::ZoneLodReadout>>,
     lock_on: Option<Res<'w, kuluu_render::lock_on::LockOn>>,
+    pose: Option<ResMut<'w, CameraPoseOverride>>,
 }
 
 /// First: drain the queue into global `KeyboardInput` events so every
@@ -855,6 +802,12 @@ pub fn key_drive_system(
                     translation: view.translation,
                 }),
             );
+            if let Some(camera) = reading["camera"].as_object_mut() {
+                camera.insert(
+                    "pose_override".into(),
+                    camera_pose::pose_json(controls.pose.as_deref()),
+                );
+            }
             reading["lock_on"] = lock_on_json(controls.lock_on.as_deref());
             reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
             let _ = reply.send(reading);
@@ -883,6 +836,12 @@ pub fn key_drive_system(
         if let KeyMsg::Camera(set) = msg {
             if let Some(chase) = chase.as_deref_mut() {
                 set.apply(chase);
+            }
+            continue;
+        }
+        if let KeyMsg::CameraPose(request) = msg {
+            if let Some(pose) = controls.pose.as_deref_mut() {
+                request.apply(pose, chase.as_deref());
             }
             continue;
         }
@@ -923,6 +882,7 @@ pub fn key_drive_system(
         match msg {
             KeyMsg::Echo(_)
             | KeyMsg::Camera(_)
+            | KeyMsg::CameraPose(_)
             | KeyMsg::Query(_)
             | KeyMsg::ReadChatSources(_)
             | KeyMsg::ReadRumble(_, _)
