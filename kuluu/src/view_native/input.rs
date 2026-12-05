@@ -98,6 +98,9 @@ pub struct DispatchLocals {
     /// A server seed not yet placed on its floor. The reference shows the player on the floor from
     /// the first frame after a zone-in, even when the server's point is above it.
     ground_seed: bool,
+    /// The placement has floors only far below its height. The reference keeps the server height
+    /// and ignores travel until the next placement or zone change.
+    floorless_hold: bool,
     /// The last failed surface query; waiting for a load is not a failed query.
     pub grounding_failure: Option<super::grounding::GroundingFailed>,
     /// Continuous body facing (radians) while a standing Q/E turn is held. The
@@ -1376,6 +1379,7 @@ pub fn dispatch_movement_system(
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = false;
+        locals.floorless_hold = false;
         locals.grounding_failure = None;
     }
     prediction.snapshot_driven = snapshot_driven;
@@ -1868,6 +1872,7 @@ pub fn dispatch_movement_system(
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = true;
+        locals.floorless_hold = false;
         locals.grounding_failure = None;
         prediction.teleported = true;
         if let Some((_, heading)) = server_reposition {
@@ -1915,10 +1920,14 @@ pub fn dispatch_movement_system(
             basis_pos,
         )
     {
-        if let Some(floor_z) =
+        let resolution =
             env.collision
-                .ground_seed_wire_z(basis_pos.x, basis_pos.y, basis_pos.z)
-        {
+                .ground_seed_resolution(basis_pos.x, basis_pos.y, basis_pos.z);
+        if resolution == kuluu_render::dat_mzb::SeedResolution::Floorless {
+            locals.ground_seed = false;
+            locals.floorless_hold = true;
+            locals.grounding_failure = None;
+        } else if let kuluu_render::dat_mzb::SeedResolution::Floor(floor_z) = resolution {
             locals.ground_seed = false;
             locals.grounding_failure = None;
             // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
@@ -1951,7 +1960,7 @@ pub fn dispatch_movement_system(
             locals.grounding_failure = Some(failure);
         }
     }
-    let geometry_ready = geometry_ready && !locals.ground_seed;
+    let geometry_ready = geometry_ready && !locals.ground_seed && !locals.floorless_hold;
 
     let locked_bearing: Option<f32> = lock_on.target_id.and_then(|id| {
         state
@@ -2226,6 +2235,10 @@ pub fn dispatch_movement_system(
         y += right_y * step * strafe as f32;
     }
 
+    if locals.floorless_hold {
+        x = basis_pos.x;
+        y = basis_pos.y;
+    }
     let wall_dx = x - basis_pos.x;
     let wall_dy = y - basis_pos.y;
     move_intent.travel = bevy::math::Vec2::new(wall_dx, -wall_dy);
@@ -2892,6 +2905,31 @@ mod tests {
             .initialized = false;
         app.update();
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+    }
+
+    #[test]
+    fn floorless_placement_holds_height_and_ignores_travel() {
+        let (mut app, mut commands) = movement_app();
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos.z = 0.0;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.insert_resource(zone_slab_collision(-62.0, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        for _ in 0..5 {
+            app.update();
+        }
+        let prediction = app.world().resource::<LocalPlayerPrediction>();
+        assert_eq!(prediction.pos.z, 0.0);
+        assert_eq!(prediction.pos.x, 0.0);
+        let falls = std::iter::from_fn(|| commands.try_recv().ok()).any(|command| {
+            matches!(command, AgentCommand::Move { z, .. } if z != 0.0)
+        });
+        assert!(!falls);
     }
 
     #[test]
