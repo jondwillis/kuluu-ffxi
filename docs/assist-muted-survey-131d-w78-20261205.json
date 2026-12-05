@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "actor": "survey-131d-w78",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-1yjl.35"],
+ "label": "ephemeral local LSB lock server slot 1 (not xi-trial); no synthetic packets",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile",
+  "kuluu": "target/debug/kuluu, menu-profile baseline, fps cap 15",
+  "chars": "Surveyref 9 (reference), Surveynat 10 (Kuluu), zone 235 Bastok Markets, gmlevel 5 on both (so received lines carry [GM])"
+ },
+ "fixture": {
+  "staging": "pos_zone 235, mentor=1, [ASSIST]Eligible set to 1 pre-login (gave reply 318 expired, no delivery) then raised with GM !exec player:setCharVar('[ASSIST]Eligible',864000) plus !pos re-zone on each client; RoE 1448 by GM !completerecord. Session A: char 9 muted (assist_mute_sql.py stage). Session B: char 9 restored, char 10 muted; both clients relaunched.",
+  "restore": "Original values saved before edit: muted 0 and no [ASSIST] vars on both chars, mentor 0. Restored by SQL and verified (muted 0,0; zero [ASSIST] rows); the slot was then released, which resets the database."
+ },
+ "method": "pair_drive script steps; Kuluu slash lines by key-drive text then Enter; reference by chat_send, text read with state --path chat; Kuluu receipt read from a persistent agent chat_line collector (a scratch tee proxy on the agent socket). The Kuluu compare step failed (no key-drive chat_log reply), so no compare or golden was recorded.",
+ "observations": {
+  "A_control": "Unmuted Kuluu sender: reference received mode 220 and 222 lines '[GM]SurveynatJ) : kctl j two' and the E line (leading glyph garbled by the reference font, known).",
+  "A_muted_reference_sender": "Surveyref(J) : rmut j two (mode 219) and Surveyref(E) (mode 221) echoed on the sender; no non-debug chat_line reached the Kuluu receiver; no refusal line on the sender.",
+  "B_control": "Unmuted reference sender: Kuluu chat_line assist_j 'rctl j three' and assist_e 'rctl e three', sender Surveyref, 1.0 s and 5.2 s after the steps.",
+  "B_muted_kuluu_sender": "Two muted Kuluu sends (and a third for a capture): reference chat unchanged (last lines the control echoes); Kuluu emitted no non-debug chat_line after the sends, so no refusal line. Kuluu's own sender echo is not observed by chat_line and the log windows were closed, so it is unchecked.",
+  "difference_from_older_evidence": "survey-485f-w54 on xi-trial 2026-12-02 saw a muted sender delivered; here the local LSB drops it. The sender with [ASSIST]Eligible=1 before the fix got reply 318 and delivery stopped, so eligibility needs the raised var."
+ },
+ "rows_scored": {
+  "chat: Assist muted sender ... receivers see nothing and the sender gets no refusal line": "matched",
+  "chat: Assist channel: a muted eligible sender's ... still echoed and delivered with no warning": "unchanged status, reason note added"
+ }
+}
