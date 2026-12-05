@@ -293,7 +293,14 @@
    "confidence": "exists",
    "state": "open",
    "evidence": "Split w47",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-z2vt",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "reachable",
+    "staging": "natural clock; landing -67.7 75.5 11 by !pos with no zone argument; ship docked window mod 864 s 440 to 614.5; Kuluu stops 1.1 yd short of area 474 (w41), reference closed-loop walk unpaired"
+   },
+   "blocker_note": "Fixture group transport-schedules assigned 2026-12-05 (survey-131d-r3). Blocked on the reference side: no committed closed-loop waypoint walk tool; filed kuluu-next-z2vt. Kuluu stop 1.1 yd west of area 474 may be a collision defect; judge it after the paired walk."
   },
   {
    "family": "transport",
