@@ -1054,6 +1054,25 @@
    "reason": "Both natural (rod ranks 0, Enter 1.0 s after stamina 0). Reference n=5 mean 5.07 s (4.81-5.35), Kuluu n=5 mean 3.57 s (3.49-3.66), 1.5 s apart, outside 0.5 s. Kuluu keeps the 3.25 s default for 59. needs-fix, owner kuluu-next-dwfc.2.5.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight (synthetic provider shim): a shown arrow accepts a press until it expires; correct press -200 and wrong press +100 stamina, a press after the arrow ended is ignored",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-arrow-window-paired-observations-20261205.json (reference docs/fishing-arrow-clock-observations-20261205.json); ref 4cb22de game 30261102_0 baseline, Kuluu main working tree 2026-12-05 baseline menu profile, local slot 0 shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known, survey-131d-w92 and survey-131d-w95 2026-12-05",
+   "identity": "november",
+   "reason": "Reference 8 pressed arrows (window left 18-66 ticks, arrival 2 frames); Kuluu 12 pressed arrows incl. two presses after expiry that scored nothing. Deltas equal. Synthetic provider evidence."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-arrow-window-paired-observations-20261205.json (reference docs/fishing-arrow-clock-observations-20261205.json); ref 4cb22de game 30261102_0 baseline, Kuluu main working tree 2026-12-05 baseline menu profile, local slot 0 shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known, survey-131d-w92 and survey-131d-w95 2026-12-05",
+   "reason_class": "undecided",
+   "identity": "november",
+   "reason": "Both clients run 2.0 ticks per 30 FPS frame and 10-tick window steps. The reference first-read window is 10k-4 ticks (16-86, shown 0.27-1.47 s); Kuluu spans are 10k ticks (0.33-1.16 s), about 2 frames (0.067 s) longer. The reference may spend 2 frames before the arrow is drawn; a frame capture of the reference onset is needed to decide."
   }
  ]
 }

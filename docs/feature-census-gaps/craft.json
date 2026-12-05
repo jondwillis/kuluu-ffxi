@@ -796,7 +796,7 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: reference side recorded 2026-12-03 by survey-4ce9-w32 (docs/fishing-arrow-clock-observations-20261203.json: 18 arrows, window 26-86 ticks, 0.27-1.14 s); a Kuluu capture under the same shim is still needed; fix the fight subcommand of scripts/reference_fishing_arrow_clock.py (no s2c 0x115 detection). | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.2.9 to lock bundle kuluu-next-4y3c; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: survey-f8a8-w98 2026-12-03 reference scored 11 of 15 and 6 of 12 presses sent about 0.7 s after the arrow frame; Kuluu scored all; arrow onset and press arrival not on one clock",
+   "state": "closed to a row pair 2026-12-05 (survey-131d-w95): press acceptance row matched; shown-time row different, undecided (Kuluu 2 frames longer than reference first-read window; needs reference frame capture of the arrow draw). Evidence docs/fishing-arrow-window-paired-observations-20261205.json",
    "reason": "Measure the reference arrow onset, end and press acceptance on one clock, then compare with Kuluu.",
    "residual_of": "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115",
    "triage": {
@@ -806,7 +806,8 @@
    },
    "needs": "kuluu-next-dwfc.2.9",
    "bundle": "kuluu-next-4y3c",
-   "blocker_note": "a Kuluu capture needs the arrow onset and key press on one clock; kuluu-next-dwfc.2.9 builds it"
+   "blocker_note": "a Kuluu capture needs the arrow onset and key press on one clock; kuluu-next-dwfc.2.9 builds it",
+   "scorecard_rows": "[\"craft: Fishing fight (synthetic provider shim): a shown arrow accepts a press until it expires; correct press -200 and wrong press +100 stamina, a press after the arrow ended is ignored\",\"craft: Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second\"]"
   },
   {
    "family": "craft",
