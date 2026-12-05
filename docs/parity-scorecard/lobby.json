@@ -883,7 +883,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.1.2",
    "identity": "november",
-   "scenario": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+   "scenario": "PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
    "evidence": "docs/pol-stub-handle-paired-observations-w56-20261204.json ; artifacts/w56-pol/",
    "reason": "Neither client shows a handle screen on these paths. Three-slots-blanks and layout-DAT chaining stay unobserved."
   },
@@ -892,7 +892,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.1.2",
    "identity": "november",
-   "scenario": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+   "scenario": "a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
    "evidence": "docs/pol-handle-paired-observations-survey-131d-w52-20261205.json ; build/reference-pol-stub (pin 4cb22de plus host64-pol-status-server.patch), game 30261102_0, baseline; synthetic POL table, not retail",
    "reason": "Reference selects the character and enters the world with no hn* screen, naming, Yes/No or Cancel prompt. Kuluu has no handle screen either. Kuluu has no POL layer, so the status request is absent; that boundary is the POL-0001 row. Layout-DAT chaining stays unobserved."
   },
@@ -903,7 +903,7 @@
    "identity": "november",
    "reason_class": "intentional",
    "intent": "port-addition",
-   "scenario": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+   "scenario": "a character with no PlayOnline content record is refused at entry with POL-0001",
    "evidence": "docs/pol-stub-handle-paired-observations-w56-20261204.json ; artifacts/w56-pol/",
    "reason": "Reference shows 'Error code: POL-0001' after Yes. Kuluu is a direct LSB client with no PlayOnline content layer, so the state does not exist. Host-only boundary, as for the sign-in panel."
   },
@@ -1014,6 +1014,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws six wardrobe icons lit or dim by feature bits and a Secured icon for bit0; Kuluu draws none."
+  },
+  {
+   "family": "lobby",
+   "scenario": "world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.19",
+   "evidence": "docs/lobby-world-entry-backdrop-paired-observations-survey-67d9-p47-20261205.json (shared LSB trial, reference baseline, game 30261102_0, 30 fps both sides)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference fades in the title backdrop over 0.7 s, shows 'Resolving PlayOnline handle associations.' with a progress bar over it, then fades it out before the world. Kuluu cuts to a plain dark 'Selecting' panel and black, with no backdrop or progress text."
   }
  ]
 }
