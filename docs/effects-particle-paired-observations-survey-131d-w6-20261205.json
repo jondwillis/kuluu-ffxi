@@ -1,0 +1,446 @@
+{
+ "worker": "survey-131d-w6",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline via /Users/jon/src/xi-ref-vpad (reference/xi-on-anything build absent), game 30261102_0",
+  "kuluu_commit": "f7075944ac3b9c72d86e9a6f293ad94b770d2fd6",
+  "kuluu_exe_sha256": "1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc",
+  "local_slot": 1,
+  "ports": "57441,57440,57011,57012",
+  "pair": "Surveythrr (ref) / Surveythrn (Kuluu), accounts sv3ref1114/sv3nat1114"
+ },
+ "block_K_dwfc.5.5": {
+  "clock": "!addtime 2367, Vana 23:27 then 0:06 at samples",
+  "samples": [
+   {
+    "target_D": 25,
+    "player_x": -28,
+    "ref_pos": {
+     "y": -99.5,
+     "heading": 0,
+     "z": -22.5991,
+     "x": -28
+    },
+    "kuluu_pos": {
+     "x": -28.0,
+     "y": -92.0,
+     "z": -22.0
+    },
+    "ref": {
+     "br00": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br01": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br02": [
+      [
+       0,
+       0
+      ]
+     ],
+     "br03": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "kuluu": {
+     "br00": [
+      [
+       18524,
+       null
+      ]
+     ],
+     "br01": [
+      [
+       18621,
+       null
+      ]
+     ],
+     "br02": [
+      [
+       18718,
+       null
+      ]
+     ],
+     "br03": [
+      [
+       18814,
+       null
+      ]
+     ]
+    },
+    "frame_pair_captured": true
+   },
+   {
+    "target_D": 36,
+    "player_x": -39,
+    "ref_pos": {
+     "y": -98.8339,
+     "heading": -2.36599,
+     "z": -10.041,
+     "x": -39.7779
+    },
+    "kuluu_pos": {
+     "x": -39.0,
+     "y": -92.0,
+     "z": -10.0
+    },
+    "ref": {
+     "br00": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br01": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br02": [
+      [
+       0,
+       0
+      ]
+     ],
+     "br03": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "kuluu": {
+     "br00": [
+      [
+       19874,
+       null
+      ]
+     ],
+     "br01": [
+      [
+       19972,
+       null
+      ]
+     ],
+     "br02": [
+      [
+       20072,
+       null
+      ]
+     ],
+     "br03": [
+      [
+       20171,
+       null
+      ]
+     ]
+    },
+    "frame_pair_captured": true
+   },
+   {
+    "target_D": 40,
+    "player_x": -43,
+    "ref_pos": {
+     "y": -99.5,
+     "heading": 2.85744,
+     "z": -14.575,
+     "x": -43.4529
+    },
+    "kuluu_pos": {
+     "x": -43.0,
+     "y": -92.0,
+     "z": -10.0
+    },
+    "ref": {
+     "br00": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br01": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br02": [
+      [
+       0,
+       0
+      ]
+     ],
+     "br03": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "kuluu": {
+     "br00": [
+      [
+       21257,
+       null
+      ]
+     ],
+     "br01": [
+      [
+       21355,
+       null
+      ]
+     ],
+     "br02": [
+      [
+       21453,
+       null
+      ]
+     ],
+     "br03": [
+      [
+       21550,
+       null
+      ]
+     ]
+    },
+    "frame_pair_captured": true
+   },
+   {
+    "target_D": 44,
+    "player_x": -47,
+    "ref_pos": {
+     "y": -99.002,
+     "heading": -1.45656,
+     "z": -16.156,
+     "x": -46.9971
+    },
+    "kuluu_pos": {
+     "x": -47.0,
+     "y": -92.0,
+     "z": -10.0
+    },
+    "ref": {
+     "br00": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br01": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br02": [
+      [
+       0,
+       0
+      ]
+     ],
+     "br03": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "kuluu": {
+     "br00": [
+      [
+       22801,
+       null
+      ]
+     ],
+     "br01": [
+      [
+       22901,
+       null
+      ]
+     ],
+     "br02": [
+      [
+       22998,
+       null
+      ]
+     ],
+     "br03": [
+      [
+       23097,
+       null
+      ]
+     ]
+    },
+    "frame_pair_captured": true
+   },
+   {
+    "target_D": 25,
+    "player_x": -28,
+    "ref_pos": {
+     "y": -99.5,
+     "heading": 0,
+     "z": -22.5991,
+     "x": -28
+    },
+    "kuluu_pos": {
+     "x": -28.0,
+     "y": -92.0,
+     "z": -22.0
+    },
+    "ref": {
+     "br00": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br01": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "br02": [
+      [
+       0,
+       0
+      ]
+     ],
+     "br03": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "kuluu": {
+     "br00": [
+      [
+       24181,
+       null
+      ]
+     ],
+     "br01": [
+      [
+       24280,
+       null
+      ]
+     ],
+     "br02": [
+      [
+       24376,
+       null
+      ]
+     ],
+     "br03": [
+      [
+       24473,
+       null
+      ]
+     ]
+    },
+    "frame_pair_captured": true
+   }
+  ],
+  "result": "reference br00/br01 hold one element at age -1 remaining 1 at every distance sampled (player 25..47 yalm west, repeat at 25 identical); br02/br03 hold age 0 remaining 0. Kuluu holds one element on all four, age grows, no remaining. Census state differs, matching the gap text. Visual: not framed (both cameras faced cliff rock/characters; ref eye unreadable without FFXI_MOTIONLOG), so the distance-fade visual verdict stays undecided; brightness of window never observed.",
+  "caveat": "Eye distance approximated by player position; reference height varied (-10..-22) after same-zone !pos. Frames in build/survey-131d-w6/k (git-ignored)."
+ },
+ "block_L_dwfc.4.4": {
+  "clock": "!addtime 3641 gave Vana 12:19-12:33 daytime, !setweather 0",
+  "census": {
+   "ref": {
+    "wta4_counts": [
+     16,
+     16
+    ],
+    "mid_t": 19.93,
+    "origin": null,
+    "newest3": [
+     {
+      "age_frames": 28,
+      "remaining_frames": 372,
+      "world": [
+       371.406,
+       51.1604,
+       295.067
+      ]
+     },
+     {
+      "age_frames": 78,
+      "remaining_frames": 322,
+      "world": [
+       371.704,
+       50.1893,
+       294.419
+      ]
+     },
+     {
+      "age_frames": 128,
+      "remaining_frames": 272,
+      "world": [
+       369.172,
+       49.7289,
+       296.31
+      ]
+     }
+    ]
+   },
+   "kuluu": {
+    "wta4_counts": [
+     8,
+     9
+    ],
+    "mid_t": 19.93,
+    "origin": [
+     369.7939147949219,
+     51.37479782104492,
+     296.8252258300781
+    ],
+    "newest3": [
+     {
+      "age_frames": 30.063133239746094,
+      "remaining_frames": 369.9368591308594,
+      "world": [
+       369.9643249511719,
+       50.735374450683594,
+       296.065185546875
+      ]
+     },
+     {
+      "age_frames": 79.83065032958984,
+      "remaining_frames": 320.1693420410156,
+      "world": [
+       371.50665283203125,
+       50.817970275878906,
+       295.8679504394531
+      ]
+     },
+     {
+      "age_frames": 130.06336975097656,
+      "remaining_frames": 269.9366455078125,
+      "world": [
+       369.5367431640625,
+       48.79851150512695,
+       299.2001037597656
+      ]
+     }
+    ]
+   }
+  },
+  "samples": "293 paired 40 s reads in build/survey-131d-w6/l_samples.json (8 MB, git-ignored)",
+  "counts": "wta2/wta3/wta4 reference 16 each, Kuluu 8 each; wta6 ref 16 vs Kuluu 17; wat7 Kuluu 8 vs reference 0; reference has 2 instances per generator, Kuluu 1 (dedup)",
+  "result": "count difference reproduced; newest element age/remaining life agree (28 vs 30 frames); positions near the emitter. Sway amplitude/period not fitted. Frame pair L0 shows ledge, not mist: no visible capture, verdict undecided."
+ }
+}
