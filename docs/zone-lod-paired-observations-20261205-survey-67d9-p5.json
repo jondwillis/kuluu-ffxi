@@ -1,0 +1,959 @@
+{
+ "bead": "kuluu-next-dwfc.8.1",
+ "session": "survey-67d9-p5",
+ "date": "2026-12-05",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile with the host --lod argument changed game->near and FFXI_LODLOG=1, FFXI_MOTIONLOG (measurement aids, not baseline); char Surveyref (9) on xi-trial",
+  "kuluu": "docs/zone-lod-readout-live-20261205.json (survey-67d9-p1, main, target/debug/kuluu, char Shadenative)"
+ },
+ "site": "zone 100 _ron_w10_m at dat (158.51,-59.55,169.95), thresholds near 30 mid 50 far 160; start !pos 158.51 -59.50 235.95 100, camera pitch 0 look-rot 64 via camera_view.py, walk toward the placement with numpad8 taps (about 1.2 yalm each); eye distance is the 3D distance from the FFXI_MOTIONLOG eye row to the placement translation",
+ "method": "FFXI_LODLOG prints per-second pick counts. With --lod near the 'changed' counter counts picks where the game would draw a non-near model, so (levels - changed) is the number of picks the game draws at the high level. At 30 fps one object at high adds 30 picks/s. The counter does not name the placement and does not split medium from low.",
+ "high_picks_per_s_by_eye_distance": [
+  [
+   65.68,
+   0
+  ],
+  [
+   64.47,
+   0
+  ],
+  [
+   63.28,
+   0
+  ],
+  [
+   62.08,
+   0
+  ],
+  [
+   60.89,
+   0
+  ],
+  [
+   59.68,
+   0
+  ],
+  [
+   58.49,
+   0
+  ],
+  [
+   57.28,
+   0
+  ],
+  [
+   56.08,
+   0
+  ],
+  [
+   54.89,
+   0
+  ],
+  [
+   53.68,
+   0
+  ],
+  [
+   52.47,
+   0
+  ],
+  [
+   51.28,
+   0
+  ],
+  [
+   50.09,
+   0
+  ],
+  [
+   48.9,
+   0
+  ],
+  [
+   47.7,
+   0
+  ],
+  [
+   46.49,
+   0
+  ],
+  [
+   45.29,
+   0
+  ],
+  [
+   44.09,
+   30
+  ],
+  [
+   42.9,
+   30
+  ],
+  [
+   41.72,
+   30
+  ],
+  [
+   40.53,
+   30
+  ],
+  [
+   39.33,
+   30
+  ],
+  [
+   38.13,
+   30
+  ],
+  [
+   36.93,
+   30
+  ],
+  [
+   35.73,
+   30
+  ],
+  [
+   34.53,
+   30
+  ],
+  [
+   33.34,
+   29
+  ],
+  [
+   32.14,
+   30
+  ],
+  [
+   30.95,
+   30
+  ],
+  [
+   29.76,
+   60
+  ],
+  [
+   28.56,
+   60
+  ],
+  [
+   27.37,
+   58
+  ],
+  [
+   26.18,
+   60
+  ],
+  [
+   24.97,
+   60
+  ],
+  [
+   23.78,
+   60
+  ],
+  [
+   22.59,
+   60
+  ],
+  [
+   21.41,
+   29
+  ],
+  [
+   20.23,
+   60
+  ],
+  [
+   19.02,
+   60
+  ],
+  [
+   17.83,
+   58
+  ],
+  [
+   16.63,
+   60
+  ],
+  [
+   15.44,
+   58
+  ],
+  [
+   14.26,
+   60
+  ],
+  [
+   13.09,
+   60
+  ],
+  [
+   11.91,
+   60
+  ],
+  [
+   10.7,
+   30
+  ],
+  [
+   9.51,
+   30
+  ],
+  [
+   8.31,
+   30
+  ],
+  [
+   7.34,
+   30
+  ],
+  [
+   6.53,
+   30
+  ],
+  [
+   5.42,
+   30
+  ],
+  [
+   4.95,
+   30
+  ],
+  [
+   4.95,
+   30
+  ],
+  [
+   4.95,
+   30
+  ]
+ ],
+ "result": {
+  "first_high_object": "between eye 45.29 (0) and 44.09 (30): another leveled placement, not _ron_w10_m (its near threshold is 30)",
+  "second_high_object": "between eye 30.95 (30) and 29.76 (60): fits _ron_w10_m near threshold 30; high count rises by one object",
+  "kuluu": "medium to high first sample at eye 29.76 (path_to walk) and 30.43 medium / 28.46 high (4-yalm GM steps)",
+  "low_to_medium_50": "not observable with FFXI_LODLOG (no medium/low split); Kuluu low 50.24, medium 48.26"
+ },
+ "limits": "Placement identity is by threshold fit, not named. Eye step 1.2 yalm brackets the switch to [29.76, 30.95]. Kuluu and reference ran the same line on different days with different chase camera standoffs, so only eye distance is compared.",
+ "samples": [
+  {
+   "step": 0,
+   "player_d": 59.68,
+   "eye_d": 65.68,
+   "eye": [
+    158.5127,
+    -60.3671,
+    235.6262
+   ],
+   "picks": 1260,
+   "levels": 570,
+   "high": 0
+  },
+  {
+   "step": 1,
+   "player_d": 58.47,
+   "eye_d": 64.47,
+   "eye": [
+    158.521,
+    -60.4146,
+    234.4181
+   ],
+   "picks": 1230,
+   "levels": 570,
+   "high": 0
+  },
+  {
+   "step": 2,
+   "player_d": 57.28,
+   "eye_d": 63.28,
+   "eye": [
+    158.5292,
+    -60.4667,
+    233.2212
+   ],
+   "picks": 1230,
+   "levels": 570,
+   "high": 0
+  },
+  {
+   "step": 3,
+   "player_d": 56.09,
+   "eye_d": 62.08,
+   "eye": [
+    158.5374,
+    -60.5345,
+    232.0262
+   ],
+   "picks": 1260,
+   "levels": 600,
+   "high": 0
+  },
+  {
+   "step": 4,
+   "player_d": 54.89,
+   "eye_d": 60.89,
+   "eye": [
+    158.5457,
+    -60.6168,
+    230.826
+   ],
+   "picks": 1230,
+   "levels": 600,
+   "high": 0
+  },
+  {
+   "step": 5,
+   "player_d": 53.68,
+   "eye_d": 59.68,
+   "eye": [
+    158.5541,
+    -60.7032,
+    229.619
+   ],
+   "picks": 1290,
+   "levels": 660,
+   "high": 0
+  },
+  {
+   "step": 6,
+   "player_d": 52.48,
+   "eye_d": 58.49,
+   "eye": [
+    158.5623,
+    -60.7647,
+    228.4243
+   ],
+   "picks": 1290,
+   "levels": 660,
+   "high": 0
+  },
+  {
+   "step": 7,
+   "player_d": 51.27,
+   "eye_d": 57.28,
+   "eye": [
+    158.5707,
+    -60.8029,
+    227.216
+   ],
+   "picks": 1320,
+   "levels": 690,
+   "high": 0
+  },
+  {
+   "step": 8,
+   "player_d": 50.07,
+   "eye_d": 56.08,
+   "eye": [
+    158.5791,
+    -60.8212,
+    226.0202
+   ],
+   "picks": 1320,
+   "levels": 690,
+   "high": 0
+  },
+  {
+   "step": 9,
+   "player_d": 48.87,
+   "eye_d": 54.89,
+   "eye": [
+    158.5875,
+    -60.8433,
+    224.8217
+   ],
+   "picks": 1290,
+   "levels": 690,
+   "high": 0
+  },
+  {
+   "step": 10,
+   "player_d": 47.67,
+   "eye_d": 53.68,
+   "eye": [
+    158.5959,
+    -60.8747,
+    223.6181
+   ],
+   "picks": 1320,
+   "levels": 690,
+   "high": 0
+  },
+  {
+   "step": 11,
+   "player_d": 46.46,
+   "eye_d": 52.47,
+   "eye": [
+    158.6044,
+    -60.914,
+    222.4044
+   ],
+   "picks": 1350,
+   "levels": 720,
+   "high": 0
+  },
+  {
+   "step": 12,
+   "player_d": 45.26,
+   "eye_d": 51.28,
+   "eye": [
+    158.6128,
+    -60.9413,
+    221.2082
+   ],
+   "picks": 1410,
+   "levels": 780,
+   "high": 0
+  },
+  {
+   "step": 13,
+   "player_d": 44.07,
+   "eye_d": 50.09,
+   "eye": [
+    158.6212,
+    -60.9429,
+    220.0232
+   ],
+   "picks": 1410,
+   "levels": 780,
+   "high": 0
+  },
+  {
+   "step": 14,
+   "player_d": 42.89,
+   "eye_d": 48.9,
+   "eye": [
+    158.6296,
+    -60.9185,
+    218.8353
+   ],
+   "picks": 1410,
+   "levels": 780,
+   "high": 0
+  },
+  {
+   "step": 15,
+   "player_d": 41.68,
+   "eye_d": 47.7,
+   "eye": [
+    158.6382,
+    -60.8843,
+    217.6293
+   ],
+   "picks": 1410,
+   "levels": 780,
+   "high": 0
+  },
+  {
+   "step": 16,
+   "player_d": 40.48,
+   "eye_d": 46.49,
+   "eye": [
+    158.6467,
+    -60.8843,
+    216.4244
+   ],
+   "picks": 1410,
+   "levels": 810,
+   "high": 0
+  },
+  {
+   "step": 17,
+   "player_d": 39.27,
+   "eye_d": 45.29,
+   "eye": [
+    158.6552,
+    -60.8843,
+    215.2194
+   ],
+   "picks": 1410,
+   "levels": 810,
+   "high": 0
+  },
+  {
+   "step": 18,
+   "player_d": 38.07,
+   "eye_d": 44.09,
+   "eye": [
+    158.6638,
+    -60.8885,
+    214.0145
+   ],
+   "picks": 1410,
+   "levels": 810,
+   "high": 30
+  },
+  {
+   "step": 19,
+   "player_d": 36.88,
+   "eye_d": 42.9,
+   "eye": [
+    158.6723,
+    -61.0374,
+    212.8224
+   ],
+   "picks": 1410,
+   "levels": 810,
+   "high": 30
+  },
+  {
+   "step": 20,
+   "player_d": 35.69,
+   "eye_d": 41.72,
+   "eye": [
+    158.6808,
+    -61.1857,
+    211.6366
+   ],
+   "picks": 1380,
+   "levels": 780,
+   "high": 30
+  },
+  {
+   "step": 21,
+   "player_d": 34.5,
+   "eye_d": 40.53,
+   "eye": [
+    158.6893,
+    -61.3351,
+    210.4408
+   ],
+   "picks": 1350,
+   "levels": 780,
+   "high": 30
+  },
+  {
+   "step": 22,
+   "player_d": 33.29,
+   "eye_d": 39.33,
+   "eye": [
+    158.698,
+    -61.3843,
+    209.2349
+   ],
+   "picks": 1380,
+   "levels": 810,
+   "high": 30
+  },
+  {
+   "step": 23,
+   "player_d": 32.09,
+   "eye_d": 38.13,
+   "eye": [
+    158.7066,
+    -61.3843,
+    208.035
+   ],
+   "picks": 1470,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 24,
+   "player_d": 30.89,
+   "eye_d": 36.93,
+   "eye": [
+    158.7153,
+    -61.3843,
+    206.8351
+   ],
+   "picks": 1470,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 25,
+   "player_d": 29.69,
+   "eye_d": 35.73,
+   "eye": [
+    158.7239,
+    -61.3843,
+    205.6351
+   ],
+   "picks": 1470,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 26,
+   "player_d": 28.49,
+   "eye_d": 34.53,
+   "eye": [
+    158.7326,
+    -61.3843,
+    204.4302
+   ],
+   "picks": 1470,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 27,
+   "player_d": 27.29,
+   "eye_d": 33.34,
+   "eye": [
+    158.7411,
+    -61.3843,
+    203.2353
+   ],
+   "picks": 1421,
+   "levels": 841,
+   "high": 29
+  },
+  {
+   "step": 28,
+   "player_d": 26.1,
+   "eye_d": 32.14,
+   "eye": [
+    158.7498,
+    -61.3961,
+    202.0354
+   ],
+   "picks": 1470,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 29,
+   "player_d": 24.91,
+   "eye_d": 30.95,
+   "eye": [
+    158.7584,
+    -61.3463,
+    200.8485
+   ],
+   "picks": 1470,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 30,
+   "player_d": 23.72,
+   "eye_d": 29.76,
+   "eye": [
+    158.767,
+    -61.2859,
+    199.6571
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 31,
+   "player_d": 22.53,
+   "eye_d": 28.56,
+   "eye": [
+    158.7758,
+    -61.2167,
+    198.4601
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 32,
+   "player_d": 21.35,
+   "eye_d": 27.37,
+   "eye": [
+    158.7845,
+    -61.1777,
+    197.2717
+   ],
+   "picks": 1363,
+   "levels": 841,
+   "high": 58
+  },
+  {
+   "step": 33,
+   "player_d": 20.15,
+   "eye_d": 26.18,
+   "eye": [
+    158.7934,
+    -61.1777,
+    196.0768
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 34,
+   "player_d": 18.94,
+   "eye_d": 24.97,
+   "eye": [
+    158.8024,
+    -61.1777,
+    194.8669
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 35,
+   "player_d": 17.75,
+   "eye_d": 23.78,
+   "eye": [
+    158.8113,
+    -61.2221,
+    193.6733
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 36,
+   "player_d": 16.55,
+   "eye_d": 22.59,
+   "eye": [
+    158.8203,
+    -61.3728,
+    192.4676
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 37,
+   "player_d": 15.35,
+   "eye_d": 21.41,
+   "eye": [
+    158.8293,
+    -61.5229,
+    191.2669
+   ],
+   "picks": 1305,
+   "levels": 812,
+   "high": 29
+  },
+  {
+   "step": 38,
+   "player_d": 14.15,
+   "eye_d": 20.23,
+   "eye": [
+    158.8383,
+    -61.6851,
+    190.0663
+   ],
+   "picks": 1380,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 39,
+   "player_d": 12.94,
+   "eye_d": 19.02,
+   "eye": [
+    158.8475,
+    -61.6286,
+    188.858
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 40,
+   "player_d": 11.75,
+   "eye_d": 17.83,
+   "eye": [
+    158.8565,
+    -61.5717,
+    187.6637
+   ],
+   "picks": 1363,
+   "levels": 841,
+   "high": 58
+  },
+  {
+   "step": 41,
+   "player_d": 10.55,
+   "eye_d": 16.63,
+   "eye": [
+    158.8657,
+    -61.5136,
+    186.4593
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 60
+  },
+  {
+   "step": 42,
+   "player_d": 9.35,
+   "eye_d": 15.44,
+   "eye": [
+    158.8749,
+    -61.5326,
+    185.2563
+   ],
+   "picks": 1363,
+   "levels": 841,
+   "high": 58
+  },
+  {
+   "step": 43,
+   "player_d": 8.15,
+   "eye_d": 14.26,
+   "eye": [
+    158.8841,
+    -61.6077,
+    184.0536
+   ],
+   "picks": 1410,
+   "levels": 900,
+   "high": 60
+  },
+  {
+   "step": 44,
+   "player_d": 6.96,
+   "eye_d": 13.09,
+   "eye": [
+    158.8933,
+    -61.6826,
+    182.856
+   ],
+   "picks": 1440,
+   "levels": 900,
+   "high": 60
+  },
+  {
+   "step": 45,
+   "player_d": 5.77,
+   "eye_d": 11.91,
+   "eye": [
+    158.9025,
+    -61.7039,
+    181.6544
+   ],
+   "picks": 1470,
+   "levels": 930,
+   "high": 60
+  },
+  {
+   "step": 46,
+   "player_d": 4.55,
+   "eye_d": 10.7,
+   "eye": [
+    158.9119,
+    -61.6194,
+    180.4367
+   ],
+   "picks": 1440,
+   "levels": 900,
+   "high": 30
+  },
+  {
+   "step": 47,
+   "player_d": 3.37,
+   "eye_d": 9.51,
+   "eye": [
+    158.9212,
+    -61.5312,
+    179.2389
+   ],
+   "picks": 1440,
+   "levels": 900,
+   "high": 30
+  },
+  {
+   "step": 48,
+   "player_d": 2.18,
+   "eye_d": 8.31,
+   "eye": [
+    158.9306,
+    -61.4381,
+    178.0311
+   ],
+   "picks": 1440,
+   "levels": 900,
+   "high": 30
+  },
+  {
+   "step": 49,
+   "player_d": 1.37,
+   "eye_d": 7.34,
+   "eye": [
+    158.9665,
+    -61.4241,
+    177.0354
+   ],
+   "picks": 1380,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 50,
+   "player_d": 1.32,
+   "eye_d": 6.53,
+   "eye": [
+    159.0639,
+    -61.4241,
+    176.1779
+   ],
+   "picks": 1380,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 51,
+   "player_d": 1.67,
+   "eye_d": 5.42,
+   "eye": [
+    159.2104,
+    -61.4241,
+    174.9819
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 52,
+   "player_d": 2.03,
+   "eye_d": 4.95,
+   "eye": [
+    159.2731,
+    -61.4241,
+    174.4708
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 53,
+   "player_d": 2.03,
+   "eye_d": 4.95,
+   "eye": [
+    159.2731,
+    -61.4241,
+    174.4708
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 30
+  },
+  {
+   "step": 54,
+   "player_d": 2.03,
+   "eye_d": 4.95,
+   "eye": [
+    159.2731,
+    -61.4241,
+    174.4708
+   ],
+   "picks": 1410,
+   "levels": 870,
+   "high": 30
+  }
+ ],
+ "fixture": "Surveyref moved to zone 100 by !pos (zone persists); reference exited via /shutdown and PID confirmed gone; leases released"
+}

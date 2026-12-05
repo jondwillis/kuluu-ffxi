@@ -2859,6 +2859,15 @@
    "identity": "november",
    "reason": "The reference draws the hanging tentacle body and swings it on approach. Kuluu draws no mesh for the same actor, only the nameplate, with dat dispatch logged and no error (follow-up kuluu-next-w7r7.5).",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placement LOD high/medium switch distance (near threshold, West Ronfaure _ron_w10_m)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.1",
+   "evidence": "docs/zone-lod-paired-observations-20261205-survey-67d9-p5.json; docs/zone-lod-readout-live-20261205.json; ref pin 4cb22de1 baseline with --lod near and FFXI_LODLOG/FFXI_MOTIONLOG aids, game 30261102_0, Kuluu main target/debug/kuluu, survey-67d9-p5 2026-12-05",
+   "identity": "november",
+   "reason": "Reference high-level pick count rises by one object between eye distance 30.95 and 29.76 and Kuluu zone_lod reports medium to high at 29.76 (30.43 medium, 28.46 high on 4-yalm steps), both at the static near threshold 30. Placement identity in the reference is by threshold fit. The low/medium switch at 50 is not paired (FFXI_LODLOG cannot split medium from low)."
   }
  ]
 }
