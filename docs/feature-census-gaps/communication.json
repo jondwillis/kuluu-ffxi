@@ -782,6 +782,24 @@
     "communication: Kuluu performer /aim with no ranged weapon seen by a reference observer: failure line, no motion",
     "communication: Kuluu performer untargeted /slap seen by a reference observer: line and no motion"
    ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge: recruitment listings (s2c 0x048) fill the concierge window with linkshell names and colours",
+   "owner_bead": "kuluu-next-f6s0.66",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference fills the Linkshell Concierge table (linkshell id, encoded name, colour and flags) read by the concierge window. No row or gap names the concierge. Packets: s2c 0x048.",
+   "reachability": "Open the Linkshell Concierge from the Linkshell menu; LSB must send listings.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "communication.linkshell-concierge-recruitment-listings-ed6521"
   }
  ]
 }

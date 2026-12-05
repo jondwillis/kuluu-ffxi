@@ -236,6 +236,44 @@
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider"
    }
+  },
+  {
+   "family": "targeting",
+   "scenario": "Key Assignment: Target cursor up, down, left and right keys move the sub-target cursor",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "basis": "Menu-cursor keys are matched; no row or gap names the Target cursor keys.",
+   "reachability": "Any town with a test character; change the setting or press the key in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/settings-and-bindings.md",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "feature_id": "targeting.key-assignment-target-cursor-up-down-lef-184795"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: engaged target dies while the command menu or a spell target prompt is open (menu closure, cursor, lock and disengage)",
+   "owner_bead": "kuluu-next-f6s0.72.3",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "basis": "Auto-target gaps cover target death with no menu open.",
+   "reachability": "Paired trial owned by kuluu-next-f6s0.72.3 on one fixture.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "targeting: Auto-target after the battle target dies (Auto-target default ON)"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "feature_id": "targeting.interaction-pair-engaged-target-dies-whi-9e4eb7"
   }
  ]
 }

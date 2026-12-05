@@ -65,6 +65,24 @@
     "equipment: Style held through an equipment change (self view)",
     "equipment: /lockstyleset N with a saved equipment set"
    ]
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle or /lockstyleset with an item that cannot be locked: one refusal line per item (s2c 0x11C)",
+   "owner_bead": "kuluu-next-1yjl",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "For each listed item the reference prints the per-item refusal line (the reference spells it 'The apperance of your <item> was unable to be locked.'). The existing Style Lock gaps cover enable and the empty-set refusal. Packets: s2c 0x11C.",
+   "reachability": "Equip an item that Style Lock refuses, then /lockstyle on.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "equipment.lockstyle-or-lockstyleset-with-an-item-t-ca6a62"
   }
  ]
 }

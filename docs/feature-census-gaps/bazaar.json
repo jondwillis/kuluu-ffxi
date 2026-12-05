@@ -51,6 +51,26 @@
     "bazaar: Seller zoning out closes the buyer's open bazaar window silently",
     "bazaar: Bazaar re-price: a fresh View Wares shows the new price; seller distance does not close the bazaar"
    ]
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Two buyers browse one bazaar: the other buyer's purchase (s2c 0x109) prints its line and lowers or removes the row",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "When a different player buys from the bazaar being browsed, the reference prints '<name> bought <item> x<n>.' and lowers the row count or removes the row. Packets: s2c 0x109.",
+   "reachability": "Three characters: one seller with an open bazaar and two buyers browsing it.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "bazaar: Browse another player's Bazaar via Check > View Wares"
+   ],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "bazaar.two-buyers-browse-one-bazaar-the-other-b-74f369"
   }
  ]
 }

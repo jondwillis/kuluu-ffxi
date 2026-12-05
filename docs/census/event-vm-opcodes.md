@@ -96,3 +96,30 @@ are listed under the owning feature row, not here.
    sub-selector families by real use. Output a per-opcode first-use zone and event id (alias_sample candidate).
 2. Per top-ranked opcode: pick one cutscene, run a paired trial (reference and Kuluu), and record a named row.
 3. For each list B opcode, read the reference handler operand reads (jump table above) and confirm or correct the width.
+
+## Filed gaps and audit (2026-12-04)
+
+The handler of each list B opcode and each sub-selector family was read in the reference dispatcher table.
+Player-visible opcodes that Kuluu skips are grouped into eight open census gaps, owned by kuluu-next-f6s0.67:
+
+| Census gap | Opcodes |
+| --- | --- |
+| npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference | 0x2F 0x33 0x61 0x74 0x7B 0x7C 0x81 0x84 0x86 0x92 0x94 0x95 0x96 0xA4 0xA5 0xC0 |
+| npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor | 0x91 0xD3 0xD8 0xAE |
+| world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it | 0x97 0xAE |
+| world-render: Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference | 0xA2 0x60 0xAD |
+| mog-house: Event opens the Mog House menu (event opcode 0x85), or the layout menu in one state | 0x85 |
+| items: Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0 | 0x93 |
+| map: Event map marker edits (event opcodes 0xA8 open map and reset a marker, 0xB9 edit or rename a marker) change the map as in the reference | 0xA8 0xB9 |
+| audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once | 0xD9 |
+
+The [discovery audit](../feature-census-discovery-audit.json) surface `event-vm-opcodes` gives all 216 opcodes one disposition:
+11 observed, 166 shared mechanism, 36 gap, 2 excluded (0x04 and 0x6D skip their operand) and 1 unresolved (0x9E sets a flag with no reader found).
+A shared-mechanism opcode is a script mechanism that event rows exercise, not a per-opcode paired witness.
+
+Corrections and width findings from the handler reads:
+
+- 0x36 is no longer width-skipped: Kuluu has an arm that moves the own actor and snaps it to the ground.
+- Operand widths that differ from the reference handlers: 0x60 (subs 0, 1, 2 read 4, 6 and 2 bytes; Kuluu steps 6), 0xAE sub 8 (6, Kuluu 10), 0xBF subs 0x00 and 0x60 (8, Kuluu 10).
+- Subs missing from the Kuluu width tables: 0x9D sub 7 (indexed gosub, return width 6) and sub 0xC (8), 0xB6 subs 0x16 (22) and 0x17 (4).
+- A wrong width desyncs the script. These are recorded on kuluu-next-f6s0.67 for an implement Bead.

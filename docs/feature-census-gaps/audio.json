@@ -401,6 +401,44 @@
    ],
    "bundle": "kuluu-next-obdg.2",
    "blocker_note": "needs a held mob; solo control and boundary steps were not run in the w17 hold"
+  },
+  {
+   "family": "audio",
+   "scenario": "Server music volume fade (s2c 0x060): the playing track fades to the server-given volume",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference fades a music slot to a server-given volume on 0x060. The event-script fade (opcode 0x5D) is a separate row. Packets: s2c 0x060.",
+   "reachability": "Find an LSB script that sends 0x060, or author a synthetic-provider recipe.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "npc: Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)"
+   ],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "audio.server-music-volume-fade-s2c-0x060-the-p-16f4c1"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "basis": "When its operand is 0 the reference raises the sound-effect concurrency limit to 20. Kuluu steps over the opcode. Opcodes: 0xD9.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/event-vm-opcodes.md",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "feature_id": "audio.event-sound-effect-concurrency-raise-eve-267eca"
   }
  ]
 }

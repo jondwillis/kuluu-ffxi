@@ -45,3 +45,20 @@ Uncovered pairs for later filing:
 ## Next check
 
 Run each child Bead as a paired trial (reference then Kuluu) on one fixture, and record the result on that Bead.
+
+## Filed gaps (2026-12-04)
+
+Seven pairs have an open census gap owned by the pair Bead. Branches that an existing gap scores stay with that gap.
+
+| Bead | Census gap |
+|---|---|
+| kuluu-next-f6s0.72.1 | combat: Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack) |
+| kuluu-next-f6s0.72.2 | combat: Interaction pair: turning in place or using a command during Casting Time (interrupt line, gauge teardown and recast) |
+| kuluu-next-f6s0.72.3 | targeting: Interaction pair: engaged target dies while the command menu or a spell target prompt is open (menu closure, cursor, lock and disengage) |
+| kuluu-next-f6s0.72.4 | zone: Interaction pair: zone line or warp crossed with the main menu, item list and a submenu open (menu stack, focus and HUD after arrival) |
+| kuluu-next-f6s0.72.5 | chat: Interaction pair: chat entry, sent line, log scroll and menu keys during a playable event (inputs consumed and cancel binding) |
+| kuluu-next-f6s0.72.7 | combat: Interaction pair: K.O. with the main menu, equipment or item list open, or a window pending (menu closure and rows allowed while K.O.) |
+| kuluu-next-f6s0.72.8 | vendor: Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return) |
+| kuluu-next-f6s0.72.6 | Not filed. The scored gap "items: Full inventory: Treasure Pool result for a winning recipient with no free slot" and its rows cover the pair. |
+
+The [discovery audit](../feature-census-discovery-audit.json) surface `interaction-pairs` lists the 13 later candidates as unresolved with owner kuluu-next-f6s0.72. Disconnect or lag is excluded as platform behaviour.

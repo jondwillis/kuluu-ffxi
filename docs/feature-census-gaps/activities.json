@@ -882,6 +882,27 @@
     "activities: Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
     "activities: Mog Garden pond dredger refusal Trade 1002 (p0 0, synT 3)"
    ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: dig motion on the chocobo for the digger and for a nearby observer (s2c 0x02F)",
+   "owner_bead": "kuluu-next-f6s0.66",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference starts the dig motion on the digging actor's chocobo (self or a nearby player); a success variant sets one more flag. The existing dig rows score the result lines only. Packets: s2c 0x02F.",
+   "reachability": "Any chocobo-digging zone with a rented chocobo and Gysahl Greens; a second character watches.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "activities: Chocobo digging: item found",
+    "activities: Chocobo digging: nothing found line"
+   ],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "activities.chocobo-digging-dig-motion-on-the-chocob-bb887f"
   }
  ]
 }

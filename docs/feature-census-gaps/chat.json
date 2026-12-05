@@ -857,6 +857,44 @@
    "scorecard_rows": [
     "chat: Assist reply 316 via s2c 0x009: 'Only mentors may chat in this channel.' (mode 123)"
    ]
+  },
+  {
+   "family": "chat",
+   "scenario": "Server raw text lines (s2c 0x012, 0x014 and 0x016) print in the chat log with the reference mode and colour",
+   "owner_bead": "kuluu-next-f6s0.66",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference prints the 0x012 text as one chat line (mode argument 0x0a) and the 0x014 and 0x016 text as mode-191 system lines after text-code processing. Kuluu has no handler for the three ids. Packets: s2c 0x012, s2c 0x014, s2c 0x016.",
+   "reachability": "0x012 is the LSB GM text packet; 0x014 and 0x016 have no LSB name, so author a synthetic-provider recipe (!inject) for them.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider"
+   },
+   "feature_id": "chat.server-raw-text-lines-s2c-0x012-0x014-an-81cfb9"
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: chat entry, sent line, log scroll and menu keys during a playable event (inputs consumed and cancel binding)",
+   "owner_bead": "kuluu-next-f6s0.72.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "basis": "Event chat rows cover log layout and operator lines, not chat entry or log controls during the event.",
+   "reachability": "Paired trial owned by kuluu-next-f6s0.72.5 on one fixture.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "chat: Chat log wrap, indent and line count during events"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "feature_id": "chat.interaction-pair-chat-entry-sent-line-lo-8acda5"
   }
  ]
 }

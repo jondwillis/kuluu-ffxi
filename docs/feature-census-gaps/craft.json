@@ -916,6 +916,24 @@
     "fixture_group": "fishing",
     "provider": "lock-server"
    }
+  },
+  {
+   "family": "craft",
+   "scenario": "Another player's synthesis result lines (s2c 0x070): success with the item, break with the lost materials, and interruption",
+   "owner_bead": "kuluu-next-f6s0.66",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "basis": "The reference prints a line that names another player's synthesis result: success with the item, a break that lists up to eight lost materials, or an interruption. The Chat Filters gap covers only the filter. Packets: s2c 0x070.",
+   "reachability": "Two characters in one zone; one synthesizes while the other watches the log.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "feature_id": "craft.another-player-s-synthesis-result-lines-bb0f0f"
   }
  ]
 }

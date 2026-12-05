@@ -212,3 +212,25 @@ Not enumerated at all:
 - Next check 1: an exhaustive enumeration of the reference action table, by observation, to close the hardcoded shortcut gap.
 - Next check 2: paired survey rows for each unmapped field and action above.
 - Reason classes are those of the cited rows. None are assigned here.
+
+## Filed gaps and audit (2026-12-04)
+
+Ten open census gaps now own the unmapped items. Items that an existing gap already covers were not filed again.
+
+| Census gap | Owner |
+| --- | --- |
+| config: Config > Gameplay: Gamma R, G and B sliders change the screen colour balance | kuluu-next-f6s0.68 |
+| config: Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width change Window 2 | kuluu-next-0v2r |
+| config: Config > Font Colors: colour editor and the Default reset | kuluu-next-vxne.14 |
+| config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines | kuluu-next-1yjl.20 |
+| input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes | kuluu-next-f6s0.68 |
+| input: Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys | kuluu-next-f6s0.68 |
+| targeting: Key Assignment: Target cursor up, down, left and right keys move the sub-target cursor | kuluu-next-f6s0.68 |
+| input: Gamepad: default button assignment of the 13 pad functions in play | kuluu-next-f6s0.68 |
+| input: Key Assignment: assignable keys beyond letters, digits, period and comma, and the storage scope of an assignment | kuluu-next-f6s0.68 |
+| input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes | kuluu-next-f6s0.68 |
+
+Covered by existing gaps, not filed: Area Display and Target Expressions effects; Effects: 12 relation pairs and Screen shaking; Auto-disconnect values 20 to 60; Macro Palette Size and Position effects; Chat Filters lot results and synthesis/fishing results.
+Pad remapping (FFXiPadConfig.exe) and pad hotplug (platform behaviour) are scope exclusions.
+
+The [discovery audit](../feature-census-discovery-audit.json) surface `settings-and-bindings` has 112 candidates: 81 observed, 7 alias, 3 shared mechanism, 16 gap and 5 excluded.

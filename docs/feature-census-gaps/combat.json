@@ -727,6 +727,65 @@
     "provider": "client-local"
    },
    "residual_of": "combat: Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
+   "owner_bead": "kuluu-next-f6s0.72.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "basis": "No gap covers opening menus during a cast; the Casting Time gauge rows cover a cast with no menu input.",
+   "reachability": "Paired trial owned by kuluu-next-f6s0.72.1 on one fixture.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "menus-level-2: Magic: Casting Time gauge during a self-cast"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "feature_id": "combat.interaction-pair-main-menu-or-magic-list-52d893"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: turning in place or using a command during Casting Time (interrupt line, gauge teardown and recast)",
+   "owner_bead": "kuluu-next-f6s0.72.2",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "basis": "Movement and damage interruption are scored in gap 'combat: Spell interrupted by movement or damage: interruption line and recast'; this gap keeps the turn-only and command-input branches of kuluu-next-f6s0.72.2.",
+   "reachability": "Paired trial owned by kuluu-next-f6s0.72.2 on one fixture.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "feature_id": "combat.interaction-pair-turning-in-place-or-usi-50e9cd"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with the main menu, equipment or item list open, or a window pending (menu closure and rows allowed while K.O.)",
+   "owner_bead": "kuluu-next-f6s0.72.7",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "basis": "Defeat rows cover the K.O. window, the menu key while defeated and the Raise prompt; menus already open at the fall are not covered.",
+   "reachability": "Paired trial owned by kuluu-next-f6s0.72.7 on one fixture.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "combat: Defeat: menu key ignored while defeated",
+    "combat: Raise: Revival prompt 'Allow yourself to be revived?' and help text"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "feature_id": "combat.interaction-pair-k-o-with-the-main-menu-ccc34b"
   }
  ]
 }
