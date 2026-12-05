@@ -1,0 +1,32 @@
+{
+ "actor": "impl-vb-w26",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.21.4.4"],
+ "row": "quests-roe: Quests > Vana'Bout objective list with progress bars",
+ "identity": "local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0 (reference-november build, launched --skip-agreement), Kuluu main 787b1fb6 (contains presentation fix 2c54c22d) built from a clean detached worktree, sha256 78167fa48445b39e2ffce0cfd33688cb2d963e544e1e3441e7928bdd5dd554db (PROTOCOL_VERSION 108), chars Surveysixr (reference) / Surveysixn (Kuluu), 1280x720, baseline menu profile",
+ "scenario": "Repeat of step 4 of docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json. Fixture roe-activelog-0x111-slots-43-62 injected with !inject on both clients. Both on Commands page 2, Quests, Enter, Down x4 to Vana'Bout, Enter. Then Down x7, x1, x5, x1 with a paired capture after each. 14 rows. Frames kept under build/impl-vb-w26/cap (not committed).",
+ "result": "different",
+ "matched_this_trial": [
+  "14 row names, order, counts and bar fill fractions",
+  "row text colour per class: cursor pink; completable pale yellow (ref 255,255,181..210; Kuluu 255,255,200..206); in-log cyan (ref 185..196,255,220..247; Kuluu 204,255,252/253)",
+  "orb size per class: in-log large, completable small",
+  "scroll by one row per Down",
+  "title Vana'Bout centred above the list; list opens with cursor on first row",
+  "list cursor arrow, header arrows, right scrollbar and list-end gauge text are now drawn"
+ ],
+ "remaining_differences": [
+  "Row capacity and proportion. Reference shows 8 full rows (gauge of row 8 drawn) in a panel about 247 px tall, row pitch 25 px at 1280x720. Kuluu panel is about 283 px tall, row pitch 32 px, and shows 7 full rows plus a clipped eighth whose gauge is cut. The reference cursor reaches the 8th row before the list scrolls (first scroll on the 9th row). Kuluu scrolls when the cursor reaches the 8th row, so at the end Kuluu shows 7 rows (Lizard Skins at row 7) against the reference's 8.",
+  "Wrap. In the reference a Down on the last row (Lizard Skins) wraps the cursor and list to the first row (Thanks and Come Again!). Kuluu stays on the last row (rechecked after 2 s).",
+  "Gauge fill colour. Reference partial fills (1/3, 1/2) are pink on every row, including cursor row. Kuluu partial fills (1/3, 1/2) draw white on the in-log and cursor rows; 7/1, 2/1 etc. are pink. 6/1000 and 1/80 tracks are grey-blue in the reference and a nearly empty dark thin line in Kuluu.",
+  "Gauge shape. Reference gauge is a thicker track with round end caps and italic count text with a slash glyph; Kuluu is a thin flat bar with upright text.",
+  "Orb art. Reference orbs are glossy green-yellow textured spheres (in-log large, completable small bullet). Kuluu draws flat pale-yellow (in-log) and pale-green (completable) discs, size classes match.",
+  "Cursor arrow art. Reference is a brown arrow graphic left of the orb; Kuluu draws a pink chevron.",
+  "Header arrows. Reference draws red left and right triangles at both ends of the title row at all times. Kuluu draws white chevrons that dim at a list end; the left one sits under the buff icons.",
+  "Scrollbar. Reference scrollbar is a wide pale pink and lavender thumb with end caps at the right edge of the panel. Kuluu is a thin blue-grey line.",
+  "Reference window chrome (framing line, bottom edge) and RoE header carry reference bitmaps; Kuluu chrome is Kuluu-owned. Treated as presentation within tolerance."
+ ],
+ "reason_class": "needs-fix",
+ "classification_note": "Presentation items (orb art, cursor arrow art, header arrow art, scrollbar art, gauge end caps, chrome) are remaster-scale differences. Row capacity, wrap behaviour and partial-fill gauge colour are behaviour or information differences and keep the row needs-fix.",
+ "cleanup": "/shutdown confirmed: reference PID 70266 and Kuluu PID 77507 exited. Local server slot 0 released, port leases released, host reservation released, detached worktree removed.",
+ "gaps": ["ref gauge 6/1000 and 1/80 fill colour inconclusive at gauge size", "removal prompt, hold, c2s 0x10D not exercised"]
+}

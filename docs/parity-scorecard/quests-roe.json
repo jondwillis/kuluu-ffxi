@@ -230,10 +230,10 @@
    "scenario": "Quests > Vana'Bout objective list with progress bars",
    "status": "different",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json",
+   "evidence": "docs/vanabout-list-retrial-impl-vb-w26-20261205.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "14 rows: names, order, counts, bar fill, 7 visible rows and scrolling match. Differences: row text and orb colours not drawn, no scrollbar, no clipped eighth row, no list cursor arrow, no header arrows. Palette in evidence file."
+   "reason": "Re-trial on main 787b1fb6 (fix 2c54c22d): names, order, counts, bar fill, class text colours, orb size classes, cursor arrow, header arrows, scrollbar and one-row scroll now match. Remaining: reference shows 8 full rows in a 25 px pitch panel and the cursor reaches row 8 before scrolling, Kuluu shows 7 full plus a clipped eighth at 32 px pitch; reference wraps from last row to first on Down, Kuluu stops; partial gauge fills are pink in the reference and white on Kuluu cursor and in-log rows; remaining art differences (orbs, arrows, scrollbar, gauge caps) are presentation."
   },
   {
    "family": "quests-roe",
