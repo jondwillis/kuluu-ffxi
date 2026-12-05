@@ -1,0 +1,48 @@
+{
+  "bead": "kuluu-next-f6s0.27.7.8",
+  "generated": "2026-12-05",
+  "worker": "implement-ec11-w15",
+  "status": "incomplete: naming word list not reached, so Escape and logout in the word list are unobserved on both sides",
+  "identity": {
+    "host": "MacBook (kuluu host)",
+    "game": "30261102_0",
+    "reference_root": "build/reference-november",
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_profile": "baseline, --accept-agreement per docs/hosts.md launch line",
+    "kuluu_exe": "target/debug/kuluu (mtime 2026-12-05 01:02, after c1eefffa word-list commit)",
+    "server": "xi-trial",
+    "characters": "Shadecheck (charid 7, reference), Shadenative (charid 8, Kuluu); both GM level 5",
+    "reference_control_port": 54377
+  },
+  "fixture": {
+    "staged": "REPLACE INTO char_inventory slot 16 and 17 with egg 2312 for charid 7 and 8; GM !gotoid 17719570 to reach Hantileon (zone 230, control index 274)",
+    "restored": "build/implement-ec11-w15/restore.sql from dump.sh before-dump (UPDATE chars, DELETE/INSERT child tables). char_chocobos row of charid 7 removed. chars position of charid 7 needed an extra UPDATE (pos_rot 99, x -126, y -62, z 273) because the generated restore did not rewrite it; charid 8 position matched. Stale accounts_sessions row for accid 1004 deleted after the reference was force-stopped."
+  },
+  "reference_observations": [
+    {
+      "id": "ref-egg-trade-route",
+      "observation": "Trade route that works: target index 274, numpad minus, Trade, trade list row 15 (0-based) holds the egg when the egg is in the last inventory slot, Right x4, Enter. Dialog: 'You would like to tend to this egg?' (a Yes/No), then 'We will provide it with the best of care, then... Let us make a fine chocobo out of this egg.' After more Enter presses a debug query opens: 'Chocobo : Please specify the amount of time you wish to move forward (1-255).' with a 'Choose your range in hundreds.' list (000-099., 100-199., 200-255.)."
+    },
+    {
+      "id": "ref-escape-in-debug-range-menu",
+      "observation": "Escape in the 'Choose your range in hundreds.' list closed the list at once (menu state returned to empty, no further text). Afterwards the player status read 4 (event) and Enter on a target, '/targetnpc' and similar gave 'You cannot use that command at this time.' until a '!zone 230' rezone cleared it (status 0). This is the debug time query, not the naming list, so it is not the contract of this Bead.",
+      "caveat": "Cause of the lingering status 4 is not isolated: a talk Enter with no visible dialog also ran just before it."
+    },
+    {
+      "id": "ref-trainer-menu-with-egg",
+      "observation": "With a registered egg (char_chocobos stage 1), talking to Hantileon runs 'Hello, <name>. What brings you here today?', then the 10585-style menu 'What would you like to do?' with rows: Ask about chocobo's condition. / Care for your chocobo. / Set up a care schedule. / Go forward 1 unit. / Abilities print (debug). / User work print (debug). / Give up chocobo raising. / Nothing. There is no 'Name your chocobo' row at this stage. 'Go forward 1 unit' returned to the menu with no visible text and stage stayed 1. Asking about the condition shows 'Let us analyze your egg's current condition...', 'I cannot tell yet whether the chocobo will be male or female.', then a closing remark and the menu again."
+    },
+    {
+      "id": "ref-logout-in-naming-list",
+      "observation": "Not observed. The naming list needs a chick, which needs the hatch (Move time forward via the debug range query, 200-255 range, or a stage advance)."
+    }
+  ],
+  "reference_incident": "After repeated !pos/!gotoid rezones plus the unresolved status 4, the reference showed 'FFXI-4001 No response from the FINAL FANTASY XI server' and had to be stopped; a second launch hung at zone download because accounts_sessions had been deleted while the first client was still linked. Never delete accounts_sessions while a client is attached.",
+  "kuluu_observations": [],
+  "paired_comparison": "none; no scenario was paired, so no scorecard row moves",
+  "next_check": [
+    "Re-stage egg 2312, trade it, and in the debug range list choose 200-255 and a value to hatch (or give up and retrade), then talk to Hantileon and pick 'Name your chocobo'.",
+    "In the reference first-name word list press Escape and record the menu, chat and player.status; then send '/logout' and record.",
+    "Repeat in Kuluu. Kuluu state paths: menu_stack and cursor from pair_state for a golden."
+  ]
+}
