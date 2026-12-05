@@ -26,8 +26,8 @@ pub const FULL_LOG_TABS: [&str; 10] = [
     "Party",
     "Linkshell",
     "Linkshell 2",
-    "Assist J",
     "Assist E",
+    "Assist J",
     "Unity",
     "Shout",
 ];
@@ -260,7 +260,7 @@ mod tests {
     #[test]
     fn the_tabs_follow_the_reference_order() {
         assert_eq!(&FULL_LOG_TABS[..4], ["Window 1", "Say", "Tell", "Party"]);
-        assert_eq!(&FULL_LOG_TABS[6..8], ["Assist J", "Assist E"]);
+        assert_eq!(&FULL_LOG_TABS[6..8], ["Assist E", "Assist J"]);
         assert_eq!(FULL_LOG_TABS[9], "Shout");
     }
 
