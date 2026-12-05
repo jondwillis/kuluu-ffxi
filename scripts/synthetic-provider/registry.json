@@ -23102,9 +23102,161 @@
         ],
         "note": "Temenos (zone 37). Inject marker-gate-0x00e-std-2423-s0 first and wait 3 s so the actor exists. Order: efof, efon, dead, efon, pop0. Each !inject reaches only the commanding character."
       },
-      "expected_reference": "Routine pop0 fades the actor colour, calls init at frame 0x26 (init calls str0) and then sets colour 80808080. The sparkle pops back in. The client also runs pop0 by itself on a 0x00E spawn whose spawn byte (entity+0x144) is 3 (0x10090a54). Static trace kuluu-next-fk50.46.4 (survey-131d-n59); unobserved.",
+      "expected_reference": "Routine pop0 fades the actor colour, calls init at frame 0x26 (init calls str0) and then sets colour 80808080. The sparkle pops back in. The client also runs pop0 by itself when it creates the actor again after s2c 0x05B Mode 3 set the spawn byte entity+0x144 (0x10090a54; see sparkle-0x05b-2423-mode3). Static trace kuluu-next-fk50.46.4 (survey-131d-n59); unobserved.",
       "limits": "Kuluu has no s2c 0x038 decoder, so no change is expected there. The server does not send this packet for the actor.",
       "cleanup": "Inject sparkle-0x038-2423-efon or marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x05b-2423-mode3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x05B",
+        "name": "GP_SERV_COMMAND_WPOS",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "f32",
+            "name": "x (marker x)",
+            "value": 590.0
+          },
+          {
+            "offset": 8,
+            "type": "f32",
+            "name": "height (marker height)",
+            "value": 0.5
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "y (marker y)",
+            "value": 62.0
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "UniqueNo (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 22,
+            "type": "u8",
+            "name": "Mode 3 (spawn byte, pop0 on re-creation)",
+            "value": 3
+          },
+          {
+            "offset": 23,
+            "type": "u8",
+            "name": "dir",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Client handler f_1009ee60 (opcode 0x05B through f_1009ee40) at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (game 30261102_0), read by survey-67d9-w26 as evidence only: position +0x04/+0x08/+0x0C, id +0x10, index +0x14, Mode byte +0x16 through an 11-arm table at 0x1009f29c. Modes 3 and 6 share arm 0x1009f06d: it moves the entity, clears entity+0x120 bit 14, stores Mode in the spawn byte entity+0x144 (0x1009f0a4, the only non-zero write) and releases the actor (f_10092900). When the actor is created again, f_1008f740 runs pop0 (byte 3) or pop1 (byte 6) through vtable+0x298 and clears the byte (0x10090a21-0x10090a61). LSB names the fields in vendor/server/src/map/packets/s2c/0x05b_wpos.h (size 28).",
+      "values_note": "Same actor and position as marker-gate-0x00e-std-2423-s0 (16929269, ActIndex 501, model 2423), so only Mode 3 changes state.",
+      "probe_variant": "s2c 0x05B Mode 3 on the sparkle actor: the only client path that sets the spawn byte, so routine pop0 runs by itself when the actor is created again.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37). Inject marker-gate-0x00e-std-2423-s0 first and wait 4 s so the actor exists, then this fixture. Inject the marker again before the next mode. Each !inject reaches only the commanding character."
+      },
+      "expected_reference": "The sparkle vanishes when the packet arrives (actor released), then pops back in as the client loads the actor again: routine pop0 fades the colour, calls init at frame 0x26 (init calls str0) and sets colour 80808080. Same end state as sparkle-0x038-2423-pop0 (paired in survey-131d-w67). Static trace survey-67d9-w26; unobserved.",
+      "limits": "Kuluu handles 0x05B only for its own character (kuluu-session ForcedMove, unique_no == self id), so no change is expected there. The server does not send this packet for the actor.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x05b-2423-mode6",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x05B",
+        "name": "GP_SERV_COMMAND_WPOS",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "f32",
+            "name": "x (marker x)",
+            "value": 590.0
+          },
+          {
+            "offset": 8,
+            "type": "f32",
+            "name": "height (marker height)",
+            "value": 0.5
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "y (marker y)",
+            "value": 62.0
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "UniqueNo (Temenos ??? 16929269)",
+            "value": 16929269
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 22,
+            "type": "u8",
+            "name": "Mode 6 (spawn byte, pop1 on re-creation)",
+            "value": 6
+          },
+          {
+            "offset": 23,
+            "type": "u8",
+            "name": "dir",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Client handler f_1009ee60 (opcode 0x05B through f_1009ee40) at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (game 30261102_0), read by survey-67d9-w26 as evidence only: position +0x04/+0x08/+0x0C, id +0x10, index +0x14, Mode byte +0x16 through an 11-arm table at 0x1009f29c. Modes 3 and 6 share arm 0x1009f06d: it moves the entity, clears entity+0x120 bit 14, stores Mode in the spawn byte entity+0x144 (0x1009f0a4, the only non-zero write) and releases the actor (f_10092900). When the actor is created again, f_1008f740 runs pop0 (byte 3) or pop1 (byte 6) through vtable+0x298 and clears the byte (0x10090a21-0x10090a61). LSB names the fields in vendor/server/src/map/packets/s2c/0x05b_wpos.h (size 28).",
+      "values_note": "Same actor and position as marker-gate-0x00e-std-2423-s0 (16929269, ActIndex 501, model 2423), so only Mode 6 changes state.",
+      "probe_variant": "s2c 0x05B Mode 6 on the sparkle actor: the only client path that sets the spawn byte, so routine pop1 runs by itself when the actor is created again.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37). Inject marker-gate-0x00e-std-2423-s0 first and wait 4 s so the actor exists, then this fixture. Inject the marker again before the next mode. Each !inject reaches only the commanding character."
+      },
+      "expected_reference": "The sparkle vanishes when the packet arrives (actor released). On re-creation the client asks for routine pop1, which model 2423 does not have (n59 routine list: init, efon, efof, pop0, str0, kill, dead). Whether the sparkle returns with its default init is unobserved; record what the reference shows. Static trace survey-67d9-w26.",
+      "limits": "Kuluu handles 0x05B only for its own character (kuluu-session ForcedMove, unique_no == self id), so no change is expected there. The server does not send this packet for the actor.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
     },
@@ -29460,9 +29612,11 @@
         "sparkle-0x038-2423-efof",
         "sparkle-0x038-2423-efon",
         "sparkle-0x038-2423-dead",
-        "sparkle-0x038-2423-pop0"
+        "sparkle-0x038-2423-pop0",
+        "sparkle-0x05b-2423-mode3",
+        "sparkle-0x05b-2423-mode6"
       ],
-      "route": "Zone 37: inject the Temenos ??? 0x00E sequence (spawn 2423, in place 2424 and 2422, hide and show, animation and animationsub probes, despawn and respawn) and record each routine. Then inject the s2c 0x038 named-routine fixtures in the order efof, efon, dead, efon, pop0 (kuluu-next-fk50.46.4)."
+      "route": "Zone 37: inject the Temenos ??? 0x00E sequence (spawn 2423, in place 2424 and 2422, hide and show, animation and animationsub probes, despawn and respawn) and record each routine. Then inject the s2c 0x038 named-routine fixtures in the order efof, efon, dead, efon, pop0 (kuluu-next-fk50.46.4). Then re-spawn the marker and inject sparkle-0x05b-2423-mode3, re-spawn again and inject sparkle-0x05b-2423-mode6 (spawn-byte pop0 and pop1, survey-67d9-w26)."
     },
     {
       "scenario": "Marker-class models hidden or untargetable at entity status 2 or 7",
