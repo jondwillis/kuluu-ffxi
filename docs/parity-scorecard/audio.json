@@ -362,6 +362,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference opens the new track 1.8 s (to 109) and 2.0 s (back to 103) after the move; Kuluu flips 0.1 to 0.6 s after. Onset gap over 100 ms; cause not isolated (reference client mob-distance update versus Kuluu signal). Decided needs-fix (survey-0a90): a 1.5 s onset gap is outside timing tolerance; cause is research in the owning Bead.",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Server music volume fade (s2c 0x060): the playing track fades to the server-given volume",
+   "status": "different",
+   "bead": "kuluu-next-zm81.26",
+   "evidence": "docs/music-fade-paired-observations-survey-131d-w45-20261205.json",
+   "identity": "november-instrumented-audio",
+   "reason": "Synthetic provider (not LSB-produced behaviour). Reference reads +4 as a fade time in 1/60 s and +6 as the volume: 120/32 ramps 2.2 s to -1819, 60/0 ramps 1.1 s to silence, 0/0 steps at once. Kuluu decodes +4 as a slot, ignores slots 60 and 120 and makes no ramp; 0/0 sets slot 0 gain to 0.",
+   "reason_class": "needs-fix"
   }
  ]
 }
