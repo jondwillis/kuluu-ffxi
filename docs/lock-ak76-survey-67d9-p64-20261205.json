@@ -1,0 +1,32 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p64",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "server": "local lock server slot 1 (client ports 57441,57440,57011,57012), released; fixtures staged at acquire (403)",
+  "reference": "pin 4cb22de1, baseline profile, run from in-tree reference/xi-on-anything (build/reference-november absent on this host), game 30261102_0, control port 54710, pid 68504",
+  "kuluu": "target/debug/kuluu --menu-profile baseline, pid 68505, key-drive 55710",
+  "characters": "Surveyfivr (reference, charid 17) and Surveyfivn (Kuluu, charid 18), staged by UPDATE of chars before launch: zone 230, x -86, height 2, north-south -31 (3.8 yalms from Ceraule at -86.077, -34.793). The coordinates 11/1.7/-30.5 in the brief are 97 yalms from Ceraule: the reference had no rendered actor there (reference_target.py called=false). The first launch at 11/1.7/-30.5 was shut down with /shutdown and relaunched; no !pos was sent in either launch.",
+  "restoration": "chars rows restored by UPDATE (17: zone 230 11/1.7/-30.5; 18: zone 231 0/0/0); char_flags.disconnecting 0; local slot released with the baseline reset",
+  "pids_exited": "both clients exited on /shutdown, confirmed with wait_for --pid-exit"
+ },
+ "method": "reference_target.py --index 1 targets Ceraule (readback xi.game.target_window Name Ceraule, ServerId 17719297). Kuluu: camera yaw 2.2 through key-drive, then Tab until world_input selected_entity is Ceraule (Tab only cycles actors in view; /targetnpc and set_cursor_target did not select her). Each fixture was injected on both clients with '!inject synthetic/<id>.bin' (reference control chat_send, Kuluu agent chat), resent twice at 0.8 s. The injection clears the reference target, so the reference target was set again with reference_target.py before the capture. Screenshots: reference xi_mcp screenshot, Kuluu key-drive screenshot, 1280x720. Kuluu logged inbound 0x00e subpackets for each injection.",
+ "scenarios": [
+  {
+   "id": "D5",
+   "bead": "kuluu-next-hyg2",
+   "scenario": "Zone 230 inject npc-away-0x00e-ceraule-s5/s6/s7/s0 with Ceraule targeted",
+   "reference": "Baseline: Target window shows Ceraule, no header glyph, plate arrow only. s5: pink pill glyph before the Ceraule plate name and at the top right of the Target header. s6: snowflake glyph in both places. s7: crescent moon glyph in both places. s0: both glyphs gone. The glyphs are drawn on the plate and on the Target header. After the first injection Ceraule's model changes to a different body on the reference and stays changed after s0 (fixture effect, not recorded further).",
+   "kuluu": "Baseline, s5, s6, s7 and s0: Target window shows Ceraule with no header glyph; the plate shows only the target arrow. No glyph on either surface.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "build/survey-67d9-p64/i5b_r.png (s5 ref), js6_r.png, js7_r.png, js0_r.png; Kuluu i5_0_k.png, js6_k.png, js7_k.png, js0_k.png; crops t_*_r.png, t_*_k.png (git-ignored)"
+  },
+  {
+   "id": "D3",
+   "note": "Not run: BallistaInfo bi0..bi7 stays in the parent gap state."
+  }
+ ]
+}

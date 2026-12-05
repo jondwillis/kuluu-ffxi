@@ -3918,6 +3918,26 @@
    "reason_class": null,
    "reason": "Per-generator census (glw0, pk00, kr00) on both clients rises from baseline at d 33, 40, 45, 50, 60, 80 and 120 and returns after despawn. Neither client shows the spark by eye at range (trees, sub-pixel), so a draw-layer cull that spares the generator is not excluded.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.27",
+   "evidence": "docs/lock-ak76-survey-67d9-p64-20261205.json scenario D5; ref pin 4cb22de1 baseline (in-tree reference/xi-on-anything), game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline, local lock server slot 1 (synthetic provider), Surveyfivr/Surveyfivn, Ceraule index 1 zone 230, fixtures npc-away-0x00e-ceraule-s5/s6/s7/s0, survey-67d9-p64 2026-12-05; frames build/survey-67d9-p64 (git-ignored)",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "nameplate: NPC away sub-values 5, 6 and 7 glyph on the plate",
+   "reason": "Injected 0x00E away on Ceraule: the reference draws a pink pill (5), snowflake (6) and crescent moon (7) before the plate name and none at sub-value 0. Kuluu draws only the target arrow for every value."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.27",
+   "evidence": "docs/lock-ak76-survey-67d9-p64-20261205.json scenario D5; ref pin 4cb22de1 baseline (in-tree reference/xi-on-anything), game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline, local lock server slot 1 (synthetic provider), Surveyfivr/Surveyfivn, Ceraule index 1 zone 230, fixtures npc-away-0x00e-ceraule-s5/s6/s7/s0, survey-67d9-p64 2026-12-05; frames build/survey-67d9-p64 (git-ignored)",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Target window: NPC away sub-values 5, 6 and 7 header glyph",
+   "reason": "Injected 0x00E away on Ceraule: the reference draws the same pill, snowflake and crescent at the top right of the Target window header and none at sub-value 0. Kuluu's header shows no glyph for any value."
   }
  ]
 }
