@@ -37,6 +37,7 @@ Keys use one set of names. Case does not matter. Aliases resolve per side:
 Scene paths (read on both sides through scripts/pair_state.py, only when a path names them):
   entities[i].name|id|model|pos.x|anim   chat[i].mode|text   config.OPTION
   menu_stack.depth|top.title|top.row|top.label|levels[i].title   cursor.title|row|label
+  recasts.spells[id=N].remaining_seconds   recasts.abilities[id=N].remaining_seconds   (reference_recast.py, unchecked live)
   Reference menu rows come from reference_menu.py and are unchecked live; an unknown build gives the name only.
   [i] is an index, -1 (the last item), or FIELD=VALUE, for example entities[name=Funguar].anim
   or chat[mode=20].text. compare and golden take --tol N for numbers such as positions.
