@@ -15,7 +15,7 @@
    "bead": "kuluu-next-iaz9",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Tell, shout, party and emote text colours differ: for example party is cyan (88,248,248) in the reference and blue (120,160,248) in Kuluu.",
+   "reason": "Tell, shout, party and emote text colours differ: for example party is cyan (88,248,248) in the reference and blue (120,160,248) in Kuluu. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): party now matches. Tell: reference sent and received tell glyphs run pastel pink (255,143..193,255); Kuluu (242,102,242) magenta. Shout and emote colours not re-sampled.",
    "identity": "october"
   },
   {
@@ -280,7 +280,7 @@
    "bead": "kuluu-next-1yjl.46",
    "evidence": "docs/social-leftovers-paired-observations-20261201.json observations.assist_je_sender; frames artifacts/survey-c8a2/wt/ref/r_a1, r_a2, kuluu/k_a1, k_a4 (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); earlier: docs/two-client-social-paired-observations-20261128.json case assist; frames artifacts/survey-8409-e/cases/assistj-ref, assiste-ref, assistj-k, assiste-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); docs/chat-batch-retrial-20261205.json",
    "identity": "november",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Bastok Markets, Kuluu b9c6f16c): reference 'Trialjr(J) : text' and '(E)' lines land in the Assist J and Assist E tabs; Kuluu prints the same form in the same tabs. Line colour is the separate Assist colour rows."
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Bastok Markets, Kuluu b9c6f16c): reference 'Trialjr(J) : text' and '(E)' lines land in the Assist J and Assist E tabs; Kuluu prints the same form in the same tabs. Line colour is the separate Assist colour rows. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): text, tag and tab routing equal again; colour differs (see the assist colour row)."
   },
   {
    "family": "chat",
@@ -557,9 +557,9 @@
    "scenario": "Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
    "status": "different",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete | 2026-12-03 docs/two-client-social-paired-observations-20261203-w28.json case b: reconfirmed; reference sender echo Surveytwor(J) : (mode 219) and (E) : (mode 221); Kuluu receiver shows an untagged grey line with no sender name; Kuluu send answers not supported yet.; docs/chat-batch-retrial-20261205.json",
+   "evidence": "docs/chat-colour-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w49): no received line reached either client (no mentor staging), so received tag and colour stay unpaired. Sender echo lines are bright cyan (about 64..76,255,255) on the reference and pale blue (127,166,255) on Kuluu.",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): no received assist line reached either client, so the received tag stays unpaired. Sender echo colour: reference Name(J) averages (29,134,250) and Name(E) (30,183,251), azure blue; Kuluu draws both about (68..88,243,243) cyan. The earlier cyan reading for the reference was wrong. Kuluu assist echo colour needs the reference azure per mode (J darker than E).",
    "identity": "november"
   },
   {
@@ -1217,11 +1217,11 @@
   {
    "family": "chat",
    "scenario": "Linkshell lines draw in the shell colour: Linkshell 1 and 2 differ by pearl colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.1",
-   "evidence": "docs/chat-batch-retrial-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference LS1 text about (197,255,255) and LS2 about (25,255,73), following each pearl's colour. Kuluu draws both in (102,242,127).",
+   "evidence": "docs/chat-colour-retrial-20261205.json",
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): LS1 reference (197,255,255), Kuluu (197,255,255); LS2 reference (25,255,73), Kuluu (25,255,73), sampled as modal glyph colour from the 2560 and 1280 captures. Each shell follows its pearl colour as the reference does. Replaces the 2026-12-05 w49 observation (Kuluu one fixed green).",
    "identity": "november"
   },
   {
@@ -1241,7 +1241,7 @@
    "bead": "kuluu-next-0v2r.1",
    "evidence": "docs/chat-batch-retrial-20261205.json; docs/landed-checks-survey-131d-w56-20261205.json",
    "reason_class": null,
-   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference party line about (89..101,255,255); Kuluu (127,166,255) pale blue. Re-trial 2026-12-05 (survey-131d-w56, Kuluu 8fa46a3a after 66dae04d, exe 7a33c352): Kuluu party line pixels (95,255,255), inside the reference range 89..101.",
+   "reason": "Paired 2026-12-05 (implement-ec11-w49): reference party line about (89..101,255,255); Kuluu (127,166,255) pale blue. Re-trial 2026-12-05 (survey-131d-w56, Kuluu 8fa46a3a after 66dae04d, exe 7a33c352): Kuluu party line pixels (95,255,255), inside the reference range 89..101. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): party reference (95,255,255) at 1280, Kuluu (95,255,255).",
    "identity": "november"
   }
  ]
