@@ -93,7 +93,7 @@ The reference clock is platform seconds plus a stored offset, written by the 0x0
 4. Re-run the clock-source diagnostic once with the readback running (B6 of vw15 already paired it): `!addtime` without zoning, readback again. Expected: reference offset unchanged, Kuluu text follows the new param 0.
 5. Control: Bodaway (zone 236, `!pos -29.579 7.363 -54.363 236`), the same edge samples at A 30 and D 173. Both clients read param 0, so they match.
 6. Evidence: the offset before and after zone-in, `t` series, per-talk texts for both clients. The result decides the row for `kuluu-next-f6s0.30.6.2` (opcode 0x83).
-7. Cleanup: zone both back to the staged zone, `!addtime 0` is not valid (absolute offset), so `lock release` restores the clock.
+7. Cleanup: `!addtime` sets an absolute offset, so `lock release` restores the clock.
 
 ## Block S: sun disc and lens flare (kuluu-next-fk50.101)
 
