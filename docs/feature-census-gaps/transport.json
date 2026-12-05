@@ -621,7 +621,8 @@
     "transport: Mhaura ferry arrival cutscene at Selbina: loading interval and first docking shots"
    ],
    "residual_of": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura",
-   "evidence": "docs/ferry-spline-paired-observations-survey-131d-w51-20261205.json"
+   "evidence": "docs/ferry-spline-paired-observations-survey-131d-w51-20261205.json",
+   "needs": "kuluu-next-f6s0.30.14"
   },
   {
    "family": "transport",
