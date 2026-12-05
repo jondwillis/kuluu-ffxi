@@ -783,7 +783,7 @@
    "bead": "kuluu-next-1yjl.35",
    "evidence": "docs/two-client-social-paired-observations-20261202.json#B_assist; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Reference sender and xi-trial behaved as observed (no warning); Kuluu cannot send Assist lines in the w35 binary, so the paired sender half is missing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu prints '/assistj: not supported yet'; the sender half is still missing.",
+   "reason": "Reference sender and xi-trial behaved as observed (no warning); Kuluu cannot send Assist lines in the w35 binary, so the paired sender half is missing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu prints '/assistj: not supported yet'; the sender half is still missing. Re-trial 2026-12-05 (survey-131d-w78): Kuluu now sends Assist lines. On the local LSB the muted sender's lines were not delivered in either direction; the earlier xi-trial delivery was not reproduced. See the muted-sender receipt row.",
    "identity": "november"
   },
   {
@@ -1240,6 +1240,15 @@
    "evidence": "docs/chat-batch-retrial-20261205.json; docs/landed-checks-survey-131d-w56-20261205.json",
    "reason_class": null,
    "reason": "Paired 2026-12-05 (implement-ec11-w49): reference party line about (89..101,255,255); Kuluu (127,166,255) pale blue. Re-trial 2026-12-05 (survey-131d-w56, Kuluu 8fa46a3a after 66dae04d, exe 7a33c352): Kuluu party line pixels (95,255,255), inside the reference range 89..101. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): party reference (95,255,255) at 1280, Kuluu (95,255,255).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/assist-muted-survey-131d-w78-20261205.json (survey-131d-w78; ref 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu; ephemeral local LSB slot 1)",
+   "reason": "Both directions, with an unmuted control sender delivered each time. Muted reference sender: reference echoes (219, 221), Kuluu receiver gets no chat_line. Muted Kuluu sender: reference receiver gets no line, Kuluu emits no refusal chat_line. Kuluu's own sender echo was not observed (no chat_log query, log windows closed).",
    "identity": "november"
   }
  ]
