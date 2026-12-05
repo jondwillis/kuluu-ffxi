@@ -47,6 +47,8 @@ mod fishing;
 pub use fishing::*;
 mod messages;
 pub use messages::*;
+mod map_schedulor;
+pub use map_schedulor::*;
 mod weather;
 pub use weather::*;
 mod key_items;

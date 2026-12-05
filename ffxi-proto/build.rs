@@ -53,6 +53,11 @@ const S2C_LAYOUTS: &[(&str, &str, &str)] = &[
         "GP_SERV_COMMAND_GRAP_LIST::PacketData",
     ),
     (
+        "mapschedulor",
+        "0x039_mapschedulor.h",
+        "GP_SERV_COMMAND_MAPSCHEDULOR::PacketData",
+    ),
+    (
         "weather",
         "0x057_weather.h",
         "GP_SERV_COMMAND_WEATHER::PacketData",

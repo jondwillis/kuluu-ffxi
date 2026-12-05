@@ -3118,6 +3118,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TreasurePoolUpdated { .. } => (),
         AgentEvent::TreasurePoolCleared { .. } => (),
         AgentEvent::WeatherUpdated { .. } => (),
+        AgentEvent::ZoneRoutineStart { .. } => (),
         AgentEvent::VisibilityListReplaced { .. } => (),
         AgentEvent::VanaTimeSynced { .. } => (),
         AgentEvent::LogoutCountdown { .. } => (),
