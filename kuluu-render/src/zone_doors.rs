@@ -1,12 +1,17 @@
 #![cfg(not(target_arch = "wasm32"))]
 
-//! Door swing. A door's FourCC is at once the `BlockID` of its `_`/`@` MZB
-//! placement group, the name of the zone-DAT directory holding its `open`/`clos`
-//! routines, and the key those two are joined on; the server sends only which
-//! state it is in, on the entity animation byte (`enum ANIMATIONTYPE`,
+//! Door-type actors. A door's FourCC is at once the `BlockID` of its `_`/`@` MZB
+//! placement group, the name of the zone-DAT directory holding its routines, and
+//! the key those two are joined on; the server sends only which state it is in,
+//! on the entity animation byte (`enum ANIMATIONTYPE`,
 //! vendor/server/data/enums/animation.yaml).
+//!
+//! A FourCC without a placement group is a prop, such as a street lamp. Its
+//! `evst`/`eved` routines run effects instead of posing leaves
+//! (docs/door-type-lamp-light-routines-static-research-20261205.md).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use bevy::prelude::*;
 use bevy::tasks::futures_lite::future;
@@ -15,8 +20,7 @@ use bevy::tasks::{AsyncComputeTaskPool, Task};
 use ffxi_dat::chunk::{walk_tree, ChunkNode};
 use ffxi_dat::kind::ChunkKind;
 use ffxi_dat::mzb::{self, MmbPlacement};
-use ffxi_dat::scheduler::{Scheduler, StageKind, MODEL_TRANSFORM_SUBCHUNK_SLOTS};
-use ffxi_dat::sep::Sep;
+use ffxi_dat::scheduler::{StageKind, MODEL_TRANSFORM_SUBCHUNK_SLOTS};
 use ffxi_dat::zone_interaction::{self, ZoneInteraction};
 use ffxi_dat::DatRoot;
 use ffxi_proto::decode::{animation, DoorId};
@@ -25,25 +29,43 @@ use kuluu_snapshot::EntityLook;
 use crate::dat_mzb::placement_bevy_transform;
 use crate::scene::TrackedEntities;
 use crate::scheduler_runtime::{
-    flush_active_scheduler_inserts, ActionAssets, ActiveScheduler, ActiveSchedulers,
-    SchedulerStageEvent, ROUTINE_FPS,
+    flush_active_scheduler_inserts, parse_action_tree, ActionAssets, ActiveScheduler,
+    ActiveSchedulers, RoutineTree, SchedulerStageEvent, ROUTINE_FPS,
 };
 use crate::snapshot::{effective_zone_file_id, SceneState};
 
-// The two door states LSB broadcasts (`xi::Animation::OpenDoor` = 8 /
-// `xi::Animation::CloseDoor` = 9, set e.g. in vendor/server/src/map/transports/ship.cpp)
-// each name the zone-DAT Scheduler the client runs for it — Southern San d'Oria's
-// Chocobo Stables door is `/t_sa/door/_6ey/{open,clos}`.
-const ROUTINE_OPEN: [u8; 4] = *b"open";
-const ROUTINE_CLOSE: [u8; 4] = *b"clos";
+// A door actor with a keyed MZB placement group swings it. One without is a prop, such as a
+// street lamp, whose routines light it. FFXiMain.dll 30261102_0 picks the routine set by
+// that group lookup alone (VA 0x100ACBA0 and VA 0x1017AD90,
+// docs/door-type-lamp-light-routines-static-research-20261205.md rule 1).
+//
+// The swing set. LSB broadcasts `xi::Animation::OpenDoor` = 8 and `CloseDoor` = 9
+// (vendor/server/src/map/transports/ship.cpp). Southern San d'Oria's Chocobo Stables door
+// is `/t_sa/door/_6ey/{open,clos}`. Most arrival routines are brief rather than instant:
+// 5346 of 7524 transform stages corpus-wide run 2 frames and 2032 run 0.
+const SWING_ROUTINES: DoorRoutines = DoorRoutines {
+    open: *b"open",
+    close: *b"clos",
+    arrive_open: *b"into",
+    arrive_close: *b"intc",
+};
 
-// The same two poses as a routine to arrive on rather than swing through. Which
-// is what retail uses them for is our inference, not a citation: a door already
-// open when it comes into view has nothing to animate from. Most are brief
-// rather than instant — 5346 of 7524 transform stages corpus-wide run 2 frames,
-// 2032 run 0 — so they are played, not assigned.
-const ROUTINE_OPEN_ON_ARRIVAL: [u8; 4] = *b"into";
-const ROUTINE_CLOSE_ON_ARRIVAL: [u8; 4] = *b"intc";
+// The prop set. Lower Jeuno's lamp `_l00` keeps it nested as `ligh/evst` and so on.
+const PROP_ROUTINES: DoorRoutines = DoorRoutines {
+    open: *b"evst",
+    close: *b"eved",
+    arrive_open: *b"ints",
+    arrive_close: *b"inte",
+};
+
+// Animation bytes that make an arriving door run its arrival-open routine. Every other byte
+// runs arrival-close (VA 0x10090597, rule 2). Only 8 has a name in `animation`. The flag
+// that 45 adds is not traced and is not modelled.
+const ARRIVES_OPEN: [u8; 4] = [animation::OPEN_DOOR, 26, 29, 45];
+
+// Animation bytes whose change runs the open routine; 9 runs the close routine and every
+// other change runs nothing (VA 0x1008C8B0, rule 3). The flag of 45 is not modelled.
+const OPENS_ON_CHANGE: [u8; 2] = [animation::OPEN_DOOR, 45];
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct DoorPose {
@@ -153,30 +175,107 @@ pub struct ZoneDoorNpc {
     pub event_animation: Option<u8>,
 }
 
-/// One zone-DAT door directory: every Scheduler it holds (so a routine's 0x03
-/// sub-routine calls resolve against its siblings) and its Sep sounds.
-#[derive(Debug, Default, Clone)]
+/// The four routine names one kind of door runs.
+#[derive(Debug, Clone, Copy)]
+struct DoorRoutines {
+    open: [u8; 4],
+    close: [u8; 4],
+    arrive_open: [u8; 4],
+    arrive_close: [u8; 4],
+}
+
+/// How a door actor presents its animation byte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DoorKind {
+    /// The FourCC keys an MZB placement group, whose leaves the routines pose.
+    Swing,
+    /// No placement group. The routines run effects only, such as a street lamp's glow.
+    Prop,
+}
+
+impl DoorKind {
+    fn routines(self) -> DoorRoutines {
+        match self {
+            Self::Swing => SWING_ROUTINES,
+            Self::Prop => PROP_ROUTINES,
+        }
+    }
+}
+
+/// One zone-DAT door directory. Its assets are read from the whole directory tree, so a
+/// routine's generators, meshes, sprites, keyframes, textures and sounds resolve against the
+/// directory, and its routines resolve nearest-first through
+/// [`ActionAssets::routine_tree`].
+#[derive(Debug, Clone)]
 pub struct DoorDir {
-    pub routines: Vec<Scheduler>,
-    pub seps: HashMap<[u8; 4], Sep>,
+    pub kind: DoorKind,
+    /// The directory name, which is the door's FourCC.
+    root: [u8; 4],
+    pub assets: Arc<ActionAssets>,
 }
 
 impl DoorDir {
-    fn has(&self, name: &[u8; 4]) -> bool {
-        self.routines.iter().any(|s| &s.name == name)
+    fn new(node: &ChunkNode<'_>, kind: DoorKind) -> Self {
+        let (_schedulers, mut assets, _cameras) = parse_action_tree(node);
+        assets.routine_tree = RoutineTree::from_dir(node);
+        assets.zone_space_unattached = true;
+        Self {
+            kind,
+            root: node.chunk.name,
+            assets: Arc::new(assets),
+        }
     }
 
-    /// The routine for `animation`, and whether it is the on-arrival twin.
-    fn routine_for(&self, animation: u8, on_arrival: bool) -> Option<[u8; 4]> {
-        let (arrival, animated) = match animation {
-            animation::OPEN_DOOR => (ROUTINE_OPEN_ON_ARRIVAL, ROUTINE_OPEN),
-            animation::CLOSE_DOOR => (ROUTINE_CLOSE_ON_ARRIVAL, ROUTINE_CLOSE),
-            _ => return None,
-        };
-        if on_arrival && self.has(&arrival) {
-            return Some(arrival);
+    /// A directory that holds `routines` directly and no other assets.
+    #[cfg(test)]
+    fn from_routines(
+        kind: DoorKind,
+        root: [u8; 4],
+        routines: Vec<ffxi_dat::scheduler::Scheduler>,
+    ) -> Self {
+        let mut assets = ActionAssets::default();
+        for routine in routines {
+            assets.routine_tree.push(vec![root], routine);
         }
-        self.has(&animated).then_some(animated)
+        Self {
+            kind,
+            root,
+            assets: Arc::new(assets),
+        }
+    }
+
+    fn has(&self, name: &[u8; 4]) -> bool {
+        self.assets
+            .routine_tree
+            .resolve(&[self.root], name)
+            .is_some()
+    }
+
+    /// The routine named `name`, found nearest-first from the directory root.
+    fn active(&self, name: &[u8; 4]) -> Option<ActiveScheduler> {
+        self.assets.routine_tree.active(&[self.root], name)
+    }
+
+    /// The routine to run for `animation`. On arrival a missing arrival routine falls back to
+    /// the open or close routine (rule 2). A change runs only the routines of rule 3.
+    fn routine_for(&self, animation: u8, on_arrival: bool) -> Option<[u8; 4]> {
+        let names = self.kind.routines();
+        let (arrival, animated) = if on_arrival {
+            if ARRIVES_OPEN.contains(&animation) {
+                (Some(names.arrive_open), names.open)
+            } else {
+                (Some(names.arrive_close), names.close)
+            }
+        } else if OPENS_ON_CHANGE.contains(&animation) {
+            (None, names.open)
+        } else if animation == animation::CLOSE_DOOR {
+            (None, names.close)
+        } else {
+            return None;
+        };
+        arrival
+            .filter(|name| self.has(name))
+            .or_else(|| self.has(&animated).then_some(animated))
     }
 }
 
@@ -372,40 +471,82 @@ fn door_four_cc(look: Option<&EntityLook>) -> Option<u32> {
 /// Every door directory in a zone DAT, keyed by its FourCC read little-endian —
 /// the byte order `MmbPlacement::block_id` and [`DoorId::block_id`] both use.
 ///
-/// A directory qualifies by holding a routine one of the two animation bytes can
-/// name; nothing else in a zone DAT does.
+/// A directory qualifies when it sits in a `door` directory and its subtree holds a door
+/// routine of either kind, or when it holds `open` or `clos` itself. Its kind comes from the
+/// keyed placement groups of the same DAT's MZB. A DAT without a readable MZB marks a
+/// directory with `open` or `clos` anywhere in its subtree as a swinging door.
 pub fn door_dirs(bytes: &[u8]) -> HashMap<u32, DoorDir> {
-    fn walk(node: &ChunkNode<'_>, out: &mut HashMap<u32, DoorDir>) {
+    fn holds_routine(node: &ChunkNode<'_>, names: &[[u8; 4]], deep: bool) -> bool {
+        node.children
+            .iter()
+            .any(|child| match ChunkKind::from_u8(child.chunk.kind) {
+                Some(ChunkKind::Scheduler) => names.contains(&child.chunk.name),
+                Some(ChunkKind::Rmp) => deep && holds_routine(child, names, deep),
+                _ => false,
+            })
+    }
+    fn walk(
+        node: &ChunkNode<'_>,
+        in_door_dir: bool,
+        groups: Option<&HashSet<u32>>,
+        out: &mut HashMap<u32, DoorDir>,
+    ) {
+        let swing = [SWING_ROUTINES.open, SWING_ROUTINES.close];
+        let any_door_routine = [SWING_ROUTINES, PROP_ROUTINES]
+            .map(|r| [r.open, r.close, r.arrive_open, r.arrive_close])
+            .concat();
         for child in &node.children {
             if child.children.is_empty() {
                 continue;
             }
-            let mut dir = DoorDir::default();
-            for entry in &child.children {
-                let c = &entry.chunk;
-                match ChunkKind::from_u8(c.kind) {
-                    Some(ChunkKind::Scheduler) => {
-                        if let Ok(s) = Scheduler::parse_in_dir(child.chunk.name, c.name, c.data) {
-                            dir.routines.push(s);
-                        }
-                    }
-                    Some(ChunkKind::Sep) => {
-                        if let Ok(s) = Sep::parse(c.name, c.data) {
-                            dir.seps.insert(c.name, s);
-                        }
-                    }
-                    _ => {}
-                }
+            if (in_door_dir && holds_routine(child, &any_door_routine, true))
+                || holds_routine(child, &swing, false)
+            {
+                let four_cc = u32::from_le_bytes(child.chunk.name);
+                let keyed = match groups {
+                    Some(groups) => groups.contains(&four_cc),
+                    None => holds_routine(child, &swing, true),
+                };
+                let kind = if keyed {
+                    DoorKind::Swing
+                } else {
+                    DoorKind::Prop
+                };
+                out.insert(four_cc, DoorDir::new(child, kind));
             }
-            if dir.has(&ROUTINE_OPEN) || dir.has(&ROUTINE_CLOSE) {
-                out.insert(u32::from_le_bytes(child.chunk.name), dir);
-            }
-            walk(child, out);
+            walk(child, child.chunk.name == *b"door", groups, out);
         }
     }
+    let groups = keyed_group_ids(bytes);
     let mut out = HashMap::new();
-    walk(&walk_tree(bytes), &mut out);
+    walk(&walk_tree(bytes), false, groups.as_ref(), &mut out);
     out
+}
+
+/// The FourCC of every keyed placement group in the DAT's MZB chunks, or `None` when the
+/// DAT has no MZB that parses.
+fn keyed_group_ids(bytes: &[u8]) -> Option<HashSet<u32>> {
+    let mut ids: Option<HashSet<u32>> = None;
+    for chunk in ffxi_dat::walk(bytes).filter_map(Result::ok) {
+        if chunk.kind != ChunkKind::Mzb as u8 {
+            continue;
+        }
+        let Ok(plain) = mzb::decrypt(chunk.data) else {
+            continue;
+        };
+        let Ok(header) = mzb::MzbHeader::parse(&plain) else {
+            continue;
+        };
+        let Ok(placements) = mzb::parse_mmb_placements(&plain, &header) else {
+            continue;
+        };
+        ids.get_or_insert_default().extend(
+            mzb::underscore_at_groups(&placements)
+                .into_iter()
+                .map(|group| group.four_cc),
+        );
+    }
+    ids
 }
 
 fn load_door_dirs(root: &DatRoot, file_id: u32) -> DoorZoneData {
@@ -457,13 +598,15 @@ pub fn sync_zone_door_dirs(
 
 /// Starts a door's routine when the server's animation byte for it changes.
 ///
-/// The first sighting is not a change: the byte is the door's *state*, so a door
-/// that is already open when it comes into view takes the on-arrival pose
-/// directly rather than swinging (and without its 0x0B sound).
+/// The first sighting is not a change: the byte is the door's *state*, so a swinging
+/// door that is already open when it comes into view takes the on-arrival pose
+/// directly rather than swinging (and without its 0x0B sound). A prop runs its
+/// arrival routine.
 ///
-/// The enqueue is insert-or-push like the other dispatchers: a door swing
-/// alongside another running routine on the same entity runs concurrently, and
-/// the push path leaves the first writer's ActionAssets alone.
+/// The enqueue is insert-or-push like the other dispatchers: a door routine
+/// alongside another running routine on the same entity runs concurrently. Each
+/// door routine carries its directory's assets, so the entity's ActionAssets are
+/// left alone.
 pub fn trigger_zone_doors(
     scene_state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
@@ -522,7 +665,9 @@ pub fn trigger_zone_doors(
             continue;
         };
         let label = door_label(four_cc);
-        if on_arrival {
+        // A prop's arrival routine runs like any other: a lamp lit on arrival fades its glow
+        // in rather than appearing lit (rule 2, Observable specification).
+        if on_arrival && dir.kind == DoorKind::Swing {
             let offsets = final_offsets(dir, &routine);
             let applied = offsets.len();
             for (subchunk, kind, value) in offsets {
@@ -547,17 +692,20 @@ pub fn trigger_zone_doors(
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
-/// Enqueue `routine` on `entity` with the Sep assets its sound stages resolve
-/// against; a routine the directory does not hold enqueues nothing.
+/// Enqueue `routine` on `entity`, carrying the directory's assets so its sound, particle and
+/// stage 0x73 stages resolve against the directory. A routine the directory does not hold
+/// enqueues nothing.
 fn swing_door(dir: &DoorDir, routine: &[u8; 4], entity: Entity, commands: &mut Commands) {
-    let Some(active) = ActiveScheduler::from_main(&dir.routines, routine) else {
+    let Some(active) = dir.active(routine) else {
         return;
     };
-    crate::scheduler_runtime::enqueue_routine(commands, entity, active.with_target(Some(entity)));
-    commands.entity(entity).try_insert_if_new(ActionAssets {
-        seps: dir.seps.clone(),
-        ..Default::default()
-    });
+    crate::scheduler_runtime::enqueue_routine(
+        commands,
+        entity,
+        active
+            .with_target(Some(entity))
+            .with_assets(dir.assets.clone()),
+    );
 }
 
 /// Applies authored event door state (research/XiEvents/OpCodes/0x004C.md).
@@ -607,13 +755,9 @@ pub fn trigger_event_doors(
         if mount_id.is_some() {
             continue;
         }
-        let Some(routine) = (match status_event {
-            animation::OPEN_DOOR => Some(ROUTINE_OPEN),
-            animation::CLOSE_DOOR => Some(ROUTINE_CLOSE),
-            _ => None,
-        }) else {
+        if status_event != animation::OPEN_DOOR && status_event != animation::CLOSE_DOOR {
             continue;
-        };
+        }
         let Some(id) = crate::scheduler_runtime::cutscene_actor_server_id(table.self_id(), target)
         else {
             continue;
@@ -645,6 +789,9 @@ pub fn trigger_event_doors(
         let Some(dir) = doors.dirs.get(&four_cc) else {
             continue;
         };
+        let Some(routine) = dir.routine_for(status_event, false) else {
+            continue;
+        };
         swing_door(dir, &routine, entity, &mut commands);
         info!(
             door = door_label(four_cc),
@@ -658,7 +805,7 @@ pub fn trigger_event_doors(
 /// The pose a routine ends at, per addressed slot — what an on-arrival door
 /// takes directly. Later stages on the same slot supersede earlier ones.
 fn final_offsets(dir: &DoorDir, routine: &[u8; 4]) -> Vec<(u32, StageKind, Vec3)> {
-    let Some(active) = ActiveScheduler::from_main(&dir.routines, routine) else {
+    let Some(active) = dir.active(routine) else {
         return Vec::new();
     };
     let mut out: Vec<(u32, StageKind, Vec3)> = Vec::new();
@@ -760,7 +907,7 @@ impl Plugin for ZoneDoorsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ffxi_dat::scheduler::{ModelTransform, SchedulerStage, TimedStage};
+    use ffxi_dat::scheduler::{ModelTransform, Scheduler, SchedulerStage, TimedStage};
 
     const SSANDY_ZONE_DAT: u32 = 330;
     const SSANDY_STABLES_DOOR: [u8; 4] = *b"_6ey";
@@ -857,24 +1004,85 @@ mod tests {
     // A door's own `open`, in the shape the DAT ships it: one stage per leaf,
     // the second delayed behind the first, both swinging over the same 70 frames.
     fn swing_dir(swing: f32) -> DoorDir {
-        DoorDir {
-            routines: vec![
+        DoorDir::from_routines(
+            DoorKind::Swing,
+            SSANDY_STABLES_DOOR,
+            vec![
                 Scheduler {
-                    name: ROUTINE_OPEN,
+                    name: SWING_ROUTINES.open,
                     stages: vec![
                         rotation_stage(0, swing, 0, SWING_FRAMES),
                         rotation_stage(1, swing, SWING_FRAMES, SWING_FRAMES),
                     ],
                 },
                 Scheduler {
-                    name: ROUTINE_CLOSE,
+                    name: SWING_ROUTINES.close,
                     stages: vec![
                         rotation_stage(0, 0.0, 0, SWING_FRAMES),
                         rotation_stage(1, 0.0, SWING_FRAMES, SWING_FRAMES),
                     ],
                 },
             ],
-            seps: HashMap::new(),
+        )
+    }
+
+    /// A stage of `kind` naming `id`, authored in the directory `local_dir`.
+    fn named_stage(frame: u32, kind: StageKind, id: [u8; 4], local_dir: [u8; 4]) -> TimedStage {
+        let mut timed = rotation_stage(0, 0.0, 0, 0);
+        timed.frame = frame;
+        timed.stage.kind = kind;
+        timed.stage.id = id;
+        timed.stage.local_dir = local_dir;
+        timed.stage.model_transform = None;
+        timed
+    }
+
+    const LAMP: [u8; 4] = *b"_l00";
+    const LAMP_LOOP: [u8; 4] = *b"lton";
+    const LAMP_GLOW: [u8; 4] = *b"RR09";
+    const LAMP_PERIOD_FRAMES: u32 = 60;
+
+    // The street lamp layout of zone DAT 345, reduced to its routines: `ligh/evst` starts
+    // the sibling `lt08/lton` as a loop, `ligh/eved` stops it, and each `lton` pass starts one
+    // generator.
+    fn lamp_dir() -> DoorDir {
+        let ligh = *b"ligh";
+        let lt08 = *b"lt08";
+        let mut assets = ActionAssets::default();
+        let tree = &mut assets.routine_tree;
+        tree.push(
+            vec![LAMP, lt08],
+            Scheduler {
+                name: LAMP_LOOP,
+                stages: vec![
+                    named_stage(0, StageKind::Particle, LAMP_GLOW, lt08),
+                    named_stage(LAMP_PERIOD_FRAMES, StageKind::Unknown, [0; 4], lt08),
+                ],
+            },
+        );
+        tree.push(
+            vec![LAMP, ligh],
+            Scheduler {
+                name: PROP_ROUTINES.open,
+                stages: vec![named_stage(
+                    0,
+                    StageKind::StartLoopingRoutine,
+                    LAMP_LOOP,
+                    ligh,
+                )],
+            },
+        );
+        tree.push(
+            vec![LAMP, ligh],
+            Scheduler {
+                name: PROP_ROUTINES.close,
+                stages: vec![named_stage(0, StageKind::StopRoutine, LAMP_LOOP, ligh)],
+            },
+        );
+        DoorDir {
+            kind: DoorKind::Prop,
+            root: LAMP,
+            assets: Arc::new(assets),
         }
     }
 
@@ -1003,6 +1211,103 @@ mod tests {
                 "closing returns leaf {slot} to the authored placement pose"
             );
         }
+    }
+
+    #[derive(Resource, Default)]
+    struct GlowStarts(u32);
+
+    fn count_glow_starts(
+        mut events: MessageReader<SchedulerStageEvent>,
+        mut starts: ResMut<GlowStarts>,
+    ) {
+        starts.0 += events
+            .read()
+            .filter(|ev| ev.stage.stage.kind == StageKind::Particle)
+            .filter(|ev| ev.stage.stage.id == LAMP_GLOW)
+            .count() as u32;
+    }
+
+    /// Animation 8 runs the prop's `evst`, whose stage 0x73 starts `lton` as a loop that
+    /// restarts each period. Animation 9 runs `eved`, whose stage 0x5F stops it
+    /// (docs/door-type-lamp-light-routines-static-research-20261205.md rules 3, 4 and 6).
+    #[test]
+    fn a_lamp_lights_on_8_and_goes_dark_on_9() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<ZoneDoors>()
+            .init_resource::<GlowStarts>()
+            .add_message::<SchedulerStageEvent>()
+            .add_message::<crate::scheduler_runtime::CutsceneMotionDone>()
+            .add_systems(
+                Update,
+                (
+                    trigger_zone_doors,
+                    crate::scheduler_runtime::tick_active_schedulers,
+                    crate::scheduler_runtime::dispatch_start_looping_routine_stages,
+                    crate::scheduler_runtime::dispatch_stop_routine_stages,
+                    count_glow_starts,
+                )
+                    .chain(),
+            );
+        app.world_mut()
+            .resource_mut::<ZoneDoors>()
+            .dirs
+            .insert(u32::from_le_bytes(LAMP), lamp_dir());
+        let npc = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(DOOR_ENTITY_ID, npc);
+        let see_lamp = |app: &mut App, animation: u8| {
+            let mut lamp = door_entity(DOOR_ENTITY_ID, animation);
+            lamp.look = Some(EntityLook::Door {
+                size: 2,
+                door_id: Some(LAMP),
+            });
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities = vec![lamp];
+            step(app, 0.0);
+        };
+        let looping = |app: &App| {
+            app.world()
+                .get::<ActiveSchedulers>(npc)
+                .is_some_and(|s| s.routine_names().any(|name| name == LAMP_LOOP))
+        };
+
+        see_lamp(&mut app, animation::CLOSE_DOOR);
+        step(&mut app, 1.0);
+        assert!(!looping(&app), "a lamp that arrives with 9 stays dark");
+        assert_eq!(app.world().resource::<GlowStarts>().0, 0);
+
+        see_lamp(&mut app, animation::OPEN_DOOR);
+        step(&mut app, 1.0);
+        assert!(looping(&app), "8 starts the lamp loop");
+        let passes = 3;
+        for _ in 0..passes * LAMP_PERIOD_FRAMES {
+            step(&mut app, 1.0);
+        }
+        assert!(looping(&app), "the loop outlives its 60-frame length");
+        let starts = app.world().resource::<GlowStarts>().0;
+        assert!(
+            (passes..=passes + 1).contains(&starts),
+            "each pass starts the glow once: {starts} starts over {passes} periods"
+        );
+
+        see_lamp(&mut app, animation::CLOSE_DOOR);
+        step(&mut app, 1.0);
+        assert!(!looping(&app), "9 stops the lamp loop");
+        for _ in 0..2 * LAMP_PERIOD_FRAMES {
+            step(&mut app, 1.0);
+        }
+        assert_eq!(
+            app.world().resource::<GlowStarts>().0,
+            starts,
+            "a stopped lamp starts no more glow"
+        );
     }
 
     /// The 0x4C/0x4D/0x4F StatusEvent writes on the Mount cue swing the door
@@ -1442,18 +1747,19 @@ mod tests {
 
     #[test]
     fn later_stages_win_the_on_arrival_pose() {
-        let dir = DoorDir {
-            routines: vec![Scheduler {
-                name: ROUTINE_OPEN,
+        let dir = DoorDir::from_routines(
+            DoorKind::Swing,
+            SSANDY_STABLES_DOOR,
+            vec![Scheduler {
+                name: SWING_ROUTINES.open,
                 stages: vec![
                     rotation_stage(0, 0.5, 0, 60),
                     rotation_stage(0, 1.25, 0, 60),
                     rotation_stage(1, 0.75, 0, 60),
                 ],
             }],
-            seps: HashMap::new(),
-        };
-        let finals = final_offsets(&dir, &ROUTINE_OPEN);
+        );
+        let finals = final_offsets(&dir, &SWING_ROUTINES.open);
         assert_eq!(finals.len(), 2);
         assert_eq!(
             finals[0],
@@ -1467,60 +1773,86 @@ mod tests {
 
     #[test]
     fn a_stage_past_the_fourth_slot_addresses_nothing() {
-        let dir = DoorDir {
-            routines: vec![Scheduler {
-                name: ROUTINE_OPEN,
+        let dir = DoorDir::from_routines(
+            DoorKind::Swing,
+            SSANDY_STABLES_DOOR,
+            vec![Scheduler {
+                name: SWING_ROUTINES.open,
                 stages: vec![rotation_stage(MODEL_TRANSFORM_SUBCHUNK_SLOTS, 1.0, 0, 60)],
             }],
-            seps: HashMap::new(),
-        };
-        assert!(final_offsets(&dir, &ROUTINE_OPEN).is_empty());
+        );
+        assert!(final_offsets(&dir, &SWING_ROUTINES.open).is_empty());
+    }
+
+    fn empty_routines(names: &[[u8; 4]]) -> Vec<Scheduler> {
+        names
+            .iter()
+            .map(|name| Scheduler {
+                name: *name,
+                stages: Vec::new(),
+            })
+            .collect()
     }
 
     #[test]
     fn the_animation_byte_picks_the_routine() {
-        let animated = DoorDir {
-            routines: vec![
-                Scheduler {
-                    name: ROUTINE_OPEN,
-                    stages: Vec::new(),
-                },
-                Scheduler {
-                    name: ROUTINE_CLOSE,
-                    stages: Vec::new(),
-                },
-            ],
-            seps: HashMap::new(),
-        };
+        let (open, close) = (SWING_ROUTINES.open, SWING_ROUTINES.close);
+        let animated = DoorDir::from_routines(
+            DoorKind::Swing,
+            SSANDY_STABLES_DOOR,
+            empty_routines(&[open, close]),
+        );
         assert_eq!(
             animated.routine_for(animation::OPEN_DOOR, false),
-            Some(ROUTINE_OPEN)
+            Some(open)
         );
         assert_eq!(
             animated.routine_for(animation::CLOSE_DOOR, false),
-            Some(ROUTINE_CLOSE)
+            Some(close)
         );
         assert_eq!(
             animated.routine_for(animation::OPEN_DOOR, true),
-            Some(ROUTINE_OPEN),
+            Some(open),
             "no on-arrival twin falls back to the animated routine"
         );
         assert_eq!(animated.routine_for(animation::NONE, false), None);
-        assert_eq!(animated.routine_for(animation::ATTACK, true), None);
+        assert_eq!(animated.routine_for(animation::ATTACK, false), None);
+        assert_eq!(
+            animated.routine_for(animation::ATTACK, true),
+            Some(close),
+            "an arrival on any byte that is not open-like takes the closed routine"
+        );
+        assert_eq!(animated.routine_for(45, false), Some(open));
+        assert_eq!(animated.routine_for(29, true), Some(open));
 
-        let mut with_twins = animated.clone();
-        with_twins.routines.push(Scheduler {
-            name: ROUTINE_OPEN_ON_ARRIVAL,
-            stages: Vec::new(),
-        });
+        let with_twins = DoorDir::from_routines(
+            DoorKind::Swing,
+            SSANDY_STABLES_DOOR,
+            empty_routines(&[open, close, SWING_ROUTINES.arrive_open]),
+        );
         assert_eq!(
             with_twins.routine_for(animation::OPEN_DOOR, true),
-            Some(ROUTINE_OPEN_ON_ARRIVAL)
+            Some(SWING_ROUTINES.arrive_open)
         );
         assert_eq!(
             with_twins.routine_for(animation::OPEN_DOOR, false),
-            Some(ROUTINE_OPEN),
+            Some(open),
             "a state change still swings"
+        );
+
+        let lamp = DoorDir::from_routines(
+            DoorKind::Prop,
+            LAMP,
+            empty_routines(&[open, close, PROP_ROUTINES.open, PROP_ROUTINES.close]),
+        );
+        assert_eq!(
+            lamp.routine_for(animation::OPEN_DOOR, false),
+            Some(PROP_ROUTINES.open),
+            "a prop ignores swing routines"
+        );
+        assert_eq!(
+            lamp.routine_for(animation::CLOSE_DOOR, true),
+            Some(PROP_ROUTINES.close)
         );
     }
 
@@ -1578,8 +1910,13 @@ mod tests {
         let dir = dirs
             .get(&u32::from_le_bytes(SSANDY_STABLES_DOOR))
             .expect("_6ey is an animated door directory");
+        assert_eq!(
+            dir.kind,
+            DoorKind::Swing,
+            "_6ey keys an MZB placement group"
+        );
 
-        let open = final_offsets(dir, &ROUTINE_OPEN);
+        let open = final_offsets(dir, &SWING_ROUTINES.open);
         assert_eq!(open.len(), 2, "two leaves are addressed");
         for (slot, (subchunk, kind, value)) in open.iter().enumerate() {
             assert_eq!(*subchunk, slot as u32);
@@ -1592,7 +1929,7 @@ mod tests {
             assert_eq!(value.z, 0.0);
         }
 
-        for (_, _, value) in final_offsets(dir, &ROUTINE_CLOSE) {
+        for (_, _, value) in final_offsets(dir, &SWING_ROUTINES.close) {
             assert_eq!(
                 value,
                 Vec3::ZERO,
@@ -1600,17 +1937,101 @@ mod tests {
             );
         }
 
-        assert_eq!(dir.seps.len(), 2, "the open and close cues live in the dir");
+        assert_eq!(
+            dir.assets.seps.len(),
+            2,
+            "the open and close cues live in the dir"
+        );
         let sounds: Vec<u32> = {
-            let active = ActiveScheduler::from_main(&dir.routines, &ROUTINE_OPEN).unwrap();
+            let active = dir.active(&SWING_ROUTINES.open).unwrap();
             active
                 .stages
                 .iter()
                 .filter(|t| t.stage.kind == StageKind::SoundOnTarget)
-                .filter_map(|t| dir.seps.get(&t.stage.id).map(|s| s.se_id))
+                .filter_map(|t| dir.assets.seps.get(&t.stage.id).map(|s| s.se_id))
                 .collect()
         };
         assert_eq!(sounds.len(), 1, "opening plays one cue: {sounds:?}");
+    }
+
+    /// Zone 245 (Lower Jeuno) is DAT 345.
+    const LOWER_JEUNO_ZONE_DAT: u32 = 345;
+
+    /// Lower Jeuno's lamp `_l00` has no placement group, so it is a prop. Its nested
+    /// `ligh/evst` and `ligh/eved` are its routines, and `evst` reaches the sibling
+    /// `lt08/lton` with the generators and meshes of that directory
+    /// (docs/door-type-lamp-light-routines-static-research-20261205.md).
+    #[test]
+    fn real_dat_lower_jeuno_lamp_registers_as_a_prop() {
+        let Some(bytes) = crate::weather_particles::tests::zone_dat(LOWER_JEUNO_ZONE_DAT) else {
+            return;
+        };
+        let dirs = door_dirs(&bytes);
+        let lamp = dirs
+            .get(&u32::from_le_bytes(LAMP))
+            .expect("_l00 is a door directory");
+        assert_eq!(lamp.kind, DoorKind::Prop);
+        assert_eq!(
+            lamp.routine_for(animation::OPEN_DOOR, false),
+            Some(PROP_ROUTINES.open)
+        );
+        assert_eq!(
+            lamp.routine_for(animation::CLOSE_DOOR, false),
+            Some(PROP_ROUTINES.close)
+        );
+        assert_eq!(
+            lamp.routine_for(animation::OPEN_DOOR, true),
+            Some(PROP_ROUTINES.arrive_open)
+        );
+        assert_eq!(
+            lamp.routine_for(animation::CLOSE_DOOR, true),
+            Some(PROP_ROUTINES.arrive_close)
+        );
+
+        let evst = lamp.active(&PROP_ROUTINES.open).expect("evst flattens");
+        let start = evst
+            .stages
+            .iter()
+            .find(|t| t.stage.kind == StageKind::StartLoopingRoutine)
+            .expect("evst starts a loop");
+        assert_eq!(start.stage.id, LAMP_LOOP);
+        let tree = &lamp.assets.routine_tree;
+        let from = tree
+            .dir_of(&PROP_ROUTINES.open, start.stage.local_dir)
+            .expect("evst's directory is in the tree");
+        let lton = tree.active(from, &LAMP_LOOP).expect("lton resolves");
+        let generators: Vec<_> = lton
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::Particle)
+            .map(|t| (t.stage.local_dir, t.stage.id))
+            .collect();
+        assert_eq!(generators.len(), 2, "lton starts the glass and the halo");
+        for (dir, id) in generators {
+            let def = lamp
+                .assets
+                .particle_def(dir, &id)
+                .unwrap_or_else(|| panic!("{} is read", String::from_utf8_lossy(&id)));
+            assert_eq!(
+                def.attach_mode,
+                ffxi_dat::particle_gen::attach_mode::UNATTACHED,
+                "the lamp's generators sit at zone positions"
+            );
+        }
+        assert!(lamp.assets.zone_space_unattached);
+        assert!(
+            lamp.assets.mmbs.contains_key(b"rnp2"),
+            "the glass mesh is read"
+        );
+
+        let gate = dirs
+            .get(&u32::from_le_bytes(*b"_6t1"))
+            .expect("_6t1 is a door directory");
+        assert_eq!(
+            gate.kind,
+            DoorKind::Swing,
+            "_6t1 keys an MZB placement group"
+        );
     }
 
     /// The tagging site: only `_`/`@` group members may carry a leaf tag.

@@ -40,7 +40,9 @@ mod event_routine_tests;
 #[cfg(test)]
 mod model_condition_tests;
 mod routine_tasks;
+pub mod routine_tree;
 use control_flow::{Branches, Guard};
+pub use routine_tree::RoutineTree;
 
 /// Model state already published by the actor pose owner, rather than a pending wire request.
 #[derive(Clone, Copy, Debug, Default)]
@@ -271,6 +273,10 @@ pub struct ActiveScheduler {
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
     assets: Option<std::sync::Arc<ActionAssets>>,
+
+    /// The first frame of a looping routine (see [`Self::looping`]), copied back in when a
+    /// pass ends. `None` for a routine that runs once.
+    loop_start: Option<Box<ActiveScheduler>>,
 }
 
 impl ActiveScheduler {
@@ -310,6 +316,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             assets: None,
+            loop_start: None,
         }
     }
 
@@ -361,6 +368,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             assets: None,
+            loop_start: None,
         })
     }
 
@@ -385,6 +393,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             assets: None,
+            loop_start: None,
         })
     }
 
@@ -439,6 +448,41 @@ impl ActiveScheduler {
     pub fn with_target(mut self, target: Option<Entity>) -> Self {
         self.target = target;
         self
+    }
+
+    /// Makes the routine restart from its first frame each time it reaches its end frame,
+    /// until a StopRoutine stage names it. This is the loop flag a stage 0x73 start sets
+    /// (FFXiMain.dll 30261102_0 VA 0x10057C20,
+    /// docs/door-type-lamp-light-routines-static-research-20261205.md rule 4). Call it after
+    /// [`Self::with_target`] and [`Self::with_assets`]: every pass keeps both.
+    pub fn looping(mut self) -> Self {
+        self.loop_start = Some(Box::new(self.clone()));
+        self
+    }
+
+    pub fn is_looping(&self) -> bool {
+        self.loop_start.is_some()
+    }
+
+    /// Starts the next pass of a looping routine whose current pass has dispatched every stage
+    /// and reached its end frame. The time past the end carries into the new pass, and the new
+    /// pass is a new running instance. Returns whether a pass started.
+    fn restart_if_ended(&mut self) -> bool {
+        let Some(start) = self.loop_start.take() else {
+            return false;
+        };
+        // A routine with no length would restart on every tick; one frame is the shortest pass.
+        let period = self.end_frame().max(1) as f32 / ROUTINE_FPS;
+        if !self.finished() || self.elapsed < period {
+            self.loop_start = Some(start);
+            return false;
+        }
+        let overrun = self.elapsed - period;
+        *self = (*start).clone();
+        self.loop_start = Some(start);
+        self.elapsed = overrun;
+        self.stamp_running_instance();
+        true
     }
 
     pub fn name(&self) -> [u8; 4] {
@@ -632,6 +676,14 @@ impl ActiveSchedulers {
             .and_then(|r| r.assets.as_deref())
     }
 
+    /// A shared handle to the same assets, for a routine started from one of its stages.
+    fn routine_assets_handle(&self, instance: u64) -> Option<Arc<ActionAssets>> {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .and_then(|r| r.assets.clone())
+    }
+
     /// True while any entry's AnimationLock interval covers its own current frame - the refcount>0
     /// test itself (ActionTimer1 reached 2 and 3 when a hit reaction overlapped a swing).
     pub fn is_locked_now(&self) -> bool {
@@ -816,26 +868,12 @@ pub fn tick_active_schedulers(
                     scheduler: scheduler_name,
                 });
             }
-            while sched.cursor < sched.stages.len() {
-                if sched.branches.stage_admitted(sched.cursor) == Some(false) {
-                    sched.cursor += 1;
-                    continue;
-                }
-                let next = sched.stages[sched.cursor];
-                if sched.branches.stage_admitted(sched.cursor).is_none() || next.frame > frame_now {
-                    break;
-                }
-                writer.write(SchedulerStageEvent {
-                    identity: RoutineStageIdentity {
-                        routine_instance: sched.instance,
-                        stage_slot: sched.cursor,
-                    },
-                    actor: entity,
-                    target: sched.target,
-                    stage: next,
-                    scheduler: scheduler_name,
+            dispatch_due_stages(sched, entity, &mut writer);
+            if sched.restart_if_ended() {
+                sched.branches.decide_with(sched.current_frame(), |test| {
+                    context.field(test.field).map(|value| test.matches(value))
                 });
-                sched.cursor += 1;
+                dispatch_due_stages(sched, entity, &mut writer);
             }
             if !sched.done_reported && sched.finished() {
                 if let Some(actor) = sched.cutscene_motion_actor {
@@ -849,7 +887,7 @@ pub fn tick_active_schedulers(
         }
 
         scheds.routines.retain(|sched| {
-            if !sched.finished() {
+            if !sched.finished() || sched.is_looping() {
                 return true;
             }
             let finish_secs = sched.end_frame() as f32 / ROUTINE_FPS;
@@ -860,6 +898,77 @@ pub fn tick_active_schedulers(
                 .entity(entity)
                 .remove::<(ActiveSchedulers, ActionAssets, ActionTarget)>();
         }
+    }
+}
+
+/// Writes every stage of `sched` that is due at its current frame and admitted by its
+/// branches, in timeline order.
+fn dispatch_due_stages(
+    sched: &mut ActiveScheduler,
+    entity: Entity,
+    writer: &mut MessageWriter<SchedulerStageEvent>,
+) {
+    let frame_now = sched.current_frame();
+    while sched.cursor < sched.stages.len() {
+        if sched.branches.stage_admitted(sched.cursor) == Some(false) {
+            sched.cursor += 1;
+            continue;
+        }
+        let next = sched.stages[sched.cursor];
+        if sched.branches.stage_admitted(sched.cursor).is_none() || next.frame > frame_now {
+            break;
+        }
+        writer.write(SchedulerStageEvent {
+            identity: RoutineStageIdentity {
+                routine_instance: sched.instance,
+                stage_slot: sched.cursor,
+            },
+            actor: entity,
+            target: sched.target,
+            stage: next,
+            scheduler: sched.name,
+        });
+        sched.cursor += 1;
+    }
+}
+
+/// Stage 0x73: starts the routine the stage names as a separate looping entry on the same
+/// actor and target. The name resolves nearest-first from the directory the stage was
+/// authored in, through the [`RoutineTree`] of the emitting routine's assets, else the
+/// entity's. The new entry shares the emitting routine's assets. A tree without the name
+/// starts nothing (docs/door-type-lamp-light-routines-static-research-20261205.md rule 4).
+///
+/// The new entry is pushed directly, so its frame-0 stages dispatch on the next tick.
+pub fn dispatch_start_looping_routine_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    mut q: Query<(&mut ActiveSchedulers, Option<&ActionAssets>)>,
+) {
+    for ev in events.read() {
+        if ev.stage.stage.kind != StageKind::StartLoopingRoutine {
+            continue;
+        }
+        let Ok((mut scheds, entity_assets)) = q.get_mut(ev.actor) else {
+            continue;
+        };
+        let routine_assets = scheds.routine_assets_handle(ev.identity.routine_instance);
+        let Some(tree) = routine_assets
+            .as_deref()
+            .or(entity_assets)
+            .map(|assets| &assets.routine_tree)
+        else {
+            continue;
+        };
+        let from = tree
+            .dir_of(&ev.scheduler, ev.stage.stage.local_dir)
+            .unwrap_or_default();
+        let Some(mut active) = tree.active(from, &ev.stage.stage.id) else {
+            continue;
+        };
+        active = active.with_target(ev.target);
+        if let Some(assets) = routine_assets {
+            active = active.with_assets(assets);
+        }
+        scheds.push(active.looping());
     }
 }
 
@@ -969,6 +1078,14 @@ pub struct ActionAssets {
     /// resolves against these. No parser for the chunk body exists yet, so only the names are
     /// kept and diagnostics can tell "absent" from "present but unparsed".
     pub sph_names: HashSet<[u8; 4]>,
+    /// The routines of the directory tree this set was read from, for stage 0x73's
+    /// nearest-first lookup. Empty for sets whose routines resolve by name alone.
+    pub routine_tree: RoutineTree,
+    /// The set's unattached generators state their position in zone coordinates, not as an
+    /// offset from the routine's actor. Set for zone-DAT door directories: a street lamp's
+    /// generators sit at the lantern's zone position
+    /// (docs/door-type-lamp-light-routines-static-research-20261205.md, Generator parameters).
+    pub zone_space_unattached: bool,
 }
 
 /// When the client reads the resource file an asset set came from. This decides the scale of
@@ -5996,7 +6113,12 @@ impl Plugin for SchedulerRuntimePlugin {
         #[cfg(target_arch = "wasm32")]
         app.add_systems(
             Update,
-            (tick_active_schedulers, dispatch_stop_routine_stages).chain(),
+            (
+                tick_active_schedulers,
+                dispatch_start_looping_routine_stages,
+                dispatch_stop_routine_stages,
+            )
+                .chain(),
         );
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -6066,7 +6188,11 @@ impl Plugin for SchedulerRuntimePlugin {
                     // frame it is written. StopRoutine removal runs right after the tick that
                     // emits its StopRoutine stage (ffxi-dat/src/scheduler.rs StageKind).
                     tick_active_schedulers.after(crate::ffxi_actor_render::tick_live_ffxi_actors),
-                    dispatch_stop_routine_stages,
+                    (
+                        dispatch_start_looping_routine_stages,
+                        dispatch_stop_routine_stages,
+                    )
+                        .chain(),
                     crate::particle_sim::spawn_actor_auto_run_particles,
                     crate::particle_sim::spawn_particle_generators,
                     dispatch_stop_particle_stages,
@@ -7138,7 +7264,7 @@ mod tests {
         );
     }
 
-    fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
+    pub(super) fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
         TimedStage {
             frame,
             stage: SchedulerStage {
@@ -7552,6 +7678,112 @@ mod tests {
             scheds.routines[0].name, *b"ini1",
             "the stopper survives its own stage"
         );
+    }
+
+    #[derive(Resource, Default)]
+    struct LoopedParticles(u32);
+
+    fn count_looped_particles(
+        mut events: MessageReader<SchedulerStageEvent>,
+        mut count: ResMut<LoopedParticles>,
+    ) {
+        count.0 += events
+            .read()
+            .filter(|ev| ev.stage.stage.kind == StageKind::Particle)
+            .count() as u32;
+    }
+
+    // Stage 0x73 starts the routine it names as a looping entry that restarts at its end
+    // frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
+    // rules 4 and 6). The name resolves through the entity's routine tree here.
+    #[test]
+    fn looping_start_stage_repeats_its_routine_until_stopped() {
+        const PERIOD: u32 = 10;
+        const PASSES: u32 = 4;
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<LoopedParticles>()
+            .add_systems(
+                Update,
+                (
+                    tick_active_schedulers,
+                    dispatch_start_looping_routine_stages,
+                    dispatch_stop_routine_stages,
+                    count_looped_particles,
+                )
+                    .chain(),
+            );
+        let step = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS));
+            app.update();
+        };
+        let mut assets = ActionAssets::default();
+        assets.routine_tree.push(
+            vec![*b"_l00", *b"lt08"],
+            make_scheduler(
+                *b"lton",
+                vec![
+                    stage(0, StageKind::Particle, 0x02, *b"RR09"),
+                    stage(PERIOD, StageKind::Unknown, 0x00, [0; 4]),
+                ],
+            ),
+        );
+        let start = make_scheduler(
+            *b"evst",
+            vec![stage(0, StageKind::StartLoopingRoutine, 0x73, *b"lton")],
+        );
+        let actor = app
+            .world_mut()
+            .spawn((
+                assets,
+                ActiveSchedulers::one(ActiveScheduler::from_scheduler(&start)),
+            ))
+            .id();
+        let running = |app: &App| -> Vec<[u8; 4]> {
+            app.world()
+                .entity(actor)
+                .get::<ActiveSchedulers>()
+                .map(|s| s.routine_names().collect())
+                .unwrap_or_default()
+        };
+
+        for _ in 0..PASSES * PERIOD - 1 {
+            step(&mut app);
+        }
+        assert!(
+            running(&app).contains(b"lton"),
+            "the loop outlives its length"
+        );
+        assert_eq!(
+            app.world().resource::<LoopedParticles>().0,
+            PASSES,
+            "each pass dispatches the particle stage once"
+        );
+
+        let stop = make_scheduler(
+            *b"eved",
+            vec![stage(0, StageKind::StopRoutine, 0x5F, *b"lton")],
+        );
+        app.world_mut()
+            .entity_mut(actor)
+            .get_mut::<ActiveSchedulers>()
+            .unwrap()
+            .push(ActiveScheduler::from_scheduler(&stop));
+        step(&mut app);
+        assert!(
+            !running(&app).contains(b"lton"),
+            "0x5F ends the loop: {:?}",
+            running(&app)
+        );
+        let after_stop = app.world().resource::<LoopedParticles>().0;
+        for _ in 0..2 * PERIOD {
+            step(&mut app);
+        }
+        assert_eq!(app.world().resource::<LoopedParticles>().0, after_stop);
     }
 
     #[cfg(not(target_arch = "wasm32"))]

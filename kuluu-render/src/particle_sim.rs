@@ -1594,6 +1594,26 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 // turned by the caster's (1, 4) or the target's (2, 5) yaw; 3/6 span the two points, the span
 // length replacing the X position fit. An untracked target stands in as the caster so a routine
 // never loses its effect; the record's identity frame for a missing actor is not reproduced.
+/// The frame a generator from `assets` spawns in. An unattached generator of a set flagged
+/// [`ActionAssets::zone_space_unattached`] spawns at the zone origin, so its authored
+/// position is its zone position. Every other generator uses [`attach_frame`], or `fallback`
+/// when the owner has no actor.
+fn generator_frame(
+    assets: &ActionAssets,
+    def: &ParticleGeneratorDef,
+    owner: Entity,
+    target: Option<Entity>,
+    q: &AttachQueries<'_, '_>,
+    fallback: Vec3,
+) -> AttachFrame {
+    if assets.zone_space_unattached
+        && def.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED
+    {
+        return AttachFrame::at(Vec3::ZERO);
+    }
+    attach_frame(def, owner, target, q).unwrap_or(AttachFrame::at(fallback))
+}
+
 fn attach_frame(
     def: &ParticleGeneratorDef,
     owner: Entity,
@@ -2189,8 +2209,14 @@ pub fn spawn_particle_generators(
                 continue;
             };
             let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
-            let frame = attach_frame(&def, ev.actor, target, &attach)
-                .unwrap_or(AttachFrame::at(actor_xf.translation));
+            let frame = generator_frame(
+                assets,
+                &def,
+                ev.actor,
+                target,
+                &attach,
+                actor_xf.translation,
+            );
             let origin = frame.point(Vec3::from_array(def.base_position));
             arm_rumble_effect(
                 envelope.clone(),
@@ -2233,8 +2259,14 @@ pub fn spawn_particle_generators(
             continue;
         };
         let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
-        let frame = attach_frame(&def, ev.actor, target, &attach)
-            .unwrap_or(AttachFrame::at(actor_xf.translation));
+        let frame = generator_frame(
+            assets,
+            &def,
+            ev.actor,
+            target,
+            &attach,
+            actor_xf.translation,
+        );
         let origin = frame.translation;
         let draw_path = d3m_draw_path(&tex);
         let mat = mats.add(FfxiParticleMaterial::for_def(
