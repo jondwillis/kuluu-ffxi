@@ -12,8 +12,11 @@ use kuluu_snapshot::ChatChannel;
 use crate::graphics_settings::{ChatLayout, GraphicsSettings};
 use crate::hud::chat_log_settings::{is_multi_window, LogWindow};
 use crate::hud::chat_panel::{ChatKind, ChatPanel};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::menu_navigation::MenuRoute;
 use crate::hud::style;
-use crate::input_mode::DefaultChatMode;
+use crate::hud::world_commands::CHAT_MODES;
+use crate::input_mode::{ChatComposeChannel, DefaultChatMode, InputMode, MenuKind};
 
 /// From the log window's right edge to the label's centre.
 const CENTRE_INSET_PX: f32 = 56.5;
@@ -38,8 +41,11 @@ impl ChatModeLabelPlugin {
 
 impl Plugin for ChatModeLabelPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_chat_mode_label)
-            .add_systems(Update, update_chat_mode_label);
+        app.add_systems(
+            self.spawn_schedule,
+            (spawn_chat_mode_label, spawn_chat_range_panel),
+        )
+        .add_systems(Update, (update_chat_mode_label, update_chat_range_panel));
     }
 }
 
@@ -79,6 +85,109 @@ fn spawn_holder(commands: &mut Commands, window: LogWindow) {
                 DefaultChatMode::default().0.label(),
             );
         });
+}
+
+/// The Chat Range panel: a title row, then the range of the default chat
+/// mode. The reference shows it above the Target panel while the Commands
+/// Chat selector is open (docs/chat-selector-fullscreen-tabs-retrial-20261205.json).
+#[derive(Component)]
+struct ChatRangePanel;
+
+#[derive(Component)]
+struct ChatRangeValue;
+
+const CHAT_RANGE_TITLE: &str = "Chat Range";
+
+/// Sorts above the Target panel, whose order is 0.
+const CHAT_RANGE_ORDER: i8 = -1;
+
+/// The range line for a default mode. Only the modes the reference showed
+/// have one; the others are not yet observed.
+fn chat_range(mode: ChatComposeChannel) -> Option<&'static str> {
+    match mode {
+        ChatComposeChannel::Say => Some("Vicinity"),
+        ChatComposeChannel::Linkshell1 => Some("Linkshell"),
+        ChatComposeChannel::Shout => Some("Wide area"),
+        ChatComposeChannel::Party | ChatComposeChannel::Linkshell2 | ChatComposeChannel::Unity => {
+            None
+        }
+    }
+}
+
+/// Whether the Chat selector is the current Commands page.
+fn chat_selector_open(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
+        return false;
+    };
+    stack.current().is_some_and(|level| {
+        level.kind
+            == MenuKind::Provided {
+                route: MenuRoute::WorldCommands,
+                page: CHAT_MODES,
+            }
+    })
+}
+
+fn spawn_chat_range_panel(mut commands: Commands) {
+    let line = |text: &str, colour: Color| {
+        (
+            Text::new(text),
+            style::text_font(style::text_size::VALUE.val()),
+            style::text_outline(),
+            TextColor(colour),
+        )
+    };
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            ChatRangePanel,
+            HudPlace::at(HudRegion::RightColumn).order(CHAT_RANGE_ORDER),
+            Pickable::IGNORE,
+            Node {
+                width: style::space::PANEL_WIDTH.val(),
+                padding: UiRect::all(style::space::GUTTER.val()),
+                border: UiRect::all(style::space::GUTTER.val()),
+                flex_direction: FlexDirection::Column,
+                row_gap: style::space::GUTTER.val(),
+                display: Display::None,
+                ..default()
+            },
+            BackgroundColor(style::theme::FRAME_BG),
+            BorderColor::all(style::theme::FRAME_EDGE),
+        ))
+        .with_children(|panel| {
+            panel.spawn(line(CHAT_RANGE_TITLE, style::theme::TITLE));
+            panel.spawn((ChatRangeValue, line("", style::theme::TEXT)));
+        });
+}
+
+fn update_chat_range_panel(
+    input: Option<Res<InputMode>>,
+    mode: Option<Res<DefaultChatMode>>,
+    mut panels: Query<&mut Node, With<ChatRangePanel>>,
+    mut values: Query<&mut Text, With<ChatRangeValue>>,
+) {
+    let range = input
+        .filter(|input| chat_selector_open(input))
+        .and_then(|_| chat_range(mode.map(|mode| mode.0).unwrap_or_default()));
+    let display = if range.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut panels {
+        node.set_if_neq(Node {
+            display,
+            ..node.clone()
+        });
+    }
+    if let Some(range) = range {
+        for mut text in &mut values {
+            if text.0 != range {
+                text.0 = range.to_string();
+            }
+        }
+    }
 }
 
 /// The holder's left and top for a log window whose top-right corner is at
@@ -168,6 +277,7 @@ fn update_chat_mode_label(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu_navigation::MenuPageId;
 
     #[test]
     fn the_label_centre_sits_at_the_reference_inset_on_the_top_border() {
@@ -205,6 +315,68 @@ mod tests {
             [Visibility::Hidden; 2],
             "no log window, no label"
         );
+    }
+
+    #[test]
+    fn the_range_follows_the_default_mode() {
+        assert_eq!(chat_range(ChatComposeChannel::Say), Some("Vicinity"));
+        assert_eq!(
+            chat_range(ChatComposeChannel::Linkshell1),
+            Some("Linkshell")
+        );
+        assert_eq!(chat_range(ChatComposeChannel::Shout), Some("Wide area"));
+        assert_eq!(chat_range(ChatComposeChannel::Party), None);
+    }
+
+    fn range_app(input: InputMode, mode: ChatComposeChannel) -> (App, Display, String) {
+        #[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+        struct Spawn;
+        let mut app = App::new();
+        app.init_schedule(Spawn)
+            .insert_resource(input)
+            .insert_resource(DefaultChatMode(mode))
+            .add_plugins(ChatModeLabelPlugin::new(Spawn));
+        app.world_mut().run_schedule(Spawn);
+        app.update();
+        let world = app.world_mut();
+        let display = world
+            .query_filtered::<&Node, With<ChatRangePanel>>()
+            .single(world)
+            .unwrap()
+            .display;
+        let value = world
+            .query_filtered::<&Text, With<ChatRangeValue>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone();
+        (app, display, value)
+    }
+
+    fn menu_at(page: Option<MenuPageId>) -> InputMode {
+        let kind = |page| MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page,
+        };
+        let mut stack = crate::MenuStack::direct(kind(MenuPageId::ROOT));
+        if let Some(page) = page {
+            stack.push(kind(page));
+        }
+        InputMode::Menu(stack)
+    }
+
+    #[test]
+    fn the_range_panel_shows_only_while_the_chat_selector_is_open() {
+        let (_, display, value) = range_app(menu_at(Some(CHAT_MODES)), ChatComposeChannel::Shout);
+        assert_eq!((display, value.as_str()), (Display::Flex, "Wide area"));
+        for hidden in [
+            menu_at(None),
+            InputMode::World,
+            InputMode::Chat(Default::default()),
+        ] {
+            let (_, display, _) = range_app(hidden, ChatComposeChannel::Say);
+            assert_eq!(display, Display::None);
+        }
     }
 
     #[test]
