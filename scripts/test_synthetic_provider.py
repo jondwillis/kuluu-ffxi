@@ -1245,6 +1245,14 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         self.assertEqual(done.stdout.split(), ['3638,1603,1,0,0,0,0,0,0', '1523,1,16,0,0,0,0,0',
                                                '723,1,17,0,0,0,0,0', '723,1,17,0,0,0,0,0'], done.stderr)
 
+    def test_dremi_teleport_reply_passes_the_9701_checks_and_leaves_the_position_report_unanswered(self):
+        # Event 9701 moves only with reply p0 bit 31 set and p7 <= 0 (kuluu-next-f6s0.27.16.2).
+        rel = 'dremi-talk-9700-9704/Dremi.lua'
+        steps = 'e.onEventUpdate(player,9701,11,npc) e.onEventUpdate(player,9701,12,npc)'
+        self.assertEqual(self.run_mock(rel, '{vsScen=3}', '{}', steps), ['update 2147483648,0,0,0,0,0,0,0'])
+        abort = self.run_mock(rel, '{vsScen=3,vsTpP7=1}', '{}', steps)
+        self.assertEqual(abort, ['update 2147483648,0,0,0,0,0,0,1'])
+
 
 class EventOverlayGapFixtures(unittest.TestCase):
     """Ancestry inspection reply and Valentione spawn command for lock bundle 9mxi (survey-4ce9-w18)."""

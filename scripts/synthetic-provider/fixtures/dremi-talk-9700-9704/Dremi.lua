@@ -32,7 +32,10 @@
 -- 3 remove it plus the "wanes" line. The image takes addStatusEffect(effect, table); verified live 2026-12-05 (survey-67d9-p4).
 -- Domain Invasion probes (kuluu-next-f6s0.27.16.2, survey-67d9-p48): vsDi 1 makes option 9 report an active DI (phase raw 2),
 -- vsDi 2 reports raw 1 (announced). vsSeal 1 sets the holds-elvorseal bit. Option 10 toggles the seal and status 603 (grant p6 1, return p6 0).
--- Option 11 (teleport) replies p0 bit 31 and p7 1. All with vsScen 3 (flags 6, full menu).
+-- Option 11 (teleport) replies p0 bit 31 and p7 = vsTpP7 (default 0). Event 9701 moves only with bit 31 set and p7 <= 0;
+-- vsTpP7 1 repeats the survey-67d9-p48 no-move abort. Option 12 is the client position report (c2s 0x05C): no reply, so the
+-- server applies the reported position and acknowledges it. vsTrace 1 also prints the position at onEventFinish.
+-- All with vsScen 3 (flags 6, full menu). Expected landing for ZONE 1: (0, -43.6, -238), heading 3072.
 -- Free probes: vsNotes (trinket-note row bits, default 0x1FFFFF), vsBless (option 9 reply p0, default blessings 10-20),
 -- vsUnlock (unlock word for p1-p6, default 0xFFFFFFFF; set vsUnlockSet to 1 first to lock every vorseal with 0), vsT0/vsT1 (temporary-item ownership words).
 -----------------------------------
@@ -254,7 +257,10 @@ entity.onEventUpdate = function(player, csid, option, npc)
             reply(player, phase, 0, 0, 0, 0, 0, 0, 0)
         end
     elseif op == 11 then
-        reply(player, 0x80000000, 0, 0, 0, 0, 0, 0, 1)
+        reply(player, 0x80000000, 0, 0, 0, 0, 0, 0, lv(player, 'vsTpP7'))
+    elseif op == 12 then
+        -- position report: no reply, so the server applies the reported position
+        return
     elseif op == 2 then
         -- gratuity: charge 10, set eligible and gate-skip flags
         sv(player, 'vsSilt', lv(player, 'vsSilt') - 10)
@@ -307,6 +313,10 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+    if lv(player, 'vsTrace') == 1 then
+        print(string.format('DREMI finish csid=%d option=%d pos=%.3f,%.3f,%.3f,%d', csid, option,
+            player:getXPos(), player:getYPos(), player:getZPos(), player:getRotPos()))
+    end
 end
 
 return entity

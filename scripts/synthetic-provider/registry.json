@@ -466,7 +466,7 @@
         "trigger": "vsScen 0 (default): 9700-9704 on successive Talks by the same player. vsScen 1-14: stateful provider, 9700 then 9701 (vsE picks 9702-9704).",
         "params": "Scenario mode: p1 silt, p2 = owned-KI bits | zone index << 16 | flags << 24, p4-p7 vorseal counts. Option replies per docs/escha-vorseal-research-20261202.md. Legacy mode: none."
       },
-      "layout_source": "Dremi (0x011212ef) binds event ids 9700-9704 at entry offsets 1, 6, 11, 16, 21 in pinned ROM/337/61.DAT, SHA256 a6f12488b56348ba4c2ba53b54cd253c2492227943e44921e9b59e20c31d907c, game 30261102_0 (kuluu-next-f6s0.27.17). The image ships no Dremi.lua. Scenario mode (kuluu-next-f6s0.27.17.2): option codes, start-parameter layout and price tables follow docs/escha-vorseal-research-20261202.md, which is static research of reference 4cb22de (game 30261102_0) and is unobserved until the first live hold.",
+      "layout_source": "Dremi (0x011212ef) binds event ids 9700-9704 at entry offsets 1, 6, 11, 16, 21 in pinned ROM/337/61.DAT, SHA256 a6f12488b56348ba4c2ba53b54cd253c2492227943e44921e9b59e20c31d907c, game 30261102_0 (kuluu-next-f6s0.27.17). The image ships no Dremi.lua. Scenario mode (kuluu-next-f6s0.27.17.2): option codes, start-parameter layout and price tables follow docs/escha-vorseal-research-20261202.md, which is static research of reference 4cb22de (game 30261102_0) and is unobserved until the first live hold. Teleport (kuluu-next-f6s0.27.16.2): event 9701 block 19 offsets 0x050c-0x0531 abort unless reply p0 bit 31 is set and p7 <= 0; the ZONE 1 branch writes the destination with reference opcode 0x47 (handler 0x100b62b0, sender 0x100a05e0) as option 12 in c2s 0x05C. LSB 0x05c_eventendxzy applies that position when onEventUpdate returns no number.",
       "staging": {
         "zone": 289,
         "pos": [
@@ -477,7 +477,7 @@
         ],
         "note": "3 yalms from the actor (-10, -34, -460). Zero parameters; purchase arguments are unidentified."
       },
-      "limits": "Legacy mode (vsScen 0): no eligibility, silt, purchase or Vorseal effect. Scenario mode keeps silt, flags, key-item bits and counts in player local variables only: no real currency, inventory or character state changes except addKeyItem for purchased key items (vsNoGrant 1 disables). Temporary-item prices are client table data and are not charged. Temporary-item ownership bit indexes use the item index (the client table at 0x207a is unread). The Vorseal status (602) comes from vsStatus. After a purchase the 0x118 silt balance is not changed.",
+      "limits": "Legacy mode (vsScen 0): no eligibility, silt, purchase or Vorseal effect. Scenario mode keeps silt, flags, key-item bits and counts in player local variables only: no real currency, inventory or character state changes except addKeyItem for purchased key items (vsNoGrant 1 disables). Temporary-item prices are client table data and are not charged. Temporary-item ownership bit indexes use the item index (the client table at 0x207a is unread). The Vorseal status (602) comes from vsStatus. After a purchase the 0x118 silt balance is not changed. The teleport (option 11, then 12) moves the character for real inside zone 289.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -491,7 +491,10 @@
         "vsXSilt, vsXFlags(+1), vsXTrib(+1), vsXNazar(+1)": "one-shot state overrides at the next Talk",
         "vsE": "9702, 9703 or 9704 with hide bits in vsHide",
         "vsStatus": "1 apply status 602 for 3600 s and send the glows line; 2 apply with no expiry; 3 remove and send the wanes line",
-        "vsUnlock/vsUnlockSet, vsNotes, vsBless, vsT0, vsT1, vsNoGrant": "free probes of the option 8, 9 and 14 replies"
+        "vsUnlock/vsUnlockSet, vsNotes, vsBless, vsT0, vsT1, vsNoGrant": "free probes of the option 8, 9 and 14 replies",
+        "vsDi, vsSeal": "Domain Invasion probes: vsDi 1 makes option 9 report an active DI, 2 an announced DI; vsSeal 1 sets the holds-elvorseal bit",
+        "vsTpP7": "option 11 (teleport) reply p7, default 0 (moves); 1 repeats the survey-67d9-p48 no-move abort",
+        "vsTrace": "1 prints each update option and, at onEventFinish, the server position"
       },
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi",
@@ -501,7 +504,8 @@
         "Scenario A: vsScen 1, Talk, 9700 intro, choose Explanations (row 10): expect 7631, 7583 then 7638. Scenario 2 (silt 100): expect 7632 and the explanations menu",
         "Scenario B (3): main menu rows 0 and 3-10. C (4-6): Receive key items, buy reaper (50): option word 0x0104, 6398. D (7), E (8): Receive vorseals, HP+/MP+ to 2 expects 2400 silt and 0x00020005, Next page. F (9): Return. G (10): check effects",
         "H (11): temporary items. I (12): !exec player:setLocalVar('vsStatus',1) then Talk (no event) shows the status and 7835; vsStatus 3 removes it and sends 7829",
-        "Silt 0x118 balance stays unchanged: use `synthetic_provider.py sql` on char_points.escha_silt only for a balance row check"
+        "Silt 0x118 balance stays unchanged: use `synthetic_provider.py sql` on char_points.escha_silt only for a balance row check",
+        "DI teleport (kuluu-next-f6s0.27.16.2): vsScen 3, vsDi 1, vsSeal 1, vsTrace 1, Talk, choose the teleport row, Yes. Expect 7709, fade out, landing (0, -43.6, -238) heading 3072, fade in; server prints update 11, update 12, finish option 12. Restore the start position after the trial"
       ]
     },
     {
