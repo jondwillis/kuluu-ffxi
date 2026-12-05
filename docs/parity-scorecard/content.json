@@ -2348,6 +2348,22 @@
   },
   {
    "family": "content",
+   "scenario": "Domain Invasion: unattended !syndomain run prints Unity begun, elvorseal warmth, participation, critical mass, evaluation, Domain Points Acquired and Held, Unity end and Elvorseal wears-off lines in the same order (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; survey-131d-w77 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, Mac MacBookPro local lock server slot 0 (synthetic provider, not LSB-produced behaviour), overlay domain-invasion-sequence-289 at 9aacfd2a. Kuluu lines read from a persistent agent-socket chat_line collector. Acquired and Held print as one multi-line message in the reference and as two rows in Kuluu with the same text; within tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Status > Currencies 2 Domain Points shows 10 and Earned Today 0 after the award step (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; survey-131d-w77 2026-12-05: ref pin 4cb22de1 baseline, build/reference-november, Kuluu copy of target/debug/kuluu baseline profile fps cap 15, Mac MacBookPro local lock server slot 0 (synthetic provider, not LSB-produced behaviour), overlay domain-invasion-sequence-289 at 9aacfd2a. Both clients show Domain Points 10, Earned Today 0, same row order after Mystical Canteens; frames build/survey-131d-w77/cap/m3_ref.png and m4_kuluu.png (git-ignored). Earned Today stays 0 because the fixture adds only the balance.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
    "scenario": "Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.17.5",

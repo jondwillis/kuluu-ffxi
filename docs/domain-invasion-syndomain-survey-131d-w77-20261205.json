@@ -1,0 +1,18 @@
+{
+ "worker": "survey-131d-w77",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local lock-server slot 0 (ports 57431,57430,57001,57002), overlay domain-invasion-sequence-289 at 9aacfd2a, accounts xssv4ref1114/xssv4nat1114 (Surveyfour, Surveyfoun), gmlevel 5",
+ "identity": "reference 4cb22de1 baseline, build/reference-november, control port 54377; Kuluu copy of target/debug/kuluu, baseline menu profile, fps cap 15; both at zone 289 (0, -43.775, -238), Domain Points 0 at start",
+ "recipe": "!zone 289, !pos 0 -43.775 -238 289 twice, then one unattended '!syndomain run' sent through pair_drive script (compare and chat steps). Kuluu chat read with a pass-through proxy on the agent socket that logs chat_line events (Kuluu chat_log query is absent), reference by chat_log.",
+ "run_chain": "Fixed. The run fired every step through clean on both clients with no zone reload (no second Area line). Run took about 45 s at STEP_MS 4000.",
+ "reference_chat": ["142 The Unity ranking tabulation period has begun.", "142 You feel the warmth of the elvorseal's divine protection.", "121 You are now participating in a Domain Invasion.", "142 critical mass line with 5 minutes", "142 Domain Invasion evaluation: Successful attacks: 5.", "142 Domain Points Acquired: 10. / Domain Points Held: 10.", "142 The Unity ranking tabulation period has ended.", "191 Surveyfour's Elvorseal effect wears off."],
+ "kuluu_chat": "Same eight lines, same order and mode ids (log_mode 142, 121, 142, 142, 142, 142, 191). Acquired and Held are one message with a newline, shown as two rows in Kuluu and as a wrapped, indented pair in the reference.",
+ "hud": "Reference shows the top strip 'Phase 1 | Perform the requisite number of skillchains!' from the phase step and keeps it after clean. Kuluu draws no strip. Existing different rows (kuluu-next-ucg3.20) reconfirmed; no new row.",
+ "currencies_2": "Both clients: Status > Currencies 2 scrolled to the end shows Mystical Canteens 0, Domain Points 10, Domain Points Earned Today 0, Moogle Segments, Gallimaufry, Imperial Standing Accolades, Temenos Units, Apollyon Units. Matched. Frames m3_ref.png and m4_kuluu.png.",
+ "w74_corrections": "w74 saw no wears-off line in the reference after clean; here both clients print the Elvorseal wears-off line (191). The ribbon icons after clean were not rechecked.",
+ "tool_notes": "pair_drive capture of both sides fails the 0.3 s skew check on this host (reference capture takes about 0.4 s); frames were taken by background per-side capture loops. Kuluu cursor memory and a stale Objective List menu in the reference needed Escape and an Up press to reach Status.",
+ "scorecard": "two rows added to content, both matched: unattended run text chain, Currencies 2 Domain Points 10 after award.",
+ "gap": "stays partial; residuals listed in the gap state",
+ "frames": "build/survey-131d-w77/cap/ (git-ignored)"
+}
