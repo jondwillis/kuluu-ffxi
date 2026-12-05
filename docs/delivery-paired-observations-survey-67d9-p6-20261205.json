@@ -1,0 +1,42 @@
+{
+ "actor": "survey-67d9-p6",
+ "date": "2026-12-05",
+ "fixture_group": "delivery-fixture",
+ "owner_bead": "kuluu-next-558",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_launch": "scripts/run-reference.py --reference-root reference/xi-on-anything --accept-agreement, control port 54367",
+  "kuluu_executable": "target/debug/kuluu (15 fps cap)",
+  "kuluu_sha256": "a3496d96a379e9fbc61c65d15471f02d16421e1b1bff2310699ab04504525d77",
+  "accounts": "jwref1102 char 7 Shadecheck (reference), jwnat1102 char 8 Shadenative (Kuluu)",
+  "pids": "first pair 4759/4780, second pair 8744/8765; all exited after /shutdown"
+ },
+ "fixture": {
+  "before": "build/survey-67d9-p6/orig-chars.txt (git-ignored)",
+  "staging": "UPDATE chars pos_zone 230 near Carautia for the Shop trial; then moghouse=charid, pos_zone 230, pos 0,0,0 for the Delivery and Equipment trials; !addtempitem 5431 1, 16535 1, 12696 1",
+  "restore_check": "chars rows restored by UPDATE to the saved zone/pos/moghouse (7: 231, -10 -2 -50 rot 192; 8: 100, 158.677 -59.507 172 rot 2; moghouse 0) and verified by SELECT; delivery_box untouched; temporary items do not persist"
+ },
+ "trials": [
+  {
+   "id": "T1-shop-sell-temp",
+   "result": "Southern San d'Oria, Carautia (id 17719388, index 92): reference Enter on target, Kuluu agent talk action. Buy/Sell > Sell. Both sell lists scrolled to the last row: no Dusty potion row in either, so no card with a Tmp badge opens. Matched (absent in both). Existing list order and content differences are not new."
+  },
+  {
+   "id": "T2-delivery-send-temp",
+   "result": "Mog House, Moogle > Delivery Box > Send. Recipient typed with scripts/reference_text.py (reference) and the Kuluu text command: Enter to focus, text, Enter to commit, Down to the recipient OK, Enter, then Enter on the grid opens the item list. Both lists scrolled to the last row hold no Dusty potion and no Bronze sword row. Matched (absent in both)."
+  },
+  {
+   "id": "T3-equipment-temp",
+   "result": "Equipment > Main with a temporary Bronze sword: the reference list holds no Bronze sword; Kuluu's list was empty (BLM, no usable weapon), so that leg is weak. Equipment > Hands with a temporary Leather gloves, usable by both jobs: both lists hold only Hume M Gloves. Matched (absent in both)."
+  },
+  {
+   "id": "T4-check-temp",
+   "result": "Not run. Check lists equipped items only and a temporary item cannot be equipped (absent from both Equipment lists), so no temporary item can appear on the Check card."
+  }
+ ],
+ "notes": [
+  "pair_drive.py key menu / numpad- opened the main menu in the reference only. Kuluu needs the '-' key (key-drive {\"key\":\"-\"}).",
+  "pair_drive.py capture failed on the reference (frame capture failed); capture_windows.py with pid targets worked."
+ ]
+}

@@ -254,15 +254,20 @@
    "basis": "Residual after survey-5ef9-w82 paired the Auction part 2026-12-04.",
    "existing_row": null,
    "residual_of": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
-   "reachability": "Staging works: !addtempitem 5431 1 (both clients print 'Obtained: Dusty potion.'). Needs, per card: Shop sell list at a shop NPC (a !gotoname target of a shop NPC in Southern San d'Oria); Delivery send list inside the Mog House (temporary rows may be listed there); Check needs a second logged-in character checking the staged one (equipment only); Equipment card never lists container 3 per static research. Static research (docs/item-badge-research-20261202.md) predicts no Tmp on any of them.",
-   "state": "partial: survey-solo-w3 2026-12-04: Mog House Delivery > Send reached in both clients with a temporary Dusty potion (!addtempitem 5431 1, 'Obtained: Dusty potion.' in both); the Recipient field takes no typed name through the control keys (Enter on it does nothing in the reference), so the send item list never opened and no card was seen. Stopped at the setup failure. Next: a reference text-entry driver for the recipient field (SDL text events through lua, as the 2026-12-03 w46 session used) or a recipient preset; then read the list for a Dusty potion row. Shop sell list not tried. | Earlier: open: residual split 2026-12-04 (survey-5ef9-w82); Auction part paired and matched.",
+   "reachability": "Paired 2026-12-05: !addtempitem on both clients; Shop at Carautia, Delivery Box > Send in the Mog House (reference_text.py Recipient route), Equipment Main and Hands lists.",
+   "state": "scored 2026-12-05 (survey-67d9-p6): Shop sell list, Delivery send list (Mog House) and Equipment lists never list a temporary item in either client, matched. Check cannot show one: a temporary item cannot be equipped. | Earlier: partial survey-solo-w3 2026-12-04.",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "!addtempitem 5431 1 on a leased pair, then open each list."
    },
-   "blocker_note": "Reference Recipient text entry works through scripts/reference_text.py (survey-67d9-p1, 2026-12-05); Kuluu leg and the Tmp badge trial remain."
+   "scorecard_rows": [
+    "delivery: Shop sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge",
+    "delivery: Delivery send list in the Mog House with a temporary Dusty potion and Bronze sword staged: no temporary row and no Tmp badge",
+    "delivery: Equipment lists with a temporary Bronze sword and Leather gloves staged: no temporary row and no Tmp badge"
+   ],
+   "evidence": "docs/delivery-paired-observations-survey-67d9-p6-20261205.json"
   }
  ]
 }

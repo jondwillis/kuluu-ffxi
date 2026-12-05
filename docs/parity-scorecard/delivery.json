@@ -318,6 +318,30 @@
    "bead": null,
    "evidence": "Paired 2026-12-04 (survey-5ef9-w82), xi-trial chars 20 (reference) and 21 (Kuluu) on accounts sv6ref1114/sv6nat1114, reference pin 4cb22de baseline port 54582, Kuluu /tmp/w82/kuluu sha 2a6aab7e, game 30261102_0; !addtempitem 5431 1 on both (both printed 'Obtained: Dusty potion.', Kuluu inventory event container 3 slot 1); Auction counter 1 Sell list scrolled to the end in the reference, top and bottom in Kuluu: no Dusty potion row in either; docs/delivery-paired-observations-survey-5ef9-w82-20261204.json; frames artifacts/survey-5ef9-w82 ref-03..09, kul-03, kul-04 (git-ignored)",
    "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Shop sell list with a temporary Dusty potion staged: no temporary row and no Tmp badge",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired 2026-12-05 (survey-67d9-p6), xi-trial chars 7 Shadecheck (reference, acct jwref1102) and 8 Shadenative (Kuluu, acct jwnat1102), reference pin 4cb22de baseline port 54367, Kuluu target/debug/kuluu sha a3496d96, game 30261102_0; !addtempitem on both (both printed 'Obtained: ...'); Carautia Sell list scrolled to the end in both: no Dusty potion row; docs/delivery-paired-observations-survey-67d9-p6-20261205.json; frames build/survey-67d9-p6 (git-ignored)",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list in the Mog House with a temporary Dusty potion and Bronze sword staged: no temporary row and no Tmp badge",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired 2026-12-05 (survey-67d9-p6), xi-trial chars 7 Shadecheck (reference, acct jwref1102) and 8 Shadenative (Kuluu, acct jwnat1102), reference pin 4cb22de baseline port 54367, Kuluu target/debug/kuluu sha a3496d96, game 30261102_0; !addtempitem on both (both printed 'Obtained: ...'); Delivery Box > Send item list scrolled to the end in both: no temporary row; docs/delivery-paired-observations-survey-67d9-p6-20261205.json; frames build/survey-67d9-p6 (git-ignored)",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Equipment lists with a temporary Bronze sword and Leather gloves staged: no temporary row and no Tmp badge",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired 2026-12-05 (survey-67d9-p6), xi-trial chars 7 Shadecheck (reference, acct jwref1102) and 8 Shadenative (Kuluu, acct jwnat1102), reference pin 4cb22de baseline port 54367, Kuluu target/debug/kuluu sha a3496d96, game 30261102_0; !addtempitem on both (both printed 'Obtained: ...'); Equipment > Hands list in both holds only Hume M Gloves; Main list in the reference holds no Bronze sword (Kuluu BLM Main list empty); docs/delivery-paired-observations-survey-67d9-p6-20261205.json; frames build/survey-67d9-p6 (git-ignored)",
+   "identity": "november"
   }
  ]
 }
