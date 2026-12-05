@@ -152,7 +152,7 @@ The scene-light record behind the directional scene light is described in `docs/
 
 `model-draws.patch` (sha256 `b4c1483e...2a664b`, see `model-draws.json` and Bead `kuluu-next-vxne.15`) records which actor models the reference calls in each frame.
 It applies at the plain pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2` and on top of `fog-light-drawlog.patch`. It is commit `4b0789e` on branch `model-draws`.
-The source clone is in `/Volumes/Kuluu/src/xi-ref-modeldraw`. It is not built yet.
+The source clone is in `/Volumes/Kuluu/src/xi-ref-modeldraw`. It builds and runs live (smoke check 2026-12-05, `kuluu-next-x1vs`).
 
 - `meta/builds.json` gains five 2026-11-02 addresses: the two actor model call return sites, the per-frame model counter and limit, and the primitive count offset.
 - `host/addons/model_draws.c` sets the existing `model_draw` hook for a requested number of frames, then removes it.

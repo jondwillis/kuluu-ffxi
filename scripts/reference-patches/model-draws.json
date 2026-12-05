@@ -23,6 +23,6 @@
     "A model called twice in one frame reports its last primitive count for both calls.",
     "Actors the budget skips make no call. They show only as entity roster indexes with no call (not_called), together with actors that are not drawn for other reasons.",
     "The hook, the present and the control port Lua are assumed to share the game thread; no lock is taken.",
-    "Built with tools/build_posix.py app at commit 4b0789e (no compile defects; build.h defines the five FFXI_MODEL_* addresses). Not launched or run live yet."
+    "Built with tools/build_posix.py app at commit 4b0789e (no compile defects; build.h defines the five FFXI_MODEL_* addresses). Live smoke check 2026-12-05 (survey-67d9-p60, kuluu-next-x1vs): baseline launch, 4 frames, no problems, calls joined to the scene entities."
   ]
 }

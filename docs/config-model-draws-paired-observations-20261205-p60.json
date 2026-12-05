@@ -1,0 +1,47 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-67d9-p60",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-x1vs", "kuluu-next-vxne.15", "kuluu-next-vxne.6"],
+ "identity": {
+  "host": "JonathaMini8044.lan, xi-trial",
+  "game": "30261102_0",
+  "reference_root": "/Volumes/Kuluu/src/xi-ref-modeldraw, commit 4b0789e (pin 4cb22de plus scripts/reference-patches/model-draws.patch), app sha256 prefix 595ba60eab47ef70, launcher baseline profile",
+  "kuluu": "target/idx-pool-1/debug/kuluu built at 7372551e (sha256 prefix 00706a568ed7c423), graphics profile saved, key-drive query model_draws",
+  "characters": "reference Surveyfour (charid 15, sv4ref1114), Kuluu Surveyfoun (charid 16, sv4nat1114)",
+  "scratch": "build/survey-67d9-p60/ (ref_<tag>.json, k_<tag>.json per setting; ignored by Git)"
+ },
+ "smoke_x1vs": "Baseline launch of the instrumented root on a leased account; reference_model_draws.py --frames 4 --option 0x3c --option 0x3e returned 4 frames with problems [], options 0x3c 50 and 0x3e 25, every call joined to a roster entity (Surveyfour exempt, Young Quadav admitted in North Gustaberg).",
+ "method": {
+  "reference": "Settings by the chat line /localsettings charanum N (option 0x3c) and /localsettings distance N (option 0x3e = 2.5 x N). Each reading is reference_model_draws.py --frames 4; submitted means prims > 0 on a call. All four frames of every reading held the same submitted set.",
+  "kuluu": "Settings through Config > Misc. Character Models Displayed (Enter grabs, Left or Right steps) and Config > Misc. 2 Clipping Plane. Each reading is key-drive {\"query\":\"model_draws\"}: submitted means a mesh of the actor is in the operator camera visible list, before occlusion.",
+  "scene": "Both characters placed by UPDATE of the chars row (pos_rot 0) before launch, both at the default zone-in chase camera facing heading 0. Lower Jeuno x -76.524 y 0 z -113.286 (zone 245). Upper Jeuno spawn x 48 y -5 z -79 (zone 244); Antonia's position is not in the trial database (npc_list has no Upper Jeuno rows), so the control is the spawn point, not the spot beside Antonia.",
+  "pairing": "Actors joined by act index (Kuluu act_index equals the reference entity map index) and server id."
+ },
+ "observations": {
+  "lower_jeuno_models": {
+   "limit_50": {"reference_counter": 26, "reference_submitted": 26, "exempt": 1, "admitted": 25, "kuluu_submitted": 32, "kuluu_with_meshes": 45},
+   "limit_37": {"reference_counter": 26, "reference_submitted": 26, "kuluu_submitted": 32},
+   "limit_25": {"reference_counter": 27, "reference_submitted": 24, "exempt": 1, "admitted": 23, "not_called_added": [26, 123, 211], "omitted_names": ["Bluffnix", "Creepstix", "Duplidoc"], "kuluu_submitted": 33, "kuluu_set_unchanged_from_50": true},
+   "summary": "On the reference the limit 25 holds back the last candidates in call order (Bluffnix 26, Creepstix 123, a Duplidoc 211: 3 fewer than at 37 or 50) while the counter reads 26 to 27. At 37 and 50 every candidate is submitted. Kuluu's submitted set is identical at 25, 37 and 50: it has no model budget. A second run of 25/37/50 on the reference before the Kuluu character joined showed the same 25 versus 37/50 split (24 versus 26; omitted 26 and 123).",
+   "frames_scripts": ["build/survey-67d9-p60/ref_p25.json", "build/survey-67d9-p60/ref_p37.json", "build/survey-67d9-p60/ref_p50.json", "build/survey-67d9-p60/k_p25.json", "build/survey-67d9-p60/k_p37.json", "build/survey-67d9-p60/k_p50.json"]
+  },
+  "upper_jeuno_control": {
+   "limit_50": {"reference_counter": 5, "reference_submitted": 5, "kuluu_submitted": 2, "kuluu_with_meshes": 5},
+   "limit_25": {"reference_counter": 5, "reference_submitted": 5, "kuluu_submitted": 2},
+   "summary": "Below the limit both clients leave the submitted set unchanged between 50 and 25. Kuluu's visible list holds 2 of 5 actors (the other 3 are outside its frustum); the reference calls all 5, so the reference call list is not a frustum list."
+  },
+  "clipping_at_models_50": {
+   "reference": {"distance_0": {"option": "0x3e 0", "submitted": 27}, "distance_5": {"option": "0x3e 12", "submitted": 27}, "distance_10": {"option": "0x3e 25", "submitted": 26}},
+   "kuluu": {"min": {"clipping_plane": 0, "factors": 0.5, "submitted": 32}, "mid": {"clipping_plane": 12, "factors": 0.74, "submitted": 33}, "max": {"clipping_plane": 25, "factors": 1.0, "submitted": 32}},
+   "summary": "No actor leaves the submitted set at Min, mid or Max on either client in this scene (every actor is within 41 yalms). The one-actor changes (reference 26 to 27, Kuluu 32 to 33) are Navisse, a walking NPC, entering and leaving. Actor distance cutoff on the clipping scale is not exercised here."
+  },
+  "baseline_membership_difference": "At defaults the sets differ: Kuluu submits 8 actors the reference never calls (idx 47, 48, 62, 71, 125, 126, 127, 195; Odasel at 18 yalms is among those not called) and the reference calls 2 that Kuluu does not list (Naruru 21, Panta-Putta 22). Cause not identified (reference NPC state versus Kuluu frustum). The budget comparison therefore uses the number held back and which candidates, not set equality."
+ },
+ "restored": "Reference charanum 50 and distance 10 (0x3c 50, 0x3e 25). Kuluu Character Models Displayed 50 and Clipping Plane 25 (read back). A stray Enter set Character Information to Hide in Kuluu once; restored to Show and checked in a frame. Chars 15 and 16 restored by UPDATE to zone 106 prevzone 80 x 180 y 1.902/1.895 z 255; char 16 char_flags.disconnecting reset by UPDATE after a stale 3201 login.",
+ "findings": [
+  {"id": "models-budget", "reference": "limit 25 submits 24 of 26 to 27 candidates and holds back the last in call order; 37 and 50 submit all", "kuluu": "submitted set identical at 25, 37 and 50; no budget", "status": "different", "reason_class": "needs-fix"},
+  {"id": "models-below-limit", "status": "matched", "reason": "five candidates, no change on either client"},
+  {"id": "clipping-actor-set", "status": "matched", "reason": "no change in the submitted set at Min, mid, Max on either client"}
+ ]
+}

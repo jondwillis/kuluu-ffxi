@@ -2479,6 +2479,15 @@
    "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json | docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; docs/sun-residual-paired-observations-survey-131d-w42-20261205.json | docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
    "needs": "kuluu-next-fk50.101.4",
    "blocker_note": "Sun screen position waits on kuluu-next-fk50.90 (aspect) and kuluu-next-ray3 (saved zoom focal); flare and disc pixels stay unpaired behind the reference white-out"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno default view: Kuluu submits 8 actors the reference never draws (idx 47,48,62,71,125-127,195) and omits Naruru 21 and Panta-Putta 22",
+   "owner_bead": "kuluu-next-vxne.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-05 from survey-67d9-p60 model-draws pairing (docs/config-model-draws-paired-observations-20261205-p60.json); cause unidentified (hidden or zero-prim actors, spawn flags, or roster mismatch); needs identification of each idx on both clients and a scored row",
+   "basis": "docs/config-model-draws-paired-observations-20261205-p60.json"
   }
  ]
 }

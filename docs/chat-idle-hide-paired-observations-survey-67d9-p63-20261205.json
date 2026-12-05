@@ -1,0 +1,23 @@
+{
+ "bead": "kuluu-next-j48h",
+ "related": "kuluu-next-im9v",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p63",
+ "gap": "chat: Chat log box idle-hides after its lines decay (reactive ON, Minimum lines 0) and re-shows on a new accepted line",
+ "identities": {
+  "reference": "reference/xi-on-anything (build/reference-november absent on this host), scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720, control port 54310, Surveyref (charid 9, svref1111)",
+  "kuluu": "target/debug/kuluu built 2026-12-05 08:25, scripts/run-client.py minimal-ui (no --chat-keep-visible), key-drive 55863, Surveynat (charid 10, svnat1111)",
+  "server": "xi-trial, Port San d'Oria (232), both characters in the zone",
+  "game": "30261102_0",
+  "host": "MacBookPro.lan"
+ },
+ "settings": "Read on screen after the runs, Config > Windows > Window 1, both clients: Reactive window sizing ON, Maximum lines 10, Minimum lines 0, Window Width full, Resize Time at the same low fill. Both at fresh defaults. Window 1 and Window 2 pages share the Shared multi-window layout.",
+ "method": "scratch build/survey-67d9-p63 (uncommitted): fast.py sends one GM line (!pos, each character its own) through pair_drive then screenshots both sides every 0.4 to 1.4 s. Frame time is seconds from the send, resolution about 1.4 s. run2 110 s idle, run3 a second fresh line, run4 a Say line from each character.",
+ "observations": {
+  "hide_after_decay": "run2: reference shows 2 rows (echo 'Surveyref : !pos' and the position reply): 2 rows at 2.9-5.5 s, 1 row at 8.0-10.5 s, no box at 11.8 s. Kuluu shows 1 row (the position reply; the agent chat route prints no echo line): row at 4.3-5.6 s, no box at 7.0 s. About 5-6 s per row on both; the box is hidden, not drawn empty, once the last row is gone. The box never shrinks in height before hiding with 1 row (it is one row high).",
+  "stays_hidden": "run2: no box on either client from 13 s (reference) and 7 s (Kuluu) to 110 s. No periodic re-show.",
+  "reshow_on_gm_line": "run3 (box hidden for over 100 s): box present in the first frame after the send on both, reference at 1.3 s, Kuluu at 1.6 s. Same in run2 (2.9 s).",
+  "reshow_on_say": "run4: a Say from each character re-shows the box on both (reference 'Surveyref : hello' and 'Surveynat : hello' by 2.2 s, hidden by 12 s; Kuluu shows the partner's 'Surveyref : hello' by 2.5 s, hidden by 7.2 s). A typed Kuluu '/s typedone' (key-drive type route) prints the own line 'Surveynat : typedone' and shows the box within 0.8 s. The agent chat route prints no own-line echo; that is a harness route effect, not a Kuluu defect (p61 saw the same)."
+ },
+ "caveats": "Reference Say was sent through control chat_send, Kuluu Say through typed key-drive; the reference typed route was not run. Kuluu agent-route GM lines print no echo of the sent text while the reference chat_send route prints one; not scored. The reference run2 first frame showed a stale frame from before the send, so times carry about 1 s of capture lag."
+}
