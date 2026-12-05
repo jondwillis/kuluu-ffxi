@@ -1,0 +1,80 @@
+//! The `world_input` readback: local target and mode, published scene pose, and the camera.
+
+use super::{input_mode_name, session_publication};
+
+// Queue order does not wait for Update consumers of preceding input.
+pub(super) fn world_input_response(
+    scene: Option<&kuluu_render::SceneState>,
+    target: Option<&kuluu_render::Target>,
+    mode: Option<&kuluu_render::InputMode>,
+    phase: Option<&crate::view_native::AppPhase>,
+    camera: Option<CameraReading>,
+) -> serde_json::Value {
+    let snapshot = scene.map(|scene| &scene.snapshot);
+    let selected = target
+        .and_then(|target| target.id)
+        .zip(snapshot)
+        .and_then(|(id, snapshot)| snapshot.entities.iter().find(|entity| entity.id == id));
+    let selected_status = match target {
+        None => "target_unavailable",
+        Some(target) if target.id.is_none() => "no_target",
+        Some(_) if snapshot.is_none() => "scene_unavailable",
+        Some(_) if selected.is_none() => "unresolved",
+        Some(_) => "resolved",
+    };
+    serde_json::json!({
+        "query": "world_input",
+        "status": if scene.is_some() && target.is_some() && mode.is_some() { "ok" } else { "resources_unavailable" },
+        "source": {
+            "target": target.map(|_| "ecs_target"),
+            "input_mode": mode.map(|_| "ecs_input_mode"),
+            "scene": scene.map(|_| "published_scene_snapshot"),
+        },
+        "protocol_version": kuluu_snapshot::PROTOCOL_VERSION,
+        "target": target.map(|target| serde_json::json!({"id": target.id})),
+        "input_mode": mode.map(input_mode_name),
+        "selected_entity_status": selected_status,
+        "selected_entity": selected.map(|entity| serde_json::json!({
+            "id": entity.id, "act_index": entity.act_index, "name": entity.name,
+        })),
+        "self_char_id": snapshot.and_then(|snapshot| snapshot.self_char_id),
+        "zone_id": snapshot.and_then(|snapshot| snapshot.zone_id),
+        "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
+        "published_self_pose": snapshot.map(|snapshot| snapshot.self_pos),
+        "session": session_publication(phase, snapshot),
+        "camera": camera.map(camera_json),
+    })
+}
+
+/// The operator camera as the render sees it: the chase rig's yaw, pitch and distance, and the
+/// view transform's rotation. Harness diagnostic only.
+#[derive(Clone, Copy)]
+pub(super) struct CameraReading {
+    pub(super) chase_yaw: Option<f32>,
+    pub(super) chase_pitch: Option<f32>,
+    pub(super) chase_distance: Option<f32>,
+    pub(super) rotation: bevy::math::Quat,
+    pub(super) translation: bevy::math::Vec3,
+}
+
+pub(super) fn camera_json(camera: CameraReading) -> serde_json::Value {
+    let (yaw, pitch, roll) = camera.rotation.to_euler(bevy::math::EulerRot::YXZ);
+    serde_json::json!({
+        "chase_yaw": camera.chase_yaw,
+        "chase_pitch": camera.chase_pitch,
+        "chase_distance": camera.chase_distance,
+        "view_rotation_quat_xyzw": camera.rotation.to_array(),
+        "view_rotation_matrix_cols": bevy::math::Mat3::from_quat(camera.rotation).to_cols_array(),
+        "view_euler_yxz": [yaw, pitch, roll],
+        "view_translation": camera.translation.to_array(),
+    })
+}
+
+/// The lock-on state the camera and movement read: `locked` is false when the resource is absent,
+/// and `target_id` is the locked entity id. Harness diagnostic only.
+pub(super) fn lock_on_json(lock_on: Option<&kuluu_render::lock_on::LockOn>) -> serde_json::Value {
+    serde_json::json!({
+        "locked": lock_on.map(|lock| lock.is_active()),
+        "target_id": lock_on.and_then(|lock| lock.target_id),
+    })
+}
