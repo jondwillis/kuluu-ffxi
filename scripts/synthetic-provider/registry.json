@@ -6797,6 +6797,51 @@
         ]
     },
     {
+        "id": "npc-battle-lines-synnpcfight",
+        "kind": "command-overlay",
+        "lock_server_only": true,
+        "census_gaps": [
+            "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines"
+        ],
+        "owner_bead": "kuluu-next-ij6n",
+        "zone": {
+            "id": 100,
+            "name": "West Ronfaure"
+        },
+        "overlay": {
+            "file": "fixtures/npc-battle-lines-synnpcfight/synnpcfight.lua",
+            "mount": "/server/scripts/commands/synnpcfight.lua"
+        },
+        "commands": [
+            "!pos 147 -49.7 116 100 (West Ronfaure, open ground) for each observer, then !synnpcfight",
+            "!synnpcfight hold    # inserts Synth_Soldier (allegiance player) and Synth_Funguar (allegiance mob) east of the GM",
+            "!synnpcfight fight    # addEnmity and updateEnmity both ways: both combatants auto-attack",
+            "!synnpcfight skill 308    # the Funguar readies Frogkick on the Soldier",
+            "!synnpcfight skill 309    # the Funguar readies Spore on the Soldier (paralysis line or a miss)",
+            "!synnpcfight skill 308 ally    # the Soldier uses Frogkick on the Funguar",
+            "!synnpcfight off    # DespawnMob on both combatants"
+        ],
+        "layout_source": "Garrison route of LSB 73e01519 scripts/globals/garrison.lua: dynamic MOB entities from mob_groups groupid 1 in zone 210 (GM_HOME, pool 7071 Garrison), allegiance PLAYER, fought through addEnmity. Soldier look from scripts/globals/garrison_data.lua (level 20 San d'Oria). Funguar model 376 and skill list 116 from data/zones/west_ronfaure/mobs.yaml Forest_Funguar. Relation and mode tables: docs/chat-filters-npc-rows-battle-source-runsheet-survey-67d9-w32-20261205.md. Not run live yet.",
+        "staging": {
+            "zone": 100,
+            "pos": [
+                147.0,
+                -49.7,
+                116.0,
+                0
+            ],
+            "note": "No SQL: groupid 1 in zone 210 ships in sql/mob_groups.sql. The overlay mounts at `local N lock acquire` or `stage` plus a map restart."
+        },
+        "limits": "LOCK SERVER ONLY. Never run it on xi-trial. The combatants are synthetic: a level 10 Garrison WAR with a PC look and a Garrison-group mob with the Funguar model. They are unkillable and cannot move. The Garrison job has no MP, so no 'starts casting' line (row 42 mode 52) comes from this fixture.",
+        "provenance": "synthetic provider (not LSB-produced behaviour)",
+        "cleanup": "!synnpcfight off, then `local N lock release`.",
+        "trial_commands": [
+            "python3 scripts/synthetic_provider.py local any lock acquire (stages every overlay and starts the slot)",
+            "!pos 147 -49.7 116 100, then !synnpcfight hold, then !synnpcfight fight",
+            "!synnpcfight skill 308 and !synnpcfight skill 309; !synnpcfight off before the lock release"
+        ]
+    },
+    {
       "id": "greyson-talk-20082-20085",
       "kind": "event-overlay",
       "census_gaps": [

@@ -1432,6 +1432,71 @@ class EventOverlayGapFixtures(unittest.TestCase):
         self.assertTrue(any('returned nil' in line for line in self.run_synaggro(['hold'], insert_nil=True)))
         self.assertEqual('|'.join(self.run_synaggro(['bogus'])), '!synaggro [hold|release|off]')
 
+    def test_synnpcfight_command_is_registered_lock_only_and_within_gm_line_limit(self):
+        item = provider.fixture(provider.load_registry(), 'npc-battle-lines-synnpcfight')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertTrue(item['lock_server_only'])
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/synnpcfight.lua')
+        self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+        self.assertNotIn('sql', item)
+        for command in item['commands'] + item['trial_commands']:
+            for part in command.split('!')[1:]:
+                gm = '!' + part.split('   #')[0].split(' then')[0].split(',')[0].split(' (')[0].strip()
+                self.assertLessEqual(len(gm.encode()), 120, gm)
+
+    def run_synnpcfight(self, steps, insert_nil=False):
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures/npc-battle-lines-synnpcfight/synnpcfight.lua'
+        mock_lua = (
+            "local out={} local n=0 xi={objType={MOB=0},allegiance={MOB=0,PLAYER=1},roamFlag={SCRIPTED=256},"
+            "mobMod={NO_DROPS=1,NO_DESPAWN=2,NO_MOVE=3,DETECTION=4}} "
+            "local function mk(t) n=n+1 local m={id=900000+n,name=t.name} "
+            "for _,k in ipairs({'setSpawn','spawn','setRoamFlags','setMagicCastingEnabled','setAggressive'}) do "
+            "m[k]=function() end end "
+            "m.setMobMod=function(s,k,v) out[#out+1]='mod '..s.name..' '..k..' '..v end "
+            "m.setAllegiance=function(s,a) out[#out+1]='side '..s.name..' '..a end "
+            "m.setUnkillable=function(s,v) out[#out+1]='unkillable '..s.name..' '..tostring(v) end "
+            "m.addEnmity=function(s,o) out[#out+1]='enmity '..s.name..' '..o.name end "
+            "m.updateEnmity=function(s,o) out[#out+1]='engage '..s.name..' '..o.name end "
+            "m.useMobAbility=function(s,id,o) out[#out+1]='ability '..s.name..' '..id..' '..o.name end "
+            "m.getID=function(s) return s.id end return m end "
+            "function DespawnMob(id) out[#out+1]='despawn '..id end "
+            "local zone={insertDynamicEntity=function(_,t) "
+            "out[#out+1]='insert '..t.name..' '..t.groupId..' '..t.groupZoneId..' '..t.allegiance..' '..tostring(t.look)"
+            "..' '..tostring(t.skillList)..' '..t.x return "
+            + ("nil" if insert_nil else "mk(t)") + " end} "
+            "local player={getZone=function() return zone end,getXPos=function() return 100 end,"
+            "getYPos=function() return -50 end,getZPos=function() return 116 end,"
+            "printToPlayer=function(_,m) out[#out+1]=m end} "
+            f"local c=dofile('{script}') "
+            "for _,a in ipairs({" + ','.join('{' + ','.join(json.dumps(x) if isinstance(x, str) else str(x) for x in step) + '}'
+                                             for step in steps) + "}) do c.onTrigger(player,a[1],a[2],a[3]) end "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_synnpcfight_holds_two_masterless_sides_fights_and_despawns(self):
+        out = self.run_synnpcfight([['hold'], ['fight'], ['skill'], ['skill', 309, 'ally'], ['off']])
+        self.assertIn('insert Synth_Soldier 1 210 1 0x01000C030010262000303A403A5008611B700000 nil 108', out)
+        self.assertIn('insert Synth_Funguar 1 210 0 376 116 109.5', out)
+        self.assertIn('side Synth_Soldier 1', out)
+        self.assertIn('side Synth_Funguar 0', out)
+        self.assertIn('mod Synth_Funguar 3 1', out)
+        self.assertIn('unkillable Synth_Soldier true', out)
+        for line in ('enmity Synth_Soldier Synth_Funguar', 'enmity Synth_Funguar Synth_Soldier',
+                     'engage Synth_Soldier Synth_Funguar', 'engage Synth_Funguar Synth_Soldier',
+                     'ability Synth_Funguar 308 Synth_Soldier', 'ability Synth_Soldier 309 Synth_Funguar',
+                     'despawn 900001', 'despawn 900002'):
+            self.assertIn(line, out)
+        self.assertEqual(out[-1], 'Despawned 2 mobs.')
+        nil = self.run_synnpcfight([['hold'], ['fight']], insert_nil=True)
+        self.assertTrue(any('returned nil for Synth_Soldier' in line for line in nil))
+        self.assertEqual(nil[-1], 'No pair is held: run !synnpcfight hold first.')
+        twice = self.run_synnpcfight([['hold'], ['hold']])
+        self.assertEqual(twice[-1], 'A pair is already held: run !synnpcfight off first.')
+        self.assertEqual('|'.join(self.run_synnpcfight([['bogus']])), '!synnpcfight [hold|fight|skill|off] [skill id] [ally|foe]')
+
 
 class LockBundleStagingRoutes(unittest.TestCase):
     """Staging routes for the four gaps the mixed run sheet called not producible (survey-f8a8-w83)."""
