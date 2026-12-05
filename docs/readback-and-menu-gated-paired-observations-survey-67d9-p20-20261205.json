@@ -1,0 +1,71 @@
+{
+ "title": "Menu and recast readback live checks (k8se, gybk) and the menu-gated gap trials (paired)",
+ "actor": "survey-67d9-p20",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour) where GM commands staged state (!addspell 1-16, !hp 0, !raise, !zone)",
+ "identity": {
+  "host": "JonathaMini8044.lan, loaded host, every timing indicative",
+  "server": "shared xi-trial, leased pair only, no world change",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1 baseline, 1280x720, control port 54361",
+  "kuluu": "repo HEAD 224f73fb, target/debug/kuluu sha256 b7f0114a15b82676, minimal-ui profile, --menu-profile baseline, key-drive 54362, agent /tmp/p20ag.sock",
+  "pair": "svref1111 (Surveyref, charid 9) / svnat1111 (Surveynat, charid 10)",
+  "scratch": "build/survey-67d9-p20/ (not in git); frames in build/survey-67d9-p20/cap/"
+ },
+ "k8se": {
+  "bead": "kuluu-next-k8se",
+  "result": "closed, six live checks pass with one limitation",
+  "checks": {
+   "1_main_menu": "reference levels [menuwind], HUD windows filtered. Rows read by label: Status, Equipment, Magic List, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map. The reference row index skips (Items 3 then Synthesis 9), so compare labels. length 15 against Kuluu 24 (two pages).",
+   "2_label": "label is the titlewin row name for main menu rows and is null for mgcmenu and for the dynamic magic list (the spell name is not readable).",
+   "3_stack": "reference parents go to state 0xE when a child opens and are dropped from levels: depth 2 [mgcsortw Auto-sort, magic] against Kuluu 3 [Commands, Magic, Magic list]. top row and focus match. Follow-up kuluu-next-5he3.",
+   "4_scrolled_list": "16 spells, 14 downs: reference list selected 14, top 3, cursor 12, row 14; Kuluu row 14 Paralyna. Absolute row matches.",
+   "5_reopen": "both remember the main menu cursor (Magic row 2) after close and reopen.",
+   "6_json": "the nested table and the empty windows table encode fine; no non-ASCII text met."
+  },
+  "navigation": "pair_drive menu-goto Items verified on Kuluu in 3 steps; the --mirror-ref leg reports verified false (remembered reference cursor). A scratch ref_goto by label wraps the reference in 10 presses and reaches the label."
+ },
+ "gybk": {
+  "bead": "kuluu-next-gybk",
+  "result": "closed, live check passes",
+  "detail": "Signature passed. /ma \"Cure\" <me> on both: spell id 1 appears at the cast end at 5 s and counts 5 4 3 2 1 to clear in about 5 s on both. /ja \"Divine Seal\" <me>: ability entry id 26 at 600 s, 594 after 6 s on both. pair_state path recasts returns both sides."
+ },
+ "recast": {
+  "bead": "kuluu-next-f6s0.72.2",
+  "gap": "combat: Interaction pair: turning in place or using a command during Casting Time (interrupt line, gauge teardown and recast)",
+  "result": "matched",
+  "detail": "Retry in the recast: reference sent at 2 s remaining, Kuluu typed line landed at 2 to 1 s remaining: both print 'Unable to cast spells at this time.' once and the cast completes. After the timer cleared, a new /ma started casting on both. Recast length 5 s on both. The reference 'casts' chat line lags the timer by up to 4 s, so the timer is the anchor (the earlier 3.6 s against 6.8 to 9.0 s difference came from anchors and typing latency)."
+ },
+ "ko_menus": {
+  "bead": "kuluu-next-f6s0.72.7",
+  "equipment": "!hp 0 with Equipment open (reference levels inventor, equip): reference menu to dead (K.O.), Kuluu stack empty and world. Same K.O. window and help line (frames cap/ko-equip_ref.png, ko-equip_kuluu.png). Menu key ignored on both. !raise (Kuluu agent GM route, !raise Surveyref for the reference character): both show the Revival prompt Yes/No with help 'Accept revival.'; Yes restores hp 171. matched.",
+  "item_list": "same with the Item list open (reference itmsort2/inventor, Kuluu Items list). matched."
+ },
+ "zone_menus": {
+  "bead": "kuluu-next-f6s0.72.4",
+  "main_menu_only": "!zone 230: reference menu empty at 1.2 s, Kuluu Commands menu stays (input_mode menu) through arrival. different.",
+  "item_list": "return !zone with the Item list open: Kuluu keeps the list open. different.",
+  "item_list_use_submenu": "!zone 230 with Items, list and Use open: reference empty, Kuluu keeps three levels for 25 s (frames cap/zone-items_ref.png, cap/zone-items_kuluu.png). different.",
+  "contrast": "A Magic list opened the same way closes in Kuluu within 1.2 s.",
+  "bug": "kuluu-next-f6s0.72.4.3",
+  "not_run": "zone line crossing (residual kuluu-next-f6s0.72.4.1)."
+ },
+ "key_assignment": {
+  "bead": "kuluu-next-f6s0.68",
+  "method": "Config > Misc. 2 > Key Assignment > Movement, row Move Camera Up, one key press per probe, row text read from frame crops. Reference Keyboard Size changed from Compact 2 to Full for the probes and back to Compact 2 at the end.",
+  "same_on_both": "X, V, Q, minus, [ and ] assign. Space, Tab, Backspace, F1, F5, Numpad5, Numpad8, Home, Delete, PageUp and Enter are ignored. Ctrl+Q and Shift+Q assign Q. Alt+Q on a row holding Q clears it. Bindings survive Full to Compact 2. Default and Yes restores defaults. Row cursor and list layout match.",
+  "different": "Slash: reference ignores, Kuluu assigns. Bead kuluu-next-f6s0.68.1.",
+  "unpaired": "Other punctuation and Insert (the Kuluu key-drive has no key name), arrows, and storage scope. No file under the reference launch dir or the game install changed after a bind, so the save point was not located."
+ },
+ "target_cursor": {
+  "bead": "kuluu-next-f6s0.68",
+  "detail": "Compact 2 on both, Target Cursor Left bound to U, Right bound to Y (Y is Confirm under Compact: a first run confirmed Cure on self). /ma \"Cure\" <st> with a second player and an NPC nearby. Reference sub-target stays on the other player through U, Left and Right. Kuluu: U no effect, Left clears the target box, Right selects A.M.A.N. Liaison (NPC). Row different, undecided (question recorded).",
+  "unpaired": "Up, Down and Right binds, and a session with several valid reference candidates."
+ },
+ "restore": "Key assignments reset with Default and Yes on both; reference Keyboard Size Compact 2 (original); Kuluu Keyboard Size Full (original). Both characters returned with !zone to West Ronfaure and Bastok Mines. Spells 1-16 were added with !addspell and left (disposable trial characters); hp restored by Revival. No database edits. Both clients shut down with /shutdown.",
+ "beads_created": {
+  "kuluu-next-5he3": "reference_menu levels drop a parent window (harness, P3)",
+  "kuluu-next-f6s0.72.4.3": "warp leaves the Commands menu and Items list open (needs-fix, P2)",
+  "kuluu-next-f6s0.68.1": "Key Assignment accepts slash (needs-fix, P3)"
+ }
+}

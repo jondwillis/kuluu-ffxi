@@ -548,6 +548,17 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G3 trial A; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
    "identity": "november",
    "reason": "Same engaged command rows in both; at the kill the menu closes, the target clears, lock and engagement end and 'falls to the ground' prints, about 1.7 s (reference) and 1.9 s (Kuluu) after the GM line. Kuluu's lock-on camera sat much closer than the reference camera; that is not scored here."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor (/ma \"Cure\" <st>) with the Left and Right arrows and a bound Target cursor Left key",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block target_cursor; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "Compact 2 on both, Target Cursor Left bound to U, a second player and an NPC nearby. Reference: the sub-target stays on the other player through U, Left and Right. Kuluu: U does nothing, Left clears the target box, Right moves to A.M.A.N. Liaison (an NPC). So Kuluu's sub-target candidates include NPCs and an empty slot, where the reference kept one player. A bound Target Cursor key had no effect on either client.",
+   "reason_class": "undecided",
+   "question": "Should the <st> sub-target cursor for a spell cycle only valid players (the reference kept one) or also NPCs and an empty slot (Kuluu)? A paired trial with two players in range of <stpc> would decide whether the reference moves at all."
   }
  ]
 }

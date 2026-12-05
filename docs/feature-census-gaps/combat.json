@@ -758,7 +758,7 @@
    "owner_bead": "kuluu-next-f6s0.72.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p12 and survey-67d9-p17 2026-12-05. Scored: numpad4 turn (different, needs-fix f6s0.72.10), numpad8 (matched), /check (matched), /ja (different, needs-fix f6s0.72.9), second /ma (different, needs-fix f6s0.72.11; reference silent inside the gauge, refusal line only after it). Unpaired: recast delay after a cast (reference 3.6 s after the casts line, Kuluu 6.8 to 9.0 s, anchors differ and Kuluu steps 2.2 s; needs the recast timer in state as anchor).",
+   "state": "scored 2026-12-05: all branches paired. Recast delay (survey-67d9-p20): Cure recast 5 s on both by the recast readback, refusal line inside the recast, next cast accepted at expiry (matched). Earlier branches: numpad4 turn, /ja and second /ma different (needs-fix f6s0.72.10, .9, .11).",
    "basis": "Movement and damage interruption are scored in gap 'combat: Spell interrupted by movement or damage: interruption line and recast'; this gap keeps the turn-only and command-input branches of kuluu-next-f6s0.72.2.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.2 on one fixture.",
    "scorecard_rows": [
@@ -766,17 +766,16 @@
     "combat: Interaction pair: movement input (numpad 8) during Casting Time (interrupt line and gauge teardown)",
     "combat: Interaction pair: /check during Casting Time (check line and window, cast completes)",
     "combat: Interaction pair: /ja during Casting Time (refusal line, cast completes)",
-    "combat: Interaction pair: second /ma during Casting Time (refusal line, cast continues)"
+    "combat: Interaction pair: second /ma during Casting Time (refusal line, cast continues)",
+    "combat: Interaction pair: second /ma during the recast delay after a cast (refusal line, 5 s recast timer, next cast accepted when the timer ends)"
    ],
    "related_rows": [],
-   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "combat.interaction-pair-turning-in-place-or-usi-50e9cd",
-   "needs": "kuluu-next-gybk",
-   "blocker_note": "recast-delay branch needs recast timer readback on both clients (kuluu-next-gybk)"
+   "feature_id": "combat.interaction-pair-turning-in-place-or-usi-50e9cd"
   },
   {
    "family": "combat",
@@ -784,24 +783,24 @@
    "owner_bead": "kuluu-next-f6s0.72.7",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired. Scored: main menu open at K.O. (survey-67d9-p12); the pending-window branch (survey-67d9-p16 2026-12-05: trade window different, needs-fix f6s0.72.7.2; party invite matched) under residual f6s0.72.7.1. Unpaired: Equipment and Item list open at K.O., waiting for the menu cursor readback (Kuluu half landed in 9613b7b6, reference half of k8se pending). The reference refuses GM lines typed while K.O.; raise from the partner or the Kuluu agent GM route.",
+   "state": "scored 2026-12-05: main menu (p12), Equipment and Item list open at K.O. (survey-67d9-p20, matched), pending-window branch (p16: trade different f6s0.72.7.2, party invite matched) under residual f6s0.72.7.1.",
    "basis": "Defeat rows cover the K.O. window, the menu key while defeated and the Raise prompt; menus already open at the fall are not covered.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.7 on one fixture.",
    "scorecard_rows": [
-    "combat: Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)"
+    "combat: Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)",
+    "combat: Interaction pair: K.O. with the Equipment window open (window closes, K.O. window, menu key ignored, Revival prompt)",
+    "combat: Interaction pair: K.O. with the Item list open (window closes, K.O. window, menu key ignored, Revival prompt)"
    ],
    "related_rows": [
     "combat: Defeat: menu key ignored while defeated",
     "combat: Raise: Revival prompt 'Allow yourself to be revived?' and help text"
    ],
-   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "combat.interaction-pair-k-o-with-the-main-menu-ccc34b",
-   "needs": "kuluu-next-k8se",
-   "blocker_note": "Equipment and Item list navigation needs the menu cursor readback harness."
+   "feature_id": "combat.interaction-pair-k-o-with-the-main-menu-ccc34b"
   },
   {
    "family": "combat",

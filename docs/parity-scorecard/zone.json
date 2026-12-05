@@ -208,6 +208,36 @@
    "identity": "november",
    "reason": "Southern San d'Oria east gate: both keep walking with the menu open and the line fires into East Ronfaure. The reference closes the menu at the zone request and arrives with it closed (2 of 2). Kuluu keeps input_mode menu through the zone change and on arrival.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "zone",
+   "scenario": "Interaction pair: warp with the main menu open (menu closure and world input after arrival)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.4.3",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block zone_menus; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "Reference closes the menu at the zone request (menu empty by 1.2 s). Kuluu keeps input_mode menu with the Commands menu on its row through zoning and arrival (16 s). The Magic route closes in Kuluu, so the earlier matched warp row covered only that route.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "zone",
+   "scenario": "Interaction pair: warp with the Item list and its Use submenu open (menu stack, focus and HUD after arrival)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.4.3",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block zone_menus; frames cap/zone-items_ref.png and cap/zone-items_kuluu.png; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "Reference: menu empty and world HUD after !zone 230. Kuluu: Items list and Use/Drop window (three levels Items, list, Use) stay drawn in zone 230 for 25 s with input_mode menu. A list without the Use submenu also stays open in Kuluu.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "zone",
+   "scenario": "Interaction pair: return warp with the Item list open (menu closure and world input after arrival)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.4.3",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block zone_menus; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "Return !zone 100 (reference) and !zone 234 (Kuluu) with the Item list open: reference menu empty by 1.2 s, Kuluu input_mode menu with the list through arrival (10 s).",
+   "reason_class": "needs-fix"
   }
  ]
 }

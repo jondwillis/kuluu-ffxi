@@ -1953,6 +1953,33 @@
    "identity": "november",
    "reason": "Reference ignores a second /ma sent 0.4 to 1.8 s into the gauge with no line (7 of 7) and prints 'Unable to cast spells at this time.' only when sent 2.4 s or later, after the gauge (3 of 3). Kuluu prints that line in 6 of 6 runs, 2 of 2 inside the gauge. The cast completes in both.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: second /ma during the recast delay after a cast (refusal line, 5 s recast timer, next cast accepted when the timer ends)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.2",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block recast; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "Cure recast read by reference_recast.py and the Kuluu recasts query: both show spell id 1 at 5 s when the cast completes and count down to 0 in 5 s. A second /ma in the recast gives 'Unable to cast spells at this time.' on both (ref retry at 2 s remaining, Kuluu at 2 s), and a cast sent after the timer clears starts casting on both. One trial per side plus one retry-loop run each; the reference 'casts' line lags the timer, which is why the timer anchors the comparison."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with the Equipment window open (window closes, K.O. window, menu key ignored, Revival prompt)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.7",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block ko_equipment; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "!hp 0 with Equipment open (reference levels inventor, equip; Kuluu Commands, Equipment): reference menu becomes dead (K.O.) about 1.3 s after the send, Kuluu leaves the stack for world at about 0.5 s of the next poll. Same K.O. window (Time Left 59:xx, Back to Home Point, help line). The menu key is ignored while K.O. on both. !raise from the Kuluu agent gives 'Allow yourself to be revived?' on both and Yes restores hp. One trial per side."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with the Item list open (window closes, K.O. window, menu key ignored, Revival prompt)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.7",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block ko_items; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "identity": "november",
+   "reason": "!hp 0 with the Item list open (reference itmsort2/inventor, Kuluu Commands, Items list at Lizard Egg): both close the list, show the K.O. window, ignore the menu key and show the Revival prompt after !raise. One trial per side."
   }
  ]
 }
