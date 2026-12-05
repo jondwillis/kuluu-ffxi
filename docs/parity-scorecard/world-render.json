@@ -2878,6 +2878,24 @@
    "reason_class": "needs-fix",
    "reason": "Reference: br00 shows age 0 remaining 0 at x 1 to 30 (generator distance up to 33) and age -1 remaining 1 at x 40, 50 and 60 (kill state: remaining life set to 1.0); br02 stays 0/0 at every distance. Kuluu br00 and br02 ages grow without reset at all samples and its parser drops the flag. Kuluu far poses were not verified (the Kuluu client stayed in an NPC dialog; relaunch hit FFXI-3201), so the Kuluu side rests on that plus the survey-0a90-w2 sd03 no-kill result.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family dark elemental (Al'Taieu Aerns_Elemental 16912421, model 15): idle, hover and spell cast animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_4; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the same purple spinning star at 8 yalms, hold the pose in idle and show 'starts casting Stun' with the cast effect on the player. The mob stayed at range in both runs, so approach and melee were not reached."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family aern variant Omaern_mnk (Al'Taieu 16912499, model 1367): idle, approach and melee animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_4; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the winged hover pose and flap cycle, the approach and the same melee hit and miss lines. Kuluu camera sat higher."
   }
  ]
 }

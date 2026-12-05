@@ -1840,6 +1840,16 @@
    "bead": "kuluu-next-nxel",
    "reason_class": "needs-fix",
    "reason": "Reference plays e200/e201 then e220/e221, each whole with loop limit 1 (one loop, not unlimited); Kuluu plays idl0/idl1/idl2 only."
+  },
+  {
+   "family": "combat",
+   "scenario": "Auto-attack swing strike motion profile (hand-to-hand, bare hands, 30 fps dense pairs)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.18",
+   "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_2; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows two lunging strokes of about 0.9 s each in a 1.8 s round; Kuluu shows two upright punches of about 0.35 s each, a recoil bump and a slow return. Round interval 8.0 s and the clip wall time about 1.6 s match."
   }
  ]
 }
