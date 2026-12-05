@@ -41,21 +41,19 @@
   {
    "family": "chat",
    "scenario": "F opens Log Window mode with title and help line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05 (Kuluu main e7754f23 build, ref 4cb22de, West Ronfaure, 15-30 FPS): title 'Log Window', help line text and log height (about 23 percent of frame height) now match. Remaining differences: Kuluu draws a yellow outline round the log (reference has none), and the Standard (Full) preset binds Select active window to numpad + only, so F does nothing in Kuluu while the reference opens logwindo on both F and numpad +. Kuluu input_mode reads passive_cursor; no menu name is exposed.",
+   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json",
+   "reason": "Paired 2026-12-05 (Kuluu main 83e93b71 build, ref 4cb22de, zone 230): title Log Window, help line and 10-row log match; no outline; menu name logwindo matches golden log-window-mode-menu.",
    "identity": "october"
   },
   {
    "family": "chat",
    "scenario": "Enter in Log Window mode opens the full-screen log with a tab strip",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05: Kuluu Enter now opens a full-screen log with the 10-tab strip (Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout), Window 1 highlighted, rows from the same row style. Differences: reference panel top sits at 7 percent of frame height with 40 rows and a small left-aligned tab strip above the panel (labels cut short); Kuluu panel top is at 17 percent with about 35 rows and a full-width strip inside the panel, compass and clock still shown, yellow outline. Escape path matches (fulllog to logwindo to world).",
+   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json",
+   "reason": "Paired 2026-12-05: full log shows lines 11-50 (40 rows) in both; panel top about 8 percent vs 7; compact tab strip above panel; compass and clock hidden; no outline; menu fulllog matches golden. Escape steps back identically.",
    "identity": "october"
   },
   {
@@ -168,12 +166,11 @@
   {
    "family": "chat",
    "scenario": "Chat log scroll-back with Page Up/Page Down and return to the newest line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05 with 50 echo lines in the full log: reference shows lines 11-50 (40 rows); PageUp and PageDown do nothing; Up moves a line cursor from the bottom row without scrolling the view; Left jumps to the oldest line (area line), Right to the newest. Kuluu shows lines 16-50; Up scrolls the view one row; PageUp scrolls 8 rows; Left and Right change nothing. Reference unchanged from earlier survey; Kuluu still differs."
+   "reason": "Paired 2026-12-05 with 50 echo lines: PageUp/PageDown no effect on both; Up moves a line cursor with the view fixed (Kuluu row bar vs reference arrow marker, within tolerance); Left jumps to the oldest line and Right to the newest on both."
   },
   {
    "family": "chat",
@@ -224,10 +221,10 @@
    "scenario": "Full-screen log: tab strip switches between channel views",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-05: the strip exists in both and numpad + moves the highlight identically (see the numpad + row); Left and Right jump to oldest and newest in the reference but do nothing in Kuluu; the strip is drawn differently (reference compact left-aligned tabs above the panel, Kuluu full-width inside). Tab filtering is the separate row and child kuluu-next-0v2r.1."
+   "reason": "Paired 2026-12-05: strip now compact above the panel and numpad + steps the highlight identically; Left/Right jump behaviour matches. Remaining: channel filtering by tab is unobserved (child kuluu-next-0v2r.1); selected-tab colour differs slightly."
   },
   {
    "family": "chat",

@@ -621,6 +621,9 @@ pub mod s2c {
 
     pub const CHAR_STATUS: u16 = 0x037;
 
+    // GP_SERV_COMMAND_MAPSCHEDULOR, vendor/server/src/map/packets/s2c/0x039_mapschedulor.h.
+    pub const MAP_SCHEDULOR: u16 = 0x039;
+
     // GP_SERV_COMMAND_JOB_INFO, vendor/server/src/map/packets/s2c/0x01b_job_info.h.
     // Per-job levels + unlocked-jobs bitmask for the self character.
     pub const JOB_INFO: u16 = 0x01B;

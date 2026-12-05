@@ -2424,6 +2424,18 @@ fn handle_sub_packet(
                 }
             }
         }
+        s2c::MAP_SCHEDULOR => {
+            if let Ok(p) = decode::MapSchedulor::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if p.is_zone_routine() {
+                    let _ = event_tx.send(AgentEvent::ZoneRoutineStart {
+                        key: p.fourcc,
+                        zone_id: *current_zone_id,
+                    });
+                }
+            }
+        }
         s2c::WEATHER => {
             if let Ok(w) = decode::WeatherPacket::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))

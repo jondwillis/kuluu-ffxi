@@ -3627,6 +3627,8 @@ impl SessionState {
                 self.current_weather_transition_minutes = *transition_minutes;
                 changed
             }
+            // A one-shot cue for the renderer; the session mirror keeps no state for it.
+            AgentEvent::ZoneRoutineStart { .. } => false,
             AgentEvent::VisibilityListReplaced { ids } => {
                 let previous = self.visibility_list.replace(ids.clone());
                 let previous = previous.unwrap_or_default();
@@ -4395,6 +4397,13 @@ pub enum AgentEvent {
         /// s2c 0x057 WeatherOffsetTime: the fade to this weather, in Vana'diel minutes.
         /// Zero at zone-in, where the weather shows at once.
         transition_minutes: u16,
+    },
+
+    /// s2c 0x039 with no actor named: start the zone Scheduler routine `key`
+    /// from the current zone DAT. The actor-bound form is not decoded yet.
+    ZoneRoutineStart {
+        key: [u8; 4],
+        zone_id: u16,
     },
 
     /// s2c 0x077 with bit 0 set: these ids replace the visibility list.

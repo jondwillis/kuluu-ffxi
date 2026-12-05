@@ -27580,6 +27580,225 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-njac",
       "trials": []
+    },
+    {
+      "id": "shop-close-0x040-server-close",
+      "census_gaps": [
+        "vendor: Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x040",
+        "name": "server-initiated shop close (no LSB name)",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "unread padding (handler reads no field)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-131d-r20 on 2026-12-05: s2c 0x040 is a stage 2 handler (f_10210b30). It reads no packet field; it resets the shop module, closes its menu and frees the list buffer. Size 8 is a probe: header plus one zero word. LSB has no writer.",
+      "values_note": "All zero. The effect is the shop reset itself.",
+      "staging": {
+        "zone": 231,
+        "note": "Northern San d'Oria. Stand at the vendor Lucretia (!gotoname Lucretia), open her shop window with a Buy list showing, then inject on each client."
+      },
+      "cleanup": "Close any remaining shop window by hand. Zone or relog if the cursor or target stays odd.",
+      "limits": "Client response only. The packet reaches only the client that types the command. Whether the reference also sends a close packet back is read by the c2s tap.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-f6s0.66",
+      "trials": []
+    },
+    {
+      "id": "music-0x060-fade-0-vol0",
+      "census_gaps": [
+        "audio: Server music volume fade (s2c 0x060): the playing track fades to the server-given volume"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x060",
+        "name": "GP_SERV_COMMAND_MUSICVOLUME",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "time (LSB name) or slot (reference reading)",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "volume",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-131d-r20 on 2026-12-05: s2c 0x060 handler f_10099a20 loads u16 at +4 into ecx and u16 at +6 into edx and calls the music volume routine 0x10037a30. LSB header 0x060_musicvolume.h names them time and volume and leaves the packet unimplemented. The first word is slot or fade time; both fixtures keep it small.",
+      "values_note": "First word 0, volume 0: the silencing probe. The volume scale (0 to 100 or 0 to 127) is unknown; observe the readback.",
+      "staging": {
+        "zone": 230,
+        "note": "Southern San d'Oria or any zone with continuous music, idle outdoors, music volume above 0 in Config, both clients unmuted at the same Config value."
+      },
+      "cleanup": "Zone out and back in; the zone music start reapplies the volume. If it stays silent, relog.",
+      "limits": "Audible check only. No audio capture is required for the state read, so the first read is the control state of music volume if the reference exposes it.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-zm81",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-f6s0.66",
+      "trials": []
+    },
+    {
+      "id": "music-0x060-fade-60-vol0",
+      "census_gaps": [
+        "audio: Server music volume fade (s2c 0x060): the playing track fades to the server-given volume"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x060",
+        "name": "GP_SERV_COMMAND_MUSICVOLUME",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "time (LSB name) or slot (reference reading)",
+            "value": 60
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "volume",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-131d-r20 on 2026-12-05: same handler as music-0x060-fade-0-vol0. First word 60 tells a fade time (a slow fade) from a slot index (an invalid slot, no effect).",
+      "values_note": "First word 60, volume 0. A gradual fade means time; no change means the first word is a slot index.",
+      "staging": {
+        "zone": 230,
+        "note": "As music-0x060-fade-0-vol0. Inject after the restore step."
+      },
+      "cleanup": "Zone out and back in.",
+      "limits": "Unit of the first word is unknown. Do not read a missing fade as a Kuluu defect before the reference answers.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-zm81",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-f6s0.66",
+      "trials": []
+    },
+    {
+      "id": "bazaar-sell-0x109-other-buyer",
+      "census_gaps": [
+        "bazaar: Two buyers browse one bazaar: the other buyer's purchase (s2c 0x109) prints its line and lowers or removes the row"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x109",
+        "name": "GP_SERV_COMMAND_BAZAAR_SELL",
+        "size": 36,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (buyer id; any id other than the receiving player)",
+            "value": 16781876
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "ItemNum (units bought)",
+            "value": 1
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "BazaarActIndex",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "cstr",
+            "name": "sName (buyer name)",
+            "value": "Wavebuyer"
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "ItemIndex (seller slot of the ware)",
+            "value": 9
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x109_bazaar_sell.h and .cpp (LSB layout lead: UniqueNo=buyer id, ItemNum=quantity, ItemIndex=seller slot, sName=buyer name; ActIndex and BazaarActIndex stay 0). Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-131d-r20 on 2026-12-05: handler f_100e0430 prints system message 93 when the buyer is not the receiving player, decrements the row count and clears the row at zero.",
+      "values_note": "ItemIndex 9 matches the seller slot staged in the run sheet. Use render --set 32:u8=<slot> for another slot and --set 8:u32=<n> for the quantity.",
+      "staging": {
+        "zone": 234,
+        "note": "The third client (seller) stands at an open bazaar with one ware of 2 or more units in slot 9. Both buyer clients are browsing its wares (Check > View Wares) when the line is injected."
+      },
+      "cleanup": "Close the wares window. The row count change is client-side only; reopen the wares to read the server count.",
+      "limits": "Client response only. The server stock does not change, so a reopened list shows the original count. Needs a live seller, so it is blocked until a third client is available.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-tbel",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-f6s0.66",
+      "trials": []
+    },
+    {
+      "id": "lockstyle-error-0x11c-two-items",
+      "census_gaps": [
+        "equipment: /lockstyle or /lockstyleset with an item that cannot be locked: one refusal line per item (s2c 0x11C)"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x11C",
+        "name": "GP_SERV_COMMAND_LOCKSTYLE_ERROR",
+        "size": 40,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Count",
+            "value": 2
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ItemNo[0]",
+            "value": 16509
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "ItemNo[1]",
+            "value": 16535
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x11c_lockstyle_error.h and .cpp (LSB layout: Count u8 @4, three padding bytes, ItemNo u16[16] @8). Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), static read by survey-131d-r20 on 2026-12-05: handler f_100e5f30 reads the count at +4 and the u16 item ids at +8 and prints system message 294 for each. The packet is above 0xFF, so the tool's four zero padding bytes carry the ninth opcode bit.",
+      "values_note": "Two items so that one line per item can be counted. 16509 Aspir Knife and 16535 are item ids used in earlier trials; the line prints the item name.",
+      "staging": {
+        "zone": 231,
+        "note": "Any zone, idle. The packet does not depend on the worn items."
+      },
+      "cleanup": "None. The packet draws chat lines only.",
+      "limits": "Chat lines only. It does not exercise the server rule that refuses an item. The /lockstyle route is the first choice; use this when the server sends none.",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-1yjl",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-f6s0.66",
+      "trials": []
     }
   ],
   "gaps": [

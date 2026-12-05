@@ -1,0 +1,31 @@
+{
+ "worker": "implement-ec11-w21",
+ "generated": "2026-12-05",
+ "host": "MacBookPro.lan",
+ "identity": {"kuluu": "target/debug/kuluu built from main 8649393e (includes d67500d3, d439b6ef), sha256 d0818eac, 15 FPS cap, 1280x720 logical window, baseline menu profile",
+  "reference": "xi-on-anything pin 4cb22de, build/reference-november, game 30261102_0, baseline profile (group A live; group B reference half reused from docs/chocobo-naming-escape-logout-observations-20261205-w17.json, same pin and game)",
+  "server": "xi-trial, leased pair svref1111/svnat1111 (Surveyref charid 9, Surveynat charid 10), zone 230"},
+ "group_a_log_window": {
+  "bead": "kuluu-next-0v2r",
+  "fixture": "both clients in zone 230, 50 '/echo line N' lines sent through pair_drive chat, Standard keybinds",
+  "goldens": "pair_drive golden log-window-mode-menu --side kuluu --require-match exit 0 (menu logwindo); log-window-fullscreen-menu exit 0 (menu fulllog). Both clients read the same menu names live.",
+  "frames": "build/implement-ec11-w21/{a1,a2,u3,l1,r1,m1,p1,p2}_{ref,kuluu}.png (ignored scratch)",
+  "results": [
+   {"step": "F", "ref": "title 'Log Window', help line, log grown to 10 rows (reference also shows a Window 2 stack from earlier config)", "kuluu": "same title, help line and 10 rows; no outline", "status": "matched"},
+   {"step": "Enter", "ref": "panel top about 7 percent, rows line 11-50 (40), compact tab strip above panel", "kuluu": "panel top about 8 percent, rows line 11-50 (40), tab strip above panel, compass and clock hidden, no outline", "status": "matched"},
+   {"step": "Up x3", "ref": "line cursor moves, view fixed (arrow marker)", "kuluu": "cursor moves 50 to 47, view fixed (filled row bar instead of arrow marker; presentation within tolerance)", "status": "matched"},
+   {"step": "Left / Right", "ref": "oldest / newest line", "kuluu": "oldest (area line, view jumps) / newest", "status": "matched"},
+   {"step": "PageUp / PageDown", "ref": "no effect", "kuluu": "no effect", "status": "matched"},
+   {"step": "Escape x2", "result": "fulllog to logwindo to world on both", "status": "matched"},
+   {"step": "tab strip filtering", "status": "not run (kuluu-next-0v2r.1)"}],
+  "remaining": "Tab filtering and the player-line menu rows stay different; selected-tab colour (Kuluu pale tan, reference orange) differs slightly."},
+ "group_b_chocobo_naming": {
+  "bead": "kuluu-next-f6s0.27.7.8",
+  "fixture": "egg 2312 staged in char_inventory slot 30 for charid 10; agent npc_trade offer [[30,1]] to Hantileon (17719570, index 274); UPDATE char_chocobos SET created=created - interval 4 day WHERE charid=10; talk; Enter through report; trainer menu Down x3 Enter; category list Down x2 (3-letter) Enter.",
+  "restore": "before/after dumps identical (build/implement-ec11-w21/{before,after}.sql); char_chocobos rows gone; stale accounts_sessions row for accid 1007 deleted after the Kuluu process (killed by own PID, logout is blocked in the list) exited.",
+  "results": [
+   {"step": "3-letter word list rows", "ref": "Ace, Air, Aki", "kuluu": "Ace, Air, Aki", "status": "matched"},
+   {"step": "word list title", "ref": "Choose a word.(???)", "kuluu": "Choose a word.()", "status": "different, needs-fix (the ??? header slot fix did not take effect on this live path)"},
+   {"step": "/logout (agent chat) in the list", "ref": "You cannot use that command at this time.", "kuluu": "You cannot use that command at this time. (system line, list stays)", "status": "matched on text; route differs (agent chat vs chat_send)"}],
+  "remaining": "Title (???), naming completion, Hear-the-report menu and chick model (undecided, fixture order) are open."}
+}
