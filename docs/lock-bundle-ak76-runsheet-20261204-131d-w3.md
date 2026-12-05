@@ -50,3 +50,10 @@ Use the schedule of block B5 in [run sheet 20261203](lock-bundle-ak76-runsheet-2
 ## Cleanup
 
 `/shutdown` both clients and confirm the PIDs end. Stop the proxy. `local N lock release`. `lease.py release`. `host_capacity.py release --actor survey-131d-w3`.
+
+## Corrections from survey-131d-w5 (2026-12-04)
+
+- On a local slot, run the generator with `--out-dir ~/kuluu-local-server-N/packets`. The default directory is not mounted into a slot server.
+- `!pos` takes no rotation. Drop the trailing `15`; it is read as a player name and the command fails. Order is x, height, depth.
+- The standing point (-158.4 -4.839 -117) is dark under a roof. Use the zone-in point `!pos -177 -8 -29.3 235` (lit, heading east). Place actors 3.5 yalms east at (-173.5..-174, -8, -29.3, -26.3 or -32.3), off the line behind the self plate.
+- Results: [paired observations](lock-bundle-ak76-paired-observations-20261204-131d-w5.json).
