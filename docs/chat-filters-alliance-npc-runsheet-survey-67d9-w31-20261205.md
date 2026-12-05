@@ -53,6 +53,8 @@ If the launch flags need a change, fix the script and its test, not this sheet.
 
 ## Phase N: NPC rows 42-45 (no party yet)
 
+Superseded: use `docs/chat-filters-npc-rows-battle-source-runsheet-survey-67d9-w32-20261205.md` (`!synnpcfight`, kuluu-next-ij6n). It explains why N1-N3 gave no line.
+
 Take non-party samples first: the reference crashed once in a party state (w2). Observers R and K stand at the fight spot, unparted.
 Trust Shantotto (`spawnTrust(896)`) gave no attack line in 150 s (p68), so it is not retried here. Candidates, in order; stop at the first that gives a line:
 
