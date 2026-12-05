@@ -1388,7 +1388,7 @@ pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
 pub fn channel_color(c: ChatChannel) -> Color {
     match c {
         ChatChannel::Say => SAY_TEXT_COLOR,
-        ChatChannel::Shout => Color::srgb(1.00, 0.65, 0.45),
+        ChatChannel::Shout => Color::srgb_u8(255, 170, 151),
         ChatChannel::Tell => TELL_TEXT_COLOR,
         ChatChannel::Party => PARTY_TEXT_COLOR,
         ChatChannel::Linkshell => LINKSHELL1_TEXT_COLOR,
@@ -1406,7 +1406,7 @@ pub fn channel_color(c: ChatChannel) -> Color {
 
         // Retail's channel-8 emote color is unverified (bead kuluu-d4u
         // retail_unknowns); reuse the say color until captured.
-        ChatChannel::Emote => theme::TEXT,
+        ChatChannel::Emote => Color::srgb_u8(209, 176, 255),
 
         ChatChannel::Echo => ECHO_TEXT_COLOR,
         ChatChannel::ServerMessage => SERVER_MESSAGE_TEXT_COLOR,

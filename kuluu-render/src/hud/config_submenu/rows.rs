@@ -233,7 +233,7 @@ log_rows!(
             "Emotes",
             "Player: Color of emote text",
             &[ChatChannel::Emote],
-            [232, 235, 242]
+            [209, 176, 255]
         ),
         (
             "messages",
@@ -257,7 +257,7 @@ log_rows!(
             "Wide area (\"Shout\")",
             "Player: Color of \"shout\" text",
             &[ChatChannel::Shout],
-            [255, 166, 115]
+            [255, 170, 151]
         ),
         (
             "yell",
