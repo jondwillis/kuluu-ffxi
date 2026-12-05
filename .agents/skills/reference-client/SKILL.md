@@ -236,6 +236,14 @@ For loaded-actor eligibility or client interpretation, query client state rather
 Use CUA for required pointer input when existing controls cannot deliver it; keep client probes as the state evidence.
 See [Kuluu probe selection](../verify/SKILL.md#choose-the-state-probe) for Kuluu socket and full-snapshot coverage.
 
+### Target a named NPC
+
+`python3 scripts/reference_target.py --port P --name Eddy` targets a loaded NPC and prints the Target window Name and ServerId (kuluu-next-0unk).
+Use `--index N` for the real target index that `entities` lists. The entity needs a rendered actor, so stand near it.
+The control `target` command works with the real index. Index 1 or a name through chat `/target` left the target unchanged.
+`state().target` and `xi.game.target('Targets[0].Index')` read the wrong structure and stay at 3887118678. Do not use them as a target readback.
+The tool reads `xi.game.target_window` instead. Confirmed live 2026-12-05 on Port San d'Oria: Eddy, Anton, and the drawn Target window agree.
+
 ### Typed chords and virtual gamepad
 
 The pinned control adapter accepts modifier chords through `game_keys`, such as `ctrl+a`.
