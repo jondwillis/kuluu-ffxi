@@ -61,6 +61,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::linkshell::LinkshellMenuPlugin)
             .add(kuluu_render::hud::unity_info::UnityInfoPresentationPlugin)
             .add(super::unity::UnityMenuPlugin)
+            .add(kuluu_render::hud::vanabout_list::VanaboutListPresentationPlugin)
+            .add(super::quests_menu::QuestsMenuPlugin)
             .add(kuluu_render::hud::own_bazaar::OwnBazaarPresentationPlugin)
             .add(super::bazaar::BazaarPlugin)
             .add(kuluu_render::hud::synthesis::SynthesisPresentationPlugin)
