@@ -2105,10 +2105,12 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "scored 2026-12-05 (survey-67d9-p19, docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): R slider paired, different needs-fix kuluu-next-vxne.10 (reference R/G ratio follows the slider, Kuluu scene unchanged); G and B not driven | Earlier: open: filed 2026-12-04",
    "basis": "No gap or effect row covers Gamma; the page row covers labels and choices only.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Gameplay: Gamma R slider changes the 3D scene colour balance"
+   ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
    "triage": {
@@ -2123,10 +2125,12 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "scored 2026-12-05 (survey-67d9-p19, docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): field set, defaults and set values matched; effect on Window 2 content not observed and rides the Log routing gap | Earlier: open: filed 2026-12-04",
    "basis": "Window 2 Resize Time is scored in chat idle-shrink gaps; Window 1 numeric fields are matched; the other Window 2 fields have no row.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines, Window Width and Resize Time fields"
+   ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
    "triage": {
@@ -2141,10 +2145,12 @@
    "owner_bead": "kuluu-next-vxne.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "partial: survey-67d9-p19 2026-12-05 (docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): editor structure, OK, reopen values and Default matched (scored); the Say line stayed white in both clients after OK with R at maximum, so the colour effect of an edit is unobserved (retry another category such as Tell or Emotes) | Earlier: open: filed 2026-12-04",
    "basis": "Class-to-message mappings are scored in gap 'config: Config > Font Colors: remaining class-to-message mappings and third-party battle lines'; the editor and Default reset are not.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Font Colors: colour editor opens with R/G/B sliders and OK/Cancel, and Default restores the sliders"
+   ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
    "triage": {
@@ -2159,10 +2165,12 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "partial: survey-67d9-p19 2026-12-05 (docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json): all eleven rows ON set the same chatfilters words on both clients (scored matched); line suppression unobserved, it needs ally and NPC action lines (an alliance or a held NPC fighter on a lock server) | Earlier: open: filed 2026-12-04",
    "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data ON change the saved chat filter words identically"
+   ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
    "triage": {

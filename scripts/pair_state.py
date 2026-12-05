@@ -7,6 +7,7 @@ Both sides map into one schema, so one path reads the same on each:
   config    {"option name": value}                                  selected option values
   menu_stack {"depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
+  recasts   {"spells": [{"id","remaining_seconds"}], "abilities": [...]}  running timers, sorted by id
 
 The reference menu_stack comes from reference_menu.py, which owns the window-manager addresses and
 reads every focusable window with its cursor row (from 0), row text and row count. That layout is
@@ -22,7 +23,7 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
-SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor")
+SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -282,8 +283,31 @@ def ref_config(call, pin=None):
     return config_from_raw(raw)
 
 
+def _default_recast_pin():
+    import os
+    import pathlib
+    import reference_recast as rc
+    root = os.environ.get("XI_REFERENCE_ROOT")
+    commit = rc.read_stamp_commit(pathlib.Path(root) if root else rc.REPO / "reference/xi-on-anything")
+    return rc.lookup_pin(commit, "30261102_0")
+
+
+def ref_recasts(call, pin=None):
+    """Running spell and ability timers read through reference_recast (the adapter that owns guest addresses).
+
+    Fails closed: an unknown pin, a missing runtime stamp or a code-signature mismatch raises
+    SceneUnavailable. Timers are whole seconds, rounded up from the reference 1/60 s ticks.
+    """
+    import reference_recast as rc
+    try:
+        pin = pin or _default_recast_pin()
+        return rc.recasts_of(call("lua", {"code": rc.build_code(pin)}), pin)
+    except (rc.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference recast readback failed: {err}") from err
+
+
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
-               "menu_stack": ref_menu_stack, "cursor": ref_cursor}
+               "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts}
 
 
 # --- Kuluu adapter --------------------------------------------------------------------------------
@@ -333,8 +357,25 @@ def kuluu_cursor(query):
     return cursor_of(kuluu_menu_stack(query))
 
 
+def kuluu_recasts(query):
+    """The key-drive recasts reply as running timers sorted by id.
+
+    A table the session has not received yet (`not_received`, `unavailable`) has no running
+    timers, so it reads empty. A missing scene is unavailable.
+    """
+    reply = query("recasts")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu recasts query status {reply.get('status')!r}")
+
+    def rows(table):
+        entries = (reply.get(table) or {}).get("entries") or []
+        return sorted(({"id": e.get("id"), "remaining_seconds": e.get("remaining_seconds")} for e in entries),
+                      key=lambda e: e["id"])
+    return {"spells": rows("spells"), "abilities": rows("abilities")}
+
+
 KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
-                 "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor}
+                 "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts}
 
 
 def read_sections(readers, transport, sections):

@@ -43,6 +43,7 @@
 //!     or directory) and `elements` (per-element age and position, newest first) optional
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
+//!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
@@ -56,6 +57,7 @@ mod distortion_draws;
 mod input_injection;
 mod menu_stack;
 mod particle_census;
+mod recasts;
 mod resize;
 mod rumble;
 mod world_input;
@@ -236,6 +238,8 @@ pub enum KeyMsg {
     ),
     /// Internal reply capability for the open menu levels and their cursors.
     ReadMenuStack(tokio::sync::oneshot::Sender<serde_json::Value>),
+    /// Internal reply capability for the spell and ability recast timers.
+    ReadRecasts(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for the last screen-space haze draw.
     ReadDistortionDraws(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
@@ -287,6 +291,7 @@ impl KeyMsg {
                     particle_census::parse_query(query.id, query.elements.unwrap_or(false))
                 }
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
+                "recasts" => Some(Self::Query(StateQuery::Recasts)),
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
@@ -531,6 +536,7 @@ pub enum StateQuery {
     },
     DistortionDraws,
     MenuStack,
+    Recasts,
 }
 
 fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -543,6 +549,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         }
         StateQuery::DistortionDraws => distortion_draws::response(None),
         StateQuery::MenuStack => menu_stack::response(None, None, false),
+        StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);
             response["source"] = serde_json::Value::Null;
@@ -589,6 +596,7 @@ async fn queued_state_query_response(
             }
             StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(reply),
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
+            StateQuery::Recasts => KeyMsg::ReadRecasts(reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -798,14 +806,11 @@ pub fn key_drive_system(
             continue;
         }
         if let KeyMsg::ReadMenuStack(reply) = msg {
-            let _ = reply.send(menu_stack::response(
-                mode.as_deref(),
-                controls.menu.as_deref(),
-                controls
-                    .graphics
-                    .as_deref()
-                    .is_some_and(|g| g.dlss_supported),
-            ));
+            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls));
+            continue;
+        }
+        if let KeyMsg::ReadRecasts(reply) = msg {
+            let _ = reply.send(recasts::reading(scene.as_deref()));
             continue;
         }
         if matches!(msg, KeyMsg::MenuCursorReset) {
@@ -892,6 +897,7 @@ pub fn key_drive_system(
             | KeyMsg::ReadParticleCensus(..)
             | KeyMsg::MenuCursorReset
             | KeyMsg::ReadMenuStack(_)
+            | KeyMsg::ReadRecasts(_)
             | KeyMsg::ReadDistortionDraws(_) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
@@ -2746,62 +2752,7 @@ mod host_control_tests {
 }
 
 #[cfg(test)]
-mod text_widget_tests {
-    use super::*;
-    use crate::view_native::widgets::text_field::{TextField, TextFieldPlugin};
-    use bevy::input_focus::{InputDispatchPlugin, InputFocus};
-    use bevy::text::{apply_text_edits, EditableText, FontCx, LayoutCx};
-
-    #[test]
-    fn injected_text_edits_installed_plain_and_masked_fields_once_per_character() {
-        for mask in [false, true] {
-            let mut app = App::new();
-            let queue = Arc::new(Mutex::new(Vec::new()));
-            app.add_plugins((
-                MinimalPlugins,
-                bevy::input::InputPlugin,
-                bevy::window::WindowPlugin::default(),
-                InputDispatchPlugin,
-                bevy::ui_widgets::TextInputPlugin,
-                TextFieldPlugin,
-            ))
-            .init_resource::<InputFocus>()
-            .init_resource::<FontCx>()
-            .init_resource::<LayoutCx>()
-            .init_resource::<bevy::clipboard::Clipboard>()
-            .init_resource::<bevy::picking::events::PointerState>()
-            .init_resource::<UiScale>()
-            .add_message::<bevy::picking::events::PointerRelease>()
-            .insert_resource(KeyDriveQueue(queue.clone()))
-            .add_systems(First, key_drive_system)
-            .add_systems(PostUpdate, apply_text_edits);
-            let field = app.world_mut().spawn(TextField { mask, ..default() }).id();
-            app.insert_resource(InputFocus::from_entity(field));
-            app.update();
-            let sample = "aB#é界";
-            queue.lock().unwrap().push(KeyMsg::Type(sample.into()));
-            for count in 1..=sample.chars().count() + 1 {
-                app.update();
-                let expected: String = sample.chars().take(count).collect();
-                assert_eq!(
-                    app.world().get::<TextField>(field).unwrap().value,
-                    expected,
-                    "mask={mask}, update={count}",
-                );
-                if !mask {
-                    assert_eq!(
-                        app.world()
-                            .get::<EditableText>(field)
-                            .unwrap()
-                            .value()
-                            .to_string(),
-                        expected,
-                    );
-                }
-            }
-        }
-    }
-}
+mod text_widget_tests;
 
 #[cfg(test)]
 mod plugin_tests {

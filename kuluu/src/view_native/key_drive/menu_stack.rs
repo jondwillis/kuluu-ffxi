@@ -5,6 +5,7 @@ use kuluu_render::hud::menu::{self, DynamicMenu};
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuLevel};
 
 use super::world_input::input_mode_name;
+use super::HostControlRequests;
 
 /// The label under a level's cursor. A dynamic list reads one shared live row model, so only the
 /// top level can name its row; a lower dynamic level reports `None`.
@@ -84,6 +85,18 @@ pub(super) fn response(
         "top": levels.last().cloned(),
         "levels": levels,
     })
+}
+
+/// The reading for the live menu and graphics resources.
+pub(super) fn reading(
+    mode: Option<&InputMode>,
+    controls: &HostControlRequests,
+) -> serde_json::Value {
+    let dlss_supported = controls
+        .graphics
+        .as_deref()
+        .is_some_and(|graphics| graphics.dlss_supported);
+    response(mode, controls.menu.as_deref(), dlss_supported)
 }
 
 /// Sets the top level's cursor to row 0. The Equipment item list keeps a second remembered row
