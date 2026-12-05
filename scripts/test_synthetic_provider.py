@@ -3265,9 +3265,9 @@ class FishingMonsterDbFixture(unittest.TestCase):
         self.assertEqual([c.split('INSERT INTO ')[1].split(' ')[0] for c in inserts],
                          ['mob_groups', 'mob_spawn_points', 'fishing_mob'])
         zone_first = 17793024
-        self.assertTrue(zone_first <= 17797000 <= zone_first + 4095)
+        self.assertTrue(zone_first <= 17793524 <= zone_first + 1023)
         for statement in inserts[1:]:
-            self.assertIn('17797000', statement)
+            self.assertIn('17793524', statement)
         self.assertIn('9248', inserts[0])
         self.assertIn('9248', inserts[1])
 
@@ -3276,7 +3276,7 @@ class FishingMonsterDbFixture(unittest.TestCase):
         self.assertIn('restart map', text)
         for table in ('fishing_mob', 'mob_spawn_points', 'mob_groups'):
             self.assertIn(table, text.split('revert', 1)[1] + text.split('DELETE FROM ', 1)[1])
-        self.assertIn('DELETE FROM fishing_mob WHERE mobid=17797000', text)
+        self.assertIn('DELETE FROM fishing_mob WHERE mobid=17793524', text)
 
     def test_commands_never_touch_the_shared_trial_database(self):
         for command in self.item()['commands']:

@@ -1,0 +1,129 @@
+{
+ "schema": "kuluu.lock-bundle-r3/1",
+ "actor": "survey-131d-w9",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "title": "Fishing database route for monster results and forced 0x037 result release delay (Hume M)",
+ "beads": [
+  "kuluu-next-de0d",
+  "kuluu-next-f6s0.29.19",
+  "kuluu-next-f6s0.29.4"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan",
+  "local_slot": 1,
+  "server": "ephemeral local slot 1 (LSB image, ports 57441,57440,57011)",
+  "reference": "/Users/jon/src/xi-ref-vpad (same pin 4cb22de1), baseline profile, game 30261102_0, control port 54391, FFXI_MOTIONLOG set, PID 98311",
+  "kuluu": "target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc (file mtime 2026-12-04 21:09; main at ce3ae0a7 plus other sessions' uncommitted edits not rebuilt), run-client saved graphics profile, 1280x720, PID 98313",
+  "characters": "local slot accounts xssvref1111 Surveyref (charid 9, reference) and xssvnat1111 Surveynat (charid 10, Kuluu); both Hume M (char_look race 1), Willow rod 17391 equipped, Little Worm 17396, fishing skill row 0; Selbina bank !pos 44.5 1.04 -44.5 248"
+ },
+ "db_route": {
+  "columns_read": "mob_groups has no minLevel/maxLevel (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance,content_tag; PK zoneid+groupid); mob_spawn_points carries minLevel and maxLevel and spawnslotid; fishing_mob as in the w8 schema. The registry INSERTs for mob_groups and mob_spawn_points were corrected (commit 9a92b0b6).",
+  "fishing_mob_zone_248_rows_before": 0,
+  "inserts": "mob_groups 9248 (pool 649 Carrion_Crab), mob_spawn_points mobid 17797000 then moved to 17793524, fishing_mob same mobid rarity 60000 area 1; map restarted twice, clients relogged",
+  "finding_1": "mobid 17797000 has low 12 bits 3976, above the 0x400 entity index limit; the registry mobid is unusable. Moved to 17793524 (zone base 17793024 + 500).",
+  "finding_2": "With either mobid, !exec GetMobByID(<id>) printed the server warning 'Mob doesn't exist' after a map restart with clients inside Selbina; the join the map loads (mob_groups x mob_spawn_points x mob_pools x mob_resistances, pos not zero) returns the row by manual SELECT. The mob is not instantiated, so fishing_mob has no live mob to borrow.",
+  "finding_3": "About 16 real casts on the reference (4 in m1, 1 in rf1, 10 in rf2) plus the injection casts gave no monster result. Fish bites ended in cobalt jellyfish (58), line break (60 after Enter at stamina 0) or no bite (62). No 'Something caught the hook' monster line. The DB route does not force a monster at this image.",
+  "decision": "no working db route as fixtured; the INSERT route is unverified past this point. Not tried: a different spawntype, or a zone the map loads mobs for (this image holds spawn rows for only 31 zones and none of them has fishing_mob rows).",
+  "revert": "DELETE of fishing_mob, mob_spawn_points and mob_groups fixture rows verified 0 rows; local lock release resets the database."
+ },
+ "natural_reference_results": {
+  "method": "arrow clock tap (reference_fishing_arrow_clock install plan c150, vpad root) answers each arrow; Enter 1 s after stamina reaches 0",
+  "results": [
+   {
+    "status": 60,
+    "text": "Your line breaks.",
+    "n": 3,
+    "enter_to_status_s": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "status_to_idle_s": [
+     4.4,
+     4.2,
+     4.2
+    ]
+   },
+   {
+    "status": 58,
+    "text": "Surveyref caught a cobalt jellyfish!",
+    "n": 1,
+    "status_to_idle_s": 5.23
+   },
+   {
+    "status": 62,
+    "text": "You didn't catch anything.",
+    "n": 7,
+    "status_to_idle_s": "3.5-3.7"
+   }
+  ],
+  "note": "Every fight at fishing skill 0 printed 'terrible feeling' or similar; the hook line does not mark a monster. Kuluu natural fights were not played to depletion (arrow bot not built); Kuluu natural 62 timeout seen once: 62 at 43.4 s, idle 3.5 s later."
+ },
+ "injected_results": {
+  "method": "real /fish, wait status 57, then !inject synthetic/r<N>--<side>.bin (rendered fishing-0x037-result-<N> with --set 0x24:u32=<charid>, no live base, so other status fields are cleared). No key presses. Reference injects 2.0 s after the hook (chat_send); Kuluu 6.7 s after the hook (typed line, Enter stamped). Poll resolution 0.04 s.",
+  "table_seconds_from_result_status_to_idle": {
+   "58": {
+    "reference": [
+     5.88,
+     5.65
+    ],
+    "kuluu": [
+     27.33,
+     26.91
+    ]
+   },
+   "59": {
+    "reference": [
+     5.03,
+     4.9
+    ],
+    "kuluu": [
+     26.81,
+     26.85
+    ]
+   },
+   "60": {
+    "reference": [
+     4.96,
+     5.13
+    ],
+    "kuluu": [
+     26.89,
+     27.23
+    ]
+   },
+   "61": {
+    "reference": [
+     4.07,
+     4.1
+    ],
+    "kuluu": [
+     26.95,
+     26.9
+    ]
+   },
+   "62": {
+    "reference": [
+     3.66,
+     3.87,
+     3.59
+    ],
+    "kuluu": [
+     26.9,
+     27.17
+    ]
+   }
+  },
+  "kuluu_pattern": "After every injected result Kuluu keeps its fight; status 62 then 0 arrive at the fight timeout (about 23.5 s after the result in each run, idle about 3.6 s after that). Kuluu sends no Release for a server-set result, as survey-0a90-w40 found on Galka M. For injected 62 the first 62 is the injected one; idle still waits for the timeout.",
+  "reference_pattern": "The reference leaves the fight at once, plays the result motion and returns to idle: 61 4.1 s, 59 5.0 s, 60 5.0 s, 58 5.8 s, 62 3.6-3.9 s.",
+  "caveat": "The Kuluu inject came 4.7 s later in the fight than the reference inject. Both still sit inside the 30 s fight window, so the pattern holds; a same-timed Kuluu inject would need the agent chat command.",
+  "raw": "build/survey-131d-w9/t/{ref,kuluu}/*.jsonl (scratch, not committed); k1-esc-invalid discarded (Escape gave up the fight)"
+ },
+ "incidents": [
+  "Kuluu bait stack ran out mid-run (Little Worm re-added with !additem 17396 40 and re-equipped); a 20-min stall of the driver resulted.",
+  "Reference sent to zone 129 (Ghoyus Reverie, instance) as a GetMobByID probe; returned with !pos 44.5 1.04 -44.5 248.",
+  "pkill was denied by the harness; clients ended by SIGTERM of own PIDs 98311, 98313 (first pair 50348, 50350)."
+ ],
+ "cleanup": "fixture rows deleted; clients exited (PIDs confirmed gone); local lock release and lease release at hand-back"
+}
