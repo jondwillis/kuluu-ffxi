@@ -1,0 +1,487 @@
+//! Config > Misc. Character Models Displayed: caps how many actor bodies the
+//! view submits per frame.
+//!
+//! Counted actors are ranked near to far with one bubble-sort pass per frame,
+//! so a still scene settles on a stable order. The farthest counted bodies
+//! beyond the limit are left out of the camera's mesh list. Only the body
+//! meshes are filtered. Entity Transforms, name plates and shadow casters keep
+//! their own owners.
+
+use std::any::TypeId;
+use std::collections::{HashMap, HashSet};
+
+use bevy::camera::primitives::{Aabb, Frustum};
+use bevy::camera::visibility::{InheritedVisibility, VisibilitySystems, VisibleEntities};
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+
+use crate::camera::OperatorCamera;
+use crate::components::{IsSelf, WorldEntity};
+use crate::ffxi_actor_render::FfxiActorMeshChild;
+use crate::scheduler_runtime::CutsceneActorState;
+use crate::snapshot::EventLog;
+
+/// Slider range of the Config > Misc. field.
+pub const MIN_LIMIT: u16 = 25;
+pub const MAX_LIMIT: u16 = 50;
+
+/// Orders the budget pass after Bevy classifies camera visibility.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ActorDrawBudgetSet;
+
+/// Baseline owner of the Character Models Displayed threshold.
+pub struct ActorDrawBudgetPlugin;
+
+impl Plugin for ActorDrawBudgetPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CharacterModelsLimit>()
+            .init_resource::<ActorDrawOrder>()
+            .configure_sets(
+                PostUpdate,
+                ActorDrawBudgetSet.after(VisibilitySystems::CheckVisibility),
+            )
+            .add_systems(
+                PostUpdate,
+                apply_actor_draw_budget.in_set(ActorDrawBudgetSet),
+            );
+    }
+}
+
+/// How many counted actors the view may show. The config page writes it.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CharacterModelsLimit(pub u16);
+
+impl Default for CharacterModelsLimit {
+    fn default() -> Self {
+        Self(MAX_LIMIT)
+    }
+}
+
+/// On an actor whose body meshes the budget leaves out of the view.
+#[derive(Component, Debug, Clone, Copy, Default)]
+pub struct BudgetCulled;
+
+/// Near-to-far ranking kept across frames, plus the actors whose body has
+/// already been shown once.
+#[derive(Resource, Debug, Default)]
+pub struct ActorDrawOrder {
+    order: Vec<Entity>,
+    shown: HashSet<Entity>,
+}
+
+impl ActorDrawOrder {
+    /// Drops actors without a key, puts new ones at the head, then runs one
+    /// bubble pass ascending on the key.
+    fn advance(&mut self, keys: &HashMap<Entity, f32>) {
+        self.order.retain(|e| keys.contains_key(e));
+        self.shown.retain(|e| keys.contains_key(e));
+        let known: HashSet<Entity> = self.order.iter().copied().collect();
+        let mut fresh: Vec<Entity> = keys
+            .keys()
+            .copied()
+            .filter(|e| !known.contains(e))
+            .collect();
+        fresh.sort();
+        self.order.splice(0..0, fresh);
+        for i in 1..self.order.len() {
+            if keys[&self.order[i - 1]] > keys[&self.order[i]] {
+                self.order.swap(i - 1, i);
+            }
+        }
+    }
+
+    /// Returns the counted actors to leave out. `counted` says whether an
+    /// actor takes a position. `exempt` actors take one and always draw.
+    fn walk(
+        &mut self,
+        limit: u16,
+        counted: impl Fn(Entity) -> bool,
+        exempt: impl Fn(Entity) -> bool,
+    ) -> HashSet<Entity> {
+        let mut culled = HashSet::new();
+        let mut position: u16 = 0;
+        for &e in &self.order {
+            if !counted(e) {
+                continue;
+            }
+            position += 1;
+            if exempt(e) || position < limit || !self.shown.contains(&e) {
+                self.shown.insert(e);
+            } else {
+                culled.insert(e);
+            }
+        }
+        culled
+    }
+}
+
+struct Body {
+    parts: Vec<Entity>,
+    key: f32,
+    visible: bool,
+    in_frustum: bool,
+}
+
+fn farthest_depth(aabb: &Aabb, world: &GlobalTransform, eye: Vec3, forward: Vec3) -> f32 {
+    let affine = world.affine();
+    let mut far = f32::MIN;
+    for sx in [-1.0, 1.0] {
+        for sy in [-1.0, 1.0] {
+            for sz in [-1.0, 1.0] {
+                let local = aabb.center + aabb.half_extents * Vec3A::new(sx, sy, sz);
+                let p = Vec3::from(affine.transform_point3a(local));
+                far = far.max((p - eye).dot(forward));
+            }
+        }
+    }
+    far
+}
+
+#[derive(SystemParam)]
+struct BudgetInputs<'w> {
+    limit: Res<'w, CharacterModelsLimit>,
+    log: Option<Res<'w, EventLog>>,
+    cutscene: Option<Res<'w, CutsceneActorState>>,
+}
+
+#[derive(SystemParam)]
+struct BodyQueries<'w, 's> {
+    parts: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static Aabb,
+            &'static GlobalTransform,
+            &'static InheritedVisibility,
+        ),
+        With<FfxiActorMeshChild>,
+    >,
+    parents: Query<'w, 's, &'static ChildOf>,
+    owners: Query<'w, 's, (&'static WorldEntity, Has<IsSelf>)>,
+}
+
+fn apply_actor_draw_budget(
+    inputs: BudgetInputs,
+    queries: BodyQueries,
+    mut order: ResMut<ActorDrawOrder>,
+    mut seen_events: Local<u64>,
+    mut cameras: Query<(&Frustum, &GlobalTransform, &mut VisibleEntities), With<OperatorCamera>>,
+    marked: Query<Entity, With<BudgetCulled>>,
+    mut commands: Commands,
+) {
+    let BudgetInputs {
+        limit,
+        log,
+        cutscene,
+    } = inputs;
+    let BodyQueries {
+        parts,
+        parents,
+        owners,
+    } = queries;
+    if let Some(log) = log.as_deref() {
+        let new = log
+            .pushed_total
+            .saturating_sub(*seen_events)
+            .min(log.recent.len() as u64);
+        *seen_events = log.pushed_total;
+        if log
+            .recent
+            .iter()
+            .rev()
+            .take(new as usize)
+            .any(|e| matches!(e, kuluu_snapshot::ViewerEvent::ZoneChanged { .. }))
+        {
+            *order = ActorDrawOrder::default();
+        }
+    }
+    let Some((frustum, cam, mut view)) = cameras.iter_mut().next() else {
+        return;
+    };
+    let eye = cam.translation();
+    let forward = cam.forward().as_vec3();
+
+    let mut bodies: HashMap<Entity, Body> = HashMap::new();
+    for (part, aabb, world, inherited) in &parts {
+        let Some(owner) = parents.iter_ancestors(part).find(|a| owners.contains(*a)) else {
+            continue;
+        };
+        let body = bodies.entry(owner).or_insert(Body {
+            parts: Vec::new(),
+            key: f32::MIN,
+            visible: false,
+            in_frustum: false,
+        });
+        body.parts.push(part);
+        body.key = body.key.max(farthest_depth(aabb, world, eye, forward));
+        body.visible |= inherited.get();
+        body.in_frustum |= frustum.intersects_obb(aabb, &world.affine(), true, true);
+    }
+
+    let keys: HashMap<Entity, f32> = bodies.iter().map(|(e, b)| (*e, b.key)).collect();
+    order.advance(&keys);
+    let culled = order.walk(
+        limit.0.clamp(MIN_LIMIT, MAX_LIMIT),
+        |e| {
+            let b = &bodies[&e];
+            b.visible && b.in_frustum && b.key >= 0.0
+        },
+        |e| {
+            let Ok((entity, is_self)) = owners.get(e) else {
+                return false;
+            };
+            is_self || cutscene.as_deref().is_some_and(|c| c.is_touched(entity.id))
+        },
+    );
+
+    let hidden_parts: HashSet<Entity> = culled
+        .iter()
+        .flat_map(|e| bodies[e].parts.iter().copied())
+        .collect();
+    if !hidden_parts.is_empty() {
+        view.get_mut(TypeId::of::<Mesh3d>())
+            .retain(|m| !hidden_parts.contains(m));
+    }
+    for e in &marked {
+        if !culled.contains(&e) {
+            commands.entity(e).remove::<BudgetCulled>();
+        }
+    }
+    for e in &culled {
+        if !marked.contains(*e) {
+            commands.entity(*e).insert(BudgetCulled);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::camera::CameraProjection;
+    use bevy::shape::ViewFrustum;
+    use kuluu_snapshot::EntityKind;
+
+    struct Scene {
+        app: App,
+        actors: Vec<Entity>,
+        parts: Vec<Entity>,
+        cam: Entity,
+    }
+
+    fn scene(count: usize) -> Scene {
+        let mut app = App::new();
+        app.init_resource::<CharacterModelsLimit>()
+            .init_resource::<ActorDrawOrder>()
+            .init_resource::<CutsceneActorState>()
+            .add_systems(Update, apply_actor_draw_budget);
+        let proj = PerspectiveProjection {
+            fov: 1.2,
+            aspect_ratio: 1.0,
+            near: 0.1,
+            far: 1000.0,
+            ..default()
+        }
+        .get_clip_from_view();
+        let frustum = Frustum(ViewFrustum::from_clip_from_world(&proj));
+        let cam = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                frustum,
+                GlobalTransform::IDENTITY,
+                VisibleEntities::default(),
+            ))
+            .id();
+        let mut s = Scene {
+            app,
+            actors: Vec::new(),
+            parts: Vec::new(),
+            cam,
+        };
+        for i in 0..count {
+            s.add_actor(i as u32 + 1, 5.0 + 2.0 * i as f32);
+        }
+        s
+    }
+
+    impl Scene {
+        fn add_actor(&mut self, id: u32, depth: f32) {
+            let actor = self
+                .app
+                .world_mut()
+                .spawn(WorldEntity {
+                    id,
+                    act_index: id as u16,
+                    kind: EntityKind::Npc,
+                })
+                .id();
+            let part = self
+                .app
+                .world_mut()
+                .spawn((
+                    FfxiActorMeshChild,
+                    Aabb::from_min_max(Vec3::new(-0.5, 0.0, -0.5), Vec3::new(0.5, 2.0, 0.5)),
+                    GlobalTransform::from_translation(Vec3::new(0.0, -1.0, -depth)),
+                    InheritedVisibility::VISIBLE,
+                    ChildOf(actor),
+                ))
+                .id();
+            self.actors.push(actor);
+            self.parts.push(part);
+        }
+
+        fn limit(&mut self, limit: u16) {
+            self.app
+                .world_mut()
+                .resource_mut::<CharacterModelsLimit>()
+                .0 = limit;
+        }
+
+        /// One frame. Returns the indexes of bodies left out of the view.
+        fn step(&mut self) -> Vec<usize> {
+            let parts = self.parts.clone();
+            let mut view = self
+                .app
+                .world_mut()
+                .get_mut::<VisibleEntities>(self.cam)
+                .unwrap();
+            let list = view.get_mut(TypeId::of::<Mesh3d>());
+            list.clear();
+            list.extend(parts);
+            self.app.update();
+            let view = self.app.world().get::<VisibleEntities>(self.cam).unwrap();
+            let shown: HashSet<Entity> = view.get(TypeId::of::<Mesh3d>()).iter().copied().collect();
+            (0..self.parts.len())
+                .filter(|i| !shown.contains(&self.parts[*i]))
+                .collect()
+        }
+
+        fn settle(&mut self) -> Vec<usize> {
+            let mut last = Vec::new();
+            for _ in 0..32 {
+                last = self.step();
+            }
+            last
+        }
+    }
+
+    #[test]
+    fn farthest_counted_bodies_beyond_the_limit_are_culled() {
+        let mut s = scene(32);
+        s.limit(30);
+        assert!(s.step().is_empty());
+        assert_eq!(s.settle(), vec![29, 30, 31]);
+    }
+
+    #[test]
+    fn default_limit_culls_nothing_and_a_change_applies_next_frame() {
+        let mut s = scene(32);
+        assert!(s.settle().is_empty());
+        s.limit(25);
+        assert_eq!(s.step(), (24..32).collect::<Vec<_>>());
+        s.limit(50);
+        assert!(s.step().is_empty());
+    }
+
+    #[test]
+    fn still_scene_repeats_the_same_culled_set() {
+        let mut s = scene(32);
+        s.limit(30);
+        let first = s.settle();
+        for _ in 0..10 {
+            assert_eq!(s.step(), first);
+        }
+    }
+
+    #[test]
+    fn self_and_event_actors_keep_a_position_and_are_never_culled() {
+        let mut s = scene(32);
+        s.settle();
+        s.limit(25);
+        s.app.world_mut().entity_mut(s.actors[31]).insert(IsSelf);
+        s.app
+            .world_mut()
+            .resource_mut::<CutsceneActorState>()
+            .touch(31);
+        assert_eq!(s.settle(), (24..30).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn unrendered_body_draws_once_even_over_the_limit() {
+        let mut s = scene(30);
+        s.limit(25);
+        s.settle();
+        s.add_actor(99, 500.0);
+        assert!(!s.step().contains(&30));
+        assert!(s.step().contains(&30));
+    }
+
+    #[test]
+    fn behind_camera_hidden_and_off_screen_bodies_take_no_position() {
+        let mut s = scene(30);
+        s.limit(25);
+        s.settle();
+        let world = s.app.world_mut();
+        world
+            .entity_mut(s.parts[0])
+            .insert(GlobalTransform::from_translation(Vec3::new(0.0, 0.0, 10.0)));
+        world
+            .entity_mut(s.parts[1])
+            .insert(InheritedVisibility::HIDDEN);
+        world
+            .entity_mut(s.parts[2])
+            .insert(GlobalTransform::from_translation(Vec3::new(
+                900.0, 0.0, -20.0,
+            )));
+        assert_eq!(s.settle(), vec![27, 28, 29]);
+    }
+
+    #[test]
+    fn one_bubble_pass_sends_a_far_body_back_and_a_near_one_up_one_place() {
+        let mut world = World::new();
+        let ids: Vec<Entity> = (0..4).map(|_| world.spawn_empty().id()).collect();
+        let mut keys: HashMap<Entity, f32> =
+            ids.iter().copied().zip([1.0, 2.0, 3.0, 4.0]).collect();
+        let mut order = ActorDrawOrder::default();
+        for _ in 0..4 {
+            order.advance(&keys);
+        }
+        assert_eq!(order.order, ids);
+        keys.insert(ids[0], 9.0);
+        keys.insert(ids[3], 0.5);
+        order.advance(&keys);
+        assert_eq!(order.order, vec![ids[1], ids[2], ids[3], ids[0]]);
+    }
+
+    #[test]
+    fn new_actor_enters_at_the_head_then_sorts_by_one_pass() {
+        let mut world = World::new();
+        let ids: Vec<Entity> = (0..3).map(|_| world.spawn_empty().id()).collect();
+        let mut keys: HashMap<Entity, f32> = HashMap::from([(ids[0], 1.0), (ids[1], 2.0)]);
+        let mut order = ActorDrawOrder::default();
+        order.advance(&keys);
+        keys.insert(ids[2], 1.5);
+        order.advance(&keys);
+        // Head entry 2 (key 1.5) is passed once by the pass and stops behind key 1.0.
+        assert_eq!(order.order, vec![ids[0], ids[2], ids[1]]);
+    }
+
+    #[test]
+    fn culling_marks_the_actor_and_leaves_its_transform() {
+        let mut s = scene(30);
+        s.limit(25);
+        s.app
+            .world_mut()
+            .entity_mut(s.actors[29])
+            .insert(Transform::from_xyz(1.0, 2.0, 3.0));
+        s.settle();
+        let w = s.app.world();
+        assert!(w.get::<BudgetCulled>(s.actors[29]).is_some());
+        assert!(w.get::<BudgetCulled>(s.actors[0]).is_none());
+        assert_eq!(
+            w.get::<Transform>(s.actors[29]).unwrap().translation,
+            Vec3::new(1.0, 2.0, 3.0)
+        );
+    }
+}

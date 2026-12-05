@@ -1,0 +1,37 @@
+{
+ "actor": "survey-131d-w87",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-1yjl.20",
+ "label": "plain LSB on the shared xi-trial server; confirms and extends survey-67d9-p68 (docs/chat-filters-others-synthesis-survey-67d9-p68-20261205.json)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, build root build/reference-november, control port 54871",
+  "kuluu": "target/debug/kuluu sha256 1aa60e790d39 (built 2026-12-05 10:01), repo HEAD 1753c68c, minimal-ui, 15 fps cap, KULUU_UNFOCUSED_CONTINUOUS=1",
+  "server": "xi-trial shared; leased pair jwref1102 Shadecheck (char 7, reference) and jwnat1102 Shadenative (char 8, Kuluu), Bastok Markets (235), about 4 yalms apart. The pair 9/10 named in the task was not leased (pool gave 7/8).",
+  "kuluu_chat": "persistent agent-socket collector (build/survey-131d-w87/coll.py) logged every event; the Kuluu chat box shows a line only for about 5 s, so lines were read from chat_line events. Reference lines from control chat_log."
+ },
+ "fixture": "Cooking recipe 70005: Fire Crystal (4096) + ear of millioncorn (629) -> ear of roasted corn (4415). Both chars: !setskill 57 100 (cooking), !additem 4096 / 629. Reference crafter used the Synthesis menu (Commands row 5, Crystal Synthesis, crystal, slot, millioncorn row, quantity 1, OK). Kuluu crafter used the Synthesis menu (crystal list is skipped; grid opens directly). The little worm 17396 was not needed.",
+ "trials": {
+  "A_kuluu_observer_row_OFF": {
+   "reference_crafts": "two syntheses ended 'Synthesis failed. You lost the crystal you were using.' and 'An ear of millioncorn was lost.' (mode 121); Kuluu saw only entity updates, no chat line.",
+   "success": "reference 'You synthesized an ear of roasted corn.'; Kuluu chat_line mode 121 'Shadecheck synthesized an ear of roasted corn.' 16 to 18 s after OK (the effect length)."
+  },
+  "B_kuluu_observer_row_ON": {
+   "toggle": "Config > Chat Filters row 46 ON on Kuluu (frame f/k_on.png); chats.chatfilters_1 went 0 to 67108864 (bit 26) when the menu closed, not on the Enter.",
+   "reference_crafts": "one success ('You synthesized an ear of roasted corn.' mode 121) and one failure; Kuluu saw no chat_line for either, over 50 s."
+  },
+  "C_reference_observer_row_OFF": {
+   "kuluu_crafts": "one failure (synthesis_result_received result 1, 'Synthesis failed...' own line): reference chat_log gained no line. One success (result 0, item 4415): reference chat_log gained mode 121 'Shadenative synthesized an ear of roasted corn.' about 19 s after OK."
+  },
+  "D_reference_observer_row_ON": {
+   "toggle": "Config > Chat Filters row 46 ON on the reference (f/rc4_ref.png); chatfilters_1 became 67108864.",
+   "kuluu_crafts": "one success (result 0, 'You synthesized an ear of roasted corn.'): no new reference chat_log line over 34 s."
+  },
+  "E_failure_lines": "With the row OFF, another player's failed synthesis printed no line on either observer, in both directions."
+ },
+ "verdict": {
+  "row_46_synthesis_half": "matched, same as p68: row ON hides the other player's synthesis success line and OFF shows it, in both clients; the failure prints no line to others in both. Line text 'NAME synthesized an ear of roasted corn.' mode 121 on both. Hiding is server-side (the server checks bit 26 of the observer's uploaded words), and Kuluu uploads the bit.",
+  "not_observed": "the fishing half of row 46 (needs a rod, bait and a water zone)."
+ },
+ "fixture_restore": "After both clients exited (reference by reference_stop.py, Kuluu by SIGTERM of its own PID 43051): chats.chatfilters_1 reset to 0 on chars 7 and 8 (chatfilters_2 unchanged: 1 and 0); cooking skill rows (57) deleted for both; fire crystals, corn and roasted corn removed; char 8 slots >= 17 removed; both bags are back to 17 rows with the original slot layout. accounts_sessions rows 1004 and 1005 deleted after the exit (1005 remained after the Kuluu SIGTERM) and char_flags.disconnecting reset to 0.",
+ "frames_scratch": "build/survey-131d-w87/f/ (not committed)"
+}

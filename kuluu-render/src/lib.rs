@@ -5,6 +5,8 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_arrival;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod actor_draw_budget;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod actor_diag;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_pose;
@@ -364,6 +366,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add_group(minimap::MapPlugins)
             .add_group(audio::AudioPlugins)
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
+            .add(actor_draw_budget::ActorDrawBudgetPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
             .add(water_ripple::WaterRipplePlugin)

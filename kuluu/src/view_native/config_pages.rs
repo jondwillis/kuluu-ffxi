@@ -64,6 +64,7 @@ use super::input::handle_input_system;
 use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
 
+mod character_models;
 mod clipping_plane;
 mod key_assignment;
 mod keyboard_size;
@@ -117,6 +118,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_camera_axes,
                     apply_mouse_cam_modes,
                     clipping_plane::apply_clipping_plane,
+                    character_models::apply_character_models,
                     apply_item_auto_sort,
                 )
                     .chain()
