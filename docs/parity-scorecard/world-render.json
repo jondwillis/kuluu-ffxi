@@ -2889,6 +2889,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "Zone placement LOD low/medium switch distance (mid threshold, West Ronfaure _ron_w10_m)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.1",
+   "evidence": "docs/solo-field-paired-observations-survey-67d9-p28-20261205.json; ref pin 4cb22de1 baseline with --lod game and FFXI_DRAWLOG/FFXI_MOTIONLOG aids, game 30261102_0, Kuluu main target/debug/kuluu sha256 b7f0114a, survey-67d9-p28 2026-12-05",
+   "identity": "november",
+   "reason": "Reference draw log: the placement draws (world translation equal to the placement) change from 38+493 triangles (low) to 749+332 (medium) between eye distance 50.92 and 49.72, and to 881+332 (high) between 30.55 and 29.34. Kuluu zone_lod walked on the same line reports low at 50.04, medium at 48.78, medium at 30.14 and high at 28.64. Both clients switch at the static thresholds 50 and 30 within the 1.2 yalm step. This also pairs the medium/high switch with draw-level evidence."
+  },
+  {
+   "family": "world-render",
    "scenario": "Particle distance fade (op 0x2E) Kazham br00 (kill flag set) versus br02 (flag clear), near 30 far 40: live element state at 4 to 65 yalms by census elements",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.5",

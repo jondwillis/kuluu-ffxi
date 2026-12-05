@@ -605,7 +605,7 @@
    "owner_bead": "kuluu-next-f6s0.30.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w72 2026-12-02: Selbina boarding and ride paired | survey-5ef9-w69 2026-12-04: no reference ride frame then | survey-67d9-p9 2026-12-05: Mhaura to Ship bound for Selbina (227) to Selbina paired with 20 s reference and Kuluu frames: boarding and ride matched; route chart, cabin compass, cabin camera and lamp glow differ (needs-fix, f6s0.30.1, f6s0.30.12); departure cutscene ship progress differs (undecided, yxn4.11). Still unpaired: per-frame 0x3E spline in the departure and arrival cutscenes (needs 1 s capture around the event) and airship routes (needs: kuluu-next-f6s0.30.1)",
+   "state": "open: survey-f8a8-w72 2026-12-02: Selbina boarding and ride paired | survey-5ef9-w69 2026-12-04: no reference ride frame then | survey-67d9-p9 2026-12-05: Mhaura to Ship bound for Selbina to Selbina paired: boarding and ride matched; route chart, cabin compass, cabin camera and lamp glow differ (needs-fix, f6s0.30.1, f6s0.30.12); departure cutscene ship progress differs (needs-fix, yxn4.11) | survey-67d9-p28 2026-12-05: second Mhaura ride with frames every 1.5-4 s around departure and arrival: departure and arrival cutscene lengths and boarding match; departure shots (static dock camera, nameplates, no wake or HUD) differ (yxn4.11 refined) and the arrival cutscene first shots and loading differ (new row, needs-fix, yxn4.103). Still unpaired: per-frame 0x3E ship position (0x00E read at 1 Hz) and airship routes (San dOria-Jeuno cabin, chart and spline playback)",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
@@ -617,10 +617,11 @@
     "transport: Ship bound for Selbina (227) route chart: fitted chart without side menu, no position marker",
     "transport: Ship bound for Selbina (227) cabin HUD: compass hidden, clock shows (?-?)",
     "transport: Ship bound for Selbina (227) cabin first frames: camera distance and lamp glow",
-    "transport: Mhaura ferry departure cutscene: ship progress and camera at fixed seconds after the event"
+    "transport: Mhaura ferry departure cutscene: ship progress and camera at fixed seconds after the event",
+    "transport: Mhaura ferry arrival cutscene at Selbina: loading interval and first docking shots"
    ],
    "residual_of": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura",
-   "evidence": "docs/ferry-paired-observations-survey-67d9-p9-20261205.json"
+   "evidence": "docs/solo-field-paired-observations-survey-67d9-p28-20261205.json"
   },
   {
    "family": "transport",
