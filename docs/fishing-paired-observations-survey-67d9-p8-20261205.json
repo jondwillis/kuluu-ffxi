@@ -1,0 +1,73 @@
+{
+ "title": "Fishing: release delay by result on Hume F and Tarutaru F, paired",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p8",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline (reference/xi-on-anything), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-04 19:41), run-client minimal-ui 30 FPS; shared xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396 qty 60; skill 48 row 20.0; sv7 pair (acc 1018/1019, chars 22 reference and 23 Kuluu, level 99); char_look.race set to 2 (Hume F) then 6 (Tarutaru F) for both",
+  "fixture": "before dump artifacts/survey-67d9-p8/before.sql (all charid tables, chars 22 and 23); staging by artifacts/survey-fish-w24/stage.py; restore by UPDATE and DELETE/INSERT of equip rows, verified by a second dump.",
+  "method": "Same as survey-fish-w19: Kuluu agent-socket self_server_status events, key-drive /fish and Escape or Enter 3.0 s after status 57; reference control port state poll every 40 ms, chat_send /fish, xi.input.inject Esc or Enter 3.0 s after status 57. Delay = status 60 or 62 to status 0 on one monotonic clock. Timeout and no-bite casts left alone. Host load about 5.",
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "launch_note": "run-reference.py on the sv7 reference account timed out at the lobby twice without --skip-agreement and logged in at once with it."
+ },
+ "races": {
+  "Hume F": {
+   "race_code": 2,
+   "cases": [
+    {
+     "id": "HumeF-nobite",
+     "reference": "3.61, 4.32, 3.71, 3.61, 3.61, 3.60, 3.61, 3.50, 3.60 s (mean 3.69, n=9)",
+     "kuluu": "3.56, 3.61, 3.57 s (mean 3.58, n=3)",
+     "verdict": "matched: 0.11 s apart."
+    },
+    {
+     "id": "HumeF-giveup",
+     "reference": "3.50, 3.60, 3.80 s (mean 3.63, n=3)",
+     "kuluu": "3.57, 3.65, 3.60 s (mean 3.61, n=3)",
+     "verdict": "matched: 0.03 s apart."
+    },
+    {
+     "id": "HumeF-timeout",
+     "reference": "3.81, 3.60, 3.81 s (mean 3.74, n=3)",
+     "kuluu": "3.61, 3.57, 3.59, 3.53, 3.62, 3.63, 3.79, 3.58 s (mean 3.61, n=8)",
+     "verdict": "matched: 0.13 s apart."
+    },
+    {
+     "id": "HumeF-linebreak",
+     "reference": "5.26, 4.73, 5.24 s (mean 5.08, n=3)",
+     "kuluu": "3.64, 3.61, 3.62 s (mean 3.62, n=3)",
+     "verdict": "differs 1.45 s: the reference releases after the longer line-break motion, Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5."
+    }
+   ]
+  },
+  "Tarutaru F": {
+   "race_code": 6,
+   "cases": [
+    {
+     "id": "TarutaruF-nobite",
+     "reference": "3.60, 3.71 s (mean 3.66, n=2)",
+     "kuluu": "3.60, 3.62, 3.64, 3.65 s (mean 3.63, n=4)",
+     "verdict": "matched: 0.03 s apart."
+    },
+    {
+     "id": "TarutaruF-giveup",
+     "reference": "3.60, 3.71, 3.80 s (mean 3.70, n=3)",
+     "kuluu": "3.62, 3.47, 3.55 s (mean 3.55, n=3)",
+     "verdict": "matched: 0.16 s apart."
+    },
+    {
+     "id": "TarutaruF-timeout",
+     "reference": "3.71, 3.50, 3.72, 3.70, 3.51 s (mean 3.63, n=5)",
+     "kuluu": "3.63, 3.59, 3.58, 3.60, 3.56 s (mean 3.59, n=5)",
+     "verdict": "matched: 0.04 s apart."
+    },
+    {
+     "id": "TarutaruF-linebreak",
+     "reference": "4.74, 4.83, 4.84 s (mean 4.80, n=3)",
+     "kuluu": "3.57, 3.59, 3.69 s (mean 3.62, n=3)",
+     "verdict": "differs 1.19 s: the reference releases after the longer line-break motion, Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5."
+    }
+   ]
+  }
+ },
+ "not_run": "Elvaan F (race 4). Monster, natural rod break and fsh7-9 results: need the lock-server provider kuluu-next-f6s0.29.19 and arrow play. Forced 58/60/62 mid-fight on a local server: not run this session."
+}
