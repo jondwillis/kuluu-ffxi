@@ -263,24 +263,44 @@
    "owner_bead": "kuluu-next-f6s0.72.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-05. Scored: engaged command menu closes (survey-67d9-p12) and the Magic spell list stays open while target and engagement end (survey-67d9-p24), both matched. Unpaired: Switch Target with a second mob, and the spell target prompt (the reference casts at once on a set target). The reference engaged command menu cursor did not move with Down in four tries, so keyboard navigation on that menu needs a trace first.",
+   "state": "scored 2026-12-05: engaged command menu (survey-67d9-p12, matched), Magic spell list open when the target dies (survey-67d9-p24, matched) and spell target prompt when the target dies (survey-131d-w23, different needs-fix kuluu-next-f6s0.72.3.1). Switch Target with a second mob moved to residual kuluu-next-f6s0.72.3.2.",
    "basis": "Auto-target gaps cover target death with no menu open.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.3 on one fixture.",
    "scorecard_rows": [
     "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)",
-    "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)"
+    "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)",
+    "targeting: Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)"
    ],
    "related_rows": [
     "targeting: Auto-target after the battle target dies (Auto-target default ON)"
    ],
-   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
+   "evidence": [
+    "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+    "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
+    "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json"
+   ],
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "targeting.interaction-pair-engaged-target-dies-whi-9e4eb7",
-   "needs": "kuluu-next-k8se",
-   "blocker_note": "Blind menu navigation landed on different rows on the two clients (reference Check, Kuluu category reset); a menu stack and cursor readback harness is filed."
+   "feature_id": "targeting.interaction-pair-engaged-target-dies-whi-9e4eb7"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: Switch Target open on the engaged command menu when the target dies, with a second mob",
+   "owner_bead": "kuluu-next-f6s0.72.3.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: reference half observed by survey-131d-w23 2026-12-05 (menu closes, engagement ends); Kuluu could not select the respawned mob after the first kill.",
+   "basis": "Residual of the interaction-pairs trial 2026-12-05.",
+   "reachability": "Paired trial on the interaction-pairs fixture, Kuluu engages first.",
+   "scorecard_rows": [],
+   "residual_of": "targeting: Interaction pair: engaged target dies while the command menu or a spell target prompt is open (menu closure, cursor, lock and disengage)",
+   "evidence": "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

@@ -568,6 +568,16 @@
    "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json block G3 magic list; local lock server slot 0 (synthetic provider), pair sv3 copies xssv3ref1114/xssv3nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p24 2026-12-05, JonathaMini8044; loaded host, timings indicative",
    "identity": "november",
    "reason": "Engaged Forest Funguar, main menu then Magic then the White Magic list open (reference menu magic, Kuluu menu stack depth 3), then setHP(0) on the mob. Both keep the list open with the Cure rows; the target clears and engagement ends about 0.7 to 0.9 s after the GM line; 'falls to the ground' prints. One run per side."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.72.3.1",
+   "evidence": "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json trial_B_spell_target_prompt; ref pin baseline game 30261102_0, Kuluu repo 83e93b71 exe sha256 504a7ded, local lock server slot 0 MacBookPro (synthetic provider), survey-131d-w23 2026-12-05; loaded host",
+   "identity": "november",
+   "reason": "At the kill the reference closes the Select target of spell prompt and returns to the Magic spell list with the Target box cleared. Kuluu stays in sub_target with the help line and the Funguar Target box on screen for 5 s."
   }
  ]
 }
