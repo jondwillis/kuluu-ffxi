@@ -145,6 +145,23 @@ Mute List (menu label 189, `ROM/165/76.DAT`):
 - Empty list: error 199 "No characters are currently muted." (`ROM/165/70.DAT`).
 - Notices 335–338 (`ROM/165/72.DAT`): "Target added to Mute list.", "Failed to add target to Mute list.", "Target removed from Mute list.", "Failed to remove target from Mute list."
 
+#### Mute List source and removal (static, `kuluu-next-njac`, 2026-12-04)
+
+Build read: `generated/FFXiMain.unpacked.dll` sha256 `5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde`. This build differs from the one above, so its addresses differ. In this build the Mute List functions are f_1020cd00 (remove item), f_1020cd60 (confirm callback) and f_1020cc90 (gate). Mastery rank sits at +0x40dec.
+
+No map-server packet fills the Mute List. The list is a search-server (TCP) player search, shown in the shared search result window.
+
+- Opener f_1007ca40 sets the current zone as the area and then clears the area criterion. It sets the flags criterion to 0x20000000 (filter bit 0x40). It then sends a search through f_100d8c60.
+- Request: search packet type byte at 0x0B is 0x00, the same as `/sea all`. The criteria list starts with the name criterion (5-bit id 0). Then comes criterion id 6, present, with a 16-bit value of 0. The list ends with the 5-bit trailing tag 0x16 and the 32-bit value 0x20000000. The request is padded to a byte.
+- The server is asked for players whose 32-bit FLAGS2 field (player-entry tag 0x16) has bit 29 set. That bit is presumably the muted flag.
+- Response: the ordinary player-search answer (type 0x80). The player-entry decoder f_101061d0 reads it, using the same tag set as `ffxi-proto/src/search.rs`.
+- Title: label 189 "Mute List" (`ROM/165/76.DAT`) shows only when the window is in search mode 1, filter bit 0x40 is set, and the flags criterion equals 0x20000000 (f_1020bf90, f_1020c440).
+- Row menu: f_1020ce40 disables items 0x0A, 0x0C and 0x0E in Mute List mode.
+- Removal: item 5 opens confirm 1050 "Remove from the Mute list?" with the row name. A confirm sends c2s 0x0B7 kind 0x27, arg 0, name = row name, text `" "`. The client does not delete the row; a reopen asks the server again.
+- Removal gate: item 5 is disabled, with help 1052, unless the player is a mentor (f_100e47c0(8)), has mastery rank ≥ 6, or has GM level ≥ 3.
+
+A synthetic map-packet injection cannot fill this list. A fixture needs a search-server answer whose entries carry FLAGS2 bit 29, or a server whose search honours that flag.
+
 ### F7. Server reply messages and warnings
 
 The client has no local Assist warnings except menu enables. The server sends all warnings. Text is in the system table `ROM/27/76.DAT`. `<n>` is a name substitution. Log mode is the `0x1F` byte.
@@ -165,7 +182,11 @@ The client has no local Assist warnings except menu enables. The server sends al
 | 317 | 121 | You will no longer be able to chat in this channel in `<num>` [minute/hour][/s]. |
 | 318 | 121 | You are no longer able to chat in the Assist channel. We recommend that you visit a linkshell concierge ... following areas: (three zone names). |
 
-- The carrier is probably s2c 0x053 (system message). Not confirmed.
+- Carrier (static, `kuluu-next-njac`, 2026-12-04): s2c 0x009 (handler f_100fbd40) and s2c 0x053 (handler f_100a2000) both pass one record to f_100a1ab0. That function looks MesNo up in message table 6, which is this file. The 0x009 fixture std-message-324 printed entry 324 on the reference.
+  - 0x009: MesNo u16 at 0x0A and Attr u8 at 0x0C. If Attr bit 0x10 is set, the client drops the line for a blacklisted UniqueNo (u32 at 0x04). Data text from 0x0D holds key/value pairs: `CasUniqueNo`, `TarUniqueNo`, `Para0`–`Para3`, `Mode`, `string2`, `string3`. Each key is found by substring; leading spaces and tabs before the value are skipped. String values are copied up to 24 bytes and stop at a space, tab or NUL.
+  - 0x053: u32 at 0x04 is Para0, u32 at 0x08 is Para1, and u16 at 0x0C is MesNo. It has no string fields.
+  - Message code `0x1C NN` prints name slot NN. Slot 2 is `string2` and slot 3 is `string3`, so only 0x009 can fill them. 311 and 313 read slot 3 first (the actor) and slot 2 second (the muted player).
+- 335–338 are not in this table, which has 326 entries; they are in `ROM/165/72.DAT`. A MesNo past the end of table 6 prints nothing, so neither 0x009 nor 0x053 can show them. The route that prints them is not found.
 - Zone-in notice (LSB zone dialog `ASSIST_CHANNEL`): "You will be able to use the Assist Channel until #/#/# at #:# (JST)." Mode 121.
 - An ineligible sender sees only the local echo. The server drops the text silently. This explains the echo-only result in the earlier unstaged trial.
 

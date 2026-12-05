@@ -27005,7 +27005,7 @@
           }
         ]
       },
-      "layout_source": "vendor/server/src/map/packets/s2c/0x01b_job_info.h (LSB layout lead, GPL): header 4, dancer block 4..95, encumbrance u32 @96, can_thumbs_up_mentor @100, mentor_rank @101, mastery_rank @102, job_mastery_flags u32 @104, job_mastery_levels[0x18] @108; size 0x84. Client reader: mastery_rank (+0x40e9c) gates Mute Player and Mute List removal (docs/assist-channel-research-20261202.md F6, recomp evidence only).",
+      "layout_source": "vendor/server/src/map/packets/s2c/0x01b_job_info.h (LSB layout lead, GPL): header 4, dancer block 4..95, encumbrance u32 @96, can_thumbs_up_mentor @100, mentor_rank @101, mastery_rank @102, job_mastery_flags u32 @104, job_mastery_levels[0x18] @108; size 0x84. Client reader: mastery_rank (+0x40dec in the current recomp build; the F6 doc cites +0x40e9c from an older build) gates Mute Player and Mute List removal (docs/assist-channel-research-20261202.md F6, recomp evidence only).",
       "values_note": "Rank 6 is the minimum the client gate accepts (rank >= 6). The recipe holds only this probe byte, so the packet must be rendered over a captured 0x01B of the same character; encoded alone it would zero every job level.",
       "requires_base": true,
       "staging": {
@@ -27064,8 +27064,8 @@
         ]
       },
       "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 311 (<n> has added <n> to the Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
-      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. Name parameters use the 'string2'/'string3' Data form of other LSB 0x009 messages; whether the client fills both <n> slots from them is unverified.",
-      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324 (Attr bit 0x10 would make the client drop the line for a blacklisted UniqueNo). The text is '<slot 3> has added <slot 2> ...': string3 is the acting player and string2 is the muted player, so this Data prints 'Surveyref has added Surveyaux ...'.",
+      "probe_variant": "Settled by static read: carrier 0x009 with string2/string3 Data. Static read of the pinned recomp (kuluu-next-njac, 2026-12-04): s2c 0x009 handler f_100fbd40 and s2c 0x053 handler f_100a2000 both build one record for f_100a1ab0, which looks MesNo up in message table 6 (ROM/27/76.DAT; std-message-324 trial confirms the 0x009 side). 0x009 Data is a key/value text: the handler finds each key by substring and copies the value up to 24 bytes, stopping at space, tab or NUL. string2 fills name slot 2 and string3 fills name slot 3; message code 0x1C NN prints slot NN. 0x053 has no Data field, so it cannot fill slots 2 and 3.",
       "cleanup": "None.",
       "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
       "kind": "packet-injection",
@@ -27118,8 +27118,8 @@
         ]
       },
       "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 313 (<n> has removed <n> from the Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
-      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. Name parameters use the 'string2'/'string3' Data form of other LSB 0x009 messages; whether the client fills both <n> slots from them is unverified.",
-      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324 (Attr bit 0x10 would make the client drop the line for a blacklisted UniqueNo). The text is '<slot 3> has removed <slot 2> ...': string3 is the acting player and string2 is the muted player, so this Data prints 'Surveyref has removed Surveyaux ...'.",
+      "probe_variant": "Settled by static read: carrier 0x009 with string2/string3 Data. Static read of the pinned recomp (kuluu-next-njac, 2026-12-04): s2c 0x009 handler f_100fbd40 and s2c 0x053 handler f_100a2000 both build one record for f_100a1ab0, which looks MesNo up in message table 6 (ROM/27/76.DAT; std-message-324 trial confirms the 0x009 side). 0x009 Data is a key/value text: the handler finds each key by substring and copies the value up to 24 bytes, stopping at space, tab or NUL. string2 fills name slot 2 and string3 fills name slot 3; message code 0x1C NN prints slot NN. 0x053 has no Data field, so it cannot fill slots 2 and 3.",
       "cleanup": "None.",
       "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
       "kind": "packet-injection",
@@ -27165,16 +27165,17 @@
           }
         ]
       },
-      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 335 (Target added to Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
+      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/165/72.DAT entry 335, the client UI-message table, not ROM/27/76 (Target added to Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
       "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. No parameters.",
-      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "probe_variant": "Wrong carrier, by static read. Static read of the pinned recomp (kuluu-next-njac, 2026-12-04): s2c 0x009 handler f_100fbd40 and s2c 0x053 handler f_100a2000 both build one record for f_100a1ab0, which looks MesNo up in message table 6 (ROM/27/76.DAT; std-message-324 trial confirms the 0x009 side). ROM/27/76.DAT holds 326 entries, and the table lookup returns nothing past the count, so MesNo 335 on 0x009 or 0x053 prints no line. The text lives in ROM/165/72.DAT, the client UI-message table; the route that prints it is not yet found. Keep this fixture only as a negative probe.",
       "cleanup": "None.",
       "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
       "kind": "packet-injection",
       "owner_bead": "kuluu-next-1yjl.35",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-njac",
-      "trials": []
+      "trials": [],
+      "expected_reference": "No log line (MesNo past the end of the ROM/27/76 table)."
     },
     {
       "id": "assist-mute-notice-337-0x009",
@@ -27213,16 +27214,17 @@
           }
         ]
       },
-      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 337 (Target removed from Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
+      "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/165/72.DAT entry 337, the client UI-message table, not ROM/27/76 (Target removed from Mute list.; docs/assist-channel-research-20261202.md F7, F6). Log mode 121.",
       "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. No parameters.",
-      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "probe_variant": "Wrong carrier, by static read. Static read of the pinned recomp (kuluu-next-njac, 2026-12-04): s2c 0x009 handler f_100fbd40 and s2c 0x053 handler f_100a2000 both build one record for f_100a1ab0, which looks MesNo up in message table 6 (ROM/27/76.DAT; std-message-324 trial confirms the 0x009 side). ROM/27/76.DAT holds 326 entries, and the table lookup returns nothing past the count, so MesNo 337 on 0x009 or 0x053 prints no line. The text lives in ROM/165/72.DAT, the client UI-message table; the route that prints it is not yet found. Keep this fixture only as a negative probe.",
       "cleanup": "None.",
       "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
       "kind": "packet-injection",
       "owner_bead": "kuluu-next-1yjl.35",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-njac",
-      "trials": []
+      "trials": [],
+      "expected_reference": "No log line (MesNo past the end of the ROM/27/76 table)."
     },
     {
       "id": "assist-reply-316-0x009",
@@ -27263,7 +27265,7 @@
       },
       "layout_source": "vendor/server/src/map/packets/s2c/0x009_message.h and .cpp (LSB layout lead): MesNo u16 @10, Attr u8 @12, Data text @13; the string constructors write 'string2 <name>' and size 0x10 plus text length rounded up to 4. Message ids and texts: ROM/27/76.DAT entries 316 (Only mentors may chat in this channel.; docs/assist-channel-research-20261202.md F7, F6). Log mode 123.",
       "values_note": "UniqueNo, ActIndex and Attr are zero as in std-message-324. No parameters.",
-      "probe_variant": "Carrier 0x009 versus 0x053 is unconfirmed (assist research F7); the name slot form is a probe.",
+      "probe_variant": "Settled by static read: 0x009 and 0x053 reach the same formatter and table. Static read of the pinned recomp (kuluu-next-njac, 2026-12-04): s2c 0x009 handler f_100fbd40 and s2c 0x053 handler f_100a2000 both build one record for f_100a1ab0, which looks MesNo up in message table 6 (ROM/27/76.DAT; std-message-324 trial confirms the 0x009 side). Entry 316 has no name slot, so either carrier prints the same line.",
       "cleanup": "None.",
       "limits": "Notice line only. No server Mute List state and no Assist channel effect.",
       "kind": "packet-injection",
