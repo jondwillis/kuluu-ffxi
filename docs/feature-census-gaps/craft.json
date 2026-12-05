@@ -741,7 +741,9 @@
     "docs/fishing-paired-observations-survey-67d9-p11-20261205.json",
     "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json",
     "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json"
-   ]
+   ],
+   "needs": "kuluu-next-itwf",
+   "blocker_note": "Kuluu natural fight needs bot itwf; reference half paired w16"
   },
   {
    "family": "craft",
