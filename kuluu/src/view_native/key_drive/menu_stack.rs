@@ -1,6 +1,7 @@
 //! The `menu_stack` read-only query and the `menu_cursor_reset` command: the open menu levels with
 //! their cursors, and a way to put the top cursor back on row 0 before a paired navigation trial.
 
+use kuluu_render::hud::config_submenu::{ColorEditor, ConfigListCursors, ConfigListId, EditorFocus};
 use kuluu_render::hud::menu::{self, DynamicMenu};
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuLevel};
 
@@ -47,6 +48,36 @@ fn level_json(
     })
 }
 
+/// The Font Colors editor of the top level: the focused control, whether a bar is grabbed, and the
+/// working R/G/B levels. `null` when the level is not a Font Colors list or no editor is open.
+fn editor_json(
+    top: Option<&MenuLevel>,
+    cursors: Option<&ConfigListCursors>,
+) -> serde_json::Value {
+    let (Some(level), Some(cursors)) = (top, cursors) else {
+        return serde_json::Value::Null;
+    };
+    let MenuKind::ConfigList(ConfigListId::FontColors(_)) = level.kind else {
+        return serde_json::Value::Null;
+    };
+    let Some(ColorEditor {
+        focus,
+        grabbed,
+        working,
+    }) = cursors.colors.editor
+    else {
+        return serde_json::Value::Null;
+    };
+    let focus = match focus {
+        EditorFocus::Channel(0) => "R",
+        EditorFocus::Channel(1) => "G",
+        EditorFocus::Channel(_) => "B",
+        EditorFocus::Ok => "OK",
+        EditorFocus::Cancel => "Cancel",
+    };
+    serde_json::json!({ "focus": focus, "grabbed": grabbed, "rgb": working })
+}
+
 /// Levels run bottom to top. `top` repeats the last level; `levels` is empty and `top` is null
 /// when no menu stack owns input. Bespoke screens that keep their own cursor, such as Map, report
 /// the stack level only.
@@ -54,6 +85,7 @@ pub(super) fn response(
     mode: Option<&InputMode>,
     dynamic: Option<&DynamicMenu>,
     dlss_supported: bool,
+    cursors: Option<&ConfigListCursors>,
 ) -> serde_json::Value {
     let (Some(mode), Some(dynamic)) = (mode, dynamic) else {
         return serde_json::json!({
@@ -77,8 +109,10 @@ pub(super) fn response(
         })
         .map(|(depth, level, top)| level_json(depth, level, top, dynamic, dlss_supported))
         .collect();
+    let editor = editor_json(stack.and_then(|stack| stack.levels.last()), cursors);
     serde_json::json!({
         "query": "menu_stack",
+        "editor": editor,
         "status": if stack.is_some() { "ok" } else { "no_menu" },
         "source": "ecs_input_mode",
         "input_mode": input_mode_name(mode),
@@ -96,7 +130,12 @@ pub(super) fn reading(
         .graphics
         .as_deref()
         .is_some_and(|graphics| graphics.dlss_supported);
-    response(mode, controls.menu.as_deref(), dlss_supported)
+    response(
+        mode,
+        controls.menu.as_deref(),
+        dlss_supported,
+        controls.config_cursors.as_deref(),
+    )
 }
 
 /// Sets the top level's cursor to row 0. The Equipment item list keeps a second remembered row
@@ -140,11 +179,11 @@ mod tests {
     #[test]
     fn unavailable_and_no_menu() {
         assert_eq!(
-            response(None, None, false)["status"],
+            response(None, None, false, None)["status"],
             "resources_unavailable"
         );
         let dynamic = DynamicMenu::default();
-        let world = response(Some(&InputMode::World), Some(&dynamic), false);
+        let world = response(Some(&InputMode::World), Some(&dynamic), false, None);
         assert_eq!(world["status"], "no_menu");
         assert_eq!(world["input_mode"], "world");
         assert!(world["levels"].as_array().unwrap().is_empty());
@@ -157,7 +196,7 @@ mod tests {
         let mut stack = MenuStack::root();
         stack.levels[0].cursor = 2;
         stack.push(MenuKind::Status);
-        let reading = response(Some(&InputMode::Menu(stack)), Some(&dynamic), false);
+        let reading = response(Some(&InputMode::Menu(stack)), Some(&dynamic), false, None);
         assert_eq!(reading["status"], "ok");
         let levels = reading["levels"].as_array().unwrap();
         assert_eq!(levels.len(), 2);
@@ -183,8 +222,43 @@ mod tests {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Magic);
         stack.push(MenuKind::Status);
-        let reading = response(Some(&InputMode::Menu(stack)), Some(&dynamic), false);
+        let reading = response(Some(&InputMode::Menu(stack)), Some(&dynamic), false, None);
         assert!(reading["levels"][1]["label"].is_null());
+    }
+
+    #[test]
+    fn font_colors_editor_reports_focus_and_levels() {
+        use kuluu_render::hud::config_submenu::{ColorListCursor, RowGroup};
+        let dynamic = DynamicMenu::default();
+        let group = RowGroup::Chat;
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::ConfigList(ConfigListId::FontColors(group)));
+        let mode = InputMode::Menu(stack);
+        let mut cursors = ConfigListCursors::default();
+        let closed = response(Some(&mode), Some(&dynamic), false, Some(&cursors));
+        assert!(closed["editor"].is_null());
+        cursors.colors = ColorListCursor {
+            editor: Some(ColorEditor {
+                focus: EditorFocus::Channel(2),
+                grabbed: true,
+                working: [63, 0, 12],
+            }),
+            ..Default::default()
+        };
+        let open = response(Some(&mode), Some(&dynamic), false, Some(&cursors));
+        assert_eq!(open["editor"]["focus"], "B");
+        assert_eq!(open["editor"]["grabbed"], true);
+        assert_eq!(open["editor"]["rgb"], serde_json::json!([63, 0, 12]));
+        cursors.colors.editor.as_mut().unwrap().focus = EditorFocus::Ok;
+        let ok = response(Some(&mode), Some(&dynamic), false, Some(&cursors));
+        assert_eq!(ok["editor"]["focus"], "OK");
+        let root = response(
+            Some(&InputMode::Menu(MenuStack::root())),
+            Some(&dynamic),
+            false,
+            Some(&cursors),
+        );
+        assert!(root["editor"].is_null());
     }
 
     #[test]

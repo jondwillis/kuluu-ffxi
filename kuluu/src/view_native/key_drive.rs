@@ -548,7 +548,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
             particle_census::response(None, None, filter, elements)
         }
         StateQuery::DistortionDraws => distortion_draws::response(None),
-        StateQuery::MenuStack => menu_stack::response(None, None, false),
+        StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);
@@ -737,6 +737,7 @@ pub struct HostControlRequests<'w> {
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
     frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
     menu: Option<Res<'w, kuluu_render::hud::menu::DynamicMenu>>,
+    config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
 }
