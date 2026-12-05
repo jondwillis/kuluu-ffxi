@@ -864,6 +864,26 @@
    "reason": "Reference 5.03 s (n=3), Kuluu 3.80 s (n=3). Same as Tarutaru M: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Release after a server-set rod break status 59 during the fight, Galka M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.20",
+   "evidence": "docs/fishing-paired-observations-survey-0a90-w40-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu 2026-12-04, local server slot 2, Galka M, survey-0a90-w40",
+   "reason": "Reference releases, idle 5.34 s after 59 (n=1). Kuluu sends no Release; the server clears after the fight timeout, 32.4 s. Server-forced byte, synthetic.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Release after a server-set monster status 61 during the fight, Galka M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.20",
+   "evidence": "docs/fishing-paired-observations-survey-0a90-w40-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu 2026-12-04, local server slot 2, Galka M, survey-0a90-w40",
+   "reason": "Reference idle 4.1-4.2 s after 61 (n=2). Kuluu sends no Release; idle 32 s after 61. Server-forced byte, synthetic.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
