@@ -436,6 +436,16 @@
    "bead": "kuluu-next-rvly",
    "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S7; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Zone-in sends one c2s 0x112 battlefield request (kind 0, 8 bytes) in West Ronfaure, Horlais Peak, Waughroon Shrine and Bastok Mines",
+   "status": "different",
+   "bead": "kuluu-next-rvly.36",
+   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json case Z1; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu b7f0114a, survey-67d9-p25 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends hex 1205030000000000 once per zone-in; the LSB map log says 'Not implemented. Kind: 0', so nothing visible follows on LSB. Kuluu sends no 0x112 after zone-in. The earlier row for Map open stays matched: neither client sends it there."
   }
  ]
 }

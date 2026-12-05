@@ -418,7 +418,7 @@
    "evidence": "docs/census/packet-handlers.json",
    "triage": {
     "fixture_group": "packet-handlers",
-    "provider": "lsb"
+    "provider": "synthetic-provider"
    },
    "feature_id": "audio.server-music-volume-fade-s2c-0x060-the-p-16f4c1"
   },

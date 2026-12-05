@@ -2450,6 +2450,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference sends 0x02B for \"/translate Cure\" and prints \"{Cure} has been added to your Auto-Translate dictionary.\" (mode 121); the no-argument and language-argument forms print the command error. Kuluu sends nothing and prints \"/translate: not supported yet\" for all four."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/translate <term> with one language word: en or english sends language byte 1 and prints the dictionary line; ja or japanese sends byte 0 and prints the not-found line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.78",
+   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json case Z2; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu b7f0114a, survey-67d9-p25 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference accepts one language word (c2s 0x02B, bytes 01 01 00 00 or 00 01 00 00 plus the term) and prints '{Cure} has been added to your Auto-Translate dictionary.' or 'The item cure does not exist. (J)=>(E)' (mode 121); two language words give the command error. Kuluu sends nothing and prints '/translate: not supported yet'. Corrects the w25 row text that says language arguments are rejected."
   }
  ]
 }

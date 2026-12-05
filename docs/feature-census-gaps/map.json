@@ -281,7 +281,8 @@
    "basis": "The full Map sends 0x112 and draws the reply as two points or up to ten '#NN' labels. No row or gap names server-provided markers. Low confidence on the reply contents. Packets: c2s 0x112.",
    "reachability": "Open the full Map in a zone where the server provides markers; trace the reply.",
    "scorecard_rows": [
-    "map: Full Map opens without a server location marker request (c2s 0x112) in Northern San d'Oria with no 0x072"
+    "map: Full Map opens without a server location marker request (c2s 0x112) in Northern San d'Oria with no 0x072",
+    "map: Zone-in sends one c2s 0x112 battlefield request (kind 0, 8 bytes) in West Ronfaure, Horlais Peak, Waughroon Shrine and Bastok Mines"
    ],
    "related_rows": [],
    "evidence": "docs/census/packet-handlers.json",
