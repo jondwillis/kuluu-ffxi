@@ -25,7 +25,19 @@ pub enum TabPart {
 
 const TAB_ICON: style::Length = style::Length::points(11.0);
 const TAB_RADIUS: style::Length = style::Length::points(3.0);
-const TAB_BORDER: style::Length = style::Length::points(1.0);
+/// The reference draws the tab as a grey filled plate with dark lettering.
+const TAB_FILL: Color = theme::CHAT_TAB_FILL;
+const TAB_TEXT: Color = theme::CHAT_TAB_TEXT;
+
+/// The channel word the reference tab reads. The selector pill and the plain
+/// prefix keep `ChatComposeChannel::label`.
+fn tab_channel_label(channel: crate::input_mode::ChatComposeChannel) -> &'static str {
+    use crate::input_mode::ChatComposeChannel as Channel;
+    match channel {
+        Channel::Linkshell1 => "Linkshell",
+        other => other.label(),
+    }
+}
 
 type TabNodes<'w, 's> =
     Query<'w, 's, &'static mut Node, (With<ChatInputTab>, Without<ChatInputBar>, Without<TabPart>)>;
@@ -76,22 +88,24 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
         ChatInputTab,
         Node {
             display: Display::None,
+            position_type: PositionType::Absolute,
+            bottom: Val::Percent(100.0),
+            left: style::space::GUTTER.times(2.0).val(),
             align_items: AlignItems::Center,
-            column_gap: style::space::GUTTER.times(2.0).val(),
+            column_gap: style::space::GUTTER.val(),
             padding: UiRect::horizontal(style::space::GUTTER.times(2.0).val()),
-            margin: UiRect::right(style::space::GUTTER.times(2.0).val()),
-            border: UiRect::all(TAB_BORDER.val()),
-            border_radius: BorderRadius::all(TAB_RADIUS.val()),
+            border_radius: BorderRadius::top(TAB_RADIUS.val()),
             ..default()
         },
-        BorderColor::all(theme::FRAME_EDGE),
+        BackgroundColor(TAB_FILL),
     ))
     .with_children(|tab| {
         tab.spawn((
             TabPart::Channel,
+            super::typography::CatalogueItalic,
             Text::new(""),
             style::text_font(style::text_size::BODY),
-            TextColor(theme::TEXT),
+            TextColor(TAB_TEXT),
         ));
         tab.spawn((
             TabPart::Pearl,
@@ -106,6 +120,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
         ));
         tab.spawn((
             TabPart::Name,
+            super::typography::CatalogueItalic,
             Text::new(""),
             style::text_font(style::text_size::BODY),
             TextColor(theme::TEXT),
@@ -211,7 +226,7 @@ fn show_tab(
         match part {
             TabPart::Channel | TabPart::Name => {
                 let (want, tint) = if *part == TabPart::Channel {
-                    (channel.label(), theme::TEXT)
+                    (tab_channel_label(channel), TAB_TEXT)
                 } else {
                     (detail.text.as_str(), detail.tint.colour())
                 };
@@ -304,10 +319,22 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(tab.display, Display::Flex);
+        assert_eq!(tab.position_type, PositionType::Absolute);
+        assert_eq!(tab.bottom, Val::Percent(100.0), "the tab sits above the input line");
+        let fill = world
+            .query_filtered::<&BackgroundColor, With<ChatInputTab>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(fill.0, TAB_FILL);
+        let italic = world
+            .query_filtered::<&TabPart, With<crate::hud::typography::CatalogueItalic>>()
+            .iter(world)
+            .count();
+        assert_eq!(italic, 2, "channel word and name are italic");
         let mut parts = world.query::<(&TabPart, &Node, Option<&Text>, Option<&TextColor>)>();
         for (part, node, text, color) in parts.iter(world) {
             match part {
-                TabPart::Channel => assert_eq!(text.unwrap().0, "Linkshell 1"),
+                TabPart::Channel => assert_eq!(text.unwrap().0, "Linkshell"),
                 TabPart::Pearl => assert_eq!(node.display, Display::Flex),
                 TabPart::Name => {
                     assert_eq!(text.unwrap().0, "Surveyls");

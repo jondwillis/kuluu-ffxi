@@ -487,6 +487,9 @@ pub mod theme {
     use bevy::prelude::Color;
 
     pub const FRAME_BG: Color = Color::srgba(0.05, 0.07, 0.16, 0.88);
+    /// Grey plate and dark lettering of the chat composer label tab.
+    pub const CHAT_TAB_FILL: Color = Color::Srgba(css::DARK_GRAY);
+    pub const CHAT_TAB_TEXT: Color = Color::Srgba(css::BLACK);
     // Opaque FRAME_BG for map surfaces only: a translucent backing behind the
     // minimap/map image shimmers where the map texture is transparent, because
     // the alpha composites over the live moving 3D scene as the player walks
