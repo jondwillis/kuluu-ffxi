@@ -310,6 +310,17 @@ pub struct TerrainContactPlacement {
     pub place_code: bool,
 }
 
+/// Where a placed seed finds support.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum SeedResolution {
+    /// Wire z of the floor the seed lands on.
+    Floor(f32),
+    /// Up-facing surfaces exist, but only beyond the fall reach below the seed.
+    Floorless,
+    /// No up-facing surface in the column.
+    Unresolved,
+}
+
 /// Every loaded zone block's collision, queried as one surface.
 ///
 /// A sub-area interior does not floor its own doorway: measured over the
@@ -879,6 +890,17 @@ impl MzbCollisionGeometry {
     /// so a seed under a dock lands on the seabed. With no surface in that window,
     /// the nearest up-facing surface wins: a floor 3.9 above beats one 12.5 below.
     pub fn ground_seed_wire_z(&self, x: f32, y: f32, z: f32) -> Option<f32> {
+        match self.ground_seed_resolution(x, y, z) {
+            SeedResolution::Floor(z) => Some(z),
+            SeedResolution::Floorless | SeedResolution::Unresolved => None,
+        }
+    }
+
+    /// [`Self::ground_seed_wire_z`] that tells a seed over only a far floor from one
+    /// with no up-facing surface. The reference keeps the placed height and refuses
+    /// travel there (a 62-yalm drop at Gustaberg), so the far floor does not catch it.
+    /// A nearer surface above the seed still wins.
+    pub fn ground_seed_resolution(&self, x: f32, y: f32, z: f32) -> SeedResolution {
         let seed_y = -z;
         let mut nearest: Option<f32> = None;
         let mut fall: Option<f32> = None;
@@ -896,7 +918,13 @@ impl MzbCollisionGeometry {
                 nearest = Some(height);
             }
         });
-        fall.or(nearest).map(|height| -height)
+        match fall.or(nearest) {
+            None => SeedResolution::Unresolved,
+            Some(height) if fall.is_none() && height < seed_y - GROUND_SEED_DOWN_REACH => {
+                SeedResolution::Floorless
+            }
+            Some(height) => SeedResolution::Floor(-height),
+        }
     }
 
     /// Highest up-facing floor in `xz`'s column at or below `ceiling_y + slack`.
@@ -4151,6 +4179,25 @@ pub(crate) mod ground_tests {
         // A seabed past the fall reach loses to the nearer surface above.
         let far = two_floors(-16.0, 4.0);
         assert!((far.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() + 4.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_placed_seed_over_only_a_far_floor_is_floorless() {
+        let far = slabs(&[(-62.0, Vec3::Y)]);
+        assert_eq!(
+            far.ground_seed_resolution(0.0, 0.0, 0.0),
+            SeedResolution::Floorless
+        );
+        let near_above = two_floors(-62.0, 4.0);
+        assert!(matches!(
+            near_above.ground_seed_resolution(0.0, 0.0, 0.0),
+            SeedResolution::Floor(_)
+        ));
+        let reachable = slabs(&[(-5.0, Vec3::Y)]);
+        assert!(matches!(
+            reachable.ground_seed_resolution(0.0, 0.0, 0.0),
+            SeedResolution::Floor(_)
+        ));
     }
 
     #[test]
