@@ -625,12 +625,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-20261202.json case R1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
-   "reason": "Reference 5.31 s from status 60 to idle (two samples), Kuluu 3.50 s. Release follows the result motion, not a constant.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-linebreak-forced; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
+   "reason": "Reference 4.88 s mean (n=5), Kuluu 5.14 s (n=5) from status 60 to idle; 0.26 s apart inside the 0.5 s tolerance. Per-result release table (dwfc.2.5) fixed the 1.4 s gap.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -1013,12 +1012,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a natural caught fish (status 58), Hume M",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w18.json; Kuluu natural fights via the fish bot, reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json (pin 4cb22de baseline, game 30261102_0), Kuluu target/debug/kuluu sha256 504a7ded, local slot 0, Hume M, survey-131d-w18 2026-12-05",
-   "reason": "Reference 5.1-6.2 s (n=13), Kuluu 3.66 and 3.57 s (n=2). Kuluu releases on the status 62 constant; the reference follows the result motion. needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-caught; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
+   "reason": "Reference 5.54-6.06 s (n=12, mean 5.77), Kuluu 5.92-6.05 s (n=5, mean 5.99); 0.2 s apart.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -1033,12 +1031,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a natural line break (status 60), Hume M",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w18.json; Kuluu natural fights via the fish bot, reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json (pin 4cb22de baseline, game 30261102_0), Kuluu target/debug/kuluu sha256 504a7ded, local slot 0, Hume M, survey-131d-w18 2026-12-05",
-   "reason": "Reference 4.52 and 5.06 s (n=2), Kuluu 3.64 and 3.52 s (n=2). Same as the other races. needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-linebreak-natural; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
+   "reason": "Reference 4.82 and 4.78 s (n=2), Kuluu 5.22, 5.10, 5.22, 5.21 s (n=4); about 0.4 s apart, inside 0.5 s.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -1046,7 +1043,7 @@
    "status": "different",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/craft-fishing-residuals-survey-67d9-p21-20261205.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, local slot 0 Carpenters' Landing, survey-67d9-p21 2026-12-05",
-   "reason": "Kuluu natural 59 releases 3.65 s after the result (n=1), the same constant as status 62. The reference releases a forced 59 4.9 to 5.3 s after the result (n=3 across two sessions). The reference natural rod break was not reached, so the pair is natural Kuluu against forced reference. needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table).",
+   "reason": "Kuluu natural 59 releases 3.65 s after the result (n=1), the same constant as status 62. The reference releases a forced 59 4.9 to 5.3 s after the result (n=3 across two sessions). The reference natural rod break was not reached, so the pair is natural Kuluu against forced reference. needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table). Re-trial 2026-12-05 (implement-ec11-w33): Kuluu natural 59 again 3.52 s (n=1 more); the reference natural 59 was not produced in about 60 casts; dwfc.2.5 changed only 58 and 60, so this stays needs-fix. Evidence docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-rodbreak-natural.",
    "identity": "november",
    "reason_class": "needs-fix"
   }
