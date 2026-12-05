@@ -1,0 +1,19 @@
+{
+ "actor": "impl-vxne6-w11",
+ "bead": "kuluu-next-1yjl.46",
+ "row": "Config > Font Colors > Chat: Assist J and Assist E rows with the reference default blue",
+ "date": "2026-12-05",
+ "kuluu": "build of main at 71e6a6ab (Assist J 31,170,255; Assist E 31,222,255) plus unrelated dirty ffxi-event and kuluu-session files, target build/impl-vxne6-w11, Reference Minimum 15 FPS, 2560x1440 key-drive frames, pair svnat1111 character Surveynat",
+ "reference": "build/reference-november (pin 4cb22de), game 30261102_0, baseline profile, 1280x720, Port San d'Oria, character Surveyref",
+ "path": "Commands page 2 (Kuluu pages with Right; reference with numpad minus) > Config > Font Colors > Chat, cursor on Assist J then Assist E",
+ "layout": "matched: same row order and labels (Assist J row 6, Assist E row 7), same help text and sample lines (Sample(J): AssistJ text color, Sample(E): AssistE text color).",
+ "swatch_pixels": {
+  "method": "saturated bright pixels (max>150, spread>80) of the sample line, modal and top-decile values; reference is 720p filtered glyphs, Kuluu 1440p solid glyphs",
+  "assist_j": {"reference_modal": [26, 177, 255], "reference_top": [37, 195, 255], "reference_hue": 202, "kuluu": [32, 168, 255], "kuluu_hue": 203},
+  "assist_e": {"reference_modal_peak": [37, 255, 255], "reference_second": [26, 234, 255], "reference_hue": 181, "kuluu": [32, 224, 255], "kuluu_hue": 188},
+  "prior_reference_method_w8": {"assist_j": [31, 170, 255], "assist_e": [31, 222, 255]},
+  "verdict": "Kuluu glyph colours equal the earlier reference glyph samples within 2 levels; hue within 7 degrees of this run's reference crop (reference glyphs blur and overshoot at 720p). Before the fix Kuluu was hue 211/198 and G 135/184."
+ },
+ "gaps": "Reference editor default RGB is still unread (no editor readback layout for this build). Judgement rests on rendered glyph colour.",
+ "cleanup": "Both clients ended with /shutdown; no config value changed."
+}
