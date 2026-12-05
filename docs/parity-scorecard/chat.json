@@ -943,7 +943,7 @@
    "scenario": "Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-yxn4.73",
-   "evidence": "docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile); Re-trial 2026-12-05 survey-131d-w73 (docs/lock-ak76-survey-131d-w73-20261205.json, local slot 0 MacBookPro, Kuluu main 71e6a6ab): same difference, comma kept in Kuluu.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints \"I'm Survey, your friendly ...\"; Kuluu prints \"I'm , your friendly ...\" and never substitutes the 0x02A String argument."
