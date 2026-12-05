@@ -2868,6 +2868,16 @@
    "evidence": "docs/zone-lod-paired-observations-20261205-survey-67d9-p5.json; docs/zone-lod-readout-live-20261205.json; ref pin 4cb22de1 baseline with --lod near and FFXI_LODLOG/FFXI_MOTIONLOG aids, game 30261102_0, Kuluu main target/debug/kuluu, survey-67d9-p5 2026-12-05",
    "identity": "november",
    "reason": "Reference high-level pick count rises by one object between eye distance 30.95 and 29.76 and Kuluu zone_lod reports medium to high at 29.76 (30.43 medium, 28.46 high on 4-yalm steps), both at the static near threshold 30. Placement identity in the reference is by threshold fit. The low/medium switch at 50 is not paired (FFXI_LODLOG cannot split medium from low)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle distance fade (op 0x2E) Kazham br00 (kill flag set) versus br02 (flag clear), near 30 far 40: live element state at 4 to 65 yalms by census elements",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "survey-67d9-p7 2026-12-05, local slot 0 at Vana night, reference 4cb22de baseline, game 30261102_0, Surveyref stood at x 1,20,30,40,50,60 z -99.5 (build/survey-67d9-p7, git-ignored)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: br00 shows age 0 remaining 0 at x 1 to 30 (generator distance up to 33) and age -1 remaining 1 at x 40, 50 and 60 (kill state: remaining life set to 1.0); br02 stays 0/0 at every distance. Kuluu br00 and br02 ages grow without reset at all samples and its parser drops the flag. Kuluu far poses were not verified (the Kuluu client stayed in an NPC dialog; relaunch hit FFXI-3201), so the Kuluu side rests on that plus the survey-0a90-w2 sd03 no-kill result.",
+   "identity": "november"
   }
  ]
 }

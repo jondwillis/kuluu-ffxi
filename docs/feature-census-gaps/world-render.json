@@ -1202,7 +1202,7 @@
    },
    "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
    "reachability": "xi-trial, client-local: zone 283 Silver Knife lamps by same-zone teleport into the void (route in triage.route_survey_5ef9_w3).",
-   "state": "open | 2026-12-03 survey-5ef9-w2: not run; Silver Knife lgw0 lamp shows no glow at Vana 12:30-12:38, so the route needs night via a lock hold (bundle kuluu-next-sgqb)",
+   "state": "scored 2026-12-04 (survey-0a90-w2): Silver Knife sd03 census paired, different, needs-fix (row in parity scorecard). | 2026-12-05 survey-67d9-p7 added a second route (Kazham br00..br03 census with elements): see R2 visual gap.",
    "bundle": "kuluu-next-sgqb",
    "blocker_note": "needs night on a local server; !addtime supplies it"
   },
@@ -2313,7 +2313,7 @@
    },
    "scenario": "Particle distance fade (op 0x2E) route R2 visual: Kazham window glow br00/br01 versus br02/br03 between 30 and 40 yalms with the windows in frame",
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
-   "state": "open: residual of the R2 census gap scored by survey-0a90-w24 2026-12-04. Cameras never framed the windows in both clients (reference camera turns by arrow key and drifts; Kuluu chase camera sat behind a pillar; characters overlapped).",
+   "state": "open: census branch scored by survey-67d9-p7 2026-12-05 (reference sets br00 to age -1 remaining 1 beyond far, br02 stays 0/0; Kuluu census ages grow without reset; Kuluu far poses unverified, second client lost to FFXI-3201). Visual window glow matched at 25-35 yalms (survey-0a90-w37). The 40-yalm visual edge stays unframed; beyond far alpha is 0 in both so only the edge band remains.",
    "bundle": "kuluu-next-sgqb"
   }
  ]
