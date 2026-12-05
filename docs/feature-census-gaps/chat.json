@@ -837,7 +837,9 @@
     "provider": "reachable-with-staging",
     "staging": "docs/two-client-social-fixtures-20261203.md F3 plus a second leased reference account (F4) as the eligible receiver; RoE 1448 must be complete before eligibility is computed."
    },
-   "scorecard_rows": "[\"chat: Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line\"]"
+   "scorecard_rows": [
+    "chat: Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line"
+   ]
   },
   {
    "family": "chat",
