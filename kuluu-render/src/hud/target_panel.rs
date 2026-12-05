@@ -330,8 +330,14 @@ const MARKER_ICON_PX: f32 = 16.0;
 const MARKER_ICON_RIGHT_PX: f32 = 7.0;
 const MARKER_ICON_TOP_PX: f32 = -11.0;
 
-/// Shows the marker while the target has the New Adventurer flag. Without
-/// the UI DATs it stays hidden.
+/// The glyph code currently loaded into a [`TargetMarkerIcon`]'s image.
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub struct TargetMarkerGlyph(u8);
+
+/// Shows the header marker the shared resolver picks for the current target
+/// (`nameplate_marker::header_marker`). The glyph is recomputed from the
+/// snapshot each frame, so it follows despawn and zone change with the entity.
+/// Without the UI DATs it stays hidden.
 pub fn update_target_marker_system(
     mut commands: Commands,
     target: Res<Target>,
@@ -339,33 +345,38 @@ pub fn update_target_marker_system(
     mut atlas: ResMut<crate::ui_element_atlas::UiElementAtlas>,
     dat_root: Res<crate::ui_element_atlas::UiElementDatRoot>,
     mut images: ResMut<Assets<Image>>,
-    mut icons: Query<(Entity, Has<ImageNode>, &mut Visibility), With<TargetMarkerIcon>>,
+    mut icons: Query<
+        (Entity, Option<&TargetMarkerGlyph>, &mut Visibility),
+        With<TargetMarkerIcon>,
+    >,
 ) {
-    let flagged = target.id.is_some_and(|id| {
+    let wanted = target.id.and_then(|id| {
         state
             .snapshot
             .entities
             .iter()
-            .any(|e| e.id == id && e.char_flags.new_character)
+            .find(|e| e.id == id)
+            .and_then(|e| crate::nameplate_marker::header_marker(e, 0))
     });
-    for (entity, mut loaded, mut visibility) in &mut icons {
-        if flagged && !loaded {
-            let index = usize::from(
-                crate::nameplate_marker::glyph::NEW_PLAYER
-                    - crate::nameplate_marker::FIRST_GLYPH_CODE,
-            );
+    for (entity, loaded, mut visibility) in &mut icons {
+        let mut loaded_glyph = loaded.map(|g| g.0);
+        if let Some(code) = wanted.filter(|code| loaded_glyph != Some(*code)) {
+            let index = usize::from(code - crate::nameplate_marker::FIRST_GLYPH_CODE);
             if let Some(quad) = atlas
                 .ensure_element(MARKER_ICON_GROUP, index, &dat_root, &mut images)
                 .and_then(|quads| quads.into_iter().next())
             {
-                commands.entity(entity).insert(ImageNode {
-                    color: quad.color,
-                    ..ImageNode::new(quad.image)
-                });
-                loaded = true;
+                commands.entity(entity).insert((
+                    ImageNode {
+                        color: quad.color,
+                        ..ImageNode::new(quad.image)
+                    },
+                    TargetMarkerGlyph(code),
+                ));
+                loaded_glyph = Some(code);
             }
         }
-        let shown = flagged && loaded;
+        let shown = wanted.is_some() && loaded_glyph == wanted;
         let want = if shown {
             Visibility::Inherited
         } else {
@@ -1349,6 +1360,22 @@ mod tests {
         };
         assert!(shown(&mut world));
         assert!(world.get::<ImageNode>(icon).is_some(), "the '?' art loaded");
+        assert_eq!(
+            world.get::<TargetMarkerGlyph>(icon).unwrap().0,
+            crate::nameplate_marker::glyph::NEW_PLAYER
+        );
+        world.resource_mut::<SceneState>().snapshot.entities[0]
+            .char_flags
+            .mentor = true;
+        assert!(shown(&mut world));
+        assert_eq!(
+            world.get::<TargetMarkerGlyph>(icon).unwrap().0,
+            crate::nameplate_marker::glyph::MENTOR,
+            "mentor replaces the '?' in the header"
+        );
+        world.resource_mut::<SceneState>().snapshot.entities[0]
+            .char_flags
+            .mentor = false;
         world.resource_mut::<SceneState>().snapshot.entities[0]
             .char_flags
             .new_character = false;
