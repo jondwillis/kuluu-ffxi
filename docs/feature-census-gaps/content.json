@@ -1147,7 +1147,7 @@
     "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
-   "needs": "kuluu-next-f6s0.27.80",
+   "needs": "kuluu-next-vjqy",
    "bundle": "kuluu-next-9mxi",
    "blocker_note": "No fixture places a Treasure Box actor and starts events 5004-5007; eligibility and expiry are retail-only server behaviour"
   },
