@@ -2317,6 +2317,26 @@
    "reason_class": null,
    "reason": "Both clients open Config on Gameplay when fresh, and reopen it on the last category (Mouse/Cam.) after leaving the page, closing all menus and zoning (West Ronfaure to Pashhow on the reference, Bastok Mines to Pashhow on Kuluu). The main menu cursor is a separate unpaired question.",
    "evidence": "docs/config-list-memory-zone-change-survey-67d9-p56-20261205.json; reference docs/screen-edge-config-memory-reference-observations-20261202.json"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Screen leave incoming hit and miss popups and keep the log free of battle lines",
+   "status": "different",
+   "bead": "kuluu-next-vxne.26",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Miss! popups and red damage numbers over the player, empty log. Kuluu: Miss! popups, red hit flash, no damage number, and hit and miss lines in the log. Effects rows gate neither popups nor lines in either client. Line defect owned by kuluu-next-vxne.38; missing hit number owned by kuluu-next-upt2.",
+   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c1_screen_mon2you"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: Monster->you and Monster->party ON with Damage Display Log show incoming hit and miss lines and no popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.26",
+   "reason_class": "needs-fix",
+   "reason": "Reference: lines, no popup in 210 frames. Kuluu: lines and Miss! popups in 3 events. Same defect as the Log mode row, owned by kuluu-next-vxne.38.",
+   "evidence": "docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json (survey-67d9-p52, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; xi-trial West Ronfaure Forest Hare); frames build/survey-67d9-p52/c2_log"
   }
  ]
 }
