@@ -325,10 +325,10 @@
    },
    "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json",
    "scorecard_rows": [
-    "Title banners at mask 0x07FF: Seekers of Adoulin dim",
-    "Title banners at mask 0x0FDF: A Crystalline Prophecy dim",
-    "Select Character at mask 0x3FFF: 0xD7 expansion-not-installed box",
-    "Title feature-mask icons (Secured bit0, Mog Wardrobe 3-8 lit or dim)"
+    "lobby: Title banners at mask 0x07FF: Seekers of Adoulin dim",
+    "lobby: Title banners at mask 0x0FDF: A Crystalline Prophecy dim",
+    "lobby: Select Character at mask 0x3FFF: 0xD7 expansion-not-installed box",
+    "lobby: Title feature-mask icons (Secured bit0, Mog Wardrobe 3-8 lit or dim)"
    ]
   }
  ]
