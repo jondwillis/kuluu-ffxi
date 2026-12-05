@@ -503,6 +503,14 @@ pub mod theme {
     /// The Wide Scan tracking arrow on the compass rim.
     pub const TRACK_ARROW: Color = Color::Srgba(css::DEEP_SKY_BLUE);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
+    /// The reference's blue for a highlighted line of a status panel, such as
+    /// the Level line, sampled at 1:1 UI pixels.
+    pub const PANEL_HIGHLIGHT: Color = Color::Srgba(bevy::color::Srgba {
+        red: 61.0 / 255.0,
+        green: 153.0 / 255.0,
+        blue: 203.0 / 255.0,
+        alpha: 1.0,
+    });
     pub const COIN_HIGHLIGHT: Color = Color::Srgba(css::KHAKI);
     pub const COIN_FACE: Color = Color::Srgba(css::GOLD);
     pub const COIN_EDGE: Color = Color::Srgba(css::DARK_GOLDENROD);
