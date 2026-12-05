@@ -2228,6 +2228,46 @@
    "reason_class": null,
    "reason": "Reference reads option 0x13 = 2 after relaunch; Kuluu with the saved profile shows the underline on Screen after relaunch. The default minimal-ui launcher isolates settings per launch, so only the saved profile tests this.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Gamma R slider changes the 3D scene colour balance",
+   "status": "different",
+   "bead": "kuluu-next-vxne.10",
+   "evidence": "docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json (survey-67d9-p19; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD d2eae730, saved profile; chars Surveyfivr/Surveyfivn, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: R at minimum, mid and about 70 percent gave scene R/G ratios 0.89, 1.04 and 1.12 (1.19 at maximum). Kuluu: the slider and its bar move but the scene R/G ratio stays 1.05 to 1.07 at minimum, mid and maximum. Kuluu has no gamma consumer. G and B not driven.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Window 2: Reactive sizing, Max/Min lines, Window Width and Resize Time fields",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json (survey-67d9-p19; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD d2eae730, saved profile; chars Surveyfivr/Surveyfivn, xi-trial)",
+   "reason_class": null,
+   "reason": "Same field set and order, same defaults (ON, 10, 0, full width, small Resize Time). Max 15, Min 3, a narrower width and Reactive OFF read back identically in both clients; values restored. The effect on Window 2 content is not observed.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors: colour editor opens with R/G/B sliders and OK/Cancel, and Default restores the sliders",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.14",
+   "evidence": "docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json (survey-67d9-p19; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD d2eae730, saved profile; chars Surveyfivr/Surveyfivn, xi-trial)",
+   "reason_class": null,
+   "reason": "Chat category list (Say, Tell, Party, Linkshell ... NPC conversations), the R/G/B editor with OK and Cancel, OK returning to the category list, the editor keeping its values on reopen, and Default restoring the initial slider values agree. A Say line stayed white in both clients after OK with R at maximum, so the colour effect is unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data ON change the saved chat filter words identically",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json (survey-67d9-p19; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD d2eae730, saved profile; chars Surveyfivr/Surveyfivn, xi-trial)",
+   "reason_class": null,
+   "reason": "All eleven rows ON on a character with words 0/1638400 (reference) and 0/65536 (Kuluu): chatfilters_1 becomes 58465280 (bits 10,11,12,18-22,24,25) and chatfilters_2 gains 1024 (bit 10) on both. Rows toggle ON/OFF with one Enter. Line suppression is unobserved.",
+   "identity": "november"
   }
  ]
 }

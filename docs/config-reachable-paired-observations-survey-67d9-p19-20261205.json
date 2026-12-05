@@ -1,0 +1,51 @@
+{
+ "actor": "survey-67d9-p19",
+ "date": "2026-12-05",
+ "host": "Mac mini JonathaMini8044",
+ "label": "shared-server work on xi-trial; leased pair sv5ref1114 (Surveyfivr, charid 17, reference) and sv5nat1114 (Surveyfivn, charid 18, Kuluu); Bastok Mines",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline, control port 54320",
+  "kuluu": "target/debug/kuluu sha256 8113fa8c3d64 (built 2026-12-04 21:13, before the menu_stack query landed), repo HEAD d2eae730, --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1"
+ },
+ "tooling": {
+  "reference_menu.py": "works: python3 scripts/reference_menu.py --port 54320 printed menu windows and levels (identity block carried pin and game).",
+  "kuluu_menu_stack": "does not work on this binary: {\"query\":\"menu_stack\"} timed out because the executable predates commit 9613b7b6. Menus were read from paired screenshots (scripts/pair_drive.py capture).",
+  "keys": "Kuluu opens the menu only with key '-' (pair_drive 'menu' reaches the reference only). The Kuluu Config list keeps its last cursor row; the reference Chat Filters page restarts at row 1. Chat Filters rows toggle ON/OFF with one Enter (Hold only on rows that have it).",
+  "scratch": "build/survey-67d9-p19/ (not committed)"
+ },
+ "G1_gamma_R": {
+  "gap": "Config > Gameplay: Gamma R, G and B sliders change the screen colour balance",
+  "bead": "kuluu-next-vxne.10 (existing, open; f6s0.68 is held by an expired claim f6s0-68-worker)",
+  "layout": "Gameplay page has Gamma Adjustment R, G, B sliders at the same position (mid) in both clients; slider needs Enter to grab, then Left/Right, Enter to release.",
+  "measure": "mean R/G of scene crop (x 40-85 percent, y 55-90 percent) per capture",
+  "reference": "R mid 1.041; R minus 10 steps 1.015 (R/G 55.8/55.0); R minimum 0.889; R about 70 percent 1.115; R maximum 1.186",
+  "kuluu": "R mid 1.045; minus 10 steps 1.050; minimum 1.053; about 70 percent 1.058; maximum 1.074 (scene lighting drifted with Vana'diel dawn, no monotone response)",
+  "result": "different: Kuluu slider and bar move, scene colour balance does not change. needs-fix kuluu-next-vxne.10. G and B not driven.",
+  "restore": "R set back to mid on both (bars equal G and B); Kuluu client-config gamma_red entry removed."
+ },
+ "G2_window2": {
+  "gap": "Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width change Window 2",
+  "bead": "kuluu-next-0v2r",
+  "result": "matched for the page: Reactive ON/OFF, Maximum lines (10), Minimum lines (0), Window Width (full), Resize Time agree in rows, order, defaults and bar fill. Set Max +5 (15), Min +3 (3), Width -8 steps, Reactive OFF: both clients read the same. Restored to ON/10/0/full width (frame w8).",
+  "not_observed": "effect on Window 2 content (needs chat routed to Window 2)."
+ },
+ "G3_font_colors": {
+  "gap": "Config > Font Colors: colour editor and the Default reset",
+  "bead": "kuluu-next-vxne.14",
+  "result": "matched: submenu Chat/For Self/For Others/System/Default; Chat list from Say to NPC conversations; editor with R/G/B bars, OK and Cancel; OK returns to the category list; reopened editor keeps R at maximum; Default (Yes) restores the initial slider values on both.",
+  "not_observed": "A Say line printed after OK with R at maximum was still white (mean of bright text pixels ref 194,173,194 and Kuluu 195,195,205 with the other player's line included) in both clients. The effect of an edit on a line is unobserved; another category should be tried.",
+  "note": "The Default prompt help text read 'Reset all log windows to their initial settings?' while the Log submenu text was still showing; after Yes the help read 'Return all font colors to their initial settings.' in both."
+ },
+ "G4_chat_filters_allies_npc_campaign": {
+  "gap": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+  "bead": "kuluu-next-1yjl.20 (in_progress, no assignee; claim refused)",
+  "result": "wire matched: rows 24-29, 42-45 and 48 ON, page closed, SQL read after 4 s. Reference char 17: chatfilters_1 0 -> 58465280, chatfilters_2 1638400 -> 1639424. Kuluu char 18: 0 -> 58465280, 65536 -> 66560. Deltas equal (bits 10,11,12,18,19,20,21,22,24,25 of word 1; bit 10 of word 2).",
+  "initial_state_difference": "Assist J/E rows opened ON in the reference and OFF in Kuluu and Kuluu printed a Tell marker as a dot; the characters' stored words differ (fixture), not the client rule.",
+  "not_observed": "line suppression (needs ally or NPC action lines on a lock server)."
+ },
+ "restore": {
+  "chars": "chatfilters_1/2 read back 0/1638400 (char 17) and 0/65536 (char 18), the values saved before; accounts_sessions empty for both after shutdown",
+  "kuluu_files": "client-config.json restored (assist filters, removed gamma_red, font_color_say_r, log2_* keys; semantic equality checked), client-options.json restored (assist_e/j switches true for char 18; the saved profile had reset them to false at login from the server words); graphics.json and audio.json unchanged",
+  "reference": "all pages restored by UI; reference exited on /shutdown; reference-port:54320 released"
+ }
+}
