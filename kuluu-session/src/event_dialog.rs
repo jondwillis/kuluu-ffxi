@@ -2392,8 +2392,19 @@ pub fn substitute_text_params(text: String, name: Option<&str>) -> String {
 /// reference prints nothing for both slots of the Chocobo NPC debug header in
 /// Bastok Mines ("Debug menu for :"). The text of a named chocobo is not
 /// observed.
+///
+/// The naming word list (message 10699, "Choose a word.(`<name>`)") is the
+/// one observed exception: the reference printed "???" in its slot for a
+/// chocobo with no name (docs/chocobo-naming-escape-logout-observations-20261205-w17.json).
+/// What the slot shows after a first word is chosen was not observed.
 fn clear_event_chocobo_names(text: String) -> String {
-    substitute_param_marker(text, MARKER_CHOCOBO_NAME, &|_| Some(String::new()))
+    let naming_list = format!("{{{}:", ffxi_dat::dmsg::MARKER_NAMING_WORD);
+    let fill = if text.contains(&naming_list) {
+        "???"
+    } else {
+        ""
+    };
+    substitute_param_marker(text, MARKER_CHOCOBO_NAME, &|_| Some(fill.to_string()))
 }
 
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
@@ -6448,6 +6459,18 @@ pub(crate) mod tests {
                 "{Title:0}."
             );
         }
+    }
+
+    #[test]
+    fn the_naming_list_header_shows_unknown_marks_where_other_text_shows_nothing() {
+        assert_eq!(
+            clear_event_chocobo_names("Choose a word.({ChocoboName:0}) {NamingWord:0}".into()),
+            "Choose a word.(???) {NamingWord:0}"
+        );
+        assert_eq!(
+            clear_event_chocobo_names("Debug menu for {ChocoboName:0}:".into()),
+            "Debug menu for :"
+        );
     }
 
     #[test]

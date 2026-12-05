@@ -1032,11 +1032,28 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         .map(|w| w[1] & !INLINE_TAG_PARAM_BASE);
     let first = refs.next();
     let last = refs.next_back();
+    // Row 2 of the naming list is `82 82 80 80`: the operand byte equals the
+    // reference marker, so the window scan above reads a second reference
+    // there. The operand is one `82 n0 n1 n2` group.
+    let naming_param = match (bytes[at + 2], data) {
+        (INLINE_KIND_NAMING_WORD, &[INLINE_TAG_PARAM_REF, n0, n1, _]) => Some(
+            u8::try_from(
+                u32::from(n0 & !INLINE_TAG_PARAM_BASE)
+                    | u32::from(n1 & !INLINE_TAG_PARAM_BASE) << 7,
+            )
+            .unwrap_or(u8::MAX),
+        ),
+        _ => None,
+    };
     Some(InlineTag {
         marker,
         kind: bytes[at + 2],
-        param: last.or(first).unwrap_or(0),
-        count_param: last.and(first),
+        param: naming_param.or(last).or(first).unwrap_or(0),
+        count_param: if naming_param.is_some() {
+            None
+        } else {
+            last.and(first)
+        },
         len,
     })
 }
@@ -1913,6 +1930,33 @@ mod tests {
         assert_eq!(dat.text(0).as_deref(), Some("{NamingWord:0}|"));
         assert_eq!(dat.text(1).as_deref(), Some("{NamingWord:29}|"));
         assert_eq!(dat.param_slots(1), Some(1 << 29));
+    }
+
+    /// Row 2 encodes as `82 82 80 80`, which holds the reference marker twice.
+    /// Every row of the 30 must name its own parameter.
+    #[test]
+    fn every_naming_word_row_names_its_own_parameter() {
+        let rows: Vec<Vec<u8>> = (0..30u8)
+            .map(|param| {
+                vec![
+                    CC_INLINE_TAG,
+                    0x05,
+                    INLINE_KIND_NAMING_WORD,
+                    0x82,
+                    0x80 | param,
+                    0x80,
+                    0x80,
+                ]
+            })
+            .collect();
+        let refs: Vec<&[u8]> = rows.iter().map(Vec::as_slice).collect();
+        let dat = StringDat::parse(&synth(&refs)).expect("parse");
+        for param in 0..30 {
+            assert_eq!(
+                dat.text(param).as_deref(),
+                Some(format!("{{NamingWord:{param}}}").as_str())
+            );
+        }
     }
 
     /// A row of the title changer's menu in zone 230 (entry 8991): the
