@@ -1,0 +1,26 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p67",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "server": "local lock server slot 1 (client ports 57441,57440,57011,57012), released",
+  "reference": "pin 4cb22de1, baseline profile, in-tree reference/xi-on-anything (build/reference-november absent), game 30261102_0, control port 54770, --skip-agreement",
+  "kuluu": "target/debug/kuluu --menu-profile baseline, key-drive 55770",
+  "characters": "Surveyfivr (reference, id 17, index 1025) and Surveyfivn (Kuluu, id 18, index 1024) staged by UPDATE of chars before launch in zone 230 at x -86 / -83, north-south -31, height 2, no !pos",
+  "restoration": "chars rows restored by UPDATE (17: zone 230 11/1.7/-30.5; 18: zone 231 0/0/0); char_flags.disconnecting 0; !setallegiance 1 on both; both clients exited on /shutdown; slot released"
+ },
+ "method": "!setallegiance 3 on both. Fixtures rendered per observer (reference sees id 18 index 1024, Kuluu sees id 17 index 1025). Per fixture: '!inject synthetic/<name>.bin' on each client, 1.5 s wait, reference_target.py --index 1024 and Kuluu '/target Surveyfivr' (the reference clears its target on injection), 1.2 s wait, then a fresh screenshot pair (reference xi_mcp screenshot, Kuluu key-drive screenshot, 1280x720). Target header crops 150x40 at +1130+612.",
+ "scenarios": [
+  {
+   "id": "D3",
+   "scenario": "Target window header for remote BallistaInfo 0-7 under allegiance 6 and the allegiance 2 seeking plate",
+   "reference": "bi0, bi5, bi7: green lion shield, green name. bi1: red banner, red-pink name. bi2: blue crest, blue name. bi3: yellow tree glyph, yellow name. bi4 and bi6: blue wyvern shield, blue name. alleg2-seek: red banner, pink name.",
+   "kuluu": "Green lion shield and green name for bi0-bi7. alleg2-seek: red banner and pink name.",
+   "result": "bi0, bi5, bi7 and alleg2-seek match; bi1, bi2, bi3, bi4 and bi6 differ (glyph and name colour).",
+   "bead": "kuluu-next-f6s0.27.2.28",
+   "frames": "build/survey-67d9-p67/sheetA.png (bi0-bi4), sheetB.png (bi5-bi7, seek); full frames bi*_r.png, bi*_k.png (git-ignored)"
+  }
+ ]
+}

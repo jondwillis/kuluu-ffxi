@@ -3938,6 +3938,36 @@
    "identity": "november",
    "scenario": "Target window: NPC away sub-values 5, 6 and 7 header glyph",
    "reason": "Injected 0x00E away on Ceraule: the reference draws the same pill, snowflake and crescent at the top right of the Target window header and none at sub-value 0. Kuluu's header shows no glyph for any value."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window: remote BallistaInfo 0, 5 and 7 header glyph and name colour (D3)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/lock-ak76-survey-67d9-p67-20261205.json scenario D3 (survey-67d9-p67 2026-12-05; local lock server slot 1, JonathaMini8044; ref pin 4cb22de1 baseline from in-tree reference/xi-on-anything, game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider (not LSB-produced behaviour); fixtures nameplate-0x00d-remote-alleg6-bi0..bi7 and nameplate-0x00d-remote-alleg2-seek rendered per observer, remote targeted on both)",
+   "reason_class": null,
+   "reason": "Both clients draw the green lion shield and a green name in the Target header for bi0, bi5 and bi7 under allegiance 6.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window: remote BallistaInfo 1, 2, 3, 4 and 6 header glyph and name colour (D3)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.28",
+   "evidence": "docs/lock-ak76-survey-67d9-p67-20261205.json scenario D3 (survey-67d9-p67 2026-12-05; local lock server slot 1, JonathaMini8044; ref pin 4cb22de1 baseline from in-tree reference/xi-on-anything, game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider (not LSB-produced behaviour); fixtures nameplate-0x00d-remote-alleg6-bi0..bi7 and nameplate-0x00d-remote-alleg2-seek rendered per observer, remote targeted on both)",
+   "reason_class": "needs-fix",
+   "reason": "Reference header glyph and name colour follow BallistaInfo: bi1 red banner and red-pink name, bi2 blue crest and blue name, bi3 yellow tree glyph and yellow name, bi4 and bi6 blue wyvern shield and blue name. Kuluu draws the green lion shield and a green name for all of them. Missing team information with no remaster rationale.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window: remote seeking flag under allegiance 2 header glyph and name colour (D3)",
+   "status": "matched",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/lock-ak76-survey-67d9-p67-20261205.json scenario D3 (survey-67d9-p67 2026-12-05; local lock server slot 1, JonathaMini8044; ref pin 4cb22de1 baseline from in-tree reference/xi-on-anything, game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider (not LSB-produced behaviour); fixtures nameplate-0x00d-remote-alleg6-bi0..bi7 and nameplate-0x00d-remote-alleg2-seek rendered per observer, remote targeted on both)",
+   "reason_class": null,
+   "reason": "Both clients draw the red banner team glyph and a pink name in the Target header for the seeking fixture under allegiance 2.",
+   "identity": "november"
   }
  ]
 }
