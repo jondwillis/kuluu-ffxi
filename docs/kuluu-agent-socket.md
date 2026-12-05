@@ -148,6 +148,8 @@ One JSON object per line. Full list: the header of `kuluu/src/view_native/key_dr
 | `{"query":"world_input"}` | Reply: local target, mode, pose, session stage. |
 | `{"query":"chat_sources"}` | Reply: published chat sources. |
 | `{"query":"zone_lod","placement":"_ron_w10_m"}` | Reply: per placement entity `level` (`high`, `medium`, `low`), `drawn`, `eye_distance`, `thresholds` (`near`, `mid`, `far`). `placement` is optional and exact. Read-only; selection is unchanged. |
+| `{"query":"particle_census","id":"wata","elements":true}` | Key-drive reply: the `particle_census` rows as `generators`. `first_particle_*` is the newest element (smallest age). `elements` adds every live element newest first: `instance`, `index`, `age_frames`, `remaining_frames`, `world`, `local`. `id` and `elements` are optional. Read-only. |
+| `{"query":"distortion_draws"}` | Key-drive reply: the last frame that drew haze fields. Per field `drawn`, `alpha_byte`, `haze_offset`, `displacement_px` and `displacement_ndc` (center vertex, drawn minus sampled), `footprint_px`, `capture_texels`. `draw_seq` counts drawing frames; a stale value means no field is live. Read-only. |
 | `{"query":"knobs"}` | Reply: what this build can drive. |
 | `{"cursor":[x,y]}`, `{"button":"left","down":true}` | Pointer input in logical pixels. |
 | `{"camera":{"pitch":0.0,"yaw":-1.57}}` | Set the chase camera in radians. `world_input` reads it back. `scripts/camera_view.py` maps reference values. |

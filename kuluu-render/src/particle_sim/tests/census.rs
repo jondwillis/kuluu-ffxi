@@ -76,8 +76,38 @@ fn census_reports_positions_in_the_ffxi_frame() {
     let local = row.first_particle_local.expect("a live particle");
     assert!((world - SPRAY - local).length() < 1e-3);
     let g = &sim.generators[1];
-    let bevy = particle_world(g, &g.particles[0]);
+    let newest = g
+        .particles
+        .iter()
+        .min_by(|a, b| a.age_frames.total_cmp(&b.age_frames))
+        .expect("a live particle");
+    let bevy = particle_world(g, newest);
     assert!(world.distance(Vec3::new(bevy.x, -bevy.y, -bevy.z)) < 1e-3);
+}
+
+#[test]
+fn census_lists_elements_newest_first_with_their_ages() {
+    let mut g = zone_generator(b"wata", b"wta4", 120);
+    assert!(g.particles.len() >= 3, "the fixture emitted three elements");
+    g.particles.truncate(3);
+    for (p, age) in g.particles.iter_mut().zip([30.0, 2.0, 11.0]) {
+        p.age_frames = age;
+        p.life_frames = 100.0;
+    }
+    let sim = ParticleSimulator {
+        generators: vec![g],
+        ..Default::default()
+    };
+    let row = &sim.generator_census(None)[0];
+    let ages: Vec<f32> = row.elements.iter().map(|e| e.age_frames).collect();
+    assert_eq!(ages, [2.0, 11.0, 30.0]);
+    let slots: Vec<usize> = row.elements.iter().map(|e| e.index).collect();
+    assert_eq!(slots, [1, 2, 0]);
+    assert_eq!(row.elements[0].remaining_frames, 98.0);
+    let newest = row.first_particle_world.expect("a live particle");
+    assert!(newest.distance(row.elements[0].world) < 1e-3);
+    let local = row.first_particle_local.expect("a live particle");
+    assert!(local.distance(row.elements[0].local) < 1e-3);
 }
 
 #[test]

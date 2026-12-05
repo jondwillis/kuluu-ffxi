@@ -1,7 +1,7 @@
 mod census;
 mod weighted;
 
-pub use census::{ChunkLabel, GeneratorCensus, GeneratorKind};
+pub use census::{CensusElement, ChunkLabel, GeneratorCensus, GeneratorKind};
 
 use bevy::platform::time::Instant;
 use std::sync::OnceLock;

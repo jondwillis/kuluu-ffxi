@@ -213,6 +213,98 @@ fn prune_distortion_fields(mut d: ResMut<ActiveDistortion>) {
     d.fields.retain(|f| !f.is_expired(now));
 }
 
+/// What one field drew in the last frame that drew any. Harness readout only: nothing reads it back
+/// into the pass.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FieldDrawRecord {
+    /// The field's world anchor at draw time.
+    pub center: Vec3,
+    pub half_extent: Vec2,
+    pub haze_offset: f32,
+    /// The center vertex alpha byte; the fan rim is always transparent.
+    pub alpha_byte: u8,
+    /// The generator that emitted the field, when it has one.
+    pub generator: Option<[u8; 4]>,
+    /// False when the field contributed no triangles: faded out, behind the near plane, or empty.
+    pub drawn: bool,
+    /// Shifted minus unshifted center vertex, in NDC. Zero when not drawn.
+    pub displacement_ndc: Vec2,
+    /// The same displacement in viewport pixels.
+    pub displacement_px: Vec2,
+    /// Projected bounding box of the unshifted footprint, in viewport pixels.
+    pub footprint_px: Vec2,
+    /// Capture texels per axis the footprint is sampled at.
+    pub capture_texels: Vec2,
+}
+
+/// The fields of the last frame that drew any, shared between the render world that fills it and the
+/// main world that reads it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DistortionDrawRecord {
+    /// Counts frames that drew at least one field.
+    pub draw_seq: u64,
+    pub viewport_px: Vec2,
+    pub fields: Vec<FieldDrawRecord>,
+}
+
+/// Shared handle to the latest [`DistortionDrawRecord`]. The same value is a resource in both worlds.
+#[derive(Resource, Clone, Default)]
+pub struct DistortionDrawLog(std::sync::Arc<std::sync::Mutex<DistortionDrawRecord>>);
+
+impl DistortionDrawLog {
+    /// The latest record, or `None` when the lock is poisoned.
+    pub fn snapshot(&self) -> Option<DistortionDrawRecord> {
+        self.0.lock().ok().map(|record| record.clone())
+    }
+
+    fn record_frame(&self, viewport_px: Vec2, fields: Vec<FieldDrawRecord>) {
+        if let Ok(mut record) = self.0.lock() {
+            record.draw_seq += 1;
+            record.viewport_px = viewport_px;
+            record.fields = fields;
+        }
+    }
+}
+
+/// The record for one field given the fan `build_fan` produced for it. The center vertex leads the
+/// fan, and its shifted-minus-unshifted gap is the displacement every other vertex shares.
+pub fn field_draw_record(
+    field: &LiveField,
+    now: Instant,
+    fan: Option<&[FanVertex]>,
+    viewport_px: Vec2,
+) -> FieldDrawRecord {
+    let mut record = FieldDrawRecord {
+        center: field.center,
+        half_extent: field.half_extent,
+        haze_offset: field.haze_offset,
+        alpha_byte: field.alpha_byte(now),
+        generator: field.owned_by.map(|h| h.generator),
+        drawn: false,
+        displacement_ndc: Vec2::ZERO,
+        displacement_px: Vec2::ZERO,
+        footprint_px: Vec2::ZERO,
+        capture_texels: Vec2::ZERO,
+    };
+    if let Some(fan) = fan {
+        let Some(center) = fan.first() else {
+            return record;
+        };
+        let (lo, hi) = fan.iter().fold(
+            (Vec2::splat(f32::MAX), Vec2::splat(-f32::MAX)),
+            |(lo, hi), v| (lo.min(v.sample_ndc), hi.max(v.sample_ndc)),
+        );
+        let extent_ndc = hi - lo;
+        let half_viewport = viewport_px * 0.5;
+        record.drawn = true;
+        record.displacement_ndc = center.pos_shifted - center.sample_ndc;
+        record.displacement_px = record.displacement_ndc * half_viewport;
+        record.footprint_px = extent_ndc * half_viewport;
+        record.capture_texels = extent_ndc / center.capture_step;
+    }
+    record
+}
+
 /// Render-world snapshot of the live fields (extracted from [`ActiveDistortion`]).
 #[derive(Resource, Default)]
 struct DistortionPassData {
@@ -632,6 +724,7 @@ fn copy_pipeline_descriptor(
 fn draw_distortion_fields(
     view: ViewQuery<(&ExtractedView, &ViewTarget)>,
     data: Res<DistortionPassData>,
+    log: Res<DistortionDrawLog>,
     mut gpu: ResMut<DistortionPassGpu>,
     device: Res<RenderDevice>,
     pipeline_cache: Res<PipelineCache>,
@@ -731,13 +824,15 @@ fn draw_distortion_fields(
     let now = Instant::now();
 
     let mut verts: Vec<u8> = Vec::new();
+    let mut records = Vec::with_capacity(data.fields.len());
     for field in data.fields.iter() {
-        if let Some(fan) = build_fan(world_from_view, clip, field, now, viewport_px) {
-            for v in &fan {
-                fan_vertex_bytes(v, &mut verts);
-            }
+        let fan = build_fan(world_from_view, clip, field, now, viewport_px);
+        records.push(field_draw_record(field, now, fan.as_deref(), viewport_px));
+        for v in fan.iter().flatten() {
+            fan_vertex_bytes(v, &mut verts);
         }
     }
+    log.record_frame(viewport_px, records);
     if verts.is_empty() {
         return;
     }
@@ -779,6 +874,8 @@ impl Plugin for DistortionPassPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "distortion.wesl");
         embedded_asset!(app, "distortion_copy.wesl");
+        app.init_resource::<DistortionDrawLog>();
+        let log = app.world().resource::<DistortionDrawLog>().clone();
         app.init_resource::<ActiveDistortion>().add_systems(
             Update,
             (carry_attached_distortion_fields, prune_distortion_fields).chain(),
@@ -786,6 +883,7 @@ impl Plugin for DistortionPassPlugin {
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app
                 .init_resource::<DistortionPassData>()
+                .insert_resource(log)
                 .add_systems(ExtractSchedule, extract_distortion)
                 .add_systems(RenderStartup, init_distortion_pass_gpu)
                 .add_systems(
@@ -801,6 +899,41 @@ impl Plugin for DistortionPassPlugin {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn draw_record_reports_the_center_vertex_displacement() {
+        let view = Mat4::from_translation(Vec3::new(0.0, 0.0, 3.0));
+        let clip = bevy::math::proj::perspective(std::f32::consts::FRAC_PI_3, 1.0, 0.1, 500.0);
+        let viewport = Vec2::new(800.0, 600.0);
+        let f = field(Vec2::splat(0.5), 0.1);
+        let now = Instant::now();
+        let fan = build_fan(view, clip, &f, now, viewport).expect("in front of the eye");
+        let record = field_draw_record(&f, now, Some(&fan), viewport);
+        assert!(record.drawn);
+        assert_eq!(record.alpha_byte, 255);
+        assert_eq!(
+            record.displacement_ndc,
+            fan[0].pos_shifted - fan[0].sample_ndc
+        );
+        assert!(record.displacement_px.x > 0.0 && record.displacement_px.y > 0.0);
+        assert!(record.footprint_px.x > 0.0 && record.capture_texels.x >= 1.0);
+
+        let culled = field_draw_record(&f, now, None, viewport);
+        assert!(!culled.drawn);
+        assert_eq!(culled.displacement_px, Vec2::ZERO);
+    }
+
+    #[test]
+    fn draw_log_keeps_the_latest_frame() {
+        let log = DistortionDrawLog::default();
+        assert_eq!(log.snapshot().unwrap().draw_seq, 0);
+        let f = field(Vec2::ONE, 0.0);
+        let rec = field_draw_record(&f, Instant::now(), None, Vec2::ONE);
+        log.record_frame(Vec2::ONE, vec![rec.clone()]);
+        log.record_frame(Vec2::ONE, vec![rec.clone(), rec]);
+        let snap = log.snapshot().unwrap();
+        assert_eq!((snap.draw_seq, snap.fields.len()), (2, 2));
+    }
 
     fn field(half: Vec2, haze: f32) -> LiveField {
         LiveField {

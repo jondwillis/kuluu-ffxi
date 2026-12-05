@@ -53,12 +53,36 @@ pub struct GeneratorCensus {
     /// Instances that can still emit: not stopped and not culled by camera distance.
     pub emitting: usize,
     pub live_particles: usize,
-    /// The first live particle of the first instance that has one, in world space.
+    /// The newest live particle (smallest age) of the first instance that has one, in world space.
     pub first_particle_world: Option<Vec3>,
     /// The same particle relative to its generator origin.
     pub first_particle_local: Option<Vec3>,
     /// The origin of the first instance.
     pub first_origin: Vec3,
+    /// Every live particle of every instance, newest first.
+    pub elements: Vec<CensusElement>,
+}
+
+/// One live particle as the census sees it. Positions use the FFXI frame like [`GeneratorCensus`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct CensusElement {
+    /// The owning instance's position among the row's instances.
+    pub instance: usize,
+    /// The particle's slot in its generator's list, which is spawn order.
+    pub index: usize,
+    pub age_frames: f32,
+    pub remaining_frames: f32,
+    pub world: Vec3,
+    pub local: Vec3,
+}
+
+/// The newest particle: the smallest age, with a later spawn slot winning a tie.
+fn newest_index(g: &LiveGenerator) -> Option<usize> {
+    g.particles
+        .iter()
+        .enumerate()
+        .min_by(|(ia, a), (ib, b)| a.age_frames.total_cmp(&b.age_frames).then(ib.cmp(ia)))
+        .map(|(i, _)| i)
 }
 
 fn ffxi_frame(v: Vec3) -> Vec3 {
@@ -111,6 +135,7 @@ impl ParticleSimulator {
                         first_particle_world: None,
                         first_particle_local: None,
                         first_origin: ffxi_frame(origin),
+                        elements: Vec::new(),
                     });
                     rows.len() - 1
                 }
@@ -122,12 +147,32 @@ impl ParticleSimulator {
             }
             row.live_particles += g.particles.len();
             if row.first_particle_world.is_none() {
-                if let Some(p) = g.particles.first() {
+                if let Some(p) = newest_index(g).map(|i| &g.particles[i]) {
                     let world = particle_world(g, p);
                     row.first_particle_world = Some(ffxi_frame(world));
                     row.first_particle_local = Some(ffxi_frame(world - origin));
                 }
             }
+            let instance = row.instances - 1;
+            row.elements
+                .extend(g.particles.iter().enumerate().map(|(index, p)| {
+                    let world = particle_world(g, p);
+                    CensusElement {
+                        instance,
+                        index,
+                        age_frames: p.age_frames,
+                        remaining_frames: p.life_frames - p.age_frames,
+                        world: ffxi_frame(world),
+                        local: ffxi_frame(world - origin),
+                    }
+                }));
+        }
+        for row in &mut rows {
+            row.elements.sort_by(|a, b| {
+                a.age_frames
+                    .total_cmp(&b.age_frames)
+                    .then(b.index.cmp(&a.index))
+            });
         }
         rows
     }

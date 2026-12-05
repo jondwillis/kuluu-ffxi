@@ -1,0 +1,115 @@
+//! The `particle_census` read-only query: live particle generators grouped by chunk id.
+
+use kuluu_render::particle_sim::{GeneratorCensus, ParticleSimulator};
+
+use super::{KeyMsg, StateQuery};
+
+/// Decode the optional four-character generator id or directory filter and the `elements` flag.
+pub(super) fn parse_query(id: Option<String>, elements: bool) -> Option<KeyMsg> {
+    let filter = match id {
+        None => None,
+        Some(name) if name.len() == 4 => {
+            let mut id = [0u8; 4];
+            id.copy_from_slice(name.as_bytes());
+            Some(id)
+        }
+        Some(_) => return None,
+    };
+    Some(KeyMsg::Query(StateQuery::ParticleCensus {
+        filter,
+        elements,
+    }))
+}
+
+fn text(id: [u8; 4]) -> String {
+    String::from_utf8_lossy(&id).into_owned()
+}
+
+fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
+    let mut json = serde_json::json!({
+        "id": text(row.id),
+        "directory": (row.directory != [0; 4]).then(|| text(row.directory)),
+        "kind": row.kind.as_str(),
+        "instances": row.instances,
+        "emitting": row.emitting,
+        "live_particles": row.live_particles,
+        "first_particle_world": row.first_particle_world.map(|v| v.to_array()),
+        "first_particle_local": row.first_particle_local.map(|v| v.to_array()),
+        "origin": row.first_origin.to_array(),
+    });
+    if elements {
+        json["elements"] = row
+            .elements
+            .iter()
+            .map(|e| {
+                serde_json::json!({
+                    "instance": e.instance,
+                    "index": e.index,
+                    "age_frames": e.age_frames,
+                    "remaining_frames": e.remaining_frames,
+                    "world": e.world.to_array(),
+                    "local": e.local.to_array(),
+                })
+            })
+            .collect();
+    }
+    json
+}
+
+/// `first_particle_*` is the newest element. With `elements`, each row also lists every live element
+/// newest first. Positions are in the FFXI frame. Ages are simulator frames, not wall time.
+pub(super) fn response(
+    sim: Option<&ParticleSimulator>,
+    frame: Option<u32>,
+    filter: Option<[u8; 4]>,
+    elements: bool,
+) -> serde_json::Value {
+    let generators: Vec<_> = sim
+        .into_iter()
+        .flat_map(|sim| sim.generator_census(filter))
+        .map(|row| row_json(&row, elements))
+        .collect();
+    serde_json::json!({
+        "query": "particle_census",
+        "status": if sim.is_some() { "ok" } else { "resources_unavailable" },
+        "frame": frame,
+        "generators": generators,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn query_parses_an_optional_four_character_id() {
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"query":"particle_census"}"#),
+            Some(KeyMsg::Query(StateQuery::ParticleCensus {
+                filter: None,
+                elements: false
+            }))
+        ));
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"query":"particle_census","id":"wata","elements":true}"#),
+            Some(KeyMsg::Query(StateQuery::ParticleCensus {
+                filter: Some(f),
+                elements: true
+            })) if &f == b"wata"
+        ));
+        for line in [
+            r#"{"query":"particle_census","id":"wat"}"#,
+            r#"{"query":"world_input","elements":true}"#,
+            r#"{"query":"world_input","id":"wata"}"#,
+        ] {
+            assert!(KeyMsg::from_json_line(line).is_none(), "{line}");
+        }
+    }
+
+    #[test]
+    fn response_without_a_simulator_is_unavailable() {
+        let reply = response(None, Some(7), None, true);
+        assert_eq!(reply["status"], "resources_unavailable");
+        assert!(reply["generators"].as_array().unwrap().is_empty());
+    }
+}

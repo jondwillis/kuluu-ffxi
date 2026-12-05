@@ -39,6 +39,9 @@
 //!   {"reset":true}          release synthetic keys and disconnect the pad
 //!   {"wheel":[0,-1]}         scroll [dx, dy] lines at the current pointer, each within +-20
 //!   {"query":"zone_lod","placement":"_ron_w10_m"} read drawn LOD per zone placement; `placement` optional
+//!   {"query":"particle_census","id":"wata","elements":true} read live particle generators; `id` (generator
+//!     or directory) and `elements` (per-element age and position, newest first) optional
+//!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
 //! Session poses require an identified in-zone publication; readbacks do not establish transport liveness or rendered visibility.
@@ -47,7 +50,9 @@
 
 mod camera_pose;
 mod camera_set;
+mod distortion_draws;
 mod input_injection;
+mod particle_census;
 mod resize;
 mod rumble;
 mod world_input;
@@ -218,6 +223,14 @@ pub enum KeyMsg {
         Option<[u8; 16]>,
         tokio::sync::oneshot::Sender<serde_json::Value>,
     ),
+    /// Internal reply capability for the particle census: generator filter and per-element listing.
+    ReadParticleCensus(
+        Option<[u8; 4]>,
+        bool,
+        tokio::sync::oneshot::Sender<serde_json::Value>,
+    ),
+    /// Internal reply capability for the last screen-space haze draw.
+    ReadDistortionDraws(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -232,6 +245,10 @@ struct StateQueryLine {
     clear: bool,
     #[serde(default)]
     placement: Option<String>,
+    #[serde(default)]
+    id: Option<String>,
+    #[serde(default)]
+    elements: Option<bool>,
 }
 
 impl KeyMsg {
@@ -254,6 +271,15 @@ impl KeyMsg {
                 "rumble" => Some(Self::Query(StateQuery::Rumble(query.clear))),
                 _ if v.get("clear").is_some() => None,
                 _ if query.placement.is_some() && query.query != "zone_lod" => None,
+                _ if (query.id.is_some() || query.elements.is_some())
+                    && query.query != "particle_census" =>
+                {
+                    None
+                }
+                "particle_census" => {
+                    particle_census::parse_query(query.id, query.elements.unwrap_or(false))
+                }
+                "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -479,89 +505,17 @@ fn chat_sources_response(scene: Option<&kuluu_render::SceneState>) -> serde_json
     })
 }
 
-fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
-    use kuluu_render::InputMode;
-    match mode {
-        InputMode::World => "world",
-        InputMode::Chat(_) => "chat",
-        InputMode::Menu(_) => "menu",
-        InputMode::Trade => "trade",
-        InputMode::Dialog(_) => "dialog",
-        InputMode::PassiveCursor(_) => "passive_cursor",
-        InputMode::SubTarget(_) => "sub_target",
-        InputMode::DeliveryBox => "delivery_box",
-        InputMode::Check => "check",
-        InputMode::Bazaar => "bazaar",
-        InputMode::Auction => "auction",
-        InputMode::Shop => "shop",
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, serde::Serialize)]
-#[serde(rename_all = "snake_case")]
-enum SessionPublicationStatus {
-    PhaseUnavailable,
-    Launcher,
-    Connecting,
-    SceneUnavailable,
-    NotInZone,
-    IdentityUnavailable,
-    ZoneUnavailable,
-    EntityUnavailable,
-    InZone,
-}
-
-/// Classifies the last published state; it does not verify current transport liveness.
-/// Snapshots can contain a default self pose when no matching entity exists.
-fn session_publication(
-    phase: Option<&super::AppPhase>,
-    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
-) -> serde_json::Value {
-    use super::AppPhase;
-    use SessionPublicationStatus as Status;
-    let status = match (phase, snapshot) {
-        (None, _) => Status::PhaseUnavailable,
-        (Some(AppPhase::Launcher), _) => Status::Launcher,
-        (Some(AppPhase::Connecting), _) => Status::Connecting,
-        (Some(AppPhase::InGame), None) => Status::SceneUnavailable,
-        (Some(AppPhase::InGame), Some(s)) if s.stage != kuluu_snapshot::Stage::InZone => {
-            Status::NotInZone
-        }
-        (Some(AppPhase::InGame), Some(s)) if s.self_char_id.is_none() => {
-            Status::IdentityUnavailable
-        }
-        (Some(AppPhase::InGame), Some(s)) if s.zone_id.is_none() => Status::ZoneUnavailable,
-        (Some(AppPhase::InGame), Some(s))
-            if !s
-                .entities
-                .iter()
-                .any(|entity| Some(entity.id) == s.self_char_id) =>
-        {
-            Status::EntityUnavailable
-        }
-        (Some(AppPhase::InGame), Some(_)) => Status::InZone,
-    };
-    let identified = snapshot.filter(|_| status == Status::InZone);
-    serde_json::json!({
-        "app_phase": phase.map(|phase| match phase {
-            AppPhase::Launcher => "launcher",
-            AppPhase::Connecting => "connecting",
-            AppPhase::InGame => "in_game",
-        }),
-        "published_stage": snapshot.map(|snapshot| snapshot.stage),
-        "status": status,
-        "self_char_id": identified.and_then(|snapshot| snapshot.self_char_id),
-        "zone_id": identified.and_then(|snapshot| snapshot.zone_id),
-        "self_pose": identified.map(|snapshot| snapshot.self_pos),
-    })
-}
-
 #[derive(Clone, Copy, Debug)]
 pub enum StateQuery {
     Rumble(bool),
     ChatSources,
     WorldInput,
     ZoneLod(Option<[u8; 16]>),
+    ParticleCensus {
+        filter: Option<[u8; 4]>,
+        elements: bool,
+    },
+    DistortionDraws,
 }
 
 fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -569,6 +523,10 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::Rumble(_) => serde_json::json!({"query":"rumble","events":[]}),
         StateQuery::ChatSources => chat_sources_response(None),
         StateQuery::ZoneLod(placement) => zone_lod::response(None, placement),
+        StateQuery::ParticleCensus { filter, elements } => {
+            particle_census::response(None, None, filter, elements)
+        }
+        StateQuery::DistortionDraws => distortion_draws::response(None),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);
             response["source"] = serde_json::Value::Null;
@@ -610,6 +568,10 @@ async fn queued_state_query_response(
             StateQuery::ChatSources => KeyMsg::ReadChatSources(reply),
             StateQuery::WorldInput => KeyMsg::ReadWorldInput(reply),
             StateQuery::ZoneLod(placement) => KeyMsg::ReadZoneLod(placement, reply),
+            StateQuery::ParticleCensus { filter, elements } => {
+                KeyMsg::ReadParticleCensus(filter, elements, reply)
+            }
+            StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -746,6 +708,9 @@ pub struct HostControlRequests<'w> {
     echoes: Option<ResMut<'w, Messages<kuluu_render::ToastEvent>>>,
     zone_lod: Option<Res<'w, kuluu_render::zone_lod_readout::ZoneLodReadout>>,
     lock_on: Option<Res<'w, kuluu_render::lock_on::LockOn>>,
+    particles: Option<Res<'w, kuluu_render::particle_sim::ParticleSimulator>>,
+    distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
+    frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
 }
 
@@ -815,6 +780,20 @@ pub fn key_drive_system(
         }
         if let KeyMsg::ReadZoneLod(placement, reply) = msg {
             let _ = reply.send(zone_lod::response(controls.zone_lod.as_deref(), placement));
+            continue;
+        }
+        if let KeyMsg::ReadParticleCensus(filter, elements, reply) = msg {
+            let frame = controls.frame.as_deref().map(|f| f.0);
+            let _ = reply.send(particle_census::response(
+                controls.particles.as_deref(),
+                frame,
+                filter,
+                elements,
+            ));
+            continue;
+        }
+        if let KeyMsg::ReadDistortionDraws(reply) = msg {
+            let _ = reply.send(distortion_draws::response(controls.distortion.as_deref()));
             continue;
         }
         if let KeyMsg::ReadRumble(clear, reply) = msg {
@@ -887,7 +866,9 @@ pub fn key_drive_system(
             | KeyMsg::ReadChatSources(_)
             | KeyMsg::ReadRumble(_, _)
             | KeyMsg::ReadWorldInput(_)
-            | KeyMsg::ReadZoneLod(..) => unreachable!(),
+            | KeyMsg::ReadZoneLod(..)
+            | KeyMsg::ReadParticleCensus(..)
+            | KeyMsg::ReadDistortionDraws(_) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
                     window_state.resolution.set(size.x as f32, size.y as f32);

@@ -1,6 +1,82 @@
 //! The `world_input` readback: local target and mode, published scene pose, and the camera.
 
-use super::{input_mode_name, session_publication};
+use crate::view_native::AppPhase;
+
+pub(super) fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
+    use kuluu_render::InputMode;
+    match mode {
+        InputMode::World => "world",
+        InputMode::Chat(_) => "chat",
+        InputMode::Menu(_) => "menu",
+        InputMode::Trade => "trade",
+        InputMode::Dialog(_) => "dialog",
+        InputMode::PassiveCursor(_) => "passive_cursor",
+        InputMode::SubTarget(_) => "sub_target",
+        InputMode::DeliveryBox => "delivery_box",
+        InputMode::Check => "check",
+        InputMode::Bazaar => "bazaar",
+        InputMode::Auction => "auction",
+        InputMode::Shop => "shop",
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+enum SessionPublicationStatus {
+    PhaseUnavailable,
+    Launcher,
+    Connecting,
+    SceneUnavailable,
+    NotInZone,
+    IdentityUnavailable,
+    ZoneUnavailable,
+    EntityUnavailable,
+    InZone,
+}
+
+/// Classifies the last published state; it does not verify current transport liveness.
+/// Snapshots can contain a default self pose when no matching entity exists.
+fn session_publication(
+    phase: Option<&AppPhase>,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+) -> serde_json::Value {
+    use SessionPublicationStatus as Status;
+    let status = match (phase, snapshot) {
+        (None, _) => Status::PhaseUnavailable,
+        (Some(AppPhase::Launcher), _) => Status::Launcher,
+        (Some(AppPhase::Connecting), _) => Status::Connecting,
+        (Some(AppPhase::InGame), None) => Status::SceneUnavailable,
+        (Some(AppPhase::InGame), Some(s)) if s.stage != kuluu_snapshot::Stage::InZone => {
+            Status::NotInZone
+        }
+        (Some(AppPhase::InGame), Some(s)) if s.self_char_id.is_none() => {
+            Status::IdentityUnavailable
+        }
+        (Some(AppPhase::InGame), Some(s)) if s.zone_id.is_none() => Status::ZoneUnavailable,
+        (Some(AppPhase::InGame), Some(s))
+            if !s
+                .entities
+                .iter()
+                .any(|entity| Some(entity.id) == s.self_char_id) =>
+        {
+            Status::EntityUnavailable
+        }
+        (Some(AppPhase::InGame), Some(_)) => Status::InZone,
+    };
+    let identified = snapshot.filter(|_| status == Status::InZone);
+    serde_json::json!({
+        "app_phase": phase.map(|phase| match phase {
+            AppPhase::Launcher => "launcher",
+            AppPhase::Connecting => "connecting",
+            AppPhase::InGame => "in_game",
+        }),
+        "published_stage": snapshot.map(|snapshot| snapshot.stage),
+        "status": status,
+        "self_char_id": identified.and_then(|snapshot| snapshot.self_char_id),
+        "zone_id": identified.and_then(|snapshot| snapshot.zone_id),
+        "self_pose": identified.map(|snapshot| snapshot.self_pos),
+    })
+}
 
 // Queue order does not wait for Update consumers of preceding input.
 pub(super) fn world_input_response(
