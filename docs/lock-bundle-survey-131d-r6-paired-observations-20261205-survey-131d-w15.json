@@ -1,0 +1,153 @@
+{
+ "bead": "kuluu-next-gbpl",
+ "actor": "survey-131d-w15",
+ "date": "2026-12-05",
+ "host": "MacBookPro.lan",
+ "local_slot": 0,
+ "ports": {
+  "reference": 54800,
+  "kuluu_key_drive": 54801
+ },
+ "identity": {
+  "reference": "xi-ref-vpad pin 4cb22de baseline, game 30261102_0",
+  "kuluu_exe": "target/debug/kuluu",
+  "kuluu_exe_sha256": "504a7ded8b9ead0ac1ff3f501eaa5f8f310c0dc951e4d83be6232134e533078e",
+  "pair": "sv3ref1114/sv3nat1114 (Surveythrr/Surveythrn)"
+ },
+ "fixture": "Mog Garden !pos -9 0.4 8 280, then !exec setStatus NORMAL on 17924231 and 17924232 after every zone-in (presets 7-18 re-zoned per preset; preset 6 run right after the first zone-in). Without a re-zone the reference lost Chacharoon after the first scene (presets 8-10 of a first run never started; stopped and re-run with re-zone).",
+ "tap": "scripts/reference_packet_tap.py ids 0x00E,0x016 with payload; times relative to Enter press = tap clock minus log elapsed (checked on preset 6: first record at +0.0)",
+ "finding": "Reference holds status 4 for 30.7-32.0 s on all 13 presets, then plays the scene. 0x00E for 17924232-17924238 first arrive one per 0.4 s at +27.7..31.3 s; hold ends 0.6-0.8 s after 17924238. Scene content (text, camera-lock and Moogle close-up scenes, no creature, growth stage or effect) matches Kuluu's; Kuluu has no hold and ends 8-12 s (presets 15/16 70-112 s long conversations). Moogle drawn label gone from about +7 s in the reference. Cause inferred (participant presence wait), opcode not read.",
+ "presets": [
+  {
+   "synS": 6,
+   "ref_status4_start_s": 0.2,
+   "ref_status4_end_s": 30.8,
+   "kuluu_event_start_s": 0.8,
+   "kuluu_event_end_s": 12.0,
+   "kuluu_enters": 2,
+   "ref_first_0x00E_17924232_s": 27.7,
+   "ref_first_0x00E_17924238_s": 30.0
+  },
+  {
+   "synS": 7,
+   "ref_status4_start_s": 0.5,
+   "ref_status4_end_s": 30.9,
+   "kuluu_event_start_s": 0.9,
+   "kuluu_event_end_s": 12.0,
+   "kuluu_enters": 2,
+   "ref_first_0x00E_17924232_s": 27.9,
+   "ref_first_0x00E_17924238_s": 30.2
+  },
+  {
+   "synS": 8,
+   "ref_status4_start_s": 0.3,
+   "ref_status4_end_s": 31.8,
+   "kuluu_event_start_s": 2.9,
+   "kuluu_event_end_s": 10.2,
+   "kuluu_enters": 1,
+   "ref_first_0x00E_17924232_s": 28.8,
+   "ref_first_0x00E_17924238_s": 31.2
+  },
+  {
+   "synS": 9,
+   "ref_status4_start_s": 0.5,
+   "ref_status4_end_s": 31.5,
+   "kuluu_event_start_s": 2.7,
+   "kuluu_event_end_s": 8.6,
+   "kuluu_enters": 1,
+   "ref_first_0x00E_17924232_s": 28.7,
+   "ref_first_0x00E_17924238_s": 31.0
+  },
+  {
+   "synS": 10,
+   "ref_status4_start_s": 0.4,
+   "ref_status4_end_s": 30.7,
+   "kuluu_event_start_s": 1.1,
+   "kuluu_event_end_s": 10.4,
+   "kuluu_enters": 1,
+   "ref_first_0x00E_17924232_s": 27.6,
+   "ref_first_0x00E_17924238_s": 29.9
+  },
+  {
+   "synS": 11,
+   "ref_status4_start_s": 0.2,
+   "ref_status4_end_s": 30.7,
+   "kuluu_event_start_s": 0.7,
+   "kuluu_event_end_s": 8.6,
+   "kuluu_enters": 1,
+   "ref_first_0x00E_17924232_s": 27.7,
+   "ref_first_0x00E_17924238_s": 30.0
+  },
+  {
+   "synS": 12,
+   "ref_status4_start_s": 0.2,
+   "ref_status4_end_s": 30.9,
+   "kuluu_event_start_s": 0.7,
+   "kuluu_event_end_s": 8.7,
+   "kuluu_enters": 1,
+   "ref_first_0x00E_17924232_s": 27.6,
+   "ref_first_0x00E_17924238_s": 30.1
+  },
+  {
+   "synS": 13,
+   "ref_status4_start_s": 0.2,
+   "ref_status4_end_s": 31.9,
+   "kuluu_event_start_s": 0.7,
+   "kuluu_event_end_s": 8.6,
+   "kuluu_enters": 1,
+   "ref_first_0x00E_17924232_s": 28.8,
+   "ref_first_0x00E_17924238_s": 31.2
+  },
+  {
+   "synS": 14,
+   "ref_status4_start_s": 0.5,
+   "ref_status4_end_s": 31.1,
+   "kuluu_event_start_s": 0.7,
+   "kuluu_event_end_s": 8.6,
+   "kuluu_enters": 1,
+   "ref_first_0x00E_17924232_s": 28.0,
+   "ref_first_0x00E_17924238_s": 30.4
+  },
+  {
+   "synS": 15,
+   "ref_status4_start_s": 0.2,
+   "ref_status4_end_s": 32.0,
+   "kuluu_event_start_s": 3.7,
+   "kuluu_event_end_s": 112.3,
+   "kuluu_enters": 33,
+   "ref_first_0x00E_17924232_s": 27.8,
+   "ref_first_0x00E_17924238_s": 31.3
+  },
+  {
+   "synS": 16,
+   "ref_status4_start_s": 0.5,
+   "ref_status4_end_s": 32.1,
+   "kuluu_event_start_s": 1.9,
+   "kuluu_event_end_s": 70.5,
+   "kuluu_enters": 20,
+   "ref_first_0x00E_17924232_s": 29.1,
+   "ref_first_0x00E_17924238_s": 31.4
+  },
+  {
+   "synS": 17,
+   "ref_status4_start_s": 0.3,
+   "ref_status4_end_s": 31.8,
+   "kuluu_event_start_s": -0.0,
+   "kuluu_event_end_s": 11.6,
+   "kuluu_enters": 2,
+   "ref_first_0x00E_17924232_s": 28.8,
+   "ref_first_0x00E_17924238_s": 31.3
+  },
+  {
+   "synS": 18,
+   "ref_status4_start_s": 0.2,
+   "ref_status4_end_s": 30.8,
+   "kuluu_event_start_s": -0.0,
+   "kuluu_event_end_s": 12.1,
+   "kuluu_enters": 2,
+   "ref_first_0x00E_17924232_s": 27.7,
+   "ref_first_0x00E_17924238_s": 30.0
+  }
+ ],
+ "cleanup": "synS reset to 0 on both; Kuluu /shutdown; reference /shutdown did not exit in 100 s, SIGTERM to owned pid 27783 recorded."
+}
