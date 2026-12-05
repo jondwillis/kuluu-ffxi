@@ -44,7 +44,8 @@ end
 steps.admit = function(player)
     player:addStatusEffect(ELVORSEAL, { power = 1, duration = 3600, origin = player, tick = 0, icon = ELVORSEAL })
     player:messageSpecial(7607, 0)
-    player:setPos(0, -43.775, -238, 0, ZONE)
+    -- No zone argument: a zone argument reloads the zone and drops the player timer that carries the run chain.
+    player:setPos(0, -43.775, -238, 0)
 end
 
 steps.join = function(player)
