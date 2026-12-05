@@ -284,7 +284,7 @@ pair_drive.py script steps: {"do":"walk","waypoints":[[-74,77],[-89,100],[-88,11
 ```
 
 Exit 0 is arrived, 3 timeout, and 7 `stuck` or `steer_failed`. A stop at a collision is an observation: compare the `final_pos` of both traces.
-Unit-tested on a kinematic model only; a live reference run is pending (kuluu-next-z2vt).
+Live 2026-12-05 (kuluu-next-z2vt, survey-131d-w89): 3 of 3 reference runs from `!pos -67.7 11 75.5` (Port Jeuno, `!zone 246` first) arrived at about (-88.4,112.2) in 17 to 20 s, and a Kuluu replay reached (-88.05,112.09). Traces: `docs/waypoint-walk-port-jeuno-berth-reference-20261205.json` and `-kuluu-`. The character turns toward the camera over a step, so the walk right after a turn drifts from the camera heading; with a camera reading the tool does not count that step as a steer failure.
 
 ### Slash lines: /item, /ja, /equip
 

@@ -149,7 +149,10 @@ class HeadingTracker:
             return None
         seen = math.atan2(dy, dx)
         verdict = None
-        if self.pending_from is not None and abs(self.pending_turn) > 0.3:
+        after_turn = self.pending_from is not None
+        # The character turns toward the camera over a step, so the first walk after a turn
+        # drifts from the camera heading. With a camera reading the turn check ran at the turn.
+        if cam is None and after_turn and abs(self.pending_turn) > 0.3:
             plus = abs(wrap(seen - (self.pending_from + self.pending_turn)))
             minus = abs(wrap(seen - (self.pending_from - self.pending_turn)))
             moved = abs(wrap(seen - self.pending_from))
@@ -166,6 +169,9 @@ class HeadingTracker:
                                 "turn": round(self.pending_turn, 3)})
         self.pending_from, self.pending_turn = None, 0.0
         if cam is not None:
+            if after_turn:
+                self.estimate = wrap(cam + self.offset)
+                return verdict
             measured = wrap(seen - cam)
             if not self.offset_known:
                 self.offset, self.offset_known = measured, True

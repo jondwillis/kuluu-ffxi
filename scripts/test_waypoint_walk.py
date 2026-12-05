@@ -182,6 +182,16 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(t.after_walk(ww.Pose(0, 0), ww.Pose(1, 0), None, 0.4), "ineffective")
         self.assertEqual(t.ineffective, 1)
 
+    def test_camera_reading_skips_the_lagging_step_after_a_turn(self):
+        # Live 2026-12-05: the character turns toward the camera over a step, so a walk after
+        # a turn drifts from the camera heading. It is not a steer failure and teaches no offset.
+        t = ww.HeadingTracker(estimate=2.0)
+        t.after_turn(-0.78, True)
+        verdict = t.after_walk(ww.Pose(0, 0), ww.Pose(math.cos(2.9), math.sin(2.9)), 2.1, 0.4)
+        self.assertIsNone(verdict)
+        self.assertFalse(t.offset_known)
+        self.assertAlmostEqual(t.estimate, 2.1)
+
     def test_absolute_offset_is_learned_from_a_clean_step(self):
         t = ww.HeadingTracker()
         t.observe_pose(ww.Pose(0, 0, cam=0.0))
