@@ -541,12 +541,11 @@
   {
    "family": "content",
    "scenario": "Free-trial system messages 257-259 (tells and level cap) text and colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.47",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case system-message-probes",
+   "evidence": "docs/retrial-paired-observations-survey-131d-w54-20261205.json ; docs/systemmes-colour-observation-20261205.json",
    "identity": "november",
-   "reason": "Text and line breaks identical; reference red, Kuluu pink.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial survey-131d-w54: Kuluu modes 123 pink equals the reference observation (mode and glyph colour within tolerance). The earlier red/white note was not reproduced."
   },
   {
    "family": "content",
