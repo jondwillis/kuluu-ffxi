@@ -595,6 +595,42 @@
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json; reference pin 4cb22de baseline game 30261102_0; Kuluu bbe0c3cb exe sha 1240a944, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-r10 2026-12-04",
    "identity": "november",
    "reason": "Answering No prints 'Very well. Here is your ticket back then, sir. Next!' in both; ticket stays and gil is unchanged. Losing-ticket control was scored earlier (survey-vw15-w36)."
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p30-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 0 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Mog Garden coastal fishing net (synS 1): answering No to 'Raise the net?' ends with no Obtained line and no item",
+   "reason": "Both end the event after No with no award; the character gains no item 4306. (survey-67d9-p30 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p30-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 0 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Mog Garden coastal fishing net (synS 1): Yes gives one Obtained: Giant donko. and a +1 item 4306 delta",
+   "reason": "Both fade the net scene, print 'Obtained: Giant donko.' and the inventory shows one more item 4306. (survey-67d9-p30 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p30-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 0 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Mog Garden coastal fishing net revisit: a second Talk and Yes gives a second Obtained line and the net stays",
+   "reason": "Both give a second 'Obtained: Giant donko.' and a second item row; the net actor stays. The overlay keeps no daily state, so the retail once-a-day rule is not producible. (survey-67d9-p30 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p30-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 0 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (synU 3): Wait. at the Dispose query ends the event with no Obtained line and the actor stays",
+   "reason": "Both end after Wait with no Obtained line and no item; the flotsam actor stays listed and targetable. (survey-67d9-p30 2026-12-05)"
   }
  ]
 }
