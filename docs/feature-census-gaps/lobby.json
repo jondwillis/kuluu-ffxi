@@ -238,7 +238,9 @@
     "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
     "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
     "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.32.19",
+   "blocker_note": "survey-131d 2026-12-05 decision: dormant hn* handle screens and help lines 27-30 have no opener on this pin (recomp, w65 two launches); excluded from the baseline as unreachable. Only the reachable hnbackwi backdrop remains, needs-fix on f6s0.32.19."
   },
   {
    "family": "lobby",
