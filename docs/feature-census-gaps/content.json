@@ -770,7 +770,7 @@
    "owner_bead": "kuluu-next-f6s0.27.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 survey-131d-w75 (docs/geas-fete-outcome-survey-131d-w75-20261205.json): timer win (gfOutcome 1, gfAfter 15) payout lines and totals paired and matched; Kuluu prints the monster line twice (undecided row). Loss Kuluu half not staged (dragons at the ??? petrify and kill both characters). Unpaired: monster removal frame on loss, real combat kill, retail amounts. | partial 2026-12-05 survey-67d9-p51 (9mxi encounter outcome, docs/geas-fete-outcome-survey-67d9-p51-20261205.json): win silt and bead lines and loss time-up and fade lines paired and matched (synthetic provider, setHP(0) kill); A monster appears! channel still differs (f6s0.27.18.4). Unpaired: monster removal frame on loss, real combat kill. | Earlier: partial 2026-12-05 survey-131d-w43 (same file): tooth, time limit, silt and bead receipt lines captured in the reference without combat spam and equal to Kuluu; monster line mode differs (f6s0.27.18.4). Residual: encounter outcome. | Earlier: partial 2026-12-04 survey-a0a0-w35 (9mxi leg J): Currencies 2 Escha Silt total 1000 paired and matched (reference route: numpad-, Status, Currencies 2). Earlier: partial 2026-12-04 survey-a0a0-w24 (9mxi leg I): Currencies 2 totals not run (no reference Status > Currencies key route found). Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
+   "state": "partial 2026-12-05 survey-131d-n66: scored rows are listed. Unpaired branches: monster removal frame on loss and a real combat kill (both blocked by the Eschan Shadow Dragons at the ??? that kill both characters; fixture Bead kuluu-next-f6s0.27.84), and retail amounts (probes only; needs a retail capture). | partial 2026-12-05 survey-131d-w75 (docs/geas-fete-outcome-survey-131d-w75-20261205.json): timer win (gfOutcome 1, gfAfter 15) payout lines and totals paired and matched; Kuluu prints the monster line twice (undecided row). Loss Kuluu half not staged (dragons at the ??? petrify and kill both characters). Unpaired: monster removal frame on loss, real combat kill, retail amounts. | partial 2026-12-05 survey-67d9-p51 (9mxi encounter outcome, docs/geas-fete-outcome-survey-67d9-p51-20261205.json): win silt and bead lines and loss time-up and fade lines paired and matched (synthetic provider, setHP(0) kill); A monster appears! channel still differs (f6s0.27.18.4). Unpaired: monster removal frame on loss, real combat kill. | Earlier: partial 2026-12-05 survey-131d-w43 (same file): tooth, time limit, silt and bead receipt lines captured in the reference without combat spam and equal to Kuluu; monster line mode differs (f6s0.27.18.4). Residual: encounter outcome. | Earlier: partial 2026-12-04 survey-a0a0-w35 (9mxi leg J): Currencies 2 Escha Silt total 1000 paired and matched (reference route: numpad-, Status, Currencies 2). Earlier: partial 2026-12-04 survey-a0a0-w24 (9mxi leg I): Currencies 2 totals not run (no reference Status > Currencies key route found). Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): gfRefuse 2 refusal reopen, gfMask 5 sparse menu, Register rdS 1 query rows and the death-prompt cursor matched; 'A monster appears!' speaker prefix and channel differ (needs-fix kuluu-next-f6s0.27.18.4). Residuals: Status > Currencies 2 totals in the reference, tooth, time limit, silt and bead receipt lines in the reference log (ring dropped them), Affi 7483 refusal re-run. Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56, docs/lock-bundle-mixed2-paired-observations-20261203-w56.json): Grimslight grant line and Yes lines matched; Proffer list differs (needs-fix kuluu-next-yxn4.82, re-trial on current build). Earlier: partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
@@ -795,7 +795,8 @@
     "content: Geas Fete: encounter loss at time up prints time up then monster fades lines, no payout (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "Admission, receipts and totals are paired; the encounter outcome (mob kill, win or loss lines) has no provider."
+   "blocker_note": "Dragons standing at the ??? fixture kill both characters and !despawn does not clear them, so the loss removal frame and a real kill cannot run.",
+   "needs": "kuluu-next-f6s0.27.84"
   },
   {
    "family": "content",
@@ -841,7 +842,7 @@
    "owner_bead": "kuluu-next-f6s0.27.16",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 survey-67d9-p53 (docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json): the Dremi teleport now completes on both clients with the fixed reply (p0 bit 31, p7 0). Fade out and in, landing (0,-43.6,-238) with server log finish option=12, no extra chat line and 0x05C coordinates match (new rows). The predicted height/z swap (kuluu-next-dwfc.3.15) did not occur. Heading byte 191 vs 192 differs (undecided), and one 9700-route menu race differs (undecided). Unpaired: reference fade-out frames, message id 7709, 0x05C reference bytes on run 2 (reference exited). partial 2026-12-05 survey-131d-w77 (docs/domain-invasion-syndomain-survey-131d-w77-20261205.json): after fixture fix 9aacfd2a an unattended !syndomain run fires every step through clean on both clients. Unity begun, warmth, participation, critical mass, evaluation, Acquired/Held, Unity end and Elvorseal wears-off lines match (new row); Currencies 2 Domain Points 10 matches (new row). Phase strip and Phase Gauge row, and the strip kept after clean, still differ (existing rows, kuluu-next-ucg3.20); fence unchanged (kuluu-next-ucg3.20.1). Residual: teleport fade and landing, Elvorseal ribbon icon identity, blessings list, DI explanations, Affi and Shiftrix variants, Zurim vendor, real battle phases, gauges and awards. Earlier: partial 2026-12-05 survey-131d-w74 (docs/domain-invasion-syndomain-survey-131d-w74-20261205.json): !syndomain steps paired singly on a local lock server. Fixture defect: 'run' stops after admit (setPos with zone reloads the zone and drops the timer). Text lines consistent with the matched row; phase strip and Phase Gauge row and the strip kept after clean differ in Kuluu (existing rows on kuluu-next-ucg3.20); fence unchanged (kuluu-next-ucg3.20.1). Kuluu unity, warmth and unity-end lines missed (chat fades); Currencies 2 not reopened. Earlier: partial 2026-12-05 survey-67d9-p48 (docs/domain-invasion-dremi-survey-67d9-p48-20261205.json): Dremi overlay with active DI paired and matched: Receive/Return elvorseal row label and teleport row, grant lines with ready prompt, default Not quite yet and its line, return lines, and an accepted teleport that ends without fade or move in both clients under a staged reply (p0 bit 31, p7 1). Residual: teleport fade, landing and option 12 position report (the reply that makes the client move is unidentified), Elvorseal ribbon icon, blessings list, DI explanations, Affi and Shiftrix variants, Zurim vendor, battle phases, gauges and awards. Earlier: partial 2026-12-05 survey-131d-w66 (docs/domain-invasion-survey-131d-w66-20261205.json): real LSB !naga paired on a local lock server: Elvorseal status icon, Naga Raja spawn and wears-off lines matched (new row); fence pillar differs (existing row). Admission NPC, Unity notice timing, phases and awards have no LSB provider and stay unpaired. Earlier: partial 2026-12-05 survey-67d9-p36 (docs/escha-provider-paired-observations-survey-67d9-p36-20261205.json): Status > Currencies 2 Domain Points 200, Earned Today 0 and help line paired and matched; Norg Zurim talk with 200 points ends in the same busy line in both clients (real Zurim.lua sends 9512), so the vendor, tier menu and item list stay unreached and the opening gate is unidentified (not points, not level 99). Residual: Zurim vendor (the 9512 gate must be identified in the client event script; Kuluu also skips 0xD4 sub-case 3 rows, kuluu-next-yxn4.66), battle phases, gauges and awards (not producible). Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56): text lines matched in order in both clients (row 'Domain Invasion: participation, elvorseal, evaluation, points, critical mass and Unity notice text lines (synthetic provider)'). The fence posts differ (existing row 'Objective area fence', needs-fix kuluu-next-ucg3.20.1). Phase help rows and gauges are scored under the 0x075 rows. Earlier: partial: static research docs/domain-invasion-research-20261202.md; paired trial kuluu-next-f6s0.27.16.2 on lock bundle jo28",
+   "state": "split 2026-12-05 survey-131d-n66: teleport fade and landing are already scored (rows listed). Reachable branches became residual gaps (ribbon icon after clean, blessings and explanations, Affi and Shiftrix variants, Zurim vendor). Remaining in this gap: real battle phases, gauges and awards from a real kill (needs kuluu-next-f6s0.27.85). | partial 2026-12-05 survey-67d9-p53 (docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json): the Dremi teleport now completes on both clients with the fixed reply (p0 bit 31, p7 0). Fade out and in, landing (0,-43.6,-238) with server log finish option=12, no extra chat line and 0x05C coordinates match (new rows). The predicted height/z swap (kuluu-next-dwfc.3.15) did not occur. Heading byte 191 vs 192 differs (undecided), and one 9700-route menu race differs (undecided). Unpaired: reference fade-out frames, message id 7709, 0x05C reference bytes on run 2 (reference exited). partial 2026-12-05 survey-131d-w77 (docs/domain-invasion-syndomain-survey-131d-w77-20261205.json): after fixture fix 9aacfd2a an unattended !syndomain run fires every step through clean on both clients. Unity begun, warmth, participation, critical mass, evaluation, Acquired/Held, Unity end and Elvorseal wears-off lines match (new row); Currencies 2 Domain Points 10 matches (new row). Phase strip and Phase Gauge row, and the strip kept after clean, still differ (existing rows, kuluu-next-ucg3.20); fence unchanged (kuluu-next-ucg3.20.1). Residual: teleport fade and landing, Elvorseal ribbon icon identity, blessings list, DI explanations, Affi and Shiftrix variants, Zurim vendor, real battle phases, gauges and awards. Earlier: partial 2026-12-05 survey-131d-w74 (docs/domain-invasion-syndomain-survey-131d-w74-20261205.json): !syndomain steps paired singly on a local lock server. Fixture defect: 'run' stops after admit (setPos with zone reloads the zone and drops the timer). Text lines consistent with the matched row; phase strip and Phase Gauge row and the strip kept after clean differ in Kuluu (existing rows on kuluu-next-ucg3.20); fence unchanged (kuluu-next-ucg3.20.1). Kuluu unity, warmth and unity-end lines missed (chat fades); Currencies 2 not reopened. Earlier: partial 2026-12-05 survey-67d9-p48 (docs/domain-invasion-dremi-survey-67d9-p48-20261205.json): Dremi overlay with active DI paired and matched: Receive/Return elvorseal row label and teleport row, grant lines with ready prompt, default Not quite yet and its line, return lines, and an accepted teleport that ends without fade or move in both clients under a staged reply (p0 bit 31, p7 1). Residual: teleport fade, landing and option 12 position report (the reply that makes the client move is unidentified), Elvorseal ribbon icon, blessings list, DI explanations, Affi and Shiftrix variants, Zurim vendor, battle phases, gauges and awards. Earlier: partial 2026-12-05 survey-131d-w66 (docs/domain-invasion-survey-131d-w66-20261205.json): real LSB !naga paired on a local lock server: Elvorseal status icon, Naga Raja spawn and wears-off lines matched (new row); fence pillar differs (existing row). Admission NPC, Unity notice timing, phases and awards have no LSB provider and stay unpaired. Earlier: partial 2026-12-05 survey-67d9-p36 (docs/escha-provider-paired-observations-survey-67d9-p36-20261205.json): Status > Currencies 2 Domain Points 200, Earned Today 0 and help line paired and matched; Norg Zurim talk with 200 points ends in the same busy line in both clients (real Zurim.lua sends 9512), so the vendor, tier menu and item list stay unreached and the opening gate is unidentified (not points, not level 99). Residual: Zurim vendor (the 9512 gate must be identified in the client event script; Kuluu also skips 0xD4 sub-case 3 rows, kuluu-next-yxn4.66), battle phases, gauges and awards (not producible). Earlier: partial 2026-12-04 survey-a0a0-w2 (scoring w56): text lines matched in order in both clients (row 'Domain Invasion: participation, elvorseal, evaluation, points, critical mass and Unity notice text lines (synthetic provider)'). The fence posts differ (existing row 'Objective area fence', needs-fix kuluu-next-ucg3.20.1). Phase help rows and gauges are scored under the 0x075 rows. Earlier: partial: static research docs/domain-invasion-research-20261202.md; paired trial kuluu-next-f6s0.27.16.2 on lock bundle jo28",
    "evidence": "Square Enix December 2019 update documents admission, the encounter sequence and redemption. The exact gauge and rendered contracts still need pinned observation.; Square Enix December 2019 update evidence establishes the feature lead, but no paired pinned-client row exists; the trial NPC registry lacks the required agents and the redemption fixture is not staged.",
    "triage": {
     "fixture_group": "escha-provider",
@@ -870,7 +871,9 @@
     "content: Domain Invasion: teleport prints no extra chat line after the ready answer (synthetic provider)",
     "content: Domain Invasion: Dremi main menu on the first-meet 9700 route with a seal held (synthetic provider)"
    ],
-   "bundle": "kuluu-next-jo28"
+   "bundle": "kuluu-next-jo28",
+   "needs": "kuluu-next-f6s0.27.85",
+   "blocker_note": "Real battle phases, gauges and awards have no provider; !syndomain fires steps by timer without a fight."
   },
   {
    "family": "content",
@@ -2056,6 +2059,79 @@
    "state": "retail-only",
    "residual_of": "content: Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles",
    "reason": "The server keeps the three-battle counter and picks the enhanced amplifier item id; LSB has no Gaol or reinforcement-point logic, and a synthetic packet would guess the item id and the counter trigger. Needs a retail capture of the 0x02A message and the Moogle Amplifier item change after three consecutive reinforcement-point battles (research docs/retail-only-candidates-research-zz79-20261202.md)."
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Elvorseal ribbon icon (status 603) after clean",
+   "basis": "Square Enix December 2019 update; w77 did not recheck the ribbon after clean.",
+   "reachability": "Reachable: !syndomain run on the jo28 lock server.",
+   "owner_bead": "kuluu-next-f6s0.27.86",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with the existing !syndomain fixture.",
+   "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-jo28"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Dremi area blessings list and DI explanations menu",
+   "basis": "Square Enix December 2019 update; research doc rows 'area blessings list shows only active blessings' and 'DI explanations menu rows and lines'.",
+   "reachability": "Reachable: Dremi overlay dremi-talk-9700-9704 with vsBless and vsScen 3.",
+   "owner_bead": "kuluu-next-f6s0.27.87",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with the existing Dremi overlay (vsBless).",
+   "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-jo28"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Affi and Shiftrix id variants of the Dremi menu",
+   "basis": "Square Enix December 2019 update; Affi and Shiftrix run the same script with Zi'Tah and Reisenjima ids.",
+   "reachability": "Reachable: overlays geas-fete-qm-affi-register-9200-9708 and vorseal-shiftrix-9700-9704; DI probes may need adding.",
+   "owner_bead": "kuluu-next-f6s0.27.88",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; reachable with existing overlays.",
+   "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [],
+   "bundle": "kuluu-next-jo28"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim Domain Points vendor, tier menu and item list",
+   "basis": "Pinned Norg ROM2/13/49.DAT event 9512 (Zurim 0x010fc090).",
+   "reachability": "Norg Zurim talk ends in a busy line (9512 gate unidentified); item rows need event VM 0xD4 sub-case 3.",
+   "owner_bead": "kuluu-next-f6s0.27.16.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; p36 reached only the busy line; the vendor, tiers and item list are unreached.",
+   "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [],
+   "needs": "kuluu-next-yxn4.66",
+   "blocker_note": "The item-list window rows need the 0xD4 sub-case 3 descriptors and the 9512 gate is unidentified."
   }
  ]
 }
