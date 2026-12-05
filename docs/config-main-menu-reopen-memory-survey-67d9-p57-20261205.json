@@ -1,0 +1,39 @@
+{
+  "actor": "survey-67d9-p57",
+  "date": "2026-12-05",
+  "bead": "kuluu-next-vxne",
+  "identities": {
+    "host": "JonathaMini8044.lan (macOS 24.3, Metal)",
+    "kuluu": "target/debug/kuluu built 2026-12-05 08:25, run-client.py --fps-cap 15, xi-trial, Surveyfivn (charid 18, account sv5nat1114)",
+    "reference": "reference/xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, run-reference.py --reference-root reference/xi-on-anything, xi-trial, Surveyfivr (charid 17, account sv5ref1114), control port 54357"
+  },
+  "scenarios": [
+    {
+      "id": "page2-close-reopen",
+      "steps": "Bastok Mines. Menu open on page 1 row 2 (Magic). Right (page 2, row 2 Key Items). Down Down (row 4). Escape out. minus.",
+      "reference": "Reopens on page 1 (title menuwind) at row position 4: Synthesis highlighted (frame B3_ref.png). Earlier run: page 2 row 2 -> page 1 row 2.",
+      "kuluu": "Reopens on page 2 ('Commands 2/2') with Bazaar (row 4) highlighted (B3_kuluu.png).",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "bead": "kuluu-next-vxne.52"
+    },
+    {
+      "id": "page2-close-zone-reopen",
+      "steps": "From the state above, chat '!zone 109' on both characters (Pashhow Marshlands), minus.",
+      "reference": "Page 1 row position 4, Synthesis highlighted: row position survives the zone change, page resets to 1 (Z1_ref.png).",
+      "kuluu": "Page 2, Bazaar highlighted (Z1_kuluu.png).",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "bead": "kuluu-next-vxne.52"
+    },
+    {
+      "id": "page1-close-reopen",
+      "steps": "Both on page 1 row 4. Down x3 (row 7 in Kuluu state, Trade). Escape. minus.",
+      "reference": "Page 1, Trade highlighted.",
+      "kuluu": "Page 1, Trade highlighted.",
+      "status": "matched"
+    }
+  ],
+  "fixture": "Characters returned to zone 234 with '!zone 234'; no database edit. Both clients shut down with /shutdown and their listeners confirmed closed; leases released.",
+  "frames_local": "build/survey-67d9-p57/ (not committed)"
+}

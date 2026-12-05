@@ -44,6 +44,8 @@
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
+//!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
+//!     Character Models Displayed and Clipping Plane settings
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
@@ -59,6 +61,7 @@ mod distortion_draws;
 mod effect_draws;
 mod input_injection;
 mod menu_stack;
+mod model_draws;
 mod particle_census;
 mod recasts;
 mod resize;
@@ -245,7 +248,8 @@ pub enum KeyMsg {
     /// Internal reply capability for the spell and ability recast timers.
     ReadRecasts(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for the last screen-space haze draw.
-    /// The haze draw log, the flat effect element list, or the sun's projected screen position.
+    /// The haze draw log, the flat effect element list, the sun's projected screen position, or
+    /// the actors the main view submits meshes for.
     ReadDistortionDraws(
         effect_draws::Read,
         tokio::sync::oneshot::Sender<serde_json::Value>,
@@ -303,6 +307,7 @@ impl KeyMsg {
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
+                "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -547,6 +552,7 @@ pub enum StateQuery {
     DistortionDraws,
     EffectDraws,
     SunScreen,
+    ModelDraws,
     MenuStack,
     Recasts,
 }
@@ -562,6 +568,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::DistortionDraws => distortion_draws::response(None),
         StateQuery::EffectDraws => effect_draws::response(None, None),
         StateQuery::SunScreen => sun_screen::response(None, None),
+        StateQuery::ModelDraws => model_draws::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::WorldInput => {
@@ -616,6 +623,9 @@ async fn queued_state_query_response(
             }
             StateQuery::SunScreen => {
                 KeyMsg::ReadDistortionDraws(effect_draws::Read::SunScreen, reply)
+            }
+            StateQuery::ModelDraws => {
+                KeyMsg::ReadDistortionDraws(effect_draws::Read::ModelDraws, reply)
             }
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Recasts => KeyMsg::ReadRecasts(reply),
@@ -763,6 +773,7 @@ pub struct HostControlRequests<'w, 's> {
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
+    models: model_draws::Scene<'w, 's>,
     zone_camera: Query<
         'w,
         's,

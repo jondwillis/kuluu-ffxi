@@ -81,9 +81,10 @@ pub enum Read {
     Haze,
     Effects,
     SunScreen,
+    ModelDraws,
 }
 
-/// The reading for the live haze log, particle simulator or zone view.
+/// The reading for the live haze log, particle simulator, zone view or actor meshes.
 pub(super) fn reading(read: Read, controls: &super::HostControlRequests) -> serde_json::Value {
     match read {
         Read::Haze => super::distortion_draws::response(controls.distortion.as_deref()),
@@ -92,6 +93,7 @@ pub(super) fn reading(read: Read, controls: &super::HostControlRequests) -> serd
             controls.particles.as_deref(),
         ),
         Read::SunScreen => super::sun_screen::reading(controls),
+        Read::ModelDraws => super::model_draws::reading(&controls.models),
     }
 }
 

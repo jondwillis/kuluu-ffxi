@@ -2192,8 +2192,13 @@
    "owner_bead": "kuluu-next-vxne",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-05 from survey-67d9-p56 side observation: Kuluu reopens on last page and row after zoning; reference note (survey-e1c4-zu) only says 'reopened on Missions', ambiguous between remembered row and fresh open",
-   "basis": "docs/config-list-memory-zone-change-survey-67d9-p56-20261205.json; docs/screen-edge-config-memory-reference-observations-20261202.json"
+   "state": "scored 2026-12-05 (survey-67d9-p57): paired. The reference keeps the row position but reopens on page 1, also after a zone change; Kuluu reopens on the last page. Closing on page 1 matches. Needs-fix kuluu-next-vxne.52.",
+   "basis": "docs/config-main-menu-reopen-memory-survey-67d9-p57-20261205.json; docs/config-list-memory-zone-change-survey-67d9-p56-20261205.json",
+   "scorecard_rows": [
+    "config: Main menu closed on page 2 reopens on page 1 at the same row position",
+    "config: Main menu row position survives a zone change and reopens on page 1",
+    "config: Main menu closed on page 1 reopens on the same row"
+   ]
   }
  ]
 }

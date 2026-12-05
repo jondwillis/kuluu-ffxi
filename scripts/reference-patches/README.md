@@ -147,3 +147,21 @@ Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/pyth
 Launch with `FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --reference-root <clone> --reference-profile baseline`.
 Create `<path>.go` to capture one frame. The launcher has no marker for this patch.
 The scene-light record behind the directional scene light is described in `docs/scene-light-record-20261203.json`.
+
+## Model draws
+
+`model-draws.patch` (sha256 `b4c1483e...2a664b`, see `model-draws.json` and Bead `kuluu-next-vxne.15`) records which actor models the reference calls in each frame.
+It applies at the plain pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2` and on top of `fog-light-drawlog.patch`. It is commit `4b0789e` on branch `model-draws`.
+The source clone is in `/Volumes/Kuluu/src/xi-ref-modeldraw`. It is not built yet.
+
+- `meta/builds.json` gains five 2026-11-02 addresses: the two actor model call return sites, the per-frame model counter and limit, and the primitive count offset.
+- `host/addons/model_draws.c` sets the existing `model_draw` hook for a requested number of frames, then removes it.
+- Each call records its site, actor, model, counter, limit and stored primitive count. It also records the entity map index, server id and name it joins.
+- Each frame also records the entity map indexes that have an actor, so actors that the budget skips show as `not_called`.
+- Lua `xi.models.info()`, `capture(n)`, `state()` and `frames()` expose the record.
+
+Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
+Launch with `scripts/run-reference.py --reference-root <clone> --reference-profile baseline`. The launcher has no marker for this patch.
+Read four frames with `python3 scripts/reference_model_draws.py --port <control port> --reference-root <clone> --frames 4 --option 0x3c --option 0x3e`.
+The tool checks the code words at the hook and call sites before it arms the capture. It refuses a build without the patch.
+The Kuluu side is the key-drive query `{"query":"model_draws"}`. It lists the actors whose meshes are in the main camera's visible list.

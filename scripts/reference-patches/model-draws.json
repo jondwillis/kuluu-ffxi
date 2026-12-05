@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "origin": "survey-67d9-w28, 2026-12-05, Bead kuluu-next-vxne.15",
+  "source_evidence": "commit 4b0789e on branch model-draws in /Volumes/Kuluu/src/xi-ref-modeldraw",
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "commit": "4b0789eecb3799dd5a8123d2db2957de50616167",
+  "sha256": "b4c1483e2eb30dc035d7f9f4ac2654e2cbc06d5c2656c03886db5d3a268a664b",
+  "files": ["host/addons/core.c", "host/addons/host.h", "host/addons/lua_xi.c", "host/addons/model_draws.c", "meta/builds.json"],
+  "reuse": "Host patch plus five 2026-11-02 addresses in meta/builds.json. It sets the existing model_draw hook. No generated or original game code included; no re-translation needed.",
+  "application": [
+    "Clone the pin into an isolated directory and lease build:<clone>.",
+    "git apply this patch; git apply --check passes at the pin and on top of fog-light-drawlog.patch.",
+    "Copy build/ and generated/ from the submodule (build 2026-11-02), then run build/venv/bin/python tools/build_posix.py app --game <install>. The build rewrites generated/build.h with the new addresses.",
+    "Launch with scripts/run-reference.py --reference-root <clone> --reference-profile baseline.",
+    "Run python3 scripts/reference_model_draws.py --port <control port> --reference-root <clone> --frames 4 --option 0x3c --option 0x3e."
+  ],
+  "output": [
+    "Lua xi.models.info(), capture(n), state() and frames(); see the header of host/addons/model_draws.c.",
+    "scripts/reference_model_draws.py prints JSON: frames (classified calls and the entity roster), per_frame, entities, problems, options and identity."
+  ],
+  "limitations": [
+    "Call entry and the stored primitive count show render dispatch and geometry submitted to the device layer. They do not show visible pixels or occlusion.",
+    "A model called twice in one frame reports its last primitive count for both calls.",
+    "Actors the budget skips make no call. They show only as entity roster indexes with no call (not_called), together with actors that are not drawn for other reasons.",
+    "The hook, the present and the control port Lua are assumed to share the game thread; no lock is taken.",
+    "Built with tools/build_posix.py app at commit 4b0789e (no compile defects; build.h defines the five FFXI_MODEL_* addresses). Not launched or run live yet."
+  ]
+}
