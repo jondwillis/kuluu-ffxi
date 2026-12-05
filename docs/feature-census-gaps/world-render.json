@@ -2205,8 +2205,7 @@
    "residual_of": "world-render: Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
    "scorecard_rows": [
     "nameplate: Allegiance 8 and 9 marker glyph on the plate and the Target window header"
-   ],
-   "needs": "kuluu-next-hyg2"
+   ]
   },
   {
    "family": "world-render",

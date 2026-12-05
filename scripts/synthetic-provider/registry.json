@@ -5601,7 +5601,19 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No purchase, key item or hourly refusal state.",
+      "purchase_state": {
+        "bead": "kuluu-next-hr5j",
+        "selector": "synH (per-player local variable), stamp synBuy = os.time() of the last purchase, window 3600 Earth seconds",
+        "modes": {
+          "0": "Off. The reply is the synU preset, as before.",
+          "1": "First Purchase reply is a success (num[3] 0, num[4] 1065) and stamps synBuy. A Purchase reply inside the hour is the refusal (num[3] 1, no item).",
+          "2": "As 1. A Talk inside the hour also starts event 5300 with p0 = 0 (line 12789) instead of the offer.",
+          "3": "The first Talk stamps synBuy at once, which stages a recent purchase without buying. Then as 1."
+        },
+        "reset": "!exec player:setLocalVar('synBuy',0), and synH 0 to leave the mode. The stamp is in memory and ends at logout.",
+        "layout_source": "Reply layout from the pinned event script as read in docs/orvail-odyssey-segment-research-20261202.md Q1: the update reply num[3] 0 gives item num[4] and lines 12787-12788, num[3] 1 or 5 ends silently, p0 0 gives line 12789. The retail refusal value is unknown, so modes 1 and 2 are both probes."
+      },
+      "limits": "The purchase state is an overlay stamp (purchase_state). No gil debit, item grant or key item; add those with GM commands.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "The purchase and refusal branch selector is undecoded; the p0, p1 and p2 values in the presets are probes. The hourly limit is a retail lead only and needs per-player state this overlay does not keep.",
       "lock_bundle": "kuluu-next-9mxi",
@@ -27348,6 +27360,386 @@
       "trials": []
     },
     {
+      "id": "npc-away-0x00e-ceraule-s5",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)"
+      ],
+      "owner_bead": "kuluu-next-hyg2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, away flag, away sub-value 5)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 = 0x4000 (bit 14 away)",
+            "value": 16384
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 = 0x4050000 (bit 26 path select, byte 2 = sub-value 5)",
+            "value": 67436544
+          }
+        ]
+      },
+      "layout_source": "Pinned reference pin 4cb22de1, game 30261102_0, static reading by survey-131d-n60 (evidence only, nothing copied). Marker selector 0x10097500 returns the away glyph in this order: PC 0x90; entity id with high byte 0x01 (an NPC) takes sub-value ((word 0x124 >> 1) & 7) with 5 -> 0xAE, 6 -> 0xAF, 7 -> 0xB0, any other value no glyph, and never falls through to GM or later markers. The branch needs word 0x124 bit 22 (away) and no PlayOnline (bit 26), linkdead (bit 28) or Monstrosity (field 0x210) and an allegiance byte (0x1ff) below 2, above 0x63 or in 0x28..0x2B. The 0x00E handler (0x1009b550), General block (SendFlg bit 0x04, entered when the self-flag register is clear), writes word 0x124 from the packet: bit 22 = Flags1 bit 14 (packet offset 32, shift 14); bits 1..3 = the byte at packet offset 42 (bits 0..2) when Flags1 bit 0 is set or Flags3 (offset 40) bit 26 is set, else packet byte 42 bits 0..1 go to bits 13..14 and bits 1..3 stay clear. Offset 42 is Flags3 byte 2, so Flags3 = 0x04000000 | sub << 16. Flags3 bit 26 is chosen over Flags1 bit 0 (the monster bit, which would recolour the plate). Packet layout otherwise as npc-allegiance-0x00e-ceraule-a2 (decoder ffxi-proto/src/decode/entity.rs). Actor Ceraule 17719297 has id high byte 0x01, ActIndex 1. The Flags3 bit 26 and byte 2 side effects beyond this path are not read.",
+      "values_note": "Sub-values 5, 6 and 7 give the NPC away glyphs 0xAE, 0xAF and 0xB0 per the reading. Sub-value 0 (clear step) writes Flags1 0 and Flags3 0, which also clears the away bit. The allegiance byte (offset 41) stays 0 so the team block does not return first. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1). Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server can overwrite the injected flags on its next 0x00E for Ceraule. Reading only; the reference result is unobserved.",
+      "probe_variant": "Sub-values 5, 6, 7 and the clear value 0. If Flags3 bit 26 leaves no glyph, the other documented route sets Flags1 bit 0 (Flags1 = 0x4001) with the same byte 42; it also recolours the plate as a monster.",
+      "expected_reference": "Static prediction (evidence only): target header and name marker show 0xAE for 5, 0xAF for 6, 0xB0 for 7 and no marker for the clear step. Observe both.",
+      "cleanup": "Inject npc-away-0x00e-ceraule-s0 last, then zone out and back in.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-away-0x00e-ceraule-s6",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)"
+      ],
+      "owner_bead": "kuluu-next-hyg2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, away flag, away sub-value 6)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 = 0x4000 (bit 14 away)",
+            "value": 16384
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 = 0x4060000 (bit 26 path select, byte 2 = sub-value 6)",
+            "value": 67502080
+          }
+        ]
+      },
+      "layout_source": "Pinned reference pin 4cb22de1, game 30261102_0, static reading by survey-131d-n60 (evidence only, nothing copied). Marker selector 0x10097500 returns the away glyph in this order: PC 0x90; entity id with high byte 0x01 (an NPC) takes sub-value ((word 0x124 >> 1) & 7) with 5 -> 0xAE, 6 -> 0xAF, 7 -> 0xB0, any other value no glyph, and never falls through to GM or later markers. The branch needs word 0x124 bit 22 (away) and no PlayOnline (bit 26), linkdead (bit 28) or Monstrosity (field 0x210) and an allegiance byte (0x1ff) below 2, above 0x63 or in 0x28..0x2B. The 0x00E handler (0x1009b550), General block (SendFlg bit 0x04, entered when the self-flag register is clear), writes word 0x124 from the packet: bit 22 = Flags1 bit 14 (packet offset 32, shift 14); bits 1..3 = the byte at packet offset 42 (bits 0..2) when Flags1 bit 0 is set or Flags3 (offset 40) bit 26 is set, else packet byte 42 bits 0..1 go to bits 13..14 and bits 1..3 stay clear. Offset 42 is Flags3 byte 2, so Flags3 = 0x04000000 | sub << 16. Flags3 bit 26 is chosen over Flags1 bit 0 (the monster bit, which would recolour the plate). Packet layout otherwise as npc-allegiance-0x00e-ceraule-a2 (decoder ffxi-proto/src/decode/entity.rs). Actor Ceraule 17719297 has id high byte 0x01, ActIndex 1. The Flags3 bit 26 and byte 2 side effects beyond this path are not read.",
+      "values_note": "Sub-values 5, 6 and 7 give the NPC away glyphs 0xAE, 0xAF and 0xB0 per the reading. Sub-value 0 (clear step) writes Flags1 0 and Flags3 0, which also clears the away bit. The allegiance byte (offset 41) stays 0 so the team block does not return first. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1). Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server can overwrite the injected flags on its next 0x00E for Ceraule. Reading only; the reference result is unobserved.",
+      "probe_variant": "Sub-values 5, 6, 7 and the clear value 0. If Flags3 bit 26 leaves no glyph, the other documented route sets Flags1 bit 0 (Flags1 = 0x4001) with the same byte 42; it also recolours the plate as a monster.",
+      "expected_reference": "Static prediction (evidence only): target header and name marker show 0xAE for 5, 0xAF for 6, 0xB0 for 7 and no marker for the clear step. Observe both.",
+      "cleanup": "Inject npc-away-0x00e-ceraule-s0 last, then zone out and back in.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-away-0x00e-ceraule-s7",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)"
+      ],
+      "owner_bead": "kuluu-next-hyg2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, away flag, away sub-value 7)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 = 0x4000 (bit 14 away)",
+            "value": 16384
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 = 0x4070000 (bit 26 path select, byte 2 = sub-value 7)",
+            "value": 67567616
+          }
+        ]
+      },
+      "layout_source": "Pinned reference pin 4cb22de1, game 30261102_0, static reading by survey-131d-n60 (evidence only, nothing copied). Marker selector 0x10097500 returns the away glyph in this order: PC 0x90; entity id with high byte 0x01 (an NPC) takes sub-value ((word 0x124 >> 1) & 7) with 5 -> 0xAE, 6 -> 0xAF, 7 -> 0xB0, any other value no glyph, and never falls through to GM or later markers. The branch needs word 0x124 bit 22 (away) and no PlayOnline (bit 26), linkdead (bit 28) or Monstrosity (field 0x210) and an allegiance byte (0x1ff) below 2, above 0x63 or in 0x28..0x2B. The 0x00E handler (0x1009b550), General block (SendFlg bit 0x04, entered when the self-flag register is clear), writes word 0x124 from the packet: bit 22 = Flags1 bit 14 (packet offset 32, shift 14); bits 1..3 = the byte at packet offset 42 (bits 0..2) when Flags1 bit 0 is set or Flags3 (offset 40) bit 26 is set, else packet byte 42 bits 0..1 go to bits 13..14 and bits 1..3 stay clear. Offset 42 is Flags3 byte 2, so Flags3 = 0x04000000 | sub << 16. Flags3 bit 26 is chosen over Flags1 bit 0 (the monster bit, which would recolour the plate). Packet layout otherwise as npc-allegiance-0x00e-ceraule-a2 (decoder ffxi-proto/src/decode/entity.rs). Actor Ceraule 17719297 has id high byte 0x01, ActIndex 1. The Flags3 bit 26 and byte 2 side effects beyond this path are not read.",
+      "values_note": "Sub-values 5, 6 and 7 give the NPC away glyphs 0xAE, 0xAF and 0xB0 per the reading. Sub-value 0 (clear step) writes Flags1 0 and Flags3 0, which also clears the away bit. The allegiance byte (offset 41) stays 0 so the team block does not return first. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1). Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server can overwrite the injected flags on its next 0x00E for Ceraule. Reading only; the reference result is unobserved.",
+      "probe_variant": "Sub-values 5, 6, 7 and the clear value 0. If Flags3 bit 26 leaves no glyph, the other documented route sets Flags1 bit 0 (Flags1 = 0x4001) with the same byte 42; it also recolours the plate as a monster.",
+      "expected_reference": "Static prediction (evidence only): target header and name marker show 0xAE for 5, 0xAF for 6, 0xB0 for 7 and no marker for the clear step. Observe both.",
+      "cleanup": "Inject npc-away-0x00e-ceraule-s0 last, then zone out and back in.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
+      "id": "npc-away-0x00e-ceraule-s0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)"
+      ],
+      "owner_bead": "kuluu-next-hyg2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE (position and general block, away flag, clear (away and sub-value off))",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719297
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position | 0x04 general)",
+            "value": 5
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir",
+            "value": 115
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -86.077
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 1.999
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -34.793
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 = 0x0 (bit 14 away)",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 = 0x0 (bit 26 path select, byte 2 = sub-value 0)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned reference pin 4cb22de1, game 30261102_0, static reading by survey-131d-n60 (evidence only, nothing copied). Marker selector 0x10097500 returns the away glyph in this order: PC 0x90; entity id with high byte 0x01 (an NPC) takes sub-value ((word 0x124 >> 1) & 7) with 5 -> 0xAE, 6 -> 0xAF, 7 -> 0xB0, any other value no glyph, and never falls through to GM or later markers. The branch needs word 0x124 bit 22 (away) and no PlayOnline (bit 26), linkdead (bit 28) or Monstrosity (field 0x210) and an allegiance byte (0x1ff) below 2, above 0x63 or in 0x28..0x2B. The 0x00E handler (0x1009b550), General block (SendFlg bit 0x04, entered when the self-flag register is clear), writes word 0x124 from the packet: bit 22 = Flags1 bit 14 (packet offset 32, shift 14); bits 1..3 = the byte at packet offset 42 (bits 0..2) when Flags1 bit 0 is set or Flags3 (offset 40) bit 26 is set, else packet byte 42 bits 0..1 go to bits 13..14 and bits 1..3 stay clear. Offset 42 is Flags3 byte 2, so Flags3 = 0x04000000 | sub << 16. Flags3 bit 26 is chosen over Flags1 bit 0 (the monster bit, which would recolour the plate). Packet layout otherwise as npc-allegiance-0x00e-ceraule-a2 (decoder ffxi-proto/src/decode/entity.rs). Actor Ceraule 17719297 has id high byte 0x01, ActIndex 1. The Flags3 bit 26 and byte 2 side effects beyond this path are not read.",
+      "values_note": "Sub-values 5, 6 and 7 give the NPC away glyphs 0xAE, 0xAF and 0xB0 per the reading. Sub-value 0 (clear step) writes Flags1 0 and Flags3 0, which also clears the away bit. The allegiance byte (offset 41) stays 0 so the team block does not return first. Position, direction and hpp repeat the published actor so the update moves nothing.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -86.0,
+          1.999,
+          -31.0,
+          192
+        ],
+        "note": "Southern San d'Oria. Stand 3.8 yalms north of Ceraule (-86.077, 1.999, -34.793), facing her (heading byte 192). !zone 230 then !pos -86 2 -31 230, then a second in-zone !pos to fix the height. Target Ceraule (index 1). Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server can overwrite the injected flags on its next 0x00E for Ceraule. Reading only; the reference result is unobserved.",
+      "probe_variant": "Sub-values 5, 6, 7 and the clear value 0. If Flags3 bit 26 leaves no glyph, the other documented route sets Flags1 bit 0 (Flags1 = 0x4001) with the same byte 42; it also recolours the plate as a monster.",
+      "expected_reference": "Static prediction (evidence only): target header and name marker show 0xAE for 5, 0xAF for 6, 0xB0 for 7 and no marker for the clear step. Observe both.",
+      "cleanup": "Inject npc-away-0x00e-ceraule-s0 last, then zone out and back in.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76",
+      "trials": []
+    },
+    {
       "id": "fishing-0x037-result-58-caught",
       "kind": "packet-injection",
       "census_gaps": [
@@ -28457,6 +28849,21 @@
   ],
   "gaps": [
     {
+      "scenario": "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
+      "family": "world-render",
+      "owner_bead": "kuluu-next-bobe",
+      "fixture_group": "trial-allegiance-staging",
+      "fixture_kind": "packet-injection",
+      "route": "Lock bundle kuluu-next-ak76. Southern San d'Oria (230) beside Ceraule (index 1). Inject npc-away-0x00e-ceraule-s5, s6, s7, then s0 to clear, in each client; capture the target header and nameplate at each value.",
+      "limits": "Client response to an injected 0x00E away flag with sub-value; the reference result is unobserved.",
+      "fixture": "npc-away-0x00e-ceraule-s5",
+      "also_fixtures": [
+        "npc-away-0x00e-ceraule-s6",
+        "npc-away-0x00e-ceraule-s7",
+        "npc-away-0x00e-ceraule-s0"
+      ]
+    },
+    {
       "scenario": "Invitation timeout lines for both sides",
       "family": "party",
       "owner_bead": "kuluu-next-f6s0.27.2",
@@ -29157,7 +29564,7 @@
       "owner_bead": "kuluu-next-f6s0.28.14",
       "fixture_group": "vendor-exchange-synthetic",
       "fixture_kind": "event-overlay",
-      "route": "Overlay starting the pinned dialogue event (12782-12789); hourly refusal needs a variable.",
+      "route": "Overlay starting the pinned dialogue event (12782-12789). The hourly refusal is the overlay purchase state: synH 1 to 3 and the stamp synBuy (purchase_state on the fixture).",
       "fixture": "shabi-talk-5300"
     },
     {

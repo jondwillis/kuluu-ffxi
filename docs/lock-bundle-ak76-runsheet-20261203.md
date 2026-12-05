@@ -155,7 +155,7 @@ The `--set 41:u8=<code>` replaces the allegiance byte (Flags3 bits 8..15; verifi
 | N2.5 | `nameplate-0x00d-remote-alleg2-seek` (team beats seeking) | Plate | 0x9E primary, seeking secondary |
 | N2.6 | Restore `!setallegiance 1 <ref>` and `!setallegiance 1 <nat>` | none | none |
 
-Not run here: D5 (NPC away sub-values), waits on `kuluu-next-hyg2`.
+D5 (NPC away sub-values): READY. Fixtures `npc-away-0x00e-ceraule-s5`, `-s6`, `-s7` and the clear step `-s0` exist (`kuluu-next-hyg2`). Runsheet is in the notes of that Bead. Not run in the w54 hold.
 
 **V1 RoE and Vana'Bout (gap 845), 25 min.** Fixtures `roe-plaudits-0x110`, `roe-activelog-0x111-slots-43-62`, `roe-activelog-0x111-vanabout-removed-slot43`, `roe-activelog-0x111-empty`, `roe-plaudits-0x110-zero`, `vanabout-plaudits-0x110`. Research: [vanabout-research-20261202.md](vanabout-research-20261202.md). w103 `vanabout-detail-removal` already paired the list, detail and the hold prompt up to an early release. This block adds the parts it did not run.
 

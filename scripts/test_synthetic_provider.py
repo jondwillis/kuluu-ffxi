@@ -3368,5 +3368,71 @@ class FishingStageHelper(unittest.TestCase):
             self.assertFalse((stage / 'private' / 'fishing-mob-17186819.json').exists())
 
 
+class NpcAwayAndShabiPurchaseState(unittest.TestCase):
+    """kuluu-next-hyg2 (0x00E away sub-values) and kuluu-next-hr5j (Shabi purchase state)."""
+
+    def test_npc_away_sub_value_packets_follow_the_recorded_offsets(self):
+        registry = provider.load_registry()
+        ids = [f'npc-away-0x00e-ceraule-s{n}' for n in (5, 6, 7, 0)]
+        for sub, fixture_id in zip((5, 6, 7, 0), ids):
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual((item['lock_bundle'], item['owner_bead']), ('kuluu-next-ak76', 'kuluu-next-hyg2'))
+            self.assertIn('4cb22de1', item['layout_source'])
+            packet = provider.encode_packet(item['packet'])
+            self.assertEqual(len(packet), 72)
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x00E)
+            self.assertEqual(int.from_bytes(packet[4:8], 'little') >> 24, 1, 'NPC id high byte')
+            self.assertEqual(packet[10] & 0x04, 0x04, 'General block')
+            flags1 = int.from_bytes(packet[32:36], 'little')
+            flags3 = int.from_bytes(packet[40:44], 'little')
+            self.assertEqual(flags1 >> 14 & 1, 1 if sub else 0, 'away bit')
+            self.assertEqual(flags1 & 1, 0, 'monster bit stays clear')
+            self.assertEqual(flags3 >> 26 & 1, 1 if sub else 0, 'sub-value path select')
+            self.assertEqual(packet[42] & 7, sub)
+            self.assertEqual(packet[41], 0, 'allegiance byte stays below the team range')
+            self.assertEqual(provider.inject_command(registry, [fixture_id]), [f'!inject synthetic/{fixture_id}.bin'])
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        gap = gaps['world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)']
+        self.assertEqual([gap['fixture'], *gap['also_fixtures']], ids)
+
+    def shabi_run(self, steps):
+        lua = require_lua(self)
+        script = provider.PROVIDER / 'fixtures/shabi-talk-5300/Rewardox.lua'
+        mock = (
+            "local V={} local out={} local now=1000000 os.time=function() return now end "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "startEvent=function(_,...) out[#out+1]='E'..table.concat({...},',') end,"
+            "updateEvent=function(_,...) out[#out+1]='U'..table.concat({...},',') end} "
+            "local npc={getID=function() return 17826177 end} "
+            f"local e=dofile('{script}') {steps} print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip()
+
+    def test_shabi_purchase_state_refuses_a_second_purchase_inside_the_hour(self):
+        out = self.shabi_run(
+            "V.synH=1 e.onEventUpdate(player,5300,1,npc) now=now+3599 e.onEventUpdate(player,5300,1,npc) "
+            "now=now+2 e.onEventUpdate(player,5300,1,npc) V.synBuy=0 e.onEventUpdate(player,5300,1,npc)")
+        self.assertEqual(out, 'U0,0,0,0,1065,0,0,0|U0,0,0,1,0,0,0,0|U0,0,0,0,1065,0,0,0|U0,0,0,0,1065,0,0,0')
+
+    def test_shabi_purchase_state_modes_2_and_3_and_the_off_default(self):
+        talk = 'E5300,0,0,0,0,0,0,0,0'
+        # Mode 3 stages a purchase on the first Talk; mode 2 answers Talk inside the hour with p0 = 0.
+        self.assertEqual(self.shabi_run("V.synH=3 V.synS=2 e.onTrigger(player,npc) e.onEventUpdate(player,5300,1,npc)"),
+                         'E5300,1,0,0,0,0,0,0,0|U0,0,0,1,0,0,0,0')
+        self.assertEqual(self.shabi_run("V.synH=2 V.synS=2 V.synBuy=1000000 e.onTrigger(player,npc) now=now+3600 e.onTrigger(player,npc)"),
+                         talk + '|E5300,1,0,0,0,0,0,0,0')
+        # synH 0 keeps the synU preset path.
+        self.assertEqual(self.shabi_run("V.synU=99 V.synU3=1 e.onEventUpdate(player,5300,1,npc)"), 'U0,0,0,1,0,0,0,0')
+
+    def test_shabi_registry_documents_the_purchase_state(self):
+        item = provider.fixture(provider.load_registry(), 'shabi-talk-5300')
+        self.assertEqual(set(item['purchase_state']['modes']), {'0', '1', '2', '3'})
+        self.assertIn('synBuy', item['purchase_state']['reset'])
+        text = (provider.PROVIDER / item['overlay']['file']).read_text()
+        for needle in ("'synH'", "'synBuy'", 'HOUR = 3600', 'ITEM = 1065'):
+            self.assertIn(needle, text)
+
+
 if __name__ == '__main__':
     unittest.main()
