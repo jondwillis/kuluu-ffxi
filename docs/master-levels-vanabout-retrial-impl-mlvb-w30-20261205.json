@@ -1,0 +1,36 @@
+{
+ "actor": "impl-mlvb-w30",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.64", "kuluu-next-f6s0.21.4.4"],
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 1; fixtures master-level-locked/unlocked/highlight-0x061 and roe-activelog-0x111-slots-43-62 via !inject on both clients",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720",
+  "kuluu": "detached worktree of origin/kuluu-main 14fe0285, target/debug/kuluu sha256 5fe9d0332ff30b49ae6cdf7e79532b854e1fc79b920b4c9c1b5d9332a3f9b81f, menu-profile baseline, fps cap 15, PROTOCOL_VERSION 108",
+  "zone": 230, "level": 99, "characters": "Surveysixr (ref, charid 20), Surveysixn (kuluu, charid 21); both set by UPDATE to zone 230"
+ },
+ "frames": "artifacts/impl-mlvb-w30/ (not tracked)",
+ "master_levels": {
+  "locked": "not re-run (matched in earlier trial); row stayed dim and focusable in both at Status.",
+  "unlocked_panel": "matched: both REPLACE Level/EXP/NEXT with M.Level 10 / Exemplar Points 1,234 / Next M.Level 5,000 plus gauge (frames 03-unl-status). Label spacing 'M. Level' reads the same as the reference within font difference. Kuluu wraps 'Exemplar Points' onto two lines in its narrower panel; the reference keeps one line. Treated as typography inside tolerance.",
+  "unlocked_window": "matched: Enter on the Master Levels row opens a window with title 'Master Levels' and an empty body on both (05-window).",
+  "highlight": "different, needs-fix (minor): M.Level line draws in highlight blue and the gauge is full on both (06-highlight). The reference also dims the Exemplar Points and Next M.Level lines to grey in this state; Kuluu keeps them white.",
+  "out_of_scope_seen": "Reference draws the 'Lv99 Warrior' line in blue on the Status page in every state; Kuluu draws it white (02-status, 03-unl-status)."
+ },
+ "vanabout_list": {
+  "matched": [
+   "8 full rows at open, gauge of row 8 drawn (20-list0)",
+   "cursor reaches row 8 before scrolling; first scroll on the 9th (21-d7, 22-d8)",
+   "end of list shows 8 rows ending at Lizard Skins (23-d13)",
+   "Down on last row wraps cursor and list to the first row (24-wrap)",
+   "pink partial fills on every row including cursor and in-log rows",
+   "track colour: blue-grey on 6/1000 and 1/80, about the same height (ref about 8 px, Kuluu about 7 px at 1280x720)",
+   "row text colours: cursor pink, completable pale yellow, in-log cyan"
+  ],
+  "different": [
+   "needs-fix: Up on the first row wraps to the last row in the reference (25-up, 26-up2, 27-up3: Lizard Skins, then The Darksmith). Kuluu clamps on the first row.",
+   "presentation within tolerance: the reference prints the count text over the gauge with round end caps and italic glyphs; Kuluu prints it right of a flat bar. Orb, cursor arrow, header arrow and scrollbar art differ as in earlier trials. Reference 6/1000 shows a faint pink sliver; Kuluu draws none there (1/80 has one)."
+  ]
+ },
+ "golden": "none recorded: reference menu state reads 'statcom2' while Kuluu key-drive menu is null, so no shared state path exists",
+ "cleanup": "Kuluu PID 53697 exited after /shutdown; reference PID 47584 exited via reference_stop.py (clean). Slot 1 server, port leases and host reservation released at hand-back."
+}

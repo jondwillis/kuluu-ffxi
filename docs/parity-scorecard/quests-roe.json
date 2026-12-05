@@ -230,10 +230,10 @@
    "scenario": "Quests > Vana'Bout objective list with progress bars",
    "status": "different",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/vanabout-list-retrial-impl-vb-w26-20261205.json",
+   "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w30-20261205.json; artifacts/impl-mlvb-w30/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 14fe0285 sha256 5fe9d0332ff30b49ae6cdf7e79532b854e1fc79b920b4c9c1b5d9332a3f9b81f",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial on main 787b1fb6 (fix 2c54c22d): names, order, counts, bar fill, class text colours, orb size classes, cursor arrow, header arrows, scrollbar and one-row scroll now match. Remaining: reference shows 8 full rows in a 25 px pitch panel and the cursor reaches row 8 before scrolling, Kuluu shows 7 full plus a clipped eighth at 32 px pitch; reference wraps from last row to first on Down, Kuluu stops; partial gauge fills are pink in the reference and white on Kuluu cursor and in-log rows; remaining art differences (orbs, arrows, scrollbar, gauge caps) are presentation."
+   "reason": "Re-trial on 14fe0285: 8 full rows, scroll on the 9th row, Down wrap to first, pink partial fills, track colour and height, class colours now match. Remaining: Up on the first row wraps to the last row in the reference; Kuluu clamps. Art (count text over gauge, orbs, arrows, scrollbar) is presentation within tolerance."
   },
   {
    "family": "quests-roe",
