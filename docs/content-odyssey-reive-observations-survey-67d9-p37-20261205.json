@@ -1,0 +1,52 @@
+{
+ "actor": "survey-67d9-p37",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "JonathaMini8044.lan (8 CPUs; load 24 to 36 during the run from other sessions, 0 other clients of mine; available memory 3.8 to 4.6 GiB)",
+ "server": "local slot 0 (ephemeral lock-server copy, image 3177d4f6, baseline database); released with 'database restored' by removal of the stack",
+ "identities": "reference pin 4cb22de baseline profile, game 30261102_0; Kuluu target/debug/kuluu at repo HEAD 3dab2887 (binary dated 2026-12-05 06:57), menu-profile baseline; reference Surveythrr (char 13), Kuluu Surveythrn (char 14), both placed at fixture rabao-segment-exchange-2001 (Rabao 247, 3 8 117.5)",
+ "frames": "artifacts/survey-67d9-p37/ (local only; /artifacts/ is gitignored). Pair images <name>_ref.png and <name>_kuluu.png, 1280x720.",
+ "gaps": [
+  "Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray",
+  "Reive momentum gauge and Wildskeeper Reives"
+ ],
+ "members": [
+  {
+   "id": "Moogle Amplifier item 6608: description, Use and Drop, Use result",
+   "inputs": "!additem 6608 1 on both (Kuluu char already held one from an earlier fixture; both reset to one stack with !delitem 6608 then !additem 6608 1). Menu > Items, cursor on the amplifier, Enter, Enter on Use.",
+   "reference": "Help box 'Moogle amplifier / A mysterious mechanical device that enhances the potency of moglophones. Increases certain rewards earned within Odyssey.' with the Ex flag. Enter opens an Item popup with Use and Drop. Use shows 'Select target to use item on.' with the target on the character, then Enter prints yellow 'Unable to use item.' and returns to the list. The server has no use handler for item 6608, so the refusal is the LSB reply, not a client rule.",
+   "kuluu": "Same help box text and Ex flag. Enter opens the Use and Drop popup. Use returned to the list; the yellow line 'Unable to use item.' showed in the log 0.4 s later. The 'Select target to use item on.' step was not captured in Kuluu (frames at 0.4 s and 1 s after Use show the list or the result), so that step is unpaired here; the Items > Use target-step row is already matched (kuluu-next-zdd.53).",
+   "verdict": "matched for help text, Use and Drop popup and the refusal line. Target step for this item unpaired.",
+   "frames": ["n3_kuluu", "m5_ref", "u1_ref", "u2_ref", "u3_ref", "n4_kuluu", "z1_kuluu", "z2_kuluu"]
+  },
+  {
+   "id": "Moogle Amplifier status effect 629",
+   "inputs": "!addeffect 629 1 3600 on each client, 3 s apart.",
+   "reference": "Log line 'Surveythrr gains the effect of Moogle Amplifier.' and a status icon with the countdown '59m' beside the two HP-restore icons at the top left.",
+   "kuluu": "Same log line and the same icon with '59m'.",
+   "verdict": "matched. The icon art is the same; digit spacing differs in the reference bitmap font, which is inside the tolerance.",
+   "frames": ["s1_ref", "s1_kuluu", "s1_ref_icon", "s1_kuluu_icon"]
+  },
+  {
+   "id": "Reive Momentum row candidate 0x075 (re-trial at HEAD 3dab2887)",
+   "inputs": "!zone 261 on both, then !inject synthetic/reive-momentum-row-candidate-0x075.bin; cleanup with !inject synthetic/objective-clear-empty.bin.",
+   "reference": "Pink 'Reive Momentum' progress row at the top left, above the status icons.",
+   "kuluu": "No row drawn. The status icons and the log are present.",
+   "verdict": "different, unchanged from survey-f8a8-w46. Same needs-fix owner kuluu-next-f6s0.27.62. The static triage still stands: the client has no Reive-specific gauge; this row is the generic 0x075 objective row.",
+   "frames": ["g1_ref", "g1_kuluu"]
+  }
+ ],
+ "not_run": [
+  "Gaol line 7259: already paired by survey-jo28-w35 (different, kuluu-next-jo28.2). Not repeated.",
+  "Quantity picker after the Mog Segment exchange row and a real purchase: the overlay has no purchase reply and Kuluu stalls at opcode 0x71 (kuluu-next-yxn4.7).",
+  "Three-battle bonus counter, enhanced amplifier item id and real foray reinforcement points: retail-only, no data source.",
+  "Wildskeeper text lines: already matched by survey-f8a8-w46."
+ ],
+ "harness_notes": [
+  "pair_drive state --path chat reads nothing on Kuluu (chat_log is not served; kuluu-next-j48h). Kuluu text was read from frames. The Kuluu log window shows only for a few seconds after a line.",
+  "Kuluu Items cursor jumps to the top on every menu-goto; paced single Down presses (0.25 s apart) move it, a burst of Down keys in one call did not.",
+  "Reference Items cursor is remembered between openings; a blind Up from Commands lands on a different row each time. Read the frame before pressing Enter."
+ ],
+ "shutdown": "Reference /shutdown through chat_send (PID 25954 exited); Kuluu typed /shutdown did not exit, so own PID 25896 got SIGTERM and exited. Both gone before the leases were released.",
+ "released": "local slot 0, reference-port:54370, key-drive-port:54371, pair accounts svref1111 and svnat1111, staged credential copies deleted."
+}

@@ -1470,10 +1470,10 @@
    "family": "content",
    "scenario": "Reive Momentum gauge after a 0x075 progress row",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.62",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server); re-trial docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887)",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a Reive Momentum gauge after the 0x075 row; Kuluu draws nothing. Kuluu lacks the widget (f6s0.27.62).",
+   "reason": "Reference draws a pink Reive Momentum progress row after the 0x075 row (generic objective row; the client has no Reive-specific gauge); Kuluu draws nothing. Kuluu lacks the 0x075 row renderer: owner kuluu-next-ucg3.20. Re-trial survey-67d9-p37 2026-12-05 at 3dab2887 unchanged.",
    "identity": "november"
   },
   {
@@ -2356,6 +2356,22 @@
    "identity": "november",
    "reason": "Reference logs 'The power of your vorseal wanes...' then 'Surveythrr's Vorseal effect wears off.' in the main log. Kuluu logs only the wanes row, although a 0x029 sub-packet arrived. Likely channel routing (hypothesis, unverified).",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Moogle Amplifier (item 6608): help text, Use and Drop popup and Use refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.10",
+   "evidence": "docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Moogle Amplifier status effect 629: gain line and status icon with countdown",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.10",
+   "evidence": "docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887)",
+   "identity": "november"
   }
  ]
 }
