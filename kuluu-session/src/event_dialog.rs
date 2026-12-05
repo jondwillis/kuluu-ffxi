@@ -2277,13 +2277,15 @@ fn frame_to_dialog(
         map_rows,
         query_serial,
     } = frame;
+    let naming_marker = format!("{{{}:", ffxi_dat::dmsg::MARKER_NAMING_WORD);
+    let in_naming_list = choices.iter().any(|c| c.contains(&naming_marker));
     let substitute = |text: String| {
         let text = substitute_nums(
             substitute_names(text, player, active.npc_name.as_deref()),
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
-        let text = clear_event_chocobo_names(text);
+        let text = clear_event_chocobo_names(text, in_naming_list);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
@@ -2397,13 +2399,10 @@ pub fn substitute_text_params(text: String, name: Option<&str>) -> String {
 /// one observed exception: the reference printed "???" in its slot for a
 /// chocobo with no name (docs/chocobo-naming-escape-logout-observations-20261205-w17.json).
 /// What the slot shows after a first word is chosen was not observed.
-fn clear_event_chocobo_names(text: String) -> String {
-    let naming_list = format!("{{{}:", ffxi_dat::dmsg::MARKER_NAMING_WORD);
-    let fill = if text.contains(&naming_list) {
-        "???"
-    } else {
-        ""
-    };
+/// The header text holds no word marker; `in_naming_list` is set when the
+/// frame's choices are the word rows.
+fn clear_event_chocobo_names(text: String, in_naming_list: bool) -> String {
+    let fill = if in_naming_list { "???" } else { "" };
     substitute_param_marker(text, MARKER_CHOCOBO_NAME, &|_| Some(fill.to_string()))
 }
 
@@ -6019,6 +6018,39 @@ pub(crate) mod tests {
         assert!(dialog.cancel_armed, "the VM's cancel flag rides the frame");
     }
 
+    /// The live frame shape of the naming word list: the header holds only
+    /// the name slot, and the word rows are the choices
+    /// (ffxi-event/tests/naming_word_list.rs drives the same frame from the DAT).
+    #[test]
+    fn the_naming_word_list_frame_prints_unknown_marks_in_its_header() {
+        let active = ActiveEvent {
+            unique_no: 0x0102,
+            act_index: 4,
+            event_id: 823,
+            agent_event_id: (0x0102u32 << 16) | 823,
+            npc_name: None,
+        };
+        let frame = ffxi_event::DialogFrame {
+            speaker_index: None,
+            text: "Choose a word.({ChocoboName:0})".to_string(),
+            choices: vec!["{NamingWord:0}".to_string(), "{NamingWord:1}".to_string()],
+            params: vec![12, 13],
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 0,
+            choice_ids: vec![0, 1],
+            map_rows: Vec::new(),
+            query_serial: 1,
+        };
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &ItemWording::default(),
+            false,
+        );
+        assert_eq!(dialog.prompt.as_deref(), Some("Choose a word.(???)"));
+    }
+
     fn chocobo_license_wording() -> ItemWording {
         let row = ffxi_dat::KeyItemText {
             category: 2,
@@ -6244,7 +6276,7 @@ pub(crate) mod tests {
         let wording = ItemWording::new(Some(Arc::new(root)));
         let params = [0, 206, 0, 0, 0, 0, 1, 0];
         let song = dat.text(8984).expect("song entry");
-        let song = clear_event_chocobo_names(substitute_title_names(song, &params, &wording));
+        let song = clear_event_chocobo_names(substitute_title_names(song, &params, &wording), false);
         assert!(
             song.starts_with("Fodderchief Flayer, a hero's story!"),
             "{song:?}"
@@ -6464,11 +6496,11 @@ pub(crate) mod tests {
     #[test]
     fn the_naming_list_header_shows_unknown_marks_where_other_text_shows_nothing() {
         assert_eq!(
-            clear_event_chocobo_names("Choose a word.({ChocoboName:0}) {NamingWord:0}".into()),
-            "Choose a word.(???) {NamingWord:0}"
+            clear_event_chocobo_names("Choose a word.({ChocoboName:0})".into(), true),
+            "Choose a word.(???)"
         );
         assert_eq!(
-            clear_event_chocobo_names("Debug menu for {ChocoboName:0}:".into()),
+            clear_event_chocobo_names("Debug menu for {ChocoboName:0}:".into(), false),
             "Debug menu for :"
         );
     }
