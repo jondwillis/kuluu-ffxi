@@ -59,12 +59,11 @@
   {
    "family": "session",
    "scenario": "Temporary logout and shutdown countdown system messages 8 and 35 text and colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.47",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case system-message-probes",
+   "evidence": "docs/retrial-paired-observations-survey-131d-w54-20261205.json ; docs/systemmes-colour-observation-20261205.json",
    "identity": "november",
-   "reason": "Text identical; reference pale yellow, Kuluu white.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial survey-131d-w54: Kuluu mode 136 pale yellow equals the reference observation (mode and glyph colour within tolerance). The earlier red/white note was not reproduced."
   },
   {
    "family": "session",
@@ -77,12 +76,11 @@
   {
    "family": "session",
    "scenario": "/shutdown countdown lines and kneel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.47",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
+   "evidence": "docs/retrial-paired-observations-survey-131d-w54-20261205.json ; docs/systemmes-colour-observation-20261205.json",
    "identity": "november",
-   "reason": "Both kneel and print 'Executing shutdown in N seconds.' and 'Cancel healing to remain logged in.' every 5 s; reference pale yellow, Kuluu white.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial survey-131d-w54: Kuluu mode 136 pale yellow equals the reference observation (mode and glyph colour within tolerance). The earlier red/white note was not reproduced."
   },
   {
    "family": "session",

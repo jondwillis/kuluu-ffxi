@@ -1,0 +1,29 @@
+{
+ "actor": "survey-131d-w54",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-yxn4.47",
+ "method": "Kuluu-only check against the recorded reference observation docs/systemmes-colour-observation-20261205.json (pin 4cb22de, game 30261102_0, baseline). Kuluu built from main, launched on xi-trial (account sv4nat1114, char Surveyfoun) with the baseline profile; sent !exec player:messageSystem(id) lines through the agent socket and read chat_line events.",
+ "kuluu_results": {
+  "257": 123,
+  "259": 123,
+  "184": 123,
+  "185": 123,
+  "8 (param 30)": 136,
+  "35 (param 30)": 136,
+  "cancel-healing line": 136
+ },
+ "reference_results": "modes 123 (pink core ~255,111,175) for 184/185/257-259; mode 136 (pale yellow ~255,255,228) for 7/8/35",
+ "colour_mapping": "kuluu-render/src/hud/chat_panel.rs game_message_color: 123 -> (255,127,177), 136 -> ECHO_TEXT_COLOR (255,255,218)",
+ "scoring": {
+  "Free-trial system messages 257-259": "matched",
+  "Expansion area refusal messages 184/185": "matched",
+  "Temporary logout and shutdown countdown messages 8 and 35": "matched",
+  "/shutdown countdown lines and kneel": "matched (same ids and mode as the countdown; kneel matched in the 2026-11-28 paired trial)"
+ },
+ "rows_left": {
+  "audio Orchestrion song list window": "needs a placed Orchestrion; kuluu-next-zm81.34 open",
+  "hud Ballista target header icon": "needs local synthetic server; follow-up kuluu-next-f6s0.27.2.8 open",
+  "nameplate seeking under allegiance 2": "needs local synthetic server; follow-up kuluu-next-f6s0.27.2.10 open"
+ },
+ "cleanup": "Kuluu ended, leases released."
+}
