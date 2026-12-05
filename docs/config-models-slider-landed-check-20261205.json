@@ -1,0 +1,24 @@
+{
+ "schema": "vxne.6 landed check",
+ "worker": "impl-vxne6-w13",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-vxne.6",
+ "landed_commit": "6752e5d7",
+ "identity": {
+  "kuluu_head": "5fb15ec7 (target/debug/kuluu, debug build)",
+  "profile": "minimal-ui 15 FPS, hidden window",
+  "game": "30261102_0",
+  "account": "svnat1111 (Surveynat), xi-trial, Port San d'Oria",
+  "reference": "not attached; reference fills recorded in w35 and implement-9367-wa"
+ },
+ "case": "Config > Misc. Character Models Displayed: grabbed with Enter, Left x25 then Right x12 then Right x13",
+ "result": {
+  "open": "slider full (50)",
+  "after_left_25": "fill empty (25)",
+  "after_right_12": "fill about half (37)",
+  "after_right_13": "fill full (50), same as at open; settings restored",
+  "misc2_clipping_plane": "still full after the three positions (artifacts/impl-vxne6-w13/misc2_kuluu.png)"
+ },
+ "artifacts": ["artifacts/impl-vxne6-w13/sheet.png", "artifacts/impl-vxne6-w13/misc2_kuluu.png"],
+ "scope": "Slider range and independence only. No renderer consumer for the models field exists (kuluu-next-vxne.15), so the row stays needs-fix. No golden recorded: stored values have no state readback path."
+}
