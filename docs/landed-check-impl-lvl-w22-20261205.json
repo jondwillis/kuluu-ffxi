@@ -1,0 +1,40 @@
+{
+ "schema_version": 1,
+ "actor": "impl-lvl-w22",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-zm81.6"],
+ "identity": {
+  "kuluu_main": "3784d4b8 (includes 6929a7fd, attached sound generators play from the attach frame); built to build/impl-lvl-w22/target, FFXI_DAT_PATH build/game-installs/30261102_0",
+  "kuluu_exe_sha256": "d4daeac4ff5e01301206532e777c71ffe05367712f9621af1b9daf3875ad9937 (target/debug/kuluu)",
+  "kuluu_launch": "run-client.py --sound --graphics-profile saved, private HOME audio.json bgm false, sfx false, master 0.01, effects 1.0; RUST_LOG=info,audio=info",
+  "reference": "pin 4cb22de, game 30261102_0, instrumented root /Volumes/Kuluu/src/xi-ref-audio, --silent-audio --skip-agreement, baseline profile, FFXI_SOUND_LOG=1, control port 54860",
+  "server": "xi-trial shared; reference Surveyfivr (char 17), Kuluu Surveyfivn (char 18); Southern San d'Oria 230; both WAR 30 exp 0 at start",
+  "fixture": "Both characters restored by UPDATE; a diff of chars/char_jobs/char_exp/char_stats against the before dumps shows only playtime, last_logout, lastupdate and prevzonelineid. No accounts_sessions row remained for accounts 1014 and 1015."
+ },
+ "trigger": "One server command in one tick, sent from the reference chat line: !exec for _,i in ipairs({17,18})do local p=GetPlayerByID(i)if p then p:addExp(N)end end (90 bytes). Run 1 pre-staged exp 5000 with the same line.",
+ "geometry": {
+  "runs_1_2": "reference char at (159.5, 161.021, -2) heading byte 95; Kuluu char 2.479 yalms north at (159.5, 163.5, -2) heading 95. Camera 4 yalms, offset (+2.76, +2.90) on both sides (reference eye 162.258,-4.64,163.918; Kuluu view_translation 162.258,4.64,-166.397). The other character sits on opposite sides of the two listeners, so runs 1 and 2 are not mirror paired.",
+  "runs_3_4": "After !pos on both sides: reference char (159.5, 163.5, -2) heading 0, Kuluu char (159.5, 161.021, -2) heading 0. Camera eye 4 yalms due west of each character on both sides (reference eye 155.5,-4.64,163.5; Kuluu view_translation 155.5,4.64,-161.021, chase_distance 4.0). The other character is 2.479 yalms north or south of the listener line, so the two sides are mirror images and |pan| and level should match."
+ },
+ "reference": {
+  "run_1_nonmirror": "se012094 play vol -198 pan +5079, se012094 play -367 pan 0, se000007 -547 pan 0, all within 9 ms",
+  "runs_2_3_4_values": "run 3 and 4 mirror geometry: se012094 other -242 pan +4444, own -367 pan 0, se000007 -547 pan 0; the three plays within 1 to 6 ms; same buffer hash 73cbd22a; the other-character cue plays first in every run",
+  "timing": "0x02D burst arrives (packet tap, converted to epoch) 0.6 to 1.7 s after the send; cues play 10.40, 10.48 and 10.41 s after that arrival in runs 2, 3, 4 (about 10.5 in run 1). A window capture of run 4 shows the exp line at +2 s and the gold Level Up banner and the 'attains level' chat line only at the cue time, so the whole presentation is held back by about 10.4 s.",
+  "logs": "build/impl-lvl-w22/ref.log, ref-tap*.json (not committed)"
+ },
+ "kuluu": {
+  "run_1": "se012094 index 119 pan 64; se012094 index 116 pan 52; se000007 index 99 pan 64; 20:04:15.175 to .178, 0.16 s after the 0x02D packet",
+  "run_3_mirror": "se012094 own index 119 pan 64 (-367, centre); se012094 other index 118 pan 39 (volume 0.007396 at master 0.01, -262 mB; pan -3809 mB); se000007 index 99 pan 64 (-547); all in one frame (2 ms); 0.11 s after the 0x02D packet (20:07:08.5256 recv, 20:07:08.6356 sfx)",
+  "run_4_mirror": "same indices and pans as run 3 (119/64, 118/39, 99/64)"
+ },
+ "comparison": {
+  "ids_and_first_order": "match: se012094, se012094, se000007 within one frame",
+  "own_se012094": "match: -367, pan centre",
+  "se000007": "match: -547, pan centre",
+  "other_se012094": "differs in the mirror geometry: reference -242 pan 4444 (|pan| byte offset 28), Kuluu -262 pan 3809 (offset 25). Level 20 mB lower, |pan| 14 percent lower. Sign is mirrored as expected. The earlier -369 pan 952 reading did not reproduce at this geometry.",
+  "cue_order": "reference plays the other-character cue before the own cue; Kuluu plays own first. Offsets are under 10 ms.",
+  "cue_time_from_packet": "differs: reference about 10.4 s after the level-up packet burst (cue, banner and chat line together); Kuluu 0.11 to 0.16 s after it."
+ },
+ "verdict": "still different, needs-fix. Own cue and se000007 match. The other-character level and pan differ slightly, and the level-up presentation starts about 10.4 s after packet arrival in the reference against 0.1 s in Kuluu.",
+ "cleanup": "Reference and Kuluu exited by /shutdown, pids 56017 and 86781 confirmed gone; leases and host reservation released; characters restored by UPDATE and diffed."
+}
