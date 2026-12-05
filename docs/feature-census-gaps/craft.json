@@ -711,8 +711,8 @@
    "owner_bead": "kuluu-next-dwfc.2.5",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-05 (survey-131d-w18): Kuluu half paired with the fish bot on Hume M, natural results: 58 caught 3.6 s (reference 5.1-6.2), 60 line break 3.6 s (reference 4.5-5.1), 61 monster 2.84 s (reference 3.5-3.6, n=1), 62 3.5-3.6 s (matches). Three new rows differ, needs-fix kuluu-next-dwfc.2.5; the server-set rows stay on f6s0.29.20. Natural rod break 59 and fsh7-9 remain | Earlier: partial 2026-12-05 (survey-131d-w16): fishing_mob route works in West Ronfaure 100 (rarity 60000 on 17186819, then areaid=1, map restart; bank !pos -367.755 -9.64 -448.463 100): reference natural monster 61 twice, release 3.63 and 3.52 s after the result, 'Surveyref caught a monster!' then 'You didn't catch anything.', a Tree Crab spawned and attacked. Kuluu half not reached (no arrow bot, !inject through the agent route had no effect), so no row moves; needs a Kuluu fight bot or typed inject, kuluu-next-f6s0.29.20 | Earlier: partial 2026-12-05 (survey-131d-w9): Hume M server-forced 58, 59, 60, 61, 62 paired on a local slot: reference releases 3.6-5.9 s after the result, Kuluu sends no Release and idles at the fight timeout (27 s); all differ, needs-fix kuluu-next-f6s0.29.20. Natural monster result not reached: the fishing_mob DB route did not instantiate the mob (no db route as fixtured); natural 59/61 and fsh7-9 remain | Earlier: partial 2026-12-05 (survey-67d9-p8): Hume F and Tarutaru F paired: no-bite, give-up, timeout matched, line break differs (needs-fix dwfc.2.5); Elvaan F scored 2026-12-05 (survey-67d9-p11): status 62 results matched, line break differs (needs-fix dwfc.2.5); | Earlier: partial 2026-12-04 (survey-0a90-w40): server-forced 59 and 61 mid-fight paired on Galka M, both differ (Kuluu sends no Release), needs-fix kuluu-next-f6s0.29.20; natural 59/61 and fsh7-9 remain",
-   "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
+   "state": "partial 2026-12-05 (survey-67d9-p21): Carpenters' Landing local slot, fishing_mob rarity 60000: Kuluu natural rod break 59 paired against forced reference 59, 3.65 s vs 4.9-5.3 s, new row differs needs-fix kuluu-next-dwfc.2.5 (reference natural rod break not reached in 21 casts: monster hooks ended as 62 'too large for this rod'); extra reference naturals 58 5.7-6.0 s (n=8), 61 3.62 s, 62 3.7 s. fsh7-9 and a natural reference rod break remain | Earlier: partial 2026-12-05 (survey-131d-w18): Kuluu half paired with the fish bot on Hume M, natural results: 58 caught 3.6 s (reference 5.1-6.2), 60 line break 3.6 s (reference 4.5-5.1), 61 monster 2.84 s (reference 3.5-3.6, n=1), 62 3.5-3.6 s (matches). Three new rows differ, needs-fix kuluu-next-dwfc.2.5; the server-set rows stay on f6s0.29.20. Natural rod break 59 and fsh7-9 remain | Earlier: partial 2026-12-05 (survey-131d-w16): fishing_mob route works in West Ronfaure 100 (rarity 60000 on 17186819, then areaid=1, map restart; bank !pos -367.755 -9.64 -448.463 100): reference natural monster 61 twice, release 3.63 and 3.52 s after the result, 'Surveyref caught a monster!' then 'You didn't catch anything.', a Tree Crab spawned and attacked. Kuluu half not reached (no arrow bot, !inject through the agent route had no effect), so no row moves; needs a Kuluu fight bot or typed inject, kuluu-next-f6s0.29.20 | Earlier: partial 2026-12-05 (survey-131d-w9): Hume M server-forced 58, 59, 60, 61, 62 paired on a local slot: reference releases 3.6-5.9 s after the result, Kuluu sends no Release and idles at the fight timeout (27 s); all differ, needs-fix kuluu-next-f6s0.29.20. Natural monster result not reached: the fishing_mob DB route did not instantiate the mob (no db route as fixtured); natural 59/61 and fsh7-9 remain | Earlier: partial 2026-12-05 (survey-67d9-p8): Hume F and Tarutaru F paired: no-bite, give-up, timeout matched, line break differs (needs-fix dwfc.2.5); Elvaan F scored 2026-12-05 (survey-67d9-p11): status 62 results matched, line break differs (needs-fix dwfc.2.5); | Earlier: partial 2026-12-04 (survey-0a90-w40): server-forced 59 and 61 mid-fight paired on Galka M, both differ (Kuluu sends no Release), needs-fix kuluu-next-f6s0.29.20; natural 59/61 and fsh7-9 remain",
+   "reason": "Remaining: natural reference rod break (needs a fish above the rod rank with stamina 4 or less) and fsh7-9 results.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
     "fixture_group": "fishing",
@@ -731,7 +731,8 @@
     "craft: Fishing: release delay after a no-bite result (status 62), Elvaan F",
     "craft: Fishing: release delay after a fight give-up (Esc, status 62), Elvaan F",
     "craft: Fishing: release delay after a fight timeout (status 62), Elvaan F",
-    "craft: Fishing: release delay after a line break (status 60), Elvaan F"
+    "craft: Fishing: release delay after a line break (status 60), Elvaan F",
+    "craft: Fishing: release delay after a natural rod break (status 59), Hume M"
    ],
    "evidence": [
     "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
@@ -740,7 +741,8 @@
     "docs/fishing-paired-observations-survey-67d9-p8-20261205.json",
     "docs/fishing-paired-observations-survey-67d9-p11-20261205.json",
     "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json",
-    "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json"
+    "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json",
+    "docs/craft-fishing-residuals-survey-67d9-p21-20261205.json"
    ]
   },
   {

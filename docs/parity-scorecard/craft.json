@@ -1039,6 +1039,16 @@
    "reason": "Reference 4.52 and 5.06 s (n=2), Kuluu 3.64 and 3.52 s (n=2). Same as the other races. needs-fix, owner kuluu-next-dwfc.2.5.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a natural rod break (status 59), Hume M",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/craft-fishing-residuals-survey-67d9-p21-20261205.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, local slot 0 Carpenters' Landing, survey-67d9-p21 2026-12-05",
+   "reason": "Kuluu natural 59 releases 3.65 s after the result (n=1), the same constant as status 62. The reference releases a forced 59 4.9 to 5.3 s after the result (n=3 across two sessions). The reference natural rod break was not reached, so the pair is natural Kuluu against forced reference. needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table).",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

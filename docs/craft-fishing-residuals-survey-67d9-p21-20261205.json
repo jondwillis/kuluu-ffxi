@@ -1,0 +1,98 @@
+{
+ "title": "Fishing: natural rod break release on Kuluu, extra reference natural samples, Carpenters' Landing local slot",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p21",
+ "label": "synthetic provider (not LSB-produced behaviour): fishing_mob rarity 60000 on one zone-2 row; results are natural server outcomes",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, arrow plan c150 via scripts/reference_fishing_arrow_clock.py, Enter by xi.input.inject 1.0 s after stamina 0",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a, HEAD 224f73fb, run-client minimal-ui 30 FPS",
+  "server": "ephemeral local slot 0 (lock server copy, released at the end); sv4 pair chars 15 (reference) and 16 (Kuluu), Hume M, level 99, Willow Fishing Rod 17391 + Little Worm 17396 x60, skill 48 value 200",
+  "fixture": "UPDATE fishing_mob SET rarity=60000 WHERE mobid=16785409 (zone 2 Snipper row, areaid 0); map container restart; Carpenters' Landing (zone 2) Central Landing bank (-184.10, -0.837, 109.79) rot 16, chosen by a throwaway probe test of the Kuluu water gate (not committed). Kuluu accepted /fish at that spot; the reference refused the first spot (72.25,-0.167,-420.29) with 'You cannot fish here.'",
+  "host": "JonathaMini8044.lan (Mac mini), load 4 to 25 during the run (cargo test builds ran concurrently)"
+ },
+ "kuluu_natural": [
+  {
+   "id": "kuluu-natural-59",
+   "result": "status 59, 'Your rod breaks.' after 'You have a terrible feeling about this one...', 3 arrows then stamina 0 then Enter 1.2 s later; the Willow rod (17391) left the slot",
+   "result_to_idle_s": 3.65,
+   "n": 1
+  },
+  {
+   "id": "kuluu-natural-62-timeout",
+   "result": "fight timeout then 62",
+   "result_to_idle_s": [
+    3.54,
+    3.57
+   ],
+   "n": 2
+  }
+ ],
+ "reference_natural": [
+  {
+   "result": 58,
+   "text": "Surveyfour caught a crayfish!",
+   "result_to_idle_s": [
+    5.87,
+    5.77,
+    5.66,
+    5.77,
+    5.98,
+    5.68,
+    5.67,
+    5.98
+   ],
+   "n": 8
+  },
+  {
+   "result": 61,
+   "text": "Something clamps onto your line ferociously! ... Surveyfour caught a monster!",
+   "result_to_idle_s": [
+    3.62
+   ],
+   "n": 1,
+   "note": "a Fishtrap spawned and attacked, so later casts were interrupted"
+  },
+  {
+   "result": 62,
+   "text": "You lost your catch. Whatever caught the hook was too large to catch with this rod.",
+   "result_to_idle_s": [
+    3.71,
+    3.71
+   ],
+   "n": 2
+  },
+  {
+   "result": 62,
+   "text": "You didn't catch anything.",
+   "result_to_idle_s": [
+    3.39,
+    3.5,
+    3.92,
+    3.72
+   ],
+   "n": 4
+  },
+  {
+   "result": 59,
+   "note": "no natural reference rod break in 21 casts: every monster hook ended as 62 'too large for this rod' and every fish as 58 crayfish"
+  }
+ ],
+ "reference_forced_59_for_comparison": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json 5.03 and 4.90 s; docs/fishing-paired-observations-survey-0a90-w40-20261204.json 5.34 s",
+ "rows": [
+  {
+   "scenario": "Fishing: release delay after a natural rod break (status 59), Hume M",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-dwfc.2.5",
+   "reason": "Kuluu natural 59 releases 3.65 s after the result (n=1), the same constant as status 62. The reference releases a forced 59 4.9 to 5.3 s after the result (n=3 across two sessions). The reference natural rod break was not reached, so the pair is natural Kuluu against forced reference."
+  }
+ ],
+ "findings": [
+  "The Kuluu fight bot needs the agent event 'fishing_progress' (arrow.left, fish_hp). Key-drive accepts one TCP connection at a time, so a held connection blocks slash_line.py casts; open and close per tap.",
+  "Stray numpad4 or numpad6 taps outside a fight turn the character about 130 heading bytes per tap and silently break the water gate on the next /fish. Tap only while status is 57.",
+  "Reference natural rod break needs a fish above the rod's rank with stamina 4 or less; with Snipper rarity 60000 every monster hook ended as 62 'too large to catch with this rod'.",
+  "GM line !restore does not exist; DespawnMob(id) and GetMobByID(id):setHP(0) had no visible effect through chat_send or the agent chat route in this session."
+ ],
+ "not_run": "Natural reference rod break; fsh7-9 results (nudge routines, no provider); Kuluu natural 61 re-sample and 58 (covered by survey-131d-w18).",
+ "cleanup": "both clients /shutdown; local slot 0 lock released (database reset); pair, reference-port leases released; chars 15 and 16 live only on the released local copy, xi-trial untouched"
+}
