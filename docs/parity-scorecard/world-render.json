@@ -2804,6 +2804,61 @@
    "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p2.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 63eef279 sha256 e513ea28, local lock server slot 0 JonathaMini (synthetic provider), survey-67d9-p2 2026-12-05",
    "identity": "november",
    "reason": "Both clients show the same model, the petal open and close cycle on approach, and a miss then a critical hit in the same order. Natives in the scene differ in lighting only."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family xzomit (Al'Taieu Ulxzomit 16912394): idle, approach and melee animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the floating squid pose, the tentacle spread on approach and the same melee hit and critical order. Mob was alone in the scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family wynav (Al'Taieu Aerns_Wynav 16912407): idle, approach and melee animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the winged hover and flap cycle, the approach and the melee attack. The reference hit flare on the character is larger than Kuluu's; both show a flare."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family aern (Al'Taieu Omaern_smn 16912475): idle, approach and melee animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the same model, hover, approach and melee, with a spirit cast pose late in the clip."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family phuabo (Al'Taieu Omphuabo 16912704): idle, approach and melee animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the cyan ray body with tentacle fins, the swim approach and the bite attacks. A static native Om'hpemde appeared in both frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hpemde (Al'Taieu Omhpemde 16912476): idle, approach and melee animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the pink body with tail ribbons, the hover, approach and melee."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family yovra (Al'Taieu Omyovra 16912620, model 1148): model draw, idle and approach",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.5",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
+   "identity": "november",
+   "reason": "The reference draws the hanging tentacle body and swings it on approach. Kuluu draws no mesh for the same actor, only the nameplate, with dat dispatch logged and no error (follow-up kuluu-next-w7r7.5).",
+   "reason_class": "needs-fix"
   }
  ]
 }

@@ -1,0 +1,26 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.5"
+ ],
+ "actor": "survey-67d9-p3",
+ "recorded": "2026-12-05",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de1 baseline (--reference-root reference/xi-on-anything), game 30261102_0, control port 54630, window 1280x720",
+  "kuluu": "target/debug/kuluu, repo HEAD 04d31e0a, --fps-cap 60, key-drive 55630, window 1280x720",
+  "accounts": "xssv3ref1114 (Surveythrr) / xssv3nat1114 (Surveythrn) from synthetic_provider.py local 1 creds"
+ },
+ "method": "Both characters stood at !pos 133 -0.5 718 33 (Al'Taieu), immortal. Before each family the Kuluu agent killed every spawned zone mob with a loop over ids 16912385-16912882 (setHP 0), then !spawnmob, NO_MOVE and setUnkillable, setPos at (141,-0.5,720), idle capture, then 10 s capture at 10 fps with NO_MOVE 0 and updateEnmity(player) covering approach and melee. Frames from capture_windows.py (pair_drive capture failed on the reference with 'the frame capture failed'). Contact sheets in build/survey-67d9-p3/<family>/chase/both.jpg (git-ignored).",
+ "families": {
+  "xzomit (Ulxzomit 16912394, model 528, skeleton ika)": "matched: floating squid pose, tentacle spread on approach, melee hit and critical text in both",
+  "wynav (Aerns_Wynav 16912407, model 530, skeleton tibi)": "matched: winged hover and flap cycle, approach, melee with hit flare. The reference hit flare is a larger yellow burst than Kuluu's; not scored here",
+  "aern (Omaern_smn 16912475, model 1372)": "matched: model, hover, approach, melee and a spirit cast pose in both",
+  "phuabo (Omphuabo 16912704, model 1154)": "matched: cyan ray body, tentacle fins, swim approach, bite. A static native Om'hpemde stood in both frames at the right edge",
+  "hpemde (Omhpemde 16912476, model 1151)": "matched: pink body, tail ribbons, approach, melee. Ulhpemde 16912559 did not spawn a visible mob (not retried)",
+  "yovra (Omyovra 16912620, model 1148, dat 2448)": "different: reference draws the hanging tentacle body and swings it; Kuluu draws only the nameplate (12 chase frames, 3 idle frames, log shows dat dispatch without error). Bead kuluu-next-w7r7.5"
+ },
+ "not_run": "slow-walk samples; signature actions; ufo variant 1149; other Al'Taieu ids for hpemde Ul variants; Ceizak and Walk of Echoes families (kuluu-next-w7r7.4).",
+ "cleanup": "Both clients ended with /shutdown (PIDs 94503 and 94518 exited); local slot 1 released; reference-port lease released; host reservation released at hand-back."
+}
