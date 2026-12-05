@@ -982,9 +982,10 @@ class FellowAndGardenFixtures(unittest.TestCase):
         for gap in census['gaps']:
             if (gap.get('triage') or {}).get('fixture_group') not in groups or not gap['state'].startswith(open_states):
                 continue
-            # A gap may instead wait on a fixture or tool Bead that a bundle hold will mount.
-            self.assertTrue(gap.get('needs') in bundles or (gap.get('needs') or '').startswith('kuluu-next-'),
-                            gap['scenario'])
+            # `needs` is a real blocker Bead, or absent while the gap waits on a bundle hold or its own next step.
+            needs = gap.get('needs')
+            self.assertTrue(needs is None or needs.startswith('kuluu-next-'), gap['scenario'])
+            self.assertTrue(needs or gap.get('bundle') or gap.get('blocker_note'), gap['scenario'])
             entry = routed.get(gap['scenario'])
             if entry:
                 self.assertIn(entry['fixture_kind'], kinds, gap['scenario'])
@@ -1384,7 +1385,7 @@ class LockBundleStagingRoutes(unittest.TestCase):
 
     def test_four_gaps_name_their_bundle(self):
         census = census_gaps_store.load(root=ROOT)
-        # Open gaps still name their lock bundle.
+        # Open gaps still name their lock bundle, in `bundle` or the older `needs`.
         wanted = {
             'Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards': 'kuluu-next-9mxi',
             'Smithy Moogle: ordinary Talk, eligibility, valid and invalid trade and Moogle Iris settlement': 'kuluu-next-9mxi',
@@ -1396,7 +1397,7 @@ class LockBundleStagingRoutes(unittest.TestCase):
         }
         for gap in census['gaps']:
             if gap['scenario'] in wanted:
-                self.assertEqual(gap.get('needs'), wanted.pop(gap['scenario']))
+                self.assertEqual(gap.get('bundle') or gap.get('needs'), wanted.pop(gap['scenario']))
                 self.assertIn('route_w83', gap['triage'])
             elif gap['scenario'] in scored:
                 self.assertIsNone(gap.get('needs'))
@@ -2977,10 +2978,13 @@ class DoorAndStyleLockFixtures(unittest.TestCase):
         registry = provider.load_registry()
         census = {g['scenario']: g for g in census_gaps_store.load(root=ROOT)['gaps']}
         gaps = {g['scenario']: g for g in registry['gaps']}
-        for scenario, bundle, ids in (
-                (self.DOOR_GAP, 'kuluu-next-sgqb', ['promyvion-door-0g1-open-close-exec', *self.DOOR_PACKETS]),
-                (self.LOCK_GAP, 'kuluu-next-ak76', list(self.LOCK_PACKETS))):
-            self.assertEqual(census[scenario]['needs'], bundle)
+        # `needs` names the real blocker, never a bundle: the door gap waits on the scheduler defect Bead
+        # while its fixtures still mount under the sgqb lock bundle.
+        for scenario, bundle, needs, ids in (
+                (self.DOOR_GAP, 'kuluu-next-sgqb', 'kuluu-next-dwfc.4.17',
+                 ['promyvion-door-0g1-open-close-exec', *self.DOOR_PACKETS]),
+                (self.LOCK_GAP, 'kuluu-next-ak76', 'kuluu-next-ak76', list(self.LOCK_PACKETS))):
+            self.assertEqual(census[scenario]['needs'], needs)
             self.assertEqual([gaps[scenario]['fixture'], *gaps[scenario]['also_fixtures']], ids)
             for fixture_id in ids:
                 item = provider.fixture(registry, fixture_id)
