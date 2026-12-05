@@ -1,0 +1,43 @@
+{
+ "worker": "survey-67d9-p58",
+ "date": "2026-12-05",
+ "label": "local lock-server slot 0 (ports 57431,57430,57001,57002), synthetic provider Zi'Tah ??? overlay with gfOutcome 1 and 2 (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54580",
+  "kuluu": "build/survey-67d9-p58/kuluu (copy of the p53 build, 2026-12-05 10:59), baseline menu profile, minimal-ui, fps cap 15, key-drive 54581",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), setUnkillable"
+ },
+ "setup": "Zone 288, ??? 17957437 (index 573), key item 2895, Wepwawet's tooth (Proffer row 2), Commence battle Yes. After the start both characters were moved with player:setPos to the mob spawn (mob 17957298 at 324,-126; mob 17957299 at 39.5,127.7) so field mobs stop the combat spam. Loss: gfOutcome 2 gfAfter 20. Kill: gfOutcome 1 gfAfter 0, mob HP set to 1 with a GM line, real melee hit. Reference character changed to MNK 99 because its SCH hits did 0 damage (fixture, not client behaviour).",
+ "members": [
+  {
+   "id": "Loss: monster collapse and removal",
+   "reference": "Time up and fade lines at +20.2 s from Yes; 'Wepwawet falls to the ground.' (mode 44) 1.8 s later; the three-headed monster collapses to a corpse pose and is gone at the next capture 44 s later (burst frames build/survey-67d9-p58/burst_loss5/sheet_ref.png, sheetb_ref.png; capture cap/h1.png).",
+   "kuluu": "Same two lines at +20.0 s, death line 1.75 s later, same collapse pose, corpse gone at cap/h1.png (burst_loss5/sheet_kul.png, sheetb_kul.png). Text differs: 'The Wepwawet falls to the ground.'",
+   "timeline": "build/survey-67d9-p58/loss4_ref.txt (reference chat_log with wall stamps) and loss4_kul.txt (Kuluu agent events)",
+   "verdict": "matched for sequence, timing and frames; exact corpse removal frame not captured (bounded by 44 s). Article differs (needs-fix kuluu-next-f6s0.27.18.7)"
+  },
+  {
+   "id": "Real combat kill",
+   "reference": "chat_log seq 738 'You receive 100 pinches of escha silt for a total of 100.', 739 'You receive 5 escha beads for a total of 5.', 740 'Surveyref hits Wepwawet for 184 points of damage.', 741 'Surveyref defeats Wepwawet.', then limit and capacity point lines.",
+   "kuluu": "build/survey-67d9-p58/kill_kul.txt: 20.27 s 'Surveynat hits the Wepwawet for 35 points of damage.', 20.63 s silt 100 (total 1200) and beads 5 (total 10), 21.79 s 'Surveynat defeats the Wepwawet.', EXP chain and experience lines.",
+   "verdict": "payout text, mode 142 and amounts matched; line order differs (needs-fix kuluu-next-f6s0.27.18.8); experience versus limit points lines are a fixture difference (reference character exp mode), not scored"
+  }
+ ],
+ "also_seen": [
+  "Kuluu prints 'The Eschan Puk hits the Surveyref ...' for another player before its entity is cached; the reference prints no article (kuluu-next-f6s0.27.18.7)",
+  "Kuluu '/lockon' prints '/lockon: not supported yet.'; the reference accepts it",
+  "Engage fails with 'Unable to see <mob>' in both clients until the character faces the mob (server facing check); matched",
+  "Kuluu draws an empty top help bar at the Return to Home Point? prompt (existing kuluu-next-f6s0.27.18.6)"
+ ],
+ "unpaired": [
+  "Exact corpse removal frame (only bounded)",
+  "Retail amounts and loss order (probe values)"
+ ],
+ "incidents": [
+  "First loss attempts missed the capture window because the timer fires gfAfter seconds after Yes and menu keys were dropped; second to fifth tries used 6 s waits and per-side cursor checks",
+  "Reference key presses right after a menu change were dropped twice (Up after Enter); each cursor was verified in a crop before Yes",
+  "Reference SCH characters hit for 0 damage; a MNK job change fixed it",
+  "Relaunch after place needed a 100 s wait; the first relaunch got select refused",
+  "Characters 9 and 10 restored to zone 234 by UPDATE at hand-back; local server released"
+ ]
+}

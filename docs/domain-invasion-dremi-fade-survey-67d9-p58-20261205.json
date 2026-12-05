@@ -1,0 +1,29 @@
+{
+ "worker": "survey-67d9-p58",
+ "bead": "kuluu-next-f6s0.27.16.2",
+ "date": "2026-12-05",
+ "label": "local lock server slot 0 (ports 57431,57430,57001,57002), Dremi overlay scripts/synthetic-provider/fixtures/dremi-talk-9700-9704 (synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54580",
+  "kuluu": "build/survey-67d9-p58/kuluu (copy of the p53 build), baseline menu profile, minimal-ui, fps cap 15",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), (-10,-34,-457) zone 289; vsScen 3, vsDi 1, vsSeal 1, vsTrace 1"
+ },
+ "flow": "Talk Dremi (index 751), Enter through the intro to the main menu, Down Down Enter (Teleport to the target monster), Up Enter (I'm ready), then a burst capture (scripts/burst_capture.py, 15 fps, both windows) and Enter past the 'Glad to hear it' line.",
+ "fade": {
+  "method": "mean luma of each 160x90 gray frame against its frame t_mono (build/survey-67d9-p58/burst_tp2/luma_ref.json and luma_kul.json; frame sheet cap/fade_pair.png)",
+  "reference": "fade out 3.96 to 4.92 s (143.9 to 4.9, linear, 0.96 s), black hold to 5.65 s (0.73 s), fade in 5.71 to 6.73 s (1.0 s) to a landing frame at the new site",
+  "kuluu": "fade out 4.61 to 5.57 s (123.9 to 12.7, 0.96 s), black hold to 6.36 s (0.8 s), fade in 6.42 to 7.32 s (0.9 s)",
+  "differences": "Kuluu black level 12 against 5 (interface text kept in both); start offsets differ by 0.65 s, inside the earlier 2x spread of the Enter-to-fade delay (p53)",
+  "verdict": "matched: same ramp shape, durations and landing"
+ },
+ "chat": "Reference chat_log after the Enter shows only 'Dremi : Glad to hear it...' then monster spell lines at the landing; no zone message 7709 or other extra line. Kuluu frame after landing shows only monster spell lines.",
+ "landing": "Kuluu pose (0, -238, -43.78) heading 192 on the second run (earlier p53 run: z -43.6); reference landed at the same site. Heading byte difference unchanged (undecided row).",
+ "unpaired": [
+  "0x05C reference bytes on a second run",
+  "Elvorseal ribbon icon identity, blessings list, DI explanations, Affi and Shiftrix variants, Zurim vendor, real battle phases, gauges and awards"
+ ],
+ "incidents": [
+  "place wrote zone 289 but the killed clients' logout then overwrote the position and the first relaunch got select refused; fixed with a 100 s wait, UPDATE of char_flags.disconnecting and !pos -10 -34 -457 289",
+  "The first burst pressed Enter on I'm ready, not on the Glad to hear it line, so no fade was captured; the second burst pressed the right Enter"
+ ]
+}

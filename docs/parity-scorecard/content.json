@@ -2462,6 +2462,42 @@
   },
   {
    "family": "content",
+   "scenario": "Geas Fete: loss leaves the monster collapsing then removed after the fade lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.5",
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Loss: monster collapse and removal; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: monster death and attack lines name the notorious monster without an article (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.18.7",
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Loss: monster collapse and removal; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05; build/survey-67d9-p58/loss4_ref.txt, kill_kul.txt",
+   "identity": "november",
+   "reason": "Reference prints 'Wepwawet starts casting Thunder III.', 'Wepwawet falls to the ground.', 'Surveyref hits Wepwawet for 184 points of damage.' and 'Surveyref defeats Wepwawet.'. Kuluu prints 'The Wepwawet ...' and 'hits the Wepwawet' and 'defeats the Wepwawet'. Ordinary monsters ('The Eschan Puk') match. Kuluu also prints 'hits the Surveyref' for an uncached player on its first line.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: real combat kill pays silt 100 and beads 5 receipt lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.5",
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Real combat kill; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: real combat kill prints the silt and beads lines in the same order as the hit and defeat lines (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.18.8",
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Real combat kill; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05; build/survey-67d9-p58/kill_kul.txt",
+   "identity": "november",
+   "reason": "Reference order: silt, beads, hit, defeat (chat_log seq 738 to 741). Kuluu order: hit at 20.27 s, silt and beads at 20.63 s, defeat at 21.79 s. One observation per client; the Bead's first step repeats both.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
    "scenario": "Geas Fete: 'A monster appears!' printed once or twice after the time limit line (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.18.4",
@@ -2476,7 +2512,7 @@
    "identity": "november",
    "scenario": "Domain Invasion: teleport accept fades the screen out, moves, and fades in (synthetic provider)",
    "status": "matched",
-   "evidence": "docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p53/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p53 2026-12-05, synthetic provider (not LSB-produced behaviour)"
+   "evidence": "docs/domain-invasion-dremi-fade-survey-67d9-p58-20261205.json (burst frames at 15 fps, luma ramps of both clients) and docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p58 2026-12-05, synthetic provider (not LSB-produced behaviour); reference fade out, black hold and fade in now captured"
   },
   {
    "family": "content",
@@ -2510,7 +2546,7 @@
    "identity": "november",
    "scenario": "Domain Invasion: teleport prints no extra chat line after the ready answer (synthetic provider)",
    "status": "matched",
-   "evidence": "docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p53/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p53 2026-12-05, synthetic provider (not LSB-produced behaviour); neither client printed a line after 'Glad to hear it' (zone ids 7562/7587/7588/7709 not seen)"
+   "evidence": "docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p53/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p53 2026-12-05, synthetic provider (not LSB-produced behaviour); neither client printed a line after 'Glad to hear it' (zone ids 7562/7587/7588/7709 not seen); repeated by survey-67d9-p58 (docs/domain-invasion-dremi-fade-survey-67d9-p58-20261205.json chat): reference chat_log shows no 7709 or extra line after 'Glad to hear it'"
   },
   {
    "family": "content",
