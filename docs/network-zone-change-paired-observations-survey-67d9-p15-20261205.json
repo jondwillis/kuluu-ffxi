@@ -1,0 +1,47 @@
+{
+  "actor": "survey-67d9-p15",
+  "date": "2026-12-05",
+  "host": "Mac mini JonathaMini8044",
+  "bead": "kuluu-next-ucg3.19.3",
+  "gap": "status: Network indicator: percentage under jitter, upstream loss, blackholes and zone change",
+  "label": "synthetic provider (not LSB-produced behaviour); ephemeral local lock server slot 0, released at the end",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, PID 63596",
+    "kuluu": "target/debug/kuluu sha256 8113fa8c3d64..., repo HEAD 17e1eb9d, saved graphics profile, KULUU_UNFOCUSED_CONTINUOUS=1, PID 65812",
+    "characters": "Surveythrr (reference, charid 13), Surveythrn (Kuluu, charid 14), private xs accounts"
+  },
+  "routing": "zone_settings zoneip 127.0.0.1 zoneport 54310 on the slot; scripts/fault_proxy.py udp:54310 to 127.0.0.1:57430, seed 1, manual ctl commands (no schedule file), one fresh proxy per client; lobby ports direct. Local slot database is discarded at release, so no restore SQL was needed.",
+  "fixture": "!pos -20 -53.6 140 100 (West Ronfaure, heading 0 east) next to zone line z2s4 (to East Ronfaure; vendor/server/data/zones/west_ronfaure/zone.yaml, from -11.697 -53.643 140.0). Reference walks forward with numpad8; Kuluu with up (saved profile uses arrows). HUD captured at 1 fps with scripts/capture_windows.py, crops read per frame. Scratch under build/survey-67d9-p15/ (not committed).",
+  "setup_findings": [
+    "The reference needs Enter on the user agreement page after launch (character_launch phase lobby until Enter).",
+    "Kuluu in the saved profile walks with up, not numpad8. numpad8 held 7 s did nothing.",
+    "Kuluu forward walk repeatedly stalled inside and just east of the West Ronfaure gate arch at x about -14 (up held 3 s, three attempts, no zone line, scene unchanged) while the reference crossed in about 3 s from the same start. In the first run Kuluu crossed only after about 25 s of repeated key holds. Cause not established (collision, line geometry or input); recorded as unverified."
+  ],
+  "R1_reference_zone_line_walk_after_40s_s2c_blackhole": {
+    "capture": "build/survey-67d9-p15/capref/ref (135 frames, 1 fps), sheets sheet_ref_0..2.png",
+    "sequence": "s2c blackhole 40 s started at frame 12 (R 16 then R 0 from frame 18); ended at frame 52; numpad8 held 7 s right after; zone line crossed at frame 53; black frames 54 to 60.",
+    "percentage": "100 to frame 23, 94 (f24), 88 (f27), 82 (f30), 76 (f33), 70 (f36), 64 (f39), 58 (f42, arrow turns yellow), 52 (f45), 46 (f48), 40 (f52, last frame before the zone). New zone: 94 on the first Network frame (f62, loading box), 100 from f63. Steps of 6 every 3 s; S 23 to 92, R 0 during silence.",
+    "result": "Reset to 100 per map connection confirmed: 40 before the zone line, 94 first frame, 100 one second later. Matches the static rule (94 = one tick before the first fresh packet)."
+  },
+  "K1_kuluu_same_blackhole": {
+    "capture": "build/survey-67d9-p15/capkul/kul (135 frames), sheets sheet_kul_0..2.png",
+    "percentage": "idle dips before the blackhole (75, 84 at frames 3 and 5, 67 and 42 at 12 and 13); 0% in red from frame 14 to frame 52; S 396 to 473, R 0; 100% at frame 53 as the blackhole ends (instant recovery). Rates S 400 to 490, R 250 to 470 at idle.",
+    "zone_crossing": "The walk crossed the line about 25 s after the blackhole ended (frame 77), when the value was already 100. This run does not show a reset."
+  },
+  "K2_kuluu_zone_change_while_low": {
+    "condition": "s2c loss 0.4 set at frame 5 (capture capkul4); GM '!pos -16.5 -54 140 101' (full zone change West to East Ronfaure, not a walked line) sent at frame 29; the Kuluu walk could not be repeated, see setup_findings.",
+    "before": "0 to 100 fluctuating (100, 92, 50, 17, 0, 67, 42, 0) and 0% at frames 31 to 38",
+    "after": "black frames 39 to 44; first frames in the new zone 75% with S 0 R 0 (frames 45 to 47), then 67, 9, 0, 84, 50, 0 under the same loss",
+    "result": "No visible reset to 100 on the new map connection. The first value is 75% and it falls again, so the value is recomputed from loss and ACK state with S and R both 0 at first, not reset. Loss was still applied, so the reference was not given the same impairment on a zone change; the reference reset is established in R1 and the static rule, and the reference ignores 40% loss."
+  },
+  "proxy_stats": "fp-ref.jsonl s2c fwd 612 drop 33 (blackhole); fp-kul.jsonl s2c fwd 4372 drop 1480 over the whole Kuluu session (blackhole and loss 0.6 and 0.4 phases).",
+  "scored": {
+    "new_row": "status: Network indicator: percentage reset on a zone change after impairment (reference after a 40 s downstream blackhole, Kuluu under 40% downstream loss; local lock slot, synthetic provider)",
+    "status": "different",
+    "reason_class": "needs-fix",
+    "bead": "kuluu-next-ucg3.19.1",
+    "note": "ucg3.19.1 (show 100 on a new map connection until a sample exists) is the same mechanism. A paired re-trial after the fix must repeat the walked-line step with both clients from the same impairment; use a Kuluu-side defect check on the gate-arch stall first.",
+    "existing_rows_unchanged": ["jitter and upstream loss row", "25 s blackhole row"]
+  },
+  "cleanup": "Kuluu ended by SIGTERM to its own PID 65812 (exited). Reference stopped with scripts/reference_stop.py (exited). Proxy stopped by PID. Local slot 0 released (stack removed). Leases proxy-port:54310, reference-port:54300 and kuluu-keydrive-port:54320 released."
+}

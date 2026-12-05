@@ -1127,6 +1127,16 @@
    "bead": null,
    "evidence": "synthetic provider (not LSB-produced behaviour), local slot 0 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w35; docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage reset on a zone change after impairment (reference after a 40 s downstream blackhole, Kuluu under 40% downstream loss; local lock slot, synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.19.1",
+   "identity": "november",
+   "evidence": "docs/network-zone-change-paired-observations-survey-67d9-p15-20261205.json (survey-67d9-p15, synthetic provider (not LSB-produced behaviour), local slot 0; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 8113fa8c, repo HEAD 17e1eb9d)",
+   "reason_class": "needs-fix",
+   "reason": "Reference walked the West to East Ronfaure zone line at 40% after a 40 s downstream blackhole: first Network frame in the new zone 94%, 100% one second later. Kuluu crossed to a new zone under 40% loss from 0%: first frames 75% with S 0 R 0, then falling again (67, 9, 0), no reset to 100. The Kuluu walk to the line stalled at the gate arch, so the Kuluu crossing used a GM zone change, and the impairments differ; the mechanism is the same as ucg3.19.1."
   }
  ]
 }
