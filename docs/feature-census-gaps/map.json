@@ -291,7 +291,7 @@
     "provider": "lsb"
    },
    "feature_id": "map.full-map-server-location-markers-request-0e5c8d",
-   "blocker_note": "Reference draw not reproduced with fixtures map-markers-0x072-type1-ten and -type0-two-points in West Ronfaure. Next: vary entry state, zone, and Wide Scan page; read the draw gate in the recomp (kuluu-next-rvly.35)."
+   "blocker_note": "Static read survey-67d9-w18: the 0x072 type 1 Map overlay draws only when the shown map is zone 286, which has no map-table entry in the pinned build, so no reachable fixture can make it draw; disposition (exclude the draw branch or keep a zone 286 provider question) is for the census owner (kuluu-next-rvly.35)."
   },
   {
    "family": "map",

@@ -1,0 +1,29 @@
+{
+ "identity": {
+  "date": "2026-12-05",
+  "worker": "survey-67d9-w18",
+  "bead": "kuluu-next-rvly.35",
+  "method": "static read of the pinned recomp (reference/xi-on-anything pin 4cb22de1, game 30261102_0; generated/all/funcs_010.c, funcs_035.c, funcs_036.c) and of data tables in generated/FFXiMain.unpacked.dll. No client or server was started.",
+  "follows": "docs/map-markers-0x072-paired-observations-survey-67d9-p33-20261205.json (injected 0x072 reached the reference in West Ronfaure and drew nothing)"
+ },
+ "contract": {
+  "c2s_0x112": "8 bytes. Byte 4 is the request kind: 0 registers both reply callbacks, 1 only the type 0 callback, 2 only the type 1 callback. Kinds 1 and 2 are sent only when no type 0 callback is pending (the kind 2 sender checks the type 0 slot, not its own). Kind 0 comes from Map frame virtual slot 12, seen once per zone-in (survey-67d9-p33). Kind 2 comes from the end of Map setup, and only when the type 1 draw gate below holds.",
+  "s2c_0x072_routing": "Byte 4 is the type. Type 0 goes to the stored type 0 callback, type 1 to the stored type 1 callback, other types are dropped. The callback gets the payload from packet offset 8, and its slot is cleared after one call. A reply with no stored callback is dropped.",
+  "s2c_0x072_type1": "60 bytes. u8 gauge[10] at offsets 8..17 (percent). u32 entry[10] at offsets 20..59: state = bits 0-1, x = signed 15 bits at bits 2-16, z = signed 15 bits at bits 17-31 (world units, converted to map position by the map-table transform). On receipt all ten slots reset to state 3, position -1, gauge 0, then the packet values are stored and a has-data flag is set. Opening the Map frame (constructor) clears the has-data flag.",
+  "s2c_0x072_type0": "20 bytes. Two team records: slot 2 from the u32 at offset 8, slot 1 from the u32 at offset 12. Each record: bits 0-6, bits 7-16, bits 17-30, bit 31. Flags u32 at offset 16: bit 0, bits 1-3. On receipt the records reset to zero, then the values are stored and a has-data flag is set."
+ },
+ "draw_gates": {
+  "type1_map_overlay": "The Map draw (Map frame virtual slot 4) ends with a ten-slot marker overlay. The overlay draws nothing unless all hold: (a) the Map shows a map-table entry (entry index >= 0); (b) the zone of the shown map is 286 (0x11E); (c) the player dot is set on that map, which happens only when the shown map is the current zone; (d) a second UI handle (global 0x10579638, owner not identified) exists and is live; (e) a type 1 reply was stored.",
+  "type1_unreachable": "The map table at 0x103832b8 is static data (829 entries of 14 bytes, no writer). Its zones near 286 are 270-276, 281, 288, 289 and 291; zone 286 is absent. Gate (a) and (b) cannot hold together, so in this build the type 1 overlay never draws. The kind 2 request is unreachable for the same reason.",
+  "type1_draw_when_gate_holds": "For slot i in 0..9: a dot at the map position of (x, z), colour by state (0 and 3 dark grey, 1 blue, 2 red); the text '#%02d' of the zero-based slot index in grey to the right of the dot; when state != 0, a horizontal bar below the dot, grey background at width scale 0.6, fill in the state colour at width scale 0.006 * gauge (gauge 100 fills the background; the scale is capped at 1.0, so values above 100 overrun it). The gauge byte is not a label number.",
+  "type0_hud": "Type 0 has no Map reader. Its only reader is the Ballista HUD overlay (draw at 0x10220f60, called from 0x10220a20). It draws only when the current zone is 286, local player entity flag 0x400 at +0x1d0 is set, and entity byte +0x1ff is 8 or 9 (byte set from 0x00D and 0x00E updates). It shows per team slot bits 0-6 and (bits 17-30) / 30, the slot 1 share 500 * v1 / (v1 + v2) from bits 7-16, and flags bits 1-3. Bit 31 and flags bit 0 have no reader."
+ },
+ "zone_286": "Zone 286 has no map-table entry and no English EventMess DAT in the pinned install (docs/ui-quad-zone-string-resolver-static-research-20261202.md). The trial server has no zone process for it (vendor/server/sql/zone_settings.sql port 0; its comment, not an authority, says the client crashes there). Whether the client can enter zone 286 was not tested.",
+ "kuluu": "Kuluu sends no c2s 0x112 (kuluu-next-rvly.36) and does not handle s2c 0x072. In every reachable zone the reference also draws nothing from 0x072, so there is no observable difference.",
+ "reason_class": {
+  "map_marker_draw": "intentional / reference-defect candidate: the reference overlay is unreachable in this build (gated on a zone with no map). Not drawing markers matches the reference in every reachable scenario. Decision for the census owner: exclude the draw branch with this evidence, or keep it open as a zone 286 provider question.",
+  "request": "already scored matched (survey-131d-w25)."
+ },
+ "fixtures": "map-markers-0x072-type1-ten now carries gauge bytes 10..100 and corrected field names and notes; map-markers-0x072-type0-two-points notes now name the Ballista HUD and the zone 286 gate. Offline tests: python3 -m unittest scripts.test_synthetic_provider -k map_markers -k registry -k fixture (43 OK).",
+ "address_note": "docs/feature-census-discovery-audit.json row packet.s2c.0x072 cites callback slots 0x10487e9c/0x10487ea0 and decoders 0x101fa6f0/0x101fa7c0, which do not match this pin (0x1048904c/0x10489050, 0x101fbd00/0x101fbdd0). Treat that row's addresses as another build."
+}
