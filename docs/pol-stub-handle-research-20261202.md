@@ -138,7 +138,35 @@ Layouts and instances (descriptor table from `0x10376e6c`, stride 0x2c):
 
 Finding: in this build, no code outside registration, the handlers, and the `0x10241200` cleanup refers to the `hnhead` or row instances or their layout names.
 No path opens `hnhead` or fills its row list. The handle association UI appears vestigial.
-A layout DAT could still chain to these screens. Only a live trial can exclude that.
+The static pass below excludes a layout-DAT chain.
+
+### Layout-DAT chaining (static, survey-67d9-w24, 2026-12-05)
+
+Inputs: pin `4cb22de`, generated translation of build `30261102_0` (`generated/build.json` 2026-11-02).
+`FFXiMain.dll` SHA-256 `d809ebe3...48fb`. `ROM/119/50.DAT` SHA-256 `fc868f04...cbbc`. No client was launched.
+
+Result: no layout DAT, descriptor flag or broadcast hook opens an hn* screen. Only `hnbackwi` opens, from `0x10241200`.
+
+- A menu opens only when code passes its name to the menu manager open call `0x1015f920`.
+  Each of its 515 call sites passes a constant or a name from a static FFXiMain table.
+  The dynamic names come from tables `0x1038b998`, `0x103865bc` and `0x103726f0`, or from constant constructor names.
+  Some come from `+0x44` and `+0x54` getters that return constants (`iteminfo`, `logwindo`, `logwin2`). None is an hn* name.
+- The hn* name strings `0x1038957c`..`0x10389650` occur only in `0x10241200` and `0x102413f0`.
+  There, only `hnbackwi` is opened. The other names are closed.
+  A raw scan of the DLL finds no data pointer to these strings or to the hn* descriptor entries.
+- The descriptor table starts at `0x10373320` (373 entries, stride 0x2c, hn* entries 345-355).
+  Iterator `0x101609b0` opens entries whose flag word +0x24 has bit 0x400 or 0x80.
+  The hn* entries have 0x2, 0x10002 or 0x90002, so the iterator never opens them. `hnbackwi` (entry 327) has 0x11002f.
+- Iterators `0x10160470` and `0x101604c0` broadcast vtable slots +0x2c and +0x30 to every instance.
+  Iterator `0x101609b0` also broadcasts slot +0x40. For the hn* classes, these three slots are `ret` stubs (`0x101171e0`, `0x101171f0`, `0x10117230`).
+- In the install, each hn* name occurs only in its own kind 0x30 record header.
+  The search found that header in `ROM/119/50.DAT`, `ROM/0/2.DAT`, `ROM/91/16.DAT`, `ROM/118/112.DAT`, `ROM/176/74.DAT` and `ROM/178/13.DAT`.
+  No other menu record names an hn* layout.
+
+One hn* window can be seen: `hnbackwi`. Its record bytes are the same as `ptcbgwin`, the Create Character backdrop.
+`0x10241200` opens it after the login Yes and after Create Character, and closes `lobyhelp`.
+It stays open behind `netwait` and `netbar` through lobby connect and world entry. Then it fades out and closes.
+This step happens on every world entry, so it can be paired on the LSB trial without the POL stub.
 
 ## Lobby routing
 
@@ -230,7 +258,7 @@ A multi-world fixture must give each content record the world of its roster entr
 
 ## Open questions
 
-1. Does any layout DAT open `hnhead` or a row screen? Check in the live trial.
+1. Does any layout DAT open `hnhead` or a row screen? No: see [Layout-DAT chaining](#layout-dat-chaining-static-survey-67d9-w24-2026-12-05). The `hnbackwi` backdrop is the only hn* window that appears.
 2. What is the 0x30-byte `hnhead` row format? It is not the 0x28-byte handle record.
 3. What do table 0xa id 0x2a and table 8 id 0xcc show, and what fills `hnhead` +0x14, +0x18 and +0x34?
 4. What is last error 0x14b (331), the condition that sends the lobby to its exit path?

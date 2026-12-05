@@ -10423,7 +10423,7 @@
        "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). hnbackwi itself is the world-entry backdrop (record identical to ptcbgwin), opened by 10241200 after the login Yes and Create Character, so it is reachable on the LSB trial; the other hn* windows are only closed there (survey-67d9-w24 static pass, docs/pol-stub-handle-research-20261202.md). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
