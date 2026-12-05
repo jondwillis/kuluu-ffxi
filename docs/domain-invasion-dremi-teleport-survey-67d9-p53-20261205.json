@@ -1,0 +1,44 @@
+{
+ "worker": "survey-67d9-p53",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.27.16.2",
+ "label": "local lock server slot 0 (ports 57431,57430,57001,57002), Dremi overlay scripts/synthetic-provider/fixtures/dremi-talk-9700-9704 at commit 9b4a7136 (synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54300",
+  "kuluu": "build/survey-67d9-p53/kuluu (copy of the p48 binary, built 2026-12-05 09:54), baseline minimal-ui, fps cap 15, KULUU_TRACE_OUT_IDS=0x05C,0x05B",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), placed at (-10,-34,-457,64) zone 289; vsScen 3, vsDi 1, vsSeal 1, vsTrace 1"
+ },
+ "flow": "talk Dremi, Enter to the main menu, Down Down Enter (Teleport to the target monster), Up Enter (I'm ready), Enter past 'Glad to hear it' line. Event 9701 route (vsMet 1 after the intro).",
+ "results": {
+  "server_log": {
+   "reference": "update 9701 option 11, update 12, finish csid=9701 option=12 pos=0.000,-43.600,-238.000,191 (run 1 and run 2)",
+   "kuluu": "update 9701 option 11, update 12, finish csid=9701 option=12 pos=0.000,-43.600,-238.000,192 (run 2); 9700 route in an earlier run gave the same position, heading 192"
+  },
+  "landing_player_state": {
+   "reference": "x 0, LSB z -238, height -43.6, heading 4.71225 rad then 4.68785",
+   "kuluu": "pose x 0.0, y -238.0, z -43.5999985 (Kuluu y is LSB z); same coordinates"
+  },
+  "c2s_0x05C": {
+   "reference": "5c10a9040000000067662ec201006ec3ef1212010c0000002101e525ef0201bf (x 0.0, +8 -43.6000023, +0xC -238.0000114, dir 191)",
+   "kuluu": "5c1037060000000066662ec200006ec3ef1212010c0000002101e525ef0201c0 (x 0.0, +8 -43.599998, +0xC -238.0, dir 192)",
+   "note": "coordinates agree within one float ulp; heading byte differs by 1 of 256. The static prediction (Kuluu +8 -238.0, +0xC -43.6, kuluu-next-dwfc.3.15) is refuted for this binary and site."
+  },
+  "fade": "reference frame at landing mean luma 56.9 against 153 at rest (build/survey-67d9-p53/cap/g2_ref.png, fade in at the new site); Kuluu frame mean luma 12.0 (all black scene, UI kept) at 19:13 (cap/h1_kuluu.png). Fade-out frames of the reference were missed (captures 3 to 10 s apart).",
+  "timing": "option 11 to option 12: reference 4.9 s (run 1) and 9.6 s (run 2), Kuluu 8.1 s. Option 12 to finish: reference 3.6 s and 6.7 s, Kuluu 4.9 s. Reference varies by 2x between runs under capture load, so the Kuluu value sits inside the observed spread.",
+  "chat": "no extra chat line after 'Glad to hear it. Show that lizard...' in either client; ids 7709/7562/7587/7588 were not printed on either side.",
+  "menu_race": "On the 9700 route (second pass) the reference main menu showed Nothing in particular, Receive key items, View grisly trinket notes (no seal, teleport or blessings rows) while Kuluu showed the full list; option 8 and 9 reached the server 9 ms apart for the reference and 430 ms apart for Kuluu. A fresh 9701 talk showed the same rows on both sides. Unresolved timing effect, one observation."
+ },
+ "incidents": [
+  "Kuluu relaunch was refused (lobby 201) until char_flags.disconnecting was reset with UPDATE",
+  "!pos changes zone state and clears player local vars; vsScen, vsDi, vsSeal and vsTrace were set again afterwards",
+  "vsMet set before the first Talk is overwritten by the scenario init, so the first Talk runs the 9700 intro",
+  "The reference process exited cleanly (exit code -14) about 80 s after the last landing, before its second 0x05C tap read; the first 0x05C read is from run 1",
+  "Characters 9 and 10 restored to zone 234 by UPDATE; lock server released"
+ ],
+ "unpaired": [
+  "Fade-out frames of the reference",
+  "Heading byte difference root cause",
+  "Reference 7709 line id",
+  "Elvorseal ribbon icon, blessings list, explanations, Affi and Shiftrix, Zurim, battle phases"
+ ]
+}
