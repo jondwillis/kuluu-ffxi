@@ -44,14 +44,14 @@ Fallbacks, if this route fails (not planned in detail):
 1. Hold. `BEADS_ACTOR=<actor> python3 scripts/lease.py acquire --pool pair --note kuluu-next-d3le`. Then `python3 scripts/synthetic_provider.py local any lock acquire --note kuluu-next-d3le` (baseline). Note slot N and the four ports. Run all later server commands as `local N ...`.
 2. Credentials: `python3 scripts/synthetic_provider.py local N creds <leased source> <abs out>` for each leased account. Launch both clients as in `docs/lock-bundle-obdg2-runsheet-20261203.md` section 1: reference with `--reference-profile baseline --window 1280x720`; Kuluu with `scripts/run-client.py --menu-profile baseline --chat-keep-visible` (minimal-ui), `FFXI_KEY_DRIVE`, `FFXI_AGENT_LISTEN=/tmp/<short>.sock`, `--server-ports` from the acquire.
 3. Driver: `P="python3 scripts/pair_drive.py --ref-port <port> --agent /tmp/<short>.sock --key-drive <kport>"`. GM lines at most 120 bytes, one per 3 s, each character sends its own.
-4. Confirm GM level on the slot: `local N sql "select charname,gmlevel from chars where charname in ('<ref>','<kul>')"`. `!exec` is not needed here; `!pos`, `!additem`, `!immortal` need level 1.
+4. Confirm GM level on the slot: `local N sql "select charname,gmlevel from chars where charname in ('<ref>','<kul>')"`. `!exec` is not needed here; `!pos`, `!additem`, `!immortal` need level 1. Set `XI_CONTROL_PORT` to your leased reference-port before `run-reference.py` (default 54300).
 5. Chat readability: reference `chat_log`; Kuluu has no chat query (kuluu-next-j48h), so read screenshots with `--chat-keep-visible`.
 
 ## Steps (two battlefield runs: A, row 55 OFF; B, row 55 ON)
 
 Both rows start OFF on both clients. Capture the Chat Filters page (rows 53 to 55) before and after each toggle.
 
-1. Both: `!pos -343 104 -260 144` (22 bytes). The Burning Circle `BC_Entrance` is entity 17367784 (target index 744) at -339.6, 104.3, -260.3. Wait for zone-in, capture.
+1. Before launch, stage both characters in zone 144 by SQL: `UPDATE chars SET pos_zone=144,pos_prevzone=144,pos_x=-343,pos_y=104,pos_z=-260 WHERE charname IN (...)` (DB pos_y is vertical). Do not use `!pos` to enter: the reference hung at zone download and hit FFXI-4001 on 2026-12-05 (survey-67d9-p70). The Burning Circle `BC_Entrance` is entity 17367784 (target index 744) at -339.6, 104.3, -260.3. Wait for zone-in, capture.
 2. Both: `!additem 1177` (13 bytes). A rare item: one orb each. `!delitem 1177` (13 bytes) first if one is left from an earlier run. Capture the bag slot of the orb (agent `snapshot`).
 3. Party them. The reference is the inviter: `/pcmd add <Kuluu name>`; Kuluu `/join` (Kuluu `/pcmd add` printed nothing in p22).
 4. Both: `!immortal` (9 bytes) once. Verify with a HP capture after the bomb blast; if HP still falls, also `!godmode 1` (10 bytes).
@@ -64,7 +64,7 @@ Both rows start OFF on both clients. Capture the Chat Filters page (rows 53 to 5
 9. Capture from engage: reference `chat_log` every 2 s; Kuluu screenshots at +1, +5, +31, +41, +51, then a burst over +55 to +60 (`pair_drive.py burst`). Record each countdown line, its mode, and the second it arrived.
 10. After the blast the party is ejected. Capture the zone and the chat.
 11. Run B: toggle row 55 ON on both. Reference: 54 downs from row 1, one Enter (row 55 label "System Lv. 3"). Kuluu keeps its last cursor row; read the highlighted label before each Enter. Capture the three System rows on both. Repeat steps 2 to 10 with the other client as initiator.
-12. Restore: row 55 OFF on both (capture), `!delitem 1177` on both if an orb remains, `!pos` both back, then `/shutdown` each client. Wait 90 s before a relaunch on the same account.
+12. Restore: row 55 OFF on both (capture), `!delitem 1177` on both if an orb remains, restore position by UPDATE after exit, then `/shutdown` each client. Wait 90 s before a relaunch on the same account.
 
 ## Expected results and scoring
 
