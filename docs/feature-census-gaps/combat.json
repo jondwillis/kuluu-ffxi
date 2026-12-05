@@ -659,12 +659,17 @@
    "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
    "reachability": "synthetic-provider: turnclip-0x00e-spawn-2712 plus 0x00E dir steps of 64 (render --set 11:u8=N); 0x028 action from the own character (breakga-0x028-mob-cast with --field patches)",
    "reason": "Run motion_trace on both clients while the actor turns left and right by 90 degrees and while the own character receives the cmd_no 14 and cmd_no 3 actions; compare clip, clip_mode and loop count.",
-   "state": "open: split 2026-12-04 (survey-a0a0-w25). Trigger rule and recipe are in the kuluu-next-4kep notes: @tl0/@tr0 start on a heading change above 45 degrees (0x200 of 0x1000) between two frames (f_1008cd90 -> f_1008af60); @tl0 is wlk? first half loop 1, @tr0 second half. ROM/192/98.DAT main is the Elvaan male cmd_no 14 animation 20 file (f_100a9230 -> f_100d25e0, table 0x103604F4); its e20? stage has byte 0x81, so 1 loop. Loop count above 1: Elvaan male cmd_no 3 animation 271 loads ROM/80/31.DAT dumm/main (ma0? loops 2).",
+   "state": "scored 2026-12-04 (survey-0a90-w33): paired motion_trace run on local slot 3 (docs/motion-trace-paired-observations-20261204-w33.json). Reference: 90 degree 0x00E turns start wlk0 loop 1 (second_half, first_half, first_half, one whole-read); 45 degrees starts nothing; cmd_no 14 animation 20 plays e200/e220 loop 1 each; cmd_no 3 animation 271 plays ma00 loop_limit 2, 2 loops. Kuluu: idl0 only. Rows different needs-fix (kuluu-next-1wdz, kuluu-next-nxel); 45 degree row matched.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial"
    },
-   "needs": "kuluu-next-4kep"
+   "scorecard_rows": [
+    "combat: Motion stage turn clips: 90 degree heading change on an injected NPC starts @tl0 (first half) or @tr0 (second half), loop limit 1",
+    "combat: Motion stage turn clips: 45 degree heading change starts no turn clip",
+    "combat: Motion stage loop count above 1: own-character cmd_no 3 animation 271 (ma0 clips, loop limit 2)",
+    "combat: Motion stage ROM/192/98.DAT main: Elvaan male cmd_no 14 animation 20 (e20 then e22, 1 loop each)"
+   ]
   },
   {
    "family": "combat",

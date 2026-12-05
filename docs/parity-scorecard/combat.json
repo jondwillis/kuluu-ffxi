@@ -1801,6 +1801,45 @@
    "evidence": "docs/lock-bundle-yzry-paired-observations-w29-20261204.json Y2 (survey-yzry-w29; local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu 3c9eb242 saved profile; Surveyfour vs Surveyfoun in one party, WHM 99, zone 100; synthetic provider, lock server GM command)",
    "reason": "Both clients print starts casting, casts Curaga with the caster's recovers 96 HP, then the in-range member's recovers 96 HP line, in the same order and text. The member about 24 yalms away gets no line and no heal in either client (HP change is regen only). Cast timing not compared.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "scenario": "Motion stage turn clips: 90 degree heading change on an injected NPC starts @tl0 (first half) or @tr0 (second half), loop limit 1",
+   "status": "different",
+   "bead": "kuluu-next-1wdz",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts wlk0 with loop limit 1 on each 90 degree 0x00E heading change (second_half, first_half, first_half, then one read as whole) and Kuluu plays idl0 only (0 wlk0 starts in 4 turns)."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "scenario": "Motion stage turn clips: 45 degree heading change starts no turn clip",
+   "status": "matched",
+   "bead": "kuluu-next-4kep",
+   "notes": "Reference starts no wlk0 for dir0 to dir32; Kuluu starts none either. Kuluu starts none at any angle, so this row does not show the threshold."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "scenario": "Motion stage loop count above 1: own-character cmd_no 3 animation 271 (ma0 clips, loop limit 2)",
+   "status": "different",
+   "bead": "kuluu-next-nxel",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays ma00/ma01 with loop limit 2 and finishes after 2 loops; Kuluu receives the 0x028 and plays idl0/idl1/idl2 only."
+  },
+  {
+   "family": "combat",
+   "identity": "november",
+   "evidence": "docs/motion-trace-paired-observations-20261204-w33.json | local lock server slot 3 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu 2026-12-04 16:01, survey-0a90-w33 2026-12-04",
+   "scenario": "Motion stage ROM/192/98.DAT main: Elvaan male cmd_no 14 animation 20 (e20 then e22, 1 loop each)",
+   "status": "different",
+   "bead": "kuluu-next-nxel",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays e200/e201 then e220/e221, each whole with loop limit 1 (one loop, not unlimited); Kuluu plays idl0/idl1/idl2 only."
   }
  ]
 }
