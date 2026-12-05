@@ -1,0 +1,31 @@
+{
+ "survey": "survey-131d-w47",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.28.22",
+ "identity": {
+  "server": "local ephemeral lock-server copy slot 0 (synthetic provider overlay ancestry-moogle-talk-479-480, fixture commit 2221007e; not LSB-produced behaviour)",
+  "reference": "build/reference-november, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, control port 54470",
+  "kuluu": "target/debug/kuluu, minimal-ui baseline menu, agent socket /tmp/w47.sock",
+  "characters": "Shadecheck (char 7, reference) and Shadenative (char 8, Kuluu), Hume males, GM 5, placed by SQL in Port Bastok (52, 8.5, -223.5, zone 236); local server released after the run so no restore needed",
+  "selectors": "synS 6 (event 480 cooldown preset) then synI 2 (four items) and synI 3 (none)",
+  "limits": "Kuluu input ran one step behind the reference; no gender-locked gear staged (list ids come from the overlay, not inventory); pair_drive compare on player.zone not used; reference targeted the Moogle by Tab cycling, Kuluu by /target"
+ },
+ "scenarios": [
+  {
+   "id": "inspection-four-items",
+   "result": "matched",
+   "detail": "Both clients print thanks, trade-offer, 'Let me see if you have any.', ineligible-items line, query, Yes, 'Let's get down to business, kupo.', 'I can take the following:', Your dancer's tiara/casaque/bangles/tights, 'That should cover it!'.",
+   "frames": "build/survey-131d-w47/shots/b1-b3 (private scratch)"
+  },
+  {
+   "id": "inspection-no-items",
+   "result": "matched",
+   "detail": "With count 0 both print the client's own 'Ancestry Moogle : Wait...I can't take anything you have.' after 'Let's get down to business, kupo.'",
+   "frames": "build/survey-131d-w47/shots/d1-d2"
+  }
+ ],
+ "unpaired": [
+  "inspection with real gender-locked gear staged in inventory (overlay-only; real provider has no inspection)",
+  "race, face, size and camera rows (kuluu-next-f6s0.32.7.1)"
+ ]
+}
