@@ -1,0 +1,25 @@
+{
+ "bead": "kuluu-next-9wsn",
+ "actor": "impl-9wsn-w18",
+ "date": "2026-12-05",
+ "setup": "xi-trial, North Gustaberg 106, reference pin 4cb22de baseline profile (FFXI_MOTIONLOG on), Kuluu target/debug/kuluu built 2026-12-05 10:01 (contains 8ca41c7c) with saved graphics profile; chars Surveyfour (15, reference) and Surveyfoun (16, Kuluu); both sent '!pos -290 102 380 106' (height 102) from pair_drive; chars restored with UPDATE to 180 / 1.898 (1.895) / 255 zone 106.",
+ "after_30s_idle": {
+  "reference": {"x": -290, "y": 380, "height": 102, "eye_height_game_y": 99.3602, "motionlog_player_y": 102.0},
+  "kuluu": {"x": -290, "y": 380, "height": 102.0, "eye_height_game_y": 99.36, "note": "eye = -view_translation[1] in world_input camera"},
+  "eye_delta": 0.0002
+ },
+ "key_delivery_check": "numpad4 hold 1 s turned both clients (reference heading -1.5708, Kuluu heading byte 192) at the floorless pose; numpad8 turned them back.",
+ "walk_hold": {
+  "input": "numpad8 held 2 s on both clients, plus a further 2 s of w on Kuluu",
+  "reference": {"x": -290, "y": 380, "height": 102, "eye_height_game_y": 99.3602},
+  "kuluu": {"x": -290.0, "y": 380.0, "height": 102.0, "eye_height_game_y": 99.35999}
+ },
+ "control_on_solid_ground": "!pos 180 1.9 255 106 then numpad8 2 s: reference x 180 to 190.219, Kuluu x 180 to 190.308; eye heights -0.7414 vs -0.7453 before, -0.9729 vs -0.9866 after.",
+ "criteria": {
+  "1_pose_and_eye": "met: height 102 +-0.1 after 30 s; eye within 0.0002 of the reference motion log. Screenshot pair of kt river tiles not taken in this run.",
+  "2_walk_step": "met in both clients: neither moves or falls in a 2 s hold.",
+  "4_fade_band_pair": "not run"
+ },
+ "notes": "Axis note: !pos takes x height y. 'pair_drive chat !pos 180 255 1.9 106' (wrong order) put both at height 255 over nothing; Kuluu then moved x 10.3 in 2 s while the reference held. This was a mistaken pose, not a scoring pose, but it shows Kuluu's hold does not block travel at height 255 (floor probably within a far reach rule). Not examined further.",
+ "cleanup": "both clients exited through /shutdown, accounts_sessions rows 0, characters restored."
+}

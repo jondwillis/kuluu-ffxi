@@ -2237,7 +2237,7 @@
    "scenario": "North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space",
    "status": "matched",
    "bead": "kuluu-next-9wsn",
-   "evidence": "docs/retrial-k1-k2-p1-paired-observations-survey-131d-w30-20261205.json k1_floorless_hold_9wsn (survey-131d-w30, 2026-12-05); golden floorless-hold-gustaberg-106; golden check on Kuluu-only build 876da3d7 (includes 8ca41c7c), idle 30 s: published_self_pose x -290 y 380 z 102 (DB y 102), zone 106, pair_drive golden --require-match exit 0 (impl-9wsn-w17, 2026-12-05); a 1 s W hold moved nothing (position unchanged)",
+   "evidence": "docs/retrial-k1-k2-p1-paired-observations-survey-131d-w30-20261205.json k1_floorless_hold_9wsn (survey-131d-w30, 2026-12-05); golden floorless-hold-gustaberg-106; golden check on Kuluu-only build 876da3d7 (includes 8ca41c7c), idle 30 s: published_self_pose x -290 y 380 z 102 (DB y 102), zone 106, pair_drive golden --require-match exit 0 (impl-9wsn-w17, 2026-12-05); a 1 s W hold moved nothing (position unchanged); impl-9wsn-w18 paired run (docs/floorless-hold-eye-y-walk-paired-observations-impl-9wsn-w18-20261205.json): eye height within 0.0002 of the reference motion log after 30 s idle, and a 2 s numpad8 hold moves neither client",
    "identity": "november"
   },
   {
