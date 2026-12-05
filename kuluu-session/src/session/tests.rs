@@ -9359,3 +9359,21 @@ fn only_a_logout_start_is_refused_in_an_event() {
         assert!(!is_logout_start(line), "{line}");
     }
 }
+
+#[test]
+fn roe_active_log_keeps_every_slot_in_order() {
+    let mut body = vec![0u8; 256];
+    body[43 * 4..43 * 4 + 4].copy_from_slice(&(2987u32 | (1 << 12)).to_le_bytes());
+    body[62 * 4..62 * 4 + 4].copy_from_slice(&3106u32.to_le_bytes());
+    let log = roe_active_log(&decode::RoeActiveLog::decode(&body).unwrap());
+    assert_eq!(log.slots.len(), 64);
+    assert_eq!(
+        log.slots[43],
+        kuluu_snapshot::RoeLogSlot { id: 2987, count: 1 }
+    );
+    assert_eq!(
+        log.slots[62],
+        kuluu_snapshot::RoeLogSlot { id: 3106, count: 0 }
+    );
+    assert_eq!(log.slots[0], kuluu_snapshot::RoeLogSlot::default());
+}
