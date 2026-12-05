@@ -1302,6 +1302,16 @@ class EventOverlayGapFixtures(unittest.TestCase):
         self.assertIn('synI', gap['route'])
         self.assertIn('synI', ' '.join(item['trial_commands']))
 
+    def test_ancestry_real_gear_scan_matches_the_registry(self):
+        item = provider.fixture(provider.load_registry(), 'ancestry-moogle-talk-479-480')
+        text = (provider.PROVIDER / item['overlay']['file']).read_text()
+        self.assertIn('hasItem', text)
+        scan = item['presets']['inspect_inventory'][0]['synG']
+        for column, ids in scan.items():
+            for number in ids:
+                self.assertIn(str(number), text)
+        self.assertEqual(len(scan['0']), len(scan['1']))
+
     @staticmethod
     def lsb(rel):
         path = ROOT / 'build/lsb-server' / rel

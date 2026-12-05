@@ -6404,6 +6404,7 @@
       "events": {
         "trigger": "With synS, synE and synU at 0: the earlier cycling default (479, 480). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
         "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout.",
+        "inspect_real_gear": "kuluu-next-f6s0.28.22.1: synI 100 lists only gender-locked Dancer's pieces the character really carries (player:hasItem over five pairs from vendor/server sql/item_equipment.sql, models 210 male and 211 female). Give the pieces first with !additem <id> in each client's character; synG 1 lists the female-model pieces. Same messages 14212, 14213 per item, count, as synI 1 to 99.",
         "inspect": "synI set: the option-3 update (Yes at 'Have the moogle check?') is answered with messageSpecial 14212 ('I can take the following:'), messageSpecial 14213 with an item id per item ('Your <item>.'), then updateEvent(count). synI 1 = Dancer's Tiara 16138; 2 = 16138, 14578, 15002, 15659; 3 = none (count 0, client prints 14215); 99 = ids in synI0..synI3. Use with talk preset 6 or 7 (480 on cooldown, flags 5)."
       },
       "layout_source": "Ancestry Moogle 17744239 carries events 479 and 480 only (block 242) in ROM/21/45.DAT, SHA256 c0e6dbad530f4645e2a35d92930ada37721c052caef47d65c426515a037adea8, game 30261102_0; zone 236 strings 14179-14207. Params for 479 and 480 follow the image LSB race-change handler as trial input; the gender-change equipment inspection events are not in this actor block. Inspection reply: Port Bastok dialog strings 14212 and 14213 read from ROM/25/45.DAT (SHA256 916ceb1213d70c164739712b9f7d9087500fa61b82f2b10abbc58dd76bb642f1), equal to San d'Oria 12258 and 12259 plus 1954 per docs/ancestry-moogle-research-20261202.md section 5; item ids from LSB 73e01519 scripts/enum/item.lua; survey-4ce9-w18 2026-12-03. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
@@ -6567,6 +6568,16 @@
             "items": []
           }
         ],
+        "inspect_inventory": [
+          {
+            "n": 100,
+            "name": "synI 100: list the real Dancer's pieces the character carries (player:hasItem)",
+            "synG": {
+              "0": [16138, 14578, 15002, 15659, 15746],
+              "1": [16139, 14579, 15003, 15660, 15747]
+            }
+          }
+        ],
         "update": [
           {
             "n": 1,
@@ -6601,6 +6612,7 @@
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> ancestry-moogle-talk-479-480",
         "!exec player:setLocalVar('synS',3)  (479 with race 1, face 0, size 1, hair 0, 86400 s left); 4 for race 5; 5 to 7 for 480 refusals",
+        "!additem 16138, !additem 14578, !additem 15002, !additem 15659 (real male-model Dancer's pieces; use 16139, 14579, 15003, 15660 with synG 1), then !exec player:setLocalVar('synS',6) and player:setLocalVar('synI',100), Talk, Yes at 'Have the moogle check?'; the list shows the carried pieces only; reset with player:setLocalVar('synI',0)",
         "!exec player:setLocalVar('synS',6) and player:setLocalVar('synI',2) (inspection list of four items; synI 1 one item, 3 none), Talk, answer Yes at 'Have the moogle check?'; reset with player:setLocalVar('synI',0)",
         "!exec player:setLocalVar('synS',1) then 2 to compare the zero-parameter events; synS 0 restores the 479 then 480 cycle"
       ]

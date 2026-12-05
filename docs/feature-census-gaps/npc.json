@@ -839,8 +839,7 @@
     "Ancestry Moogle inspection: empty list prints \"Wait...I can't take anything you have.\""
    ],
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "Real gender-locked gear inspection has no provider; item-list and empty-list paths are paired and matched (w47).",
-   "needs": "kuluu-next-f6s0.28.22.1"
+   "blocker_note": "Real gender-locked gear inspection has no provider; item-list and empty-list paths are paired and matched (w47)."
   },
   {
    "family": "npc",

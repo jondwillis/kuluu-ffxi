@@ -13,6 +13,9 @@
 -- client then prints its own 'Wait...I can't take anything you have.'), 99 the item ids in synI0..synI3 (0 skips a slot).
 -- Message ids are the Port Bastok dialog strings 14212 'I can take the following:' and 14213 'Your <item>.' (ROM/25/45.DAT,
 -- San d'Oria 12258/12259 + 1954). Item ids are LSB item.lua Dancer's pieces. With synI at 0 the earlier synU reply applies.
+-- Real gear (kuluu-next-f6s0.28.22.1): synI 100 lists the gender-locked Dancer's pieces the player really carries. The
+-- player first gets the pieces with GM !additem. synG 0 lists the male-model pieces (item_equipment model 210, the lower
+-- id of each pair), synG 1 the female-model pieces (model 211, the higher id), so a character that has changed gender sees its old pieces.
 -- With synS at 0, synE and synP0..synP7 give a free probe. With every selector at 0 each Talk starts the next default step (cycle table).
 -----------------------------------
 ---@type TNpcEntity
@@ -45,6 +48,15 @@ local inspect = {
     { 16138 }, -- Dancer's Tiara +0 (male)
     { 16138, 14578, 15002, 15659 }, -- Dancer's Tiara, Casaque, Bangles, Tights (male)
     {}, -- no item: count 0
+}
+
+-- Gender-locked pairs { male id, female id } from vendor/server sql/item_equipment.sql (Dancer's, model 210 and 211).
+local pairsByGender = {
+    { 16138, 16139 }, -- Tiara
+    { 14578, 14579 }, -- Casaque
+    { 15002, 15003 }, -- Bangles
+    { 15659, 15660 }, -- Tights
+    { 15746, 15747 }, -- Toe Shoes
 }
 
 -- Default steps when synS and synE are 0: each Talk starts the next step of this list, cycling per player.
@@ -92,7 +104,15 @@ entity.onEventUpdate = function(player, csid, option, npc)
     local si = player:getLocalVar('synI')
     if si > 0 and option == 3 then
         local items = inspect[si]
-        if si == 99 then
+        if si == 100 then
+            items = {}
+            local col = player:getLocalVar('synG') == 1 and 2 or 1
+            for _, pr in ipairs(pairsByGender) do
+                if player:hasItem(pr[col]) then
+                    items[#items + 1] = pr[col]
+                end
+            end
+        elseif si == 99 then
             items = {}
             for i = 0, 3 do
                 local id = player:getLocalVar('synI' .. i)
