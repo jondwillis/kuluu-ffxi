@@ -903,6 +903,15 @@
    },
    "feature_id": "chat.interaction-pair-chat-entry-sent-line-lo-8acda5",
    "blocker_note": "Event choice menu row differs; fix Bead filed, re-trial after it lands."
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log box idle-hides after its lines decay (reactive ON, Minimum lines 0) and re-shows on a new accepted line",
+   "owner_bead": "kuluu-next-j48h",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: filed 2026-12-05 from survey-67d9-p61 (kuluu-next-im9v): Kuluu hides the box after idle and re-shows on a GM line within 2.7 s; local Say without echo does not re-show. Reference idle-hide unobserved; needs a paired idle trial on a leased pair",
+   "basis": "bd kuluu-next-im9v notes; build/survey-67d9-p61 frames (uncommitted)"
   }
  ]
 }
