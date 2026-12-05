@@ -631,6 +631,60 @@
    "identity": "november",
    "scenario": "Mog Garden flotsam (synU 3): Wait. at the Dispose query ends the event with no Obtained line and the actor stays",
    "reason": "Both end after Wait with no Obtained line and no item; the flotsam actor stays listed and targetable. (survey-67d9-p30 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (synU 3): Leave it be. at the first query ends the event with no Obtained line and the actor stays",
+   "reason": "Both close the menu after Leave it be. with no Dispose query, no Obtained line and no item; the flotsam stays drawn. (survey-67d9-p34 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam revisit: a hidden flotsam opens no event; after a reveal it can be collected again",
+   "reason": "Both open no event on the hidden actor; after the reveal both print a second Obtained: Giant donko. and add a second item row. The overlay keeps no day state, so the retail shore rule is not producible. (survey-67d9-p34 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.8",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Mog Garden flotsam (synHide 1, synU 2): two collections in a row each give an Obtained line and the actor stays",
+   "reason": "Both print two Obtained: Giant donko. lines and add two item rows; the flotsam stays listed and drawn (the reference sparkle blinks). (survey-67d9-p34 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.9",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Chacharoon (Mog Garden) cheer update reply (synU 1, 2, 3, 99 with synU0 50): same cheer lines and rank query as the zero reply",
+   "reason": "Both show the same cheer lines and the same Select your cheering pleasure. query rows with No changes. selected for every reply preset; no replace, cost or insufficient-star line appears. (survey-67d9-p34 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.9",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Chacharoon (Mog Garden) rank query: Rank 1 monsters. opens 'Pick your poison.' with one row Nothing for now., then returns to the rank query",
+   "reason": "Both show the same single-row list and return to the rank query with No changes. selected. (survey-67d9-p34 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.9",
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha b7f0114a; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "identity": "november",
+   "scenario": "Chacharoon (Mog Garden) No more cheering.: 'Stop receiving Chacharoon's boons?' Yes./No. query, stop lines, return to the rank query",
+   "reason": "Both show the Yes. I've had enough./No. Continue on. query with the cursor on No.; Yes prints the No problem line then 'The effect of Chacharoon's cheer stops.' and returns to the rank query. (survey-67d9-p34 2026-12-05)"
   }
  ]
 }
