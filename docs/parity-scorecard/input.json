@@ -451,6 +451,43 @@
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case outside_window; artifacts/mouse-pointer-w84/outside.png (untracked). The OS owns the pointer outside the window and shows its arrow over the other application on both clients.",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Z toggles between walking and running",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json case walk-run-z",
+   "identity": "november",
+   "reason": "Reference and Kuluu: a 1.5 s W hold ran about 7.5 yalms; after Z the next hold walked 2.6 (reference) and 2.6 (Kuluu) yalms; after a second Z the hold ran 7.7 and 7.8 yalms."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+W and Ctrl+B open the Abilities window",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json case commands-ws-pet-keys",
+   "identity": "november",
+   "reason": "Both keys opened the Abilities window in both clients. List contents differ because the two characters have different jobs; that is fixture, not client behaviour."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+A with a non-attackable NPC target prints a refusal line",
+   "status": "different",
+   "bead": "kuluu-next-n2df.20",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json case commands-attack-key",
+   "identity": "november",
+   "reason": "Reference printed 'You cannot attack that target.' (chat mode 141) with guard Laillera targeted. Kuluu printed no line in screenshots taken 0.3 s or later. Kuluu chat readback was by screenshot only.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+C Check with a guard NPC targeted prints no line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json case commands-check-key",
+   "identity": "november",
+   "reason": "Neither client printed a line or opened a window after Ctrl+C with the guard targeted. Check on a player or monster was not observed."
   }
  ]
 }

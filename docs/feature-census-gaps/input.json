@@ -215,12 +215,17 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "scored 2026-12-05",
    "basis": "Autorun cancellation and the typed /autorun command have rows; the default keys R, Z, F and minus have none.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "input: Compact 2: Z toggles between walking and running",
+    "movement: Compact keyboard: R at rest leaves auto-run off",
+    "movement: Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it",
+    "input: Compact 1 and Compact 2: W/A/S/D camera-relative moves, Q/E turn at Compact 2 only, I/J/K/L and arrows camera, , and . zoom, V view, F log window, - main menu"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/settings-and-bindings.md",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
@@ -233,12 +238,16 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "open: partly paired 2026-12-05 (survey-67d9-p18). Ctrl+W and Ctrl+B open Abilities (matched); Ctrl+A on an NPC target different (n2df.20); Ctrl+C on an NPC target matched. Not paired: Attack and Check on a monster or player, Ranged Attack and Call For Help (unbound by default).",
    "basis": "Root-menu Ctrl/Alt rows cover Items, Magic, Abilities, Equipment and chat modes; these six Commands-list actions have no row.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "input: Compact 2: Ctrl+W and Ctrl+B open the Abilities window",
+    "input: Compact 2: Ctrl+A with a non-attackable NPC target prints a refusal line",
+    "input: Compact 2: Ctrl+C Check with a guard NPC targeted prints no line"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/settings-and-bindings.md",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
@@ -269,7 +278,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "open: not paired 2026-12-05 (survey-67d9-p18). The Config menu cursor remembers its page and row, so a scripted path into Key Assignment drifted on both clients; start from a verified menu_stack or reference_menu readback.",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [],
@@ -287,7 +296,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "open: not paired 2026-12-05 (survey-67d9-p18). The Config menu cursor remembers its page and row, so a scripted path into Key Assignment drifted on both clients; start from a verified menu_stack or reference_menu readback.",
    "basis": "Known fixed shortcuts (F1-F12, Ctrl/Alt letters, macro chords, reset chord) have rows; no static or observed enumeration of the full set exists.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [],

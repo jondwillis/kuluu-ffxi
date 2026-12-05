@@ -243,7 +243,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "open: not paired 2026-12-05 (survey-67d9-p18). The four Target cursor rows are unbound by default, so the trial needs a Key Assignment bind plus a sub-target session in both clients.",
    "basis": "Menu-cursor keys are matched; no row or gap names the Target cursor keys.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [],

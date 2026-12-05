@@ -1,0 +1,87 @@
+{
+ "worker": "survey-67d9-p18",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.68",
+ "claim_note": "bd update --claim failed: kuluu-next-f6s0.68 is held by f6s0-68-worker with a lease expired 5 hours ago. Not taken over.",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "server": "shared xi-trial",
+  "characters": {"reference": "Shadecheck (charid 7, account jwref1102)", "kuluu": "Shadenative (charid 8, account jwnat1102)"},
+  "profile": "reference baseline, Kuluu minimal-ui 15 FPS, Keyboard Size Compact 2 on both",
+  "fixture_change": "Kuluu Keyboard Size set to Compact 2 in its temporary profile (the reference already saved Compact 2). No key binding was changed. Both clients exited by /shutdown."
+ },
+ "setup_log": [
+  "run-client.py started without FFXI_KEY_DRIVE and FFXI_AGENT_LISTEN gave no drive port; relaunched. The unclean exit of the first Kuluu client caused 'select refused 201' until about 100 s later.",
+  "Reference launched without --accept-agreement stayed at the lobby (character_launch: launch timed out); stopped with reference_stop.py (forced exit, char_flags.disconnecting read 0 afterwards) and relaunched with --accept-agreement.",
+  "Reference in Northern San d'Oria ran in place: position never changed in 4 directions. In West Ronfaure it moved. Both clients were moved to West Ronfaure with !zone 100.",
+  "GM !pos inside the same zone left both clients in an 'unknown' area; use !zone 100 to recover.",
+  "A Kuluu W hold sent on one key-drive connection while R was tapped on another released W at the connection close, so autorun looked absent. Held keys and the R tap must share one connection (kk.py d:w s:0.5 t:r s:0.5 u:w).",
+  "reference_menu.py --port P works: it returned the menu levels, cursor row and window list for the lobby agreement menu. Kuluu {\"query\":\"menu_stack\"} got no reply on this build; menus were read from screenshots and pair_drive menu state.",
+  "Config menu navigation drifted at the end: the main menu remembers its page and the Config list remembers its row, so the scripted path to Key Assignment ended on Missions (reference) and Font Colors (Kuluu)."
+ ],
+ "cases": [
+  {
+   "id": "autorun-r",
+   "gap": "input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
+   "inputs": "Compact 2, West Ronfaure. R tapped at rest; W held with R tapped during the hold, then W released; S tapped.",
+   "reference": "R at rest: no movement. R during a W hold: the character kept running after release (about 15 then 9 more yalms in 4.5 s). S stopped it.",
+   "kuluu": "R at rest: no movement. R during a W hold on one connection: ran on after release (16 then 9 yalms). S stopped it.",
+   "outcome": "matched",
+   "rows": ["movement: Compact keyboard: R at rest leaves auto-run off", "movement: Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it"]
+  },
+  {
+   "id": "walk-run-z",
+   "gap": "input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
+   "inputs": "Compact 2. 1.5 s W hold; Z then the same hold; Z again then the same hold. Position deltas in yalms.",
+   "reference": "run 7.5, after Z 2.6, after Z again 7.7",
+   "kuluu": "run 7.5, after Z 2.6, after Z again 7.8",
+   "outcome": "matched",
+   "rows": ["input: Compact 2: Z toggles between walking and running"]
+  },
+  {
+   "id": "select-window-f-main-menu-minus",
+   "gap": "input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
+   "inputs": "Compact 2. F, Escape, minus key, Escape.",
+   "reference": "F opened logwindo; minus opened menuwind.",
+   "kuluu": "F selected the log window (input mode passive_cursor); minus opened the main menu (input mode menu).",
+   "outcome": "matched",
+   "rows": ["input: Compact 1 and Compact 2: W/A/S/D camera-relative moves, Q/E turn at Compact 2 only, I/J/K/L and arrows camera, , and . zoom, V view, F log window, - main menu"]
+  },
+  {
+   "id": "commands-ws-pet-keys",
+   "gap": "input: Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys",
+   "inputs": "Compact 2, guard Laillera targeted in both. Ctrl+W, Ctrl+B.",
+   "reference": "Both opened the Abilities window (menu 'ability', 'No abilities available.' for this job).",
+   "kuluu": "Both opened the Abilities window (list: Cascade, Elemental Seal, Enmity Douse, Mana Wall, Manafont, Manawell, Subtle Sorcery). Job differs between the two characters.",
+   "outcome": "matched",
+   "rows": ["input: Compact 2: Ctrl+W and Ctrl+B open the Abilities window"]
+  },
+  {
+   "id": "commands-attack-key",
+   "gap": "input: Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys",
+   "inputs": "Compact 2, guard Laillera targeted in both. Ctrl+A.",
+   "reference": "Chat line mode 141 'You cannot attack that target.'",
+   "kuluu": "No chat line in screenshots from 0.3 s on. The agent socket stream carries no chat events, and key-drive has no chat_log query, so the check was by screenshot.",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-n2df.20",
+   "rows": ["input: Compact 2: Ctrl+A with a non-attackable NPC target prints a refusal line"]
+  },
+  {
+   "id": "commands-check-key",
+   "gap": "input: Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys",
+   "inputs": "Compact 2, guard Laillera targeted in both. Ctrl+C.",
+   "reference": "No chat line, no window.",
+   "kuluu": "No chat line, no window.",
+   "outcome": "matched",
+   "rows": ["input: Compact 2: Ctrl+C Check with a guard NPC targeted prints no line"]
+  }
+ ],
+ "not_paired": [
+  "Attack and Check on a monster or player; Ranged Attack and Call For Help (unbound by default).",
+  "Assignable keys beyond letters and storage scope: the Key Assignment path was not reached (menu drift).",
+  "Fixed shortcut enumeration: needs a static or observed table of the full set, not one trial.",
+  "Target cursor keys: unbound by default; needs a bind and a sub-target session."
+ ],
+ "restore": "No binding or database row changed. Characters 7 and 8 moved to the West Ronfaure spawn with !zone 100 (positions are fixture state only)."
+}
