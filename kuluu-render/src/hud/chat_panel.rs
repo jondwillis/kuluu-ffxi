@@ -518,8 +518,13 @@ const ACTION_TEXT_COLOR: Color = Color::srgb(1.00, 1.00, 0.20);
 const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
 /// The Unity log colour, measured from the reference's `{name} text` lines
 /// (kuluu-next-0x8c.6): 255, 255, 136.
-/// Assist lines read blue in the reference; its exact RGB is unrecorded.
-const ASSIST_TEXT_COLOR: Color = Color::srgb_u8(115, 158, 255);
+/// Reference line colours measured from screenshots
+/// (docs/chat-batch-retrial-20261205.json): Assist and Party read bright cyan,
+/// Linkshell 1 pale cyan and Linkshell 2 bright green.
+const ASSIST_TEXT_COLOR: Color = Color::srgb_u8(70, 255, 255);
+const PARTY_TEXT_COLOR: Color = Color::srgb_u8(95, 255, 255);
+const LINKSHELL1_TEXT_COLOR: Color = Color::srgb_u8(197, 255, 255);
+const LINKSHELL2_TEXT_COLOR: Color = Color::srgb_u8(25, 255, 73);
 const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 136);
 // The reference shades /echo and mode 121 glyphs from about (255,255,240) at
 // the top to (255,255,170) at the base. Their bright pixels average about
@@ -1180,6 +1185,7 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
                 | ChatChannel::Yell
                 | ChatChannel::Unity
                 | ChatChannel::Other
+                | ChatChannel::Tell
         )
     {
         return text.to_string();
@@ -1380,8 +1386,9 @@ pub fn channel_color(c: ChatChannel) -> Color {
         ChatChannel::Say => SAY_TEXT_COLOR,
         ChatChannel::Shout => Color::srgb(1.00, 0.65, 0.45),
         ChatChannel::Tell => Color::srgb(0.95, 0.40, 0.95),
-        ChatChannel::Party => Color::srgb(0.50, 0.65, 1.00),
-        ChatChannel::Linkshell | ChatChannel::Linkshell2 => Color::srgb(0.40, 0.95, 0.50),
+        ChatChannel::Party => PARTY_TEXT_COLOR,
+        ChatChannel::Linkshell => LINKSHELL1_TEXT_COLOR,
+        ChatChannel::Linkshell2 => LINKSHELL2_TEXT_COLOR,
         ChatChannel::AssistJ | ChatChannel::AssistE => ASSIST_TEXT_COLOR,
         ChatChannel::Yell => YELL_TEXT_COLOR,
         ChatChannel::Unity => UNITY_TEXT_COLOR,
@@ -3165,6 +3172,24 @@ mod tests {
             format_chat_line(ChatChannel::Tell, "Daisy", "hi"),
             "Daisy>> hi"
         );
+    }
+
+    #[test]
+    fn a_sent_tell_echo_prints_bare_in_the_reference_form() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Tell, "", ">>Daisy : hi"),
+            ">>Daisy : hi"
+        );
+    }
+
+    #[test]
+    fn party_linkshell_and_assist_use_the_measured_reference_colours() {
+        let rgb = |c: ChatChannel| channel_color(c).to_srgba().to_u8_array_no_alpha();
+        assert_eq!(rgb(ChatChannel::Linkshell), [197, 255, 255]);
+        assert_eq!(rgb(ChatChannel::Linkshell2), [25, 255, 73]);
+        assert_eq!(rgb(ChatChannel::Party), [95, 255, 255]);
+        assert_eq!(rgb(ChatChannel::AssistE), [70, 255, 255]);
+        assert_eq!(rgb(ChatChannel::AssistJ), [70, 255, 255]);
     }
 
     #[test]
