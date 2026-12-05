@@ -136,7 +136,7 @@ The status icon (603) arrives through the normal status path. The event does not
 
 1. QUERY 7562 ("I'm ready" / "Not quite yet"), default row 1 (No).
 2. No: 7587. Yes: disarm cancel, 7588, send option 11.
-3. Reply p0 bit 31 = 0 or p7 at 0 or below: end with no move.
+3. Reply p0 bit 31 = 0 or p7 above 0: end with no move. Event 9701 block 19 checks bit 31 at 0x0515 and `p7 <= 0` at 0x0523 (kuluu-next-f6s0.27.16.2).
 4. Otherwise run a scheduler effect (`main` 125), fade out (`fdo1`) and wait 200 + 60 ticks.
 5. Place the player at the spawn site from p2 bits 16-23:
 
@@ -310,7 +310,7 @@ Only M6 needs new client code beyond the 0xD4 sub-case 3 rows in M7. Composition
    - Option 13: reply p1 = silt, p2 = same flags.
    - Option 9: reply p0 = 2 first, then `2 | 0x80000000` after a grant. Add bits 10-20 for blessings.
    - Option 10: reply p6 = 1, p7 = 0 for a grant; p6 = 0 for a return. Add status 603 on grant and remove it on return.
-   - Option 11: reply p0 = 0x80000000, p7 = 1. Accept the option 12 position update and ack it.
+   - Option 11: reply p0 = 0x80000000, p7 = 0. Option 12 arrives as c2s 0x05C with the destination. Send no reply, so LSB applies the position and acks it.
 4. Notices: inject `di-participating-7772`, `di-evaluation-7767`, `di-points-7789`, `di-critical-mass-7786` and `unity-tabulation-begin-7041`. Add new 0x02A fixtures for 7773, 7777 (with actor name), 7782 and 7783 (Ru'Aun ids).
 5. Zurim: zone 252. Set `char_points.domain_points` to 50 while logged out. Start 9512 with p0 = 50. Reply to the purchase option with p0 = the new balance. Test a 10-point item and a 1200-point tier for the refusal.
 6. Capture the reference first, then Kuluu, with the same scenario and the baseline profile.

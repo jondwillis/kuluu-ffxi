@@ -1,0 +1,21 @@
+{
+ "beads": ["kuluu-next-vxne.9.1", "kuluu-next-vxne.26", "kuluu-next-vxne.15"],
+ "worker": "survey-67d9-p50",
+ "date": "2026-12-05",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline, port 54540 (build/reference-november absent)",
+  "kuluu": "target/debug/kuluu built 2026-12-05 08:25 local, run-client.py minimal-ui 30 FPS, key-drive 54541",
+  "server": "xi-trial, West Ronfaure (100) at -429 -50.4 368; pair jwref1102/jwnat1102, Shadecheck (7) reference, Shadenative (8) Kuluu",
+  "frames": "build/survey-67d9-p50/logref (reference, 12 fps, 0.5 scale), build/survey-67d9-p50/logk (Kuluu, 20 fps burst); local, not committed"
+ },
+ "case": {
+  "id": "log-incoming-monster-melee",
+  "settings": "Damage Display Log set through Config > Misc. on both (underline confirmed), Effects at defaults",
+  "inputs": "Forest Hare 17186877 (reference) and 17186878 (Kuluu) pulled with !mobhere, setUnkillable, then updateEnmity(player); 14 to 15 s each. Both hares stood on the same spot, so each client also saw hits on the other PC.",
+  "reference": "Hit and miss lines print ('The Forest Hare hits Shadecheck for 0 points of damage.', 'misses', critical). Hit sparks play. No number or Miss! popup in 208 frames.",
+  "kuluu": "Lines print for both PCs. Miss! popups drawn over the player in 4 events of 300 frames; Log mode has no consumer.",
+  "verdict": "different, needs-fix: same defect as the Log row owned by kuluu-next-vxne.38; no new row"
+ },
+ "not_run": "Effects relation cells under Log and Screen (T5 monster->party popup), vxne.15 per-model submission observer (no instrumented reference root built this session)",
+ "restore": "hares set killable with HP 0; both characters returned to Bastok Markets 10 10 0 by !pos; Damage Display was set on isolated launch profiles only; reference stopped with forced exit, char_flags.disconnecting reset for charid 7"
+}
