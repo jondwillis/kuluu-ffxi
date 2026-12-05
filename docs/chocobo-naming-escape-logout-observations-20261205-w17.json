@@ -1,0 +1,35 @@
+{
+  "bead": "kuluu-next-f6s0.27.7.8",
+  "generated": "2026-12-05",
+  "worker": "implement-ec11-w17",
+  "identity": {
+    "game": "30261102_0",
+    "reference_root": "build/reference-november",
+    "reference_profile": "baseline, --accept-agreement",
+    "kuluu_exe": "target/debug/kuluu (mtime 2026-12-05 01:02, after c1eefffa)",
+    "server": "xi-trial",
+    "characters": "Surveyref (charid 9, reference), Surveynat (charid 10, Kuluu); leased pair svref1111/svnat1111; zone 230 via !gotoid 17719570"
+  },
+  "fixture": {
+    "staged": "REPLACE INTO char_inventory slot 30 = egg 2312 for charids 9 and 10. Reference: trade through the UI (Commands menu, Trade, list row 29, Right x4, Enter) then the hatch via the trainer menu 'Go forward 1 unit' x4 (each press moves created back one day; stage turns 2 on the next talk). Kuluu: agent npc_trade offer [[30,1]], then UPDATE char_chocobos SET created=created - interval 4 day WHERE charid=10 (equal to four Go forward presses), then talk.",
+    "restored": "build/implement-ec11-w17/restore.sql (gen_restore from before.sql) plus reference_stop reset-sql for charid 9; after.sql child-table and chars rows are identical to before.sql; char_chocobos rows for charids 9 and 10 are gone. The reference was force-stopped (SIGTERM after /shutdown ignored) so the stale accounts_sessions row for accid 1006 was deleted after the process exited. Kuluu was stopped by SIGTERM on its own PID because logout is blocked in the naming list."
+  },
+  "reference_observations": [
+    {"id": "ref-hatch-path", "observation": "In this run no debug 'Move time forward' query opened after the egg trade; the trade ended after the Yes/No and 'best of care' lines. Hatching was reached through the trainer menu: 'Go forward 1 unit' four times, then Nothing, then a re-talk. The talk then opened 'Hello, <name>. I have some information to relay to you regarding your egg.' with a 'Hear the report?' menu (detailed, brief, skip), then 'Are you sure?' (Yes/No) for skip, the hatch scene, and the trainer menu with rows condition, care, schedule, Name your chocobo, Go forward 1 unit, Abilities print (debug), User work print (debug), Give up chocobo raising, Nothing. Escape in the trainer menu does not close it."},
+    {"id": "ref-name-flow", "observation": "Name your chocobo: 'The time has come to name your chocobo! I wonder what kind of name you will choose...', then a 'Choose a word category (first name).' list (1-letter, 2-letter, 3-letter ...), then 'Choose a word.(???)' with rows Ace, Air, Aki for the 3-letter category."},
+    {"id": "ref-escape-in-word-list", "observation": "Escape in the word list: nothing happens. The list stays with the same rows and cursor on Ace, menu name stays 'query', no chat line, player.status 0.", "artifact": "build/implement-ec11-w17/esc1_ref.png"},
+    {"id": "ref-logout-in-word-list", "observation": "/logout sent with chat_send while the word list is open prints 'You cannot use that command at this time.' (chat mode 123). The list stays, there is no logout countdown.", "artifact": "build/implement-ec11-w17/lo1_ref.png"}
+  ],
+  "kuluu_observations": [
+    {"id": "kuluu-hatch-path", "observation": "After the trade and four days of created shift, the talk goes 'Hello, <name>. What brings you here today?', then a status report ('--Chocobo Status Report: Day 1-Day 4--', 'Plan: Basic Care') with no 'Hear the report?' menu, the hatch lines, and the trainer menu with the same rows through 'Name your chocobo'. The trainer shows an adult-sized chocobo model where the reference shows a chick."},
+    {"id": "kuluu-name-flow", "observation": "Name your chocobo reaches the category list ('Choose a word category (first name).', 1/2/3-letter words) and a word list titled 'Choose a word.()' with rows Ace, Air, Ace for the 3-letter category (reference: '(???)' and Ace, Air, Aki).", "artifact": "build/implement-ec11-w17/k7_kuluu.png"},
+    {"id": "kuluu-escape-in-word-list", "observation": "Escape in the word list: nothing happens, list unchanged, input_mode stays dialog. Matches the reference.", "artifact": "build/implement-ec11-w17/kesc_kuluu.png"},
+    {"id": "kuluu-logout-in-word-list", "observation": "/logout through the agent chat command produces no chat line, no logout and no rejection message; the list stays. The typed route cannot open the chat line while the dialog is up (slash_line.py: input_mode dialog).", "artifact": "build/implement-ec11-w17/klo_kuluu.png", "caveat": "Route differs: the reference used chat_send, Kuluu used the agent chat command and the typed route was blocked."}
+  ],
+  "paired_comparison": [
+    {"scenario": "Escape in the naming word list", "status": "matched on behavior (no effect on both sides)"},
+    {"scenario": "/logout in the naming word list", "status": "different, needs-fix: reference prints 'You cannot use that command at this time.'; Kuluu prints nothing"},
+    {"scenario": "Word list header and rows", "status": "different, needs-fix: '(???)' vs '()'; third 3-letter row Aki vs Ace"},
+    {"scenario": "Pre-naming report flow and chick model", "status": "different, undecided: reference offers the 'Hear the report?' menu and shows a chick; Kuluu prints the report directly and shows an adult-sized model. Fixture order differs (reference used Go forward presses, Kuluu a created-date UPDATE), so the report-menu difference may come from the fixture."}
+  ]
+}
