@@ -871,7 +871,6 @@
     "content: Domain Invasion: Dremi main menu on the first-meet 9700 route with a seal held (synthetic provider)"
    ],
    "bundle": "kuluu-next-jo28",
-   "needs": "kuluu-next-f6s0.27.85",
    "blocker_note": "Real battle phases, gauges and awards have no provider; !syndomain fires steps by timer without a fight."
   },
   {
