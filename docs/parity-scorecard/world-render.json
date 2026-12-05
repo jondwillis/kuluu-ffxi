@@ -2905,6 +2905,34 @@
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json; frames build/survey-131d-w8/cap/s1-s3 (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu bbe0c3cb exe sha 1240a944, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-r10 2026-12-04",
    "identity": "november",
    "reason": "Both clients draw an unoccluded disc with starburst rays and a horizontal flare line above the player. Reference disc is softer with shorter rays; Kuluu rays are longer and sharper and the horizon band is darker. Elements, order, placement and emphasis agree, so this is a presentation difference inside the 0.9 tolerance. Pixel crop of disc size not measured; the reference glare overlay readback was null in this build."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun near a screen edge (Selbina dock, clear weather, 17:09 and 17:21)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
+   "identity": "november",
+   "reason": "Sun disc with rays sits at the same screen position in both clients (about 35 percent from the left at 17:09) and falls behind the pier lamps and hill at the left edge by 17:21 in both. Ray length and softness differ as in the centred row: presentation difference inside the 0.9 tolerance."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.101",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Both clients hide the disc behind the character body and clip it at the hill ridge, and both cut the rays at the ridge. At 17:30 the reference keeps a brighter disc on the ridge while Kuluu's disc is almost fully under it. The cameras differ (reference pitch 0.019, Kuluu 0.0), so the strength gap is not isolated. Needs a pair at identical pitch and the 25/50/100 percent occluder fractions before it can be called needs-fix or matched. Question: none for the user yet; this is missing evidence."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun below the horizon or outside the frame draws no disc or flare (Selbina sunrise 06:07-06:15, sun off frame 17:44, night 03:46)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
+   "identity": "november",
+   "reason": "Horizon glow at the same position at sunrise (about 65 percent from the left at 06:07) and no disc above the sea line in either client; sun left of the frame at 17:44 gives no flare in either; at 03:46 nothing sun-related draws in either (Kuluu frame shows the moon because its camera is level). The sea-horizon gate with the disc half above the line and the disc above the frame were not reached."
   }
  ]
 }

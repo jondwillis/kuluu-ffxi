@@ -33,7 +33,9 @@ from reference_packet_tap import Control  # noqa: E402
 TAU = 2 * math.pi
 RESET_PITCH = -0.359  # zone-in and !pos view (docs/mouse-cam-view-and-mouse-control-observations.json)
 ARROW_RAD_PER_FRAME = 0.0558  # Arrow Left/Right orbit rate, same document
-PITCH_RAD_PER_PX = 0.0075  # live w37: 40 to 65 px moved 0.0075 to 0.0099 rad per px; the closed loop corrects the rest
+PITCH_RAD_PER_PX = 0.0097  # rad per px of positive dy, which RAISES the view (live w11: 0.0097 closed pitch in 2 passes)
+PITCH_LIMIT = 1.0  # the reference pitch stalls near 1.05; never aim past this
+DRAG_MAX_PX = 150  # per-pass drag cap so one bad gain cannot slam the limit
 KEY_LATENCY_FRAMES = 4  # a held arrow keeps turning about this many frames after key-up (measured live, w37)
 STEP_PX = 12  # pointer travel per frame; the yaw limiter shows the rig rate-limits
 SETTLE_FRAMES = 30
@@ -148,7 +150,7 @@ class Reference(Control):
 
 
 def drag_dy(ctl, total_dy):
-    """Right-button drag of total_dy pixels down the screen (negative raises the view)."""
+    """Right-button drag of total_dy pixels down the screen (positive raises the view, negative lowers it)."""
     ctl.pointer("down")
     ctl.wait(2)
     left = total_dy
@@ -245,7 +247,7 @@ def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep)
 
 
 def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_positive="right",
-                  passes=3, sleep=time.sleep):
+                  passes=4, sleep=time.sleep):
     target_yaw = look_rot * TAU / 256
     cur_pitch, cur_yaw = RESET_PITCH, (start_rot * TAU / 256 if start_rot is not None else None)
     log = read_motionlog(motionlog) if motionlog else None
@@ -254,13 +256,17 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
     if cur_yaw is None:
         raise CameraError("need --start-rot (the !pos rotation byte) or --motionlog")
     report = {"passes": []}
+    pitch = max(-PITCH_LIMIT, min(PITCH_LIMIT, pitch))
+    gain = PITCH_RAD_PER_PX
     for i in range(passes if motionlog else 1):
         dyaw, dpitch = wrap(target_yaw - cur_yaw), pitch - cur_pitch
         if motionlog and abs(dyaw) < YAW_TOL and abs(dpitch) < PITCH_TOL:
             break
         frames = turn_yaw(ctl, dyaw, key_for_positive)
+        sent_dy = 0.0
         if dpitch:
-            drag_dy(ctl, -dpitch / PITCH_RAD_PER_PX)
+            sent_dy = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, dpitch / gain))
+            drag_dy(ctl, sent_dy)
         ctl.wait(SETTLE_FRAMES)
         entry = {"dyaw": dyaw, "dpitch": dpitch, "arrow_frames": frames, "key_for_positive": key_for_positive}
         if motionlog:
@@ -268,6 +274,10 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
             seen = read_motionlog(motionlog)
             if not seen:
                 raise CameraError(f"no camera rows in {motionlog}")
+            moved = seen[0] - cur_pitch
+            if abs(sent_dy) > 5 and abs(moved) > 0.01 and moved * sent_dy > 0:
+                gain = moved / sent_dy  # learn rad per px; a wrong-sign or stalled move keeps the old gain
+            entry["pitch_gain"] = gain
             cur_pitch, cur_yaw = seen
             err = abs(wrap(target_yaw - cur_yaw))
             if frames and err > abs(dyaw) + 0.2:
@@ -341,7 +351,7 @@ def main(argv=None):
                    help="arrow key that raises the rotation byte (assumed; learned with --motionlog)")
     d = sub.add_parser("drag")
     d.add_argument("--port", type=int, required=True)
-    d.add_argument("--dy", type=float, required=True, help="pixels down the screen; negative raises the view")
+    d.add_argument("--dy", type=float, required=True, help="pixels down the screen; positive raises the view")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "kuluu":

@@ -736,7 +736,7 @@
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
    "reachability": "Lock server (xi-survey) with !addtime and !setweather: Selbina dock suny noon, sun centred, near an edge, 25/50/100% occluded (docs/sun-lens-flare-research-20261202.md).",
-   "state": "open: scenario 1 scored 2026-12-04 (survey-131d-r10 from survey-131d-w8): unoccluded disc with starburst matched in both clients, ray softness and length a presentation difference inside tolerance. Scenarios 2-11 remain: occluder 25/50/100 percent, edge, horizon, rain, midnight, 1024x768, zone 291, weather change. Needs a clear-sky window of 48 s real time per attempt.",
+   "state": "open: scenarios 2-8 partly scored 2026-12-04 (survey-131d-w11): near-edge matched, below horizon/off-frame/night matched, scenery occlusion present in both but strength under partial occlusion undecided (cameras not at identical pitch). Remaining: 25/50/100 percent occluder fractions at identical pitch, disc half above the sea horizon, disc above frame (top glow), rain with the sun up, 1024x768, zone 291, weather change fade. Each needs a 6-minute clear window per Vana'diel day.",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "lock-server",
@@ -744,8 +744,12 @@
     "staging": "Eleven scenarios in docs/sun-lens-flare-research-20261202.md."
    },
    "scorecard_rows": [
-    "world-render: Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)"
-   ]
+    "world-render: Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)",
+    "world-render: Sun near a screen edge (Selbina dock, clear weather, 17:09 and 17:21)",
+    "world-render: Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
+    "world-render: Sun below the horizon or outside the frame draws no disc or flare (Selbina sunrise 06:07-06:15, sun off frame 17:44, night 03:46)"
+   ],
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json"
   },
   {
    "family": "world-render",
@@ -1147,8 +1151,8 @@
    "scorecard_rows": [
     "world-render: La Theine wta4 base pose: no waterfall spray in either client"
    ],
-   "needs": "kuluu-next-sk7u",
-   "blocker_note": "Four framing attempts (2026-12-05 w2, w6, w10) found no clear pose. Needs a pose chosen from zone geometry."
+   "needs": "",
+   "blocker_note": "sk7u poses on dwfc.4.4 (wata are puff-flower emitters)"
   },
   {
    "family": "world-render",
@@ -2320,8 +2324,8 @@
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
    "state": "open: census branch scored by survey-67d9-p7 2026-12-05 (reference sets br00 to age -1 remaining 1 beyond far, br02 stays 0/0; Kuluu census ages grow without reset; Kuluu far poses unverified, second client lost to FFXI-3201). Visual window glow matched at 25-35 yalms (survey-0a90-w37). The 40-yalm visual edge stays unframed; beyond far alpha is 0 in both so only the edge band remains.",
    "bundle": "kuluu-next-sgqb",
-   "needs": "kuluu-next-sk7u",
-   "blocker_note": "Four framing attempts (2026-12-05 w2, w6, w10) found no clear pose. Needs a pose chosen from zone geometry."
+   "needs": "",
+   "blocker_note": "sk7u poses br00/br03 on dwfc.5.5; br01/br02 unframeable"
   },
   {
    "family": "world-render",

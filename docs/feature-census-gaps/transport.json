@@ -658,12 +658,14 @@
    "owner_bead": "kuluu-next-f6s0.30.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly scored 2026-12-04 (survey-131d-r10 from survey-131d-w8): clock offset equals server game seconds in both and edges bracket (455,459) and (605,607) alike (matched); hours field boundary differs (needs-fix kuluu-next-f6s0.30.6.3); no-zone !addtime differs (needs-fix f6s0.30.6.2 and .3). Remaining: exact edge second to 1 s, Kazham Majjih edges, Bodaway control.",
+   "state": "scored 2026-12-04 (survey-131d-w11): reference switches at the integer clock second (all four 0x83 edges fit one -1.18 to -1.41 s send offset); Kuluu 0 to about 2.4 s later (different needs-fix kuluu-next-f6s0.30.6.2); Kazham Majjih edges and Bodaway control paired (Bodaway matched); hours field boundary within the same lag, rounding rule unseparated (kuluu-next-f6s0.30.6.3).",
    "scorecard_rows": [
     "transport: Port San d'Oria Louis: attendant clock equals server game seconds and the arrival and departure edges bracket alike",
-    "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary"
+    "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary",
+    "transport: Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
+    "transport: Port Bastok Bodaway: arrival and departure edge, param 0 control (A 30, D 173)"
    ],
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "lock-server",

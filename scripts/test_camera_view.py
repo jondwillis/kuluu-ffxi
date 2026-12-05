@@ -8,7 +8,8 @@ import camera_view as cv
 class FakeReference:
     """Control port with a toy camera: arrows turn the yaw, pointer motion moves the pitch."""
 
-    def __init__(self, logfile=None, arrow_sign=1):
+    def __init__(self, logfile=None, arrow_sign=1, pitch_gain=cv.PITCH_RAD_PER_PX):
+        self.pitch_gain = pitch_gain
         self.yaw, self.pitch = 0.0, cv.RESET_PITCH
         self.held, self.drag, self.seen, self.logfile = None, False, [], logfile
         self.sign = arrow_sign
@@ -44,7 +45,7 @@ class FakeReference:
             else:
                 dy = float(re.search(r"return \{ ok = motion\(([^,]+), ([^)]+)\)", code).group(2))
                 if self.drag:
-                    self.pitch += -dy * cv.PITCH_RAD_PER_PX
+                    self.pitch = max(-1.05, min(1.05, self.pitch + dy * self.pitch_gain))
             self.log()
             return {"ok": True}
         self.log()
@@ -100,6 +101,28 @@ class CameraView(unittest.TestCase):
             self.assertTrue(any(p.get("flipped_key") for p in rep["passes"]))
             self.assertAlmostEqual(cv.wrap(fake.yaw - math.pi / 2), 0.0, delta=0.08)
             self.assertAlmostEqual(fake.pitch, 0.0, delta=0.04)
+
+    def test_positive_dy_raises_the_view(self):
+        fake = FakeReference()
+        cv.drag_dy(cv.Reference(fake.port), 20)
+        self.assertGreater(fake.pitch, cv.RESET_PITCH)
+
+    def test_closed_loop_pitch_converges_with_wrong_gain(self):
+        for gain, target in ((0.0075, 0.0), (0.0130, 0.4), (0.0097, -0.8)):
+            with tempfile.TemporaryDirectory() as d:
+                log = str(Path(d) / "m.log")
+                fake = FakeReference(log, pitch_gain=gain)
+                fake.log()
+                rep = cv.set_reference(cv.Reference(fake.port), target, 0, motionlog=log, sleep=lambda s: None, start_rot=0)
+                self.assertAlmostEqual(fake.pitch, target, delta=cv.PITCH_TOL, msg=rep)
+
+    def test_target_beyond_the_limit_is_clamped(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = str(Path(d) / "m.log")
+            fake = FakeReference(log)
+            fake.log()
+            cv.set_reference(cv.Reference(fake.port), -1.5, 0, motionlog=log, sleep=lambda s: None)
+            self.assertGreater(fake.pitch, -1.04)
 
     def test_needs_a_start_view(self):
         fake = FakeReference()
