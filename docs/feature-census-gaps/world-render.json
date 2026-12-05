@@ -1146,7 +1146,9 @@
    },
    "scorecard_rows": [
     "world-render: La Theine wta4 base pose: no waterfall spray in either client"
-   ]
+   ],
+   "needs": "kuluu-next-sk7u",
+   "blocker_note": "Four framing attempts (2026-12-05 w2, w6, w10) found no clear pose. Needs a pose chosen from zone geometry."
   },
   {
    "family": "world-render",
@@ -2317,7 +2319,9 @@
    "scenario": "Particle distance fade (op 0x2E) route R2 visual: Kazham window glow br00/br01 versus br02/br03 between 30 and 40 yalms with the windows in frame",
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
    "state": "open: census branch scored by survey-67d9-p7 2026-12-05 (reference sets br00 to age -1 remaining 1 beyond far, br02 stays 0/0; Kuluu census ages grow without reset; Kuluu far poses unverified, second client lost to FFXI-3201). Visual window glow matched at 25-35 yalms (survey-0a90-w37). The 40-yalm visual edge stays unframed; beyond far alpha is 0 in both so only the edge band remains.",
-   "bundle": "kuluu-next-sgqb"
+   "bundle": "kuluu-next-sgqb",
+   "needs": "kuluu-next-sk7u",
+   "blocker_note": "Four framing attempts (2026-12-05 w2, w6, w10) found no clear pose. Needs a pose chosen from zone geometry."
   },
   {
    "family": "world-render",

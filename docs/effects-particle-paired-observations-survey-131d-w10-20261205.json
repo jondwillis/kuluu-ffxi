@@ -1,0 +1,40 @@
+{
+ "worker": "survey-131d-w10",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline via /Users/jon/src/xi-ref-vpad (same pin), game 30261102_0",
+  "kuluu_commit": "ce3ae0a7a3636c70d325553dba0e931ce4854962",
+  "kuluu_exe_sha256": "1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc",
+  "local_slot": 0,
+  "ports": "57431,57430,57001,57002; reference control 54310; Kuluu key-drive 54320",
+  "pair": "Shadecheck (ref) / Shadenative (Kuluu), accounts xsjwref1102/xsjwnat1102, gmlevel 5"
+ },
+ "result": "frames not achieved for either block; no scorecard or census change; verdicts stay undecided",
+ "setup_lessons": [
+  "!addtime from a gmlevel 5 character works but the HUD clock only follows after the next zone-in; !time shows the server clock. Set addtime, then zone with a zone argument.",
+  "Rotation byte map on the view (compass readback): 0 east, 64 south, 128 west, 192 north. Kuluu yaw = -1.5708 - rot*2*pi/256.",
+  "camera_pose is a key-drive (TCP) request, not an agent-socket request. camera_view.py kuluu clamps pitch: requested positive-up pitch reads back about 0.",
+  "FFXI coordinates in !pos and reference state: x, y (north), z (height, negative is up). Kazham DAT origins (-3,-8,-99.5) are x, height, north."
+ ],
+ "block_K_dwfc.5.5": {
+  "clock": "!addtime 2367 then 1000: server Vana 21:33 to 23:33; HUD 22:55 after re-zone",
+  "poses": [
+   {"ref_pos": "!pos -37 -22 -99.5 250 -> x -37.08, north -99.30, height -13.17", "view": "rot 0 (east), pitch 0.05..0.15, chase 4", "frame": "build/survey-131d-w10/f2/pair_ref.png, pair_kuluu.png", "shows": "reference: character standing in a hollow of rock/tree trunk, rock wall about 3 yalms ahead; Kuluu: fern leaves close ahead, same rock behind. Window not in frame."},
+   {"ref_pos": "rot 64, 128, 192 scan at same spot", "frame": "build/survey-131d-w10/scan.png", "shows": "south: tree trunk and rock; west: camera collapses into character, open jungle behind; north: camera inside character"},
+   {"ref_pos": "!pos 33 -22 -99.5 (east of windows), view rot 128 (west)", "frame": "build/survey-131d-w10/e1/pair_ref.png", "shows": "rock face fills frame, camera pulled onto character"}
+  ],
+  "census": "not read (window never in frame; census gaps already paired)",
+  "verdict": "undecided; third and fourth framing failure at x=-37 and x=33 on the y=-99.5 line: rock blocks both lines of sight. Next pose must be chosen from the map or by walking the camera, not by repeating this line."
+ },
+ "block_L_dwfc.4.4": {
+  "clock": "!addtime 2691 then zone-in: HUD 12:32 to 13:20, !setweather 0 sent on the reference only",
+  "poses": [
+   {"pos": "!pos 379.45 51.86 294.24 102, view rot 139, pitch 0.33 then -0.16", "frame": "build/survey-131d-w10/l1/pair_ref.png, l2/pair_ref.png", "shows": "terraced hill, trees, sky; no mist visible; character at ledge. Kuluu camera sat inside the character (pitch clamp), no mist."},
+   {"pos": "!pos 369.8 51.4 299.8 (reference z reads 59.1), view rot 64 pitch -0.1 / Kuluu camera_pose yaw -3.14 pitch 0.15", "frame": "build/survey-131d-w10/l3/pair_ref.png, pair_kuluu.png", "shows": "rock slope and flowers close ahead; no waterfall or mist. Kuluu HUD shows Rain while the reference shows no weather: weather mismatch between clients."}
+  ],
+  "census": "not read",
+  "verdict": "undecided; wata sprites are 0.08 to 0.24 yalm, alpha at most 0.28, dark: not visible at 3 to 10 yalms in either client. Needs a position at the pool face with the character out of the shot."
+ },
+ "cleanup": "both clients /shutdown, no owned pid left; lock release: local server removed; leases and host reservation released"
+}
