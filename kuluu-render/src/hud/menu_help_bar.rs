@@ -244,7 +244,8 @@ fn root_entry_help(label: &str) -> &'static str {
         menu::ROOT_CURRENT_TIME => "Check the current time.",
         "Debug" => "Toggle debug panels.",
         // The reference shows one help line for both rows (kuluu-next-vtci).
-        menu::ROOT_LOG_OUT | menu::ROOT_SHUT_DOWN => SESSION_EXIT_HELP,
+        menu::ROOT_LOG_OUT => LOG_OUT_HELP,
+        menu::ROOT_SHUT_DOWN => SHUT_DOWN_HELP,
         _ => "",
     }
 }
@@ -401,8 +402,11 @@ pub const ITEM_DROP_HELP: &str = "Dispose of item. Most items will be placed in 
                                   If the recycle bin is full, the oldest item in the recycle bin \
                                   will be deleted.";
 
-/// Help-bar text of the Drop prompt in the reference.
-const SESSION_EXIT_HELP: &str = "Log out from FINAL FANTASY XI and PlayOnline.";
+/// Help-bar text of the reference Root menu Log Out row.
+const LOG_OUT_HELP: &str = "Quit FINAL FANTASY XI and return to title screen.";
+
+/// Help-bar text of the reference Root menu Shut Down row.
+const SHUT_DOWN_HELP: &str = "Log out from FINAL FANTASY XI and PlayOnline.";
 
 pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
 
