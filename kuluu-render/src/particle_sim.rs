@@ -1878,6 +1878,38 @@ fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f
     }
 }
 
+// The point a stage-spawned sound generator sounds from. An attached one uses the attach frame
+// its particle siblings use: the level-up cue g0s0 (mode 1, reference 1) sits at the leveller's
+// waist, not the feet, and the camera-distance gain follows from that. An unattached one keeps
+// the action target's root, or the owner's when there is no target. None when neither has a
+// transform.
+fn generator_sound_origin(
+    sound: &ffxi_dat::particle_gen::SoundGeneratorDef,
+    owner: Entity,
+    target: Option<Entity>,
+    q: &AttachQueries<'_, '_>,
+) -> Option<Vec3> {
+    if sound.attach_type != ffxi_dat::particle_gen::AttachType::None {
+        let view = ParticleGeneratorDef {
+            attach_type: sound.attach_type,
+            attach_mode: sound.attach_mode,
+            attach_eid: sound.attach_eid,
+            attach_target_reference: sound.attach_target_reference,
+            attach_position_fit: sound.attach_position_fit,
+            attach_model_fit: sound.attach_model_fit,
+            position_fit_factor: sound.position_fit_factor,
+            model_fit_factor: sound.model_fit_factor,
+            ..Default::default()
+        };
+        if let Some(frame) = attach_frame(&view, owner, target, q) {
+            return Some(frame.point(Vec3::from_array(sound.base_position)));
+        }
+    }
+    q.xf.get(target.unwrap_or(owner))
+        .ok()
+        .map(|xf| xf.translation)
+}
+
 fn play_generator_sound(
     se_id: u32,
     near: f32,
@@ -2002,7 +2034,8 @@ pub fn spawn_particle_generators(
                 continue;
             }
             // A SpawnGenerator whose target links a Sep (not a mesh) is a sound cue, not a
-            // particle: play its sep at the impact point. g14s in hit1/hi14 is the crit SFX.
+            // particle: play its sep at `generator_sound_origin`. g14s in hit1/hi14 is the crit
+            // SFX.
             let sound_pair = [
                 local_assets,
                 actor_assets,
@@ -2014,25 +2047,17 @@ pub fn spawn_particle_generators(
             let mut played_sound = false;
             if let Some((sound_assets, sound)) = sound_pair {
                 if let Some(se_id) = sound_assets.seps.get(&sound.sep_id).map(|sep| sep.se_id) {
-                    // sec2 0x4C AudioRangeSetup: full inside near, linear to silence at far.
-                    let vertical_weight = sound_vertical_weight(sound);
-                    let origin = q_action_target
-                        .get(ev.actor)
-                        .ok()
-                        .and_then(|t| t.0)
-                        .unwrap_or(ev.actor);
-                    match attach.xf.get(origin) {
-                        Ok(xf) => {
-                            play_generator_sound(
-                                se_id,
-                                sound.near,
-                                sound.far,
-                                vertical_weight,
-                                xf.translation,
-                                &mut sfx_writer,
-                            );
-                        }
-                        Err(_) => {
+                    let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
+                    match generator_sound_origin(sound, ev.actor, target, &attach) {
+                        Some(origin) => play_generator_sound(
+                            se_id,
+                            sound.near,
+                            sound.far,
+                            sound_vertical_weight(sound),
+                            origin,
+                            &mut sfx_writer,
+                        ),
+                        None => {
                             sfx_writer.write(crate::audio::SfxEvent::new(se_id));
                         }
                     };
@@ -2066,7 +2091,7 @@ pub fn spawn_particle_generators(
                     let life_secs = dist.max_life_frames / ROUTINE_FPS;
                     let envelope_pts = envelope.as_ref().map(|t| t.points.len()).unwrap_or(0);
                     // The field anchors at its attach-frame origin — the hit site, same
-                    // convention as the sound and rumble cues in this chain.
+                    // convention as the attached sound and rumble cues in this chain.
                     let target_ent = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
                     let origin = attach_frame(&dist.generator_view, ev.actor, target_ent, &attach)
                         .map(|f| f.point(Vec3::from_array(dist.generator_view.base_position)))
@@ -12770,6 +12795,187 @@ mod tests {
             raise.distance(Vec3::Y * SPARKLE_RAISE) < FRAME_TOLERANCE,
             "sparkle element {element:?} sits {raise:?} from the waist; the record puts it 0.3 above"
         );
+    }
+
+    const SYNTHETIC_SEP: [u8; 4] = *b"2094";
+    const SYNTHETIC_SE: u32 = 12094;
+    const SOUND_CASTER_WORLD: Vec3 = Vec3::new(4.0, 1.0, -2.0);
+    const SOUND_TARGET_WORLD: Vec3 = Vec3::new(9.0, 1.5, 3.0);
+
+    // Fires one sound-generator stage of `sound` from a posed caster at a posed target, the
+    // caster's action target, and returns the cues that frame wrote.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn fire_sound_stage(
+        sound: ffxi_dat::particle_gen::SoundGeneratorDef,
+    ) -> Vec<crate::audio::SfxEvent> {
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut app = particle_app();
+        let caster = spawn_posed_actor(&mut app, &skeleton, &pose, SOUND_CASTER_WORLD);
+        let target = spawn_posed_actor(&mut app, &skeleton, &pose, SOUND_TARGET_WORLD);
+        let mut assets = crate::scheduler_runtime::ActionAssets::default();
+        assets.sound_defs.insert(
+            SYNTHETIC_GENERATOR,
+            ffxi_dat::particle_gen::SoundGeneratorDef {
+                sep_id: SYNTHETIC_SEP,
+                ..sound
+            },
+        );
+        let mut sep = vec![0u8; 16];
+        sep[8..12].copy_from_slice(&SYNTHETIC_SE.to_le_bytes());
+        assets.seps.insert(
+            SYNTHETIC_SEP,
+            ffxi_dat::sep::Sep::parse(SYNTHETIC_SEP, &sep).unwrap(),
+        );
+        app.world_mut().entity_mut(caster).insert((
+            assets,
+            crate::scheduler_runtime::ActionTarget(Some(target)),
+        ));
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor: caster,
+            target: Some(target),
+            stage: particle_stage(SYNTHETIC_GENERATOR),
+            scheduler: SYNTHETIC_GENERATOR,
+        });
+        app.update();
+        drain_sfx(&mut app)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn drain_sfx(app: &mut App) -> Vec<crate::audio::SfxEvent> {
+        app.world_mut()
+            .resource_mut::<bevy::ecs::message::Messages<crate::audio::SfxEvent>>()
+            .drain()
+            .collect()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn only_emitter(cues: &[crate::audio::SfxEvent], se_id: u32) -> Vec3 {
+        assert_eq!(cues.len(), 1, "one cue per sound stage: {cues:?}");
+        assert_eq!(cues[0].se_id, se_id);
+        cues[0].emitter.expect("a generator sound is positional")
+    }
+
+    // An attached sound generator sounds from the attach frame a particle generator with the
+    // same attach word uses: the source reference for mode 1, the target reference for mode 2,
+    // with the setup position applied in that frame.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_attached_sound_generator_sounds_from_its_attach_frame() {
+        use ffxi_dat::particle_gen::{attach_mode, AttachType, SoundGeneratorDef};
+        const SETUP_POSITION: Vec3 = Vec3::new(0.0, -0.3, 0.0);
+        let on_source = SoundGeneratorDef {
+            attach_type: AttachType::SourceActor,
+            attach_mode: attach_mode::SOURCE,
+            attach_eid: 1,
+            far: 60.0,
+            ..Default::default()
+        };
+        let cues = fire_sound_stage(on_source);
+        let caster_waist = placed(SOUND_CASTER_WORLD, Quat::IDENTITY, SYNTHETIC_WAIST_JOINT);
+        let emitter = only_emitter(&cues, SYNTHETIC_SE);
+        assert!(
+            emitter.distance(caster_waist) < FRAME_TOLERANCE,
+            "a mode 1 cue sounds from the caster's waist {caster_waist:?}, not {emitter:?}"
+        );
+        assert_eq!(cues[0].range, Some((0.0, 60.0)));
+        assert_eq!(
+            cues[0].vertical_weight,
+            crate::audio::ATTACHED_VERTICAL_WEIGHT
+        );
+
+        let raised = SoundGeneratorDef {
+            base_position: SETUP_POSITION.to_array(),
+            ..on_source
+        };
+        let emitter = only_emitter(&fire_sound_stage(raised), SYNTHETIC_SE);
+        let expected = placed(caster_waist, Quat::IDENTITY, SETUP_POSITION);
+        assert!(
+            emitter.distance(expected) < FRAME_TOLERANCE,
+            "the setup position offsets the cue in the attach frame: {emitter:?} vs {expected:?}"
+        );
+
+        let on_target = SoundGeneratorDef {
+            attach_type: AttachType::TargetActor,
+            attach_mode: attach_mode::TARGET,
+            attach_target_reference: 1,
+            ..on_source
+        };
+        let emitter = only_emitter(&fire_sound_stage(on_target), SYNTHETIC_SE);
+        let target_waist = placed(SOUND_TARGET_WORLD, Quat::IDENTITY, SYNTHETIC_WAIST_JOINT);
+        assert!(
+            emitter.distance(target_waist) < FRAME_TOLERANCE,
+            "a mode 2 cue sounds from the target's waist {target_waist:?}, not {emitter:?}"
+        );
+    }
+
+    // An unattached sound generator keeps the action target's root and the unattached vertical
+    // weight; its setup position does not move it.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_unattached_sound_generator_sounds_from_the_action_targets_root() {
+        let unattached = ffxi_dat::particle_gen::SoundGeneratorDef {
+            base_position: [1.0, 2.0, 3.0],
+            far: 20.0,
+            ..Default::default()
+        };
+        let cues = fire_sound_stage(unattached);
+        assert_eq!(only_emitter(&cues, SYNTHETIC_SE), SOUND_TARGET_WORLD);
+        assert_eq!(
+            cues[0].vertical_weight,
+            crate::audio::UNATTACHED_VERTICAL_WEIGHT
+        );
+    }
+
+    // docs/se-mixer-reference-observations-20261201.md: the reference level-up se012094 level
+    // fits a source at the leveller's waist, not at the feet. ROM/13/35.DAT g0s0 is a mode 1,
+    // reference 1 sound generator, so its cue sounds from Hume M's posed waist.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_level_up_sound_sounds_from_the_levellers_waist() {
+        use crate::scheduler_runtime::parse_action_bytes;
+        const SOUND: [u8; 4] = *b"g0s0";
+        const LEVEL_UP_SE: u32 = 12094;
+        const ACTOR_WORLD: Vec3 = Vec3::new(7.0, 2.0, -3.0);
+        let Some(bytes) = level_up_dat() else {
+            eprintln!("SKIP: level-up DAT test needs a registered install");
+            return;
+        };
+        let (schedulers, assets, _) = parse_action_bytes(&bytes);
+        let stage = level_up_stage(&schedulers, SOUND);
+        let sound = assets.sound_defs[&SOUND];
+        assert_eq!(
+            (sound.attach_mode, usize::from(sound.attach_eid)),
+            (
+                ffxi_dat::particle_gen::attach_mode::SOURCE,
+                HUME_M_WAIST_REFERENCE
+            )
+        );
+        let skeleton = retail_hume_m_skeleton().expect("installed HumeM skeleton is readable");
+        let pose = synthetic_pose(&skeleton);
+        let waist = placed(
+            ACTOR_WORLD,
+            Quat::IDENTITY,
+            skeleton_reference_point(&skeleton, &pose, HUME_M_WAIST_REFERENCE),
+        );
+        let mut app = particle_app();
+        let actor = spawn_posed_actor(&mut app, &skeleton, &pose, ACTOR_WORLD);
+        app.world_mut().entity_mut(actor).insert(assets);
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage,
+            scheduler: *b"main",
+        });
+        app.update();
+        let emitter = only_emitter(&drain_sfx(&mut app), LEVEL_UP_SE);
+        assert!(
+            emitter.distance(waist) < FRAME_TOLERANCE,
+            "the level-up cue {emitter:?} must sound from the posed waist {waist:?}"
+        );
+        assert!((emitter.y - ACTOR_WORLD.y - HUME_M_WAIST_HEIGHT).abs() < 0.02);
     }
 
     // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md The
