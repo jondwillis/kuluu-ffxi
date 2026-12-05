@@ -5,9 +5,9 @@
    "scenario": "/logout countdown lines and kneel",
    "status": "different",
    "bead": "kuluu-next-vtci",
-   "evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit (implement-ec11-w9, 2026-12-05)",
+   "evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit (implement-ec11-w9, 2026-12-05); docs/logout-retrial-20261205.json scenario_4_outdoor_logout_countdown",
    "reason_class": "needs-fix",
-   "reason": "Countdown wording and 5 s cadence match in typed /logout and Shut Down Yes. Kuluu draws the lines white where the reference is pale yellow (yxn4.47). Whether Kuluu still prints '/logout: requested' was not visible (log scrolled). survey-131d-w30 2026-12-05: still gated on kuluu-next-yxn4.47 (colour); not re-run.",
+   "reason": "Countdown wording and 5 s cadence match in typed /logout and Shut Down Yes. Kuluu draws the lines white where the reference is pale yellow (yxn4.47). implement-ec11-w50 2026-12-05: wording, kneel and 30 s timing re-matched outside the Mog House; only colour differs (yxn4.47).",
    "identity": "november"
   },
   {
@@ -22,12 +22,11 @@
   {
    "family": "session",
    "scenario": "/logout refused while engaged in battle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vtci",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "evidence": "docs/logout-retrial-20261205.json scenario_3_engaged_logout (implement-ec11-w50, 2026-12-05)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: typed /logout while engaged (mob Lv150 attacking, godmode) does nothing: no countdown, no kneel, no chat line, stays in game (r3/lo3.png). Kuluu logs out within seconds and returns to character select (n1/n-e3.png, events.jsonl disconnected server logout state=1). survey-131d-w30 2026-12-05: not scored; needs a fresh reference run (g6 notes absent), recorded as the blocker."
+   "reason": "Paired 2026-12-05: engaged to a Forest Hare, typed /logout three times in each client. Both print nothing, show no countdown or kneel and stay in zone (stale g6 difference fixed)."
   },
   {
    "family": "session",
