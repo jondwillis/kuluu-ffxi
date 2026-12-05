@@ -2455,7 +2455,9 @@
    "basis": "Branch B4 of the residual run sheet; the tried pose (-502 -19.4 -484) is under a bamboo canopy and shows no sky in either client (survey-131d-w31 2026-12-05).",
    "reachability": "Lock server clock; find an open-sky pose with emitter_sightlines.py 291 --prefer-sky, then look-rot 121 pitch 0.232 at Vana 16.9.",
    "state": "open: pose under cover 2026-12-05; Kuluu has no tilt (expected different, see sun-direction-observations-20261129.json row i).",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json",
+   "needs": "kuluu-next-800w",
+   "blocker_note": "needs an open-sky pose; grove poses tried in w31,w32"
   }
  ]
 }
