@@ -130,6 +130,8 @@ pub struct SlashFacts<'a> {
     pub in_event: bool,
     /// The party member `/focustarget` holds, while focus targeting is on.
     pub focus_target: Option<u32>,
+    /// The non-player the F8 rule picks now, which `/targetnpc` selects.
+    pub nearest_non_player: Option<u32>,
 }
 
 /// The server's ability lists as `/pet` and `/bstpet` read them.
@@ -1122,20 +1124,17 @@ impl Plugin for PartyInteractionPlugin {
     }
 }
 
+#[cfg(feature = "enhanced-targetname")]
 const NPC_TARGET_KINDS: [kuluu_snapshot::EntityKind; 3] = [
     kuluu_snapshot::EntityKind::Npc,
     kuluu_snapshot::EntityKind::Mob,
     kuluu_snapshot::EntityKind::Pet,
 ];
 
-fn cycle_npc(c: &SlashCtx, reverse: bool) -> SlashOutcome {
-    match cycle_kind_filtered(
-        c.entities,
-        c.self_pos,
-        c.current_target,
-        &NPC_TARGET_KINDS,
-        reverse,
-    ) {
+/// The reference picks the F8 choice and does not cycle: a second `/targetnpc` kept
+/// the same mob (kuluu-next-f6s0.22.17).
+fn target_nearest_npc(c: &SlashCtx) -> SlashOutcome {
+    match c.facts.nearest_non_player {
         Some(id) => SlashOutcome::SetTarget(Some(id)),
         None => SILENT,
     }
@@ -1410,8 +1409,8 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 names: &["targetnpc"],
                 set: CommandSet::Retail,
                 usage: "",
-                summary: "cycle nearest NPC/mob/pet",
-                handler: |c| cycle_npc(c, false),
+                summary: "target the nearest NPC or mob in view ahead",
+                handler: target_nearest_npc,
             },
             #[cfg(feature = "enhanced-targetname")]
             Command {
@@ -6157,27 +6156,42 @@ pub(crate) mod tests {
             );
         }
     }
+    /// `/targetnpc` selects the F8 choice, not the nearest non-player by
+    /// distance alone, and selects it again instead of cycling.
     #[test]
-    fn targetnpc_cycles_non_pc_forward() {
+    fn targetnpc_selects_the_f8_choice_without_cycling() {
         let entities = vec![
-            ent(1, "Goblin A", EntityKind::Mob, 3.0, 0.0),
-            ent(2, "Vendor", EntityKind::Npc, 5.0, 0.0),
-            ent(3, "Goblin B", EntityKind::Mob, 7.0, 0.0),
-            ent(4, "Bob", EntityKind::Pc, 1.0, 0.0),
+            ent(1, "Forest Funguar", EntityKind::Mob, 1.0, 2.0),
+            ent(2, "Carrion Worm", EntityKind::Mob, 27.0, 6.0),
+            ent(3, "Ding Bats", EntityKind::Mob, 31.0, 0.0),
         ];
-        assert!(matches!(
-            parse_slash_t("/targetnpc", &entities, origin(), None, None),
-            SlashOutcome::SetTarget(Some(1))
-        ));
-
-        assert!(matches!(
-            parse_slash_t("/targetnpc", &entities, origin(), Some(1), None),
-            SlashOutcome::SetTarget(Some(2))
-        ));
-        assert!(matches!(
-            parse_slash_t("/targetnpc", &entities, origin(), Some(3), None),
-            SlashOutcome::SetTarget(Some(1))
-        ));
+        let parse = |current_target, nearest_non_player| {
+            parse_slash_with(
+                "/targetnpc",
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                current_target,
+                None,
+                None,
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    nearest_non_player,
+                    ..Default::default()
+                },
+            )
+        };
+        for current in [None, Some(1), Some(2), Some(3)] {
+            assert!(matches!(
+                parse(current, Some(2)),
+                SlashOutcome::SetTarget(Some(2))
+            ));
+        }
+        assert!(is_silent(&parse(Some(2), None)));
     }
 
     #[cfg(feature = "enhanced-targetname")]
