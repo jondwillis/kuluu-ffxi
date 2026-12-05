@@ -243,6 +243,12 @@ fn lookup_decodes_the_same_armor_block_on_every_layout() {
                 .name,
             "Base Cap"
         );
+        // Only the qualified retail layout reads the casting-time byte of
+        // chargeable equipment; the legacy layout leaves it unset.
+        let mut item = item;
+        let expected_scalar = (layout == ItemBlockLayout::Retail2026).then_some(0);
+        assert_eq!(item.preparation_scalar, expected_scalar, "{}", layout.name());
+        item.preparation_scalar = None;
         decoded.push(format!("{item:?}"));
     }
     assert!(
