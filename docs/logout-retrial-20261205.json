@@ -1,0 +1,41 @@
+{
+ "run": "implement-ec11-w50",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-vtci",
+ "identity": {
+  "reference": "pin 4cb22de baseline, build/reference-november, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-05 06:11 (includes b81e90b1), copied to build/implement-ec11-w50/kuluu, --graphics-profile saved",
+  "server": "shared xi-trial, pair jwref1102 (char 7 Shadecheck) and jwnat1102 (char 8 Shadenative), West Ronfaure (100)",
+  "fixture": "gmlevel set to 0 for the menu and countdown trials (engaged trial ran at 5), restored to 5 afterwards with UPDATE; hares 17186877/17186878 pinned NO_MOVE unkillable at (-427,-50.4,368)"
+ },
+ "scenario_1_shut_down_yes": {
+  "result": "matched (no new run)",
+  "source": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json vtci_session_exit.shut_down_prompt_yes: both countdown with menu open, exit about 36-37 s after Yes. Row already matched; countdown colour is a separate row (yxn4.47)."
+ },
+ "scenario_2_log_out_help": {
+  "reference": "Quit FINAL FANTASY XI and return to title screen.",
+  "kuluu": "Quit FINAL FANTASY XI and return to title screen.",
+  "shut_down_help": "both: Log out from FINAL FANTASY XI and PlayOnline.",
+  "result": "matched; the w9 difference is fixed by b81e90b1",
+  "note": "Kuluu help bar also shows a '- : page' hint at the right that the reference frame lacks; small presentation addition, not scored.",
+  "frames": "build/implement-ec11-w50/f/lo_help.png, sd_help.png"
+ },
+ "scenario_3_engaged_logout": {
+  "fixture": "both characters engaged to a pinned Forest Hare (Locked target, melee exchanged), typed /logout three times in each client over about 30 s (reference by chat_send and by type route; Kuluu by key-drive slash line)",
+  "reference": "no countdown, no kneel, no chat line, still engaged and in zone",
+  "kuluu": "identical: no countdown, no line, still in zone with session in_zone after 16 s",
+  "result": "matched",
+  "frames": "build/implement-ec11-w50/f/e3_ref.png, e3_kuluu.png, e5_kuluu.png, e4_ref.png",
+  "note": "The reference command menu stays open while engaged; neither client printed 'You cannot use that command at this time.'"
+ },
+ "scenario_4_outdoor_logout_countdown": {
+  "fixture": "gmlevel 0, West Ronfaure outside the Mog House, no target, typed /logout",
+  "reference": "kneels; 'Executing logout in 30 seconds.' then 'Cancel healing to remain logged in.'; back to title about 28-32 s after the line",
+  "kuluu": "same wording and kneel (25 s notice seen at its +4.6 s); back to launcher in the same 27-32 s window",
+  "colour": "reference pale yellow lines, Kuluu white: different, waits on kuluu-next-yxn4.47",
+  "timing": "polled every 4 s: both in zone at 27.3 s, both out by 31.6 s after start",
+  "result": "wording, cadence and timing matched; colour different (yxn4.47)",
+  "frames": "build/implement-ec11-w50/f/c1_ref.png, c1_kuluu.png"
+ },
+ "cleanup": "clients ended by own PID, fixture chars 7 and 8 gmlevel 5, leases and reservation released"
+}

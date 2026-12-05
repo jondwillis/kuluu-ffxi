@@ -1,0 +1,358 @@
+{
+ "actor": "survey-131d-w44",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-dwfc.2.5",
+  "kuluu-next-f6s0.29.4"
+ ],
+ "identities": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, run-reference.py --skip-agreement",
+  "kuluu": {
+   "executable": "copy of target/debug/kuluu (2026-12-05 06:11), sha256 da65a034f75018876dc8044c1a78206956c04dec2e8cae33d329bd0b3e4d1690",
+   "head_at_run": "6de80089",
+   "contains": "8e213eca per-result release table (58, 60 only; 59, 61, 62 keep FINISH_SECS 3.25)"
+  },
+  "server": "local slot 1 (xi-local-1), West Ronfaure 100, released after the run",
+  "characters": "Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), Hume M level 99, gmlevel 5, Willow Fishing Rod 17391 in range, Little Worm 17396 x99 in ammo, fishing skill 200",
+  "host": "MacBookPro, load 9-14 at launch",
+  "kuluu_keyboard": "compact preset (numpad4/numpad6 arrows; --keyboard standard lowercase did not seed Standard)"
+ },
+ "staging": {
+  "sql": [
+   "UPDATE fishing_mob SET rarity=60000, areaid=1 WHERE mobid=17186819",
+   "UPDATE fishing_rod SET min_rank=0, max_rank=0 WHERE rodid=17391 (rod already breakable=1, broken_rodid=485)",
+   "UPDATE chars SET pos_zone=100,pos_x=-367.755,pos_y=-9.64,pos_z=-448.463,pos_rot=55 WHERE charid IN (15,16)",
+   "INSERT char_skills (15,48,200),(16,48,200); UPDATE char_inventory quantity=99 slot 12; INSERT char_equip range/ammo for char 15",
+   "docker restart xi-local-1-map-1"
+  ],
+  "facing": "pos_rot 55 staged before login; /fish accepted on the reference at heading 1.3499; Kuluu cast without a turn."
+ },
+ "method": {
+  "reference": "scripts/reference_fishing_arrow_clock.py fight --plan c150 --enter-after-zero-ms 1000 (catch attempt, not line break); delay = s2c 0x037 result status to next status 0 from scripts/reference_packet_tap.py (status byte at payload offset 0x30), each result paired with the next 0 (the tool retries /fish, so one fight call can hold several results).",
+  "kuluu": "agent {\"cmd\":\"fish\"}; kuluu_fish_bot.Bot logic over a persistent key-drive connection with numpad4/numpad6 and Enter at fish_hp 0; delay = self_server_status result to status 0 on one monotonic clock.",
+  "recovery": "After a 59: !additem 17391 and /equip range. After a 61: GM !exec setHP(0) on mobs 17186817-17186830.",
+  "both_clients_concurrent": "Yes, one server. Kuluu about 120 casts and reference about 120 casts over three rounds.",
+  "note": "Rod min_rank/max_rank 0 makes fights long (fish_hp 2000-3400): a Kuluu bot with the Standard-key names did nothing, so the first 15 Kuluu casts (kul.jsonl, kul2.jsonl) ended as 62 timeouts and are excluded."
+ },
+ "reference_samples_s": {
+  "58": {
+   "n": 33,
+   "mean_s": 5.8,
+   "min_s": 5.545,
+   "max_s": 6.511,
+   "samples_s": [
+    6.369,
+    5.706,
+    5.676,
+    5.741,
+    5.617,
+    5.813,
+    5.672,
+    5.545,
+    5.741,
+    5.661,
+    5.734,
+    5.756,
+    5.755,
+    5.678,
+    6.511,
+    5.781,
+    5.754,
+    6.236,
+    5.744,
+    5.754,
+    5.561,
+    5.658,
+    5.77,
+    5.806,
+    5.689,
+    5.848,
+    5.881,
+    5.573,
+    5.857,
+    6.187,
+    5.654,
+    5.771,
+    5.771
+   ]
+  },
+  "59": {
+   "n": 5,
+   "mean_s": 5.07,
+   "min_s": 4.813,
+   "max_s": 5.353,
+   "samples_s": [
+    4.94,
+    5.193,
+    4.813,
+    5.353,
+    5.072
+   ]
+  },
+  "60": {
+   "n": 21,
+   "mean_s": 4.92,
+   "min_s": 4.715,
+   "max_s": 5.177,
+   "samples_s": [
+    4.86,
+    4.879,
+    5.025,
+    4.922,
+    4.935,
+    4.715,
+    4.968,
+    5.019,
+    4.819,
+    4.869,
+    4.908,
+    4.868,
+    5.177,
+    4.817,
+    4.927,
+    4.87,
+    4.962,
+    5.065,
+    4.953,
+    5.027,
+    4.775
+   ]
+  },
+  "61": {
+   "n": 6,
+   "mean_s": 2.84,
+   "min_s": 2.715,
+   "max_s": 3.009,
+   "samples_s": [
+    2.781,
+    2.808,
+    2.875,
+    3.009,
+    2.715,
+    2.834
+   ]
+  },
+  "62": {
+   "n": 33,
+   "mean_s": 3.71,
+   "min_s": 3.528,
+   "max_s": 4.244,
+   "samples_s": [
+    3.657,
+    3.658,
+    3.693,
+    3.795,
+    3.595,
+    3.69,
+    3.656,
+    3.689,
+    3.592,
+    3.528,
+    3.636,
+    4.244,
+    3.688,
+    3.863,
+    3.763,
+    3.693,
+    3.6,
+    3.698,
+    3.868,
+    3.595,
+    3.701,
+    3.86,
+    3.59,
+    3.826,
+    3.688,
+    3.548,
+    3.823,
+    3.708,
+    3.825,
+    3.691,
+    3.76,
+    3.656,
+    3.692
+   ]
+  }
+ },
+ "kuluu_samples_s": {
+  "58": {
+   "n": 34,
+   "mean_s": 5.98,
+   "min_s": 5.612,
+   "max_s": 6.113,
+   "samples_s": [
+    5.612,
+    5.751,
+    5.964,
+    6.113,
+    5.969,
+    6.009,
+    6.001,
+    6.023,
+    5.99,
+    6.011,
+    6.047,
+    5.988,
+    5.948,
+    5.999,
+    5.976,
+    5.995,
+    6.066,
+    5.96,
+    5.999,
+    5.971,
+    6.005,
+    6.016,
+    6.025,
+    6.069,
+    6.015,
+    5.927,
+    5.901,
+    6.007,
+    5.998,
+    5.973,
+    5.974,
+    6.006,
+    6.007,
+    5.998
+   ]
+  },
+  "59": {
+   "n": 5,
+   "mean_s": 3.57,
+   "min_s": 3.494,
+   "max_s": 3.661,
+   "samples_s": [
+    3.661,
+    3.494,
+    3.606,
+    3.575,
+    3.5
+   ]
+  },
+  "60": {
+   "n": 21,
+   "mean_s": 5.08,
+   "min_s": 4.795,
+   "max_s": 5.227,
+   "samples_s": [
+    4.795,
+    5.202,
+    4.86,
+    5.205,
+    5.227,
+    5.153,
+    5.177,
+    5.179,
+    5.114,
+    5.186,
+    4.829,
+    5.167,
+    5.141,
+    5.201,
+    5.212,
+    5.208,
+    5.155,
+    4.805,
+    4.878,
+    5.206,
+    4.812
+   ]
+  },
+  "61": {
+   "n": 10,
+   "mean_s": 2.79,
+   "min_s": 2.69,
+   "max_s": 2.867,
+   "samples_s": [
+    2.815,
+    2.69,
+    2.739,
+    2.766,
+    2.803,
+    2.714,
+    2.774,
+    2.846,
+    2.846,
+    2.867
+   ]
+  },
+  "62": {
+   "n": 38,
+   "mean_s": 3.59,
+   "min_s": 3.49,
+   "max_s": 3.69,
+   "samples_s": [
+    3.575,
+    3.584,
+    3.524,
+    3.604,
+    3.557,
+    3.533,
+    3.541,
+    3.576,
+    3.626,
+    3.636,
+    3.613,
+    3.597,
+    3.64,
+    3.548,
+    3.572,
+    3.594,
+    3.552,
+    3.599,
+    3.603,
+    3.615,
+    3.582,
+    3.596,
+    3.49,
+    3.603,
+    3.602,
+    3.569,
+    3.62,
+    3.537,
+    3.616,
+    3.589,
+    3.609,
+    3.547,
+    3.69,
+    3.6,
+    3.595,
+    3.581,
+    3.524,
+    3.592
+   ]
+  }
+ },
+ "rows": [
+  {
+   "scenario": "Fishing: release delay after a natural rod break (status 59), Hume M",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-dwfc.2.5",
+   "note": "Both natural, same server and fixture. Reference n=5 mean 5.07 s (4.81-5.35), Kuluu n=5 mean 3.57 s (3.49-3.66), 1.5 s apart, tolerance 0.5 s. Kuluu still uses FINISH_SECS 3.25 for 59."
+  },
+  {
+   "scenario": "Fishing: release delay after a natural monster result (status 61), Hume M",
+   "status": "matched",
+   "note": "Reference n=6 mean 2.84 s (2.72-3.01), Kuluu n=10 mean 2.78 s (2.69-2.87), 0.06 s apart. Replaces the w16/w18 reference 3.5-3.6 s figures, which came from a slower host load."
+  },
+  {
+   "scenario": "Fishing: release delay after a natural caught fish (status 58), Hume M",
+   "status": "matched",
+   "note": "reference n=33 mean 5.80, Kuluu n=34 mean 5.98 (side result)."
+  },
+  {
+   "scenario": "Fishing: release delay after a natural line break (status 60), Hume M",
+   "status": "matched",
+   "note": "reference n=21 mean 4.92, Kuluu n=21 mean 5.08 (side result)."
+  }
+ ],
+ "notes": [
+  "Reference natural 59 is produced by rod ranks 0 plus Enter 1.0 s after stamina 0 (5 in about 120 casts). The w36 Enter-after-hook method could not reach it.",
+  "fsh7-9 not run: nudge motions, not result statuses. The rescope proposal stands.",
+  "pair_drive compare of player.status gave ref 0, Kuluu null (path unchecked for Kuluu); chat and status came from the agent events and packet tap instead. No golden recorded: goldens cover state, not timing.",
+  "Other races not run."
+ ],
+ "cleanup": "/shutdown on both clients; pids 90545 and 92251 exited; local slot 1 released; leases and host reservation released."
+}
