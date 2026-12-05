@@ -49,6 +49,10 @@ PINS = {
         "element_head": 0xB0,  # first element of the generator's live element list
         "element_next": 0x150,
         "element_position": 0x54,  # three floats that the element update integrates
+        # Observed live 2026-12-05 (survey-67d9-p4, La Theine wta4): +0x110 counts down from the
+        # life in +0x114 (400 frames) and successive elements differ by 50. Not read from code.
+        "element_remaining": 0x110,
+        "element_life": 0x114,
         "max_elements": 4096,
         # Code bytes that must match before any read: address, two little-endian words.
         "signatures": (
@@ -113,6 +117,12 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
           row.first_particle_local = { m.read_float(elem + @POS@), m.read_float(elem + @POS@ + 4),
                                        m.read_float(elem + @POS@ + 8) }
         end
+        if @WANT_ELEMENTS@ then
+          row.elements = row.elements or {}
+          row.elements[#row.elements + 1] = {
+            m.read_float(elem + @POS@), m.read_float(elem + @POS@ + 4), m.read_float(elem + @POS@ + 8),
+            m.read_float(elem + @REMAINING@), m.read_float(elem + @LIFE@) }
+        end
         count = count + 1
         elem = m.read_uint32(elem + @NEXT@)
       end
@@ -151,7 +161,7 @@ def chunk_filter(text):
     return f'"{text}"'
 
 
-def build_code(pin, filter_id=None):
+def build_code(pin, filter_id=None, want_elements=False):
     subs = {
         "@SIG_ADDRS@": ", ".join(str(addr) for addr, _, _ in pin["signatures"]),
         "@ROOT@": str(pin["resource_root"]),
@@ -169,6 +179,9 @@ def build_code(pin, filter_id=None):
         "@POS@": str(pin["element_position"]),
         "@MAX_ELEMS@": str(pin["max_elements"]),
         "@STATE@": str(pin["generator_state"]),
+        "@WANT_ELEMENTS@": "true" if want_elements else "false",
+        "@REMAINING@": str(pin["element_remaining"]),
+        "@LIFE@": str(pin["element_life"]),
     }
     code = TEMPLATE
     for key, value in subs.items():
@@ -190,8 +203,8 @@ def check_signatures(pin, sig):
             )
 
 
-def census(ctl, pin, filter_id=None):
-    res = ctl.lua(build_code(pin, filter_id))
+def census(ctl, pin, filter_id=None, want_elements=False):
+    res = ctl.lua(build_code(pin, filter_id, want_elements))
     if isinstance(res, str):
         res = json.loads(res)
     check_signatures(pin, res["sig"])
@@ -212,6 +225,19 @@ def census(ctl, pin, filter_id=None):
             "live_particles": row["live_particles"],
             "first_particle_local": row.get("first_particle_local"),
         }
+        if want_elements:
+            raw = row.get("elements") or []
+            if isinstance(raw, dict):
+                raw = [raw[k] for k in sorted(raw, key=int)]
+            out["elements"] = [
+                {
+                    "index": i,
+                    "world": [e[0], e[1], e[2]] if isinstance(e, list) else [e["1"], e["2"], e["3"]],
+                    "remaining_frames": e[3] if isinstance(e, list) else e["4"],
+                    "age_frames": (e[4] - e[3]) if isinstance(e, list) else e["5"] - e["4"],
+                }
+                for i, e in enumerate(raw)
+            ]
         generators.append(out)
     return {"type": "particle_census", "generator_nodes": res["generators"], "generators": generators}
 
@@ -220,13 +246,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
     ap.add_argument("--id", help="keep generators whose id or directory is this, for example wata")
+    ap.add_argument("--elements", action="store_true", help="list every live element, newest first, with its age")
     ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     try:
         commit = read_stamp_commit(args.reference_root)
         pin = lookup_pin(commit, args.game_build)
-        result = census(Control(args.port), pin, args.id)
+        result = census(Control(args.port), pin, args.id, args.elements)
     except (ReadbackError, OSError, KeyError, ValueError, RuntimeError) as err:
         print(f"reference_particle_census: {err}", file=sys.stderr)
         return 2

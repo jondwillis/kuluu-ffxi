@@ -29,7 +29,7 @@
 -- vsXTrib (tribulens count + 1), vsXNazar (nazar count + 1). Flags: 2 eligible, 4 gate skip, 8 returning, 16 nazar intro heard.
 -- vsE picks another start event: 9702 (KI pick, hide bits in vsHide), 9703 or 9704 (hide mask vsHide in p1). 0 = 9700 then 9701.
 -- vsStatus (acts on the next Talk, no event): 1 apply status 602 for 3600 s plus the "glows" line, 2 apply it with no expiry,
--- 3 remove it plus the "wanes" line. The status call signature is unverified on the image.
+-- 3 remove it plus the "wanes" line. The image takes addStatusEffect(effect, table); verified live 2026-12-05 (survey-67d9-p4).
 -- Free probes: vsNotes (trinket-note row bits, default 0x1FFFFF), vsBless (option 9 reply p0, default blessings 10-20),
 -- vsUnlock (unlock word for p1-p6, default 0xFFFFFFFF; set vsUnlockSet to 1 first to lock every vorseal with 0), vsT0/vsT1 (temporary-item ownership words).
 -----------------------------------
@@ -165,10 +165,10 @@ end
 local function startStatus(player, action)
     sv(player, 'vsStatus', 0)
     if action == 1 then
-        player:addStatusEffect(602, 1, 0, 3600)
+        player:addStatusEffect(602, { power = 1, duration = 3600, origin = player, tick = 0, icon = 602 })
         player:messageSpecial(MSG_GLOW)
     elseif action == 2 then
-        player:addStatusEffect(602, 1, 0, 0)
+        player:addStatusEffect(602, { power = 1, duration = 0, origin = player, tick = 0, icon = 602 })
         player:messageSpecial(MSG_GLOW)
     elseif action == 3 then
         player:delStatusEffect(602)

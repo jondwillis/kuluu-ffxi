@@ -36,7 +36,8 @@ For per-generator particle counts, send `{"cmd":"particle_census","id":"wata"}` 
 The window host replies with one `particle_census` line: instances, live elements, and the first element position per generator id.
 Run `python3 scripts/reference_particle_census.py --port PORT --id wata` for the same counts in the reference.
 Both are read-only. Compare `live_particles` per id, and expect the reference to count each duplicated DAT copy.
-Not yet checked live in either client (kuluu-next-dwfc.12).
+Checked live in both clients 2026-12-05 (survey-67d9-p4). For per-age pairing send `{"query":"particle_census","id":"wta4","elements":true}` on key-drive and run the reference script with `--elements`.
+`!pos` takes `x y z zone` only; a fifth argument is read as a player name.
 
 For per-actor motion playback (clip, frame, completed loops, loop limit, clip mode), use `scripts/motion_trace.py`.
 - Kuluu: `motion_trace.py kuluu --socket PATH start --ids SID`, run the trial, then `read --out k.json` and `stop`.

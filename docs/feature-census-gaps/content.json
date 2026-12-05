@@ -799,7 +799,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): vsStatus glows and wanes lines with the status icon (effect staged by GM; overlay call missing, kuluu-next-wsf8), vsScen 13 nazar refusal and vsScen 14 nazar query and key item grant matched. Residual: vsScen 10 effect pages (Kuluu read only), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H): Shiftrix zone 291 introduction and menu rows matched. vsScen 12 with vsStatus 1 produced no status effect and no glows line in either client (overlay status call unverified; unpaired). Residual: vsStatus 3 wanes line, vsScen 13 and 14 nazar rows, vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
+   "state": "partial 2026-12-05 survey-67d9-p4 (docs/survey-67d9-p4-paired-observations-20261205.json): overlay status call fixed (the image takes addStatusEffect(effect, table)); vsScen 12 with vsStatus 1 and 3 paired in zone 289: both clients print 'The vorseal begins to glow softly.' (7835) with a status icon and 'The power of your vorseal wanes...' (7829); reference also prints the effect-wears-off line, not seen in the Kuluu row. Residual: Kuluu effect-wears-off line and the rows listed below. | Earlier: partial 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): vsStatus glows and wanes lines with the status icon (effect staged by GM; overlay call missing, kuluu-next-wsf8), vsScen 13 nazar refusal and vsScen 14 nazar query and key item grant matched. Residual: vsScen 10 effect pages (Kuluu read only), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H): Shiftrix zone 291 introduction and menu rows matched. vsScen 12 with vsStatus 1 produced no status effect and no glows line in either client (overlay status call unverified; unpaired). Residual: vsStatus 3 wanes line, vsScen 13 and 14 nazar rows, vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
@@ -823,9 +823,7 @@
     "npc: Dremi vsStatus: glows 7835, status icon, wanes 7829",
     "npc: Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant"
    ],
-   "needs": "kuluu-next-wsf8",
-   "bundle": "kuluu-next-9mxi",
-   "blocker_note": "the Dremi overlay vsStatus call needs addStatusEffectEx, which the lock image lacks"
+   "bundle": "kuluu-next-9mxi"
   },
   {
    "family": "content",

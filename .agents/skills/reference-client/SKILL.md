@@ -312,7 +312,9 @@ It refuses an unrecorded reference commit, game build, or code signature.
 Each row gives `nodes`, `clones`, `running`, `instances` (running or with elements), `live_particles`, and `first_particle_local`.
 `first_particle_local` is the first element's integrated position vector. Its frame is not yet established.
 The script's `PINS` table holds the offsets and their provenance. The Kuluu counterpart is the agent socket `particle_census` command.
-The census is not yet checked live (kuluu-next-dwfc.12).
+Add `--elements` to list every live element newest first with `age_frames`, `remaining_frames` and `world`.
+The element life offsets (+0x110 remaining, +0x114 total) were observed live at La Theine wta4 on 2026-12-05 (survey-67d9-p4), not read from code.
+Counts and positions were paired with the Kuluu `particle_census` with `elements:true` on 2026-12-05.
 
 ### Motion playback per actor
 
