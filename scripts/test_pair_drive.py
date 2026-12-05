@@ -588,6 +588,97 @@ KULUU_REPLIES = {
 }
 
 
+class MenuFakeKuluu(pd.Kuluu):
+    """A Kuluu with one menu level; down moves the row (wrapping) and menu_cursor_reset homes it."""
+
+    def __init__(self, labels, row=2, open_menu=True):
+        super().__init__(None, 1)
+        self.labels, self.row, self.open, self.sent = labels, row, open_menu, []
+
+    def query(self, name, **fields):
+        if not self.open:
+            return {"query": name, "status": "no_menu", "levels": [], "top": None}
+        level = {"depth": 0, "kind": "Main", "title": "Main", "cursor": self.row,
+                 "label": self.labels[self.row], "length": len(self.labels)}
+        return {"query": name, "status": "ok", "levels": [level], "top": level}
+
+    def drive(self, msgs, pause=0.05, read=0.0, sleep=None):
+        for m in msgs:
+            if isinstance(m, dict):
+                self.sent.append(m)
+                if m.get("menu_cursor_reset"):
+                    self.row = 0
+                elif m.get("key") is not None and not m.get("up"):
+                    self.row = (self.row + 1) % len(self.labels)
+        return []
+
+
+class MenuStackTest(unittest.TestCase):
+    LABELS = ["Magic", "Items", "Equipment", "Status"]
+
+    def setUp(self):
+        os.environ["KULUU_TRIAL_TIMING"] = "off"
+        self.ref = FakeCallReference({}, {"menu": "menuwind"})
+        self.kuluu = MenuFakeKuluu(self.LABELS)
+        self.pair = pd.Pair(self.ref, self.kuluu, sleep=lambda s: None)
+
+    def test_both_sides_share_one_menu_stack_schema(self):
+        state = self.pair.state(sections=("menu_stack", "cursor"))
+        self.assertEqual(set(state["ref"]["menu_stack"]), set(state["kuluu"]["menu_stack"]))
+        self.assertEqual(state["ref"]["menu_stack"]["levels"], [{"title": "menuwind", "row": None, "label": None, "length": None}])
+        self.assertEqual(state["kuluu"]["cursor"], {"title": "Main", "row": 2, "label": "Equipment"})
+        self.assertEqual(pd.lookup(state["kuluu"], "menu_stack.top.label"), "Equipment")
+        self.assertIsNone(pd.lookup(state["ref"], "cursor.row"))
+
+    def test_no_menu_is_an_empty_stack_on_both_sides(self):
+        self.ref.base, self.kuluu.open = {"menu": ""}, False
+        state = self.pair.state(sections=("menu_stack", "cursor"))
+        for side in ("ref", "kuluu"):
+            self.assertEqual(state[side]["menu_stack"], {"depth": 0, "levels": [], "top": None})
+            self.assertEqual(state[side]["cursor"], {"title": None, "row": None, "label": None})
+
+    def test_unavailable_status_is_a_drive_error(self):
+        self.kuluu.query = lambda name, **f: {"status": "unavailable"}
+        with self.assertRaises(pd.DriveError):
+            self.pair.state("kuluu", ("menu_stack",))
+
+    def test_goto_homes_then_presses_down_and_verifies_by_readback(self):
+        out = self.pair.menu_goto("Equipment")
+        self.assertEqual(out["kuluu"], {"title": "Main", "row": 2, "label": "Equipment", "steps": 2, "verified": True})
+        self.assertEqual(self.kuluu.sent[0], {"menu_cursor_reset": True})
+        self.assertFalse(out["ref"]["verified"])
+        self.assertEqual(out["ref"]["title"], "menuwind")
+
+    def test_goto_without_reset_starts_on_the_current_row(self):
+        out = self.pair.menu_goto("Status", reset=False)
+        self.assertEqual(out["kuluu"]["steps"], 1)
+        self.assertNotIn({"menu_cursor_reset": True}, self.kuluu.sent)
+
+    def test_goto_current_row_presses_nothing(self):
+        self.assertEqual(self.pair.menu_goto("Equipment", reset=False)["kuluu"]["steps"], 0)
+
+    def test_goto_unknown_label_stops_after_one_lap(self):
+        with self.assertRaises(pd.DriveError):
+            self.pair.menu_goto("Nope")
+        self.assertEqual(sum(1 for m in self.kuluu.sent if "key" in m), len(self.LABELS))
+
+    def test_goto_without_a_menu_fails(self):
+        self.kuluu.open = False
+        with self.assertRaises(pd.DriveError):
+            self.pair.menu_goto("Magic")
+
+    def test_goto_mirror_ref_sends_the_same_presses(self):
+        sent = []
+        self.ref.keys = lambda names, *a: sent.append(list(names))
+        out = self.pair.menu_goto("Equipment", mirror_ref=True)
+        self.assertEqual(sent, [["down", "down"]])
+        self.assertEqual(out["ref"]["steps"], 2)
+
+    def test_goto_script_step(self):
+        out = pd.run_step(self.pair, {"do": "menu_goto", "label": "Items"})
+        self.assertEqual(out["menu_goto"]["kuluu"]["row"], 1)
+
+
 class SceneStateTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

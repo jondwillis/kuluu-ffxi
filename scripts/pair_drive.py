@@ -19,6 +19,8 @@ Verbs (--side ref|kuluu|both, default both):
   compare --path P...  diff state paths across both sides; P or REF_PATH=KULUU_PATH
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
+  menu-goto LABEL      put the menu cursor on the row named LABEL and verify it by readback
+                       (--no-reset keeps the cursor; --mirror-ref sends the same presses to the reference)
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
@@ -34,6 +36,8 @@ Keys use one set of names. Case does not matter. Aliases resolve per side:
 
 Scene paths (read on both sides through scripts/pair_state.py, only when a path names them):
   entities[i].name|id|model|pos.x|anim   chat[i].mode|text   config.OPTION
+  menu_stack.depth|top.title|top.row|top.label|levels[i].title   cursor.title|row|label
+  The reference has the menu name only; its row and label read as null (see pair_state.py).
   [i] is an index, -1 (the last item), or FIELD=VALUE, for example entities[name=Funguar].anim
   or chat[mode=20].text. compare and golden take --tol N for numbers such as positions.
 
@@ -662,6 +666,9 @@ class Kuluu:
     def reset(self):
         self.drive([{"reset": True}])
 
+    def menu_cursor_reset(self):
+        self.drive([{"menu_cursor_reset": True}])
+
     def chat(self, line, route="auto", sleep=time.sleep):
         """Send `line`. GM and plain lines go through the agent `chat` action: typed `!` text acts as hotkeys.
         A `/` line is typed through key-drive, which opens the chat line itself."""
@@ -781,6 +788,44 @@ class Pair:
         sections = pair_state.sections_for([expr])
         for name, client in self.sides(side):
             out[name] = wait_until(lambda c=client: self._side_state(c, sections), expr, max(0.001, end - self.clock()), interval, pids, self.clock, self.sleep)
+        return out
+
+    def menu_goto(self, label, reset=True, max_steps=40, mirror_ref=False, settle=0.15):
+        """Move the Kuluu menu cursor to the row named `label` and verify it with menu_stack.
+
+        With `reset` it homes the top level to row 0 first. It presses down and reads the row back
+        after each press, so a wrapped or skipped row cannot pass. It raises when the label is not
+        in the top level. The reference reports no row, so with `mirror_ref` it gets the same number
+        of down presses and the result says `ref.verified` is false with its menu name.
+        """
+        if not self.kuluu:
+            raise DriveError("menu_goto needs the Kuluu side attached")
+        self.kuluu.require("key")
+        if reset:
+            self.kuluu.menu_cursor_reset()
+            self.sleep(settle)
+        steps = 0
+        while True:
+            top = pair_state.kuluu_menu_stack(self.kuluu.query).get("top")
+            if not top:
+                raise DriveError(f"no Kuluu menu is open; cannot go to {label!r}")
+            if top["label"] == label:
+                break
+            length = top["length"] or max_steps
+            if steps >= min(max_steps, length):
+                raise DriveError(f"menu row {label!r} not found in {top['title']!r} after {steps} presses (row {top['row']}, label {top['label']!r})")
+            self.kuluu.keys(["down"], 0.0, 0.12, sleep=self.sleep)
+            self.sleep(settle)
+            steps += 1
+        out = {"kuluu": {"title": top["title"], "row": top["row"], "label": top["label"], "steps": steps, "verified": True}}
+        if self.ref:
+            seen = pair_state.ref_menu_stack(self.ref.call)["top"]
+            out["ref"] = {"title": seen and seen["title"], "row": None, "verified": False,
+                          "reason": "the reference control port exposes the menu name only, no cursor row"}
+            if mirror_ref and steps:
+                self.ref.keys(["down"] * steps)
+                out["ref"]["steps"] = steps
+        self.last_send = self.clock()
         return out
 
     def side_values(self, side, specs):
@@ -947,6 +992,8 @@ def run_step(pair, step):
     elif verb == "golden":
         return {"golden": pair.golden(step["name"], step.get("paths"), step.get("loose", False),
                                       step.get("require_match", False), step.get("dir"), step.get("note", ""), step.get("tol", 0.0))}
+    elif verb == "menu_goto":
+        return {"menu_goto": pair.menu_goto(step["label"], step.get("reset", True), step.get("max_steps", 40), step.get("mirror_ref", False))}
     elif verb == "walk":
         return {"walk": pair.walk(step["waypoints"], side, step.get("out"), step.get("name", "walk"),
                                   step.get("motionlog"), step.get("params"), step.get("walk_key", "numpad8"),
@@ -1029,7 +1076,7 @@ def build_parser():
     sub.add_parser("text", parents=[common]).add_argument("text")
     s = sub.add_parser("state", parents=[common])
     s.add_argument("--path")
-    s.add_argument("--scene", action="store_true", help="add the entities, chat and config sections")
+    s.add_argument("--scene", action="store_true", help="add the entities, chat, config, menu_stack and cursor sections")
     w = sub.add_parser("wait", parents=[common])
     w.add_argument("expr")
     w.add_argument("--timeout", type=float, required=True)
@@ -1053,6 +1100,11 @@ def build_parser():
     g.add_argument("--tol", type=float, default=0.0)
     g.add_argument("--dir")
     g.add_argument("--note", default="")
+    mg = sub.add_parser("menu-goto", parents=[common], help="move the Kuluu menu cursor to a row label and verify it")
+    mg.add_argument("label")
+    mg.add_argument("--no-reset", action="store_true", help="start from the current row")
+    mg.add_argument("--max-steps", type=int, default=40)
+    mg.add_argument("--mirror-ref", action="store_true", help="send the same down presses to the reference, unverified")
     sub.add_parser("reset", parents=[common])
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
@@ -1099,6 +1151,8 @@ def main(argv=None):
             print(json.dumps(pair.compare(args.path, args.loose, args.require_match, args.tol)))
         elif args.verb == "golden":
             print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note, args.tol)))
+        elif args.verb == "menu-goto":
+            print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":
