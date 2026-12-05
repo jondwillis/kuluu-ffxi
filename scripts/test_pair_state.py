@@ -96,5 +96,24 @@ class EntityTest(unittest.TestCase):
         self.assertEqual(e["anim_set"], tags)
 
 
+class EffectDrawsTest(unittest.TestCase):
+    def test_kuluu_reader_sorts_elements_and_reports_seq(self):
+        reply = {"status": "ok", "screen_copy_draw_seq": 4, "elements": [
+            {"class": "screen-copy", "effect_id": "slow", "age_secs": 1.0},
+            {"class": "particle", "effect_id": "wata", "age_frames": 3}]}
+        out = ps.kuluu_effect_draws(lambda name: reply)
+        self.assertEqual(out["screen_copy_draw_seq"], 4)
+        self.assertEqual([e["class"] for e in out["elements"]], ["particle", "screen-copy"])
+
+    def test_unavailable_resources_raise(self):
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.kuluu_effect_draws(lambda name: {"status": "resources_unavailable"})
+
+    def test_reference_side_is_unavailable_and_path_selects_section(self):
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_effect_draws(None)
+        self.assertEqual(ps.sections_for(["effect_draws.elements[0].class"]), ["effect_draws"])
+
+
 if __name__ == "__main__":
     unittest.main()
