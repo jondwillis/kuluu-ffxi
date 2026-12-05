@@ -16,6 +16,9 @@ Verbs (--side ref|kuluu|both, default both):
   state [--path P]     print the side state as JSON
   wait EXPR            wait until a state predicate holds, with a required --timeout
   capture              capture a matched pair of frames and check they are fresh
+  compare --path P...  diff state paths across both sides; P or REF_PATH=KULUU_PATH
+  golden NAME          with the reference attached, record its values for --path into
+                       docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
@@ -38,6 +41,8 @@ optional "side". Fields by verb:
   {"do":"text","text":"abc"}   {"do":"reset"}   {"do":"sleep","s":1.5}
   {"do":"state","path":"menu"}   {"do":"wait","expr":"menu==handover","timeout":20}
   {"do":"capture","name":"a1","out":"DIR","expect_change":true}
+  {"do":"compare","paths":["menu","cursor=ui.cursor"],"loose":true,"require_match":false}
+  {"do":"golden","name":"equip-menu-open","paths":["menu"]}   (records with the reference attached, checks without)
   {"do":"note","text":"free text for the log"}
 Add "optional":true to a step to continue after its failure. Each step prints one result line.
 
@@ -61,9 +66,13 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import reference_text  # noqa: E402
 import slash_line  # noqa: E402
+import trial_timing  # noqa: E402
 import wait_for  # noqa: E402
 
 EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_STALE = 0, 1, 2, wait_for.EXIT_TIMEOUT, wait_for.EXIT_DEAD, 5
+EXIT_MISMATCH = 6
+# Goldens hold reference-side state values only (no frames), so they are small and shared through Git.
+GOLDEN_DIR = ROOT / "docs" / "trial-goldens"
 
 # The GM server rejects a line of 129 bytes and takes 115, so longer lines are refused here.
 MAX_LINE_BYTES = 115
@@ -96,6 +105,10 @@ class WaitTimeout(DriveError):
 
 class ProducerDied(DriveError):
     pass
+
+
+class StateMismatch(DriveError):
+    """A compare or golden step with require_match found a differing path."""
 
 
 class CaptureNotFresh(DriveError):
@@ -192,6 +205,40 @@ def lookup(state, path):
                 return MISSING
             cur = cur[int(idx)]
     return cur
+
+
+def parse_path_spec(spec):
+    """Return (name, ref_path, kuluu_path). 'P' uses P on both sides; 'R=K' names each side's path."""
+    if isinstance(spec, dict):
+        ref, kul = spec.get("ref") or spec.get("path"), spec.get("kuluu") or spec.get("path")
+        return spec.get("name") or ref, ref, kul
+    ref, _, kul = str(spec).partition("=")
+    return ref, ref, kul or ref
+
+
+def _norm(value, loose):
+    if loose and isinstance(value, str):
+        return " ".join(value.split()).casefold()
+    if loose and isinstance(value, list):
+        return [_norm(v, loose) for v in value]
+    return value
+
+
+def diff_values(ref_values, kuluu_values, loose=False):
+    """Compare two {name: value} maps. MISSING on either side counts as a difference."""
+    diffs = []
+    for name in ref_values:
+        r, k = ref_values[name], kuluu_values.get(name, MISSING)
+        if r is MISSING or k is MISSING or _norm(r, loose) != _norm(k, loose):
+            diffs.append({"path": name, "ref": None if r is MISSING else r, "kuluu": None if k is MISSING else k,
+                          "missing": [s for s, v in (("ref", r), ("kuluu", k)) if v is MISSING]})
+    return diffs
+
+
+def golden_path(name, directory=None):
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
+        raise DriveError(f"golden name {name!r} may hold only letters, digits, '.', '_' and '-'")
+    return Path(directory or GOLDEN_DIR) / f"{name}.json"
 
 
 def parse_value(text):
@@ -658,6 +705,51 @@ class Pair:
             out[name] = wait_until(client.state, expr, max(0.001, end - self.clock()), interval, pids, self.clock, self.sleep)
         return out
 
+    def side_values(self, side, specs):
+        state = self.state(side)[side]
+        index = 1 if side == "ref" else 2
+        return {parse_path_spec(sp)[0]: lookup(state, parse_path_spec(sp)[index]) for sp in specs}
+
+    def compare(self, specs, loose=False, require_match=False):
+        """Read each path on both sides now and report the differences."""
+        diffs = diff_values(self.side_values("ref", specs), self.side_values("kuluu", specs), loose)
+        result = {"match": not diffs, "paths": len(specs), "diffs": diffs}
+        if diffs and require_match:
+            raise StateMismatch(json.dumps(result))
+        return result
+
+    def golden(self, name, specs=None, loose=False, require_match=False, directory=None, note=""):
+        """Record the reference side, or check Kuluu against an earlier record.
+
+        With the reference attached it writes the golden, then compares Kuluu when that is attached too.
+        With only Kuluu attached it loads the golden and compares, so a re-check needs no reference client.
+        """
+        path = golden_path(name, directory)
+        if self.ref:
+            if not specs:
+                raise DriveError("recording a golden needs paths")
+            values = self.side_values("ref", specs)
+            data = {"name": name, "specs": specs, "loose": loose, "note": note, "recorded_at": int(time.time()),
+                    "ref": {k: (None if v is MISSING else v) for k, v in values.items()},
+                    "ref_missing": [k for k, v in values.items() if v is MISSING]}
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+            mode = "record"
+        else:
+            if not path.exists():
+                raise DriveError(f"no golden {path}; record it on a paired run first")
+            data = json.loads(path.read_text())
+            specs, loose = data["specs"], data.get("loose", loose) or loose
+            values = {k: (MISSING if k in data.get("ref_missing", []) else v) for k, v in data["ref"].items()}
+            mode = "check"
+        result = {"mode": mode, "golden": str(path)}
+        if self.kuluu:
+            diffs = diff_values(values, self.side_values("kuluu", specs), loose)
+            result.update(match=not diffs, paths=len(specs), diffs=diffs)
+            if diffs and require_match:
+                raise StateMismatch(json.dumps(result))
+        return result
+
     def capture(self, out_dir, name, settle=None, expect_change=False, min_luma=DARK_LUMA, max_skew=MAX_PAIR_SKEW, retries=2):
         """Capture one frame from each attached side, then check both are usable.
 
@@ -724,6 +816,11 @@ def run_step(pair, step):
         if not report["ok"]:
             raise CaptureNotFresh("; ".join(report["problems"]))
         return {"capture": report}
+    elif verb == "compare":
+        return {"compare": pair.compare(step["paths"], step.get("loose", False), step.get("require_match", False))}
+    elif verb == "golden":
+        return {"golden": pair.golden(step["name"], step.get("paths"), step.get("loose", False),
+                                      step.get("require_match", False), step.get("dir"), step.get("note", ""))}
     elif verb == "note":
         pass
     else:
@@ -732,16 +829,21 @@ def run_step(pair, step):
 
 
 def error_code(err):
-    return {WaitTimeout: EXIT_TIMEOUT, ProducerDied: EXIT_DEAD, CaptureNotFresh: EXIT_STALE}.get(type(err), EXIT_ERROR)
+    return {WaitTimeout: EXIT_TIMEOUT, ProducerDied: EXIT_DEAD, CaptureNotFresh: EXIT_STALE,
+            StateMismatch: EXIT_MISMATCH}.get(type(err), EXIT_ERROR)
 
 
 def run_script(pair, lines, emit=print):
     """Run JSON-line steps in order. Return 0, or the exit code of the first failed required step."""
     code = EXIT_OK
+    started = time.monotonic()
+    steps = 0
     for number, raw in enumerate(lines, 1):
         raw = raw.strip()
         if not raw or raw.startswith("#"):
             continue
+        steps += 1
+        t0 = time.monotonic()
         try:
             step = json.loads(raw)
             result = {"step": number, "do": step.get("do"), "ok": True, **run_step(pair, step)}
@@ -751,11 +853,15 @@ def run_script(pair, lines, emit=print):
         except DriveError as err:
             result = {"step": number, "do": step.get("do"), "ok": False, "error": str(err)}
             code = error_code(err)
+        result["dt"] = round(time.monotonic() - t0, 3)
+        trial_timing.record("step", result["dt"], verb=result.get("do") or "-", ok=result["ok"])
         emit(json.dumps(result))
         if not result["ok"] and not step.get("optional"):
+            trial_timing.record("script", time.monotonic() - started, steps=steps, ok=False)
             return code
         if not result["ok"]:
             code = EXIT_OK
+    trial_timing.record("script", time.monotonic() - started, steps=steps, ok=True)
     return code
 
 
@@ -803,6 +909,17 @@ def build_parser():
     cp.add_argument("--name", default="pair")
     cp.add_argument("--settle", type=float)
     cp.add_argument("--expect-change", action="store_true")
+    cm = sub.add_parser("compare", parents=[common], help="diff state paths across both sides")
+    cm.add_argument("--path", action="append", required=True, help="P, or REF_PATH=KULUU_PATH; repeatable")
+    cm.add_argument("--loose", action="store_true", help="fold case and whitespace in strings")
+    cm.add_argument("--require-match", action="store_true")
+    g = sub.add_parser("golden", parents=[common], help="record reference state, or check Kuluu against it")
+    g.add_argument("name")
+    g.add_argument("--path", action="append", help="needed to record; ignored on check")
+    g.add_argument("--loose", action="store_true")
+    g.add_argument("--require-match", action="store_true")
+    g.add_argument("--dir")
+    g.add_argument("--note", default="")
     sub.add_parser("reset", parents=[common])
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
@@ -845,6 +962,10 @@ def main(argv=None):
             if not report["ok"]:
                 print("pair_drive: " + "; ".join(report["problems"]), file=sys.stderr)
                 return EXIT_STALE
+        elif args.verb == "compare":
+            print(json.dumps(pair.compare(args.path, args.loose, args.require_match)))
+        elif args.verb == "golden":
+            print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note)))
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":

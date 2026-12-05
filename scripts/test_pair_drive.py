@@ -466,5 +466,67 @@ class CliTest(unittest.TestCase):
         self.assertEqual(pd.main(["wait", "menu"]), pd.EXIT_USAGE)
 
 
+class StubSide:
+    def __init__(self, state):
+        self._state = state
+
+    def state(self):
+        return self._state
+
+
+class CompareGoldenTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.environ["KULUU_TRIAL_TIMING"] = "off"
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def pair(self, ref=None, kuluu=None):
+        return pd.Pair(StubSide(ref) if ref is not None else None, StubSide(kuluu) if kuluu is not None else None)
+
+    def test_compare_reports_differences_and_missing(self):
+        p = self.pair({"menu": "equip", "cur": 2, "only_ref": 1}, {"menu": "equip", "ui": {"cur": 3}})
+        out = p.compare(["menu", "cur=ui.cur", "only_ref"])
+        self.assertFalse(out["match"])
+        self.assertEqual([d["path"] for d in out["diffs"]], ["cur", "only_ref"])
+        self.assertEqual(out["diffs"][1]["missing"], ["kuluu"])
+
+    def test_compare_loose_folds_case_and_space(self):
+        p = self.pair({"t": "Equip  Set"}, {"t": "equip set"})
+        self.assertFalse(p.compare(["t"])["match"])
+        self.assertTrue(p.compare(["t"], loose=True)["match"])
+
+    def test_compare_require_match_raises_mismatch_code(self):
+        p = self.pair({"a": 1}, {"a": 2})
+        with self.assertRaises(pd.StateMismatch) as ctx:
+            p.compare(["a"], require_match=True)
+        self.assertEqual(pd.error_code(ctx.exception), pd.EXIT_MISMATCH)
+
+    def test_golden_records_then_checks_kuluu_alone(self):
+        rec = self.pair({"menu": "equip", "rows": ["a", "b"]}, {"menu": "equip", "rows": ["a", "b"]})
+        out = rec.golden("g1", ["menu", "rows"], directory=self.tmp)
+        self.assertEqual((out["mode"], out["match"]), ("record", True))
+        later = self.pair(kuluu={"menu": "equip", "rows": ["a", "c"]})
+        out = later.golden("g1", directory=self.tmp)
+        self.assertEqual(out["mode"], "check")
+        self.assertEqual([d["path"] for d in out["diffs"]], ["rows"])
+
+    def test_golden_check_without_record_is_an_error(self):
+        with self.assertRaises(pd.DriveError):
+            self.pair(kuluu={}).golden("absent", directory=self.tmp)
+
+    def test_golden_rejects_unsafe_names(self):
+        with self.assertRaises(pd.DriveError):
+            self.pair({"a": 1}).golden("../x", ["a"], directory=self.tmp)
+
+    def test_script_steps_carry_duration(self):
+        lines = []
+        p = self.pair({"a": 1}, {"a": 1})
+        code = pd.run_script(p, ['{"do":"compare","paths":["a"]}'], emit=lines.append)
+        self.assertEqual(code, 0)
+        row = json.loads(lines[0])
+        self.assertTrue(row["compare"]["match"])
+        self.assertIn("dt", row)
+
+
 if __name__ == "__main__":
     unittest.main()

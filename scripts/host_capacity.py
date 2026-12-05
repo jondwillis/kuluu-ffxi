@@ -477,6 +477,14 @@ def locked(directory):
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+def _timing(phase, seconds, environment, **fields):
+    try:
+        import trial_timing
+    except ImportError:
+        return
+    trial_timing.record(phase, seconds, environment, **fields)
+
+
 def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environment=os.environ):
     """Wait until a `kind` client fits, then record this pid as an admitted launch.
 
@@ -499,6 +507,7 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
                           "actor": environment.get("BEADS_ACTOR", "")}
                 (directory / f"{os.getpid()}.json").write_text(json.dumps(record))
                 log_admission(directory, record, state, rule)
+                _timing("admit", time.monotonic() - started, environment, kind=kind, rule=rule)
                 print(f"host capacity: {kind} admitted by the {rule} rule after "
                       f"{time.monotonic() - started:.0f} s (load {state['load1']})", file=stream, flush=True)
                 return
@@ -507,6 +516,7 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
             print(f"host capacity: no room for a {kind} client after {waited:.0f} s: {reason}. "
                   "Shut down idle clients, wait, or lower the worker count "
                   "(python3 scripts/host_capacity.py shows the state).", file=stream, flush=True)
+            _timing("admit-timeout", waited, environment, kind=kind)
             raise SystemExit(EX_TEMPFAIL)
         if reported is None or time.monotonic() - reported >= notice:
             print(f"host capacity: waiting for a {kind} slot: {reason}; waited {waited:.0f} s", file=stream, flush=True)
