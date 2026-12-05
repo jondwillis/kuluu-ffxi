@@ -269,6 +269,9 @@ pub struct SlashWriters<'w, 's> {
     pub focus_target: Option<ResMut<'w, crate::view_native::focus_target::FocusTarget>>,
     /// The `<pos>` grid source. Absent until the retail map backend runs.
     pub map_cell: Option<Res<'w, kuluu_render::minimap::retail::CurrentMapCell>>,
+    /// The view `/targetnpc` tests actors against, as F8 does.
+    pub operator_camera:
+        Query<'w, 's, (&'static Camera, &'static Transform), With<kuluu_render::OperatorCamera>>,
 }
 
 /// Real keyboard events plus the pad-synthesized ones
@@ -952,6 +955,17 @@ fn self_main_job(snapshot: &kuluu_snapshot::SceneSnapshot) -> (u8, u8) {
         .unwrap_or((0, 0))
 }
 
+/// The non-player F8 would pick now, which `/targetnpc` selects.
+fn nearest_non_player(scene_state: &SceneState, slash_writers: &SlashWriters) -> Option<u32> {
+    let (camera, camera_transform) = slash_writers.operator_camera.single().ok()?;
+    crate::view_native::nearest_target::nearest_in_view(
+        &scene_state.snapshot,
+        crate::view_native::nearest_target::Candidates::NonPlayers,
+        camera,
+        camera_transform,
+    )
+}
+
 /// Expands the line's text tokens through the token owner, when one is
 /// present, and reports tokens that had no value.
 fn resolve_line_tokens(
@@ -1188,6 +1202,7 @@ fn apply_chat_action(
                             .focus_target
                             .as_deref()
                             .and_then(|f| f.id()),
+                        nearest_non_player: nearest_non_player(scene_state, slash_writers),
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);

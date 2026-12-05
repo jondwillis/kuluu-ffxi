@@ -900,17 +900,11 @@ pub fn handle_input_system(
     };
     if let Some(candidates) = nearest.filter(|_| !target_pinned) {
         if let Ok((camera, cam_t)) = cam_q.single() {
-            let cam_global = GlobalTransform::from(*cam_t);
-            let viewer = super::nearest_target::Viewer {
-                pos: state.snapshot.self_pos.pos,
-                heading: state.snapshot.self_pos.heading,
-                self_id: state.snapshot.self_char_id,
-            };
-            if let Some(id) = super::nearest_target::nearest_target(
-                &state.snapshot.entities,
-                viewer,
+            if let Some(id) = super::nearest_target::nearest_in_view(
+                &state.snapshot,
                 candidates,
-                |world_pos| camera.world_to_ndc(&cam_global, world_pos),
+                camera,
+                cam_t,
             ) {
                 target.id = Some(id);
             }

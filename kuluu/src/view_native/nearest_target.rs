@@ -1,9 +1,11 @@
-//! F8 and no-target Enter pick the closest eligible actor ahead of the player.
+//! F8, `/targetnpc` and no-target Enter pick the closest eligible actor ahead of the player.
 //! Visibility and distance follow the observed Bastok Mines trials in kuluu-next-7m8.13.3.
+//! In a West Ronfaure trial the reference `/targetnpc` picked a mob ahead over a nearer one
+//! beside the player (kuluu-next-f6s0.22.17).
 
-use bevy::prelude::{Quat, Vec3};
+use bevy::prelude::{Camera, GlobalTransform, Quat, Transform, Vec3};
 use kuluu_render::{ffxi_to_bevy, yaw_for_heading};
-use kuluu_snapshot::{Entity, EntityKind, Vec3 as WireVec3};
+use kuluu_snapshot::{Entity, EntityKind, SceneSnapshot, Vec3 as WireVec3};
 
 /// The reference compares the squared distance with 2500 (50 yalms).
 const RANGE_SQ: f32 = 50.0 * 50.0;
@@ -56,6 +58,25 @@ where
         })
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(id, _)| id)
+}
+
+/// The [`nearest_target`] choice for the player in `snapshot`, as seen
+/// through the operator camera.
+pub fn nearest_in_view(
+    snapshot: &SceneSnapshot,
+    candidates: Candidates,
+    camera: &Camera,
+    camera_transform: &Transform,
+) -> Option<u32> {
+    let camera_global = GlobalTransform::from(*camera_transform);
+    let viewer = Viewer {
+        pos: snapshot.self_pos.pos,
+        heading: snapshot.self_pos.heading,
+        self_id: snapshot.self_char_id,
+    };
+    nearest_target(&snapshot.entities, viewer, candidates, |world_pos| {
+        camera.world_to_ndc(&camera_global, world_pos)
+    })
 }
 
 fn drawn<F>(feet: Vec3, project: &F) -> bool
