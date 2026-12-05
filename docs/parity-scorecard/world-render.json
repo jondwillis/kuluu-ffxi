@@ -4008,6 +4008,14 @@
    "reason_class": null,
    "reason": "Doors 87-89, 91, 102, 103, streetlamps 147-151 and entities 336, 337 have a reference actor but no model call at five headings; Kuluu has no meshes for the doors and streetlamps and never lists 336 or 337 at five headings.",
    "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg high floorless placement (!pos 180 255 1.9 106): travel held, as the reference holds",
+   "status": "matched",
+   "bead": "kuluu-next-mvll",
+   "evidence": "docs/landed-check-impl-flr-w23-20261205.json step1 (impl-flr-w23, 2026-12-05, build of 5b2f3f12): numpad8 2 s moved neither client; step3 control at !pos 180 1.9 255 106 moved both about 10.2 yalms; step2 golden floorless-hold-gustaberg-106 exit 0",
+   "identity": "november"
   }
  ]
 }

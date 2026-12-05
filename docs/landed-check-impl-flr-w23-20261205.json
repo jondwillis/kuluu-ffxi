@@ -1,0 +1,86 @@
+{
+ "beads": [
+  "kuluu-next-mvll",
+  "kuluu-next-9wsn"
+ ],
+ "actor": "impl-flr-w23",
+ "date": "2026-12-05",
+ "setup": "xi-trial, zone 106, game 30261102_0, reference baseline profile (pin per reference/baseline.json) with --skip-agreement, Kuluu debug build of main 9874be0b (contains 5b2f3f12) with the working tree's uncommitted ffxi-event/kuluu-session edits, saved graphics profile; chars Surveythrr 13 (reference) and Surveythrn 14 (Kuluu). Poses read as reference player.position and Kuluu world_input published_self_pose; x, y plane and z = height.",
+ "step1_high_floorless_180_255_1.9": {
+  "stage": "!pos 180 255 1.9 106 on both, 30 s settle",
+  "before": {
+   "reference": {
+    "x": 180,
+    "y": 1.9,
+    "z": 255
+   },
+   "kuluu": {
+    "x": 180.0,
+    "y": 1.9,
+    "z": 255.0
+   }
+  },
+  "after_numpad8_2s": {
+   "reference": {
+    "x": 180,
+    "y": 1.9,
+    "z": 255,
+    "heading": -8.7e-08
+   },
+   "kuluu": {
+    "x": 180.0,
+    "y": 1.9,
+    "z": 255.0
+   }
+  },
+  "result": "no motion on both sides (w18 walked x +10.3 on Kuluu before 5b2f3f12)"
+ },
+ "step2_gustaberg_floorless_-290_102_380": {
+  "stage": "!pos -290 102 380 106, 30 s idle",
+  "pose": {
+   "reference": {
+    "x": -290,
+    "y": 380,
+    "z": 102
+   },
+   "kuluu": {
+    "x": -290.0,
+    "y": 380.0,
+    "z": 102.0
+   }
+  },
+  "golden": "pair_drive golden floorless-hold-gustaberg-106 --side kuluu --require-match: match true, 4 paths, no diffs, exit 0 (run with the reference port unset; with both attached the verb refuses without paths)",
+  "walk": "numpad8 2 s on both, then w 2 s on Kuluu: both poses unchanged",
+  "result": "hold and walk block match"
+ },
+ "step3_control_180_1.9_255": {
+  "stage": "!pos 180 1.9 255 106, 15 s",
+  "before": {
+   "reference": {
+    "x": 180,
+    "y": 255,
+    "z": 1.898
+   },
+   "kuluu": {
+    "x": 180.0,
+    "y": 255.0,
+    "z": 1.8947
+   }
+  },
+  "after_numpad8_2s": {
+   "reference": {
+    "x": 190.184,
+    "y": 254.822,
+    "z": 1.754
+   },
+   "kuluu": {
+    "x": 190.325,
+    "y": 254.804,
+    "z": 1.747
+   }
+  },
+  "result": "both move about 10.2 to 10.3 yalms"
+ },
+ "step4_fade_band_criterion4": "not run: no paired reference fade-band readback was prepared; 9wsn criterion 4 and the kt river tile screenshot pair stay open.",
+ "cleanup": "both clients ended with /shutdown, no client process of this actor remains; chars 13 and 14 restored by UPDATE to zone 230 (13: 159.5,-2,161.021; 14: 157,-2,160); original rotation and prevzone not recorded, prevzone 230 unchanged."
+}
