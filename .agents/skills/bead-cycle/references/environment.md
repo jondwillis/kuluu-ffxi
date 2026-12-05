@@ -74,6 +74,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   Launch Kuluu with `FFXI_AGENT_LISTEN` set. Without it, `pair_drive` GM lines fail on the Kuluu side.
   After an unclean client exit, wait about 90 s before the next login. An earlier login fails with "select refused 201".
   After `!addtime`, a running client re-reads the clock only at zone-in. Hop zones before capturing.
+  A second client attached to the Kuluu agent socket silently blocks `pair_drive` GM lines. Attach only one.
 - Reference control port: no owner check. Leasing `reference-port:<port>` also tests the real port.
   A port stays busy for about 60 s after its reference exits. Wait, or take another port.
   `lease.py clear reference-port:<port>` shows a stale reference you own; `--yes` ends it. It never ends one under another owner's live lease.
