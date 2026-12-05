@@ -1,0 +1,52 @@
+{
+ "schema": "paired-observations/1",
+ "worker": "survey-0a90-w42",
+ "date": "2026-12-04",
+ "beads": [
+  "kuluu-next-fk50.101",
+  "kuluu-next-67jg"
+ ],
+ "coverage": "partial; no scorecard row scored",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 1280x720, fps divisor 2, FFXI_MOTIONLOG on",
+  "kuluu": "target/debug/kuluu built 2026-12-04 17:26 (after e0823352), menu-profile baseline, fps cap 30, FFXI_TRACE_CELESTIAL=1, window 2560x1440 backing",
+  "server": "local slot 0 (synthetic_provider local any lock acquire), chars Surveyfivr (ref) and Surveyfivn (Kuluu), Selbina dock (46, 1.04, -47.5)",
+  "clock": "!addtime from the reference GM line, then both clients re-zoned through Rabao (247) and back. HUD clocks and sun anchors matched within about 1 Vana minute (ref sun y -573.5 vs Kuluu 575.2 at the same moment)."
+ },
+ "method_findings": [
+  "The glare overlay is not on the main camera. The draw function 0x100132B0 and the adders 0x10014F70/0x10014F90 use the object at [0x104568FC]; its bytes +0x324..+0x327 are the overlay colour (reset by 0x10011A00 each frame). The main camera ([[0x10457AAC]+0x50]) +0x324 holds the float 11.0, not a colour. Earlier readings of (11,11,11,...) in docs/sun-flare-water-paired-observations-20261202.json likely read that float. Re-read those rows' glare claim before relying on it.",
+  "A control-port lua call reads the overlay at a fixed phase. A 'present' event listener (xi.events.on('present', ...)) reading the same bytes each frame gave the same result, 90 of 90 frames zero.",
+  "Camera orbits the player, so the player stays at screen centre. A sun at the screen centre is always behind the character. The reference pitch cap is about 0.24 rad (13.6 degrees) by arrow keys. A sun can be unoccluded and centred horizontally only from about 8 to 15 degrees above the camera axis. The doc's noon scenarios (sun near zenith) cannot be framed with the third-person rig in the reference.",
+  "scripts/pair_drive.py capture needs an absolute --out for the reference side; a relative path made the reference capture fail with 'the frame capture failed'."
+ ],
+ "observations": [
+  {
+   "id": "sweepA",
+   "what": "Time-lapse, camera west, ref pitch 0.127, Kuluu camera_view pitch 0.1 (chase -0.147), sun anchored 15:50 to 18:09, weather natural (cloud layer then thinning), 38 steps every 8 s real.",
+   "ref_overlay": "[0x104568FC]+0x324 read (0,0,0,0) in every step (6 reads each, 228 reads); +0x328 also 0.",
+   "kuluu": "No glare path (as known).",
+   "frames": "build/survey-0a90-w42/A/sNNN_{ref,kuluu}.jpg (local, ignored)",
+   "visual": "Both show a warm sunset glow near the horizon behind the character from about 17:00. The reference also draws a bright starburst on the left dock lamp head from about 16:45 that Kuluu does not (lamp light, a different feature: kuluu-next-45l.4). Cameras differed in height, so the sun glow is not scored."
+  },
+  {
+   "id": "weather0_and_1",
+   "what": "!setweather 0 at about 16:24 and !setweather 1 at about 16:44, camera west, ref pitch 0.238 (13.6 deg), sun about 10 degrees above the camera axis.",
+   "ref_overlay": "(0,0,0,0) over 450 present frames.",
+   "visual": "No sun disc and no flare quads in either client with weather 0 or 1; the sky shows the cloud layer in both. Consistent with the earlier sun-a row (sun behind the sky cloud layer). Not scored: Kuluu pitch was higher than the reference (character larger), and the sun may sit above the frame."
+  }
+ ],
+ "unrun": [
+  "1 centred sun (needs a pose that is not behind the character; use pitch cap and a sun 8-15 degrees above the axis at 16:00-16:20 with no cloud layer)",
+  "2 near edge",
+  "3 25/50/100% occlusion",
+  "4 half clipped at top",
+  "5 16:25 top glow (disc above frame)",
+  "6 17:30-18:30 horizon with sea occlusion",
+  "7 rain/cloud sheet census",
+  "8 midnight",
+  "9 1024x768",
+  "10 zone 291",
+  "11 suny to clouds fade"
+ ],
+ "next_check": "Re-run with a reference build or setting where the sky cloud layer does not cover the sun (suny at a clear hour), pitch the reference to the cap, read the overlay with the present listener (build/survey-0a90-w42/ovtap.py pattern, overlay at [0x104568FC]+0x324), and match Kuluu pitch to the reference eye-to-target angle (camera_pose) before capture. Until a frame shows an unoccluded sun disc in the reference, the glare row cannot be scored."
+}

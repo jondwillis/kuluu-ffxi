@@ -10,13 +10,18 @@ Do not widen the closure scope of a Bead that another session holds or has lande
 Resolve open questions in the scorecard shards under docs/parity-scorecard/ (see docs/feature-census.md): verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
 Delegate independent work and batch verification by fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
 Close gaps as bead-cycle "Closing gaps" describes. Dispatch paired workers only from reachable groups, one fixture group each.
+Trials are scarce. Spend each launch on every scenario its fixture reaches:
+- Run a fixture group as one `scripts/pair_drive.py script` with clients kept logged in.
+- Score from state with `compare` steps. Review frames only when state matches and appearance is open.
+- Add a `golden` step over each paired row's deciding paths, so later Kuluu checks need no reference.
+- When reachable gaps are fewer than free slots, fill spare slots with re-trials and landed Kuluu checks.
 Run lock-server work as bead-cycle "Shared resources" describes: checked runsheets, and one ephemeral local server per worker or bundle before the shared lock.
 While workers run, keep free slots and your own time filled as bead-cycle "Keep the session busy" describes.
 Close open census gaps before you advance an unaudited discovery surface. Take residual gaps and gaps nearest to closure first. Reuse existing scenario rows and Beads.
 Record every gap you discover. Trial a new finding in the same run when the worker's fixture reaches it.
 When a trial pairs part of a gap, split the gap as the completion audit in docs/feature-census.md describes. Each remaining branch becomes one residual gap.
 When a gap waits for a fixture, character, or harness tool, name that Bead in the gap's `needs`. Build it with a non-client worker.
-At batch boundaries, report Beads created, updated, decided, or restructured, and census gaps closed and added. Copy the unverified, open, and scored census-gap totals and the `open by wait` line from the SUMMARY block of `python3 scripts/parity_scorecard.py --check-census --summary`.
+At batch boundaries, report the largest phase from `scripts/trial_timing.py report`, and Beads created, updated, decided, or restructured, and census gaps closed and added. Copy the unverified, open, and scored census-gap totals and the `open by wait` line from the SUMMARY block of `python3 scripts/parity_scorecard.py --check-census --summary`.
 Read gate-script output whole or with `--summary`. Do not cut it with `head`, `tail`, or `grep -c`.
 @turns Also report turns used.
 Before declaring the goal done, triage every queued parity row by family using the bead-cycle re-trial pass.

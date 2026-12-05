@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-vxne.6.5",
+ "worker": "survey-0a90-w38",
+ "date": "2026-12-04",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro (local)",
+  "server": "local slot 0, ports 57431,57430,57001,57002",
+  "reference": {"pin": "4cb22de1", "root": "build/reference-november", "profile": "baseline", "game": "30261102_0", "control_port": 54338},
+  "kuluu": {"head": "fe2818a0 plus other sessions' uncommitted edits in ffxi-event and kuluu-session", "binary": "target/debug/kuluu", "profile": "--menu-profile baseline --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1", "key_drive": 9738},
+  "pair": "Shadecheck (reference, charid 7) and Shadenative (Kuluu, charid 8), both PLD 99 via !changejob, !capallskills and !addallweaponskills (Fast Blade is refused as 'cannot use that weapon ability' before the skill caps)"
+ },
+ "fixture": {
+  "relic": "Excalibur 18276 (Relic, sword), model 320, PLD 99 Hume M, main hand via !exec player:equipItem(18276,0,0). Its model has no !w01 routine in the pinned equipment table (survey-485f-h31 wfx_models.json).",
+  "control": "Fermion Sword 20694 (level 1, all jobs), model 756, carries !w01/!w02.",
+  "mob": "Forest Funguar 17187262 held in West Ronfaure (zone 100) with the obdg2 runsheet section 8/9 lines; action Fast Blade at TP 3000 from player:addTP(3000)",
+  "settings": "Config > Misc. 3 Weapon Effect ON default, OFF, ON; every toggle read back on screen (k_cfg_off_fer, k_cfg_on_fer2, ref_cfg_off_fer, ref_on2)",
+  "camera": "reference default chase; Kuluu camera_view pitch 0.2 look-rot 0 distance 4 (windows differ: 1280x720 vs 2560x1600)"
+ },
+ "reference": {
+  "excalibur": "Sheathed: sword at the side. Drawn: blue-white blade as its own texture. Fast Blade with ON, OFF and ON again: same charge, red burst and white-green streak; no weapon glow or particle in any state. Excalibur's own hit sparks (blue) and the Additional effect line appear at both settings.",
+  "fermion": "Sheathed: hilt and a purple stub on the back, no glow. Draw with ON: a flash, then a white wing-shaped blade glow that stays through Fast Blade (frames in clip_fer_on). OFF set while sheathed: draw gives no flash and no glow, and Fast Blade shows the action visuals only. ON restored while sheathed: draw gives flash and glow again, through Fast Blade."
+ },
+ "kuluu": {
+  "excalibur": "Sheathed sword at the side; drawn sword; Fast Blade with ON shows the same action visuals and no weapon glow (w20 recorded Kuluu OFF and ON for Excalibur the same way).",
+  "fermion": "Sheathed stub on the back. Draw with ON, with OFF and with ON restored: no flash and no glow at any setting; Fast Blade shows the action visuals (blue columns, pink burst) and nothing on the blade. The setting changes nothing observable (field in misc3.rs only)."
+ },
+ "audio_hit_text_damage": "Not compared. Audio muted. Hit and damage lines differ only by RNG and level (Fast Blade 448 to 470 on Kuluu, 448 to 461 on the reference).",
+ "incidents": [
+  "A first Kuluu restore-ON menu pass opened the Party menu instead and left OFF set; the clip taken then (kclip_fer_off_second) is an OFF run. The setting was read back OFF, set ON, and the ON clip retaken.",
+  "A stuck background connection held the single-peer Kuluu agent socket until stopped, so the first Kuluu GM lines were dropped; all were resent."
+ ],
+ "verdicts": {
+  "relic_excalibur": "matched: no weapon-associated effect in either client at ON or OFF; Excalibur does not exercise the option",
+  "fermion_on_weaponskill": "different, needs-fix (kuluu-next-vxne.6.9): reference keeps the blade glow through the weapon skill and after it with ON; Kuluu shows none",
+  "fermion_off_weaponskill": "matched: no glow in either client when OFF is set before the draw",
+  "frames": "build/survey-0a90-w38 (git-ignored): sheet_ref_*.png, sheet_k_*.png, cap/*.png"
+ }
+}

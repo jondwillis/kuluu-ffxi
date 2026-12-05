@@ -1,0 +1,31 @@
+{
+ "title": "Fishing: server-forced rod break and monster results, release delay and rod removal, Galka M, paired",
+ "date": "2026-12-04",
+ "actor": "survey-0a90-w40",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-04 17:26, main plus other sessions' uncommitted work), run-client minimal-ui 30 FPS, window raised for burst capture; own local server slot 2 (MacBook, shim image not used, pinned digests); Selbina bank (44.5,1.04142,-44.5) rot 64; chars 22 (reference) and 23 (Kuluu), level 99, char_look.race 8 (Galka M); Willow Fishing Rod 17391 equipped, Little Worm 17396 x60, skill 48 value 20.0; second rod (Bamboo 17389) staged in inventory but not used.",
+  "method": "Both clients cast with /fish in parallel. After status 57 (fight) plus 1.0 s the character sends the GM line '!exec player:setAnimation(N)' so the server sets the fishing byte itself (N 59 rod break, 61 monster). Control: Enter 3.2 s into the fight (natural server result). Reference: control port state poll every 40 ms. Kuluu: agent-socket self_server_status events. Frames: reference capture_windows (pid, 0.5 scale, 13 s), Kuluu key-drive capture_burst 30 fps; times on the host monotonic clock. Harness in build/survey-0a90-w40 (not committed).",
+  "limits": "The server still holds its real cast, so the forced byte is a synthetic result, not a natural LSB catch outcome. A natural rod break needs fish stamina 4 or less (arrow play) and a rod whose max rank is below the fish rank; not reached. n=1 per case for frames, n=2 for the monster delay."
+ },
+ "cases": [
+  {
+   "id": "forced-59-rod-break",
+   "reference": "status 59 at +0.68 s after the GM line; status 0 5.34 s after 59 (n=1). Rod gone from the hand between 3.4 and 3.9 s after 59 (frames).",
+   "kuluu": "status 59 stayed (server resends it every 3 s) with the fight HUD open; no Release sent; fight timeout gave 62 at 28.8 s and status 0 at 32.4 s after 59 (n=1).",
+   "verdict": "differs: Kuluu ignores a result status that arrives during the fight (fishing.rs on_phase accepts it only after its own end request). Needs-fix, kuluu-next-f6s0.29.20."
+  },
+  {
+   "id": "forced-61-monster",
+   "reference": "61 to status 0: 4.1 s (earlier probe) and 4.21 s (n=2). Rod gone about 3.5 s after 61.",
+   "kuluu": "same as 59: no Release, status 0 at 32.1 s after 61 (n=1 timed, a probe gave about 29 s). Frames: fight HUD stays open; the rod leaves the hand about 3.3 s after 61 with no release.",
+   "verdict": "differs, needs-fix kuluu-next-f6s0.29.20."
+  },
+  {
+   "id": "natural-60-line-break-control",
+   "reference": "Enter at 3.2 s into the fight, 60 to status 0: 4.93 s (n=1). Rod gone between 3.0 and 3.5 s after 60, about 1.6 s before status 0.",
+   "kuluu": "60 to status 0: 3.75 s (n=1). Rod gone between 3.5 and 4.0 s after 60, at about the time of status 0.",
+   "verdict": "as the Tarutaru, Galka, Mithra and Elvaan rows: Kuluu release 1.2 s early, owner kuluu-next-dwfc.2.5. Rod removal is within the 0.5 s frame step of both clients' result motion; no separate row scored."
+  }
+ ],
+ "not_run": "Natural rod break and monster from the server (needs arrow play to stamina 4 or less and a catchable fishing_mob; the fishing tables load at map start). fsh7-9 nudge routines. Second rod and a second non-Hume race this session (Tarutaru, Galka, Mithra, Elvaan release delays were paired by earlier workers). Rod removal at frame resolution finer than 0.5 s."
+}
