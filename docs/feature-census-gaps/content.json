@@ -1095,7 +1095,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 (survey-131d-n58): w50 tried; entrance NPC and event ids unidentified, so no overlay can be built. Identification is kuluu-next-f6s0.27.82. | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed",
+   "state": "fixture ready 2026-12-05 (survey-131d-n63): entrance actors and event ids identified (kuluu-next-f6s0.27.82); next step is the paired trial under server:lock.",
    "reason": "The official update adds a shared area for solo Dynamis-Divergence entry. Observe the entry route, eligibility, instance state, exit and return behavior on the pinned client.",
    "evidence": "Official retail update only. No pinned reference admission or paired Kuluu transition is recorded.",
    "triage": {
@@ -1112,8 +1112,7 @@
     "zone: Zone change: Area line in the log on arrival"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors).",
-   "needs": "kuluu-next-f6s0.27.82",
-   "blocker_note": "Entrance actor and event ids are unidentified; no LSB scripts exist for the [D] zones."
+   "triage.provider": "event-overlay fixture dynamis-divergence-entrance-footprints (kuluu-next-f6s0.27.82)"
   },
   {
    "family": "content",

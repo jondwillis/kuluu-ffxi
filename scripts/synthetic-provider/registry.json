@@ -243,6 +243,100 @@
       "lock_bundle": "kuluu-next-4y3c"
     },
     {
+      "id": "dynamis-divergence-entrance-footprints",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Dynamis-Divergence: enter the shared area through the solo entrance"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.82",
+      "zone": {
+        "id": 230,
+        "name": "Southern San d'Oria"
+      },
+      "actor": {
+        "id": 17720015,
+        "name": "Enigmatic Footprints #2",
+        "script": "Enigmatic_Footprints_#2",
+        "source": "image /server/data/zones/southern_san_doria/npcs.yaml (actor lead only; no script in the image)"
+      },
+      "overlay": {
+        "file": "fixtures/dynamis-divergence-entrance-footprints/Enigmatic_Footprints_SDO.lua",
+        "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Enigmatic_Footprints_#2.lua"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/dynamis-divergence-entrance-footprints/Enigmatic_Footprints_SDO.lua",
+          "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Enigmatic_Footprints_#2.lua"
+        },
+        {
+          "file": "fixtures/dynamis-divergence-entrance-footprints/Enigmatic_Footprints_BM.lua",
+          "mount": "/server/scripts/zones/Bastok_Mines/npcs/Enigmatic_Footprints_#2.lua"
+        },
+        {
+          "file": "fixtures/dynamis-divergence-entrance-footprints/Enigmatic_Footprints_WW.lua",
+          "mount": "/server/scripts/zones/Windurst_Walls/npcs/Enigmatic_Footprints.lua"
+        },
+        {
+          "file": "fixtures/dynamis-divergence-entrance-footprints/Enigmatic_Footprints_RG.lua",
+          "mount": "/server/scripts/zones/RuLude_Gardens/npcs/Enigmatic_Footprints_#2.lua"
+        }
+      ],
+      "actors": [
+        {
+          "id": 17720015,
+          "name": "Enigmatic Footprints",
+          "script": "Enigmatic_Footprints_#2",
+          "zone": 230,
+          "event": 3636
+        },
+        {
+          "id": 17736064,
+          "name": "Enigmatic Footprints",
+          "script": "Enigmatic_Footprints_#2",
+          "zone": 234,
+          "event": 691
+        },
+        {
+          "id": 17756500,
+          "name": "Enigmatic Footprints",
+          "script": "Enigmatic_Footprints",
+          "zone": 239,
+          "event": 581
+        },
+        {
+          "id": 17772869,
+          "name": "Enigmatic Footprints",
+          "script": "Enigmatic_Footprints_#2",
+          "zone": 243,
+          "event": 10299
+        }
+      ],
+      "events": {
+        "trigger": "Talk starts the event of the zone (230 actor 17720015 event 3636, 234 actor 17736064 event 691, 239 actor 17756500 event 581, 243 actor 17772869 event 10299). Parameters come from synP0..synP7 (default 0).",
+        "params": "Unknown; the menu 'Enter D. <city> (Shared)?' is one 688-byte event per city. Probe synP0..synP7.",
+        "completion": "onEventFinish prints the option. With synGo 1 and a nonzero option the player moves to zone 294 (230), 295 (234), 296 (239) or 297 (243) at the origin (probe)."
+      },
+      "layout_source": "Event ids and dialog ranges: docs/synthetic-provider.md Generic event paths (static triage survey-e1c4-wl, game 30261102_0, pin 4cb22de). Actor ids, names and positions: /server/data/zones/{southern_san_doria,bastok_mines,windurst_walls,rulude_gardens}/npcs.yaml in image ghcr.io/landsandboat/server@sha256:3177d4f6 (read with docker create and cp, no run). The image has no script for these actors (DefaultActions.lua lists Enigmatic_Footprints with TEAR_IN_FABRIC_OF_SPACE in RuLude_Gardens only). D zone ids 294-297 are from docs/survey-485f-r2-provider-routes-20261201.json.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          85.45,
+          1.0,
+          -64.0,
+          0
+        ],
+        "note": "About 2 yalms from actor 17720015 at (85.45, 1.0, -66.22). Others: 234 (-30.48,-1.0,-115.45); 239 (0,-15.5,115); 243 (-73,6,-27). No key item or variable is established; the retail eligibility is server-side."
+      },
+      "limits": "Event parameters, menu option numbering and the D zone arrival positions are probes. Retail eligibility (key items, mission state) is unknown. NPC-to-event pairing follows static DAT triage and is unobserved on the pinned client until the first hold.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> dynamis-divergence-entrance-footprints (zone 230, near 85.45,1,-66.22)",
+        "Talk to Enigmatic Footprints #2: expect the 'Enter D. San d'Oria (Shared)?' menu (event 3636); record both clients' menu rows and the finish option",
+        "!exec player:setLocalVar('synGo',1) then choose Yes to test the zone change to 294; repeat in 234, 239, 243"
+      ]
+    },
+    {
       "id": "michaela-talk-404-405",
       "kind": "event-overlay",
       "census_gaps": [
@@ -29601,8 +29695,9 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27",
       "fixture_group": "trial-instance-content",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Entry event not identified statically."
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the Enigmatic Footprints actors (230 17720015 event 3636, 234 17736064 event 691, 239 17756500 event 581, 243 17772869 event 10299) starting the 'Enter D. <city> (Shared)?' menu.",
+      "fixture": "dynamis-divergence-entrance-footprints"
     },
     {
       "scenario": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
