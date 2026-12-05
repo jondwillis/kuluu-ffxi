@@ -948,13 +948,14 @@
    "priority": 4,
    "confidence": "exists",
    "state": "partial 2026-12-05 (survey-67d9-p8): forced 59 and 61 scored different (survey-0a90-w40); natural rod break, monster and fsh7-9 results still need the provider; forced 58, 60 and 62 mid-fight not yet tried on a local server | Earlier: partial 2026-12-04 (survey-0a90-w40): forced 59 and 61 scored different; natural outcomes and fsh7-9 still need the provider",
-   "needs": "kuluu-next-f6s0.29.19",
+   "needs": "kuluu-next-de0d",
    "reason": "No way to force rare results on xi-trial; the line-break (status 60) case is paired on Tarutaru M and Hume M. Monster and fsh7-9 results need the provider.",
    "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
    "triage": {
     "fixture_group": "fishing",
     "provider": "lock-server"
-   }
+   },
+   "blocker_note": "Selbina has no fishing_mob or mob_spawn_points rows; a monster route needs those inserts and a map restart (fixture kuluu-next-de0d), then result forcing in f6s0.29.19."
   },
   {
    "family": "craft",

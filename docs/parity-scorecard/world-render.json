@@ -2896,6 +2896,15 @@
    "evidence": "docs/lock-bundle-obdg2-legP-paired-observations-20261205-survey-67d9-p10.json phase_4; ref pin 4cb22de1 baseline (phases 3-4 xi-ref-chatwin 813fd32), game 30261102_0, Kuluu repo 58890b93 exe sha256 8113fa8c, local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p10 2026-12-05",
    "identity": "november",
    "reason": "Both clients show the winged hover pose and flap cycle, the approach and the same melee hit and miss lines. Kuluu camera sat higher."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json; frames build/survey-131d-w8/cap/s1-s3 (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu bbe0c3cb exe sha 1240a944, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-r10 2026-12-04",
+   "identity": "november",
+   "reason": "Both clients draw an unoccluded disc with starburst rays and a horizontal flare line above the player. Reference disc is softer with shorter rays; Kuluu rays are longer and sharper and the horizon band is darker. Elements, order, placement and emphasis agree, so this is a presentation difference inside the 0.9 tolerance. Pixel crop of disc size not measured; the reference glare overlay readback was null in this build."
   }
  ]
 }

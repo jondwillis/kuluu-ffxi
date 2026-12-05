@@ -577,6 +577,24 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Both show 'This CRA-issued ticket is used for selecting the order in which chocobos will place in races. Winning tickets should be taken to the nearest CRA outlet.' The reference adds a last line '<1-2(1):C4 Chocobo Race(147724)>' from the ticket exdata; Kuluu omits it."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet winning ticket: Collect your winnings answer pays and removes the ticket",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json; reference pin 4cb22de baseline game 30261102_0; Kuluu bbe0c3cb exe sha 1240a944, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-r10 2026-12-04",
+   "identity": "november",
+   "reason": "Staged winning ticket (race 147769, pair No. 5 and No. 6, 1 quill) on both clients: status inquiry, 'worth 2100 gil. Would you like to cash it in now?', Collect answered Yes prints 'Obtained 2100 gil.', gil rises by 2100 and the ticket is removed in both. Kuluu query default is No, as in the reference."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet winning ticket: Keep answer returns the ticket unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json; reference pin 4cb22de baseline game 30261102_0; Kuluu bbe0c3cb exe sha 1240a944, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-r10 2026-12-04",
+   "identity": "november",
+   "reason": "Answering No prints 'Very well. Here is your ticket back then, sir. Next!' in both; ticket stays and gil is unchanged. Losing-ticket control was scored earlier (survey-vw15-w36)."
   }
  ]
 }
