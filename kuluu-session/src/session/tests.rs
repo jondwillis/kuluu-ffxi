@@ -9330,3 +9330,30 @@ fn only_a_zone_line_refusal_answers_a_pending_maprect() {
     assert!(!sysmes(ffxi_proto::map::s2c::SYSTEMMES, 35));
     assert!(!sysmes(ffxi_proto::map::s2c::WPOS2, 2));
 }
+
+/// Agent chat text that would start a logout is refused in an event; other
+/// text, arguments and commands are not.
+#[test]
+fn only_a_logout_start_is_refused_in_an_event() {
+    for line in [
+        "/logout",
+        "/LOGOUT",
+        "  /logout  ",
+        "/logout on",
+        "/logout ON",
+    ] {
+        assert!(is_logout_start(line), "{line}");
+    }
+    for line in [
+        "/logout off",
+        "/logout now",
+        "/logout on off",
+        "/shutdown",
+        "/logoutx",
+        "logout",
+        "hello /logout",
+        "",
+    ] {
+        assert!(!is_logout_start(line), "{line}");
+    }
+}
