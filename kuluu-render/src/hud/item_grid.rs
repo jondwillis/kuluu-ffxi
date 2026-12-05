@@ -134,9 +134,13 @@ pub(crate) fn spawn_item_cell(
             frame: CELL_PX,
             icon: ICON_PX,
         },
+        |_| {},
     );
 }
 
+/// As [`spawn_item_cell`] at a chosen size. `above` adds children after the
+/// overlay and icon, so they draw on top, such as a stack count over a
+/// slot-name cell.
 pub(crate) fn spawn_item_cell_sized(
     p: &mut ChildSpawnerCommands,
     frame_marker: impl Bundle,
@@ -145,6 +149,7 @@ pub(crate) fn spawn_item_cell_sized(
     overlay: CellOverlay<'_>,
     placeholder: Handle<Image>,
     size: CellSize,
+    above: impl FnOnce(&mut ChildSpawnerCommands),
 ) {
     let cell_px = size.frame;
     p.spawn((
@@ -181,6 +186,7 @@ pub(crate) fn spawn_item_cell_sized(
                 spawn_stack_count(c, label_marker, placement);
             }
         }
+        above(c);
     });
 }
 

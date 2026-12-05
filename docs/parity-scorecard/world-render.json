@@ -3152,6 +3152,529 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws an opaque black rectangle at the base of the swirling light column in every frame; the reference draws the column with soft transparent edges and no rectangle."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Heike Crab, model 356, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-32); build/survey-131d-w24/v103_32_crab356/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Heike Crab (17199604) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Leecher 2, model 488, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-33); build/survey-131d-w24/v103_33_goblin488/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Leecher 2 (17199595) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Gambler 2, model 494, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-34); build/survey-131d-w24/v103_34_goblin494/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Gambler 2 (17199599) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Marchelute, model 543, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-35); build/survey-131d-w24/v103_35_marchelute543/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Marchelute (17199566) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Doman, model 552, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-36); build/survey-131d-w24/v103_36_doman552/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Doman (17199567) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Houu the Shoalwader, model 1299, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-37); build/survey-131d-w24/v103_37_sahagin1299/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Houu the Shoalwader (17199602) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Ig-Alima, model 2059, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-38); build/survey-131d-w24/v103_38_gallu2059/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Ig-Alima (17199612) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Sand Hare, model 268, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-39); build/survey-131d-w24/v103_39_hare268/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Sand Hare (17199110) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Hill Lizard, model 328, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-40); build/survey-131d-w24/v103_40_lizard328/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Hill Lizard (17199242) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Brutal Sheep, model 340, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-41); build/survey-131d-w24/v103_41_sheep340/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Brutal Sheep (17199125) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Fire Elemental, model 436, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-42); build/survey-131d-w24/v103_42_fireelem436/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Fire Elemental (17199186) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Earth Elemental, model 439, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-43); build/survey-131d-w24/v103_43_earthelem439/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Earth Elemental (17199249) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Orcs Wyvern, model 24, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-44); build/survey-131d-w24/v103_44_wyvern24/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Orcs Wyvern (17199585) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Halforc Dragoon, model 620, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-45); build/survey-131d-w24/v103_45_hfdrg620/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Halforc Dragoon (17199584) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Halforc Black Mage, model 621, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-46); build/survey-131d-w24/v103_46_hfblm621/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Halforc Black Mage (17199580) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Halforc Ranger, model 623, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-47); build/survey-131d-w24/v103_47_hfrng623/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Halforc Ranger (17199583) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Halforc Monk, model 624, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-48); build/survey-131d-w24/v103_48_hfmnk624/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Halforc Monk (17199579) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Halforc Warrior, model 627, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-49); build/survey-131d-w24/v103_49_hfwar627/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Halforc Warrior (17199578) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Halforc Paladin, model 629, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-50); build/survey-131d-w24/v103_50_hfpld629/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Halforc Paladin (17199581) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Halforc Dark Knight, model 630, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-51); build/survey-131d-w24/v103_51_hfdrk630/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Halforc Dark Knight (17199582) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Metaquadav Warrior, model 649, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-52); build/survey-131d-w24/v103_52_qwar649/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Metaquadav Warrior (17199586) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Metaquadav Dark Knight, model 655, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-53); build/survey-131d-w24/v103_53_qdrk655/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Metaquadav Dark Knight (17199592) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Metaquadav Paladin, model 656, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-54); build/survey-131d-w24/v103_54_qpld656/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Metaquadav Paladin (17199591) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Metaquadav Thief, model 660, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-55); build/survey-131d-w24/v103_55_qthf660/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Metaquadav Thief (17199590) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Metaquadav White Mage, model 668, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-56); build/survey-131d-w24/v103_56_qwhm668/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Metaquadav White Mage (17199587) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Metaquadav Black Mage, model 669, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-57); build/survey-131d-w24/v103_57_qblm669/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Metaquadav Black Mage (17199588) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Metaquadav Red Mage, model 670, Valkurm Dunes): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 103-58); build/survey-131d-w24/v103_58_qrdm670/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Metaquadav Red Mage (17199589) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Abyssdiver, model 445, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-01); build/survey-131d-w24/b118_01_abyssdiver/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Abyssdiver (17261050) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Digger far, model 484, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-02); build/survey-131d-w24/b118_02_goblin484/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Digger far (17261007) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Thespian, model 489, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-03); build/survey-131d-w24/b118_03_goblin489/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Thespian (17261028) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Furrier, model 490, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-04); build/survey-131d-w24/b118_04_goblin490/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Furrier (17261030) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Guide, model 491, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-05); build/survey-131d-w24/b118_05_goblin491/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Guide (17261034) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Swordmaker, model 492, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-06); build/survey-131d-w24/b118_06_goblin492/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Swordmaker (17261026) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Bounty Hunter, model 497, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-07); build/survey-131d-w24/b118_07_goblin497/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Bounty Hunter (17261085) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Shaman, model 507, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-08); build/survey-131d-w24/b118_08_goblin507/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Shaman (17261032) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Botulus Rex, model 2060, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-09); build/survey-131d-w24/b118_09_botulus2060/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Botulus Rex (17261047) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Mighty Rarab, model 269, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-10); build/survey-131d-w24/b118_10_rarab269/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Mighty Rarab (17260554) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Sylvestre, model 300, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-11); build/survey-131d-w24/b118_11_mandragora300/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Sylvestre (17260550) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Bull Dhalmel, model 332, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-12); build/survey-131d-w24/b118_12_dhalmel332/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Bull Dhalmel (17260702) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Carnivorous Crawler, model 396, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-13); build/survey-131d-w24/b118_13_crawler396/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Carnivorous Crawler (17260760) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Air Elemental, model 438, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-14); build/survey-131d-w24/b118_14_airelem438/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Air Elemental (17260717) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Water Elemental, model 440, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-15); build/survey-131d-w24/b118_15_waterelem440/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Water Elemental (17260740) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Ambusher, model 486, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-16); build/survey-131d-w24/b118_16_goblin486/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Ambusher (17260561) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Butcher, model 495, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-17); build/survey-131d-w24/b118_17_goblin495/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Goblin Butcher (17260563) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Ghoul blm, model 564, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-18); build/survey-131d-w24/b118_18_ghoul564/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Ghoul blm (17260611) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Yagudos Elemental, model 10, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-19); build/survey-131d-w24/b118_19_yagudoelem10/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Yagudos Elemental (17261024) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Hobgoblin Ranger, model 499, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-20); build/survey-131d-w24/b118_20_hobranger499/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Hobgoblin Ranger (17261014) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Hobgoblin Red Mage, model 504, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-21); build/survey-131d-w24/b118_21_hobrdm504/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Hobgoblin Red Mage (17261011) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Hobgoblin Warrior, model 508, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-22); build/survey-131d-w24/b118_22_hobwar508/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Hobgoblin Warrior (17261008) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Hobgoblin Dark Knight, model 509, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-23); build/survey-131d-w24/b118_23_hobdrk509/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Hobgoblin Dark Knight (17261013) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Theoyagudo White Mage, model 583, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-24); build/survey-131d-w24/b118_24_theowhm583/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Theoyagudo White Mage (17261018) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Theoyagudo Black Mage, model 584, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-25); build/survey-131d-w24/b118_25_theoblm584/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Theoyagudo Black Mage (17261019) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Theoyagudo Ninja, model 588, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-26); build/survey-131d-w24/b118_26_theonin588/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Theoyagudo Ninja (17261022) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Theoyagudo Monk, model 590, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-27); build/survey-131d-w24/b118_27_theomnk590/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Theoyagudo Monk (17261017) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Theoyagudo Bard, model 591, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-28); build/survey-131d-w24/b118_28_theobrd591/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Theoyagudo Bard (17261020) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Theoyagudo Summoner, model 596, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-29); build/survey-131d-w24/b118_29_theosmn596/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Theoyagudo Summoner (17261023) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Theoyagudo Samurai, model 598, Buburimu Peninsula): idle and melee animations",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w24.json (leg 118-30); build/survey-131d-w24/b118_30_theosam598/ (git-ignored); Kuluu target/debug/kuluu sha256 bbc66514941c, reference baseline pin 4cb22de1, game 30261102_0, local slot 1",
+   "reason": "Theoyagudo Samurai (17261021) draws the same model, idle pose and chase-in melee swing in both clients; camera, light and placement matched on the quiet spot. Run-in and idle only; slow walk and signature actions not captured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Buburimu Peninsula at dusk: Kuluu draws a flat lighter rectangular ground slab around the player; reference draws none",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.7",
+   "evidence": "build/survey-131d-w24/b118_16_goblin486/end_kuluu.png vs end_ref.png (git-ignored); docs/world-zones-paired-observations-20261205-survey-131d-w24.json",
+   "reason_class": "needs-fix",
+   "reason": "In dusk frames of Buburimu (legs 118-14 to 118-18) Kuluu shows a hard-edged lighter ground rectangle under and left of the player and darker bands left of it. The paired reference frames show uniform ground. The w22 lower-left dark grey rectangle did not reproduce in mandragora 300, skeleton 564 or air elemental frames.",
+   "identity": "november"
   }
  ]
 }

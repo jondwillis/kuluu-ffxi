@@ -1,0 +1,550 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-6gss"
+ ],
+ "actor": "survey-131d-w24",
+ "recorded": "2026-12-05",
+ "label": "synthetic provider (local slot 1, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, build/reference-november, game 30261102_0, control port 54320, pid 1526",
+  "kuluu": "target/debug/kuluu sha256 bbc66514941ccddb, --graphics-profile saved, key-drive 9540, pid 1527",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative)"
+ },
+ "method": "Runsheet docs/world-zones-buburimu-valkurm-runsheet-survey-131d-r19-20261205.md. Both characters at the runsheet spot (Buburimu !pos -78 -7.9 -114 118, Valkurm !pos -506 -7.5 126 103). Despawn range line resent before each leg, mob held with NO_MOVE at D yalms, idle frames, then release and chase-in melee (12 s, key-drive 8 fps and capture_windows for the reference). Tier C legs sent setStatus(0) after the spawn. Scripts build/survey-131d-w24/loop.py, fam.py.",
+ "fixture_result": "Both spots held. No natural mob interfered in the frames reviewed. All 58 legs ran, including tier C: setStatus(0) after spawnmob made every placeholder visible in both clients (w21 hidden status 3 did not recur).",
+ "legs": [
+  {
+   "leg": "103-32",
+   "model": "356",
+   "id": "17199604",
+   "name": "Heike Crab",
+   "status": "matched",
+   "tier": "A",
+   "dir": "v103_32_crab356"
+  },
+  {
+   "leg": "103-33",
+   "model": "488",
+   "id": "17199595",
+   "name": "Goblin Leecher 2",
+   "status": "matched",
+   "tier": "A",
+   "dir": "v103_33_goblin488"
+  },
+  {
+   "leg": "103-34",
+   "model": "494",
+   "id": "17199599",
+   "name": "Goblin Gambler 2",
+   "status": "matched",
+   "tier": "A",
+   "dir": "v103_34_goblin494"
+  },
+  {
+   "leg": "103-35",
+   "model": "543",
+   "id": "17199566",
+   "name": "Marchelute",
+   "status": "matched",
+   "tier": "A",
+   "dir": "v103_35_marchelute543"
+  },
+  {
+   "leg": "103-36",
+   "model": "552",
+   "id": "17199567",
+   "name": "Doman",
+   "status": "matched",
+   "tier": "A",
+   "dir": "v103_36_doman552"
+  },
+  {
+   "leg": "103-37",
+   "model": "1299",
+   "id": "17199602",
+   "name": "Houu the Shoalwader",
+   "status": "matched",
+   "tier": "A",
+   "dir": "v103_37_sahagin1299"
+  },
+  {
+   "leg": "103-38",
+   "model": "2059",
+   "id": "17199612",
+   "name": "Ig-Alima",
+   "status": "matched",
+   "tier": "A",
+   "dir": "v103_38_gallu2059"
+  },
+  {
+   "leg": "103-39",
+   "model": "268",
+   "id": "17199110",
+   "name": "Sand Hare",
+   "status": "matched",
+   "tier": "B",
+   "dir": "v103_39_hare268"
+  },
+  {
+   "leg": "103-40",
+   "model": "328",
+   "id": "17199242",
+   "name": "Hill Lizard",
+   "status": "matched",
+   "tier": "B",
+   "dir": "v103_40_lizard328"
+  },
+  {
+   "leg": "103-41",
+   "model": "340",
+   "id": "17199125",
+   "name": "Brutal Sheep",
+   "status": "matched",
+   "tier": "B",
+   "dir": "v103_41_sheep340"
+  },
+  {
+   "leg": "103-42",
+   "model": "436",
+   "id": "17199186",
+   "name": "Fire Elemental",
+   "status": "matched",
+   "tier": "B",
+   "dir": "v103_42_fireelem436"
+  },
+  {
+   "leg": "103-43",
+   "model": "439",
+   "id": "17199249",
+   "name": "Earth Elemental",
+   "status": "matched",
+   "tier": "B",
+   "dir": "v103_43_earthelem439"
+  },
+  {
+   "leg": "103-44",
+   "model": "24",
+   "id": "17199585",
+   "name": "Orcs Wyvern",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_44_wyvern24"
+  },
+  {
+   "leg": "103-45",
+   "model": "620",
+   "id": "17199584",
+   "name": "Halforc Dragoon",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_45_hfdrg620"
+  },
+  {
+   "leg": "103-46",
+   "model": "621",
+   "id": "17199580",
+   "name": "Halforc Black Mage",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_46_hfblm621"
+  },
+  {
+   "leg": "103-47",
+   "model": "623",
+   "id": "17199583",
+   "name": "Halforc Ranger",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_47_hfrng623"
+  },
+  {
+   "leg": "103-48",
+   "model": "624",
+   "id": "17199579",
+   "name": "Halforc Monk",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_48_hfmnk624"
+  },
+  {
+   "leg": "103-49",
+   "model": "627",
+   "id": "17199578",
+   "name": "Halforc Warrior",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_49_hfwar627"
+  },
+  {
+   "leg": "103-50",
+   "model": "629",
+   "id": "17199581",
+   "name": "Halforc Paladin",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_50_hfpld629"
+  },
+  {
+   "leg": "103-51",
+   "model": "630",
+   "id": "17199582",
+   "name": "Halforc Dark Knight",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_51_hfdrk630"
+  },
+  {
+   "leg": "103-52",
+   "model": "649",
+   "id": "17199586",
+   "name": "Metaquadav Warrior",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_52_qwar649"
+  },
+  {
+   "leg": "103-53",
+   "model": "655",
+   "id": "17199592",
+   "name": "Metaquadav Dark Knight",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_53_qdrk655"
+  },
+  {
+   "leg": "103-54",
+   "model": "656",
+   "id": "17199591",
+   "name": "Metaquadav Paladin",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_54_qpld656"
+  },
+  {
+   "leg": "103-55",
+   "model": "660",
+   "id": "17199590",
+   "name": "Metaquadav Thief",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_55_qthf660"
+  },
+  {
+   "leg": "103-56",
+   "model": "668",
+   "id": "17199587",
+   "name": "Metaquadav White Mage",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_56_qwhm668"
+  },
+  {
+   "leg": "103-57",
+   "model": "669",
+   "id": "17199588",
+   "name": "Metaquadav Black Mage",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_57_qblm669"
+  },
+  {
+   "leg": "103-58",
+   "model": "670",
+   "id": "17199589",
+   "name": "Metaquadav Red Mage",
+   "status": "matched",
+   "tier": "C",
+   "dir": "v103_58_qrdm670"
+  },
+  {
+   "leg": "118-01",
+   "model": "445",
+   "id": "17261050",
+   "name": "Abyssdiver",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_01_abyssdiver"
+  },
+  {
+   "leg": "118-02",
+   "model": "484",
+   "id": "17261007",
+   "name": "Goblin Digger far",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_02_goblin484"
+  },
+  {
+   "leg": "118-03",
+   "model": "489",
+   "id": "17261028",
+   "name": "Goblin Thespian",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_03_goblin489"
+  },
+  {
+   "leg": "118-04",
+   "model": "490",
+   "id": "17261030",
+   "name": "Goblin Furrier",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_04_goblin490"
+  },
+  {
+   "leg": "118-05",
+   "model": "491",
+   "id": "17261034",
+   "name": "Goblin Guide",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_05_goblin491"
+  },
+  {
+   "leg": "118-06",
+   "model": "492",
+   "id": "17261026",
+   "name": "Goblin Swordmaker",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_06_goblin492"
+  },
+  {
+   "leg": "118-07",
+   "model": "497",
+   "id": "17261085",
+   "name": "Goblin Bounty Hunter",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_07_goblin497"
+  },
+  {
+   "leg": "118-08",
+   "model": "507",
+   "id": "17261032",
+   "name": "Goblin Shaman",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_08_goblin507"
+  },
+  {
+   "leg": "118-09",
+   "model": "2060",
+   "id": "17261047",
+   "name": "Botulus Rex",
+   "status": "matched",
+   "tier": "A",
+   "dir": "b118_09_botulus2060"
+  },
+  {
+   "leg": "118-10",
+   "model": "269",
+   "id": "17260554",
+   "name": "Mighty Rarab",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_10_rarab269"
+  },
+  {
+   "leg": "118-11",
+   "model": "300",
+   "id": "17260550",
+   "name": "Sylvestre",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_11_mandragora300"
+  },
+  {
+   "leg": "118-12",
+   "model": "332",
+   "id": "17260702",
+   "name": "Bull Dhalmel",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_12_dhalmel332"
+  },
+  {
+   "leg": "118-13",
+   "model": "396",
+   "id": "17260760",
+   "name": "Carnivorous Crawler",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_13_crawler396"
+  },
+  {
+   "leg": "118-14",
+   "model": "438",
+   "id": "17260717",
+   "name": "Air Elemental",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_14_airelem438"
+  },
+  {
+   "leg": "118-15",
+   "model": "440",
+   "id": "17260740",
+   "name": "Water Elemental",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_15_waterelem440"
+  },
+  {
+   "leg": "118-16",
+   "model": "486",
+   "id": "17260561",
+   "name": "Goblin Ambusher",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_16_goblin486"
+  },
+  {
+   "leg": "118-17",
+   "model": "495",
+   "id": "17260563",
+   "name": "Goblin Butcher",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_17_goblin495"
+  },
+  {
+   "leg": "118-18",
+   "model": "564",
+   "id": "17260611",
+   "name": "Ghoul blm",
+   "status": "matched",
+   "tier": "B",
+   "dir": "b118_18_ghoul564"
+  },
+  {
+   "leg": "118-19",
+   "model": "10",
+   "id": "17261024",
+   "name": "Yagudos Elemental",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_19_yagudoelem10"
+  },
+  {
+   "leg": "118-20",
+   "model": "499",
+   "id": "17261014",
+   "name": "Hobgoblin Ranger",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_20_hobranger499"
+  },
+  {
+   "leg": "118-21",
+   "model": "504",
+   "id": "17261011",
+   "name": "Hobgoblin Red Mage",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_21_hobrdm504"
+  },
+  {
+   "leg": "118-22",
+   "model": "508",
+   "id": "17261008",
+   "name": "Hobgoblin Warrior",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_22_hobwar508"
+  },
+  {
+   "leg": "118-23",
+   "model": "509",
+   "id": "17261013",
+   "name": "Hobgoblin Dark Knight",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_23_hobdrk509"
+  },
+  {
+   "leg": "118-24",
+   "model": "583",
+   "id": "17261018",
+   "name": "Theoyagudo White Mage",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_24_theowhm583"
+  },
+  {
+   "leg": "118-25",
+   "model": "584",
+   "id": "17261019",
+   "name": "Theoyagudo Black Mage",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_25_theoblm584"
+  },
+  {
+   "leg": "118-26",
+   "model": "588",
+   "id": "17261022",
+   "name": "Theoyagudo Ninja",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_26_theonin588"
+  },
+  {
+   "leg": "118-27",
+   "model": "590",
+   "id": "17261017",
+   "name": "Theoyagudo Monk",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_27_theomnk590"
+  },
+  {
+   "leg": "118-28",
+   "model": "591",
+   "id": "17261020",
+   "name": "Theoyagudo Bard",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_28_theobrd591"
+  },
+  {
+   "leg": "118-29",
+   "model": "596",
+   "id": "17261023",
+   "name": "Theoyagudo Summoner",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_29_theosmn596"
+  },
+  {
+   "leg": "118-30",
+   "model": "598",
+   "id": "17261021",
+   "name": "Theoyagudo Samurai",
+   "status": "matched",
+   "tier": "C",
+   "dir": "b118_30_theosam598"
+  },
+  {
+   "leg": "118-31",
+   "model": "791",
+   "id": "17261025",
+   "name": "Yagudos Avatar",
+   "status": "inconclusive",
+   "dir": "b118_31_avatar791"
+  }
+ ],
+ "inconclusive": {
+  "118-31 Yagudos_Avatar (model 791)": "The avatar flies. The reference drew only its nameplate at the top edge, so the body was above the frame; Kuluu drew a green winged body at top right. Position differed, so no pair. Needs a lower placement."
+ },
+ "findings": {
+  "grey_rectangle_lead": "The w22 lower-left dark grey rectangle did not reproduce on mandragora 300, skeleton 564 or air elemental in this clean fixture. A different Kuluu-only artifact shows at dusk in Buburimu: a lighter flat ground rectangle near the player (legs 118-14 to 118-18); scored different, linked to kuluu-next-w7r7.7.",
+  "sky_and_shadow": "Kuluu sky and player shadow tone differ from the reference in the same frames at dusk and night; not family rows, not scored here.",
+  "chat_error": "Kuluu chat showed 'markers.json.tmp -> markers.json (os error 2)' in the Buburimu tier C legs while ~/Library/Application Support/kuluu existed; not investigated."
+ },
+ "not_captured": "Slow walk and signature mob skills. Locomotion is run-in only.",
+ "artifacts": "build/survey-131d-w24/<leg>/ (git-ignored)"
+}
