@@ -291,12 +291,14 @@
    "owner_bead": "kuluu-next-f6s0.72.3.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "\"scored 2026-12-05: matched (survey-131d-w39); menu closes, target clears, engagement ends in both with Switch Target highlighted. A second mob was not needed.\"",
+   "state": "scored 2026-12-05: matched (survey-131d-w39); menu closes, target clears, engagement ends in both with Switch Target highlighted. A second mob was not needed.",
    "basis": "Residual of the interaction-pairs trial 2026-12-05.",
    "reachability": "Paired trial on the interaction-pairs fixture, Kuluu engages first.",
-   "scorecard_rows": "[\"targeting: Interaction pair: engaged target dies with Switch Target highlighted on the engaged command menu (menu closure, target lock and disengage)\"]",
+   "scorecard_rows": [
+    "targeting: Interaction pair: engaged target dies with Switch Target highlighted on the engaged command menu (menu closure, target lock and disengage)"
+   ],
    "residual_of": "targeting: Interaction pair: engaged target dies while the command menu or a spell target prompt is open (menu closure, cursor, lock and disengage)",
-   "evidence": "\"docs/interaction-pairs-switch-target-paired-observations-survey-131d-w39-20261205.json\"",
+   "evidence": "docs/interaction-pairs-switch-target-paired-observations-survey-131d-w39-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
