@@ -1168,8 +1168,8 @@
    "bead": "kuluu-next-yxn4.11",
    "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "At +20 s after departure the reference shows the ship close with sails open; Kuluu already shows it small at the cave arch with sails furled. At +40 s the reference ship is a small mark at the arch; Kuluu shows none. Camera angles differ. Samples are 20 s apart on both clients, so playback timing and start offset are not separated; needs a 1 s capture around the event."
+   "reason_class": "needs-fix",
+   "reason": "At +20 s after departure the reference shows the ship close with sails open; Kuluu already shows it small at the cave arch with sails furled. At +40 s the reference ship is a small mark at the arch; Kuluu shows none. Camera angles differ. Samples are 20 s apart on both clients, so playback timing and start offset are not separated; needs a 1 s capture around the event. Decided needs-fix (survey-67d9): sails furled in Kuluu vs open in the reference is a model-state difference that no start offset explains, and the camera angle differs; the 1 s capture refines the timing part under the same Bead."
   }
  ]
 }
