@@ -1055,11 +1055,11 @@
   {
    "family": "status",
    "scenario": "Status > Master Levels with 0x061 unlocked: Master Levels window and left-panel M.Level, Exemplar Points and Next M.Level lines (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.64",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-unlocked-ref.png, m796-unlocked-nat.png, m796-unlocked-panel-nat.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 796 (reconfirms: reference opens the window, Kuluu opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "evidence": "docs/master-levels-paired-impl-ml-w24-20261205.json; artifacts/impl-ml-w24/ (11-reopen, 12, 14, 09-unl-enter pairs) synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0 (build/reference-november); Kuluu main 9874be0b incl 038f57bb sha256 8ba8b289bdb690333636822a560d295aff69c79559ae41c3cc6c6f25d2812373; baseline menu profile; zone 230 lvl 99",
    "reason_class": "needs-fix",
-   "reason": "Reference opens a Master Levels window on Enter and adds M.Level 10 / Exemplar Points 1,234 / Next M.Level 5,000 to the left panel; Kuluu enables the row but opens nothing and keeps Level/EXP/NEXT only.",
+   "reason": "Retrial on 038f57bb: Kuluu opens the window and shows the three lines, but the reference REPLACES Level/EXP/NEXT in the left panel with M.Level 10 / Exemplar Points 1,234 / Next M.Level 5,000 (3 lines) while Kuluu appends them after NEXT (6 lines). The reference window body is empty (title bar only, no per-job list without 0x01B) while Kuluu lists 'Warrior 10'.",
    "identity": "november"
   },
   {
@@ -1137,6 +1137,16 @@
    "evidence": "docs/network-zone-change-paired-observations-survey-67d9-p15-20261205.json (survey-67d9-p15, synthetic provider (not LSB-produced behaviour), local slot 0; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 8113fa8c, repo HEAD 17e1eb9d)",
    "reason_class": "needs-fix",
    "reason": "Reference walked the West to East Ronfaure zone line at 40% after a 40 s downstream blackhole: first Network frame in the new zone 94%, 100% one second later. Kuluu crossed to a new zone under 40% loss from 0%: first frames 75% with S 0 R 0, then falling again (67, 9, 0), no reset to 100. The Kuluu walk to the line stalled at the gate arch, so the Kuluu crossing used a GM zone change, and the impairments differ; the mechanism is the same as ucg3.19.1."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels with 0x061 highlight flag: M.Level line colour and EP gauge (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.64",
+   "evidence": "docs/master-levels-paired-impl-ml-w24-20261205.json; artifacts/impl-ml-w24/15-highlight_ref.png, 16-kul-highlight_kuluu.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the M.Level 10 line in the highlight colour with Exemplar Points 4,999 and a full alternate-colour gauge; Kuluu shows the same text in the normal colour with no gauge."
   }
  ]
 }
