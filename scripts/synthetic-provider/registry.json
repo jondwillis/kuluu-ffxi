@@ -18455,6 +18455,10 @@
         {
           "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Reis_Register_of_Deeds.lua",
           "mount": "/server/scripts/zones/Reisenjima/npcs/Register_of_Deeds.lua"
+        },
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/gfclear.lua",
+          "mount": "/server/scripts/commands/gfclear.lua"
         }
       ],
       "events": {
@@ -18480,12 +18484,12 @@
       "staging": {
         "zone": 288,
         "pos": [
-          -238.0,
-          0.0,
-          609.5,
+          -355.0,
+          0.11,
+          -170.5,
           64
         ],
-        "note": "2.5 yalms from ??? 17957437 at (-238, 0, 612). Issue a second in-zone !pos to fix the height. Affi stands at (-357, 0.11, -170.5), Register of Deeds at (-357, 0.16, -169): move with !pos. Ru'Aun ??? 17961699 at (-291.4, -42, -401.1); Reisenjima ??? 17969965 at (-640, -39.4, -255)."
+        "note": "Arrival at Affi, 780 yalms from the ??? where the Eschan Shadow Dragons killed both characters at login (survey-131d-w82; kuluu-next-f6s0.27.89). Run !gfclear go in each client: it clears and holds the zone clear, then moves to 2.5 yalms from ??? 17957437 at (-238, 0, 612); issue a second in-zone !pos to fix the height. Affi stands at (-357, 0.11, -170.5), Register of Deeds at (-357, 0.16, -169): move with !pos. Ru'Aun ??? 17961699 at (-291.4, -42, -401.1); Reisenjima ??? 17969965 at (-640, -39.4, -255)."
       },
       "limits": "Answers the 9200 two-stage exchange, the after-event lines and the Register probes only. The after-event lines are sent from onEventFinish in a fixed order (7709, key item removed, 7702, 7711, spawn); retail order and which packet carries each line are open questions. The 0x118 silt and bead totals are not pushed; set char_points.escha_silt and escha_beads with sql and reopen Currencies 2. Battle-time lines (7697-7705, 7699-7701), 7712/7714 reward lines without totals and the Grimslight procurement (event 900) are out of scope. The monster id 17957298 exists in the pinned zone data only if the image spawns it (nil-checked). The Register parameter slots that pick a star are undecoded: every preset is a probe. messageSpecial, showText, delKeyItem and GetMobByID are standard LSB Lua calls not exercised on this image yet. Ru'Aun ??? use the script name qm_tribulens.",
       "probe_variant": "Register of Deeds 9708 parameters and the parameter slots of the 7709 line are arbitrary probes. The success token (p0 = 1) is a placeholder: its retail value is unknown.",
@@ -18493,6 +18497,7 @@
       "lock_bundle": "kuluu-next-9mxi",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> geas-fete-qm-affi-register-9200-9708  (character offline; give key item 2895 first with !addkeyitem 2895 when testing disappear lines)",
+        "After login at Affi run !gfclear go in each client (kuluu-next-f6s0.27.89): it clears every mob of zone 288, holds the zone clear for 150 s with no setUnkillable, then moves to the ???. The dragons killed both characters at the old arrival point before any Talk.",
         "Success: Talk ??? 17957437 (proffer menu, pick a row, Yes): option words 0x1.. then lines 7709, 7702, 7711 and the monster. Refusal: !exec player:setLocalVar('gfRefuse',2) before the Yes, expect the menu to reopen after 7689",
         "Sparse menu: !exec player:setLocalVar('gfMask',5). Rewards: !exec player:setLocalVar('gfReward',1) before the Yes",
         "Affi: !exec player:setLocalVar('vsXSilt',30) then Talk Affi 17957449 and buy a key item for the 7483 refusal; the default state has silt 200000",

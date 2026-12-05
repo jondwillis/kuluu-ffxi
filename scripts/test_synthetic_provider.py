@@ -1533,6 +1533,28 @@ class LockBundleStagingRoutes(unittest.TestCase):
         item = provider.fixture(provider.load_registry(), 'geas-fete-qm-affi-register-9200-9708')
         self.assertIn('gfClear', item['selectors'])
 
+    def test_geas_fete_arrival_is_staged_away_from_the_dragons_with_a_clear_command(self):
+        item = provider.fixture(provider.load_registry(), 'geas-fete-qm-affi-register-9200-9708')
+        mounts = {o['mount']: o['file'] for o in item['overlays']}
+        self.assertEqual(mounts['/server/scripts/commands/gfclear.lua'], 'fixtures/geas-fete-qm-affi-register-9200-9708/gfclear.lua')
+        x, _, z, _ = item['staging']['pos']
+        self.assertGreater(((x + 238.0) ** 2 + (z - 612.0) ** 2) ** 0.5, 200)
+        self.assertTrue(any('!gfclear go' in c for c in item['trial_commands']))
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures/geas-fete-qm-affi-register-9200-9708/gfclear.lua'
+        mock = (
+            "xi={status={DISAPPEAR=18}} local out={} local timers={} local live={[17956864]=true,[17957298]=true,[17957436]=true} "
+            "function GetMobByID(id) return {isSpawned=function() return live[id]==true end,"
+            "setRespawnTime=function() end,setStatus=function() end,despawn=function() live[id]=nil out[#out+1]=id end} end "
+            "local V={} local player={getZoneID=function() return 288 end,getLocalVar=function(_,k) return V[k] or 0 end,"
+            "setLocalVar=function(_,k,v) V[k]=v end,printToPlayer=function(_,m) out[#out+1]=m end,"
+            "setPos=function(_,x,y,z) out[#out+1]='pos'..x..','..z end,timer=function(_,ms,f) timers[#timers+1]=f end} "
+            f"local c=dofile('{script}') c.onTrigger(player,'go') "
+            "print(table.concat(out,'|')..'|clear '..V.gfClear..'|timers '..#timers)")
+        result = subprocess.run([*lua, '-e', mock], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), '17956864|17957436|gfclear: 2 mobs cleared, holding 150 s.|pos-238,609.5|clear 1|timers 1')
+
     def test_domain_invasion_sequence_command_is_registered_and_plays_the_recorded_lines(self):
         registry = provider.load_registry()
         item = provider.fixture(registry, 'domain-invasion-sequence-289')
