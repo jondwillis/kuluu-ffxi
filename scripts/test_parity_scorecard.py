@@ -70,6 +70,11 @@ class ReasonClassTests(unittest.TestCase):
                '\x01def5678 Score the row (kuluu-next-scored)\n\ndocs/parity-scorecard.json\n')
         self.assertEqual(SCORECARD['implementation_subjects'](log), ['abc1234 Fix the row (kuluu-next-work)'])
 
+    def test_a_docs_only_commit_does_not_land_its_beads(self):
+        log = ('\x01abc1234 Research (kuluu-next-doc)\n\ndocs/research.md\ndocs/obs.json\n'
+               '\x01def5678 Fix (kuluu-next-src)\n\nkuluu/src/a.rs\ndocs/obs.json\n')
+        self.assertEqual(SCORECARD['implementation_subjects'](log), ['def5678 Fix (kuluu-next-src)'])
+
 class CensusTests(unittest.TestCase):
     def errors(self, **fields):
         gap = {'family': 'f', 'scenario': 's', 'owner_bead': 'coverage', **fields}

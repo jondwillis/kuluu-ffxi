@@ -103,17 +103,23 @@ def cited_beads(days=30):
 
 
 def implementation_subjects(log):
-    """Return the `<hash> <subject>` lines of commits that change more than the scorecard.
+    """Return the `<hash> <subject>` lines of commits that change more than records.
 
-    `log` is `git log --pretty=%x01%h %s --name-only` output. A commit that only scores rows
+    `log` is `git log --pretty=%x01%h %s --name-only` output. A commit that only edits the scorecard, docs or notes
     implements nothing, so it does not make the Beads it cites landed.
     """
     subjects = []
     for entry in log.split('\x01')[1:]:
         subject, *files = [line for line in entry.splitlines() if line]
-        if any(not scorecard_store.is_scorecard_path(name) for name in files):
+        if any(not is_record_path(name) for name in files):
             subjects.append(subject)
     return subjects
+
+
+def is_record_path(name):
+    """Report whether a path holds records, not client behavior: scorecard, docs, Beads or Markdown."""
+    return (scorecard_store.is_scorecard_path(name) or name.startswith(('docs/', '.beads/'))
+            or name.endswith('.md'))
 
 
 def cited_in(subjects):
