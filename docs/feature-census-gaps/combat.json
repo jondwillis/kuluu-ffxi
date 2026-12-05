@@ -774,7 +774,9 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "combat.interaction-pair-turning-in-place-or-usi-50e9cd"
+   "feature_id": "combat.interaction-pair-turning-in-place-or-usi-50e9cd",
+   "needs": "kuluu-next-gybk",
+   "blocker_note": "recast-delay branch needs recast timer readback on both clients (kuluu-next-gybk)"
   },
   {
    "family": "combat",

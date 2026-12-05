@@ -102,7 +102,7 @@
    "owner_bead": "kuluu-next-f6s0.72.4.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "paired by survey-67d9-p17 2026-12-05 on the Southern San d'Oria east gate: both walk on with the menu open and the line fires; reference closes the menu at the request, Kuluu leaves it open (different, needs-fix f6s0.72.4.2). Closes when that Bead lands and a re-trial matches.",
+   "state": "scored 2026-12-05 (survey-67d9-p17, 418e790c): Southern San d'Oria east gate; row different needs-fix kuluu-next-f6s0.72.4.2",
    "basis": "Residual of the survey-67d9-p12 interaction-pairs trial 2026-12-05.",
    "reachability": "Paired trial on the interaction-pairs fixture.",
    "scorecard_rows": [
