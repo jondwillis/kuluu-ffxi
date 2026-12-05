@@ -23,7 +23,7 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
-SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts")
+SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -316,8 +316,14 @@ def ref_recasts(call, pin=None):
         raise SceneUnavailable(f"reference recast readback failed: {err}") from err
 
 
+def ref_effect_draws(call):
+    """The reference draw log is read through its own trace, not a control command."""
+    raise SceneUnavailable("effect_draws has no reference scene reader; read the reference draw log")
+
+
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
-               "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts}
+               "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
+               "effect_draws": ref_effect_draws}
 
 
 # --- Kuluu adapter --------------------------------------------------------------------------------
@@ -395,8 +401,19 @@ def kuluu_recasts(query):
     return {"spells": rows("spells"), "abilities": rows("abilities")}
 
 
+def kuluu_effect_draws(query):
+    """The harness-only key-drive effect_draws reply: live elements sorted by class, id, then age."""
+    reply = query("effect_draws")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu effect_draws query status {reply.get('status')!r}")
+    elements = sorted(reply.get("elements") or [],
+                      key=lambda e: (e.get("class") or "", e.get("effect_id") or "", e.get("age_secs") or 0))
+    return {"screen_copy_draw_seq": reply.get("screen_copy_draw_seq"), "elements": elements}
+
+
 KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
-                 "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts}
+                 "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
+                 "effect_draws": kuluu_effect_draws}
 
 
 def read_sections(readers, transport, sections):
