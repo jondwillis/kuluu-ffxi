@@ -386,7 +386,8 @@
    ],
    "bundle": "kuluu-next-43ya",
    "blocker_note": "Kuluu marker-save warnings land in chat at startup and spoil chat captures (w26,w27)",
-   "needs": "kuluu-next-f6s0.24.8.2"
+   "needs": "kuluu-next-f6s0.24.8.2",
+   "evidence": "docs/mog-garden-paired-observations-survey-131d-w57-20261205.json"
   },
   {
    "family": "activities",
