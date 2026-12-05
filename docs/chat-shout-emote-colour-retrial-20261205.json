@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-zdd.32.16", "kuluu-next-iaz9"],
+ "actor": "impl-colour-w1",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, control port 54420, run-reference.py --accept-agreement",
+  "kuluu_main": "5e01d47e (includes the shout and emote colour change) plus other sessions' uncommitted ffxi-event and kuluu-session edits; cargo reported sources changed during the build",
+  "kuluu_exe_sha256": "9773c37ae5a92641938a2e8c1872b1e8e94e308d9269e4c6707d5649fd3b927e",
+  "kuluu_settings": "run-client.py --menu-profile baseline --fps-cap 15, 2560x1440 capture of logical 1280x720"
+ },
+ "fixture": {
+  "pair": "jwref1102 Shadecheck char 7 reference, jwnat1102 Shadenative char 8 Kuluu; both in Bastok Markets 235 at their stored position; no database change",
+  "restore": "None needed. Both clients ended with /shutdown and no process remained."
+ },
+ "route": "pair_drive.py chat sent '/sh colour check', '/em smiles warmly.' and '/s say line' to both clients; capture of the log pane. Scratch build/impl-colour-w1/shots, not committed.",
+ "line_colours": {
+  "method": "Mean of saturated glyph pixels (max channel >= 170, max-min >= 30) per line, 1280x720 normalised. The reference glyphs are bold with a pale core, so absolute value runs higher there.",
+  "shout": "reference mean (220,175,173) hue 3 deg, Kuluu (208,149,139) hue 9 deg: salmon on both; Kuluu was orange (239,156,109) before",
+  "emote_other": "reference (167,157,224) hue 249 deg, Kuluu (170,148,209) hue 262 deg: lavender on both",
+  "emote_self": "reference (178,159,226) hue 257 deg, Kuluu (169,144,210) hue 263 deg: lavender on both",
+  "say": "reference white bold, Kuluu light grey regular (about 232): same residual as the earlier matched say row",
+  "residual": "Kuluu glyphs are regular weight and about 8 percent dimmer than the bold reference. Hue is within 10 degrees on every line. Scored inside tolerance."
+ },
+ "rows_scored": {
+  "chat: Tell, shout, party, emote colours": "matched; say, tell, party matched earlier, shout and emote now match in hue"
+ },
+ "golden": "Not recorded. pair_drive golden reads state paths, and the chat state carries mode and text but no colour."
+}

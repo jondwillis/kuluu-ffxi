@@ -11,11 +11,10 @@
   {
    "family": "chat",
    "scenario": "Tell, shout, party, emote colours",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-iaz9",
-   "evidence": "docs/chat-range-panel-retrial-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w59, tp10, Kuluu main 697a3851 build sha256 5f90c687 (includes 9d87617c), ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, log pane): say white and tell pink match. Shout differs: glyph average reference (255,170,151) salmon, Kuluu (239,156,109) orange. Emote differs: reference 'Name smiles warmly.' is lavender (209,176,255), Kuluu is near-white grey (214,217,224). Party matched earlier (w54). Needs a colour fix for shout and emote.",
+   "evidence": "docs/chat-shout-emote-colour-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (impl-colour-w1, pair jwref1102/jwnat1102, Kuluu main 5e01d47e build, ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, log pane, /sh /em /s sent on both). Shout is salmon on both (hue 3 vs 9 deg, was orange). Emote is lavender on both (hue 249-257 vs 262-263 deg, was near-white grey). Say, tell and party matched earlier. Residual: Kuluu glyphs are regular weight and about 8 percent dimmer than the bold reference, inside the 0.9 tolerance.",
    "identity": "october"
   },
   {
