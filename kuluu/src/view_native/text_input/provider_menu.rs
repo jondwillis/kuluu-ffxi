@@ -278,7 +278,9 @@ fn navigate(
                 let cursor = level.cursor.min(count - 1);
                 let back = matches!(input, NavigationInput::Up | NavigationInput::Left);
                 let next = match (back, projection.vertical) {
-                    (true, MenuVerticalPolicy::Clamp) => cursor.saturating_sub(1),
+                    (true, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::WrapDown) => {
+                        cursor.saturating_sub(1)
+                    }
                     (false, MenuVerticalPolicy::Clamp) => (cursor + 1).min(count - 1),
                     (true, _) => (cursor + count - 1) % count,
                     (false, _) => (cursor + 1) % count,
@@ -1236,6 +1238,31 @@ pub(super) mod tests {
             );
             assert_eq!(reopened.levels.len(), 1);
         }
+    }
+
+    #[test]
+    fn wrap_down_wraps_forward_and_leaves_up_clamped() {
+        let (mut providers, mut stack) = fixture();
+        providers
+            .publish(
+                ROUTE,
+                OWNER,
+                MenuPageId(1),
+                MenuVerticalPolicy::WrapDown,
+                "Child".into(),
+                vec![
+                    row(40, true, MenuRowAction::ReadOnly),
+                    row(50, true, MenuRowAction::ReadOnly),
+                ],
+            )
+            .unwrap();
+        navigate(&providers, &mut stack, NavigationInput::Confirm);
+        navigate(&providers, &mut stack, NavigationInput::Up);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        navigate(&providers, &mut stack, NavigationInput::Down);
+        assert_eq!(stack.current().unwrap().cursor, 1);
+        navigate(&providers, &mut stack, NavigationInput::Down);
+        assert_eq!(stack.current().unwrap().cursor, 0);
     }
 
     #[test]
