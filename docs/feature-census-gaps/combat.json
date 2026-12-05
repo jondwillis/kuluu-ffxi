@@ -734,14 +734,18 @@
    "owner_bead": "kuluu-next-f6s0.72.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "state": "scored 2026-12-05 (survey-67d9-p12): main menu, Magic list and cast-from-list branches paired on local slot 1; all matched. Not paired: 3-repeat gauge timing and a second-spell selection while casting (moved to the G2 branch).",
    "basis": "No gap covers opening menus during a cast; the Casting Time gauge rows cover a cast with no menu input.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.1 on one fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: main menu opened during Casting Time (gauge continues, cast completes, menu stays open)",
+    "combat: Interaction pair: Magic list opened and navigated during Casting Time (list selectable, cast completes)",
+    "combat: Interaction pair: spell chosen from the Magic list starts Casting Time (menu returns to the Magic Spells category with the gauge)"
+   ],
    "related_rows": [
     "menus-level-2: Magic: Casting Time gauge during a self-cast"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
@@ -754,12 +758,17 @@
    "owner_bead": "kuluu-next-f6s0.72.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: numpad4 turn (different, needs-fix kuluu-next-f6s0.72.10), numpad8 control (matched), /check (matched), /ja (different, needs-fix kuluu-next-f6s0.72.9). Unpaired and reachable: T5 second /ma during the cast (Kuluu prints 'Unable to cast spells at this time.'; the reference printed no line in three runs but did once in a manual run, so it needs a clean re-observation with a quiet fixture) and the recast delay after an interrupt.",
    "basis": "Movement and damage interruption are scored in gap 'combat: Spell interrupted by movement or damage: interruption line and recast'; this gap keeps the turn-only and command-input branches of kuluu-next-f6s0.72.2.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.2 on one fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: turn input (numpad 4) during Casting Time (interrupt line and character motion)",
+    "combat: Interaction pair: movement input (numpad 8) during Casting Time (interrupt line and gauge teardown)",
+    "combat: Interaction pair: /check during Casting Time (check line and window, cast completes)",
+    "combat: Interaction pair: /ja during Casting Time (refusal line, cast completes)"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
@@ -772,20 +781,43 @@
    "owner_bead": "kuluu-next-f6s0.72.7",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: main menu open at K.O. (menu closes, K.O. window, menu key ignored, Revival prompt and 169 of 339 HP after raise; matched). Unpaired: Equipment and Item list open at K.O. (need cursor readback) and the pending-window branch (residual gap, needs a second pair). The reference refuses GM lines typed while K.O.; raise from the Kuluu agent GM route instead.",
    "basis": "Defeat rows cover the K.O. window, the menu key while defeated and the Raise prompt; menus already open at the fall are not covered.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.7 on one fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)"
+   ],
    "related_rows": [
     "combat: Defeat: menu key ignored while defeated",
     "combat: Raise: Revival prompt 'Allow yourself to be revived?' and help text"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "combat.interaction-pair-k-o-with-the-main-menu-ccc34b"
+   "feature_id": "combat.interaction-pair-k-o-with-the-main-menu-ccc34b",
+   "needs": "kuluu-next-k8se",
+   "blocker_note": "Equipment and Item list navigation needs the menu cursor readback harness."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with a trade or party invite window pending (menu closure and window state)",
+   "owner_bead": "kuluu-next-f6s0.72.7.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: needs a partner character on each side.",
+   "basis": "Residual of the survey-67d9-p12 interaction-pairs trial 2026-12-05.",
+   "reachability": "Paired trial on the interaction-pairs fixture.",
+   "scorecard_rows": [],
+   "residual_of": "combat: Interaction pair: K.O. with the main menu, equipment or item list open, or a window pending (menu closure and rows allowed while K.O.)",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "needs": "kuluu-next-ra5h",
+   "blocker_note": "The pending-window branch needs a second leased pair as partner."
   }
  ]
 }

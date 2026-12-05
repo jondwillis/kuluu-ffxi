@@ -1182,6 +1182,15 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference sends 0x0B7 kind 0x27 arg 0 text ' ' and LSB answers mode 123 'An error has occurred.'; the row stays. Kuluu has no Mute List window and no 0x27 sender."
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: chat entry, log scroll, menu key and Escape during a dialogue event (inputs consumed, no cancel)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.5",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G5 dialogue event; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "During the Shamonde dialogue event neither client opens the chat line, enters 'hello', scrolls the log, opens the menu or cancels on Escape; Enter advances the pages in both."
   }
  ]
 }

@@ -539,6 +539,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference rejects with text 123 and keeps the cursor; Kuluu opens a command menu, no message, cursor dismissed. Increment unchanged in both.",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.3",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G3 trial A; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Same engaged command rows in both; at the kill the menu closes, the target clears, lock and engagement end and 'falls to the ground' prints, about 1.7 s (reference) and 1.9 s (Kuluu) after the GM line. Kuluu's lock-on camera sat much closer than the reference camera; that is not scored here."
   }
  ]
 }

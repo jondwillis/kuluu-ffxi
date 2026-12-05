@@ -1,0 +1,37 @@
+{
+  "actor": "survey-67d9-p14",
+  "date": "2026-12-05",
+  "host": "Mac mini JonathaMini8044",
+  "result": "decision only; no client launched, no server staged",
+  "beads": ["kuluu-next-ucg3.19.1", "kuluu-next-ucg3.19.2"],
+  "identity": {"reference_pin": "4cb22de1", "game": "30261102_0", "scorecard_identity": "november"},
+  "decision": {
+    "kuluu-next-ucg3.19.1": {
+      "trial_needed": false,
+      "rows": ["status: Network percentage at first visible zone-loading frame"],
+      "reason": "Reference 94% first frame is predicted by the static rule in docs/network-indicator-research-20261202.md section 1.2 (reset 100 per map connection; first 3 s tick before a fresh packet gives 94). Kuluu NetStats derives Default (all zero) in kuluu-session/src/state.rs, so the HUD reads 0 until the first 500 ms publication. A repeat would only re-sample reference jitter between 94 and 100. The paired re-trial after the fix scores the row.",
+      "spec": "On a new map connection show 100 until a sample exists; keep a measured zero; first frame may show 94 or 100 in the reference, so accept either within tolerance.",
+      "evidence": ["artifacts/survey-network60/ref-000.png", "artifacts/survey-network60/kuluu-000.png", "docs/survey-aabd-w2-paired-observations-20261201.json observations.kuluu-next-ucg3.19.1"],
+      "next_check": "Implement, then paired startup re-trial at idle load (under 1.5 per CPU) on the baseline profile."
+    },
+    "kuluu-next-ucg3.19.2": {
+      "trial_needed": false,
+      "rows": [
+        "status: Network percentage response to 18-second downstream silence",
+        "status: Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)",
+        "status: Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
+        "status: Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)"
+      ],
+      "reason": "All four rows are paired different, needs-fix, with evidence from four independent trials and a static reference rule (3 s tick, -6 when fresh-packet age >= 10 s, +12 otherwise, floor 0, cap 100). Silence, loss, delay, jitter and blackholes are already covered; a new trial would repeat them.",
+      "evidence": ["docs/survey-aabd-w2-paired-observations-20261201.json", "docs/lock-bundle-ak76-paired-observations-w103-20261203.json", "docs/lock-bundle-ak76-paired-observations-20261203-w54.json", "docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json", "docs/network-indicator-research-20261202.md"],
+      "note": "An uncommitted candidate was in /private/tmp/kuluu-network-recent (base ed89e406) per Bead comments; implementation never landed.",
+      "next_check": "Implement, then re-trial silence and blackhole rows on a local lock slot with scripts/fault_proxy.py."
+    }
+  },
+  "gaps_updated": {
+    "status: Network indicator: percentage response and recovery over time": "needs kuluu-next-ucg3.19.2",
+    "status: Network indicator: percentage at baseline, first zone-loading frame and downstream silence": "needs kuluu-next-ucg3.19.2",
+    "status: Network indicator: percentage under controlled packet loss and added delay": "needs kuluu-next-ucg3.19.2"
+  },
+  "unchanged": "status: Network indicator: percentage under jitter, upstream loss, blackholes and zone change stays reachable for the zone-line walk reset residual (ucg3.19.3)."
+}

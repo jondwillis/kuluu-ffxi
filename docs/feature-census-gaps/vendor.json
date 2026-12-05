@@ -418,19 +418,42 @@
    "owner_bead": "kuluu-next-f6s0.72.8",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.72 (docs/census/interaction-pairs.md); no paired trial yet.",
+   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: shop range loss (Arlenne, zone 231; both close within 0.7 s with no line; matched). Unpaired: shop attacked (no mob rows in zones 230 and 231) and the walk-input block with a shop open; the player trade branch is residual gap kuluu-next-f6s0.72.8.1.",
    "basis": "Partner range loss and partner zoning during a trade are scored in gap 'trade: Trade cancelled when the partner zones or moves out of range'; this gap keeps the NPC shop and the attacked-player branches.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.8 on one fixture.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "vendor: Interaction pair: NPC shop window open when the player is moved out of range (forced close, no line, world return)"
+   ],
    "related_rows": [
     "trade: Trade cancelled when the partner moves out of range: line and menu state"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621"
+   "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621",
+   "needs": "kuluu-next-1xu0",
+   "blocker_note": "No city mob can be spawned beside a shop NPC; the fixture Bead adds one."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: player trade window open when a mob attacks (forced close, line, cursor and item return)",
+   "owner_bead": "kuluu-next-f6s0.72.8.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: needs a partner character on each side.",
+   "basis": "Residual of the survey-67d9-p12 interaction-pairs trial 2026-12-05.",
+   "reachability": "Paired trial on the interaction-pairs fixture.",
+   "scorecard_rows": [],
+   "residual_of": "vendor: Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return)",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   },
+   "needs": "kuluu-next-ra5h",
+   "blocker_note": "A player trade needs a second leased pair as partner."
   }
  ]
 }

@@ -189,6 +189,15 @@
    "reason_class": "needs-fix",
    "reason": "Static comparison against reference loaders 0x100AE1E0/0x100AEB80/0x100AED00: ids 0..999 agree; every id from 1000 (installed 1000, 1001, 2000-2032) maps to non-dialog files in Kuluu, and Kuluu treats EventNum2 as a zone-table redirect. Not reachable on xi-trial; paired check by injected 0x034 with EventNum2=1 (lock bundle ak76).",
    "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.4",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G4 warp; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both menus close within about 2 s of !zone 230 and both arrive in Southern San d'Oria in world input mode with the HUD back."
   }
  ]
 }

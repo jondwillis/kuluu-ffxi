@@ -314,7 +314,9 @@
    "triage": {
     "fixture_group": "network-isolated-proxy",
     "provider": "reachable-with-staging"
-   }
+   },
+   "needs": "kuluu-next-ucg3.19.2",
+   "blocker_note": "Baseline matched; startup and silence paired different/needs-fix; Kuluu percentage model (ucg3.19.2) and startup default (ucg3.19.1) are implementation Beads."
   },
   {
    "family": "status",
@@ -379,7 +381,9 @@
     "status: Network percentage during settled no-input baseline",
     "status: Network percentage at first visible zone-loading frame",
     "status: Network percentage response to 18-second downstream silence"
-   ]
+   ],
+   "needs": "kuluu-next-ucg3.19.2",
+   "blocker_note": "All three rows paired; startup differs (ucg3.19.1, handoff-ready) and silence differs (ucg3.19.2); re-trial after both land."
   },
   {
    "family": "status",
@@ -399,7 +403,9 @@
    },
    "scorecard_rows": [
     "status: Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)"
-   ]
+   ],
+   "needs": "kuluu-next-ucg3.19.2",
+   "blocker_note": "Loss and delay paired different/needs-fix; Kuluu percentage model is ucg3.19.2, handoff-ready."
   },
   {
    "family": "status",

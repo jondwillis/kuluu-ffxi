@@ -1850,6 +1850,80 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows two lunging strokes of about 0.9 s each in a 1.8 s round; Kuluu shows two upright punches of about 0.35 s each, a recoil bump and a slow return. Round interval 8.0 s and the clip wall time about 1.6 s match."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: main menu opened during Casting Time (gauge continues, cast completes, menu stays open)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.1",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G1 trial A; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both open the main menu 0.3 s into the gauge, keep the Casting Time gauge (37% reference, 31% Kuluu at 0.9 s), complete the cast and leave the menu open. Help text and the 'Commands 1/2' title differ and belong to the menu rows."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: Magic list opened and navigated during Casting Time (list selectable, cast completes)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.1",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G1 trial B; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both open Magic and a spell list while the gauge runs and the cast completes with the list open. Kuluu's Magic category cursor resets to White Magic each time while the reference remembers the last category; that cursor-memory difference is not scored here."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: spell chosen from the Magic list starts Casting Time (menu returns to the Magic Spells category with the gauge)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.1",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G1 trial C; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both steps back to the Magic Spells category menu with White Magic highlighted and the gauge at 21%, and the cast completes. The reference cast at once on its existing target; Kuluu, with no target, showed 'Select target of spell.' first."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: turn input (numpad 4) during Casting Time (interrupt line and character motion)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.10",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G2 T1; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Reference interrupts the cast (\"Surveythrr's casting is interrupted.\") and the character turns about 96 degrees and moves 1.7 yalms; Kuluu turns in place and the cast completes. Two reference runs agree. Kuluu must match the reference key behaviour; the held-key trace is the first step of the Bead.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: movement input (numpad 8) during Casting Time (interrupt line and gauge teardown)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.2",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G2 T2; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both interrupt the cast and print \"<name>'s casting is interrupted.\"; both move about 2.8 yalms. Kuluu printed the line 2.8 s after the interrupt, the reference line time was not sampled. Recast delay not measured."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: /check during Casting Time (check line and window, cast completes)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.2",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G2 T3; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both print '<name> examines you.' and open the check window while the gauge runs; the cast completes."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: /ja during Casting Time (refusal line, cast completes)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.9",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G2 T4; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Reference prints 'Unable to use job ability.' at once; Kuluu prints 'You must wait longer to perform that action.'. Divine Seal was ready on both (idle control). The cast completes in both.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.7",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G7 T1; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Both close the main menu and show the K.O. window with the same help text, ignore the menu key, show 'Allow yourself to be revived?' after a GM raise and return to 169 of 339 HP with weakness. Pose after raise and the camera were not compared."
   }
  ]
 }

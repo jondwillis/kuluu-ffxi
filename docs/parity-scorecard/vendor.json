@@ -653,6 +653,15 @@
    "identity": "november",
    "scenario": "Mog Cowboy event 72 trade: Not now cancel returns option 0 with no exchange (synthetic provider, leg L2)",
    "reason": "Kuluu Enter on the first row 'Not now.' prints 'Event 72 ended with option 0.' and no exchange; the card stays. The reference result (option 0, no exchange) was recorded in leg L."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: NPC shop window open when the player is moved out of range (forced close, no line, world return)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.8",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G8 shop range; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "With Arlenne's Buy/Sell window open, a 12 yalm server move closes it in both within about 0.7 s with no line; input returns to the world."
   }
  ]
 }
