@@ -2316,7 +2316,8 @@
    "scenario": "Particle distance fade (op 0x2E) route R2 visual: Kazham window glow br00/br01 versus br02/br03 between 30 and 40 yalms with the windows in frame",
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
    "state": "open: residual of the R2 census gap scored by survey-0a90-w24 2026-12-04. Cameras never framed the windows in both clients (reference camera turns by arrow key and drifts; Kuluu chase camera sat behind a pillar; characters overlapped).",
-   "bundle": "kuluu-next-sgqb"
+   "bundle": "kuluu-next-sgqb",
+   "needs": "kuluu-next-ljem"
   }
  ]
 }
