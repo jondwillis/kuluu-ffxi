@@ -1,0 +1,67 @@
+{
+ "worker": "survey-67d9-p48",
+ "date": "2026-12-05",
+ "label": "local lock-server copy slot 0 (ports 57431,57430,57001,57002), synthetic provider Dremi overlay extended with Domain Invasion probes vsDi/vsSeal/vsTrace (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54380",
+  "kuluu": "build/survey-67d9-p48/kuluu (copy of the p36 build 2026-12-05 00:58), baseline menu profile, fps cap 15, key-drive 54381",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), accounts svref1111 and svnat1111"
+ },
+ "setup": "place dremi-talk-9700-9704 (zone 289); !exec setLocalVar vsScen 3, vsDi 1, vsFlags 6, vsMet 1. Option 9 reply p0 = blessings | phase 2 | 0x80000000 when vsSeal 1; option 10 toggles seal and status 603 (p6 1 grant); option 11 replies p0 0x80000000, p7 1. Reply bytes verified with reference_packet_tap (0x05C).",
+ "members": [
+  {
+   "id": "Dremi main menu, active DI, no seal",
+   "reference": "rows: Nothing in particular, Receive elvorseal, Check area blessings (teleport row hidden)",
+   "kuluu": "same rows",
+   "frames": "build/survey-67d9-p48/cap/u2_ref.png u2_kuluu.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Dremi main menu, active DI, seal held",
+   "reference": "rows: Nothing in particular, Return elvorseal, Teleport to the target monster",
+   "kuluu": "same rows",
+   "frames": "cap/x1_ref.png x1_kuluu.png, r0_ref.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Elvorseal grant lines",
+   "reference": "Dremi: Here, catch. / You feel the warmth of the elvorseal's divine protection. / Alter egos may be used here without any effect on enmity. / Dremi: No charge for this one... / There's a lot to go over... / The same power... teleport you... / If you want a physics lesson... / So, you ready to send that nagging Naga Raja our regards, cupcake?",
+   "kuluu": "same eight rows in the same order",
+   "frames": "cap/u3..u9",
+   "verdict": "matched"
+  },
+  {
+   "id": "Teleport prompt default and No answer",
+   "reference": "Teleport to the target? I'm ready. / Not quite yet. cursor on Not quite yet; No gives 'Awww, afraid of the big monster? ...'",
+   "kuluu": "same prompt, cursor and line",
+   "frames": "cap/v1, y3",
+   "verdict": "matched"
+  },
+  {
+   "id": "Elvorseal return lines",
+   "reference": "Dremi: What? If you're not gonna fight go ahead and say so! Here, let me have that back. then The warmth of the elvorseal fades away.",
+   "kuluu": "same two rows",
+   "frames": "cap/r1, r2, z0_kuluu",
+   "verdict": "matched"
+  },
+  {
+   "id": "Teleport accept with staged reply p0 bit31 and p7 1",
+   "reference": "I'm ready then Glad to hear it. Show that lizard...; client sends option 11 (c2s 0x05B), server replied p0 0x80000000 p7 1; no fade, no move, position unchanged",
+   "kuluu": "same line, option 11 logged by the server, no fade, no move",
+   "verdict": "matched as no-move; the reply that makes the client teleport is unidentified, so fade, landing and option 12 position report stay unpaired"
+  }
+ ],
+ "unpaired": [
+  "Teleport fade, landing at the spawn site and option 12 position report (reply layout unidentified)",
+  "Elvorseal status icon 603 on the ribbon (not visible in either frame set)",
+  "Zurim vendor (9512 gate unidentified, see p36)",
+  "Blessings list, DI explanations menu, Affi and Shiftrix id variants",
+  "Battle phases, gauges and awards (no provider)"
+ ],
+ "incidents": [
+  "Reference launch needs --accept-agreement or it stays on the agreement screen",
+  "Enter pressed past the menu selected 'Nothing in particular' once; Kuluu menu opens later than the reference so paired key bursts desync",
+  "Map restart once (docker restart xi-local-map-1) to load the trace overlay; both clients relaunched",
+  "accounts_sessions rows for charids 9 and 10 deleted and char_flags.disconnecting reset after the forced reference stop"
+ ]
+}
