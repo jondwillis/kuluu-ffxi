@@ -795,8 +795,7 @@
     "content: Geas Fete: encounter loss at time up prints time up then monster fades lines, no payout (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "Dragons standing at the ??? fixture kill both characters and !despawn does not clear them, so the loss removal frame and a real kill cannot run.",
-   "needs": "kuluu-next-f6s0.27.84"
+   "blocker_note": "Dragons standing at the ??? fixture kill both characters and !despawn does not clear them, so the loss removal frame and a real kill cannot run."
   },
   {
    "family": "content",
