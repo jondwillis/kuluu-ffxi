@@ -23,7 +23,7 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
-SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws")
+SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -321,9 +321,19 @@ def ref_effect_draws(call):
     raise SceneUnavailable("effect_draws has no reference scene reader; read the reference draw log")
 
 
+def ref_sun_screen(call):
+    """The control port exposes no sun, celestial or camera-matrix state, so the reference has no reader.
+
+    Reading it takes a read-only guest-memory readback behind a code-signature check in
+    reference_readback.py: the sun generator's anchor plus the scene view and projection, or the
+    projected anchor the flare draw computes each frame. The adapter owns the guest addresses.
+    """
+    raise SceneUnavailable("sun_screen has no reference reader; the control port exposes no sun or camera matrices")
+
+
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
                "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
-               "effect_draws": ref_effect_draws}
+               "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen}
 
 
 # --- Kuluu adapter --------------------------------------------------------------------------------
@@ -411,9 +421,22 @@ def kuluu_effect_draws(query):
     return {"screen_copy_draw_seq": reply.get("screen_copy_draw_seq"), "elements": elements}
 
 
+def kuluu_sun_screen(query):
+    """The harness-only key-drive sun_screen reply: direction, altitude and projected pixel position."""
+    reply = query("sun_screen")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu sun_screen query status {reply.get('status')!r}")
+    keys = ("hour", "sun_altitude", "sun_above_horizon", "sun_direction", "target_size_px",
+            "screen_px", "in_front", "on_screen")
+    out = {k: reply.get(k) for k in keys}
+    px = reply.get("screen_px")
+    out["x"], out["y"] = (px[0], px[1]) if px else (None, None)
+    return out
+
+
 KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
                  "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
-                 "effect_draws": kuluu_effect_draws}
+                 "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen}
 
 
 def read_sections(readers, transport, sections):
