@@ -1,0 +1,29 @@
+{
+ "worker": "survey-131d-w74",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local lock-server slot 0 (ports 57431,57430,57001,57002), overlay domain-invasion-sequence-289 from c91d5162, GM perm 4+",
+ "identity": "reference 4cb22de1 baseline, build/reference-november, control port 54374, Surveythrr (xssv3ref1114); Kuluu copy of target/debug/kuluu, baseline menu profile, fps cap 15, Surveythrn (xssv3nat1114); both at zone 289 (0, -43.775, -238), Domain Points 200 staged",
+ "setup_defect": "'!syndomain run' stops after the admit step in the reference: admit calls setPos with zone 289, which reloads the zone and drops the player timer, so steps after admit never run. Only 'unity' and the admit zone reload were seen. Fixture needs a setPos without a zone argument (or a timer re-armed after zone-in). Work-around used: every step sent singly, admit followed by 22 s wait.",
+ "steps": ["unity", "admit", "join", "fence", "phase", "critical", "evaluate", "award", "unityend", "clean"],
+ "reference": {
+  "chat": "142 'The Unity ranking tabulation period has begun.'; 142 \"You feel the warmth of the elvorseal's divine protection.\" then '=== Area: Escha - Ru'Aun ===' (zone reload); 121 'You are now participating in a Domain Invasion.'; 142 critical mass line with 5 minutes; 142 'Domain Invasion evaluation: Successful attacks: 5.'; 142 'Domain Points Acquired: 10.' / 'Domain Points Held: 210.'; 142 'The Unity ranking tabulation period has ended.'",
+  "hud": "after phase: top strip '★Phase 1★ Perform the requisite number of skillchains!' with a 'Phase Gauge' bar row under it; status ribbon shows two HP/MP icons from admit onward. After clean the Phase Gauge row is gone; the strip title and ribbon icons remain, and no wears-off line appeared.",
+  "fence": "no blue pillar visible from the fence centre (camera inside it); not separately observed this run",
+  "frames": "build/survey-131d-w74/cap/ref_*_ref.png (git-ignored)"
+ },
+ "kuluu": {
+  "chat": "join, critical mass, evaluation lines and 'Domain Points Held: 210.' seen; unity, warmth and unity-end lines were not caught because the Kuluu chat window fades before the 14 s capture; the Acquired line was not in view",
+  "hud": "no phase strip title and no Phase Gauge row at any step; same two HP/MP ribbon icons as the reference from admit onward, still present after clean",
+  "frames": "build/survey-131d-w74/cap/kuluu_*_kuluu.png (git-ignored)"
+ },
+ "verdicts": {
+  "text lines (join, critical, evaluation, Held total)": "consistent with existing matched row 'Domain Invasion: participation, elvorseal, evaluation, points, critical mass and Unity notice text lines (synthetic provider)'",
+  "phase strip and Phase Gauge row": "different, existing row 'Objective utility phase help strip and Phase Gauge row from 0x075' (needs-fix kuluu-next-ucg3.20) reconfirmed inside the DI sequence",
+  "fence": "existing row 'Objective area fence' (needs-fix kuluu-next-ucg3.20.1); no new pairing",
+  "strip title kept after clean": "reference keeps the help strip and Kuluu has none; covered by existing row 'Objective utility clear packet closes countdown and rows but keeps help'"
+ },
+ "unreached": "Currencies 2 menu after award (not opened); Kuluu Acquired line and unity/warmth/unity-end lines; reference blue pillar from outside the fence; Elvorseal icon identity (the two icons persisted after clean on both clients, so delStatusEffect 603 did not clear them in either)",
+ "scorecard": "no row added or changed",
+ "restored": "Clients ended by PID 54448 (reference) and 54449 (Kuluu), both confirmed exited; local slot 0 released (database reset); leases and host reservation released."
+}
