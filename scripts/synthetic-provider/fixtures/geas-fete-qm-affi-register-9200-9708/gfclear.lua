@@ -31,7 +31,7 @@ local function clearZone(keep)
             if mob ~= nil and mob:isSpawned() then
                 pcall(function() mob:setRespawnTime(0) end)
                 pcall(function() mob:setStatus(xi.status.DISAPPEAR) end)
-                mob:despawn()
+                DespawnMob(id)
                 cleared = cleared + 1
             end
         end

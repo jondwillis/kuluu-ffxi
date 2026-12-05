@@ -2079,9 +2079,9 @@
    "scenario": "Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.18.4",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json)",
    "identity": "november",
-   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line. Fourth sample (survey-67d9-p51): Kuluu channel say with sender ???, reference mode 142; the speaker prefix now shows in both.",
+   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line. Fourth sample (survey-67d9-p51): Kuluu channel say with sender ???, reference mode 142; the speaker prefix now shows in both. Fifth sample (survey-131d-w83, two players at the ???): reference chat_log mode 142 in order '??? : A monster appears!', tooth line, time limit, '??? : A monster appears!', time up, fade. Kuluu: tooth, time limit, then say-channel '???' 'A monster appears!' twice (0.8 s apart). Channel and the first line's position still differ.",
    "reason_class": "needs-fix"
   },
   {
@@ -2501,9 +2501,9 @@
    "scenario": "Geas Fete: 'A monster appears!' printed once or twice after the time limit line (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.18.4",
-   "evidence": "docs/geas-fete-outcome-survey-131d-w75-20261205.json member Win by timer; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w75/kuluu baseline menu profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w75 2026-12-05",
+   "evidence": "docs/geas-fete-outcome-survey-131d-w75-20261205.json member Win by timer; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w75/kuluu baseline menu profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w75 2026-12-05 ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json)",
    "identity": "november",
-   "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved. Decided 2026-12-05 (survey-131d coordinator): reference runs print it once (w75) or once before the tooth line (w43); Kuluu printed two copies 0.8 s apart in one run, which no reference run shows. Kuluu duplicate print: needs-fix on kuluu-next-f6s0.27.18.4.",
+   "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved. Decided 2026-12-05 (survey-131d coordinator): reference runs print it once (w75) or once before the tooth line (w43); Kuluu printed two copies 0.8 s apart in one run, which no reference run shows. Kuluu duplicate print: needs-fix on kuluu-next-f6s0.27.18.4. survey-131d-w83: with two players on the server both clients print two monster lines (reference one before the tooth line and one after the time limit; Kuluu both after it). A single Kuluu player printed one line (winK). The count follows the number of Talk events; only the first line's position differs.",
    "reason_class": "needs-fix"
   },
   {

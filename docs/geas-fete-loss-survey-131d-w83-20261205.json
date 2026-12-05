@@ -1,0 +1,56 @@
+{
+ "worker": "survey-131d-w83",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "MacBookPro, local lock-server slot 0 (ports 57431,57430,57001,57002), released",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, control 54840, char Surveythrr (charid 13, local account xssv3ref1114)",
+  "kuluu": "build/survey-131d-w83/kuluu (copy of target/debug/kuluu 2026-12-05 10:01), baseline menu profile, fps cap 15, key-drive 54831, char Surveythrn (charid 14, local account xssv3nat1114)"
+ },
+ "setup": "place geas-fete-qm-affi-register-9200-9708 (arrival at Affi, -355 0.11 -170.5); login; !gfclear go; key item 2895, escha_silt 1000, gfOutcome via !exec; Talk to the ??? 17957437 (index 573), Proffer row 2 (tooth), Commence battle Yes (Up then Enter).",
+ "fixture_findings": [
+  "gfclear.lua called mob:despawn(), which is nil on a mob entity in the image: the command errored after clearing nothing and never moved the character. Fixed to DespawnMob(id). A command file change needs a map-server restart to take effect (commands are cached).",
+  "With the fix: both characters alive at the ??? for 150 s with no dragons drawn (HP 1219 on both, 60 s sampled every 15 s, frames build/survey-131d-w83/cap/s60_*): the fixture check passes.",
+  "The zone-in at Affi opens an Affi event on the Kuluu client by itself (Ask about what? list, repeated after Escape). While that event is open a server setPos is not shown by Kuluu. Choose Nothing in particular, or log in at the final DB position. Affi.lua is another session's uncommitted change and was not touched.",
+  "Zi_qm.lua registered the win DEATH listener under one shared name, so with two players only the last Talk was paid on a kill (reference paid, Kuluu 0 beads, in the first two kill runs), and a loss paid a stale win through the lose() setHP(0). Listener names are now per player and lose() removes the listener first (untested after the edit; the runs below used the old file)."
+ ],
+ "members": [
+  {
+   "id": "60 s survival at the ??? after !gfclear go",
+   "reference": "alive, HP 1219, no dragons drawn",
+   "kuluu": "alive, no dragons drawn",
+   "verdict": "fixture works"
+  },
+  {
+   "id": "Loss at time up and monster removal",
+   "reference": "mode 142: tooth, time limit, monster appears; at +10 s Your time for this battle is up... and The monster fades before your eyes...; mode 44 Wepwawet falls to the ground.; mob gone from later frames",
+   "kuluu": "same lines and order, log_mode 142; entity_upserted hp_pct 0 at the fade, battle line The Wepwawet falls to the ground. 1.2 s later, entity_removed 17.9 s after the fade lines (ev-rem.jsonl); mob gone from later frames",
+   "frames": "build/survey-131d-w83/cap/R2_c.png (collapsed mob, both), R3_c.png, R4_c.png (gone, both) (git-ignored); the mob stands 920 yalms from the ???, so both characters were moved next to it with setPos after the start (gfAfter 40)",
+   "verdict": "matched: death pose then removal; the existing p58 row stands. The death line article difference stays on kuluu-next-f6s0.27.18.7",
+   "caveat": "Kuluu also printed the win silt and bead lines after the loss because of the shared stale DEATH listener (harness defect above); the reference showed none."
+  },
+  {
+   "id": "Win after setHP(0) kill, one player at a time",
+   "reference": "mode 142 'You receive 100 pinches of escha silt for a total of 2100.' / 'You receive 5 escha beads for a total of 5.' (and 2200/10 on the repeat)",
+   "kuluu": "same lines, log_mode 142, 0.2 s after the setHP line (winK): totals 1100 and 5",
+   "frames": "build/survey-131d-w83/cap/W1_c.png",
+   "verdict": "matched (confirms the p51 row; amounts are probe values)"
+  },
+  {
+   "id": "A monster appears! line channel and order",
+   "reference": "chat_log mode 142 in order: '??? : A monster appears!', tooth line, time limit, '??? : A monster appears!', time up, fade (two players at the ???)",
+   "kuluu": "tooth, time limit, then say channel sender ??? 'A monster appears!' twice 0.8 s apart; a single player printed it once (winK)",
+   "files": "build/survey-131d-w83/ref_chat_mode.json, ev-mode.jsonl",
+   "verdict": "different: channel (kuluu-next-f6s0.27.18.4) and the first line's position before the tooth line; both existing rows updated"
+  }
+ ],
+ "unpaired": [
+  "A combat kill by a character's own attack (the kill used GetMobByID():setHP(0), the death event the encounter listens to)",
+  "Retail amounts and loss order (probe values)"
+ ],
+ "incidents": [
+  "First reference launch took control port 54830 held by survey-131d-w81 because the lease acquire failed and was not checked; the reference had no control port and was ended by its own PID (22829), then relaunched on 54840 under a lease. w81's reference was not touched.",
+  "The map container was restarted once to load the fixed gfclear.lua; both clients were stopped first by PID."
+ ],
+ "cleanup": "Kuluu ended by PID after the in-game /shutdown line did not close it; reference ended with reference_stop.py (exited); local slot 0 released; pair lease and reference-port leases released"
+}

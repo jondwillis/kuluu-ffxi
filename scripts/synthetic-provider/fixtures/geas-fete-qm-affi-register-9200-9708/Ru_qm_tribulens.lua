@@ -190,12 +190,13 @@ entity.onEventFinish = function(player, csid, option, npc)
             p:messageSpecial(7705 + OFF)
             p:messageSpecial(7706 + OFF)
             if mob ~= nil and mob:isSpawned() then
+                pcall(function() mob:removeListener('GF_OUTCOME_WIN_' .. p:getID()) end)
                 mob:setHP(0)
                 mob:despawn()
             end
         end
         if outcome == 1 and after == 0 and mob ~= nil then
-            mob:addListener('DEATH', 'GF_OUTCOME_WIN', function(mobArg, killer)
+            mob:addListener('DEATH', 'GF_OUTCOME_WIN_' .. player:getID(), function(mobArg, killer)
                 win(player)
             end)
         else
