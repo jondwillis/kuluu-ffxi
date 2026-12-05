@@ -43,9 +43,9 @@
    "scenario": "F opens Log Window mode with title and help line",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Reference F opens Log Window mode with the title 'Log Window' and the help line 'Press the confirm button to display full-screen log window.'; Kuluu grows the log with a yellow outline and shows no title or help line. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu F unchanged: no title or help line (kf1).",
+   "reason": "Paired 2026-12-05 (Kuluu main e7754f23 build, ref 4cb22de, West Ronfaure, 15-30 FPS): title 'Log Window', help line text and log height (about 23 percent of frame height) now match. Remaining differences: Kuluu draws a yellow outline round the log (reference has none), and the Standard (Full) preset binds Select active window to numpad + only, so F does nothing in Kuluu while the reference opens logwindo on both F and numpad +. Kuluu input_mode reads passive_cursor; no menu name is exposed.",
    "identity": "october"
   },
   {
@@ -53,9 +53,9 @@
    "scenario": "Enter in Log Window mode opens the full-screen log with a tab strip",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Reference Enter opens a full-height log with a tab strip (Window 1, Say, Tell, Party, ...); Kuluu grows the log to about 24 rows with no tab strip. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu Enter unchanged: no tab strip or full-height log (kf2).",
+   "reason": "Paired 2026-12-05: Kuluu Enter now opens a full-screen log with the 10-tab strip (Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout), Window 1 highlighted, rows from the same row style. Differences: reference panel top sits at 7 percent of frame height with 40 rows and a small left-aligned tab strip above the panel (labels cut short); Kuluu panel top is at 17 percent with about 35 rows and a full-width strip inside the panel, compass and clock still shown, yellow outline. Escape path matches (fulllog to logwindo to world).",
    "identity": "october"
   },
   {
@@ -170,10 +170,10 @@
    "scenario": "Chat log scroll-back with Page Up/Page Down and return to the newest line",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference PageUp/PageDown do nothing in Log Window mode and the full log (Up scrolls one line, Left/Right jump to oldest/newest); Kuluu PageUp scrolls 8 rows and PageDown returns to newest. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code)."
+   "reason": "Paired 2026-12-05 with 50 echo lines in the full log: reference shows lines 11-50 (40 rows); PageUp and PageDown do nothing; Up moves a line cursor from the bottom row without scrolling the view; Left jumps to the oldest line (area line), Right to the newest. Kuluu shows lines 16-50; Up scrolls the view one row; PageUp scrolls 8 rows; Left and Right change nothing. Reference unchanged from earlier survey; Kuluu still differs."
   },
   {
    "family": "chat",
@@ -224,10 +224,10 @@
    "scenario": "Full-screen log: tab strip switches between channel views",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference full-screen log has a Window 1/Say/Tell/Part/Link/Assist/Unity/Shout tab strip (Left/Right/Tab did not change it, Left/Right jump to oldest/newest); Kuluu expanded log is a tall panel with no tab strip. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code)."
+   "reason": "Paired 2026-12-05: the strip exists in both and numpad + moves the highlight identically (see the numpad + row); Left and Right jump to oldest and newest in the reference but do nothing in Kuluu; the strip is drawn differently (reference compact left-aligned tabs above the panel, Kuluu full-width inside). Tab filtering is the separate row and child kuluu-next-0v2r.1."
   },
   {
    "family": "chat",
@@ -261,12 +261,12 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: numpad + advances the channel tab",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/trial-goldens/log-window-mode-menu.json",
    "identity": "november",
-   "reason": "Reference numpad + steps to the next channel tab; numpad -, PageUp/PageDown, Home/End and Ctrl/Shift+Right do nothing. Kuluu has no tab strip and numpad + does nothing. Re-trial 2026-12-01 (survey-e1c4-xr): reference numpad + also resets the Up line cursor to the newest line; Kuluu numpad + x10 changes nothing and keeps the scroll after Up x3. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code).",
-   "reason_class": "needs-fix"
+   "reason": "Paired 2026-12-05 (Kuluu main e7754f23 build, ref 4cb22de baseline, game 30261102_0): in the full log, numpad + steps Window 1 to Say to Tell to Party on both clients; numpad - does nothing on both (highlight stays on Party). Tab order, Assist E before Assist J, matches. Wrap after ten presses and the line-cursor reset were not re-checked in this pass.",
+   "reason_class": "None"
   },
   {
    "family": "chat",

@@ -1,0 +1,22 @@
+{
+ "session": "implement-ec11-w11",
+ "bead": "kuluu-next-0v2r",
+ "date": "2026-12-05",
+ "reference": {"pin": "4cb22de", "profile": "baseline", "window": "1280x720", "character": "Surveysixr", "zone": "West Ronfaure"},
+ "kuluu": {"binary": "target/debug/kuluu sha256 e76d4a6ff99b... (built 2026-12-04 23:45, includes bf1c4286)", "preset": "Standard (Full)", "window": "2560x1440", "character": "Surveysixn"},
+ "fixture": "55 lines in the log: area/welcome lines, test 1, echo lines 2-50 via /echo",
+ "cases": {
+  "F": {"reference": "menu logwindo, title Log Window, help 'Press the confirm button to display full-screen log window.', log about 10 rows", "kuluu": "F does nothing under Standard (Select active window is numpad +); numpad + gives the same title, help and log height, with a yellow outline", "result": "different"},
+  "Enter": {"reference": "menu fulllog, panel top 7% of frame, 40 rows, compact tab strip above panel", "kuluu": "10-tab strip inside panel, panel top 17%, about 35 rows", "result": "different"},
+  "tab_order": {"reference": "Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J (labels cut), Unity, Shout", "kuluu": "same order", "result": "matched"},
+  "numpad_plus_minus": {"reference": "+ x3 reaches Party; - no change", "kuluu": "same", "result": "matched"},
+  "pageup_pagedown": {"reference": "no effect", "kuluu": "scrolls 8 rows", "result": "different"},
+  "up": {"reference": "moves a line cursor, view fixed at 11-50", "kuluu": "scrolls view one row", "result": "different"},
+  "left_right": {"reference": "Left jumps to oldest (area line), Right to newest", "kuluu": "no effect", "result": "different"},
+  "escape": {"reference": "fulllog -> logwindo -> world", "kuluu": "passive_cursor -> passive_cursor -> world (full log, log window, world)", "result": "matched"}
+ },
+ "not_run": ["tab filtering (kuluu-next-0v2r.1)", "numpad + wrap after ten", "line-cursor reset on tab change"],
+ "frames": "artifacts/implement-ec11-w11/ (f1_ref, n1_kuluu, e1_ref, e1_kuluu, t_sheet, b_sheet, c_sheet)",
+ "goldens": ["docs/trial-goldens/log-window-mode-menu.json", "docs/trial-goldens/log-window-fullscreen-menu.json"],
+ "golden_note": "Reference-only: Kuluu pair_state exposes input_mode (passive_cursor for both states), no menu name, so Kuluu cannot be checked against them yet."
+}
