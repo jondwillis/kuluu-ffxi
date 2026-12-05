@@ -420,6 +420,35 @@ class CaptureTest(Base):
         self.assertFalse(report["ok"])
         self.assertTrue(any("apart" in p for p in report["problems"]))
 
+    def slow_side(self, side, secs):
+        target = self.pair.ref if side == "ref" else self.pair.kuluu
+        orig = target.screenshot
+
+        def slow(path, **kw):
+            self.clock.sleep(secs)
+            return orig(path, **kw)
+
+        target.screenshot = slow
+
+    def test_slow_reference_frame_alone_is_not_skew(self):
+        self.slow_side("ref", 0.4)
+        report = self.capture(retries=0)
+        self.assertTrue(report["ok"], report)
+        self.assertAlmostEqual(report["sides"]["ref"]["latency"], 0.4, places=1)
+        self.assertGreater(report["skew"], 0.0)
+        self.assertGreaterEqual(report["max_skew"], 0.5 - 1e-9)
+
+    def test_explicit_max_skew_overrides_the_derived_limit(self):
+        self.slow_side("ref", 0.4)
+        report = self.capture(retries=0, max_skew=0.05)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["max_skew"], 0.05)
+
+    def test_midpoint_skew_is_recorded(self):
+        report = self.capture()
+        s = report["sides"]
+        self.assertAlmostEqual(report["skew"], abs(s["ref"]["t_mid"] - s["kuluu"]["t_mid"]))
+
 
 class ScriptTest(Base):
     def run_lines(self, lines):

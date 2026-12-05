@@ -56,7 +56,7 @@ optional "side". Fields by verb:
   {"do":"chat","line":"!pos 0 0 0 230","ref_line":"...","kuluu_line":"...","route":"auto"}
   {"do":"text","text":"abc"}   {"do":"reset"}   {"do":"sleep","s":1.5}
   {"do":"state","path":"menu"}   {"do":"wait","expr":"menu==handover","timeout":20}
-  {"do":"capture","name":"a1","out":"DIR","expect_change":true}
+  {"do":"capture","name":"a1","out":"DIR","expect_change":true,"max_skew":0.5}
   {"do":"compare","paths":["menu","cursor=ui.cursor"],"loose":true,"require_match":false}
   {"do":"golden","name":"equip-menu-open","paths":["menu"]}   (records with the reference attached, checks without)
   {"do":"note","text":"free text for the log"}
@@ -102,6 +102,8 @@ MAX_SOCKET_PATH = 103
 # A capture after a send can show the previous state for about 0.3 s, so wait longer than that.
 SETTLE_AFTER_SEND = 0.6
 MAX_PAIR_SKEW = 0.3
+# The default skew limit is raised to the measured reference capture latency plus this margin.
+SKEW_MARGIN = 0.1
 # Mean luma under this value (0 to 255) is a dark frame, not a scene.
 DARK_LUMA = 6.0
 # Reference commands the control chat action ignores; they work as typed key events.
@@ -988,12 +990,16 @@ class Pair:
                 raise StateMismatch(json.dumps(result))
         return result
 
-    def capture(self, out_dir, name, settle=None, expect_change=False, min_luma=DARK_LUMA, max_skew=MAX_PAIR_SKEW, retries=2):
+    def capture(self, out_dir, name, settle=None, expect_change=False, min_luma=DARK_LUMA, max_skew=None, retries=2):
         """Capture one frame from each attached side, then check both are usable.
 
         It waits until `settle` seconds (default 0.6) after the last send. It retries when a frame is
         dark, flat, identical to the previous one (with expect_change), or the two frames are more than
-        `max_skew` seconds apart. Kuluu comes from key-drive screenshots, the reference from its control capture.
+        the skew limit apart, measured between per-side capture midpoints. An explicit `max_skew` is the limit.
+        Otherwise it is max(MAX_PAIR_SKEW, reference capture latency + SKEW_MARGIN), because the sides are
+        captured one after the other and a slow reference frame alone moves the midpoints apart.
+        The report records each side's latency, midpoint and the measured skew.
+        Kuluu comes from key-drive screenshots, the reference from its control capture.
         """
         Path(out_dir).mkdir(parents=True, exist_ok=True)
         delay = self.last_send + (SETTLE_AFTER_SEND if settle is None else settle) - self.clock()
@@ -1010,7 +1016,7 @@ class Pair:
                 t1 = self.clock()
                 info = inspect_frame(png)
                 times[side] = (t0 + t1) / 2
-                info.update(path=png, t_start=t0, t_done=t1)
+                info.update(path=png, t_start=t0, t_done=t1, latency=t1 - t0, t_mid=times[side])
                 if info["mean_luma"] < min_luma:
                     problems.append(f"{side} frame is dark (mean luma {info['mean_luma']:.1f})")
                 elif info["spread"] == 0:
@@ -1019,8 +1025,14 @@ class Pair:
                     problems.append(f"{side} frame is identical to the previous capture (stale)")
                 self.last_hash[side] = info["sha1"]
                 report["sides"][side] = info
-            if len(times) == 2 and abs(times["ref"] - times["kuluu"]) > max_skew:
-                problems.append(f"frames are {abs(times['ref'] - times['kuluu']):.2f}s apart (limit {max_skew})")
+            if len(times) == 2:
+                skew = abs(times["ref"] - times["kuluu"])
+                limit = max_skew
+                if limit is None:
+                    limit = max(MAX_PAIR_SKEW, report["sides"]["ref"]["latency"] + SKEW_MARGIN)
+                report.update(skew=skew, max_skew=limit)
+                if skew > limit:
+                    problems.append(f"frames are {skew:.2f}s apart (limit {limit:.2f})")
             report["problems"] = problems
             report["ok"] = not problems
             if not problems:
@@ -1097,7 +1109,8 @@ def run_step(pair, step):
     elif verb == "wait":
         return {"met": pair.wait(step["expr"], side, float(step.get("timeout", 30)), float(step.get("interval", 0.5)))}
     elif verb == "capture":
-        report = pair.capture(step.get("out", "."), step["name"], step.get("settle"), step.get("expect_change", False))
+        report = pair.capture(step.get("out", "."), step["name"], step.get("settle"), step.get("expect_change", False),
+                              max_skew=step.get("max_skew"))
         if not report["ok"]:
             raise CaptureNotFresh("; ".join(report["problems"]))
         return {"capture": report}
@@ -1203,6 +1216,7 @@ def build_parser():
     cp.add_argument("--name", default="pair")
     cp.add_argument("--settle", type=float)
     cp.add_argument("--expect-change", action="store_true")
+    cp.add_argument("--max-skew", type=float, help="seconds between side midpoints; default max(0.3, ref latency + 0.1)")
     cm = sub.add_parser("compare", parents=[common], help="diff state paths across both sides")
     cm.add_argument("--path", action="append", required=True, help="P, or REF_PATH=KULUU_PATH; repeatable")
     cm.add_argument("--loose", action="store_true", help="fold case and whitespace in strings")
@@ -1263,7 +1277,7 @@ def main(argv=None):
         elif args.verb == "wait":
             print(json.dumps(pair.wait(args.expr, args.side, args.timeout, args.interval, args.pid)))
         elif args.verb == "capture":
-            report = pair.capture(args.out, args.name, args.settle, args.expect_change)
+            report = pair.capture(args.out, args.name, args.settle, args.expect_change, max_skew=args.max_skew)
             print(json.dumps(report))
             if not report["ok"]:
                 print("pair_drive: " + "; ".join(report["problems"]), file=sys.stderr)
