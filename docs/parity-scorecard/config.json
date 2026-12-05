@@ -1568,9 +1568,9 @@
    "scenario": "Config > Font Colors > Chat: Assist J and Assist E rows with the reference default blue",
    "status": "different",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.E_colour; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235); docs/chat-batch-retrial-20261205.json",
+   "evidence": "docs/landed-check-survey-131d-w64-20261205.json; docs/two-client-social-assist-cde-20261202.json#cases.E_colour; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235); docs/chat-batch-retrial-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "Reference default Assist J is blue (about 19,171,255 by pixel sample) and colours received Assist lines. Kuluu draws them dim grey and ignores the row; its stored default [140,170,255] differs in R. The Kuluu Font Colors page was not opened in this trial, and Assist E default is unobserved. Re-trial 2026-12-05: reference sender echo line about (64..76,255,255) in the Assist tabs; Kuluu (127,166,255).",
+   "reason": "Reference default Assist J is blue (about 19,171,255 by pixel sample) and colours received Assist lines. Kuluu draws them dim grey and ignores the row; its stored default [140,170,255] differs in R. The Kuluu Font Colors page was not opened in this trial, and Assist E default is unobserved. Re-trial 2026-12-05: reference sender echo line about (64..76,255,255) in the Assist tabs; Kuluu (127,166,255). Re-trial 2026-12-05 (survey-131d-w64): Kuluu now draws received Assist J and E lines in the assist blue, within the same tolerance as the sender echo. The Font Colors page rows and their default values were not opened, so this row stays different. Evidence docs/landed-check-survey-131d-w64-20261205.json",
    "identity": "november"
   },
   {
