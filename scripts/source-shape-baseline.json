@@ -207,9 +207,9 @@
     "kuluu-render/src/hud/help_desk.rs": 22,
     "kuluu-render/src/hud/item_grid.rs": 5,
     "kuluu-render/src/hud/item_grid/count_art.rs": 10,
-    "kuluu-render/src/hud/item_screen.rs": 33,
+    "kuluu-render/src/hud/item_screen.rs": 29,
     "kuluu-render/src/hud/layout.rs": 2,
-    "kuluu-render/src/hud/list_view.rs": 19,
+    "kuluu-render/src/hud/list_view.rs": 23,
     "kuluu-render/src/hud/list_view/plates.rs": 19,
     "kuluu-render/src/hud/logout_countdown.rs": 4,
     "kuluu-render/src/hud/macro_editor.rs": 19,
@@ -273,7 +273,7 @@
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
     "kuluu": 109,
-    "kuluu-render": 230
+    "kuluu-render": 228
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,
@@ -283,7 +283,7 @@
     "kuluu-render/src/graphics/settings.rs": 1,
     "kuluu-render/src/hud/auction.rs": 1,
     "kuluu-render/src/hud/casting_time/tests.rs": 1,
-    "kuluu-render/src/hud/chat_panel.rs": 12,
+    "kuluu-render/src/hud/chat_panel.rs": 10,
     "kuluu-render/src/hud/chrome.rs": 12,
     "kuluu-render/src/hud/compass.rs": 7,
     "kuluu-render/src/hud/delivery.rs": 3,

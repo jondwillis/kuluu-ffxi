@@ -1390,8 +1390,10 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
     scene_state.push_local_toast(ChatLine {
         spans: Vec::new(),
         channel: ChatChannel::Tell,
-        sender: to,
-        text,
+        // The reference prints a sent tell as ">>Recipient : text". A blank
+        // sender draws the text bare, so the whole line goes in `text`.
+        sender: String::new(),
+        text: format!(">>{to} : {text}"),
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
