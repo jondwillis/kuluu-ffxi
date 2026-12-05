@@ -2596,6 +2596,114 @@
    "evidence": "survey-0a90-w9 2026-12-04 (local slot 1, reference 4cb22de baseline, game 30261102_0; kuluu-next-3dac burst 30.0 fps vs reference 34.7 fps; build/survey-0a90-w9/shell_*_sheet2.png, not committed)",
    "identity": "november",
    "reason": "Reference hexagram splits into 3-4 spreading copies; Kuluu draws one. Orange phase similar (~1.3-1.4 s). Diameter curve not fitted (race/heading differ)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Bird (La Theine Plateau Nihniknoovi 17195475, model 444): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same pink bird flaps in from the held spot, glides to the player and spreads its wings to attack in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Bomb (La Theine Plateau Grenade 17195387, model 280): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same red bobbing bomb floats to the player and hits (purple hit burst) in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Pixie (La Theine Plateau Pixie 17195476, model 2030): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same winged pixie flies in and strikes; hit numbers appear in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Wivre (La Theine Plateau Stachysaurus 17195494, model 1788): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same large spined wivre strides in, rears over the player and bites in both clients; the model fills the frame in both. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Evil Weapon (Batallia Downs 17207635, model 451): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same hunched red-black body runs in with arms trailing, arrives and swings in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Sapling (Batallia Downs Sobbing Sapling 17207303, model 392): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same small hopping sapling runs in with a swaying sprout and attacks in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Tiger (Batallia Downs Sturmtiger 17207696, model 308): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same black big cat bounds in, crouches beside the player and mauls in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Gagana/roc (Batallia Downs Suparna 17207697, model 336): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same large black-and-gold bird strides in with wings half open and strikes; a Kuluu frame also shows a song-ring effect from the mob. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Antlion (Attohwa Chasm Hunter Antlion 16805992, model 1347): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same brown antlion scuttles in, rises over the player with open pincers and attacks in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Bat Eye (Beaucedine Glacier 17231898, model 264): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same one-eyed winged ahriman floats in and attacks in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Ooze (Castle Oztroja 17396050, model 292): held idle, chase-run locomotion and arrival melee",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "same black blob crawls in with a bubbling top and hits in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family evil weapon (Batallia Downs 17207635): non-engaged roam movement leaving view",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "identity": "november",
+   "reason": "With NO_MOVE released and no enmity the mob leaves the held spot and moves out of view to the right in the same hunched gait in both clients, at a similar pace. Walk-versus-run clip selection by speed was not isolated: setSpeed(20) did not slow the chase (server recomputed speed), so no slow-walk sample exists."
   }
  ]
 }

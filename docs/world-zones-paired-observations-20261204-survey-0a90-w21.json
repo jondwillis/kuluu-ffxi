@@ -1,0 +1,41 @@
+{
+ "beads": [
+  "kuluu-next-w7r7"
+ ],
+ "actor": "survey-0a90-w21",
+ "recorded": "2026-12-04",
+ "label": "synthetic provider (local slot 2, seeded from trial; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline (--reference-root build/reference-november), game 30261102_0, control port 54480, window 1280x720",
+  "kuluu": "target/debug/kuluu sha256 cecfb080f0684aec..., repo HEAD c2f862c0 (dirty tree), --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, key-drive 55480, window 2560x1600",
+  "accounts": "xsjwref1102 (Shadecheck) / xsjwnat1102 (Shadenative) from synthetic_provider.py local 2 creds"
+ },
+ "method": "Both characters stood side by side (!pos with zone id for both: a !pos without a zone only moved the Kuluu character inside its login zone Bastok Mines). Mob: !spawnmob, NO_MOVE and NO_DESPAWN, setUnkillable, setPos 10-14 yalms ahead of the Kuluu character with utils.getNearPosition, idle screenshots, then capture start, NO_MOVE 0 and updateEnmity(player) sent from the Kuluu agent only. Every mob was drawn by Kuluu (natural spawns and !spawnmob).",
+ "time_note": "Server clock: SetTimeOffset(N) sets an absolute offset; clients only read the time at zone-in, so re-zone after changing it. Batallia Downs and Beaucedine render near black at night.",
+ "families_matched": [
+  "Bird (La Theine Plateau Nihniknoovi 17195475, model 444)",
+  "Bomb (La Theine Plateau Grenade 17195387, model 280)",
+  "Pixie (La Theine Plateau Pixie 17195476, model 2030)",
+  "Wivre (La Theine Plateau Stachysaurus 17195494, model 1788)",
+  "Evil Weapon (Batallia Downs 17207635, model 451)",
+  "Sapling (Batallia Downs Sobbing Sapling 17207303, model 392)",
+  "Tiger (Batallia Downs Sturmtiger 17207696, model 308)",
+  "Gagana/roc (Batallia Downs Suparna 17207697, model 336)",
+  "Antlion (Attohwa Chasm Hunter Antlion 16805992, model 1347)",
+  "Bat Eye (Beaucedine Glacier 17231898, model 264)",
+  "Ooze (Castle Oztroja 17396050, model 292)"
+ ],
+ "not_scored": {
+  "ram Tammuz 17195484, tiger Dawon 17195483, zilant Yilbegan 17195482, coeurl Chesma 17195485 (La Theine)": "spawnmob reports Spawned but the mob has status 3 (hidden placeholder at 1,1,1); neither client draws it. Not a client difference; these NM placeholders are not reachable.",
+  "walk (slow) locomotion": "setSpeed(20) did not slow the engaged chase; only the roam departure was captured (row added). No walk-speed sample.",
+  "signature actions (mobskills)": "not run in this pass; w74 covered ready lines for yagudo, antlion, evil weapon, ahriman and slime.",
+  "unattributed": "Bat Eye run: the reference shows a multicolour ring burst on the player and Kuluu a set of blue diagonal streaks in the sampled frames; the Tundra Tiger also acted in that scene, so the source action is not attributed. Re-capture with the tiger held before scoring."
+ },
+ "observations": [
+  "Kuluu nameplate for the Evil Weapon is absent in the mid-chase sampled frames where the reference shows 'Evil Weapon' (single sample, not scored).",
+  "A second 'Shadecheck' nameplate overlaps 'Shadenative' in Kuluu frames because the reference character stands at the same spot."
+ ],
+ "artifacts": "build/survey-0a90-w21/<family>/{idle_*.png,cw/ref,kd,sheet2.jpg} (git-ignored)",
+ "cleanup": "Both clients ended with /shutdown; local slot 2 lock released (DB discarded); leases and host reservation released."
+}
