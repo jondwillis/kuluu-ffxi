@@ -418,7 +418,7 @@ class CaptureTest(Base):
         self.pair.kuluu.screenshot = slow
         report = self.capture(retries=0)
         self.assertFalse(report["ok"])
-        self.assertTrue(any("apart" in p for p in report["problems"]))
+        self.assertTrue(any("stall" in p for p in report["problems"]))
 
     def slow_side(self, side, secs):
         target = self.pair.ref if side == "ref" else self.pair.kuluu
@@ -437,6 +437,12 @@ class CaptureTest(Base):
         self.assertAlmostEqual(report["sides"]["ref"]["latency"], 0.4, places=1)
         self.assertGreater(report["skew"], 0.0)
         self.assertGreaterEqual(report["max_skew"], 0.5 - 1e-9)
+
+    def test_slow_kuluu_frame_alone_is_not_skew(self):
+        self.slow_side("kuluu", 0.55)
+        report = self.capture(retries=0)
+        self.assertTrue(report["ok"], report)
+        self.assertGreaterEqual(report["max_skew"], 0.65 - 1e-9)
 
     def test_explicit_max_skew_overrides_the_derived_limit(self):
         self.slow_side("ref", 0.4)
