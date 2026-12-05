@@ -1,0 +1,4406 @@
+{
+ "bead": "kuluu-next-f6s0.66",
+ "s2c": [
+  {
+   "id": "0x005",
+   "lsb_name": "PACKETCONTROL",
+   "ref_stage1": [
+    "0x100faca0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x006",
+   "lsb_name": "NARAKU",
+   "ref_stage1": [
+    "0x100e8900"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x008",
+   "lsb_name": "ENTERZONE",
+   "ref_stage1": [
+    "0x100facd0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "status: Objective utility clear packet closes countdown and rows but keeps help"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x009",
+   "lsb_name": "MESSAGE",
+   "ref_stage1": [
+    "0x100fbd40"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "chat: Assist Mute notices 311 and 313 via s2c 0x009 with string2 and string3 name slots: 'X has added Y to the Mute list.' and 'X has removed Y from the Mute list.' (mode 121)",
+    "chat: Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)",
+    "chat: Assist reply 316 'Only mentors may chat in this channel'",
+    "chat: Assist reply 316 via s2c 0x009: 'Only mentors may chat in this channel.' (mode 123)",
+    "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+    "party: Level Sync system messages 235-238 (synthetic 0x009)"
+   ],
+   "census_link_count": 9
+  },
+  {
+   "id": "0x00A",
+   "lsb_name": "LOGIN",
+   "ref_stage1": [
+    "0x100facf0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x00B",
+   "lsb_name": "LOGOUT",
+   "ref_stage1": [
+    "0x100fb730"
+   ],
+   "ref_stage2": [
+    "0x1015d880"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x00D",
+   "lsb_name": "CHAR_PC",
+   "ref_stage1": [
+    "0x100fbb80"
+   ],
+   "ref_stage2": [
+    "0x10099ae0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "nameplate: 0x00D flag bytes: visible GM level and team value on a remote PC (allegiance 1, 4, 5 and 6 with GM level 0, 4, 5 and 6)",
+    "nameplate: Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6",
+    "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x00E",
+   "lsb_name": "CHAR_NPC",
+   "ref_stage1": [
+    "0x100fbc30"
+   ],
+   "ref_stage2": [
+    "0x1009b550"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
+    "nameplate: Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E dynamic ActIndex 2032 with a plain name at 0x34 and SendFlg 0x1F (variant V3, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E long name at 0x44 without the 0x18 marker, look kind 1, SendFlg 0x57 (rules B and C, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E long-name rules B and C: look kind 1, SendFlg 0x57, 0x18 marker, name at 0x44, ActIndex 2032 and 1000 (variants B and C, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: Injected s2c 0x00E rename by 0x01 marker, then a position-only update of the same actor (variant V5, synthetic provider, not LSB-produced behaviour)"
+   ],
+   "census_link_count": 22
+  },
+  {
+   "id": "0x011",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009d9c0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x012",
+   "lsb_name": "GM",
+   "ref_stage1": [
+    "0x100e8760"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x013",
+   "lsb_name": "GMCOMMAND",
+   "ref_stage1": [
+    "0x100e87c0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x014",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a1580"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x016",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2580"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x017",
+   "lsb_name": "CHAT_STD",
+   "ref_stage1": [
+    "0x100e37a0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "help-desk: GM tell: incoming GM message window",
+    "session: Server maintenance or shutdown warning messages"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x01B",
+   "lsb_name": "JOB_INFO",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0940"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x01C",
+   "lsb_name": "ITEM_MAX",
+   "ref_stage1": [
+    "0x100ec4a0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x01D",
+   "lsb_name": "ITEM_SAME",
+   "ref_stage1": [
+    "0x100ec6c0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x01E",
+   "lsb_name": "ITEM_NUM",
+   "ref_stage1": [
+    "0x100ec4f0"
+   ],
+   "ref_stage2": [
+    "0x101e3460"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x01F",
+   "lsb_name": "ITEM_LIST",
+   "ref_stage1": [
+    "0x100ec550"
+   ],
+   "ref_stage2": [
+    "0x101e3460"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x020",
+   "lsb_name": "ITEM_ATTR",
+   "ref_stage1": [
+    "0x100ec630"
+   ],
+   "ref_stage2": [
+    "0x101e3490"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x021",
+   "lsb_name": "ITEM_TRADE_REQ",
+   "ref_stage1": [
+    "0x100ec830"
+   ],
+   "ref_stage2": [
+    "0x10152580"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x022",
+   "lsb_name": "ITEM_TRADE_RES",
+   "ref_stage1": [
+    "0x100ec860"
+   ],
+   "ref_stage2": [
+    "0x101525f0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x023",
+   "lsb_name": "ITEM_TRADE_LIST",
+   "ref_stage1": [
+    "0x100ec9f0"
+   ],
+   "ref_stage2": [
+    "0x10152630"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "nameplate: Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x024",
+   "lsb_name": null,
+   "ref_stage1": [
+    "0x100ecad0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "npc: Repeat greeting and disabled answer rows in NPC dialogue"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x025",
+   "lsb_name": "ITEM_TRADE_MYLIST",
+   "ref_stage1": [
+    "0x100ec9a0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x026",
+   "lsb_name": "ITEM_SUBCONTAINER",
+   "ref_stage1": [
+    "0x100ec730"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x027",
+   "lsb_name": "TALKNUMWORK2",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a1dc0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "chat: Adventuring Fellow: fellow speech lines from zone dialog personality groups",
+    "chat: Fellow speech 0x027 TALKNUMWORK2 template 6573 with flags bit 0: speaker name from UniqueNo (synthetic provider, not LSB-produced behaviour)",
+    "content: Nyzul Isle: Rune of Transfer floor 1 transfer lines"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x028",
+   "lsb_name": "BATTLE2",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009e400"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "combat: Area-of-effect spells and abilities: one line per target",
+    "combat: Self knockback: movement lock and displacement on the knocked-back player",
+    "lobby: Forced character rename at login (You need to change this character's name.)",
+    "world-render: Breakga (spell 365) effect, cast by a monster"
+   ],
+   "census_link_count": 4
+  },
+  {
+   "id": "0x029",
+   "lsb_name": "BATTLE_MESSAGE",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009e8d0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x02A",
+   "lsb_name": "TALKNUMWORK",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a12a0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "chat: Zone dialog 7F 93 with a string argument (0x02A) and name-bearing zone lines (Mog Tablet 22/23, Brenner 7472)",
+    "quests-roe: Vana'Bout zone notice 6496 in Mhaura via s2c 0x02A prints 'Vana'Bout No. 7 has commenced!' (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x02B",
+   "lsb_name": null,
+   "ref_stage1": [
+    "0x100ecab0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x02C",
+   "lsb_name": null,
+   "ref_stage1": [
+    "0x100ecac0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x02D",
+   "lsb_name": "BATTLE_MESSAGE2",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009eb10"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x02E",
+   "lsb_name": "OPENMOGMENU",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a15f0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "mog-house: Nomad Moogle: storage and merit access outside the Mog House"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x02F",
+   "lsb_name": "DIG",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009fac0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x030",
+   "lsb_name": "EFFECT",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009f990"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "npc: Archanne memory recall row choice with a nonzero update reply: screen fades to black, the event ends with no text and the screen stays black (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x031",
+   "lsb_name": "RECIPE",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009f7c0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x032",
+   "lsb_name": "EVENT",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a0200"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "transport: Port Jeuno berth 474: missed boarding and ashore event 10014"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x033",
+   "lsb_name": "EVENTSTR",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a03c0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x034",
+   "lsb_name": "EVENTNUM",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a02d0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "nameplate: Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x036",
+   "lsb_name": "TALKNUM",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a0ef0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x037",
+   "lsb_name": "SERVERSTATUS",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009d0f0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Fishing: bite wait timer from the s2c 0x037 status-56 timer (9 s on xi-trial) to the fight response",
+    "craft: Fishing: injected s2c 0x037 status 56 with timer 300 rearms the hook wait to about 300 s (u16 read)",
+    "craft: Hook delay timing from s2c 0x037 (u16 timer at +0x4A on entry to status 0x32 or 0x38)",
+    "craft: Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set",
+    "world-render: Target window header: own name colour on a self target (T7 self follow-up)"
+   ],
+   "census_link_count": 5
+  },
+  {
+   "id": "0x038",
+   "lsb_name": "SCHEDULOR",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009dee0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x039",
+   "lsb_name": "MAPSCHEDULOR",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009dd20"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Effect stop (0x2D) on a live generator or haze field",
+    "world-render: Negative-life generator b164 (scheduler brmn, zone 9) ends on its first update",
+    "world-render: Position-track offset: Hennetiel nam3/nam4 MAPSCHEDULOR route (s2c 0x039)"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x03A",
+   "lsb_name": "MAGICSCHEDULOR",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009d9d0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x03B",
+   "lsb_name": "EVENTMES",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a1600"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x03C",
+   "lsb_name": "SHOP_LIST",
+   "ref_stage1": [
+    "0x100f8b00"
+   ],
+   "ref_stage2": [
+    "0x10210c70"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x03D",
+   "lsb_name": "SHOP_SELL",
+   "ref_stage1": [
+    "0x100f8be0"
+   ],
+   "ref_stage2": [
+    "0x10210aa0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x03E",
+   "lsb_name": "SHOP_OPEN",
+   "ref_stage1": [
+    "0x100f8c20"
+   ],
+   "ref_stage2": [
+    "0x10210ca0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x03F",
+   "lsb_name": "SHOP_BUY",
+   "ref_stage1": [
+    "0x100f8c50"
+   ],
+   "ref_stage2": [
+    "0x10210a30"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x040",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10210b30"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x041",
+   "lsb_name": "BLACK_LIST",
+   "ref_stage1": [
+    "0x100e0620"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x042",
+   "lsb_name": "BLACK_EDIT",
+   "ref_stage1": [
+    "0x100e0770"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x043",
+   "lsb_name": "TALKNUMNAME",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a1070"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x044",
+   "lsb_name": "EXTENDED_JOB",
+   "ref_stage1": [
+    "0x100fcb70"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Monstrosity: instinct equip paired in the Customization window (Faculties)",
+    "content: Monstrosity: species change and instinct equip in the Customization menu",
+    "content: Monstrosity: species change paired in the Customization window",
+    "content: Monstrosity: species change, instincts and Pankration participation",
+    "nameplate: Injected s2c 0x00E long name at 0x44 without the 0x18 marker, look kind 1, SendFlg 0x57 (rules B and C, synthetic provider, not LSB-produced behaviour)",
+    "nameplate: s2c 0x00E name variants residual: rule C and B long-name field at 0x44, a DAT record with an empty name, rule D names of 17 to 24 bytes, and the door-kind name"
+   ],
+   "census_link_count": 6
+  },
+  {
+   "id": "0x047",
+   "lsb_name": "TRANSLATE",
+   "ref_stage1": [
+    "0x100ec320"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x048",
+   "lsb_name": "LINK_CONCIERGE",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a0180"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x049",
+   "lsb_name": "ITEMSEARCH",
+   "ref_stage1": [
+    "0x100ec3c0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x04B",
+   "lsb_name": "PBX_RESULT",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a38b0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x04C",
+   "lsb_name": "AUC",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a3ac0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Event door: entity +0x120 bit 0x4 render gate (opcode 0xAB sub 3) on status writes 0x4C, 0x4D and 0x4F"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x04D",
+   "lsb_name": "FRAGMENTS",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2f70"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Fish Ranking contest: Chenon introduction and current rules",
+    "craft: Fish Ranking contest: award history",
+    "craft: Fish Ranking contest: entry of a catch",
+    "craft: Fish Ranking contest: ranking list",
+    "craft: Fishing: bait consumption, lure retained and incompatible bait refusal",
+    "npc: Chenon Fish Ranking: ranking board list in the PRESENTING stage (synthetic provider)"
+   ],
+   "census_link_count": 6
+  },
+  {
+   "id": "0x04F",
+   "lsb_name": "EQUIP_CLEAR",
+   "ref_stage1": [
+    "0x100e5ac0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Event door: values other than status 8 and 9 (opcode 0x4F transport status in airship and ship board events)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x050",
+   "lsb_name": "EQUIP_LIST",
+   "ref_stage1": [
+    "0x100e5a80"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x051",
+   "lsb_name": "GRAP_LIST",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009d0d0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x052",
+   "lsb_name": "EVENTUCOFF",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2050"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Fishing: bait consumption, lure retained and incompatible bait refusal",
+    "npc: Server release() mid-event: message 117 prints and the event is cancelled",
+    "transport: Port Jeuno berth 474: missed boarding and ashore event 10014"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x053",
+   "lsb_name": "SYSTEMMES",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2000"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "npc: Server release() mid-event: message 117 prints and the event is cancelled"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x054",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a00c0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x055",
+   "lsb_name": "SCENARIOITEM",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10098710"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x056",
+   "lsb_name": "MISSION",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10098ad0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x057",
+   "lsb_name": "WEATHER",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009f3c0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x058",
+   "lsb_name": "ASSIST",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009fed0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "chat: Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line",
+    "chat: Assist reply 316 'Only mentors may chat in this channel'",
+    "chat: Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x059",
+   "lsb_name": "FRIENDPASS",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009fa00"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x05A",
+   "lsb_name": "MOTIONMES",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a06e0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "communication: Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
+    "communication: Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
+    "communication: Own-view motions for the remaining 42 emotes, including a frontal /slap replay"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x05B",
+   "lsb_name": "WPOS",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009ee40"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Vana\u2019Bout: Limit-available job point and Old case +1 Yes claim finish c2s 0x5B in Kuluu",
+    "quests-roe: Vana\u2019Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x05C",
+   "lsb_name": "PENDINGNUM",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a00f0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection",
+    "activities: Monster rearing: select, replace and stop Chacharoon\u2019s cheer using shining stars"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x05D",
+   "lsb_name": "PENDINGSTR",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a0110"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x05E",
+   "lsb_name": "CONQUEST",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100998a0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Besieged: Level 12 Region Info level field and Besieged-specific battle behaviour",
+    "content: Besieged: encounter Level 12 beastmen and their visible battle feedback"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x05F",
+   "lsb_name": "MUSIC",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100999f0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
+    "audio: Orchestrion visitor: reference owner commits while a Kuluu visitor is inside: one s2c 0x05F slot 6 track 108 after Yes, no change during preview"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x060",
+   "lsb_name": "MUSICVOLUME",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099a20"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x061",
+   "lsb_name": "CLISTATUS",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100994a0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "social: Status > Unity > Unity Info: Unity chat Active/Inactive setting"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x062",
+   "lsb_name": "CLISTATUS2",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099400"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x063",
+   "lsb_name": "MISCDATA",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099270"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Monstrosity: instinct equip paired in the Customization window (Faculties)",
+    "content: Monstrosity: species change and instinct equip in the Customization menu",
+    "content: Monstrosity: species change paired in the Customization window",
+    "content: Monstrosity: species change, instincts and Pankration participation",
+    "quests-roe: Unity: ranking, Unity search and member chat status"
+   ],
+   "census_link_count": 5
+  },
+  {
+   "id": "0x064",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f8870"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x065",
+   "lsb_name": "WPOS2",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009f2d0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "zone: Zone line refused while engaged or during an event"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x067",
+   "lsb_name": "ENTITY_UPDATE1",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009cee0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Ballista remote FlammeFlg: s2c 0x067 flips the remote plate glyph 0xA3 to the flame 0xA5 (synthetic provider, not LSB-produced behaviour)",
+    "content: Ballista: remote FlammeFlg glyph on a 0x067/0x068 fixture (C1.4)"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x068",
+   "lsb_name": "ENTITY_UPDATE2",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009cee0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x069",
+   "lsb_name": "CHOCOBO_RACING",
+   "ref_stage1": [
+    "0x100f9ba0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x06F",
+   "lsb_name": "COMBINE_ANS",
+   "ref_stage1": [
+    "0x100e3f20"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Synthesis interrupted by an attack: interruption line only, no material-lost lines"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x070",
+   "lsb_name": "COMBINE_INF",
+   "ref_stage1": [
+    "0x100e3f70"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x071",
+   "lsb_name": "INFLUENCE",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100998d0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobet quill entry limits (999 and zero cancel)",
+    "combat: Brown casket: opening the combination number input",
+    "content: Campaign Region Info: 0x071 mode 2 partial (offset+13<26) and header-update paths",
+    "content: Campaign Region Info: 0x071 mode 2 partial packet (offset 13) is silent and the offset-26 header packet redraws boxes and markers",
+    "content: Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)",
+    "content: Colonization page fields supplied by s2c 0x071 mode 3 (Coalition Rank nibbles, Bayld)"
+   ],
+   "census_link_count": 14
+  },
+  {
+   "id": "0x072",
+   "lsb_name": "UNKNOWN_072",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100999a0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x073",
+   "lsb_name": "CHOCOBO_TOTEBOARD",
+   "ref_stage1": [
+    "0x100ec140"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result",
+    "activities: National Chocobo Races: registration, Official Race and Private Race"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x074",
+   "lsb_name": "CHOCOBO_LIST",
+   "ref_stage1": [
+    "0x100ec190"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result",
+    "activities: National Chocobo Races: registration, Official Race and Private Race",
+    "party: Invitation timeout lines for both sides"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x075",
+   "lsb_name": "BATTLEFIELD",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10098e90"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Battlefield loss: K.O. wipe and expulsion message order",
+    "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+    "content: Limbus: renewed multi-player entry and renewed-entry rules",
+    "content: Odyssey, Sortie and Domain Invasion gauges",
+    "hud: Server countdown box (hourglass and m:ss timer)",
+    "status: Objective area fence (0x075 fence fields): light pillars and removal"
+   ],
+   "census_link_count": 12
+  },
+  {
+   "id": "0x076",
+   "lsb_name": "GROUP_EFFECTS",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10098f50"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x077",
+   "lsb_name": "ENTITY_VIS",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10098f30"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78",
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x078",
+   "lsb_name": "SWITCH_START",
+   "ref_stage1": [
+    "0x100f8ee0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78",
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x079",
+   "lsb_name": "SWITCH_PROC",
+   "ref_stage1": [
+    "0x100f8ff0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x081",
+   "lsb_name": "UNKNOWN_081",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009fbf0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x082",
+   "lsb_name": "GUILD_BUY",
+   "ref_stage1": [
+    "0x100eafc0"
+   ],
+   "ref_stage2": [
+    "0x101ec660"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x083",
+   "lsb_name": "GUILD_BUYLIST",
+   "ref_stage1": [
+    "0x100eaee0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "transport: Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
+    "transport: Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x084",
+   "lsb_name": "GUILD_SELL",
+   "ref_stage1": [
+    "0x100eb060"
+   ],
+   "ref_stage2": [
+    "0x101ec750"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "vendor: Guild shop: sell to the guild and partial-fill lines"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x085",
+   "lsb_name": "GUILD_SELLLIST",
+   "ref_stage1": [
+    "0x100eb040"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "vendor: Guild Sell whole inventory: listed and unlisted item selection, price and quantity"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x086",
+   "lsb_name": "GUILD_OPEN",
+   "ref_stage1": [
+    "0x100eae80"
+   ],
+   "ref_stage2": [
+    "0x101ed810"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x08C",
+   "lsb_name": "MERIT",
+   "ref_stage1": [
+    "0x100e4ca0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x08D",
+   "lsb_name": "JOB_POINTS",
+   "ref_stage1": [
+    "0x100e4fd0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x08E",
+   "lsb_name": "GP_SERV_PACKET_ALTER_EGO_POINTS",
+   "ref_stage1": [
+    "0x100e5140"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "status: Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)",
+    "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
+    "status: Trust Ascension: spend alter ego points on stats and combat or magic skills"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x096",
+   "lsb_name": "MYROOM_ENTER",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0820"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x097",
+   "lsb_name": "MYROOM_EXIT",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0840"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x098",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0860"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x099",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0880"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x09A",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f08a0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x09B",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f08c0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x09C",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f08e0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x09D",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0900"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x09E",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0920"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0A0",
+   "lsb_name": "MAP_GROUP",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0670"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0AA",
+   "lsb_name": "MAGIC_DATA",
+   "ref_stage1": [
+    "0x100f00c0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo raising: report scene clock hour (event 823)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0AB",
+   "lsb_name": "FEAT_DATA",
+   "ref_stage1": [
+    "0x100e60f0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Event door: entity +0x120 bit 0x4 render gate (opcode 0xAB sub 3) on status writes 0x4C, 0x4D and 0x4F"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0AC",
+   "lsb_name": "COMMAND_DATA",
+   "ref_stage1": [
+    "0x100e6120"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0AD",
+   "lsb_name": "DUNGEON",
+   "ref_stage1": [
+    "0x100e6150"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Maze Monger Shopfront tabula view and messages 9767/9768 (Lower Jeuno, s2c 0x0AD) (synthetic provider, not LSB-produced behaviour)",
+    "content: Maze Monger runes and vouchers",
+    "content: Maze picker close sends c2s 0x0D8 only after a change",
+    "content: Maze picker rune help text for the selected voucher",
+    "content: Maze picker rune list: filter row, grey incompatible runes, held emphasis",
+    "content: Maze picker type filter sub-list narrows the rune list"
+   ],
+   "census_link_count": 10
+  },
+  {
+   "id": "0x0AE",
+   "lsb_name": "MOUNT_DATA",
+   "ref_stage1": [
+    "0x100e61f0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0B4",
+   "lsb_name": "CONFIG",
+   "ref_stage1": [
+    "0x100e4f20"
+   ],
+   "ref_stage2": [
+    "0x101aaa50"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result",
+    "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x0B5",
+   "lsb_name": "FAQ_GMPARAM",
+   "ref_stage1": [
+    "0x101131f0",
+    "eax"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "macros: Macro line with an auto-translate phrase: stored as an FD tag and sent as the phrase"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0B6",
+   "lsb_name": "SET_GMMSG",
+   "ref_stage1": [
+    "0x101132b0",
+    "0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "lobby: Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
+    "lobby: Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
+    "lobby: Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
+    "lobby: Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
+    "lobby: Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
+    "lobby: Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes"
+   ],
+   "census_link_count": 11
+  },
+  {
+   "id": "0x0B7",
+   "lsb_name": "GMSCITEM",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10098610"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0BF",
+   "lsb_name": "REGISTRATION",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2160"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0C8",
+   "lsb_name": "GROUP_TBL",
+   "ref_stage1": [
+    "0x100e9ee0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0C9",
+   "lsb_name": "EQUIP_INSPECT",
+   "ref_stage1": [
+    "0x100e5af0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "check: Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+    "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+    "instances: Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)",
+    "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
+    "status: Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier"
+   ],
+   "census_link_count": 5
+  },
+  {
+   "id": "0x0CA",
+   "lsb_name": "INSPECT_MESSAGE",
+   "ref_stage1": [
+    "0x10157370"
+   ],
+   "ref_stage2": [
+    "0x10133870"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0CC",
+   "lsb_name": "LINKSHELL_MESSAGE",
+   "ref_stage1": [
+    "0x100ea810"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Monstrosity: Odyssean Passage from the Feretory opens the zone list"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0D2",
+   "lsb_name": "TROPHY_LIST",
+   "ref_stage1": [
+    "0x100ecb30"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D3",
+   "lsb_name": "TROPHY_SOLUTION",
+   "ref_stage1": [
+    "0x100ecf80"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0DC",
+   "lsb_name": "GROUP_SOLICIT_REQ",
+   "ref_stage1": [
+    "0x100e9c50"
+   ],
+   "ref_stage2": [
+    "0x10203a50"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "party: Invitation timeout lines for both sides"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0DD",
+   "lsb_name": "GROUP_LIST",
+   "ref_stage1": [
+    "0x100ea380"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "status: Trust Ascension: c2s 0x0C5 Celestite registration request and the registration pick in the type editor",
+    "trust: Trust automatic dismissal when another player joins the party"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x0DE",
+   "lsb_name": "GROUP_SOLICIT_NO",
+   "ref_stage1": [
+    "0x100ea6d0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+    "party: GROUP_SOLICIT_NO (0x0DE) reasons 0, 1, 2 and 4 keep the pending invite (synthetic provider)",
+    "party: Invitation timeout lines for both sides"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x0DF",
+   "lsb_name": "GROUP_ATTR",
+   "ref_stage1": [
+    "0x100e9cb0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0E0",
+   "lsb_name": "GROUP_COMLINK",
+   "ref_stage1": [
+    "0x100ea780"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0E1",
+   "lsb_name": "GROUP_CHECKID",
+   "ref_stage1": [
+    "0x100ea7f0"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "communication: Linkshell: replace an occupied No.2 slot with a different group"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0E2",
+   "lsb_name": "GROUP_LIST2",
+   "ref_stage1": [
+    "0x100ea560"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0E6",
+   "lsb_name": "BALLISTA",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a21c0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+    "content: Ballista: remote FlammeFlg glyph on a 0x067/0x068 fixture (C1.4)",
+    "instances: Ballista: Rook proximity chat lines",
+    "instances: Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+    "instances: Ballista: Scout location with and without a Petra",
+    "instances: Ballista: Sprint location with and without a Petra"
+   ],
+   "census_link_count": 9
+  },
+  {
+   "id": "0x0F4",
+   "lsb_name": "TRACKING_LIST",
+   "ref_stage1": [
+    "0x100f9510"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F5",
+   "lsb_name": "TRACKING_POS",
+   "ref_stage1": [
+    "0x100f9560"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F6",
+   "lsb_name": "TRACKING_STATE",
+   "ref_stage1": [
+    "0x100f95e0"
+   ],
+   "ref_stage2": [
+    "0x101fb790"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F9",
+   "lsb_name": "RES",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2540"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0FA",
+   "lsb_name": "MYROOM_OPERATION",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100f0c70"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x105",
+   "lsb_name": "BAZAAR_LIST",
+   "ref_stage1": [
+    "0x100e0370"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x106",
+   "lsb_name": "BAZAAR_BUY",
+   "ref_stage1": [
+    "0x100e03f0"
+   ],
+   "ref_stage2": [
+    "0x101dcc90"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x107",
+   "lsb_name": "BAZAAR_CLOSE",
+   "ref_stage1": [
+    "0x100e0400"
+   ],
+   "ref_stage2": [
+    "0x101dcd10"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x108",
+   "lsb_name": "BAZAAR_SHOPPING",
+   "ref_stage1": [
+    "0x100e0420"
+   ],
+   "ref_stage2": [
+    "0x101dcd80"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x109",
+   "lsb_name": "BAZAAR_SELL",
+   "ref_stage1": [
+    "0x100e0430"
+   ],
+   "ref_stage2": [
+    "0x101dcd00"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x10A",
+   "lsb_name": "BAZAAR_SALE",
+   "ref_stage1": [
+    "0x100e0500"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x10E",
+   "lsb_name": "REQSUBMAPNUM",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2100"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x10F",
+   "lsb_name": null,
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2130"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x110",
+   "lsb_name": "UNITY",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099070"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
+    "quests-roe: Unity: ranking, Unity search and member chat status",
+    "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
+    "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+    "quests-roe: Vana\u2019Bout: personal reward selection (Coordinator Moogle event 404)",
+    "quests-roe: Vana\u2019Bout: personal reward selection and full-hold removal (c2s 0x10D)"
+   ],
+   "census_link_count": 6
+  },
+  {
+   "id": "0x111",
+   "lsb_name": "ROE_ACTIVELOG",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100990e0"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Records of Eminence: automatically accepted development objectives",
+    "quests-roe: Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)",
+    "quests-roe: Vana'Bout list empties live on s2c 0x111 empty, and the root row is dim again on back out (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt"
+   ],
+   "census_link_count": 4
+  },
+  {
+   "id": "0x112",
+   "lsb_name": "ROE_LOG",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099150"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x113",
+   "lsb_name": "CURRENCIES_1",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099640"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x115",
+   "lsb_name": "FISH",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x1009fd30"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Fight arrow input window on the November pin: how long a shown arrow accepts a press"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x116",
+   "lsb_name": "EQUIPSET_VALID",
+   "ref_stage1": [
+    "0x100e5e50"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x117",
+   "lsb_name": "EQUIPSET_RES",
+   "ref_stage1": [
+    "0x100e5e80"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x118",
+   "lsb_name": "CURRENCIES_2",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099660"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x119",
+   "lsb_name": "ABIL_RECAST",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099430"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11A",
+   "lsb_name": "EMOTE_LIST",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x10099710"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": true,
+   "synthetic_registry": false,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11B",
+   "lsb_name": null,
+   "ref_stage1": [
+    "0x100e5f00"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": false,
+   "kuluu_references": false,
+   "synthetic_registry": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "config: Style Lock: Config Misc. 3 readback after s2c 0x11B unlock (byte +4 = 0) and relock (1) (synthetic provider, not LSB-produced behaviour)",
+    "config: Style Lock: server-initiated automatic unlock after an equipment-removal attack (s2c 0x11B)",
+    "config: Style Lock: wearer and observer looks after s2c 0x11B unlock (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x11C",
+   "lsb_name": "LOCKSTYLE_ERROR",
+   "ref_stage1": [
+    "0x100e5f30"
+   ],
+   "ref_stage2": null,
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11D",
+   "lsb_name": "PARTYREQ",
+   "ref_stage1": [
+    "0x100eaa10"
+   ],
+   "ref_stage2": [
+    "0x100a2610"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11E",
+   "lsb_name": "JUMP",
+   "ref_stage1": null,
+   "ref_stage2": [
+    "0x100a2760"
+   ],
+   "reference_handles": true,
+   "lsb_packet_file": true,
+   "kuluu_references": false,
+   "synthetic_registry": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  }
+ ],
+ "c2s": [
+  {
+   "id": "0x00A",
+   "lsb_name": "LOGIN",
+   "reference_send_sites": 3,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Super Kupowers: zone-entry notices identify active powers in affected areas"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x00B",
+   "lsb_name": null,
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x00C",
+   "lsb_name": "GAMEOK",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x00D",
+   "lsb_name": "NETEND",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "nameplate: Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6",
+    "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x00F",
+   "lsb_name": "CLSTAT",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x011",
+   "lsb_name": "ZONE_TRANSITION",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result",
+    "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x015",
+   "lsb_name": "POS",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x016",
+   "lsb_name": "CHARREQ",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "instances: /sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout",
+    "instances: Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+    "instances: Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision"
+   ],
+   "census_link_count": 4
+  },
+  {
+   "id": "0x017",
+   "lsb_name": "CHARREQ2",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+    "instances: /sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout",
+    "instances: Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+    "instances: Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision"
+   ],
+   "census_link_count": 5
+  },
+  {
+   "id": "0x01A",
+   "lsb_name": "ACTION",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "instances: /sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout",
+    "instances: Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+    "instances: Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision",
+    "targeting: /groundtargetst: movement increment and its effect on an active ground target",
+    "targeting: Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm"
+   ],
+   "census_link_count": 6
+  },
+  {
+   "id": "0x01B",
+   "lsb_name": "FRIENDPASS",
+   "reference_send_sites": 4,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x01C",
+   "lsb_name": "COMMAND_DATA_REQ",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x01E",
+   "lsb_name": "GM",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x01F",
+   "lsb_name": "GMCOMMAND",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x028",
+   "lsb_name": "ITEM_DUMP",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "lobby: Forced character rename at login (You need to change this character's name.)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x029",
+   "lsb_name": "ITEM_MOVE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x02A",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "chat: Zone dialog 7F 93 with a string argument (0x02A) and name-bearing zone lines (Mog Tablet 22/23, Brenner 7472)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x02B",
+   "lsb_name": "TRANSLATE",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x02C",
+   "lsb_name": "ITEMSEARCH",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x032",
+   "lsb_name": "TRADE_REQ",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x033",
+   "lsb_name": "TRADE_RES",
+   "reference_send_sites": 4,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x034",
+   "lsb_name": "TRADE_LIST",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "nameplate: Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x035",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "nameplate: Injected s2c 0x00E actor 2712 label: reference 'NPC', Kuluu packet name 'Turner' (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x036",
+   "lsb_name": "ITEM_TRANSFER",
+   "reference_send_sites": 3,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "npc: Gobbie Mystery Box: trade items for tally and redeem a dial key"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x037",
+   "lsb_name": "ITEM_USE",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Target window header: own name colour on a self target (T7 self follow-up)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x038",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x039",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x03A",
+   "lsb_name": "ITEM_STACK",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "config: Config > Gameplay: Inventory Sort ON and Type 1/2 reorder items as they enter"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x03B",
+   "lsb_name": "SUBCONTAINER",
+   "reference_send_sites": 3,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x03C",
+   "lsb_name": "BLACK_LIST",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "communication: Mute list add/remove and effect"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x03D",
+   "lsb_name": "BLACK_EDIT",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "communication: Mute list add/remove and effect"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x041",
+   "lsb_name": "TROPHY_ENTRY",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x042",
+   "lsb_name": "TROPHY_ABSENCE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x04B",
+   "lsb_name": "FRAGMENTS",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x04D",
+   "lsb_name": "PBX",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Fish Ranking contest: Chenon introduction and current rules",
+    "craft: Fish Ranking contest: award history",
+    "craft: Fish Ranking contest: entry of a catch",
+    "craft: Fish Ranking contest: ranking list",
+    "npc: Chenon Fish Ranking: ranking board list in the PRESENTING stage (synthetic provider)"
+   ],
+   "census_link_count": 5
+  },
+  {
+   "id": "0x04E",
+   "lsb_name": "AUC",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x050",
+   "lsb_name": "EQUIP_SET",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x051",
+   "lsb_name": "EQUIPSET_SET",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "macros: Equip. Set applied from a macro (/equipset in a macro line) with missing items"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x052",
+   "lsb_name": "EQUIPSET_CHECK",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "macros: Equip. Set applied from a macro (/equipset in a macro line) with missing items",
+    "npc: Server release() mid-event: message 117 prints and the event is cancelled"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x053",
+   "lsb_name": "LOCKSTYLE",
+   "reference_send_sites": 2,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "npc: Server release() mid-event: message 117 prints and the event is cancelled"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x058",
+   "lsb_name": "RECIPE",
+   "reference_send_sites": 5,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x059",
+   "lsb_name": "EFFECTEND",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x05A",
+   "lsb_name": "REQCONQUEST",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Campaign battle: Allied Notes, campaign results and ops"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x05B",
+   "lsb_name": "EVENTEND",
+   "reference_send_sites": 2,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chacharoon (Mog Garden) cheer row (synS 5, ninth menu row) after the cheer line: 'Let me show good thing to you!' and the 'Select your cheering pleasure.' rank menu (synthetic provider)",
+    "lobby: Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes",
+    "lobby: Character race change: preview appearance and cancel the service flow",
+    "npc: Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
+    "npc: Home Point: set home point bind effect appearance and timing",
+    "quests-roe: Vana'Bout Limit-available job point and Old case +1 Yes claim finish c2s 0x5B (synthetic provider (not LSB-produced behaviour))"
+   ],
+   "census_link_count": 11
+  },
+  {
+   "id": "0x05C",
+   "lsb_name": "EVENTENDXZY",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chacharoon (Mog Garden) cheer row (synS 5, ninth menu row) after the cheer line: 'Let me show good thing to you!' and the 'Select your cheering pleasure.' rank menu (synthetic provider)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x05D",
+   "lsb_name": "MOTION",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x05E",
+   "lsb_name": "MAPRECT",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+    "activities: Mog Garden: furrow presets 2-8, grove, vein and pond Trade presets, and the second and later furrows, groves and veins",
+    "activities: Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond",
+    "activities: Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets",
+    "activities: Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade",
+    "content: Besieged: Level 12 Region Info level field and Besieged-specific battle behaviour"
+   ],
+   "census_link_count": 7
+  },
+  {
+   "id": "0x060",
+   "lsb_name": "PASSWARDS",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x061",
+   "lsb_name": "CLISTATUS",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x063",
+   "lsb_name": "DIG",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Monstrosity: species change and instinct equip in the Customization menu",
+    "quests-roe: Unity: ranking, Unity search and member chat status"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x064",
+   "lsb_name": "SCENARIOITEM",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x066",
+   "lsb_name": "FISHING",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x06E",
+   "lsb_name": "GROUP_SOLICIT_REQ",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "communication: Search Results row actions send Tell, show another player's comment, and invite"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x06F",
+   "lsb_name": "GROUP_LEAVE",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Synthesis interrupted by an attack: interruption line only, no material-lost lines"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x070",
+   "lsb_name": "GROUP_BREAKUP",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x071",
+   "lsb_name": "GROUP_STRIKE",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobet quill entry limits (999 and zero cancel)",
+    "combat: Brown casket: opening the combination number input",
+    "content: Campaign Region Info: 0x071 mode 2 partial (offset+13<26) and header-update paths",
+    "content: Campaign Region Info: 0x071 mode 2 partial packet (offset 13) is silent and the offset-26 header packet redraws boxes and markers",
+    "content: Campaign battle: Allied Notes, campaign results and ops",
+    "content: Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)"
+   ],
+   "census_link_count": 16
+  },
+  {
+   "id": "0x072",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x073",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result",
+    "activities: National Chocobo Races: registration, Official Race and Private Race"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x074",
+   "lsb_name": "GROUP_SOLICIT_RES",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result",
+    "activities: National Chocobo Races: registration, Official Race and Private Race",
+    "party: Invitation timeout lines for both sides"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x075",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+    "content: Limbus: renewed multi-player entry and renewed-entry rules"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x076",
+   "lsb_name": "GROUP_LIST_REQ",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x077",
+   "lsb_name": "GROUP_CHANGE2",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "party: Alliance leader changes and kick (/acmd leader, /acmd kick)",
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78",
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x078",
+   "lsb_name": "GROUP_CHECKID",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78",
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x082",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x083",
+   "lsb_name": "SHOP_BUY",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "transport: Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
+    "transport: Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x084",
+   "lsb_name": "SHOP_SELL_REQ",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x085",
+   "lsb_name": "SHOP_SELL_SET",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x08C",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x08D",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x096",
+   "lsb_name": "COMBINE_ASK",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Crafting Escutcheon quest: on-site synthesis at the customer",
+    "craft: Synthesis request c2s 0x096 lists the materials in ascending item id whatever the grid order"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x09B",
+   "lsb_name": "CHOCOBO_RACE_REQ",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo Circuit: race entry, race card and spectator result"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0A0",
+   "lsb_name": "SWITCH_PROPOSAL",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0A1",
+   "lsb_name": "SWITCH_VOTE",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0A2",
+   "lsb_name": "DICE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0AA",
+   "lsb_name": "GUILD_BUY",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "activities: Chocobo raising: report scene clock hour (event 823)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0AB",
+   "lsb_name": "GUILD_BUYLIST",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "world-render: Event door: entity +0x120 bit 0x4 render gate (opcode 0xAB sub 3) on status writes 0x4C, 0x4D and 0x4F"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0AC",
+   "lsb_name": "GUILD_SELL",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "vendor: Guild shop: sell to the guild and partial-fill lines"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0AD",
+   "lsb_name": "GUILD_SELLLIST",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0B5",
+   "lsb_name": "CHAT_STD",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "macros: Macro line with an auto-translate phrase: stored as an FD tag and sent as the phrase"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0B6",
+   "lsb_name": "CHAT_NAME",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "lobby: Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
+    "lobby: Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
+    "lobby: Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
+    "lobby: Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
+    "lobby: Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
+    "lobby: Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes"
+   ],
+   "census_link_count": 11
+  },
+  {
+   "id": "0x0B7",
+   "lsb_name": "ASSIST_CHANNEL",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "chat: Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)",
+    "chat: Assist line menu Mute Player: confirm 'Add to the Mute list?' reaches the server",
+    "chat: Assist line menu Warn Player: confirm 'Issue a warning?' then issuer sees 'You have given a warning to <name>'s message.' and the sender sees 'Someone has issued you a warning for your message.'",
+    "chat: Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315",
+    "chat: Mute List row Delete: confirm 'Remove from the Mute list?' sends c2s 0x0B7 kind 0x27 with the row name"
+   ],
+   "census_link_count": 5
+  },
+  {
+   "id": "0x0BE",
+   "lsb_name": "MERITS",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0BF",
+   "lsb_name": "JOB_POINTS_SPEND",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0C0",
+   "lsb_name": "JOB_POINTS_REQ",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0C1",
+   "lsb_name": "ALTER_EGO_POINTS",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "status: Status > Trust Ascension > Alter Ego Points outside the Mog House and the c2s 0x0C1 spend request (synthetic provider, not LSB-produced behaviour)",
+    "status: Trust Ascension: spend alter ego points on stats and combat or magic skills"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x0C2",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0C3",
+   "lsb_name": "GROUP_COMLINK_MAKE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0C4",
+   "lsb_name": "GROUP_COMLINK_ACTIVE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "communication: Linkshell: replace an occupied No.2 slot with a different group"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0C9",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "check: Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+    "instances: Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)",
+    "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
+    "status: Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier"
+   ],
+   "census_link_count": 4
+  },
+  {
+   "id": "0x0CA",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0CB",
+   "lsb_name": "MYROOM_IS",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "mog-house: Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+    "mog-house: Open Mog visit: visitor sees the host furniture layout; host zones out or logs out while a visitor is inside",
+    "mog-house: Visitor permissions: visiting another player's Open Mog"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x0CD",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0CE",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0CF",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D0",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D1",
+   "lsb_name": null,
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D2",
+   "lsb_name": "MAP_GROUP",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D3",
+   "lsb_name": "FAQ_GMCALL",
+   "reference_send_sites": 4,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D4",
+   "lsb_name": "FAQ_GMPARAM",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D5",
+   "lsb_name": "ACK_GMMSG",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0D8",
+   "lsb_name": "DUNGEON_PARAM",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Maze Monger runes and vouchers",
+    "content: Maze picker close sends c2s 0x0D8 only after a change"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x0DB",
+   "lsb_name": "CONFIG_LANGUAGE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+    "config: Config > Chat Filters: battle rows send their filter bit in c2s 0x0DB (rows 12, 13, 16, 17, 26, 38, 39, 40 tested)"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x0DC",
+   "lsb_name": "CONFIG",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "party: Invitation timeout lines for both sides"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0DD",
+   "lsb_name": "EQUIP_INSPECT",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "status: Trust Ascension: c2s 0x0C5 Celestite registration request and the registration pick in the type editor"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0DE",
+   "lsb_name": "INSPECT_MESSAGE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "party: Invitation timeout lines for both sides"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0E0",
+   "lsb_name": "SET_USERMSG",
+   "reference_send_sites": 2,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "lobby: Search comment 0x0E0 carries the account expansion mask under a staged mask"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0E1",
+   "lsb_name": "GET_LSMSG",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "communication: Linkshell: replace an occupied No.2 slot with a different group"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0E2",
+   "lsb_name": "SET_LSMSG",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0E4",
+   "lsb_name": "GET_LSPRIV",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0E7",
+   "lsb_name": "REQLOGOUT",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0E8",
+   "lsb_name": "CAMP",
+   "reference_send_sites": 2,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0E9",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0EA",
+   "lsb_name": "SIT",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0EB",
+   "lsb_name": "REQSUBMAPNUM",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0EC",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F0",
+   "lsb_name": "RESCUE",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F1",
+   "lsb_name": "BUFFCANCEL",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F2",
+   "lsb_name": "SUBMAPCHANGE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F4",
+   "lsb_name": "TRACKING_LIST",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F5",
+   "lsb_name": "TRACKING_START",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0F6",
+   "lsb_name": "TRACKING_END",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0FA",
+   "lsb_name": "MYROOM_LAYOUT",
+   "reference_send_sites": 2,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0FB",
+   "lsb_name": "MYROOM_BANKIN",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x0FC",
+   "lsb_name": "MYROOM_PLANT_ADD",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0FD",
+   "lsb_name": "MYROOM_PLANT_CHECK",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0FE",
+   "lsb_name": "MYROOM_PLANT_CROP",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x0FF",
+   "lsb_name": "MYROOM_PLANT_STOP",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "handler-cited-only",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x100",
+   "lsb_name": "MYROOM_JOB",
+   "reference_send_sites": 2,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x101",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x102",
+   "lsb_name": "EXTENDED_JOB",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "content: Monstrosity: Naming descriptor lists and name change",
+    "content: Monstrosity: instinct equip paired in the Customization window (Faculties)",
+    "content: Monstrosity: species change and instinct equip in the Customization menu",
+    "content: Monstrosity: species change paired in the Customization window",
+    "content: Monstrosity: species change, instincts and Pankration participation"
+   ],
+   "census_link_count": 5
+  },
+  {
+   "id": "0x104",
+   "lsb_name": "BAZAAR_EXIT",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x105",
+   "lsb_name": "BAZAAR_LIST",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x106",
+   "lsb_name": "BAZAAR_BUY",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x109",
+   "lsb_name": "BAZAAR_OPEN",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x10A",
+   "lsb_name": "BAZAAR_ITEMSET",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x10B",
+   "lsb_name": "BAZAAR_CLOSE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x10C",
+   "lsb_name": "ROE_START",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Records of Eminence: automatically accepted development objectives"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x10D",
+   "lsb_name": "ROE_REMOVE",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
+    "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
+    "quests-roe: Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)",
+    "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
+    "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+    "quests-roe: Vana\u2019Bout: personal reward selection (Coordinator Moogle event 404)"
+   ],
+   "census_link_count": 7
+  },
+  {
+   "id": "0x10E",
+   "lsb_name": "ROE_CLAIM",
+   "reference_send_sites": 0,
+   "kuluu_sends": false,
+   "disposition": "lsb-only-reference-never-sends",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x10F",
+   "lsb_name": "CURRENCIES_1",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x110",
+   "lsb_name": "FISHING_2",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "craft: Fishing: injected s2c 0x037 status 56 with timer 300 rearms the hook wait to about 300 s (u16 read)",
+    "quests-roe: Unity: ranking, Unity search and member chat status",
+    "quests-roe: Vana\u2019Bout: personal reward selection and full-hold removal (c2s 0x10D)"
+   ],
+   "census_link_count": 3
+  },
+  {
+   "id": "0x111",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Vana\u2019Bout: personal reward selection and full-hold removal (c2s 0x10D)"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x112",
+   "lsb_name": "BATTLEFIELD_REQ",
+   "reference_send_sites": 3,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x113",
+   "lsb_name": "SITCHAIR",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x114",
+   "lsb_name": "MAP_MARKERS",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x115",
+   "lsb_name": "CURRENCIES_2",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x116",
+   "lsb_name": "UNITY_MENU",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Unity: ranking, Unity search and member chat status"
+   ],
+   "census_link_count": 1
+  },
+  {
+   "id": "0x117",
+   "lsb_name": "UNITY_QUEST",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x118",
+   "lsb_name": "UNITY_TOGGLE",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "census-mapped",
+   "census_links": [
+    "quests-roe: Unity: ranking, Unity search and member chat status",
+    "social: Status > Unity > Unity Info: Unity chat Active/Inactive setting"
+   ],
+   "census_link_count": 2
+  },
+  {
+   "id": "0x119",
+   "lsb_name": "EMOTE_LIST",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11A",
+   "lsb_name": null,
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11B",
+   "lsb_name": "MASTERY_DISPLAY",
+   "reference_send_sites": 1,
+   "kuluu_sends": true,
+   "disposition": "kuluu-handled-no-census-link",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11C",
+   "lsb_name": "PARTY_REQUEST",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  },
+  {
+   "id": "0x11D",
+   "lsb_name": "JUMP",
+   "reference_send_sites": 1,
+   "kuluu_sends": false,
+   "disposition": "unmapped",
+   "census_links": [],
+   "census_link_count": 0
+  }
+ ]
+}
