@@ -1,0 +1,23 @@
+{
+ "actor": "impl-mlvb-w32",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.64", "kuluu-next-f6s0.21.4.4"],
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 1; fixtures master-level-highlight-0x061 and roe-activelog-0x111-slots-43-62 via !inject on both clients",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720",
+  "kuluu": "detached worktree of origin/kuluu-main 50dafe5d, target/debug/kuluu sha256 abeacac068a30446bb6fa5dfc78313461dad2f551ee9aca59a8ff8be0ab44217, menu-profile baseline, fps cap 15, PROTOCOL_VERSION 108",
+  "zone": 230, "characters": "Surveysixr (ref, charid 20), Surveysixn (kuluu, charid 21); both moved with !zone 230"
+ },
+ "frames": "artifacts/impl-mlvb-w32/ (not tracked)",
+ "highlight": {
+  "result": "matched",
+  "observed": "Both draw M.Level 10 in highlight blue, Exemplar Points 4,999 and Next M.Level 5,000 labels and values in grey, and a full pink gauge (06-highlight). Sampled brightest text pixels: reference Exemplar about (107,106,110) at the dim end, Kuluu now a similar grey, no longer white. Exact shade differs within font antialiasing. Kuluu wraps 'Exemplar Points' onto two lines in its narrower panel (typography within tolerance).",
+  "out_of_scope_seen": "Reference draws the 'Lv99 Warrior' line blue on the Status page; Kuluu draws it white (separate row)."
+ },
+ "vanabout_up_wrap": {
+  "result": "matched for the checked behaviour",
+  "observed": "Up on the first row wraps to the last row on both: Lizard Skins, then The Darksmith (25-up, 26-up2).",
+  "new_difference": "Scroll after wrap-around Up. The reference keeps its 8-row window fixed (showing A Time for Dominion to Lizard Skins) and the cursor walks up through it: Darksmith, Donations, Stock and Awe (26, 27, 29). Kuluu scrolls the window one row on every Up so the cursor stays on the bottom row: Darksmith, Donations, Stock and Awe each drawn on the last row with the list moving (26, 27, 29). Cursor row position within the window differs for Up-scrolling in the last 8 rows. needs-fix, minor."
+ },
+ "cleanup": "Kuluu PID 13325 and the reference stopped by PID from own launch; slot 1 server, leases and host reservation released at hand-back."
+}

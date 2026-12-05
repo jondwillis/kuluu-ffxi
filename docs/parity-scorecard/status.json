@@ -1139,12 +1139,10 @@
   {
    "family": "status",
    "scenario": "Status > Master Levels with 0x061 highlight flag: M.Level line colour and EP gauge (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.64",
-   "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w30-20261205.json; artifacts/impl-mlvb-w30/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 14fe0285 sha256 5fe9d0332ff30b49ae6cdf7e79532b854e1fc79b920b4c9c1b5d9332a3f9b81f",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial on 14fe0285: M.Level line highlight blue and full gauge now match. Remaining: the reference dims the Exemplar Points and Next M.Level lines to grey in the highlight state; Kuluu keeps them white."
+   "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w32-20261205.json; artifacts/impl-mlvb-w32/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 50dafe5d sha256 abeacac068a30446bb6fa5dfc78313461dad2f551ee9aca59a8ff8be0ab44217",
+   "identity": "november"
   }
  ]
 }
