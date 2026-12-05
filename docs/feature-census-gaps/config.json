@@ -2159,7 +2159,9 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "config.config-font-colors-colour-editor-and-the-920351"
+   "feature_id": "config.config-font-colors-colour-editor-and-the-920351",
+   "needs": "kuluu-next-aazp",
+   "blocker_note": "p27: editor sliders desync between clients; needs editor readback and scripted slider drive (kuluu-next-aazp)."
   },
   {
    "family": "config",
