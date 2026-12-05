@@ -562,6 +562,15 @@
   },
   {
    "family": "targeting",
+   "scenario": "Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.3",
+   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json block G3 magic list; local lock server slot 0 (synthetic provider), pair sv3 copies xssv3ref1114/xssv3nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p24 2026-12-05, JonathaMini8044; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Engaged Forest Funguar, main menu then Magic then the White Magic list open (reference menu magic, Kuluu menu stack depth 3), then setHP(0) on the mob. Both keep the list open with the Cure rows; the target clears and engagement ends about 0.7 to 0.9 s after the GM line; 'falls to the ground' prints. One run per side."
+  },
+  {
+   "family": "targeting",
    "scenario": "Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
    "status": "different",
    "reason_class": "needs-fix",

@@ -1,0 +1,63 @@
+{
+ "title": "Interaction pair residuals: shop walk input, event choice menu chat keys, Magic list with engaged target death (fixture group interaction-pairs)",
+ "actor": "survey-67d9-p24",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour) where GM commands staged state (!gotoid, !cs 862, !spawnmob, setPos, setHP(0), !changejob, !setplayerlevel, !addspell)",
+ "identity": {
+  "host": "JonathaMini8044.lan, loaded host, every timing indicative",
+  "servers": "G8 walk and G5 choice menu: shared xi-trial (leased pair only). G3 Magic list: ephemeral local server slot 0 (synthetic_provider local any lock acquire, ttl 90m), ports 57431,57430,57001,57002, released at the end ('released local-server', 'local server removed'), slot database reset by release.",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1 baseline, 1280x720, control port 54324",
+  "kuluu": "target/debug/kuluu sha256 b7f0114a15b82676..., --menu-profile baseline, minimal-ui graphics profile, key-drive 54424, agent /tmp/p24ag.sock",
+  "pair": "sv3ref1114 Surveythrr (charid 13, reference) / sv3nat1114 Surveythrn (charid 14, Kuluu). Local slot used xssv3ref1114 / xssv3nat1114 copies.",
+  "host_reservation": "survey-67d9-p24 kuluu+reference pair, 90 min",
+  "scratch": "build/survey-67d9-p24/ (not in git): lib.py, shopwalk.py, g5q.py, tgt_*.py, cap/ frames"
+ },
+ "G8_walk_input_with_shop_open": {
+  "bead": "kuluu-next-f6s0.72.8",
+  "gap": "vendor: Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return)",
+  "setup": "!gotoid 17723446 (Arlenne, Northern San d'Oria 231) on both; the spot at x -188.3 has a wall 2 yalms behind it (numpad2 stops at x -190.36), so the held key is numpad8 (moves +x, away from Arlenne). Talk: reference control target {index:54} then Enter (menu shopmain); Kuluu agent action talk id 17723446 index 54 (input_mode shop). From 8 yalms or more the reference prints 'Target out of range.'.",
+  "reference": "numpad8 held 2.0 s with shopmain open, 2 runs: position moves -186.63 to -183.0 and -186.8 to -182.97 while menu stays shopmain, then the menu closes (empty) at about -183.0, about 3 yalms of walking, no chat line.",
+  "kuluu": "numpad8 held 2.0 s with the shop open, 2 runs: position stays at -187.02, input_mode stays shop, no shop_closed event. Control with no shop: numpad8 held 1 s moves -187.02 to -181.85.",
+  "verdict": "different",
+  "reason_class": "needs-fix",
+  "bead_new": "kuluu-next-f6s0.72.12",
+  "scorecard_row": "vendor: Interaction pair: NPC shop window open and the player walks away with a movement key held (window stays open while walking, closes out of range)",
+  "frames": "build/survey-67d9-p24/cap/walk-shop-open-ref.png, walk-shop-open-kuluu.png, walk-shop-after-hold-*.png (scratch)",
+  "unpaired": "The exact range threshold (between 5.9 and about 8 yalms) was not measured."
+ },
+ "G5_event_choice_menu": {
+  "bead": "kuluu-next-f6s0.72.5",
+  "gap": "chat: Interaction pair: chat entry, sent line, log scroll and menu keys during a playable event (inputs consumed and cancel binding)",
+  "event": "!cs 862 in Northern San d'Oria (Explorer Moogle): one dialogue page ('What do you say?'), then the choice menu 'Teleport to where? (Cost: 300 gil.)' with rows Nowhere., San d'Oria., Bastok. Reference menu rem4li2 then query; Kuluu input_mode dialog both times. No teleport was chosen; Nowhere ends the event.",
+  "sequence": "At the choice menu: '/', text hello, PageUp, PageDown, menu key, Escape, Enter (one run with Enter right after the text).",
+  "reference": "'/' opens the chat line (menu inline, chat_input '/hello'); PageUp, PageDown and the menu key change nothing; Escape closes the text; Enter closes the empty line; menu returns to query; the event is not cancelled and no 'hello' line is logged. Run with Enter after the text: the line closes, choice stays. Final Enter selects Nowhere and the event ends.",
+  "kuluu": "No chat line opens: input_mode stays dialog through '/', text, page keys, menu key and Escape. Enter selects the highlighted Nowhere row and the event ends (world). Same in a second run.",
+  "verdict": "different",
+  "reason_class": "needs-fix",
+  "bead_new": "kuluu-next-f6s0.72.13",
+  "scorecard_row": "chat: Interaction pair: chat entry, log scroll, menu key and Escape during an event choice menu (chat line opens over the menu, choice stays, Escape closes the line only)",
+  "frames": "build/survey-67d9-p24/cap/q-choice-ref.png, q-final-ref.png, q-choice-kuluu.png, q-text-kuluu.png (scratch)"
+ },
+ "G3_magic_list_target_dies": {
+  "bead": "kuluu-next-f6s0.72.3",
+  "gap": "targeting: Interaction pair: engaged target dies while the command menu or a spell target prompt is open (menu closure, cursor, lock and disengage)",
+  "setup": "Local slot 0, West Ronfaure 147 116 -49.7, WHM 99 with spells 1,2,3,4,28. Mob 17187262 (Forest Funguar, HP 99 to 113): !spawnmob 17187262 300 10, wait 8 s, setPos next to the player, NO_MOVE and NO_DESPAWN hold. A respawn after a kill needs the 8 s wait; HP reads 0 for the first seconds. Reference: control target {index:446} then '/attack <t>'. Kuluu: agent action attack target_id 17187262 index 446. The mob is engaged by one client at a time.",
+  "trial": "Engaged, numpad minus (main menu), Down, Down, Enter (Magic categories), Enter (White Magic list), then !exec GetMobByID(17187262):setHP(0).",
+  "reference": "menu menuwind, mgcmenu, magic; at the kill status 1 to 0 about 0.9 s later and the Magic List (Cure ... Raise) stays open; 'The Forest Funguar falls to the ground.'",
+  "kuluu": "menu stack depth 1 (Commands), 2 (Magic), 3 (Magic list); at the kill the target clears about 0.7 s later and depth stays 3 with the Cure rows; 'falls to the ground.' prints.",
+  "verdict": "matched",
+  "scorecard_row": "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)",
+  "notes": "In the reference, Enter on an engaged target shows the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check) with the 'Select a target to auto-attack.' help and the cursor stays on Switch Target through Down presses (4 tries); the Magic row was not reachable with arrow keys on that menu, so the list was reached through the main menu. That menu with a single mob was not scored as a Switch Target trial: the target death closed it (menu empty, status 0).",
+  "unpaired": "Switch Target with a second mob, and the spell target prompt (the reference casts at once on a set target, so no prompt appears while engaged). The engaged command menu cursor on the reference could not be moved by Down; its keyboard navigation needs a trace first."
+ },
+ "beads_created": [
+  "kuluu-next-f6s0.72.12",
+  "kuluu-next-f6s0.72.13"
+ ],
+ "cleanup": {
+  "shared_characters": "Saved chars rows build/survey-67d9-p24/chars-before.txt and chars-before-full.txt (13 Surveythrr, 14 Surveythrn: pos_zone 230, pos_prevzone 106, pos_rot 95, pos 159.5 -2.0 161.021 and 158.408, prevzonelineid 812987002 and 812805498, mjob 1 sjob 3, mlvl 99/30). After the shared trials both stood in zone 231; restored with UPDATE chars and verified by SELECT (identical to the saved values; job and level untouched on xi-trial).",
+  "local_server": "released; slot database discarded.",
+  "clients": "both pairs of clients stopped with /shutdown (socket closed, processes gone); no kill was needed."
+ }
+}

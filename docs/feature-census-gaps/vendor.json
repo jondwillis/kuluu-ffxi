@@ -418,22 +418,24 @@
    "owner_bead": "kuluu-next-f6s0.72.8",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired. Scored: shop range loss (survey-67d9-p12) and shop attacked (survey-67d9-p16 2026-12-05: Arlenne shop stays open in both while the Goblin Digger attacks); the player trade attacked branch is scored under residual f6s0.72.8.1. Unpaired: the walk-input block with a shop window open (hold numpad2 while the shop is open).",
+   "state": "scored",
    "basis": "Partner range loss and partner zoning during a trade are scored in gap 'trade: Trade cancelled when the partner zones or moves out of range'; this gap keeps the NPC shop and the attacked-player branches.",
    "reachability": "Reachable now on a local slot with the synaggro fixture (verified live 2026-12-05).",
    "scorecard_rows": [
     "vendor: Interaction pair: NPC shop window open when the player is moved out of range (forced close, no line, world return)",
-    "vendor: Interaction pair: NPC shop window open when an aggressive mob attacks the player (window stays open, attack lines)"
+    "vendor: Interaction pair: NPC shop window open when an aggressive mob attacks the player (window stays open, attack lines)",
+    "vendor: Interaction pair: NPC shop window open and the player walks away with a movement key held (window stays open while walking, closes out of range)"
    ],
    "related_rows": [
     "trade: Trade cancelled when the partner moves out of range: line and menu state"
    ],
-   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
+   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621"
+   "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621",
+   "blocker_note": "Walk-with-shop-open row differs; fix Bead filed, re-trial after it lands."
   },
   {
    "family": "vendor",

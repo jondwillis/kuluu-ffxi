@@ -263,11 +263,12 @@
    "owner_bead": "kuluu-next-f6s0.72.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-05: engaged command menu (survey-67d9-p12, matched) and spell target prompt when the target dies (survey-131d-w23, different needs-fix kuluu-next-f6s0.72.3.1). Switch Target with a second mob moved to residual kuluu-next-f6s0.72.3.2.",
+   "state": "scored 2026-12-05: engaged command menu (survey-67d9-p12, matched), Magic spell list open when the target dies (survey-67d9-p24, matched) and spell target prompt when the target dies (survey-131d-w23, different needs-fix kuluu-next-f6s0.72.3.1). Switch Target with a second mob moved to residual kuluu-next-f6s0.72.3.2.",
    "basis": "Auto-target gaps cover target death with no menu open.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.3 on one fixture.",
    "scorecard_rows": [
     "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)",
+    "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)",
     "targeting: Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)"
    ],
    "related_rows": [
@@ -275,6 +276,7 @@
    ],
    "evidence": [
     "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+    "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
     "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json"
    ],
    "triage": {

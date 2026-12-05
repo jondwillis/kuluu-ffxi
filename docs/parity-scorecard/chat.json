@@ -1209,6 +1209,16 @@
    "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json G5 chat_line_first; xi-trial shared server, pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 498e2567 exe sha256 8113fa8c, survey-67d9-p17 2026-12-05; loaded host, timings indicative",
    "identity": "november",
    "reason": "With '/hello' typed and the line open, !cs 155 starts and the line stays open in both; Enter closes it and the event continues; Escape and the menu key afterwards change nothing. One run per side."
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: chat entry, log scroll, menu key and Escape during an event choice menu (chat line opens over the menu, choice stays, Escape closes the line only)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.13",
+   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json block G5 choice menu; xi-trial shared server, pair sv3ref1114/sv3nat1114 (Surveythrr 13 / Surveythrn 14), ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p24 2026-12-05, JonathaMini8044; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Explorer Moogle choice menu (!cs 862, 'Teleport to where?'), 2 runs per side. Reference: '/' opens the chat line over the menu, Escape closes it, Enter closes it, the choice stays open and the event is not cancelled; page keys and the menu key change nothing. Kuluu: every key is consumed (input_mode stays dialog) and Enter selects the highlighted Nowhere row and ends the event. Kuluu must open the chat line over a choice menu.",
+   "reason_class": "needs-fix"
   }
  ]
 }
