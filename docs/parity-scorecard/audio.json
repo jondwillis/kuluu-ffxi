@@ -306,12 +306,12 @@
   {
    "family": "audio",
    "scenario": "Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#scenarios.window_height (survey-19ec-sp2)",
+   "evidence": "docs/orchestrion-retrial-paired-observations-survey-131d-w59-20261205.json (survey-131d-w59; frames artifacts/survey-131d-w59/g3-g5)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same mechanism as kuluu-next-yxn4.82 (Dremi, rendezvous): long event menus use the standard bottom-left 3-row window with a scroll bar. A 16-row panel changes layout and paging behaviour beyond the 0.9 tolerance; Kuluu should use the shared event-menu window. Decided survey-19ec 2026-12-03. Re-trial 2026-12-04 survey-0a90-w22 could not capture Kuluu: the Orchestrion cannot be placed without the reference Layout menu (follow-up kuluu-next-zm81.34); row unchanged."
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-05: both clients draw Change to what song? as the bottom-left 3-row window with a scroll bar, same rows, order and cursor; Kuluu window slightly wider, inside tolerance."
   },
   {
    "family": "audio",

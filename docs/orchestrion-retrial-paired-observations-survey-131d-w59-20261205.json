@@ -1,0 +1,25 @@
+{
+ "actor": "survey-131d-w59",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-zm81.34",
+ "row": "audio: Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel",
+ "identities": {
+  "reference": "build/reference-november (pin 4cb22de1, game 30261102_0), baseline profile, 1280x720, control port 54359, char 7 Shadecheck",
+  "kuluu": "target/debug/kuluu built 2026-12-05 08:27 (after landing 2ebbff05 yxn4.82), sha256 7a33c3522f4ab821..., minimal-ui, key-drive 55859, char 8 Shadenative",
+  "server": "xi-trial shared; only leased chars 7 and 8 changed"
+ },
+ "fixture": {
+  "staging": "chars.moghouse set to own charid, pos_zone 230. Orchestrion (426) inserted into Mog Safe (location 1 slot 1) of char 7 by SQL. Placed with the reference Main Menu > Mog House > Layout > Layout > Mog Safe > Orchestrion on a grid cell off the rug (Enter on a red-outlined cell commits; Enter on the rug does nothing). Resulting extra 004000000000040009000000000000000000000000000000 copied by SQL to char 8. Key items 2152-2154 given with !addkeyitem.",
+  "restore": "build/survey-131d-w59/restore.sql: deleted the two 426 rows, restored chars moghouse, pos and keyitems from the saved dump; verified.",
+  "notes": "Reference had to be relaunched after placement before Tab could target the Symphonic Curator. In Kuluu the Curator was in range at !pos 0 0 -4 and at 0 0 0 after relog; Tab on the reference picks the Moogle first at !pos 0 0 0."
+ },
+ "inputs": "!pos 0 0 -4 on both, Kuluu /target Symphonic Curator, reference Tab, Enter, Enter, Down + Enter on Orchestrion, Down x2, Enter on Vana'diel March, Up + Enter on Yes.",
+ "observed": {
+  "instrument_query": "Both: Select an instrument. None for now / Orchestrion, bottom-left window.",
+  "song_list": "Both: Change to what song? in the bottom-left 3-row window with a scroll bar: Don't change at all, Track: Mog House, Track: Vana'diel March. Cursor movement scrolls identically. Kuluu window is wider (about 31% of screen width against 30%, text size scaled) and lies inside the layout tolerance.",
+  "confirm": "Both: Select this song? Yes, this sounds splendid! / No, I've changed my tune., cursor on No.",
+  "play": "Kuluu: Yes sends 0x05F slot 6 track 108 (Vana'diel March) in the log. Reference sound not captured."
+ },
+ "score": "matched",
+ "frames": ["artifacts/survey-131d-w59/g3_songlist_ref.png", "artifacts/survey-131d-w59/g3_songlist_kuluu.png", "artifacts/survey-131d-w59/g4_songlist_down2_ref.png", "artifacts/survey-131d-w59/g4_songlist_down2_kuluu.png", "artifacts/survey-131d-w59/g5_confirm_ref.png", "artifacts/survey-131d-w59/g5_confirm_kuluu.png"]
+}
