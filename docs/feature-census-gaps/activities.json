@@ -372,7 +372,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w34: Trade of a non-bait item with synT 1 and 2 paired matched ('You cannot use that here.'). Residual split to gap 'Mog Garden: coastal fishing net accepted-bait Trade lines and the catch result'. Earlier: open: survey-4ce9-w56 2026-12-03 paired the bait line (synS 2: 'A spicy cracker is being used as bait.' then Raise the net?) matched (docs/lock-bundle-mixed2-paired-observations-20261203-w56.json, scored 2026-12-04 by survey-a0a0-w2). Trade presets synT 1 to 3 and the catch are not run (no reference trade driver; no award).",
+   "state": "partial 2026-12-05 survey-67d9-p30 (docs/mog-garden-paired-observations-survey-67d9-p30-20261205.json, synthetic provider, local slot 0, JonathaMini8044): net No, Yes with +1 item 4306 and the revisit paired matched (3 rows). Trade 1004 with p0 zero (synT 3) unpaired: the reference main menu offered no Trade row. Earlier: partial 2026-12-04 survey-a0a0-w34: Trade of a non-bait item with synT 1 and 2 paired matched. Residual split to gap 'Mog Garden: coastal fishing net accepted-bait Trade lines and the catch result'.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -386,7 +386,7 @@
    ],
    "bundle": "kuluu-next-43ya",
    "blocker_note": "Kuluu marker-save warnings land in chat at startup and spoil chat captures (w26,w27)",
-   "needs": "kuluu-next-njzd"
+   "needs": "kuluu-next-f6s0.24.8.2"
   },
   {
    "family": "activities",
@@ -446,7 +446,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-04 survey-a0a0-w60: the update-reply p0 query 7413 (synU 3 Posthaste, synU 1 Wait, synU 2 zero reply) paired matched on synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 1, MacBookPro); evidence docs/lock-bundle-43ya-legG-paired-observations-survey-a0a0-w60-20261204.json. Residual split to gap 'Mog Garden: flotsam shore state after collection'. Earlier: open: survey-a0a0-w58 2026-12-04 decoded event 1065 from the pinned DAT (game 30261102_0, ROM/303/28.DAT): the start p0 is not read. Pick it up. sends an event update and p0 comes from the s2c 0x05C reply; nonzero opens query 7413, zero ends. The overlay now has update presets (synU 1 to 3); trial recipe in docs/lock-bundle-43ya-legG-runsheet-20261204.md. Earlier: open: survey-a0a0-w53 2026-12-04 swept the reference with synE 1065 and item 4466 in each of p1 to p7 (synS 0; p0 was run by survey-4ce9-w56): every slot gives the same menu sequence and text as synS 1, no query 7413 and no Posthaste line (synthetic provider, local slot 0, reference only; docs/lock-bundle-mog-garden-provider-survey-a0a0-w53-20261204.json). Reaching 7413 needs a parameter mapping from the event script, not another item slot. Earlier: open: survey-4ce9-w56 2026-12-03 ran synS 1 and 2; both show identical output in both clients and no query 7413, so the p0 item does not change the display. Query 7413 and the shore state after collection are not producible by the overlay.",
+   "state": "partial 2026-12-05 survey-67d9-p30 (docs/mog-garden-paired-observations-survey-67d9-p30-20261205.json, synthetic provider, local slot 0, JonathaMini8044): Wait at the Dispose query paired matched with the actor staying. Leave it be, collect with revisit, Posthaste and synHide not paired: host load 16 starved the reference target retake and Kuluu printed 'Cutscene error: event 1065 in zone 280 stalled at 0x43 (server did not answer)' on the Pick it up. update. Earlier: partial 2026-12-04 survey-a0a0-w60: update-reply p0 query 7413 paired matched. Shore state after collection is paired in gap 'Mog Garden: flotsam shore state after collection'.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -462,7 +462,7 @@
    ],
    "bundle": "kuluu-next-43ya",
    "blocker_note": "Kuluu marker-save warnings land in chat at startup and spoil chat captures (w26,w27)",
-   "needs": "kuluu-next-njzd"
+   "needs": "kuluu-next-f6s0.24.8.2"
   },
   {
    "family": "activities",
@@ -566,7 +566,7 @@
    "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
    "bundle": "kuluu-next-43ya",
    "blocker_note": "Kuluu marker-save warnings land in chat at startup and spoil chat captures (w26,w27)",
-   "needs": "kuluu-next-njzd"
+   "needs": "kuluu-next-f6s0.24.8.2"
   },
   {
    "family": "activities",

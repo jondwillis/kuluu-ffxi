@@ -1,0 +1,32 @@
+{
+ "identity": {
+  "date": "2026-12-05",
+  "worker": "survey-67d9-p30",
+  "host": "JonathaMini8044.lan",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "private local lock copy xi-local slot 0 (ports 57431/57430/57001/57002), acquired and released by survey-67d9-p30; database reset on release",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline, game 30261102_0, control port 54331, character Shadecheck (private login xsjwref1102)",
+  "kuluu": "target/debug/kuluu from main 2d48636b, sha256 b7f0114a, default isolated graphics profile (no marker-save chat lines), key-drive 54332, character Shadenative (private login xsjwnat1102)",
+  "bundle": "kuluu-next-43ya",
+  "beads": ["kuluu-next-f6s0.24.8", "kuluu-next-f6s0.27.9"],
+  "evidence_dir": "build/survey-67d9-p30/cap (git-ignored): paired key-drive and control captures; reference text read from control chat_log (modes 151/190 event text, 142 Obtained)"
+ },
+ "method_note": "Reference event text arrives 10 to 40 s after Enter on a target taken right after a !pos rezone; /targetnpc and a target retake after an event do not work. The Kuluu client targeted with /targetnpc. Both characters stood at the net (19, 1.883, -29.6) or the flotsam (10.722, 1.5, -18.4). Free bag slots checked; little worm stack added with !additem 17396 4.",
+ "scenarios": [
+  {"id": "N2-net-no", "result": "match", "detail": "synS 1, Talk. Both: 'This net is rank 2.', query 'Raise the net?' Yes./No. cursor on Yes. Choosing No ends the event with no Obtained line; sql shows no item 4306 on either character."},
+  {"id": "N3-net-yes-delta", "result": "match", "detail": "Yes on both: net scene fades, 'Obtained: Giant donko.' (reference chat_log mode 142; Kuluu screenshot), sql char_inventory item 4306 +1 on each character."},
+  {"id": "N4-net-revisit", "result": "match", "detail": "Talk and Yes again right after N3: both print a second 'Obtained: Giant donko.', sql shows a second 4306 row on each character (overlay has no daily limit), net actor still present in both (reference entity 17924149 listed, Kuluu frame shows it)."},
+  {"id": "F1-flotsam-wait", "result": "match", "detail": "synS 1, synU 3. Both: 'Something has washed ashore.', 'What will you do?' Pick it up./Leave it be., Pick it up. gives 'Dispose of the spicy cracker?' Posthaste./Wait. I need that still. with cursor on Wait; Wait ends the event with no Obtained line and no item delta. The flotsam sparkle stays in the Kuluu frame; reference sparkle is a blinking particle seen before and after, entity 17924150 still listed. Not a difference."},
+  {"id": "N1-net-trade-refusal", "result": "unpaired", "cause": "Reference Trade window did not open: after target 53 the numpad- main menu never offered a Trade row (reference_trade.py cycled every row, 'Trade window did not open'). Kuluu leg not run."},
+  {"id": "F2-leave-it-be", "result": "unpaired", "cause": "Reference target retake failed twice (host load 13 to 16); Kuluu not run."},
+  {"id": "F3-flotsam-collect", "result": "unpaired", "cause": "Reference: no event text after Enter for 90 s and the client sat at status 4; the reference was stopped. Kuluu: 'Cutscene error: event 1065 in zone 280 stalled at 0x43 (offset 30, server did not answer); cancelled.' on the Pick it up. update with synU 2 while the map server ran at 100 percent CPU and the host load was 16 on 8 cores. Load, not a verified client defect; retried under kuluu-next-f6s0.24.8.2."},
+  {"id": "F4-F6-C1-C6", "result": "unpaired", "cause": "Not run after the first fixture failure (F3). Flotsam revisit, Posthaste, synHide repeat and all Chacharoon update-reply rows move to kuluu-next-f6s0.24.8.2."}
+ ],
+ "not_producible": ["retail once-a-day limit and day reset of net and flotsam", "shining-star balance and cost", "creature growth"],
+ "cleanup": {
+  "reference": "pid 77544 stopped with scripts/reference_stop.py (forced exit after the bounded wait; char_flags.disconnecting reset by the private database reset); queued relaunch wrapper pid 93962 terminated",
+  "kuluu": "/shutdown sent, pid 78122 exited",
+  "server": "local 0 lock release done (database reset from baseline; added little worms and four giant donko rows removed with it)",
+  "leases_host": "lease.py release --all and host_capacity.py release --actor survey-67d9-p30 done"
+ }
+}
