@@ -261,6 +261,23 @@ A held arrow turns about 4 frames past key-up and a bare tap turns 0.11 rad. Pit
 Result at La Theine 397.6 311.2: reference pitch -0.013 and look rotation 1.61 rad (target 1.571); Kuluu pitch 0.000 and yaw -3.1416. The scene matches at the horizon.
 Give the Kuluu chase rig 1.5 s to ease before the readback.
 
+### Waypoint walks on foot
+
+`scripts/waypoint_walk.py` walks one client along state x/y waypoints in a closed loop and writes a trace JSON.
+Each tick it reads the position and the walk heading, then turns or walks. Its header gives the deadband, slow-down, radius, timeout, and stuck rules.
+Do not steer by the state `heading`. It changes only while the character walks, and steering by it oscillated in trial w41.
+The reference walk heading comes from the `FFXI_MOTIONLOG` camera row (`--motionlog`). Without it, the tool walks a probe step and steers by displacement.
+Kuluu reads `camera.chase_yaw` and sets the yaw through key-drive. Both sides walk with `--walk-key` (default `numpad8`).
+
+```
+waypoint_walk.py reference --port P --motionlog F --wp -74,77 --wp -89,100 --wp -88,112 --trace ref.json
+waypoint_walk.py replay ref.json kuluu --key-drive K --trace kuluu.json      # same route; --follow-path 3 follows the visited path
+pair_drive.py script steps: {"do":"walk","waypoints":[[-74,77],[-89,100],[-88,112]],"out":"DIR","name":"berth","motionlog":"F"}
+```
+
+Exit 0 is arrived, 3 timeout, and 7 `stuck` or `steer_failed`. A stop at a collision is an observation: compare the `final_pos` of both traces.
+Unit-tested on a kinematic model only; a live reference run is pending (kuluu-next-z2vt).
+
 ### Slash lines: /item, /ja, /equip
 
 Verified live 2026-12-03 (kuluu-next-vtd2, pin 4cb22de, game 30261102_0, xi-trial, chars 9 and 10).
