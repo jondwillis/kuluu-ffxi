@@ -13,7 +13,7 @@ Verbs (--side ref|kuluu|both, default both):
   key KEY...           tap keys; --hold S holds each one
   chat LINE            send a chat or GM line by the route that works on that side
   text TEXT            type literal text into an open text field
-  state [--path P]     print the side state as JSON
+  state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
   capture              capture a matched pair of frames and check they are fresh
   compare --path P...  diff state paths across both sides; P or REF_PATH=KULUU_PATH
@@ -31,6 +31,11 @@ Keys use one set of names. Case does not matter. Aliases resolve per side:
   ArrowDown, Return, Esc, minus, subtract, NumpadSubtract, add and NumpadAdd are accepted.
   "minus" is the main-row "-". "subtract" and "menu" are the numpad minus key that opens the menu.
   A key a side cannot take raises an error. The Kuluu driver drops unknown names without one.
+
+Scene paths (read on both sides through scripts/pair_state.py, only when a path names them):
+  entities[i].name|id|model|pos.x|anim   chat[i].mode|text   config.OPTION
+  [i] is an index, -1 (the last item), or FIELD=VALUE, for example entities[name=Funguar].anim
+  or chat[mode=20].text. compare and golden take --tol N for numbers such as positions.
 
 Predicates for wait: PATH, !PATH, PATH==V, PATH!=V, PATH~=REGEX, PATH>=N, PATH<=N, PATH>N, PATH<N.
 PATH is dotted with [i] indexes, for example menu or player.zone. V is JSON or a bare string.
@@ -69,6 +74,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import pair_state  # noqa: E402
 import reference_text  # noqa: E402
 import slash_line  # noqa: E402
 import trial_timing  # noqa: E402
@@ -192,25 +198,45 @@ def normalise(name):
 # --- state predicates --------------------------------------------------------------------------
 
 MISSING = object()
-PREDICATE = re.compile(r"^\s*(?P<neg>!)?(?P<path>[A-Za-z_][\w.\[\]]*)\s*(?:(?P<op>==|!=|~=|>=|<=|>|<)\s*(?P<val>.*?))?\s*$")
+PREDICATE = re.compile(r"^\s*(?P<neg>!)?(?P<path>[A-Za-z_](?:[\w.]|\[[^\]]*\])*)\s*(?:(?P<op>==|!=|~=|>=|<=|>|<)\s*(?P<val>.*?))?\s*$")
 
 
 def lookup(state, path):
     """Follow a dotted path with [i] indexes; MISSING when any step is absent."""
     cur = state
     for part in path.split("."):
-        m = re.match(r"^([^\[]*)((?:\[\d+\])*)$", part)
+        m = re.match(r"^([^\[]*)((?:\[[^\]]*\])*)$", part)
         if not m:
             return MISSING
         if m[1]:
             if not isinstance(cur, dict) or m[1] not in cur:
                 return MISSING
             cur = cur[m[1]]
-        for idx in re.findall(r"\d+", m[2]):
-            if not isinstance(cur, list) or int(idx) >= len(cur):
+        for idx in re.findall(r"\[([^\]]*)\]", m[2]):
+            if not isinstance(cur, list):
                 return MISSING
-            cur = cur[int(idx)]
+            if idx.isdigit():
+                if int(idx) >= len(cur):
+                    return MISSING
+                cur = cur[int(idx)]
+            else:
+                cur = select(cur, idx)
+                if cur is MISSING:
+                    return MISSING
     return cur
+
+
+def select(items, selector):
+    """First item whose field equals the value in a `field=value` selector; `-1` is the last item."""
+    if selector == "-1":
+        return items[-1] if items else MISSING
+    field, eq, want = selector.partition("=")
+    if not eq:
+        return MISSING
+    for item in items:
+        if isinstance(item, dict) and field in item and str(item[field]) == want:
+            return item
+    return MISSING
 
 
 def parse_path_spec(spec):
@@ -218,8 +244,13 @@ def parse_path_spec(spec):
     if isinstance(spec, dict):
         ref, kul = spec.get("ref") or spec.get("path"), spec.get("kuluu") or spec.get("path")
         return spec.get("name") or ref, ref, kul
-    ref, _, kul = str(spec).partition("=")
-    return ref, ref, kul or ref
+    text = str(spec)
+    depth = 0
+    for i, ch in enumerate(text):  # an "=" inside [] is a selector, not the side separator
+        depth += (ch == "[") - (ch == "]")
+        if ch == "=" and depth == 0:
+            return text[:i], text[:i], text[i + 1:] or text[:i]
+    return text, text, text
 
 
 def _norm(value, loose):
@@ -230,12 +261,23 @@ def _norm(value, loose):
     return value
 
 
-def diff_values(ref_values, kuluu_values, loose=False):
+def _same(r, k, loose, tol):
+    """Equal after the loose fold; numbers within `tol` (positions need it), recursing into lists and dicts."""
+    if tol and isinstance(r, (int, float)) and isinstance(k, (int, float)) and not isinstance(r, bool) and not isinstance(k, bool):
+        return abs(r - k) <= tol
+    if isinstance(r, list) and isinstance(k, list):
+        return len(r) == len(k) and all(_same(a, b, loose, tol) for a, b in zip(r, k))
+    if isinstance(r, dict) and isinstance(k, dict):
+        return r.keys() == k.keys() and all(_same(r[x], k[x], loose, tol) for x in r)
+    return _norm(r, loose) == _norm(k, loose)
+
+
+def diff_values(ref_values, kuluu_values, loose=False, tol=0.0):
     """Compare two {name: value} maps. MISSING on either side counts as a difference."""
     diffs = []
     for name in ref_values:
         r, k = ref_values[name], kuluu_values.get(name, MISSING)
-        if r is MISSING or k is MISSING or _norm(r, loose) != _norm(k, loose):
+        if r is MISSING or k is MISSING or not _same(r, k, loose, tol):
             diffs.append({"path": name, "ref": None if r is MISSING else r, "kuluu": None if k is MISSING else k,
                           "missing": [s for s, v in (("ref", r), ("kuluu", k)) if v is MISSING]})
     return diffs
@@ -462,6 +504,9 @@ class Reference:
     def state(self):
         return self.call("state")
 
+    def scene(self, sections):
+        return pair_state.read_sections(pair_state.REF_READERS, self.call, sections)
+
     def keys(self, names, hold=0.08, gap=0.12):
         self.call("keys", {"keys": [ref_key(n) for n in names], "hold_ms": int(hold * 1000), "gap_ms": int(gap * 1000)})
 
@@ -572,8 +617,8 @@ class Kuluu:
         except OSError as err:
             raise DriveError(f"Kuluu key-drive port {self.key_port}: {err}")
 
-    def query(self, name):
-        for reply in self.drive([{"query": name}], read=self.timeout):
+    def query(self, name, **fields):
+        for reply in self.drive([{"query": name, **fields}], read=self.timeout):
             if reply.get("query") == name:
                 return reply
         raise DriveError(f"no reply to key-drive query {name!r}")
@@ -585,6 +630,12 @@ class Kuluu:
             if ev.get("type") == "snapshot":
                 return ev
         raise DriveError("no snapshot event from the agent socket")
+
+    def scene(self, sections):
+        try:
+            return pair_state.read_sections(pair_state.KULUU_READERS, self.query, sections)
+        except pair_state.SceneUnavailable as err:
+            raise DriveError(str(err))
 
     def require(self, op, line="", route="auto"):
         """Raise before any send when this side lacks the connection `op` needs."""
@@ -712,31 +763,40 @@ class Pair:
         for _, client in self.sides(side):
             client.reset()
 
-    def state(self, side="both"):
-        return {name: client.state() for name, client in self.sides(side)}
+    def state(self, side="both", sections=()):
+        """Each side's state, plus the normalised scene sections (entities, chat, config) asked for."""
+        return {name: self._side_state(client, sections) for name, client in self.sides(side)}
+
+    @staticmethod
+    def _side_state(client, sections):
+        state = client.state()
+        if sections:
+            state = {**state, **client.scene(sections)}
+        return state
 
     def wait(self, expr, side="both", timeout=30.0, interval=0.5, pids=()):
         """Wait on each side in turn under one shared deadline."""
         end = self.clock() + timeout
         out = {}
+        sections = pair_state.sections_for([expr])
         for name, client in self.sides(side):
-            out[name] = wait_until(client.state, expr, max(0.001, end - self.clock()), interval, pids, self.clock, self.sleep)
+            out[name] = wait_until(lambda c=client: self._side_state(c, sections), expr, max(0.001, end - self.clock()), interval, pids, self.clock, self.sleep)
         return out
 
     def side_values(self, side, specs):
-        state = self.state(side)[side]
+        state = self.state(side, pair_state.sections_for([parse_path_spec(sp)[1 if side == "ref" else 2] for sp in specs]))[side]
         index = 1 if side == "ref" else 2
         return {parse_path_spec(sp)[0]: lookup(state, parse_path_spec(sp)[index]) for sp in specs}
 
-    def compare(self, specs, loose=False, require_match=False):
-        """Read each path on both sides now and report the differences."""
-        diffs = diff_values(self.side_values("ref", specs), self.side_values("kuluu", specs), loose)
+    def compare(self, specs, loose=False, require_match=False, tol=0.0):
+        """Read each path on both sides now and report the differences. `tol` is the allowed numeric gap."""
+        diffs = diff_values(self.side_values("ref", specs), self.side_values("kuluu", specs), loose, tol)
         result = {"match": not diffs, "paths": len(specs), "diffs": diffs}
         if diffs and require_match:
             raise StateMismatch(json.dumps(result))
         return result
 
-    def golden(self, name, specs=None, loose=False, require_match=False, directory=None, note=""):
+    def golden(self, name, specs=None, loose=False, require_match=False, directory=None, note="", tol=0.0):
         """Record the reference side, or check Kuluu against an earlier record.
 
         With the reference attached it writes the golden, then compares Kuluu when that is attached too.
@@ -747,7 +807,7 @@ class Pair:
             if not specs:
                 raise DriveError("recording a golden needs paths")
             values = self.side_values("ref", specs)
-            data = {"name": name, "specs": specs, "loose": loose, "note": note, "recorded_at": int(time.time()),
+            data = {"name": name, "specs": specs, "loose": loose, "tol": tol, "note": note, "recorded_at": int(time.time()),
                     "ref": {k: (None if v is MISSING else v) for k, v in values.items()},
                     "ref_missing": [k for k, v in values.items() if v is MISSING]}
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -758,11 +818,12 @@ class Pair:
                 raise DriveError(f"no golden {path}; record it on a paired run first")
             data = json.loads(path.read_text())
             specs, loose = data["specs"], data.get("loose", loose) or loose
+            tol = max(tol, data.get("tol", 0.0))
             values = {k: (MISSING if k in data.get("ref_missing", []) else v) for k, v in data["ref"].items()}
             mode = "check"
         result = {"mode": mode, "golden": str(path)}
         if self.kuluu:
-            diffs = diff_values(values, self.side_values("kuluu", specs), loose)
+            diffs = diff_values(values, self.side_values("kuluu", specs), loose, tol)
             result.update(match=not diffs, paths=len(specs), diffs=diffs)
             if diffs and require_match:
                 raise StateMismatch(json.dumps(result))
@@ -870,7 +931,7 @@ def run_step(pair, step):
     elif verb == "sleep":
         pair.sleep(float(step["s"]))
     elif verb == "state":
-        state = pair.state(side)
+        state = pair.state(side, pair_state.sections_for([step["path"]] if step.get("path") else []))
         if step.get("path"):
             state = {k: (None if (v := lookup(s, step["path"])) is MISSING else v) for k, s in state.items()}
         return {"state": state}
@@ -882,10 +943,10 @@ def run_step(pair, step):
             raise CaptureNotFresh("; ".join(report["problems"]))
         return {"capture": report}
     elif verb == "compare":
-        return {"compare": pair.compare(step["paths"], step.get("loose", False), step.get("require_match", False))}
+        return {"compare": pair.compare(step["paths"], step.get("loose", False), step.get("require_match", False), step.get("tol", 0.0))}
     elif verb == "golden":
         return {"golden": pair.golden(step["name"], step.get("paths"), step.get("loose", False),
-                                      step.get("require_match", False), step.get("dir"), step.get("note", ""))}
+                                      step.get("require_match", False), step.get("dir"), step.get("note", ""), step.get("tol", 0.0))}
     elif verb == "walk":
         return {"walk": pair.walk(step["waypoints"], side, step.get("out"), step.get("name", "walk"),
                                   step.get("motionlog"), step.get("params"), step.get("walk_key", "numpad8"),
@@ -968,6 +1029,7 @@ def build_parser():
     sub.add_parser("text", parents=[common]).add_argument("text")
     s = sub.add_parser("state", parents=[common])
     s.add_argument("--path")
+    s.add_argument("--scene", action="store_true", help="add the entities, chat and config sections")
     w = sub.add_parser("wait", parents=[common])
     w.add_argument("expr")
     w.add_argument("--timeout", type=float, required=True)
@@ -982,11 +1044,13 @@ def build_parser():
     cm.add_argument("--path", action="append", required=True, help="P, or REF_PATH=KULUU_PATH; repeatable")
     cm.add_argument("--loose", action="store_true", help="fold case and whitespace in strings")
     cm.add_argument("--require-match", action="store_true")
+    cm.add_argument("--tol", type=float, default=0.0, help="numbers differing by at most this match")
     g = sub.add_parser("golden", parents=[common], help="record reference state, or check Kuluu against it")
     g.add_argument("name")
     g.add_argument("--path", action="append", help="needed to record; ignored on check")
     g.add_argument("--loose", action="store_true")
     g.add_argument("--require-match", action="store_true")
+    g.add_argument("--tol", type=float, default=0.0)
     g.add_argument("--dir")
     g.add_argument("--note", default="")
     sub.add_parser("reset", parents=[common])
@@ -1019,7 +1083,7 @@ def main(argv=None):
         elif args.verb == "text":
             pair.text(args.text, args.side)
         elif args.verb == "state":
-            state = pair.state(args.side)
+            state = pair.state(args.side, pair_state.sections_for([args.path] if args.path else pair_state.SECTIONS if args.scene else []))
             if args.path:
                 state = {k: (None if (v := lookup(s, args.path)) is MISSING else v) for k, s in state.items()}
             print(json.dumps(state))
@@ -1032,9 +1096,9 @@ def main(argv=None):
                 print("pair_drive: " + "; ".join(report["problems"]), file=sys.stderr)
                 return EXIT_STALE
         elif args.verb == "compare":
-            print(json.dumps(pair.compare(args.path, args.loose, args.require_match)))
+            print(json.dumps(pair.compare(args.path, args.loose, args.require_match, args.tol)))
         elif args.verb == "golden":
-            print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note)))
+            print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note, args.tol)))
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":

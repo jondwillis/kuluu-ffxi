@@ -542,5 +542,134 @@ class CompareGoldenTest(unittest.TestCase):
         self.assertIn("dt", row)
 
 
+class FakeCallReference(pd.Reference):
+    """A Reference whose control port is a dict of canned replies; no socket."""
+
+    def __init__(self, replies, state=None):
+        super().__init__(1)
+        self.replies, self.base, self.calls = replies, state or {"menu": ""}, []
+
+    def call(self, cmd, args=None):
+        self.calls.append((cmd, args))
+        if cmd == "state":
+            return self.base
+        return self.replies[cmd]
+
+
+class FakeQueryKuluu(pd.Kuluu):
+    """A Kuluu whose key-drive queries are canned replies; no socket."""
+
+    def __init__(self, replies, state=None):
+        super().__init__(None, None)
+        self.replies, self.base, self.queried = replies, state or {"menu": ""}, []
+
+    def state(self):
+        return self.base
+
+    def query(self, name, **fields):
+        self.queried.append((name, fields))
+        return self.replies[name]
+
+
+REF_REPLIES = {
+    "entities": [{"index": 5, "id": 17, "name": "Funguar", "distance": 3.0, "position": {"x": 1.0, "y": 0.5, "z": 2.0}},
+                 {"index": 9, "id": 18, "name": "Bat", "distance": 9.0, "position": {"x": 4.0, "y": 0.0, "z": 4.0}}],
+    "lua": [{"index": 5, "race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0], "anim": 1}, {"index": 9, "anim": 0}],
+    "chat_log": {"last": 3, "lines": [{"seq": 2, "mode": 20, "text": "Funguar hits you.", "sender": ""},
+                                      {"seq": 3, "mode": 21, "text": "You hit Funguar.", "sender": ""}]},
+}
+KULUU_REPLIES = {
+    "entities": {"status": "ok", "entities": [
+        {"id": 17, "name": "Funguar", "model": {"race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0]},
+         "pos": {"x": 1.0004, "y": 0.5, "z": 2.0}, "anim": 1}]},
+    "chat_log": {"status": "ok", "last": 9, "lines": [{"seq": 8, "mode": 20, "text": "Funguar hits you."},
+                                                      {"seq": 9, "mode": 21, "text": "You hit Funguar."}]},
+    "config": {"status": "ok", "options": {"Language": "English"}},
+}
+
+
+class SceneStateTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.environ["KULUU_TRIAL_TIMING"] = "off"
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.ref = FakeCallReference(REF_REPLIES)
+        self.kuluu = FakeQueryKuluu(KULUU_REPLIES)
+        self.pair = pd.Pair(self.ref, self.kuluu)
+
+    def test_sections_for_reads_the_head_of_each_path(self):
+        self.assertEqual(pair_state_sections(["entities[name=Funguar].anim", "menu", "!chat[-1].text"]), ["entities", "chat"])
+
+    def test_state_without_scene_paths_makes_no_scene_calls(self):
+        self.pair.state()
+        self.assertEqual([c[0] for c in self.ref.calls], ["state"])
+        self.assertEqual(self.kuluu.queried, [])
+
+    def test_both_sides_normalise_to_one_schema(self):
+        state = self.pair.state(sections=("entities", "chat"))
+        self.assertEqual(state["ref"]["entities"][0],
+                         {"id": 17, "name": "Funguar", "model": {"race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0]},
+                          "pos": {"x": 1.0, "y": 0.5, "z": 2.0}, "anim": 1})
+        self.assertEqual(state["ref"]["entities"][1]["model"], {"race": None, "look": None})
+        self.assertEqual(state["ref"]["chat"], [{"mode": 20, "text": "Funguar hits you."},
+                                                {"mode": 21, "text": "You hit Funguar."}])
+        self.assertEqual(state["kuluu"]["chat"], state["ref"]["chat"])
+        self.assertEqual(set(state["kuluu"]["entities"][0]), set(state["ref"]["entities"][0]))
+
+    def test_selector_paths_read_by_name_and_mode(self):
+        state = self.pair.state("ref", ("entities", "chat"))["ref"]
+        self.assertEqual(pd.lookup(state, "entities[name=Bat].id"), 18)
+        self.assertEqual(pd.lookup(state, "chat[mode=21].text"), "You hit Funguar.")
+        self.assertEqual(pd.lookup(state, "chat[-1].mode"), 21)
+        self.assertIs(pd.lookup(state, "chat[mode=99].text"), pd.MISSING)
+        self.assertEqual(pd.parse_path_spec("entities[name=A].anim=entities[name=B].anim")[1:],
+                         ("entities[name=A].anim", "entities[name=B].anim"))
+        self.assertEqual(pd.parse_path_spec("chat[mode=20].text")[1:], ("chat[mode=20].text",) * 2)
+
+    def test_compare_matches_name_label_and_chat_modes_with_tolerance(self):
+        paths = ["entities[name=Funguar].anim", "entities[name=Funguar].model", "chat[mode=20].text", "chat[mode=21].text"]
+        self.assertTrue(self.pair.compare(paths, require_match=True)["match"])
+        pos = ["entities[name=Funguar].pos"]
+        self.assertFalse(self.pair.compare(pos)["match"])
+        self.assertTrue(self.pair.compare(pos, tol=0.01)["match"])
+
+    def test_compare_reports_a_missing_config_value_on_the_reference(self):
+        out = self.pair.compare(["config.Language"])
+        self.assertEqual(out["diffs"][0]["missing"], ["ref"])
+
+    def test_golden_replays_on_kuluu_alone(self):
+        paths = ["entities[name=Funguar].anim", "chat[mode=20].text", "chat[mode=21].text"]
+        pd.Pair(self.ref).golden("scene", paths, directory=self.tmp)
+        alone = pd.Pair(None, FakeQueryKuluu(KULUU_REPLIES))
+        self.assertTrue(alone.golden("scene", directory=self.tmp, require_match=True)["match"])
+        changed = {**KULUU_REPLIES, "chat_log": {"status": "ok", "lines": [{"mode": 20, "text": "other"}]}}
+        with self.assertRaises(pd.StateMismatch):
+            pd.Pair(None, FakeQueryKuluu(changed)).golden("scene", directory=self.tmp, require_match=True)
+
+    def test_golden_keeps_the_recorded_tolerance(self):
+        pd.Pair(self.ref).golden("pos", ["entities[name=Funguar].pos"], directory=self.tmp, tol=0.01)
+        alone = pd.Pair(None, FakeQueryKuluu(KULUU_REPLIES))
+        self.assertTrue(alone.golden("pos", directory=self.tmp)["match"])
+
+    def test_wait_reads_scene_paths(self):
+        out = self.pair.wait("chat[mode=21].text~=Funguar", "kuluu", timeout=1)
+        self.assertEqual(out["kuluu"]["value"], "You hit Funguar.")
+
+    def test_kuluu_without_the_query_is_a_drive_error(self):
+        lacking = FakeQueryKuluu({"entities": {"status": "unsupported"}})
+        with self.assertRaises(pd.DriveError):
+            pd.Pair(None, lacking).state(sections=("entities",))
+
+    def test_script_state_step_with_scene_path(self):
+        lines = []
+        pd.run_script(self.pair, ['{"do":"state","side":"kuluu","path":"entities[name=Funguar].anim"}'], emit=lines.append)
+        self.assertEqual(json.loads(lines[0])["state"], {"kuluu": 1})
+
+
+def pair_state_sections(paths):
+    import pair_state
+    return pair_state.sections_for(paths)
+
+
 if __name__ == "__main__":
     unittest.main()
