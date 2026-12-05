@@ -2581,8 +2581,8 @@
    "status": "different",
    "bead": "kuluu-next-1yjl.20.2",
    "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
-   "reason_class": "undecided",
-   "reason": "Not proven in the reference: no mode 112 'is paralyzed' line was produced while only row 43 was ON (Soldier paralysed, 'No effect' mode 69 shown), and mode 122 'is paralyzed' stays visible with rows 42-45 ON. Kuluu consumes no NPC row, so it hides nothing. Undecided: the reference hide of mode 112 is unproven, so no difference is observed yet. Re-trial: Spore on an unparalysed target with only row 43 ON, menu closed. If the reference hides it, this row becomes needs-fix under the same Bead.",
+   "reason_class": "needs-fix",
+   "reason": "Not proven in the reference: no mode 112 'is paralyzed' line was produced while only row 43 was ON (Soldier paralysed, 'No effect' mode 69 shown), and mode 122 'is paralyzed' stays visible with rows 42-45 ON. Kuluu consumes no NPC row, so it hides nothing. Undecided: the reference hide of mode 112 is unproven, so no difference is observed yet. Re-trial: Spore on an unparalysed target with only row 43 ON, menu closed. If the reference hides it, this row becomes needs-fix under the same Bead. Decided needs-fix (survey-67d9 coordinator): Kuluu has no NPC-relation classification for any of rows 42-45, and 1yjl.20.2 adds bit B10 with the others. Capture a mode 112 status line with only row 43 ON to confirm the reference hide.",
    "identity": "november"
   },
   {
