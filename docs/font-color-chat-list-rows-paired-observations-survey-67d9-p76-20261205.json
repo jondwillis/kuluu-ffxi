@@ -1,0 +1,28 @@
+{
+ "actor": "survey-67d9-p76",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-4q4j",
+ "host": "Mac mini JonathaMini8044",
+ "label": "shared xi-trial; leased pair svref1111 (Surveyref, charid 9, reference) and svnat1111 (Surveynat, charid 10, Kuluu); Port Jeuno",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de baseline, game 30261102_0, reference-root reference/xi-on-anything, control port 54320",
+  "kuluu": "target/debug/kuluu copied to build/survey-67d9-p76/kuluu, sha256 430100a3e6d8, HEAD 29f58645 tree, minimal-ui, fps cap 15, chat-keep-visible"
+ },
+ "method": "scripts/pair_drive.py on both clients. Config > Font Colors, each category opened, cursor stepped down to the end and up to the top by key presses, with capture pairs. No colour edits.",
+ "categories": "Chat, For Self, For Others, System, Default on both, same order.",
+ "chat_list": {
+  "entries": "13 on both, same order: Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes, Message, NPC conversations, Shout, Yell.",
+  "visible_rows": {"reference": 11, "kuluu": 10},
+  "scroll": "Both start with Say on top. Both scroll one row at a time when the cursor passes the last visible row (reference after 10 presses, Kuluu after 9). Both show a thin scroll bar at the list's right edge. Bottom view: reference shows Party..Yell, Kuluu shows Linkshell..Yell.",
+  "cursor_wrap": "No wrap on either: Down on Yell stays on Yell and Up on Say stays on Say.",
+  "captures": "build/survey-67d9-p76/l0, l9, l10, l11, w1, w2, e1, e2, t1, t2 (_ref.png and _kuluu.png)"
+ },
+ "other_lists": {
+  "For Self": "6 rows on both, same order (HP/MP you recover, HP/MP you lose, Beneficial effects you are granted, Detrimental effects you receive, Effects you resist, Actions you evade). No scroll. Cursor stops at the last row.",
+  "For Others": "6 rows on both, same order, same stop. Wording 'others'.",
+  "System": "3 rows on both (Standard battle messages, Calls for help, Basic system messages). Cursor stops at the last row.",
+  "captures": "fs_top, fs_bot, fo_top, fo_bot, sy_top, sy_bot (_ref.png and _kuluu.png)"
+ },
+ "conclusion": "Only the Chat list differs: Kuluu draws 10 rows where the reference draws 11 (the reference list box is taller). Order, scroll, bar and no-wrap behaviour match. The three short lists match.",
+ "cleanup": "Both clients exited; PIDs confirmed gone."
+}

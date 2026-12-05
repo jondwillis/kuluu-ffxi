@@ -2604,6 +2604,36 @@
    "reason_class": "needs-fix",
    "reason": "Reference with row 45 ON hides mode 41 miss lines between the unrelated non-PC entities; hits, readies and effects stay. Kuluu with rows 42-45 ON still shows every miss line.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: list visible row count",
+   "status": "different",
+   "bead": "kuluu-next-4ufe",
+   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "The Chat list has 13 entries on both clients. The reference list box draws 11 rows and Kuluu draws 10, so the bottom view is Party..Yell on the reference and Linkshell..Yell on Kuluu. Fix: kuluu-next-4ufe.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: scroll step, scroll bar and cursor stop at both ends",
+   "status": "matched",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": null,
+   "reason": "Both clients scroll one row when the cursor passes the last visible row, draw a thin scroll bar at the right edge, and stop at Say and Yell with no wrap.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > For Self, For Others and System lists: rows, order and cursor stop",
+   "status": "matched",
+   "bead": "kuluu-next-4q4j",
+   "evidence": "docs/font-color-chat-list-rows-paired-observations-survey-67d9-p76-20261205.json (survey-67d9-p76; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, minimal-ui chat-keep-visible; chars Surveyref 9 / Surveynat 10, xi-trial)",
+   "reason_class": null,
+   "reason": "For Self and For Others have 6 rows and System has 3 on both clients, in the same order and wording. The cursor stops at the last row with no wrap and no scroll.",
+   "identity": "november"
   }
  ]
 }
