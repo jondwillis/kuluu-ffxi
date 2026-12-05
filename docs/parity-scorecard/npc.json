@@ -3006,6 +3006,26 @@
    "bead": "kuluu-next-f6s0.27.17.2",
    "evidence": "docs/escha-provider-paired-observations-survey-131d-w43-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main aaf4b7f3 baseline menu profile, local lock server slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w43 2026-12-05",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle inspection: four-item trade list prints each 'Your dancer's ...' line then 'That should cover it!'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/ancestry-moogle-paired-observations-survey-131d-w47-20261205.json (survey-131d-w47, local synthetic server, pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Same lines in the same order in both clients (synthetic provider).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle inspection: empty list prints \"Wait...I can't take anything you have.\"",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/ancestry-moogle-paired-observations-survey-131d-w47-20261205.json (survey-131d-w47, local synthetic server, pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Both clients print the client-side refusal line after 'Let's get down to business, kupo.' (synthetic provider).",
+   "identity": "november"
   }
  ]
 }
