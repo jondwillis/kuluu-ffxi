@@ -1028,8 +1028,8 @@
    "status": "different",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
-   "reason": "Reference Log mode prints hit/miss lines with no popups (xu T2). Kuluu Log also spawns a damage popup (\"19\", t2_sheet frame 5). Kuluu ignores the mode. | 2026-12-05 survey-131d-w61: Re-trial: reference Log shows no number or Miss! for 12 own and monster hit and miss events; Kuluu draws numbers for own hits (18, 22, 29). Still needs-fix.",
-   "evidence": "reference artifacts/survey-e1c4-xu/ T2; Kuluu artifacts/survey-e1c4-xy/kuluu/t2_sheet.png, t2_00..15; pin 4cb22de, game 30261102_0; docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary)"
+   "reason": "Reference Log mode prints hit/miss lines with no popups (xu T2). Kuluu Log also spawns a damage popup (\"19\", t2_sheet frame 5). Kuluu ignores the mode. | 2026-12-05 survey-131d-w61: Re-trial: reference Log shows no number or Miss! for 12 own and monster hit and miss events; Kuluu draws numbers for own hits (18, 22, 29). Still needs-fix. | 2026-12-05 survey-67d9-p50: incoming hare melee in Log, reference lines and sparks with no popup in 208 frames; Kuluu draws Miss! popups. Still needs-fix.",
+   "evidence": "reference artifacts/survey-e1c4-xu/ T2; Kuluu artifacts/survey-e1c4-xy/kuluu/t2_sheet.png, t2_00..15; pin 4cb22de, game 30261102_0; docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary); docs/damage-display-log-incoming-survey-67d9-p50-20261205.json (survey-67d9-p50)"
   },
   {
    "family": "config",
