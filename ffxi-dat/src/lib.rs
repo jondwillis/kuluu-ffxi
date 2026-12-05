@@ -49,6 +49,7 @@ pub mod npc_names;
 pub mod particle_gen;
 pub mod pol1;
 pub mod resource_dir;
+pub mod roe_objective;
 pub mod scheduler;
 pub mod search_regions;
 pub mod sep;
