@@ -1,0 +1,3962 @@
+{
+ "actor": "survey-131d-w36",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-dwfc.2.5",
+  "kuluu-next-f6s0.29.4"
+ ],
+ "identities": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, build/reference-november, run-reference.py --skip-agreement",
+  "kuluu": {
+   "executable": "copy of target/debug/kuluu built 2026-12-05 04:21, sha256 4f3ee18d9020be033958b96d88bd799214f783f6de440c1af4247874bc17c3e8",
+   "head_at_run": "fe2f6abe",
+   "contains": "8e213eca per-result release table"
+  },
+  "server": "local slot 0 (xi-local), fixture fishing-monster-db-selbina-248 route, West Ronfaure 100",
+  "characters": "Surveyref (char 9) and Surveynat (char 10), Hume M level 99, gmlevel 5; Willow rod 17391 in range, Little Worm 17396 in ammo; fishing skill 200",
+  "host": "MacBookPro, load about 5-7 during runs"
+ },
+ "staging": {
+  "sql": [
+   "UPDATE fishing_mob SET rarity=60000, areaid=1 WHERE mobid=17186819",
+   "UPDATE chars SET pos_zone=100,pos_x=-367.755,pos_y=-9.64,pos_z=-448.463,pos_rot=55 WHERE charid IN (9,10)",
+   "char_skills row 48 value 200 for both",
+   "Phase 2 (after relog): UPDATE fishing_group SET rarity=1 WHERE groupid=17 AND fishid NOT IN (688,4469); rarity=5000 for 688 and 4469 (large fish only, to raise line and rod breaks)"
+  ],
+  "facing": "Reference facing staged in the database: pos_rot 55 (about 1.34 rad) at the bank before login. /fish was accepted at once (status 56) on first login and again after the relog. No /fish refusal.",
+  "inventory": "Both characters had full bags: delItem cleared slots before !additem. After a rod break: delItem 485, !additem 17391, equip."
+ },
+ "method": {
+  "reference": "scripts/reference_fishing_arrow_clock.py fight --plan c150 (correct key 150 ms after onset) plus Enter injected through xi.input.inject(0x1C) by a poller once status 57 held 2.4-4.4 s (cycled); the tool alone never presses Enter and every fight ended at the 30 s timeout. Delay = s2c 0x037 result status to next status 0 from scripts/reference_packet_tap.py (xi.clock stamps).",
+  "kuluu": "agent socket events: {\"cmd\":\"fish\"}, kuluu_fish_bot.Bot with --left left --right right through key-drive; delay = self_server_status result event to status 0 event on one monotonic clock.",
+  "both_clients_concurrent": "Both clients fished in parallel on the one local server."
+ },
+ "reference_samples_s": {
+  "58": {
+   "n": 14,
+   "mean_s": 5.8,
+   "min_s": 5.604,
+   "max_s": 6.277,
+   "samples_s": [
+    5.691,
+    5.632,
+    5.634,
+    5.745,
+    6.22,
+    5.707,
+    5.772,
+    5.735,
+    6.277,
+    5.643,
+    5.782,
+    5.799,
+    5.922,
+    5.604
+   ]
+  },
+  "60": {
+   "n": 26,
+   "mean_s": 4.98,
+   "min_s": 4.758,
+   "max_s": 5.781,
+   "samples_s": [
+    4.891,
+    4.915,
+    5.335,
+    4.885,
+    4.985,
+    4.96,
+    4.849,
+    4.949,
+    5.503,
+    4.92,
+    4.985,
+    5.127,
+    4.921,
+    5.092,
+    5.061,
+    4.86,
+    5.781,
+    4.928,
+    4.758,
+    4.781,
+    4.784,
+    4.762,
+    4.785,
+    4.972,
+    4.92,
+    4.789
+   ]
+  },
+  "62": {
+   "n": 11,
+   "mean_s": 3.7,
+   "min_s": 3.547,
+   "max_s": 3.859,
+   "samples_s": [
+    3.698,
+    3.696,
+    3.698,
+    3.547,
+    3.859,
+    3.695,
+    3.621,
+    3.83,
+    3.657,
+    3.618,
+    3.763
+   ]
+  }
+ },
+ "kuluu_samples_s": {
+  "58": {
+   "n": 23,
+   "mean_s": 5.97,
+   "min_s": 5.692,
+   "max_s": 6.059,
+   "samples_s": [
+    6.002,
+    6.023,
+    5.972,
+    5.995,
+    6.013,
+    6.016,
+    6.059,
+    5.692,
+    5.72,
+    5.978,
+    5.95,
+    6.001,
+    6.004,
+    5.96,
+    6.03,
+    5.958,
+    5.987,
+    5.965,
+    6.03,
+    6.004,
+    6.002,
+    5.986,
+    6.011
+   ]
+  },
+  "59": {
+   "n": 2,
+   "mean_s": 3.56,
+   "min_s": 3.522,
+   "max_s": 3.59,
+   "samples_s": [
+    3.59,
+    3.522
+   ]
+  },
+  "60": {
+   "n": 10,
+   "mean_s": 4.96,
+   "min_s": 4.781,
+   "max_s": 5.204,
+   "samples_s": [
+    5.147,
+    4.811,
+    4.818,
+    4.91,
+    4.788,
+    4.781,
+    5.204,
+    4.815,
+    5.158,
+    5.187
+   ]
+  },
+  "61": {
+   "n": 1,
+   "mean_s": 2.81,
+   "min_s": 2.811,
+   "max_s": 2.811,
+   "samples_s": [
+    2.811
+   ]
+  },
+  "62": {
+   "n": 15,
+   "mean_s": 3.59,
+   "min_s": 3.434,
+   "max_s": 3.732,
+   "samples_s": [
+    3.589,
+    3.499,
+    3.604,
+    3.66,
+    3.624,
+    3.6,
+    3.434,
+    3.48,
+    3.56,
+    3.572,
+    3.623,
+    3.732,
+    3.592,
+    3.594,
+    3.626
+   ]
+  }
+ },
+ "reference_raw_casts": [
+  {
+   "cast": 0,
+   "seq": [
+    [
+     130651.56773,
+     56
+    ],
+    [
+     130665.376442,
+     57
+    ],
+    [
+     130669.511344,
+     60
+    ],
+    [
+     130674.40226,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.891
+  },
+  {
+   "cast": 1,
+   "seq": [
+    [
+     130684.759948,
+     56
+    ],
+    [
+     130698.801792,
+     62
+    ],
+    [
+     130702.499734,
+     0
+    ],
+    [
+     130708.43566,
+     56
+    ],
+    [
+     130722.537313,
+     57
+    ],
+    [
+     130727.179484,
+     62
+    ],
+    [
+     130730.769589,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.698
+  },
+  {
+   "cast": 2,
+   "seq": [
+    [
+     130741.980765,
+     56
+    ],
+    [
+     130755.95397,
+     57
+    ],
+    [
+     130760.018479,
+     60
+    ],
+    [
+     130764.933308,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.915
+  },
+  {
+   "cast": 3,
+   "seq": [
+    [
+     130775.228156,
+     56
+    ],
+    [
+     130789.132817,
+     57
+    ],
+    [
+     130793.195427,
+     60
+    ],
+    [
+     130798.529974,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 5.335
+  },
+  {
+   "cast": 4,
+   "seq": [
+    [
+     130808.376301,
+     56
+    ],
+    [
+     130822.398314,
+     62
+    ],
+    [
+     130826.094214,
+     0
+    ],
+    [
+     130831.431756,
+     56
+    ],
+    [
+     130845.291081,
+     57
+    ],
+    [
+     130849.216124,
+     60
+    ],
+    [
+     130854.141066,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.696
+  },
+  {
+   "cast": 5,
+   "seq": [
+    [
+     130864.734234,
+     56
+    ],
+    [
+     130878.825224,
+     57
+    ],
+    [
+     130883.448465,
+     58
+    ],
+    [
+     130889.13906,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.691
+  },
+  {
+   "cast": 6,
+   "seq": [
+    [
+     130898.381699,
+     56
+    ],
+    [
+     130912.340282,
+     57
+    ],
+    [
+     130916.334592,
+     58
+    ],
+    [
+     130921.96638,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.632
+  },
+  {
+   "cast": 7,
+   "seq": [
+    [
+     130931.748132,
+     56
+    ],
+    [
+     130946.406261,
+     57
+    ],
+    [
+     130950.384093,
+     60
+    ],
+    [
+     130955.269268,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.885
+  },
+  {
+   "cast": 8,
+   "seq": [
+    [
+     130965.558363,
+     56
+    ],
+    [
+     130979.729166,
+     57
+    ],
+    [
+     130983.692242,
+     60
+    ],
+    [
+     130988.677625,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.985
+  },
+  {
+   "cast": 9,
+   "seq": [
+    [
+     130998.899717,
+     56
+    ],
+    [
+     131012.748481,
+     62
+    ],
+    [
+     131016.446148,
+     0
+    ],
+    [
+     131022.432321,
+     56
+    ],
+    [
+     131036.360839,
+     57
+    ],
+    [
+     131040.425237,
+     60
+    ],
+    [
+     131045.180641,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.698
+  },
+  {
+   "cast": 10,
+   "seq": [
+    [
+     131055.940599,
+     56
+    ],
+    [
+     131070.079319,
+     57
+    ],
+    [
+     131074.184275,
+     60
+    ],
+    [
+     131079.14457,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.96
+  },
+  {
+   "cast": 11,
+   "seq": [
+    [
+     131089.202272,
+     56
+    ],
+    [
+     131103.407228,
+     57
+    ],
+    [
+     131107.650255,
+     58
+    ],
+    [
+     131113.284068,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.634
+  },
+  {
+   "cast": 12,
+   "seq": [
+    [
+     131122.548663,
+     56
+    ],
+    [
+     131136.724173,
+     57
+    ],
+    [
+     131140.785114,
+     58
+    ],
+    [
+     131146.530333,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.745
+  },
+  {
+   "cast": 13,
+   "seq": [
+    [
+     131155.893476,
+     56
+    ],
+    [
+     131170.046696,
+     57
+    ],
+    [
+     131174.148694,
+     58
+    ],
+    [
+     131180.369142,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 6.22
+  },
+  {
+   "cast": 14,
+   "seq": [
+    [
+     131189.386828,
+     56
+    ],
+    [
+     131203.337914,
+     62
+    ],
+    [
+     131206.885355,
+     0
+    ],
+    [
+     131212.72854,
+     56
+    ],
+    [
+     131226.750079,
+     57
+    ],
+    [
+     131230.74592,
+     58
+    ],
+    [
+     131236.420291,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.547
+  },
+  {
+   "cast": 15,
+   "seq": [
+    [
+     131246.156205,
+     56
+    ],
+    [
+     131260.045013,
+     57
+    ],
+    [
+     131264.144025,
+     58
+    ],
+    [
+     131269.850942,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.707
+  },
+  {
+   "cast": 16,
+   "seq": [
+    [
+     131279.592265,
+     56
+    ],
+    [
+     131293.602509,
+     57
+    ],
+    [
+     131297.70029,
+     60
+    ],
+    [
+     131302.548929,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.849
+  },
+  {
+   "cast": 17,
+   "seq": [
+    [
+     131312.797231,
+     56
+    ],
+    [
+     131326.742119,
+     57
+    ],
+    [
+     131330.979246,
+     60
+    ],
+    [
+     131335.928508,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.949
+  },
+  {
+   "cast": 18,
+   "seq": [
+    [
+     131346.042833,
+     56
+    ],
+    [
+     131359.978769,
+     57
+    ],
+    [
+     131364.591223,
+     58
+    ],
+    [
+     131370.362957,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.772
+  },
+  {
+   "cast": 19,
+   "seq": [
+    [
+     131378.982318,
+     56
+    ],
+    [
+     131392.875588,
+     57
+    ],
+    [
+     131396.981495,
+     60
+    ],
+    [
+     131402.484108,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 5.503
+  },
+  {
+   "cast": 20,
+   "seq": [
+    [
+     131412.022221,
+     56
+    ],
+    [
+     131427.238851,
+     57
+    ],
+    [
+     131431.340493,
+     58
+    ],
+    [
+     131437.075231,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.735
+  },
+  {
+   "cast": 21,
+   "seq": [
+    [
+     131446.48849,
+     56
+    ],
+    [
+     131460.78425,
+     57
+    ],
+    [
+     131465.303742,
+     58
+    ],
+    [
+     131471.580716,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 6.277
+  },
+  {
+   "cast": 22,
+   "seq": [
+    [
+     131480.531388,
+     56
+    ],
+    [
+     131494.890404,
+     57
+    ],
+    [
+     131499.391793,
+     58
+    ],
+    [
+     131505.03498,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.643
+  },
+  {
+   "cast": 23,
+   "seq": [
+    [
+     131514.938847,
+     56
+    ],
+    [
+     131529.074195,
+     57
+    ],
+    [
+     131533.450492,
+     60
+    ],
+    [
+     131538.37077,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.92
+  },
+  {
+   "cast": 24,
+   "seq": [
+    [
+     131549.586975,
+     56
+    ],
+    [
+     131564.076973,
+     57
+    ],
+    [
+     131568.386669,
+     58
+    ],
+    [
+     131574.168903,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.782
+  },
+  {
+   "cast": 25,
+   "seq": [
+    [
+     131583.610259,
+     56
+    ],
+    [
+     131597.80441,
+     57
+    ],
+    [
+     131602.045466,
+     60
+    ],
+    [
+     131607.030236,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.985
+  },
+  {
+   "cast": 26,
+   "seq": [
+    [
+     131618.046662,
+     56
+    ],
+    [
+     131632.342056,
+     57
+    ],
+    [
+     131636.441752,
+     60
+    ],
+    [
+     131641.568937,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 5.127
+  },
+  {
+   "cast": 27,
+   "seq": [
+    [
+     131651.894736,
+     56
+    ],
+    [
+     131666.574167,
+     57
+    ],
+    [
+     131671.089733,
+     60
+    ],
+    [
+     131676.010327,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.921
+  },
+  {
+   "cast": 28,
+   "seq": [
+    [
+     131686.059105,
+     56
+    ],
+    [
+     131686.127253,
+     56
+    ],
+    [
+     131700.185956,
+     57
+    ],
+    [
+     131704.355126,
+     60
+    ],
+    [
+     131709.447445,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 5.092
+  },
+  {
+   "cast": 29,
+   "seq": [
+    [
+     131719.634302,
+     56
+    ],
+    [
+     131732.811753,
+     57
+    ],
+    [
+     131737.217182,
+     60
+    ],
+    [
+     131742.27848,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 5.061
+  },
+  {
+   "cast": 30,
+   "seq": [
+    [
+     131752.191668,
+     56
+    ],
+    [
+     131765.618122,
+     62
+    ],
+    [
+     131769.477372,
+     0
+    ],
+    [
+     131774.633358,
+     56
+    ],
+    [
+     131787.481429,
+     62
+    ],
+    [
+     131791.175393,
+     0
+    ],
+    [
+     131796.987242,
+     56
+    ],
+    [
+     131809.882261,
+     57
+    ],
+    [
+     131813.988104,
+     60
+    ],
+    [
+     131818.808851,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.859
+  },
+  {
+   "cast": 31,
+   "seq": [
+    [
+     131829.462495,
+     56
+    ],
+    [
+     131842.5668,
+     57
+    ],
+    [
+     131846.569131,
+     60
+    ],
+    [
+     131851.429129,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.86
+  },
+  {
+   "cast": 32,
+   "seq": [
+    [
+     131861.760214,
+     56
+    ],
+    [
+     131875.865463,
+     62
+    ],
+    [
+     131879.56011,
+     0
+    ],
+    [
+     131885.098621,
+     56
+    ],
+    [
+     131899.047952,
+     57
+    ],
+    [
+     131903.144533,
+     60
+    ],
+    [
+     131907.885122,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.695
+  },
+  {
+   "cast": 33,
+   "seq": [
+    [
+     131918.624081,
+     56
+    ],
+    [
+     131932.611187,
+     57
+    ],
+    [
+     131936.951496,
+     60
+    ],
+    [
+     131942.732051,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 5.781
+  },
+  {
+   "cast": 34,
+   "seq": [
+    [
+     131952.406308,
+     56
+    ],
+    [
+     131966.515849,
+     57
+    ],
+    [
+     131970.443529,
+     60
+    ],
+    [
+     131975.371324,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.928
+  },
+  {
+   "cast": 35,
+   "seq": [
+    [
+     131985.705912,
+     56
+    ],
+    [
+     131999.576945,
+     57
+    ],
+    [
+     132003.648285,
+     60
+    ],
+    [
+     132008.406352,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.758
+  },
+  {
+   "cast": 36,
+   "seq": [
+    [
+     132019.648302,
+     56
+    ],
+    [
+     132033.588007,
+     62
+    ],
+    [
+     132037.209305,
+     0
+    ],
+    [
+     132042.94355,
+     56
+    ],
+    [
+     132057.01098,
+     57
+    ],
+    [
+     132061.150161,
+     58
+    ],
+    [
+     132066.8542,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.621
+  },
+  {
+   "cast": 37,
+   "seq": [
+    [
+     132076.12427,
+     56
+    ],
+    [
+     132090.058338,
+     57
+    ],
+    [
+     132094.151102,
+     58
+    ],
+    [
+     132099.950027,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.799
+  },
+  {
+   "cast": 38,
+   "seq": [
+    [
+     132109.549685,
+     56
+    ],
+    [
+     132123.734263,
+     57
+    ],
+    [
+     132127.934449,
+     60
+    ],
+    [
+     132132.715529,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.781
+  },
+  {
+   "cast": 39,
+   "seq": [
+    [
+     132143.18107,
+     56
+    ],
+    [
+     132157.139862,
+     57
+    ],
+    [
+     132161.171323,
+     60
+    ],
+    [
+     132165.954933,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.784
+  },
+  {
+   "cast": 0,
+   "th": 2.4,
+   "seq": [
+    [
+     132952.464717,
+     56
+    ],
+    [
+     132966.657052,
+     62
+    ],
+    [
+     132970.487126,
+     0
+    ],
+    [
+     132976.061723,
+     56
+    ],
+    [
+     132990.241525,
+     57
+    ],
+    [
+     132993.998305,
+     58
+    ],
+    [
+     132999.662332,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.83
+  },
+  {
+   "cast": 1,
+   "th": 3.8,
+   "seq": [
+    [
+     133012.09674,
+     56
+    ],
+    [
+     133026.105783,
+     57
+    ],
+    [
+     133030.626959,
+     58
+    ],
+    [
+     133036.548558,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.922
+  },
+  {
+   "cast": 2,
+   "th": 3.2,
+   "seq": [
+    [
+     133048.96215,
+     56
+    ],
+    [
+     133062.87704,
+     57
+    ],
+    [
+     133067.316174,
+     58
+    ],
+    [
+     133072.920192,
+     0
+    ]
+   ],
+   "result": 58,
+   "delay": 5.604
+  },
+  {
+   "cast": 3,
+   "th": 4.4,
+   "seq": [
+    [
+     133086.541906,
+     56
+    ],
+    [
+     133100.463763,
+     57
+    ],
+    [
+     133105.737829,
+     60
+    ],
+    [
+     133110.500029,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.762
+  },
+  {
+   "cast": 4,
+   "th": 2.8,
+   "seq": [
+    [
+     133124.186227,
+     56
+    ],
+    [
+     133138.487419,
+     57
+    ],
+    [
+     133142.496228,
+     60
+    ],
+    [
+     133147.281308,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.785
+  },
+  {
+   "cast": 5,
+   "th": 2.4,
+   "seq": [
+    [
+     133160.860304,
+     56
+    ],
+    [
+     133174.963205,
+     57
+    ],
+    [
+     133178.655942,
+     60
+    ],
+    [
+     133183.627766,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.972
+  },
+  {
+   "cast": 6,
+   "th": 3.8,
+   "seq": [
+    [
+     133197.448388,
+     56
+    ],
+    [
+     133211.697114,
+     62
+    ],
+    [
+     133215.354301,
+     0
+    ],
+    [
+     133221.100666,
+     56
+    ],
+    [
+     133234.983437,
+     57
+    ],
+    [
+     133239.500155,
+     58
+    ],
+    [
+     133245.282107,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.657
+  },
+  {
+   "cast": 7,
+   "th": 3.2,
+   "seq": [
+    [
+     133257.49106,
+     56
+    ],
+    [
+     133271.657554,
+     57
+    ],
+    [
+     133275.726153,
+     60
+    ],
+    [
+     133280.645937,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.92
+  },
+  {
+   "cast": 8,
+   "th": 4.4,
+   "seq": [
+    [
+     133294.162761,
+     56
+    ],
+    [
+     133309.013328,
+     57
+    ],
+    [
+     133314.458755,
+     62
+    ],
+    [
+     133318.077247,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.618
+  },
+  {
+   "cast": 9,
+   "th": 2.8,
+   "seq": [
+    [
+     133333.014748,
+     56
+    ],
+    [
+     133347.096254,
+     57
+    ],
+    [
+     133350.926819,
+     60
+    ],
+    [
+     133355.715373,
+     0
+    ]
+   ],
+   "result": 60,
+   "delay": 4.789
+  },
+  {
+   "cast": 10,
+   "th": 2.4,
+   "seq": [
+    [
+     133368.895489,
+     56
+    ],
+    [
+     133383.121351,
+     62
+    ],
+    [
+     133386.884722,
+     0
+    ],
+    [
+     133392.562627,
+     56
+    ],
+    [
+     133407.319346,
+     57
+    ],
+    [
+     133410.702505,
+     60
+    ],
+    [
+     133415.695246,
+     0
+    ]
+   ],
+   "result": 62,
+   "delay": 3.763
+  }
+ ],
+ "kuluu_raw_casts": [
+  {
+   "cast": 1,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     129818.263,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     129831.859,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     129835.423,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You didn't catch anything."
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 2,
+   "result": 58,
+   "delay": 6.002,
+   "seq": [
+    [
+     129976.579,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     129989.802,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     129995.403,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130001.405,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a terrible feeling about this one...",
+    "Surveynat caught a pair of rusty leggings, but cannot carry any more items.\nSurv"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 3,
+   "result": 60,
+   "delay": 5.147,
+   "seq": [
+    [
+     130009.791,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130022.199,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130027.844,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130032.991,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=14 qty\u21926",
+    "Your line breaks."
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 4,
+   "result": 58,
+   "delay": 6.023,
+   "seq": [
+    [
+     130041.398,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130053.82,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130057.005,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130063.028,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a good feeling about this one!",
+    "\ud83d\udce6 Qty: cat=0 slot=14 qty\u21925",
+    "Surveynat caught a moat carp, but cannot carry any more items.\nSurveynat regretf"
+   ],
+   "keys": 6
+  },
+  {
+   "cast": 5,
+   "result": 58,
+   "delay": 5.972,
+   "seq": [
+    [
+     130071.408,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130083.81,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130086.669,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130092.642,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=14 qty\u21924",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 6,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     130100.994,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130113.406,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130116.983,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You didn't catch anything."
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 7,
+   "result": 61,
+   "delay": 2.811,
+   "seq": [
+    [
+     130259.355,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130272.893,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130275.323,
+     61,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130278.134,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=14 qty\u21923",
+    "Surveynat caught a monster!",
+    "The Tree Crab misses Surveynat."
+   ],
+   "keys": 6
+  },
+  {
+   "cast": 8,
+   "result": 58,
+   "delay": 5.995,
+   "seq": [
+    [
+     130292.523,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130305.734,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130308.522,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130314.517,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=14 qty\u21922",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu",
+    "Surveyref caught a crayfish!"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 9,
+   "result": 62,
+   "delay": 3.589,
+   "seq": [
+    [
+     130322.825,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130336.123,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130340.52,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130344.11,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 10
+  },
+  {
+   "cast": 10,
+   "result": 60,
+   "delay": 4.811,
+   "seq": [
+    [
+     130352.468,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130365.752,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130367.731,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130372.542,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=14 qty\u21921",
+    "Your line breaks."
+   ],
+   "keys": 5
+  },
+  {
+   "cast": 11,
+   "result": 58,
+   "delay": 6.013,
+   "seq": [
+    [
+     130380.967,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130394.505,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130396.514,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130402.527,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "\ud83d\udce6 Attr: cat=0 slot=14 item=#0 qty=0",
+    "Surveynat caught a moat carp, but cannot carry any more items.\nSurveynat regretf",
+    "\ud83d\udce6 Attr: cat=0 slot=14 item=#936 qty=1",
+    "Surveynat obtains a chunk of rock salt."
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 1,
+   "result": 58,
+   "delay": 6.016,
+   "seq": [
+    [
+     130658.059,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130671.342,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130674.941,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130680.956,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a bad feeling about this one.",
+    "Surveynat caught a rusty bucket, but cannot carry any more items.\nSurveynat regr"
+   ],
+   "keys": 3
+  },
+  {
+   "cast": 2,
+   "result": 62,
+   "delay": 3.499,
+   "seq": [
+    [
+     130689.375,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130702.547,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130710.537,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130714.036,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 3,
+   "result": 58,
+   "delay": 6.059,
+   "seq": [
+    [
+     130722.551,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130735.636,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130740.866,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130746.925,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219259",
+    "Surveynat caught a giant catfish, but cannot carry any more items.\nSurveynat reg"
+   ],
+   "keys": 10
+  },
+  {
+   "cast": 4,
+   "result": 60,
+   "delay": 4.818,
+   "seq": [
+    [
+     130755.322,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130768.56,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130774.105,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130778.923,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219258",
+    "Your line breaks."
+   ],
+   "keys": 11
+  },
+  {
+   "cast": 5,
+   "result": 60,
+   "delay": 4.91,
+   "seq": [
+    [
+     130787.246,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130800.501,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130803.232,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130808.142,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219257",
+    "Your line breaks."
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 6,
+   "result": 58,
+   "delay": 5.692,
+   "seq": [
+    [
+     130816.522,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130829.694,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130832.431,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130838.123,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a good feeling about this one!",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219256",
+    "Surveynat caught a moat carp, but cannot carry any more items.\nSurveynat regretf"
+   ],
+   "keys": 5
+  },
+  {
+   "cast": 7,
+   "result": 60,
+   "delay": 4.788,
+   "seq": [
+    [
+     130846.497,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130859.669,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130863.319,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130868.107,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219255",
+    "Your line breaks."
+   ],
+   "keys": 9
+  },
+  {
+   "cast": 8,
+   "result": 62,
+   "delay": 3.604,
+   "seq": [
+    [
+     130876.506,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130889.726,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130893.315,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130896.918,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "Surveyref caught a crayfish!",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 9
+  },
+  {
+   "cast": 9,
+   "result": 62,
+   "delay": 3.66,
+   "seq": [
+    [
+     130905.296,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130918.569,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130921.254,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130924.914,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r",
+    "Surveyref caught a crayfish!"
+   ],
+   "keys": 7
+  },
+  {
+   "cast": 10,
+   "result": 58,
+   "delay": 5.72,
+   "seq": [
+    [
+     130933.341,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130946.434,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130949.233,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130954.954,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a good feeling about this one!",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219254",
+    "Surveynat caught a moat carp, but cannot carry any more items.\nSurveynat regretf"
+   ],
+   "keys": 5
+  },
+  {
+   "cast": 11,
+   "result": 62,
+   "delay": 3.624,
+   "seq": [
+    [
+     130963.333,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130976.456,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130982.116,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     130985.739,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 11
+  },
+  {
+   "cast": 12,
+   "result": 58,
+   "delay": 5.978,
+   "seq": [
+    [
+     130994.122,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131007.321,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131010.152,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131016.131,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219253",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 13,
+   "result": 58,
+   "delay": 5.95,
+   "seq": [
+    [
+     131024.449,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131037.736,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131040.51,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131046.461,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219252",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 14,
+   "result": 58,
+   "delay": 6.001,
+   "seq": [
+    [
+     131054.91,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131068.128,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131070.931,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131076.931,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219251",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 15,
+   "result": 58,
+   "delay": 6.004,
+   "seq": [
+    [
+     131085.24,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131098.573,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131101.725,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131107.729,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a good feeling about this one!",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219250",
+    "Surveynat caught a moat carp, but cannot carry any more items.\nSurveynat regretf"
+   ],
+   "keys": 6
+  },
+  {
+   "cast": 16,
+   "result": 62,
+   "delay": 3.6,
+   "seq": [
+    [
+     131116.14,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131129.322,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131133.323,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131136.923,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Surveyref caught a moat carp!",
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 10
+  },
+  {
+   "cast": 17,
+   "result": 60,
+   "delay": 4.781,
+   "seq": [
+    [
+     131145.331,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131158.597,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131164.072,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131168.853,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219249",
+    "Your line breaks."
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 18,
+   "result": 58,
+   "delay": 5.96,
+   "seq": [
+    [
+     131177.241,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131190.548,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131192.563,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131198.523,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "Your keen angler's senses tell you that this is the pull of a moat carp!",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219248",
+    "Surveynat caught a moat carp, but cannot carry any more items.\nSurveynat regretf"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 19,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     131206.835,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131220.153,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131223.643,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You didn't catch anything.",
+    "Surveyref caught a moat carp, but cannot carry any more items.\nSurveyref regretf",
+    "Surveyref caught a crayfish, but cannot carry any more items.\nSurveyref regretfu"
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 20,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     131365.305,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131378.509,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131382.051,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You didn't catch anything.",
+    "Surveyref caught a moat carp, but cannot carry any more items.\nSurveyref regretf",
+    "Surveyref caught a moat carp, but cannot carry any more items.\nSurveyref regretf",
+    "Surveyref caught a moat carp, but cannot carry any more items.\nSurveyref regretf"
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 21,
+   "result": 58,
+   "delay": 6.03,
+   "seq": [
+    [
+     131523.766,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131537.244,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131539.741,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131545.771,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219247",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 3
+  },
+  {
+   "cast": 22,
+   "result": 58,
+   "delay": 5.958,
+   "seq": [
+    [
+     131554.395,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131567.906,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131570.759,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131576.717,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219246",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu",
+    "Surveyref caught a crayfish, but cannot carry any more items.\nSurveyref regretfu"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 23,
+   "result": 62,
+   "delay": 3.434,
+   "seq": [
+    [
+     131585.081,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131598.267,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131602.235,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131605.669,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "This strength... You get the sense that you are on the verge of an epic catch!",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 8
+  },
+  {
+   "cast": 24,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     131614.352,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131627.871,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131631.594,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You didn't catch anything."
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 25,
+   "result": 60,
+   "delay": 5.204,
+   "seq": [
+    [
+     131772.263,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131784.806,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131787.573,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131792.777,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219245",
+    "Your line breaks."
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 26,
+   "result": 60,
+   "delay": 4.815,
+   "seq": [
+    [
+     131801.076,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131813.447,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131817.829,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131822.644,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219244",
+    "Your line breaks."
+   ],
+   "keys": 9
+  },
+  {
+   "cast": 27,
+   "result": 58,
+   "delay": 5.987,
+   "seq": [
+    [
+     131831.176,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131843.426,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131847.19,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131853.177,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a bad feeling about this one.",
+    "Surveynat caught a rusty bucket, but cannot carry any more items.\nSurveynat regr"
+   ],
+   "keys": 3
+  },
+  {
+   "cast": 28,
+   "result": 62,
+   "delay": 3.48,
+   "seq": [
+    [
+     131861.481,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131874.764,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131877.564,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131881.044,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 7
+  },
+  {
+   "cast": 29,
+   "result": 62,
+   "delay": 3.56,
+   "seq": [
+    [
+     131889.568,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131902.755,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131908.393,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131911.952,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 11
+  },
+  {
+   "cast": 30,
+   "result": 58,
+   "delay": 5.965,
+   "seq": [
+    [
+     131920.644,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131934.062,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131936.515,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131942.48,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219243",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 3
+  },
+  {
+   "cast": 31,
+   "result": 58,
+   "delay": 6.03,
+   "seq": [
+    [
+     131951.07,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131964.555,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131967.386,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131973.416,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219242",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 32,
+   "result": 62,
+   "delay": 3.572,
+   "seq": [
+    [
+     131981.754,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131995.334,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     131998.588,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132002.161,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 8
+  },
+  {
+   "cast": 33,
+   "result": 59,
+   "delay": 3.59,
+   "seq": [
+    [
+     132010.593,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132024.172,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132029.335,
+     59,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132032.925,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219241",
+    "\ud83d\udce6 Attr: cat=0 slot=18 item=#0 qty=0",
+    "\ud83d\udce6 Attr: cat=0 slot=18 item=#485 qty=1",
+    "Your rod breaks."
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 1,
+   "result": 59,
+   "delay": 3.522,
+   "seq": [
+    [
+     132582.297,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132595.847,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132599.434,
+     59,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132602.957,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219240",
+    "\ud83d\udce6 Attr: cat=0 slot=13 item=#0 qty=0",
+    "\ud83d\udce6 Attr: cat=0 slot=13 item=#485 qty=1",
+    "Your rod breaks."
+   ],
+   "keys": 3
+  },
+  {
+   "cast": 2,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     132620.998,
+     0,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132621.533,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132635.055,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132638.641,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "\ud83d\udce6 Slot: cat=0 slot=13 item=#17391 qty=1",
+    "Surveyref caught a crayfish, but cannot carry any more items.\nSurveyref regretfu",
+    "You didn't catch anything.",
+    "Surveyref caught a crayfish, but cannot carry any more items.\nSurveyref regretfu"
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 3,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     132779.466,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132792.66,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132796.289,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You didn't catch anything.",
+    "Surveyref caught a crayfish, but cannot carry any more items.\nSurveyref regretfu"
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 4,
+   "result": null,
+   "delay": null,
+   "seq": [
+    [
+     132937.433,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132950.657,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     132954.232,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "The Goblin Weaver casts Protect.",
+    "The Goblin Fisher gains the effect of Protect.",
+    "Surveyref caught a moat carp, but cannot carry any more items.\nSurveyref regretf",
+    "Surveyref caught a moat carp, but cannot carry any more items.\nSurveyref regretf"
+   ],
+   "keys": 0
+  },
+  {
+   "cast": 5,
+   "result": 60,
+   "delay": 5.158,
+   "seq": [
+    [
+     133095.886,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133109.039,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133113.097,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133118.254,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219239",
+    "Your line breaks."
+   ],
+   "keys": 8
+  },
+  {
+   "cast": 6,
+   "result": 58,
+   "delay": 6.004,
+   "seq": [
+    [
+     133126.68,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133140.252,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133142.635,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133148.639,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a good feeling about this one!",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219238",
+    "Surveynat caught a moat carp, but cannot carry any more items.\nSurveynat regretf"
+   ],
+   "keys": 5
+  },
+  {
+   "cast": 7,
+   "result": 62,
+   "delay": 3.623,
+   "seq": [
+    [
+     133157.052,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133170.241,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133175.833,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133179.457,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 11
+  },
+  {
+   "cast": 8,
+   "result": 58,
+   "delay": 6.002,
+   "seq": [
+    [
+     133187.869,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133201.049,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133203.458,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133209.46,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a bad feeling about this one.",
+    "Surveynat caught a rusty bucket, but cannot carry any more items.\nSurveynat regr"
+   ],
+   "keys": 2
+  },
+  {
+   "cast": 9,
+   "result": 58,
+   "delay": 5.986,
+   "seq": [
+    [
+     133217.88,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133231.06,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133233.852,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133239.838,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219237",
+    "Surveynat caught a crayfish, but cannot carry any more items.\nSurveynat regretfu"
+   ],
+   "keys": 4
+  },
+  {
+   "cast": 10,
+   "result": 58,
+   "delay": 6.011,
+   "seq": [
+    [
+     133248.253,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133261.431,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133265.427,
+     58,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133271.438,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Surveyref caught a moat carp, but cannot carry any more items.\nSurveyref regretf",
+    "You feel something pulling at your line.",
+    "You have a terrible feeling about this one...",
+    "Surveynat caught a pair of rusty leggings, but cannot carry any more items.\nSurv"
+   ],
+   "keys": 3
+  },
+  {
+   "cast": 11,
+   "result": 62,
+   "delay": 3.732,
+   "seq": [
+    [
+     133279.826,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133293.058,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133298.587,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133302.319,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 11
+  },
+  {
+   "cast": 12,
+   "result": 62,
+   "delay": 3.592,
+   "seq": [
+    [
+     133310.639,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133323.856,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133329.046,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133332.638,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 10
+  },
+  {
+   "cast": 13,
+   "result": 60,
+   "delay": 5.187,
+   "seq": [
+    [
+     133341.068,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133354.28,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133358.288,
+     60,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133363.475,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "You feel something pulling at your line.",
+    "You have a bad feeling about this one.",
+    "\ud83d\udce6 Qty: cat=0 slot=25 qty\u219236",
+    "Your line breaks."
+   ],
+   "keys": 3
+  },
+  {
+   "cast": 14,
+   "result": 62,
+   "delay": 3.594,
+   "seq": [
+    [
+     133371.865,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133385.073,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133390.639,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133394.234,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something caught the hook!!!",
+    "This strength... You get the sense that you are on the verge of an epic catch!",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 11
+  },
+  {
+   "cast": 15,
+   "result": 62,
+   "delay": 3.626,
+   "seq": [
+    [
+     133402.649,
+     56,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133415.863,
+     57,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133419.455,
+     62,
+     {
+      "mount_id": 0
+     }
+    ],
+    [
+     133423.081,
+     0,
+     {
+      "mount_id": 0
+     }
+    ]
+   ],
+   "chat": [
+    "Something clamps onto your line ferociously!",
+    "You have a terrible feeling about this one...",
+    "You lost your catch.\nWhatever caught the hook was too large to catch with this r"
+   ],
+   "keys": 9
+  }
+ ],
+ "rows": [
+  {
+   "scenario": "Fishing: release delay after a natural caught fish (status 58), Hume M",
+   "status": "matched",
+   "note": "reference n=14 mean 5.80 s, Kuluu n=23 mean 5.97 s; 0.17 s apart. Confirms the w33 row."
+  },
+  {
+   "scenario": "Fishing: release delay after a natural line break (status 60), Hume M",
+   "status": "matched",
+   "note": "reference n=26 mean 4.98 s, Kuluu n=10 mean 4.96 s. Confirms the w33 row."
+  },
+  {
+   "scenario": "Fishing: release delay after a fight timeout (status 62), Hume M",
+   "status": "matched",
+   "note": "reference n=11 mean 3.70 s, Kuluu n=15 mean 3.59 s."
+  },
+  {
+   "scenario": "Fishing: release delay after a natural rod break (status 59), Hume M",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-dwfc.2.5",
+   "note": "Kuluu natural 59 3.59 and 3.52 s (n=2 here, plus 3.52 and 3.65 in earlier runs, 4 in all); reference natural 59 not reached in about 60 casts (26 natural line breaks and 14 caught fish among them; 11 casts on the large-fish pool of phase 2). Kuluu keeps the 3.25 s default for 59; the forced reference 59 value is 4.9-5.3 s. Unpaired natural: stays different."
+  },
+  {
+   "scenario": "Fishing: release delay after a natural monster result (status 61), Hume M",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-dwfc.2.5",
+   "note": "Kuluu natural 61 2.81 s (n=1 here); reference natural 61 not produced in about 60 casts with the same fixture that gave reference 3.52 and 3.63 s in w16 (n=2). Kuluu monster hooks mostly end as line break 60."
+  }
+ ],
+ "fsh7_9": "Not a result status. fsh7-9 are nudge motions during the arrow phase; neither client drives them and no server input selects them. They have no release delay. Propose rescoping the fsh7-9 clause of gaps 34 and 44 as nudge-motion observation.",
+ "leg_c": "Skipped by instruction."
+}

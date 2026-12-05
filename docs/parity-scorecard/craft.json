@@ -1015,7 +1015,7 @@
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-caught; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
-   "reason": "Reference 5.54-6.06 s (n=12, mean 5.77), Kuluu 5.92-6.05 s (n=5, mean 5.99); 0.2 s apart.",
+   "reason": "Reference 5.54-6.06 s (n=12, mean 5.77), Kuluu 5.92-6.05 s (n=5, mean 5.99); 0.2 s apart. Re-trial 2026-12-05 (survey-131d-w36): reference 5.80 s (n=14), Kuluu 5.97 s (n=23); still inside 0.5 s.",
    "identity": "november"
   },
   {
@@ -1024,7 +1024,7 @@
    "status": "different",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w18.json; Kuluu natural fights via the fish bot, reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json (pin 4cb22de baseline, game 30261102_0), Kuluu target/debug/kuluu sha256 504a7ded, local slot 0, Hume M, survey-131d-w18 2026-12-05",
-   "reason": "Reference 3.63 and 3.52 s (n=2), Kuluu 2.84 s (n=1), 0.7 s shorter. Natural monster through the fishing_mob route. Re-sample Kuluu after the dwfc.2.5 table lands. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "reason": "Reference 3.63 and 3.52 s (n=2), Kuluu 2.84 s (n=1), 0.7 s shorter. Natural monster through the fishing_mob route. Re-sample Kuluu after the dwfc.2.5 table lands. needs-fix, owner kuluu-next-dwfc.2.5. Re-trial 2026-12-05 (survey-131d-w36): Kuluu natural 61 2.81 s (n=1 more, not a second sample: only one 61 in 59 casts); reference natural 61 not produced in about 60 casts. Kuluu still uses the short default for 61. Stays different, needs-fix. Evidence docs/fishing-paired-observations-survey-131d-w36-20261205.json.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1034,7 +1034,7 @@
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-linebreak-natural; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
-   "reason": "Reference 4.82 and 4.78 s (n=2), Kuluu 5.22, 5.10, 5.22, 5.21 s (n=4); about 0.4 s apart, inside 0.5 s.",
+   "reason": "Reference 4.82 and 4.78 s (n=2), Kuluu 5.22, 5.10, 5.22, 5.21 s (n=4); about 0.4 s apart, inside 0.5 s. Re-trial 2026-12-05 (survey-131d-w36): reference 4.98 s (n=26), Kuluu 4.96 s (n=10).",
    "identity": "november"
   },
   {
@@ -1043,7 +1043,7 @@
    "status": "different",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/craft-fishing-residuals-survey-67d9-p21-20261205.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, local slot 0 Carpenters' Landing, survey-67d9-p21 2026-12-05",
-   "reason": "Kuluu natural 59 releases 3.65 s after the result (n=1), the same constant as status 62. The reference releases a forced 59 4.9 to 5.3 s after the result (n=3 across two sessions). The reference natural rod break was not reached, so the pair is natural Kuluu against forced reference. needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table). Re-trial 2026-12-05 (implement-ec11-w33): Kuluu natural 59 again 3.52 s (n=1 more); the reference natural 59 was not produced in about 60 casts; dwfc.2.5 changed only 58 and 60, so this stays needs-fix. Evidence docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-rodbreak-natural.",
+   "reason": "Kuluu natural 59 releases 3.65 s after the result (n=1), the same constant as status 62. The reference releases a forced 59 4.9 to 5.3 s after the result (n=3 across two sessions). The reference natural rod break was not reached, so the pair is natural Kuluu against forced reference. needs-fix, owner kuluu-next-dwfc.2.5 (per-result release table). Re-trial 2026-12-05 (implement-ec11-w33): Kuluu natural 59 again 3.52 s (n=1 more); the reference natural 59 was not produced in about 60 casts; dwfc.2.5 changed only 58 and 60, so this stays needs-fix. Evidence docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-rodbreak-natural. Re-trial 2026-12-05 (survey-131d-w36, Kuluu 4f3ee18d, local slot 0): Kuluu natural 59 3.59 and 3.52 s (n=2 more, 4 in all); the reference natural 59 was again not produced in about 60 casts, including 11 on a large-fish-only pool. Unpaired, so the row stays different, needs-fix. Evidence docs/fishing-paired-observations-survey-131d-w36-20261205.json case HumeM-rodbreak-natural.",
    "identity": "november",
    "reason_class": "needs-fix"
   }
