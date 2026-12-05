@@ -3968,6 +3968,46 @@
    "reason_class": null,
    "reason": "Both clients draw the red banner team glyph and a pink name in the Target header for the seeking fixture under allegiance 2.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno actor draw set: reference creates NPC actors only within 35 yalms",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.14",
+   "evidence": "docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json (survey-67d9-p66 2026-12-05; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu graphics profile saved, xi-trial; scripts/reference_model_draws.py, control entities and xi.game.entity fields, key-drive model_draws; scratch build/survey-67d9-p66/)",
+   "reason_class": "needs-fix",
+   "reason": "Reference NPCs with an actor reach 34.7 yalms (Jazmin 44); none from 35.4 yalms out to 48.4 has one (Teigero-Bangero 20, Gurdern 50, Sniggnix 71, Morefie 126, Matoaka 127, Adelflete 125, Zalsuhm 195, Kikilolo 48, Guttrix 62 and others). Kuluu keeps meshes to 48 yalms and lists idx 48, 62, 71, 125-127, 195 as submitted.",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno actor draw set: reference model call list versus Kuluu visible list beside the view axis (Naruru 21, Panta-Putta 22, Odasel 47)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "evidence": "docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json (survey-67d9-p66 2026-12-05; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu graphics profile saved, xi-trial; scripts/reference_model_draws.py, control entities and xi.game.entity fields, key-drive model_draws; scratch build/survey-67d9-p66/)",
+   "reason_class": null,
+   "reason": "The reference calls a wider, view-dependent set (called actors 30, 9, 4, 6, 28 at five headings; called to 88-97 degrees off axis) and Kuluu lists its frustum (submitted to 26-41 degrees). Naruru and Panta-Putta sit 51 to 62 degrees off the default axis, are on neither client's frame, and Kuluu submits them once turned. Paired frames show the same visible actors. Odasel 47 is called at the default heading, so the p60 not-called reading was a heading effect.",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno actor draw set: NPC look with race 0 has no Kuluu model",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.15",
+   "evidence": "docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json (survey-67d9-p66 2026-12-05; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu graphics profile saved, xi-trial; scripts/reference_model_draws.py, control entities and xi.game.entity fields, key-drive model_draws; scratch build/survey-67d9-p66/)",
+   "reason_class": "needs-fix",
+   "reason": "Yatniel (idx 66, Type 1, Race 0, Look.Hair 0xf, Body 0x2011) is called every frame by the reference with 1814 primitives. Kuluu logs 'race 0 has no equipment row' and 'no skeleton meshes for race 0', and model_draws has no mesh for it.",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno actor draw set: doors, streetlamps and Tales' Beginning entities are drawn on neither client",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "evidence": "docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json (survey-67d9-p66 2026-12-05; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu graphics profile saved, xi-trial; scripts/reference_model_draws.py, control entities and xi.game.entity fields, key-drive model_draws; scratch build/survey-67d9-p66/)",
+   "reason_class": null,
+   "reason": "Doors 87-89, 91, 102, 103, streetlamps 147-151 and entities 336, 337 have a reference actor but no model call at five headings; Kuluu has no meshes for the doors and streetlamps and never lists 336 or 337 at five headings.",
+   "identity": "november-instrumented-modeldraw"
   }
  ]
 }

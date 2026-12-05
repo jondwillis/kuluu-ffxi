@@ -1,0 +1,56 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-67d9-p66",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-vxne.15", "kuluu-next-vxne.6", "kuluu-next-x1vs"],
+ "identity": {
+  "host": "JonathaMini8044.lan, xi-trial",
+  "game": "30261102_0",
+  "reference_root": "/Volumes/Kuluu/src/xi-ref-modeldraw, commit 4b0789e (pin 4cb22de plus scripts/reference-patches/model-draws.patch), launcher baseline profile",
+  "kuluu": "target/idx-pool-1/debug/kuluu, graphics profile saved, key-drive model_draws plus agent-socket entity_upserted events",
+  "characters": "reference Shadecheck (charid 7, jwref1102), Kuluu Shadenative (charid 8, jwnat1102)",
+  "scratch": "build/survey-67d9-p66/ (ignored by Git)"
+ },
+ "method": {
+  "scene": "Both characters placed by UPDATE of chars at Lower Jeuno x -76.524, y 0 (vertical), z -113.286, zone 245, default zone-in chase camera. Kuluu camera yaw was then turned by synthetic right-button drags (key-drive cursor and button) and the reference by the control key command (right arrow); each reading is the 4-frame reference_model_draws.py capture or one key-drive model_draws query.",
+  "reference_fields": "Entity list from the control entities command (name, type, distance, spawn_flags, position). Per-entity fields through xi.game.entity named fields: ActorPointer, Distance (squared), Status, Type, Race, Look.*, Render.Flags0-8. The model_draws capture gives the actors that have a call and the roster of entities that have an actor.",
+  "kuluu_fields": "model_draws actors (act_index, id, kind, meshes, submitted = mesh in the operator camera visible list, before occlusion) joined by act_index to agent-socket entity_upserted events (name, pos, status, name_vis). The socket was attached before zone-in because the agent socket has no entity list query. FFXI_AGENT_LISTEN needs a path under the repository build directory; a /tmp path produced no socket in this launch."
+ },
+ "observations": {
+  "reference_actor_radius": {
+   "data": "55 entities in the reference list at the fixture (50 with an actor). Every NPC with spawn_flags 2 and distance up to 34.7 yalms has an actor (ActorPointer nonzero): Jazmin idx 44 at 34.7. Every NPC from 35.4 yalms outward has no actor: Teigero-Bangero 20 at 35.4, Gurdern 50 at 36.4, Sniggnix 71 at 37.6, Seyaya 19, Chocobo 17, Tovrutaux 18, Morefie 126, Matoaka 127, Adelflete 125, Game Table 190, Zalsuhm 195, Kikilolo 48, Guttrix 62 (to 48.4 yalms). Door and streetlamp entities (spawn_flags 34, type 3) keep an actor out to 47.6 yalms but are never called.",
+   "kuluu": "Kuluu has meshes for all of them (kuluu_with_meshes 45) and the visible list holds 48, 62, 71, 125, 126, 127 and 195 (37.6 to 48.4 yalms) at the initial heading, and 17, 18, 19, 20, 50, 190 at other headings.",
+   "clipping_note": "docs/config-model-draws-paired-observations-20261205-p60.json held the roster unchanged at Clipping Plane Min, mid and Max, so the 35 yalm radius is not the Clipping Plane. The reference chat line /localsettings distance 20 did not change option 0x3e in this run (readback stayed 25), so a larger clipping value was not re-tested here.",
+   "pixels": "In frames at the matching heading neither client shows an actor beyond 35 yalms: those actors are behind walls in this fixture, so no pixel difference was captured. The call-set difference is certain; its visible effect needs an open view."
+  },
+  "view_dependent_call_set": {
+   "reference": "Five camera headings, same position: called actors 30, 9, 4, 6 and 28. Omer idx 51 (15.3 yalms, flags 2, has an actor) is called at heading 1 and 2 and not called at 0, 3, 4. Naruru 21 (34.1 yalms) and Panta-Putta 22 (30.3 yalms) are called at headings 0, 1 and 4. A fit of the called actors to a view cone gave called angles up to 88.6 and 97.1 degrees off the axis at two headings, so the reference call list is not a tight frustum list.",
+   "kuluu": "Kuluu visible lists over five headings: max off-axis angle of a submitted actor within 34 yalms 26 to 41 degrees, and unsubmitted actors from 39 degrees (one outlier, Odasel 47 at 18.5 degrees at one heading). Naruru, Panta-Putta, Nakho Jawantal 49 and Navisse 58 are 51 to 66 degrees off the default axis, so they are outside the Kuluu list and inside the reference call list. Rotated, Kuluu submits Naruru and Panta-Putta. The union over five headings leaves only idx 66 (Yatniel) that the reference calls and Kuluu never submits.",
+   "pixels": "Reference and Kuluu frames at an east heading show the same visible actors: Geuhbe, Chimh Dlesbah and Bogharg, with the reference showing a wider area. Naruru and Panta-Putta are on neither frame.",
+   "p60_resolution": "The p60 report of Odasel idx 47 as not called was a heading effect: Odasel is called at the default heading here."
+  },
+  "race_0_npc": {
+   "idx": 66,
+   "name": "Yatniel",
+   "reference": "Type 1, Race 0, Look.Hair 0xf, Head 0x1000, Body 0x2011, Hands 0x3011, Legs 0x4011, Feet 0x5011, Main 0x6000, Sub 0x7000; called every frame with 1814 primitives at 16.5 yalms.",
+   "kuluu": "kuluu-render look_resolver logs 'pc face unresolved: race 0 has no equipment row (face 15)' and ffxi actor load failed 'no skeleton meshes for race 0 equipment []'. The actor has no mesh in model_draws (meshes absent) and the entity is listed in entity_upserted."
+  },
+  "never_drawn_on_either_client": {
+   "idx": "doors 87, 88, 89, 91, 102, 103; streetlamps 147-151; 269-272, 283, 284; Tales' Beginning 336 and NPC 337 at the player position",
+   "reference": "Actor present (ActorPointer nonzero), never called at any of five headings.",
+   "kuluu": "No meshes for the doors and streetlamps; 336 and 337 have 2 and 6 meshes and are never in the visible list at five headings."
+  },
+  "candidates_over_37": {
+   "result": "not reached",
+   "data": "Reference NPCs with spawn_flags 2 within 35 yalms at sampled spots: Lower Jeuno -76.5/-113.3 29, Lower Jeuno -45/0/-80 38 (counter reached only 3 to 10 per heading there), Port Jeuno -60/4/20 29, -2.51/8/-1 24, 0/0/8 23, -40/4/40 15, 20/0/-20 17, -100/0/0 11, -30/8/60 11. Counter readings: Lower Jeuno fixture 26 to 30; Lower Jeuno -45/-80 3 to 10 at eight headings. The budget counts calls, which the reference limits to a view-dependent subset of the actors within 35 yalms, so no sampled view approached 37.",
+   "conclusion": "The 37 versus 50 pairing needs a zone with a dense, open crowd (or player characters); none was found. The residual stays in the parent gap."
+  }
+ },
+ "findings": [
+  {"id": "npc-actor-radius", "reference": "NPC actors exist only within 35 yalms", "kuluu": "meshes and visible-list membership out to 48 yalms", "status": "different", "reason_class": "needs-fix"},
+  {"id": "view-call-set", "status": "matched", "reason": "reference calls a wider, view-dependent set; Kuluu lists the frustum; visible actors equal in paired frames"},
+  {"id": "race-0-look", "status": "different", "reason_class": "needs-fix"},
+  {"id": "placeholder-entities", "status": "matched", "reason": "doors, streetlamps and 336/337 are not drawn on either client"}
+ ],
+ "restored": "Characters 7 and 8 restored by UPDATE to zone 235, prevzone 235, x 10, y 10, z 0, rot 0, char_flags.disconnecting 0. Both clients ended with /shutdown (the reference process also exited); no Config or localsettings change was applied (the /localsettings distance 20 line had no effect)."
+}

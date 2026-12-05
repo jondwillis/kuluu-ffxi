@@ -2491,8 +2491,14 @@
    "owner_bead": "kuluu-next-vxne.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-05 from survey-67d9-p60 model-draws pairing (docs/config-model-draws-paired-observations-20261205-p60.json); cause unidentified (hidden or zero-prim actors, spawn flags, or roster mismatch); needs identification of each idx on both clients and a scored row",
-   "basis": "docs/config-model-draws-paired-observations-20261205-p60.json"
+   "state": "scored 2026-12-05",
+   "basis": "docs/config-model-draws-paired-observations-20261205-p60.json; docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json",
+   "scorecard_rows": [
+    "world-render: Lower Jeuno actor draw set: reference creates NPC actors only within 35 yalms",
+    "world-render: Lower Jeuno actor draw set: reference model call list versus Kuluu visible list beside the view axis (Naruru 21, Panta-Putta 22, Odasel 47)",
+    "world-render: Lower Jeuno actor draw set: NPC look with race 0 has no Kuluu model",
+    "world-render: Lower Jeuno actor draw set: doors, streetlamps and Tales' Beginning entities are drawn on neither client"
+   ]
   }
  ]
 }
