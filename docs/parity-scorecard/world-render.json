@@ -3716,21 +3716,30 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-fk50.31",
-   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu target/debug/kuluu repo e51bc8c0 saved profile; local slot 1; Surveythrr/Surveythrn, West Ronfaure held Funguar 4 yalms ahead, 2026-12-05 survey-131d-w37",
+   "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38",
    "identity": "november",
    "scenario": "Slow and Silence cast on a held mob: 0x22 screen-copy haze on the target",
+   "status": "matched",
+   "reason": "Re-trial with the effect_draws readback: Kuluu draws a square screen-copy element (dis0, 54 px for Slow, 43 px for Silence plus ds00) for under 1 s on the target, as the reference draws its 0x22 copy (about 41 texels, under 1 s). The earlier absence came from a stale distortion_draws poll. Start time after send differs and is the next row."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.31.5",
+   "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38",
+   "identity": "november",
+   "scenario": "Slow and Silence cast on a held mob: start time of the screen-copy haze after the cast send",
    "status": "different",
-   "reason": "Reference draw log holds the 0x22 copy (Slow 2 of 15 samples, Silence 3 of 15). Kuluu distortion_draws showed no new draw_seq across polled Slow and Silence casts (stale draw_seq 7). Polling was about 10 Hz against a sub-second element, so absence is not firm.",
-   "reason_class": "needs-fix"
+   "reason_class": "needs-fix",
+   "reason": "Kuluu first draws the haze 5.1-5.4 s after the cast is sent; the reference draw log shows it about 7.4-8.1 s after send. The reference sampler ran at about 2 fps with the send time estimated within about 0.5 s, so a finer reference series (cast_t stamp at the packet tap, draw log every frame) must settle whether the 2-3 s offset is real."
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-fk50.31.3",
-   "evidence": "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu target/debug/kuluu repo e51bc8c0 saved profile; local slot 1; Surveythrr/Surveythrn, West Ronfaure held Funguar 4 yalms ahead, 2026-12-05 survey-131d-w37",
+   "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38; docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json",
    "identity": "november",
    "scenario": "Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)",
    "status": "different",
-   "reason": "Reference draw log confirms the ring-class copy (Paralyze 2 of 15 samples, Bind 4 of 15; displaced triangle draws). Kuluu hides every bit-0x00100000 element and the readback shows no draw.",
+   "reason": "Reference draw log holds the mesh-class copy (return 0x10043027, then 0x10043493 for Paralyze and 0x1004360E or 0x100438EF for Bind; displaced triangle draws of 47 and 96 primitives). Kuluu effect_draws showed no screen-copy draw in 153 Paralyze and 163 Bind samples (draw_seq stayed 55) and has no mesh class. Owners fk50.31.2 (mesh class) and fk50.31.3 (ring class).",
    "reason_class": "needs-fix"
   },
   {

@@ -1,0 +1,36 @@
+{
+ "bead": "kuluu-next-fk50.31",
+ "unblocked_by": "kuluu-next-j32f",
+ "bundle": "kuluu-next-obdg.2",
+ "worker": "survey-67d9-p38",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "result": "Kuluu half collected with key-drive effect_draws for Slow, Silence, Paralyze, Bind; paired with the reference draw log of survey-67d9-p31 (docs/effects-distortion-paired-observations-survey-67d9-p31-20261205.json, same fixture and spells).",
+ "identity": {
+  "host": "JonathaMini8044.lan; 1-minute load 15 to 33 during the run (other sessions' builds and OrbStack); the Kuluu local-slot login succeeded at load 15 to 21 on the first try",
+  "server": "local slot 0, ports 57431,57430,57001,57002, LSB baseline; lock release printed 'released local-server' and 'local server removed'",
+  "kuluu": "target/debug/kuluu sha256 2829fd1d52b7a9b0e5e917976d05cf24540356672d979db46165f7819685a386 built Dec 5 07:47 from main at dbc50999 (contains 077d139c effect_draws), saved graphics profile, viewport 1280x800 per distortion_draws, key-drive 54382, agent socket /tmp/kuluu-p38.sock",
+  "reference": "not re-run; the p31 draw log is the reference half (pin 4cb22de1, baseline, 1280x720, FFXI_DRAWLOG)",
+  "character": "Surveynat (char 10) RDM 99 via !changejob, !addspell 56 58 59 258"
+ },
+ "fixture": "Forest Funguar 17187262 in West Ronfaure (100) after !pos 147 -49.7 116 100: !mobhere 17187262, NO_MOVE, NO_DESPAWN, setUnkillable, clearPath, setAutoAttackEnabled(false), setPos(151,-49.7,114.5) (4.27 yalms, as p31), lookAt; each cast: delStatusEffectSilent(xi.effect.X), /targetnpc, /ma \"<spell>\" <t> typed through key-drive. All four chat results landed ('The Forest Funguar is slowed/silenced/paralyzed/bound'). Polling script: build/survey-67d9-p38/cast.py (one key-drive connection, effect_draws every ~0.35 s, about 150-210 samples per 16 s).",
+ "kuluu_observations": {
+  "Slow": "Cast sent at +1.47 s; screen-copy element dis0 drawn in 8 consecutive samples at +6.91 to +7.46 s (5.4 s after send), age 0.10 to 0.66 s, then gone. Square rect 53.6 px at centre (774, 303) of 1280x800 (uv 0.605, 0.379). draw_seq 2 to 20.",
+  "Silence": "Cast sent at +1.64 s; dis0 drawn +6.70 to +7.03 s (5.1 s after send), age 0.04 to 0.37 s, square 43.0 px at centre (769, 344); a second generator ds00 drawn +6.97 to +7.44 s (age 0.03 to 0.5 s), 82 px class footprint listed. draw_seq 23 to 53.",
+  "Paralyze": "No screen-copy element drawn in 153 samples; draw_seq stayed 55 (the last Silence frame). No mesh class exists in the readback.",
+  "Bind": "No screen-copy element drawn in 163 samples; draw_seq stayed 55."
+ },
+ "reference_from_p31": {
+  "Slow": "0x22 class, copy quad about 41.6 x 39.5 texels at scene uv (0.56, 0.435) of 1280x720, present in samples at +8.57 s and +9.63 s from sampler start with the cast sent about 1.2 s in (about 7.4 s after send), 2 fps sampling.",
+  "Silence": "0x22 class, 4 draws per sample at +9.28 s and +10.32 s (about 8.1 s after send).",
+  "Paralyze": "mesh-class copy (return 0x10043027 then 0x10043493), one sample of 25; displaced triangle draw of 47 primitives.",
+  "Bind": "mesh-class copy (0x10043027 then 0x1004360E), 3 draws in samples at +10.03 s and +13.14 s; 96 primitives. A second run (w37) saw 0x100438EF."
+ },
+ "comparison": {
+  "slow_silence_haze": "matched on class (screen copy), presence, a square footprint of the same order (Kuluu 43-54 px of 1280, reference about 41 texels of 1280), and a lifetime under 1 s. Position differs only by camera and viewport height.",
+  "slow_silence_timing": "different: the haze starts about 5.1-5.4 s after the cast send in Kuluu and about 7.4-8.1 s in the reference. The reference sampled at about 2 fps with the send time estimated within about 0.5 s, so the 2-3 s offset needs a finer reference series. Reason class undecided.",
+  "paralyze_bind": "different: the reference draws a mesh-class screen copy and Kuluu draws none (it hides every bit-0x00100000 element). needs-fix, owners kuluu-next-fk50.31.2 and kuluu-next-fk50.31.3."
+ },
+ "j32f_acceptance": "effect_draws returned live screen-copy elements with id, rect, centre and age during Slow and Silence, and showed absence for Paralyze and Bind; pair_state section present (reference side raises by design).",
+ "cleanup": "Kuluu exited after typed /shutdown (no kuluu process remained); local slot 0 released; kuluu-keydrive-port:54382 released"
+}

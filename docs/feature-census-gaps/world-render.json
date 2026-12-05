@@ -2102,7 +2102,7 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "partial: survey-131d-w37 2026-12-05 (docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json) ring-class draw CONFIRMED on the reference for Paralyze (2 of 15) and Bind (4 of 15), 0x22 for Slow (2) and Silence (3); Kuluu frames paired for all four, Slow and Paralyze matched, Bind look different (kuluu-next-fk50.114), Kuluu distortion_draws showed no draw; scored rows split between fk50.31 and fk50.31.3. Residual: Kuluu draw readback at higher poll rate, equal-camera refraction pixels (kuluu-next-j32f)",
+   "state": "scored 2026-12-05: survey-67d9-p38 paired the p31 reference draw log with the Kuluu effect_draws readback (docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json). Slow and Silence haze matched; start time different undecided; Paralyze and Bind mesh-class different needs-fix (fk50.31.2, fk50.31.3).",
    "residual_of": "world-render: Screen-space distortion drawn by visual effects",
    "basis": "Residual of the distortion gap; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json",
    "triage": {
@@ -2111,8 +2111,11 @@
     "staging": "Cast Slow 56, Silence 59 (0x22) and Paralyze 58, Bind 258 (0x00100000) on a rendered mob, or take a longer Chakra draw-log series: touch draws.txt.go every second from the cast for 6 s and keep each file. Kuluu has no draw log, so compare frames."
    },
    "bundle": "kuluu-next-obdg.2",
-   "needs": "kuluu-next-j32f",
-   "blocker_note": "p31: reference half collected; Kuluu half needs an effect draw readback (kuluu-next-j32f)."
+   "scorecard_rows": [
+    "world-render: Slow and Silence cast on a held mob: 0x22 screen-copy haze on the target",
+    "world-render: Slow and Silence cast on a held mob: start time of the screen-copy haze after the cast send",
+    "world-render: Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)"
+   ]
   },
   {
    "family": "world-render",
