@@ -1102,9 +1102,9 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "fixture ready 2026-12-05 (survey-131d-n63): entrance actors and event ids identified (kuluu-next-f6s0.27.82); next step is the paired trial under server:lock.",
+   "state": "surveyed 2026-12-05 (survey-131d-w80): paired on local slot 0 in all four cities; menu rows, explanation pages, query and zone change to 294-297 match; menu placement difference is the existing needs-fix row. City name in title, eligibility and retail arrival position not observed.",
    "reason": "The official update adds a shared area for solo Dynamis-Divergence entry. Observe the entry route, eligibility, instance state, exit and return behavior on the pinned client.",
-   "evidence": "Official retail update only. No pinned reference admission or paired Kuluu transition is recorded.",
+   "evidence": "docs/dynamis-divergence-entrance-survey-131d-w80-20261205.json",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "unknown: Dynamis-Divergence zones and solo entrance not verified in scripts.",
@@ -1116,7 +1116,10 @@
    "scorecard_rows": [
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: NPC dialogue line text and continue marker",
-    "zone: Zone change: Area line in the log on arrival"
+    "zone: Zone change: Area line in the log on arrival",
+    "content: Dynamis-Divergence entrance Talk (Enigmatic Footprints, zones 230/234/239/243): menu 'Enter D. <city> (Shared)?' with rows No thanks., Enter. (CL: 0), Check area status., About sharing. (synthetic provider)",
+    "content: Dynamis-Divergence entrance Enter row: eight explanation lines, 'Entering ... Proceed?' and the Apply to proceed? Definitely!/Not yet. query (synthetic provider)",
+    "content: Dynamis-Divergence entrance Definitely!: event finishes with option 2 and the client zones to Dynamis [D] 294-297 (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors).",
    "triage.provider": "event-overlay fixture dynamis-divergence-entrance-footprints (kuluu-next-f6s0.27.82)"

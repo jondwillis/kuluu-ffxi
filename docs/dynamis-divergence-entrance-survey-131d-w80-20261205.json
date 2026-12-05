@@ -1,0 +1,25 @@
+{
+ "worker": "survey-131d-w80",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour); event overlay dynamis-divergence-entrance-footprints (241a2f38)",
+ "host": "MacBookPro, local lock-server slot 0 (ports 57431,57430,57001,57002)",
+ "identity": "reference 4cb22de1 baseline, build/reference-november, control port 54380, Surveythrr; Kuluu copy of target/debug/kuluu (10:01 build), baseline menu profile, fps cap 15, Surveythrn; game 30261102_0",
+ "method": "Reference: control target <index> (re-!pos rezone first), Enter, Down/Enter keys. Kuluu: agent socket action talk + end_event_choice, key-drive Enter. synGo set by !exec on both. Zone 239: reference height snapped to 11.4 after a !pos at y -15.5 z 112 (Target out of range); !pos 0 -15 117 fixed it.",
+ "cities": {
+  "230 San d'Oria": {"actor": 17720015, "index": 719, "event": 3636, "zone_change": 294},
+  "234 Bastok Mines": {"actor": 17736064, "index": 384, "event": 691, "zone_change": 295},
+  "239 Windurst Walls": {"actor": 17756500, "index": 340, "event": 581, "zone_change": 296},
+  "243 Ru'Lude Gardens": {"actor": 17772869, "index": 325, "event": 10299, "zone_change": 297}
+ },
+ "observed_both_clients": {
+  "menu": "title \"Enter D. San d'Oria (Shared)?\" in all four cities (event params all zero; the city name does not change, so it is a client-side param probe lead, not a Bastok/Windurst/Jeuno title); rows: No thanks. / Enter. (CL: 0) / Check area status. / About sharing. (3 visible, scrollbar)",
+  "no_thanks_finish_option": 1073741824,
+  "enter_flow": "Enter row shows 8 say pages (Shared is a status...; once per day; does not apply to non-shared; open two hours from 7:00 JST, 60 minute limit; late open extends; closes at limit or Wave 2 boss; check area status; 'Entering D. San d'Oria (Shared). Proceed?') then query 'Apply to proceed?' Definitely! / Not yet.; Definitely finishes with option 2 and the synGo probe zones to 294-297 ('=== Area: Dynamis - <city> [D] ===')",
+  "windurst_extra_line": "event 581 first prints 'There appears to be a tear in the fabric of space...' (log mode 142) on both clients",
+  "dialog_typos_kept": "'instaces', 'instane' appear in both"
+ },
+ "differences": "Menu placement over the chat log and chat-log span layout: existing row 'npc: Event choice menu placement above the chat log; log kept; no target box or marker' (needs-fix). No new difference.",
+ "unverified": "About sharing row text and Check area status row (not selected); eligibility, CL value, once-per-day lock (server-side; fixture sets none); the city name in the title (probe synP0-7 not run); retail arrival position (probe zones to 0,0,0).",
+ "frames": "build/survey-131d-w80/cap (git-ignored): *_menu, *_prompt, *_zone",
+ "cleanup": "Both clients exited by /shutdown (Kuluu via slash_line, reference via chat_send); local slot 0 released; reference-port lease and host reservation released."
+}

@@ -2521,6 +2521,33 @@
    "evidence": "docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p53/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p53 2026-12-05, synthetic provider (not LSB-produced behaviour); reference rows Nothing in particular, Receive key items, View grisly trinket notes; Kuluu full list with Return elvorseal and Teleport",
    "reason": "One observation: on the 9700 route the reference menu lacked the seal rows while its option 8 and 9 packets reached the server 9 ms apart; Kuluu sent them 430 ms apart and showed the rows. The 9701 route matched on both. Likely a timing race in the reference reply order; a re-trial with the same option spacing on Kuluu would settle it.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance Talk (Enigmatic Footprints, zones 230/234/239/243): menu 'Enter D. <city> (Shared)?' with rows No thanks., Enter. (CL: 0), Check area status., About sharing. (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.82",
+   "evidence": "docs/dynamis-divergence-entrance-survey-131d-w80-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 0, Kuluu target/debug/kuluu; survey-131d-w80 2026-12-05",
+   "reason": "Both clients open the same four-row menu in all four cities; No thanks finishes with option 1073741824.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance Enter row: eight explanation lines, 'Entering ... Proceed?' and the Apply to proceed? Definitely!/Not yet. query (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.82",
+   "evidence": "docs/dynamis-divergence-entrance-survey-131d-w80-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 0, Kuluu target/debug/kuluu; survey-131d-w80 2026-12-05",
+   "reason": "Same line text and order on both clients, including the source typos; the query offers Definitely! then Not yet.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance Definitely!: event finishes with option 2 and the client zones to Dynamis [D] 294-297 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.82",
+   "evidence": "docs/dynamis-divergence-entrance-survey-131d-w80-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 0, Kuluu target/debug/kuluu; survey-131d-w80 2026-12-05",
+   "reason": "Both clients zone from 230, 234, 239 and 243 to 294, 295, 296 and 297 and print the Area line.",
+   "identity": "november"
   }
  ]
 }
