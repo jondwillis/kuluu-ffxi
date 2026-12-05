@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-05",
+ "worker": "survey-131d-w70",
+ "bead": "kuluu-next-f6s0.27.17.4",
+ "row": "npc: Dremi eligible query menu row visibility (synthetic provider)",
+ "result": "not run: the implementation has not landed",
+ "head": "2ef0cd42",
+ "findings": [
+  "bdece5c7 changed only docs/parity-scorecard.json and three fixture Lua files (Dremi, Affi, Shiftrix key item hide bit). It did not touch ffxi-event or kuluu-session.",
+  "At HEAD 2ef0cd42, EventVm::start_at (ffxi-event/src/vm.rs) still builds a fresh zeroed work store per event. Nothing owns a session-lifetime 0x1700-0x171F table; grep finds no EventPersistentWork.",
+  "The uncommitted ffxi-event and kuluu-session edits in the main worktree are formatting and test-fixture changes, not the persistence fix (checked with git diff).",
+  "A paired trial would show Kuluu with 9 rows against the reference 8 rows, as before. No server, client or login was started."
+ ],
+ "scorecard": "row unchanged: different, needs-fix",
+ "bead_action": "commented, left open; implementation is the remaining work (acceptance tests a-f in docs/dremi-query-menu-mask-research-20261202.md)",
+ "server": "none started (no local slot, no lock server)",
+ "host": "JonathaMini8044.lan reservation held and released by the worker"
+}
