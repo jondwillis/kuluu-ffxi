@@ -882,23 +882,26 @@
    "owner_bead": "kuluu-next-f6s0.72.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: paired by survey-67d9-p12 and survey-67d9-p17 2026-12-05: dialogue event, cutscene stage before the first page, and chat line open before the event all matched. Unpaired: an event with a menu choice (no event id known that offers one in the zones reached; find one first).",
+   "state": "open: paired by survey-67d9-p12, p17 and p24 2026-12-05: dialogue event, cutscene stage before the first page and chat line open before the event matched; the event choice menu (Explorer Moogle !cs 862) differs (needs-fix kuluu-next-f6s0.72.13: reference opens the chat line over the menu, Kuluu consumes the keys). No unpaired branch is known except a choice menu on the second option row.",
    "basis": "Event chat rows cover log layout and operator lines, not chat entry or log controls during the event.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.5 on one fixture.",
    "scorecard_rows": [
     "chat: Interaction pair: chat entry, log scroll, menu key and Escape during a dialogue event (inputs consumed, no cancel)",
     "chat: Interaction pair: chat entry, log scroll, menu key and Escape during a cutscene stage before the first dialogue page (inputs consumed, no cancel)",
-    "chat: Interaction pair: chat line open before a playable event starts (line stays open, Enter closes it, event proceeds)"
+    "chat: Interaction pair: chat line open before a playable event starts (line stays open, Enter closes it, event proceeds)",
+    "chat: Interaction pair: chat entry, log scroll, menu key and Escape during an event choice menu (chat line opens over the menu, choice stays, Escape closes the line only)"
    ],
    "related_rows": [
     "chat: Chat log wrap, indent and line count during events"
    ],
-   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json",
+   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "feature_id": "chat.interaction-pair-chat-entry-sent-line-lo-8acda5"
+   "feature_id": "chat.interaction-pair-chat-entry-sent-line-lo-8acda5",
+   "needs": "kuluu-next-f6s0.72.13",
+   "blocker_note": "Event choice menu row differs; fix Bead filed, re-trial after it lands."
   }
  ]
 }

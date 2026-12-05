@@ -263,16 +263,17 @@
    "owner_bead": "kuluu-next-f6s0.72.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p12 2026-12-05. Scored: engaged command menu closes, target clears and lock and engagement end when the target dies (matched). Unpaired: spell chosen from the Magic list while engaged, then the target dies (the reference casts at once on a set target, so the prompt needs a different premise) and the Switch Target control with a second mob. Both need menu cursor readback on both clients.",
+   "state": "open: partly paired 2026-12-05. Scored: engaged command menu closes (survey-67d9-p12) and the Magic spell list stays open while target and engagement end (survey-67d9-p24), both matched. Unpaired: Switch Target with a second mob, and the spell target prompt (the reference casts at once on a set target). The reference engaged command menu cursor did not move with Down in four tries, so keyboard navigation on that menu needs a trace first.",
    "basis": "Auto-target gaps cover target death with no menu open.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.3 on one fixture.",
    "scorecard_rows": [
-    "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)"
+    "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)",
+    "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)"
    ],
    "related_rows": [
     "targeting: Auto-target after the battle target dies (Auto-target default ON)"
    ],
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json",
+   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"

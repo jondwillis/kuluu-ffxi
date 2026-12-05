@@ -17,3 +17,4 @@
 {"scenario": "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)", "field": "triage.w48", "value": "survey-5ef9-w48 2026-12-03"}
 {"scenario": "Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line", "field": "triage.w55", "value": "survey-5ef9-w55 2026-12-03"}
 {"scenario": "Assist reply 316 'Only mentors may chat in this channel'", "field": "triage.w55", "value": "survey-5ef9-w55 2026-12-03"}
+{"scenario": "Interaction pair: chat entry, sent line, log scroll and menu keys during a playable event (inputs consumed and cancel binding)", "field": "observation_2026_12_05", "value": "survey-67d9-p24 paired the event choice menu: different, needs-fix kuluu-next-f6s0.72.13"}

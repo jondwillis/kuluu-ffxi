@@ -559,6 +559,15 @@
    "reason": "Compact 2 on both, Target Cursor Left bound to U, a second player and an NPC nearby. Reference: the sub-target stays on the other player through U, Left and Right. Kuluu: U does nothing, Left clears the target box, Right moves to A.M.A.N. Liaison (an NPC). So Kuluu's sub-target candidates include NPCs and an empty slot, where the reference kept one player. A bound Target Cursor key had no effect on either client.",
    "reason_class": "needs-fix",
    "decision": "Baseline follows the reference: Cure is a player-only spell, so NPC and empty candidates are a Kuluu defect. Reference cycling order with two valid players still needs a fresh trial, recorded on the Bead."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.3",
+   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json block G3 magic list; local lock server slot 0 (synthetic provider), pair sv3 copies xssv3ref1114/xssv3nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p24 2026-12-05, JonathaMini8044; loaded host, timings indicative",
+   "identity": "november",
+   "reason": "Engaged Forest Funguar, main menu then Magic then the White Magic list open (reference menu magic, Kuluu menu stack depth 3), then setHP(0) on the mob. Both keep the list open with the Cure rows; the target clears and engagement ends about 0.7 to 0.9 s after the GM line; 'falls to the ground' prints. One run per side."
   }
  ]
 }
