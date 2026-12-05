@@ -795,8 +795,7 @@
     "content: Geas Fete: encounter loss at time up prints time up then monster fades lines, no payout (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "Dragons kill both characters at login before the Talk, so gfClear cannot apply; needs a zone-in clear (kuluu-next-f6s0.27.89).",
-   "needs": "kuluu-next-f6s0.27.89"
+   "blocker_note": "Dragons kill both characters at login before the Talk, so gfClear cannot apply; needs a zone-in clear (kuluu-next-f6s0.27.89)."
   },
   {
    "family": "content",
