@@ -1938,7 +1938,7 @@
    "scenario": "Geas Fete: Yes lines (key item and trinket removal, 30 minute limit, silt 100 and beads 5 receipts) (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.2",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03; text and counts identical, speaker-line mode and first-line order are a residual",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03; text and counts identical, speaker-line mode and first-line order are a residual; reference tooth, time limit, silt and bead lines captured without combat spam in docs/escha-provider-paired-observations-survey-131d-w43-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu main aaf4b7f3 baseline menu profile, local lock server slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w43 2026-12-05",
    "identity": "november"
   },
   {
@@ -2082,7 +2082,7 @@
    "bead": "kuluu-next-f6s0.27.18.4",
    "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file",
    "identity": "november",
-   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11).",
+   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line.",
    "reason_class": "needs-fix"
   },
   {
