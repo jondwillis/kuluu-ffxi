@@ -299,14 +299,17 @@
    "residual_of": "nameplate: Injected s2c 0x00E rule D rename with a 16 or 22 byte name at 0x35 (variants D16 and D22, synthetic provider, not LSB-produced behaviour)",
    "reachability": "synthetic-provider: w48 packets (render of turnclip-0x00e-spawn-2712 extended to 96 bytes)",
    "reason": "Find a door model id in the reference DATs, patch model with render --set 50:u16, place the actor east of the zone-in point (-174 -8 -26.3), and capture both clients. Slot packets go in the local slot packets dir.",
-   "state": "partial survey-131d-w5 2026-12-04: 24 byte label scored (reference 24 characters, Kuluu 16, needs-fix n2df.19; new row in docs/parity-scorecard/nameplate.json). Open: door-kind name; look kind 2 with the 2712 model drew no actor on either client; next: patch a real door model id (zone 235 has no npc_list rows in the slot DB). Evidence docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json | Earlier: open: split 2026-12-04 survey-ak76-w48; reference shows at least 15 characters (22 by label width), Kuluu 14; door-kind actor not drawn on either client.",
+   "state": "scored 2026-12-05 survey-131d-w38: door-kind label matched on Promyvion - Holla door _0g1 (DoorId at 0x34, not a free name; w5 packets used no real door id). Reference pre-packet door label unverified (Kuluu draws it at zone-in; clipped Kuluu text fragment below plates unidentified). Evidence docs/lock-bundle-ak76-door-kind-paired-observations-survey-131d-w38-20261205.json | Earlier: partial survey-131d-w5 2026-12-04: 24 byte label scored (reference 24 characters, Kuluu 16, needs-fix n2df.19; new row in docs/parity-scorecard/nameplate.json). Open: door-kind name; look kind 2 with the 2712 model drew no actor on either client; next: patch a real door model id (zone 235 has no npc_list rows in the slot DB). Evidence docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json | Earlier: open: split 2026-12-04 survey-ak76-w48; reference shows at least 15 characters (22 by label width), Kuluu 14; door-kind actor not drawn on either client.",
    "bundle": "kuluu-next-ak76",
    "blocker_note": "split residual, nothing unrun is blocked; the owner Bead is closed",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "provider": "packet-injection",
     "staging": "w48 packets: turnclip-0x00e-spawn-2712 extended to 96 bytes"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Injected s2c 0x00E door look kind 2 with DoorId _0g1 (Promyvion - Holla, label 'Memory Receptacle', synthetic provider, not LSB-produced behaviour)"
+   ]
   }
  ]
 }

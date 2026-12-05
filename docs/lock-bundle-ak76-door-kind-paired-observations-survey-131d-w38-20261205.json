@@ -1,0 +1,31 @@
+{
+ "actor": "survey-131d-w38",
+ "date": "2026-12-05",
+ "gap": "kuluu-next-ak76.1 (door-kind name)",
+ "label": "synthetic provider (not LSB-produced behaviour); local lock server slot 1, ephemeral",
+ "identity": "reference build/reference-november pin 4cb22de baseline; Kuluu target/debug/kuluu; both clients on the local slot, one character each",
+ "findings": [
+  "Door look kind 2 carries a 4 character DoorId at packet 0x34 (not a free name). The w5 and w21 door packets used 'DoorKind' or a model patch, so no door model resolved and neither client drew an actor.",
+  "Zone 60 (The Ashu Talif) is unreachable by !zone or !pos: the client reports Arrapago Reef (zone 54) on the dock. Zone 235 has no door rows in the slot database.",
+  "Route used: zone 16 Promyvion - Holla, door _0g1 (actor 16843054, label 'Memory Receptacle'), fixture promyvion-door-0g1-0x00e-open-8 (door look kind 2, DoorId _0g1, ActIndex 302), placed at (-279.97 0.54 274), camera turned with key left 1.0 s."
+ ],
+ "door_kind_label": {
+  "after_inject": {
+   "reference": "door swirl drawn and label 'Memory Receptac...' above it (cut by the other character's plate overlap, same text)",
+   "kuluu": "door glow drawn and label 'Memory Receptacle'",
+   "frames": "build/survey-131d-w38/z16d/pair_ref.png, pair_kuluu.png (scratch)",
+   "verdict": "matched: same door-kind label text and placement within tolerance"
+  },
+  "before_inject_after_fresh_zone_in": {
+   "reference": "closed door, no swirl and no label in the frame taken about 38 s after zone-in",
+   "kuluu": "glow and label 'Memory Receptacle' already drawn, plus a clipped 'blank' text fragment below the plates",
+   "frames": "build/survey-131d-w38/z16e/pair_ref.png, pair_kuluu.png (scratch)",
+   "verdict": "unverified: the reference door may show its label only after a door animation or on approach; Kuluu draws the glow and label at zone-in. Not scored."
+  }
+ },
+ "not_covered": [
+  "Door label before any door packet in the reference, over time and distance",
+  "Kuluu 'blank' fragment below the plates (its source actor is unidentified)",
+  "Door kind with a rule D or dynamic-ActIndex rename"
+ ]
+}

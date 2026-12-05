@@ -431,6 +431,15 @@
    "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json | local lock server slot 1 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de baseline game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944, survey-131d-w5 2026-12-04",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Injected s2c 0x00E door look kind 2 with DoorId _0g1 (Promyvion - Holla, label 'Memory Receptacle', synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-ak76.1",
+   "reason": "After the door packet both clients draw the door and the label 'Memory Receptacle' above it (reference label partly under the other character's plate). Pre-packet reference state not compared.",
+   "evidence": "docs/lock-bundle-ak76-door-kind-paired-observations-survey-131d-w38-20261205.json | local lock server slot 1, ref pin 4cb22de baseline, survey-131d-w38 2026-12-05",
+   "identity": "november"
   }
  ]
 }
