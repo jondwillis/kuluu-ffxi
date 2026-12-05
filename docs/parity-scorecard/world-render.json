@@ -2795,6 +2795,15 @@
    "bead": "kuluu-next-dwfc.5.5",
    "evidence": "survey-0a90-w37 2026-12-04, local slot 2, reference 4cb22de1 baseline, Kuluu rebuilt at main f02fe3a2+ with camera_pose; reference stand !pos -24..-34 -8 -99.5 heading 0, Kuluu on deck !pos -3 -8 -99.5 camera_pose yaw 4.71 pitch 0.06 distance 25/30/35; frames build/survey-0a90-w37/e-24_ref.png, e-29_ref.png, f-34_ref.png, kp_d25.png, kp_d30.png, kp_d35.png (git-ignored)",
    "reason": "Lower-row windows glow at equal strength in both clients at all three distances; no fade or cull, br00/01 identical to br02/03. Reference eye distance estimated as |x+3|+~4. The 40-yalm fade edge is not covered by this row."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family euvhi (Al'Taieu Aweuvhi 16912815): approach and melee animation",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p2.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 63eef279 sha256 e513ea28, local lock server slot 0 JonathaMini (synthetic provider), survey-67d9-p2 2026-12-05",
+   "identity": "november",
+   "reason": "Both clients show the same model, the petal open and close cycle on approach, and a miss then a critical hit in the same order. Natives in the scene differ in lighting only."
   }
  ]
 }

@@ -1,0 +1,23 @@
+{
+ "beads": ["kuluu-next-w7r7", "kuluu-next-w7r7.4"],
+ "actor": "survey-67d9-p2",
+ "recorded": "2026-12-05",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de1 baseline (--reference-root reference/xi-on-anything), game 30261102_0, control port 54620, window 1280x720",
+  "kuluu": "target/debug/kuluu sha256 e513ea2872f694f4..., repo HEAD 63eef279, --fps-cap 60, key-drive 55620, window 1280x720",
+  "accounts": "xssvref1111 (Surveyref) / xssvnat1111 (Surveynat) from synthetic_provider.py local 0 creds"
+ },
+ "method": "Both characters stood at one spot (!pos with zone id), both immortal. Kuluu agent only: !spawnmob, NO_MOVE and setUnkillable, setPos 9 yalms ahead with utils.getNearPosition, idle capture, then 10 s capture at 10 fps with NO_MOVE 0 and updateEnmity(player). Frames from capture_windows.py; contact sheets in build/survey-67d9-p2/<family>/chase (git-ignored).",
+ "families_matched": [
+  "Euvhi (Al'Taieu Aweuvhi 16912815, model 526): approach, petal open and close cycle, melee miss and critical hit"
+ ],
+ "observed_not_scored": {
+  "aern, phuabo, hpemde (Al'Taieu Omaern_smn 16912475, Omphuabo 16912704, Ulhpemde 16912559)": "Models and attack poses look alike in both clients, but natives (Aern's Elemental, Om'aern, others) joined each scene, so no isolated per-family pair. Kept in the parent gap state.",
+  "Ceizak Battlegrounds (mantis, raptor, treant, twitherym)": "Careening Twitherym natives aggro everywhere and killed both characters; cliff geometry hid the placed mob. A natural Twitherym chase and melee showed in both clients but was not captured densely. Not scored.",
+  "Walk of Echoes (zone 182)": "Kuluu draws no terrain (red sky only); the reference draws the bridge and islands. Bead kuluu-next-w7r7.4. Mob ids 175227xx not tried; ids 17526787+ belong to zone 183 (Legion A is instanced, Invalid mob ID)."
+ },
+ "not_run": "idle-only and slow-walk samples; signature actions; families nae, tibi, ika, ufo in Al'Taieu; locomotion beyond chase-run.",
+ "cleanup": "Both clients ended with /shutdown (PIDs 82685 and 82473 exited); local slot 0 released; leases and host reservation released."
+}
