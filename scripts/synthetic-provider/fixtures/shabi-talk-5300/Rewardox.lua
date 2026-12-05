@@ -41,6 +41,22 @@ local cycle = {
     { e = 5300, p = { 2, 0, 0, 0, 0, 0, 0, 0 } },
 }
 
+-- Purchase state (kuluu-next-hr5j). synH selects it per player; the stamp synBuy is os.time() of the last purchase.
+--   synH 0: off, the reply is the synU preset.
+--   synH 1: the first Purchase reply is a success (num[3] 0, num[4] 1065) and stamps synBuy; a Purchase reply
+--           within an hour of the stamp is the refusal (num[3] 1, no item).
+--   synH 2: as 1, and a Talk within the hour starts event 5300 with p0 = 0 (line 12789) instead of the offer.
+--   synH 3: the first Talk stamps synBuy at once (a staged recent purchase), then as 1.
+-- Reset with synBuy 0. The hour is Earth time. The refusal values come from the event script's branches in
+-- docs/orvail-odyssey-segment-research-20261202.md Q1; the retail refusal value is not known.
+local HOUR = 3600
+local ITEM = 1065
+
+local function recentPurchase(player)
+    local t = player:getLocalVar('synBuy')
+    return t > 0 and os.time() - t < HOUR
+end
+
 local function pick(player, npc, list, selector, eventVar)
     local s = player:getLocalVar(selector)
     local offset = npc:getID() - first
@@ -60,6 +76,14 @@ local function pick(player, npc, list, selector, eventVar)
 end
 
 entity.onTrigger = function(player, npc)
+    local h = player:getLocalVar('synH')
+    if h == 3 and player:getLocalVar('synBuy') == 0 then
+        player:setLocalVar('synBuy', os.time())
+    end
+    if h == 2 and recentPurchase(player) then
+        player:startEvent(5300 + npc:getID() - first, 0, 0, 0, 0, 0, 0, 0, 0)
+        return
+    end
     local ev, p = pick(player, npc, talk, 'synS', 'synE')
     if ev == nil then
         local steps = cycle
@@ -78,8 +102,16 @@ end
 -- With synU at 0 no reply is sent.
 entity.onEventUpdate = function(player, csid, option, npc)
     local s = player:getLocalVar('synU')
+    local h = player:getLocalVar('synH')
     local p = nil
-    if s == 99 then
+    if h > 0 then
+        if recentPurchase(player) then
+            p = { 0, 0, 0, 1, 0, 0, 0, 0 }
+        else
+            player:setLocalVar('synBuy', os.time())
+            p = { 0, 0, 0, 0, ITEM, 0, 0, 0 }
+        end
+    elseif s == 99 then
         p = {}
         for i = 0, 7 do p[i + 1] = player:getLocalVar('synU' .. i) end
     elseif s > 0 and upd[s] then

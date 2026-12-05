@@ -793,8 +793,7 @@
     "content: Geas Fete: Yes lines (key item and trinket removal, 30 minute limit, silt 100 and beads 5 receipts) (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "Admission, receipts and totals are paired; the encounter outcome (mob kill, win or loss lines) has no provider.",
-   "needs": "kuluu-next-f6s0.27.18.5"
+   "blocker_note": "Admission, receipts and totals are paired; the encounter outcome (mob kill, win or loss lines) has no provider."
   },
   {
    "family": "content",
@@ -862,8 +861,7 @@
     "content: Domain Invasion: teleport accept with a staged no-move reply ends without fade or move (synthetic provider)"
    ],
    "bundle": "kuluu-next-jo28",
-   "blocker_note": "survey-131d-w66 2026-12-05: real !naga paired matched; admission NPC, Unity notice timing, phases and awards have no LSB provider; f6s0.27.64 supplies the synthetic route.",
-   "needs": "kuluu-next-f6s0.27.64"
+   "blocker_note": "survey-131d-w66 2026-12-05: real !naga paired matched; admission NPC, Unity notice timing, phases and awards have no LSB provider; f6s0.27.64 supplies the synthetic route."
   },
   {
    "family": "content",

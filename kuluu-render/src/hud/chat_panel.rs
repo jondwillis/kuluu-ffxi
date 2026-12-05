@@ -523,8 +523,8 @@ const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
 /// pale cyan and Linkshell 2 bright green. Assist reads azure and Tell pastel
 /// pink (docs/chat-colour-retrial-20261205.json); the two Assist languages
 /// differ in blue depth.
-const ASSIST_J_TEXT_COLOR: Color = Color::srgb_u8(29, 134, 250);
-const ASSIST_E_TEXT_COLOR: Color = Color::srgb_u8(30, 183, 251);
+const ASSIST_J_TEXT_COLOR: Color = Color::srgb_u8(31, 170, 255);
+const ASSIST_E_TEXT_COLOR: Color = Color::srgb_u8(31, 222, 255);
 const TELL_TEXT_COLOR: Color = Color::srgb_u8(255, 168, 255);
 const PARTY_TEXT_COLOR: Color = Color::srgb_u8(95, 255, 255);
 const LINKSHELL1_TEXT_COLOR: Color = Color::srgb_u8(197, 255, 255);
@@ -3193,8 +3193,8 @@ mod tests {
         assert_eq!(rgb(ChatChannel::Linkshell), [197, 255, 255]);
         assert_eq!(rgb(ChatChannel::Linkshell2), [25, 255, 73]);
         assert_eq!(rgb(ChatChannel::Party), [95, 255, 255]);
-        assert_eq!(rgb(ChatChannel::AssistE), [30, 183, 251]);
-        assert_eq!(rgb(ChatChannel::AssistJ), [29, 134, 250]);
+        assert_eq!(rgb(ChatChannel::AssistE), [31, 222, 255]);
+        assert_eq!(rgb(ChatChannel::AssistJ), [31, 170, 255]);
         assert_eq!(rgb(ChatChannel::Tell), [255, 168, 255]);
     }
 
