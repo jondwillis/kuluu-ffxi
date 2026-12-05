@@ -2338,6 +2338,24 @@
    "evidence": "docs/lock-bundle-4y3c-paired-observations-p32-20261205.json member A5-night",
    "identity": "november",
    "reason": "Slot selection at night agrees in both clients (reference by .bgw open log, Kuluu by 0x05F slot log and audio transition). Audible playback still differs by the Kuluu decode defect kuluu-next-zm81.33."
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Status > Currencies 2 Domain Points 200, Earned Today and help line (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16.2",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p36-20261205.json member 'Status > Currencies 2'; survey-67d9-p36 2026-12-05: ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu (2026-12-05 00:58) baseline profile, Mac mini local lock server slot 1 (load 12 to 32), synthetic provider and real Zurim.lua",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.17.5",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p36-20261205.json member 'Dremi vorseal wanes'; survey-67d9-p36 2026-12-05: ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu (2026-12-05 00:58) baseline profile, Mac mini local lock server slot 1 (load 12 to 32), synthetic provider and real Zurim.lua",
+   "identity": "november",
+   "reason": "Reference logs 'The power of your vorseal wanes...' then 'Surveythrr's Vorseal effect wears off.' in the main log. Kuluu logs only the wanes row, although a 0x029 sub-packet arrived. Likely channel routing (hypothesis, unverified).",
+   "reason_class": "needs-fix"
   }
  ]
 }

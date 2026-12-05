@@ -1,0 +1,45 @@
+{
+ "worker": "survey-67d9-p36",
+ "date": "2026-12-05",
+ "host": "JonathaMini8044 (Mac mini); load average 22.4 (start), 31.8, 16.4, 19.0, 12.4 (end of trials), sampled with uptime at each step; other workers' clients ran concurrently",
+ "label": "local lock-server copy, slot 1, ports 57441,57440,57011,57012; synthetic provider and real Norg Zurim.lua (not LSB-produced behaviour for Escha NPCs)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54360",
+  "kuluu": "target/debug/kuluu built 2026-12-05 00:58 (copy build/survey-67d9-p36/kuluu), baseline menu profile, fps cap 15, key-drive 54361",
+  "pair": "Surveythrr (reference, charid 13) and Surveythrn (Kuluu, charid 14), accounts sv3ref1114 and sv3nat1114"
+ },
+ "members": [
+  {
+   "id": "Norg Zurim talk with 200 Domain Points",
+   "gap": "Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "setup": "!zone 252, !pos 20.5 -0.23 23.41 252, !addcurrency domain_points 100 twice (both characters; char_points.domain_points 200 verified by SQL on both). Reference target by control index 144, Kuluu /targetnpc selected Zurim 17809552, Enter.",
+   "reference": "Zurim: 'Can't cha see I'm busy? Come back later.' No vendor opens.",
+   "kuluu": "Same line, same absence of a vendor; Kuluu opened event id 0xC0902526 (low 16 bits 9510).",
+   "reading": "The real Zurim.lua sends startEvent(9512, points). Both clients end in the busy branch with 200 points at level 99, so the gate that opens the vendor is not points or level. The vendor, tier menu and item list stay unreached in both clients; Kuluu's event VM also skips sub-case 3 item rows (kuluu-next-yxn4.66).",
+   "verdict": "busy response matches (existing row 'Zurim busy response before the Domain Points vendor opens'); vendor unreached"
+  },
+  {
+   "id": "Status > Currencies 2 Domain Points rows with 200 points",
+   "gap": "Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "inputs": "Reference: numpad- (cursor starts on the Commands page 2, Log Out), Left to page 1, Down wraps to Status, Enter, Down 7 to Currencies 2, Enter, scroll to the Domain Points row. Kuluu: NumpadSubtract, Enter, Down 7, Enter, Up 8.",
+   "reference": "Row 'Domain Points' 200, next row 'Domain Points Earned Today' 0, then Moogle Segments, Gallimaufry, Imperial Standing Accolades, Temenos Units, Apollyon Units. Help line: Points earned in Domain Invasion. Applicable NPC: \"Zurim.\". (double period).",
+   "kuluu": "Same row order, values 200 and 0, same help line text.",
+   "frames": "build/survey-67d9-p36/cap/cu6_ref.png, cu8_kuluu.png (git-ignored)",
+   "verdict": "matched. Earned Today stayed 0; a non-zero daily value was not staged."
+  },
+  {
+   "id": "Escha Ru'Aun Dremi vorseal wanes, vsScen 12 vsStatus 3",
+   "gap": "Escha Ru'Aun Vorseal eligibility, purchase, activation and reactivation",
+   "setup": "place dremi-talk-9700-9704 on both characters (offline), zone 289, vsScen 12, first Talk plays the 9700 intro (Enter through it, Escape the menu), then vsStatus 1 and Talk (glows line, status icon), then vsStatus 3 and Talk.",
+   "reference": "Two log rows after the Talk: 'The power of your vorseal wanes...' (window 2) then 'Surveythrr's Vorseal effect wears off.' (window 1, Say tab, mode shown in the main log).",
+   "kuluu": "One row: 'The power of your vorseal wanes...'. No wears-off row in the main chat panel. The Kuluu log shows the Talk reply packet bundle 0x029 0x02a 0x052 ... at 14:50:07: the 0x029 BATTLE_MESSAGE arrived and no row reached the main panel. Kuluu maps ids 204 and 206 to mode 191 (battle_log_mode.rs), and battle_line_channel() sends ids outside BATTLE_REJECTION_IDS to the Battle channel, which is hidden by default. Cause is a hypothesis: the 0x029 id and channel were not read (the Kuluu chat_log query is not served).",
+   "verdict": "different, needs-fix"
+  }
+ ],
+ "incidents": [
+  "The first run-reference launch without --reference-root failed: build/reference-november is absent on this host; later launches used --reference-root reference/xi-on-anything as other workers do.",
+  "A reference client (PID 77092, started 04:09) from another worker was listening on this slot's port range at start; left untouched.",
+  "pair_drive chat sends a GM line to the reference only through slash_line; for Kuluu use pair_drive chat --side kuluu. A cross-zone !pos on the same zone re-zoned both clients once."
+ ],
+ "restored": "Local server released (database reset from baseline); clients exited by /shutdown; leases and reservation released."
+}
