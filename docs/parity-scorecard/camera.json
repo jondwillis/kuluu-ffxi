@@ -75,6 +75,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference horizontal eye distance near the door falls to 1.25-2.75 from a 3.0 base and varies with camera history (2.743 vs 2.305 at one spot); Kuluu keeps 4.0 at every yaw. Same zone-collision mechanism as the Mog House wall row."
+  },
+  {
+   "family": "camera",
+   "status": "different",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json key B4_zone_291.pose; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05",
+   "scenario": "Character body height and horizon row at the same pose and standoff (zone 291 open-sky pose -250 -85 430, look-rot 121, distance 3, 1280x720)",
+   "bead": "kuluu-next-fk50.115",
+   "reason": "Kuluu draws the body 410 px high against 285 px in the reference at a standoff of 3.0 in both and pitch within 0.006. The Kuluu horizon sits about 40 px higher. The same gap is seen in Selbina."
   }
  ]
 }
