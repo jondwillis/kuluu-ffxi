@@ -44,7 +44,7 @@
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/p00.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu does not decode the linkshell message packet and prints nothing."
+   "reason": "Kuluu does not decode the linkshell message packet and prints nothing. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): reference printed '[1]< Surveyls: Surveyref >' and 'Survey message (2026, Nov. 12 23:46:28)' after the Bastok Mines area line at login; Kuluu printed neither. Still missing."
   },
   {
    "family": "communication",
@@ -789,8 +789,8 @@
    "family": "communication",
    "scenario": "Chat Range panel above the Target panel while the Chat selector is open (Vicinity, Party members, Linkshell, Linkshell 2, Unity, Wide area)",
    "status": "different",
-   "evidence": "docs/chat-selector-fullscreen-tabs-retrial-20261205.json; docs/chat-batch-retrial-20261205.json",
-   "reason": "Re-trial 2026-12-05 (implement-ec11-w49, Kuluu b9c6f16c): Kuluu now draws the panel above Target with Vicinity (Say) and Wide area (Shout), as the reference. Reference also shows Party members, Linkshell 2 and Unity for those defaults; Kuluu shows no panel for them. Kuluu panel has a white outline box where the reference has plain panel chrome.",
+   "evidence": "docs/chat-colour-retrial-20261205.json",
+   "reason": "Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): With the default mode set by Enter, Kuluu shows the reference values for Party members, Linkshell 2 and Unity (and Vicinity, Wide area); no white outline. Still different: the reference panel follows the highlighted selector row (Party members at Party, Linkshell 2, Unity, Wide area at Shout, with default Unity), Kuluu shows only the default mode's range (stays Unity while the cursor is on Party). Chrome: reference panel is textured with rule lines and an indented value row; Kuluu is a flat dark box with both rows left aligned.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"

@@ -793,7 +793,8 @@
     "content: Geas Fete: Yes lines (key item and trinket removal, 30 minute limit, silt 100 and beads 5 receipts) (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "currency totals paired in leg J; remaining encounter steps are unrun, not blocked"
+   "blocker_note": "Admission, receipts and totals are paired; the encounter outcome (mob kill, win or loss lines) has no provider.",
+   "needs": "kuluu-next-f6s0.27.18.5"
   },
   {
    "family": "content",
@@ -1087,7 +1088,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-05 (survey-131d-n58): w50 tried; entrance NPC and event ids unidentified, so no overlay can be built. Identification is kuluu-next-f6s0.27.82. | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed",
    "reason": "The official update adds a shared area for solo Dynamis-Divergence entry. Observe the entry route, eligibility, instance state, exit and return behavior on the pinned client.",
    "evidence": "Official retail update only. No pinned reference admission or paired Kuluu transition is recorded.",
    "triage": {
@@ -1103,7 +1104,9 @@
     "npc: NPC dialogue line text and continue marker",
     "zone: Zone change: Area line in the log on arrival"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors)."
+   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors).",
+   "needs": "kuluu-next-f6s0.27.82",
+   "blocker_note": "Entrance actor and event ids are unidentified; no LSB scripts exist for the [D] zones."
   },
   {
    "family": "content",
@@ -1114,9 +1117,9 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
-   "reason": "The update adds exclusive spoils for characters who completed the relevant mission. Compare reward presentation and inventory results for eligible and ineligible characters.",
-   "evidence": "Official retail update only. The pinned reward predicate and paired Kuluu results have not been observed. survey-485f-r2 (docs/survey-485f-r2-provider-routes-20261201.json): route c; kuluu-next-f6s0.27; Alias to the scored treasure-pool rows; the mission-gated predicate has no client counterpart.",
+   "state": "excluded 2026-12-05 (survey-131d-n58)",
+   "reason": "The reward predicate (mission completion gates the spoils) is decided by the server. The client only receives ordinary treasure-pool and item packets, which the linked treasure-pool rows score. No client behavior exists to pair; an alias sample of this feature's own content cannot exist.",
+   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json (skipped: server-side predicate, no client counterpart); survey-485f-r2 route c; LSB has no battlefield script (mission enum only).",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "unknown: reward predicate unverified.",

@@ -372,7 +372,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 survey-67d9-p34: net No, Yes delta and revisit paired matched (p30). Only Trade 1004 with p0 zero (synT 3) is unpaired: the reference main menu offers no Trade row for the net, so the leg was skipped by instruction on the quiet-host retry (kuluu-next-f6s0.24.8.2). Earlier: partial 2026-12-05 survey-67d9-p30: net No, Yes with +1 item 4306 and the revisit paired matched (3 rows). Earlier: partial 2026-12-04 survey-a0a0-w34: Trade of a non-bait item with synT 1 and 2 paired matched. Residual split to gap 'Mog Garden: coastal fishing net accepted-bait Trade lines and the catch result'.",
+   "state": "scored 2026-12-05 survey-131d-w57 (docs/mog-garden-paired-observations-survey-131d-w57-20261205.json): last branch, Trade 1004 with p0 zero (synT 3), matched: both print 'You cannot use that here.' and end the event, no item taken. No, Yes, revisit paired by p30/p34; catch award split earlier. Synthetic provider overlay, not LSB-produced.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -385,8 +385,7 @@
     "activities: Mog Garden coastal fishing net Trade 1004 (synT 1 and 2, one Hume Tunic): 'You cannot use that here.'"
    ],
    "bundle": "kuluu-next-43ya",
-   "blocker_note": "Kuluu marker-save warnings land in chat at startup and spoil chat captures (w26,w27)",
-   "needs": "kuluu-next-f6s0.24.8.2"
+   "evidence": "docs/mog-garden-paired-observations-survey-131d-w57-20261205.json"
   },
   {
    "family": "activities",

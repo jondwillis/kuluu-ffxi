@@ -1,0 +1,49 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-0v2r.1", "kuluu-next-zdd.32.16"],
+ "actor": "implement-ec11-w54",
+ "date": "2026-12-05",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, MacBookPro, control port 54364, agreement accepted with Enter",
+  "kuluu_main": "ccbf13e4 (includes 66dae04d) plus other sessions' uncommitted edits in ffxi-event and kuluu-session event transport (no chat or HUD files)",
+  "kuluu_exe_sha256": "7a33c3522f4ab8217f459d4f9e1efae6358b02911baf88650257ac8e5361db98",
+  "kuluu_settings": "run-client.py minimal-ui, --menu-profile baseline, --fps-cap 15, hidden window, 2560x1440 capture of logical 1280x720"
+ },
+ "fixture": {
+  "pair": "tp10 from docs/chat-batch-retrial-20261205.json: Trialjr char 58 (reference), Trialjk char 59 (Kuluu); login in Bastok Mines 234, then !pos -158.4 -4.839 -117 235 (Bastok Markets)",
+  "staged": "same SQL as w49: LS1 (Surveyls) in slot 30, LS2 (ls) over slot 29, equipped at slots 16 and 17; party by /pcmd add and /join",
+  "restore": "char_equip rows and slot 30 deleted, slot 29 reset to item 17343 qty 98, chars position back to zone 234 (75,-16,-137.1), no accounts_sessions or accounts_parties rows; clients ended with /shutdown"
+ },
+ "method": "Lines sent by pair_drive chat on both sides: /l, /l2, /p, /t, /aj, /ae. Full-screen log (F, Enter) on both. Glyph colour is the modal colour of pixels with a channel at or above 150 inside the row band (Kuluu 2560 wide, reference 1280 wide); assist rows also averaged over bright pixels. Scratch: build/implement-ec11-w54/shots, not committed.",
+ "colours_rgb": {
+  "LS1": {"reference": [197,255,255], "kuluu": [197,255,255]},
+  "LS2": {"reference": [25,255,73], "kuluu": [25,255,73]},
+  "party": {"reference": [95,255,255], "kuluu": [95,255,255]},
+  "tell_received": {"reference": "pastel pink, (255,143..193,255) gradient over the glyph", "kuluu": [242,102,242]},
+  "assist_J_echo": {"reference": "azure, average (29,134,250)", "kuluu": "cyan, modal (70,255,255), average (68,243,244)"},
+  "assist_E_echo": {"reference": "azure, average (30,183,251)", "kuluu": "cyan, modal (70,255,255), average (88,241,238)"}
+ },
+ "results": {
+  "1_line_colours": "LS1, LS2 and Party match. Assist sender echo differs (reference azure blue, Kuluu cyan). Tell is a visible secondary difference (reference pastel pink, Kuluu magenta).",
+  "2_sent_tell_echo": "Reference '>>Trialjk : ref-tell', Kuluu '>>Trialjr : kul-tell'. Matches. Received form 'Name>> text' also equal on both.",
+  "3_chat_range_panel": "Default mode set with Enter on Unity, Party and Linkshell 2 (Enter also opens the chat line; Escape returns to the menu; Right reopens the selector). Kuluu panel text equals the reference: Unity, Party members, Linkshell 2 (earlier Vicinity, Wide area). No white outline. Differences: reference panel follows the highlighted row (with default Unity and cursor on Party it reads Party members; cursor on Say Vicinity; on Shout Wide area), Kuluu always shows the default mode's range. Chrome: reference textured panel with rule lines and an indented value, Kuluu flat dark box with left aligned rows.",
+  "4a_yell_under_shout": "Not observed. /y in Bastok Mines printed no line and no refusal on either client, and the Shout tab showed no yell line on either (Kuluu Shout tab held two older shout lines that the reference had not received). Needs a zone where /y prints.",
+  "4b_zone_in_linkshell_message": "Reference printed '[1]< Surveyls: Surveyref >' and 'Survey message (2026, Nov. 12 23:46:28)' after the Bastok Mines area line at login. Kuluu printed neither. Still missing."
+ },
+ "other_observations": [
+  "Kuluu /ta <me> did not set a target (target.id null); /ta Trialjr did. The reference /ta <me> targeted a target panel row in the same way for the other character name. Not scored.",
+  "Line cursor: reference arrow at the left of the last row, Kuluu a gold band across the row (unchanged)."
+ ],
+ "rows_scored": {
+  "chat: Linkshell lines draw in the shell colour: Linkshell 1 and 2 differ by pearl colour": "different -> matched",
+  "chat: Own sent /t line reads '>>Name : text' in the log": "already matched (survey-131d-w56); re-observed equal",
+  "chat: Party line colour in the full-screen log (bright cyan)": "already matched (survey-131d-w56); re-observed equal",
+  "chat: Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag": "stays different, needs-fix; colour numbers corrected",
+  "chat: Tell, shout, party, emote colours": "stays different, needs-fix; party matches, tell differs",
+  "communication: Chat Range panel above the Target panel while the Chat selector is open": "stays different, needs-fix; values match, hover-follow and chrome differ",
+  "communication: Linkshell message shown at zone-in": "stays missing; re-observed"
+ },
+ "golden": "none recorded: Kuluu has no chat_log or config key-drive query (kuluu-next-j48h), so pair_drive golden cannot read these state paths."
+}

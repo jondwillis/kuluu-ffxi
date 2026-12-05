@@ -1,0 +1,16 @@
+{
+ "identity": {
+  "date": "2026-12-05", "worker": "survey-131d-w57", "bead": "kuluu-next-f6s0.24.8",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "host": "MacBookPro.lan, private local lock copy slot 1 (ports 57441/57440/57011/57012), released after the run",
+  "reference": "build/reference-november, pin 4cb22de1 baseline, game 30261102_0, control port 54357, character Surveyref",
+  "kuluu": "target/debug/kuluu built 2026-12-05 08:27 (not rebuilt), saved profile, key-drive 54358, character Surveynat; only one Kuluu process of this actor (kuluu-next-njzd still open)",
+  "evidence_dir": "build/survey-131d-w57/cap (git-ignored)"
+ },
+ "scenarios": [
+  {"id": "N1-net-trade-refusal", "result": "match",
+   "detail": "Net actor 17924149, synS 1, synT 3 (p0 zero), one Bronze Dagger traded on each side (reference via reference_trade.py with --pos, then synT/synS resent, Right x4 and Enter; Kuluu via agent npc_trade slot 19). Both print 'You cannot use that here.' and the event ends (reference status 0, Kuluu event_para 1004). No item taken: Bronze Dagger count unchanged in sql on both characters. Reference text came after about 35 s and one extra Enter; Kuluu text arrived at once.",
+   "frames": ["n1-ref-grid_ref.png", "n1-ref-b_ref.png", "n1-kul_kuluu.png"]}
+ ],
+ "not_run": "Flotsam and Chacharoon branches were already paired by survey-67d9-p34; C6 probes 2 to 5 and Rank 2 to 7 lists stay unpaired (star balance and cost slot not named, not producible). Goldens not recorded."
+}

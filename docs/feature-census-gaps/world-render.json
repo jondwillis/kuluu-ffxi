@@ -1243,7 +1243,9 @@
     "provider": "synthetic-provider",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Gathering sparkle' (survey-f8a8-w26)"
    },
-   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json"
+   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json",
+   "needs": "kuluu-next-fk50.46.4",
+   "blocker_note": "efon/efof flag source is untraced and the 30-yalm cut-off beyond 33 yalms is hidden by fog; the static trace Bead supplies the rule and recipe."
   },
   {
    "family": "world-render",

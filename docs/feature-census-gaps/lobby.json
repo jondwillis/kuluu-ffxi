@@ -237,7 +237,9 @@
     "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
     "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
     "lobby: a character with no PlayOnline content record is refused at entry with POL-0001"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.32.1.3",
+   "blocker_note": "Three live POL-stub fixtures show no hn* screen in the reference; layout-DAT chaining needs a static trace to decide reachable or unreachable."
   },
   {
    "family": "lobby",

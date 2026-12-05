@@ -953,14 +953,14 @@
    "priority": 4,
    "confidence": "exists",
    "state": "partial 2026-12-05 (survey-131d-w44): natural 59 and 61 now paired on Hume M. 61 matched (reference n=6 2.84 s, Kuluu n=10 2.78 s). 59 differs, needs-fix kuluu-next-dwfc.2.5 (reference n=5 5.07 s, Kuluu n=5 3.57 s). fsh7-9 have no release delay (nudge motions): rescope as nudge-motion observation | Earlier: partial 2026-12-05 (survey-131d-w36): natural 58, 60, 62 paired on Hume M and matched; natural 59 and 61 Kuluu-only (3.52-3.59 s and 2.81 s), reference natural not reached in about 60 casts, rows stay different, needs-fix kuluu-next-dwfc.2.5. fsh7-9 have no release delay (nudge motions): rescope as nudge-motion observation | Earlier: partial 2026-12-05 (survey-67d9-p8): forced 59 and 61 scored different (survey-0a90-w40); natural rod break, monster and fsh7-9 results still need the provider; forced 58, 60 and 62 mid-fight not yet tried on a local server | Earlier: partial 2026-12-04 (survey-0a90-w40): forced 59 and 61 scored different; natural outcomes and fsh7-9 still need the provider",
-   "needs": "kuluu-next-de0d",
+   "needs": "kuluu-next-f6s0.29.19",
    "reason": "No way to force rare results on xi-trial; the line-break (status 60) case is paired on Tarutaru M and Hume M. Monster and fsh7-9 results need the provider.",
    "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
    "triage": {
     "fixture_group": "fishing",
     "provider": "lock-server"
    },
-   "blocker_note": "Selbina has no fishing_mob or mob_spawn_points rows; a monster route needs those inserts and a map restart (fixture kuluu-next-de0d), then result forcing in f6s0.29.19.",
+   "blocker_note": "Fixture kuluu-next-de0d is closed; natural 59/61 are paired. Monster and fsh7-9 forcing needs the lock-server fishing result provider. fsh7-9 are nudge motions with no release delay (rescope proposed).",
    "evidence": "docs/fishing-paired-observations-survey-131d-w44-20261205.json",
    "observation": "survey-131d-n45 2026-12-05 proposal: fsh7-9 are arrow-phase nudge motions with no result status or release, so the release-delay clause should be rescoped to nudge-motion observation. Clause kept until a paired nudge observation or a server-side check shows otherwise. Reference natural 59 and 61 were missed in w36 because Enter went in 2.4-4.4 s after hook (line break 60); use scripts/reference_fishing_arrow_clock.py --enter-after-zero-ms 1000. Recipe in docs/fishing-release-delay-runsheet-survey-131d-r23-20261205.md Leg A."
   },
