@@ -3811,6 +3811,25 @@
    "reason_class": null,
    "reason": "Both clients draw the amber sparkle at 6, 28 and 33 yalms and after 2.5 game hours with no expiry. Beyond 50 yalms fog hides it in both, so a farther cut-off is not scored.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun direction vector in zone 291 Reisenjima at equal sun altitude (tilt 36 degrees, open-sky pose -250 -85 430, state readback)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101.4",
+   "evidence": "docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
+   "identity": "november",
+   "reason": "2026-12-05 survey-67d9-p43, local server (synthetic provider): reference --sun readback and Kuluu sun_screen sun_direction agree to 1.2e-5 over 31 joined pairs across altitude 0.14 to 0.30. The zone tilt is applied by both. Geometry only; no pixel disc or occlusion."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun screen position in zone 291 Reisenjima at equal sun direction (look-rot 121, matched camera, 1280x720, state readback)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.90",
+   "evidence": "docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-05 survey-67d9-p43, local server (synthetic provider): at equal direction Kuluu sits 77 px left and 55 px above the reference. Cause is the camera projection, not the sun: reference zoom focal 410 (config slot 0x49) against Kuluu 350 (kuluu-next-ray3), and the reference horizontal scale 1.0546 times its vertical (aspect term, kuluu-next-fk50.90). Reference vertical offset equals a pinhole model at focal 410 to 0.01. Re-trial the sun screen position after both beads land."
   }
  ]
 }
