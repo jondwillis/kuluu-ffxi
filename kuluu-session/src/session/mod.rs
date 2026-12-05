@@ -4174,6 +4174,18 @@ async fn keepalive_loop(
                         });
                     }
                     Some(AgentCommand::Chat { kind, text }) => {
+                        if is_logout_start(&text) && in_event(&dialog_session, &pending_event_end) {
+                            let _ = event_tx.send(AgentEvent::ChatLine {
+                                line: ChatLine {
+                                    spans: Vec::new(),
+                                    channel: ChatChannel::System,
+                                    sender: "<client>".into(),
+                                    text: LOGOUT_REFUSED_IN_EVENT.into(),
+                                    server_ts: 0,
+                                },
+                            });
+                            continue;
+                        }
                         report_chat_truncation(&text, &event_tx);
                         let payload = build_subpacket_chat(sub_seq, kind, &text);
                         tracing::info!(
@@ -9690,6 +9702,28 @@ fn parse_quoted_concat(s: &str) -> Vec<String> {
 fn custom_menu_reply(player: &str, title: &str, option: Option<&str>) -> String {
     let result = option.unwrap_or(CUSTOM_MENU_CANCEL);
     format!("GMTELL({player}): Question({title}){CUSTOM_MENU_RESULT_MARKER}{result})")
+}
+
+/// The reference's refusal of `/logout` while an event frame is up. It was
+/// observed for a text event and for the chocobo naming word list
+/// (docs/events-quests-paired-observations-20261201.json,
+/// docs/chocobo-naming-escape-logout-observations-20261205-w17.json). The
+/// event stays open and no logout starts.
+const LOGOUT_REFUSED_IN_EVENT: &str = "You cannot use that command at this time.";
+
+/// Whether chat text is a `/logout` that would start a logout: no argument or
+/// `on`. Text sent through the agent chat command reaches the session without
+/// the slash parser, which refuses the same typed line. The refusal of
+/// `/shutdown` was not observed, so it is not matched here.
+fn is_logout_start(text: &str) -> bool {
+    let mut words = text.split_whitespace();
+    let is_command = words
+        .next()
+        .is_some_and(|word| word.eq_ignore_ascii_case("/logout"));
+    let argument_starts = words
+        .next()
+        .is_none_or(|arg| arg.eq_ignore_ascii_case("on"));
+    is_command && argument_starts && words.next().is_none()
 }
 
 /// Tells the player when outgoing text exceeds the wire budget; only whole characters are sent.
