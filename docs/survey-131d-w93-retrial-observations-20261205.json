@@ -1,0 +1,18 @@
+{
+ "actor": "survey-131d-w93",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.21.4.3", "kuluu-next-fk50.98"],
+ "identity": "local lock server slot 1 (synthetic provider, not LSB-produced behaviour); Kuluu main 7623a6dd plus other sessions' dirty ffxi-event/kuluu-session files, build/survey-131d-w93/kuluu sha256 8fe3d75c65561735a9f83063b07d0226263820c99b8aaca50e007fac0aa713db (PROTOCOL_VERSION 108); char Surveythrn; --menu-profile baseline --graphics-profile saved; reference half stored (pin 4cb22de1, game 30261102_0)",
+ "check_1_vanabout_no_0x111": {
+  "reference_half": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json V0: row dim, cursor on Current, before any inject",
+  "kuluu": "fresh login, no s2c 0x111 injected, Commands page 2, Quests: menu_stack top Quests row 0 label Current; Vana'Bout row 5 drawn dim (grey). Frame build/survey-131d-w93/cap/q1_kuluu.png (local, not committed)",
+  "result": "matched"
+ },
+ "check_2_lamp": {
+  "reference_half": "artifacts/survey-e1c4-ya/ref/jod_2.png (night, Waning Crescent): lantern glass yellow, warm wash on bracket and pillar",
+  "kuluu": "Lower Jeuno setPos(-112,-1.2,-171.1,128,245), camera yaw -4.7124 pitch -0.0743. Animation 9 (default): dark, mean RGB of lantern crop 74.3/70.4/69.1. After setAnimation(8): at 3 s 87.3/77.6/71.3, at 7 s 87.0/77.5/71.5, at 11 s 87.0/77.6/71.8, warm halo on bracket and arm. After setAnimation(9) and 12 s: 73.9/70.7/70.6, dark again.",
+  "difference": "Kuluu lantern glass stays dark teal; reference glass turns yellow. Kuluu run was in game daytime (10:25-10:45), reference at night, so lighting is not matched.",
+  "result": "different (lights now; glass colour and night appearance need a paired night trial)"
+ },
+ "pair_drive": "capture steps ran Kuluu-only (stored reference halves); default max_skew not exercised because one side was attached. Kuluu capture latency about 0.38 s. No stored golden exists for these scenarios."
+}

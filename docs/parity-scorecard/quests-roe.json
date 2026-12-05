@@ -307,11 +307,10 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout row stays dim with no 0x111 and with a count-only slot 43 (id 0, count 1); 520 caption is the dim row itself (synthetic provider (not LSB-produced behaviour))",
-   "status": "missing",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
-   "reason": "Reference: row 4 grey with Plaudits 0 before any inject and after injecting word 0x1000 in slot 43; cursor default on Current; no separate header caption seen. Kuluu has no Quests window. impl-vb-w21 2026-12-05: count-only slot 43 half observed matched (dim, cursor Current) in docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json; no-0x111 half not observed, row left open.",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w93-retrial-observations-20261205.json (survey-131d-w93 2026-12-05, Kuluu-only re-trial against stored reference V0, sha256 8fe3d75c)",
+   "reason": "Reference: row dim, Plaudits 0, cursor on Current before any inject and with count-only slot 43 (w46, w21). Kuluu fresh Status > Quests with no 0x111: row dim, cursor on Current; count-only slot 43 also dim (w21).",
    "identity": "november",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.3"
   },
   {
