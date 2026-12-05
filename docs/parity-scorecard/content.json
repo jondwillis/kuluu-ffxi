@@ -2325,9 +2325,9 @@
    "scenario": "Chacharoon (Mog Garden) result scenes presets 6 to 18 (events 2047 to 2074, zero parameters, synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-r0hz",
-   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc; local slot 0; survey-131d-w7 2026-12-05",
+   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc; local slot 0; survey-131d-w7 2026-12-05; re-read of w7 frames survey-131d-r12 2026-12-04 (build/survey-131d-w7/R/, local)",
    "reason_class": "undecided",
-   "reason": "Reference holds event status for 30 to 33 s on every preset and draws the plain world with no creature, stage, effect or text. Kuluu runs the event script: 8 to 12 s scenes for most presets, dark camera-lock scenes for 2050 to 2052, and a long Chacharoon, Moogle and Susuroon conversation for 2059 and 2061 that had not ended at 60 s. The reference may wait for server state the overlay cannot give.",
+   "reason": "Reference removes Chacharoon and the Moogle at about 7 s, holds event status until 30 to 33 s, then redraws Chacharoon and plays the scene: the 2047 first line and the 2050 dark camera-lock scene match Kuluu's. Kuluu starts each script within 1 to 3 s with no hold or NPC removal. The w7 capture stopped 2 s after the hold, so full scene content is not compared. Hold cause is not found statically (survey-131d-r12); trace and re-trial in kuluu-next-gbpl.",
    "identity": "november"
   }
  ]

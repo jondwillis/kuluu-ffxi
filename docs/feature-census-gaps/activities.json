@@ -512,14 +512,14 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 survey-131d-w7 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json): result scenes 2047 to 2074 (presets 6 to 18, zero parameters) paired: reference holds the event 30 to 33 s drawing nothing new, Kuluu plays the scripts (8 to 12 s, camera-lock scenes, a long conversation for 2059 and 2061); row different, reason undecided (kuluu-next-r0hz); growth and creature effects still not producible | earlier: partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). Growth and creature selection effects are not producible. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-04 survey-131d-r12 (static re-read of w7 frames): the reference does play result scenes 2047 to 2074 after a 30 to 33 s hold with NPCs removed from about 7 s; w7 capture stopped 2 s after the hold; Kuluu has no hold; row different, reason undecided (kuluu-next-r0hz); hold trace and longer re-trial kuluu-next-gbpl | earlier: partial 2026-12-05 survey-131d-w7 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json): result scenes 2047 to 2074 (presets 6 to 18, zero parameters) paired: reference holds the event 30 to 33 s drawing nothing new, Kuluu plays the scripts (8 to 12 s, camera-lock scenes, a long conversation for 2059 and 2061); row different, reason undecided (kuluu-next-r0hz); growth and creature effects still not producible | earlier: partial 2026-12-04 survey-a0a0-w2 (scoring survey-4ce9-w56 2026-12-03): menu round trip paired matched (row 'Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)', alias_sample). Growth and creature selection effects are not producible. Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
     "staging": "Overlay Chacharoon (17924231) event 1075 with local-var params; setStatus(0).",
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "synthetic-provider (overlay needed); growth over days not producible",
-    "client_contract": "Zone 280 event 1075: 8607 then query 8609 (rows: nothing, raise new, parenting style, part, rearing priority 8610-8613/8711, Boss's Advice, cheering, move location 7335); hide mask from p0/p2 bits. Result scenes 2047-2074 untraced."
+    "client_contract": "Zone 280 event 1075: 8607 then query 8609 (rows: nothing, raise new, parenting style, part, rearing priority 8610-8613/8711, Boss's Advice, cheering, move location 7335); hide mask from p0/p2 bits. Result scenes 2047-2074: event DAT block for actor 17924231 holds them; the reference holds about 30 s with NPCs removed before running them (cause untraced, kuluu-next-gbpl)."
    },
    "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis.",
    "scorecard_rows": [
@@ -529,7 +529,7 @@
     "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075.",
-   "needs": "kuluu-next-r0hz",
+   "needs": "kuluu-next-gbpl",
    "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
    "bundle": "kuluu-next-43ya",
    "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state"
