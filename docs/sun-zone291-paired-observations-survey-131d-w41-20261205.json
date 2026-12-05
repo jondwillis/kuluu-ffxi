@@ -1,0 +1,65 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w41",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-fk50.101",
+ "gap": "world-render: Sun position and flare in zone 291 Reisenjima (zone tilt 36 degrees)",
+ "identity": {
+  "host": "local",
+  "slot": 0,
+  "server_ports": "57431,57430,57001 (Kuluu +57002)",
+  "reference_ports": {
+   "control": 54341,
+   "key_drive": 54342
+  },
+  "game": "30261102_0",
+  "reference": "build/reference-november baseline 1280x720",
+  "kuluu_commit": "a677b651",
+  "kuluu_exe_sha256_prefix": "da65a034f7501887",
+  "pair": "Surveyref (ref) / Surveynat (Kuluu), local-slot creds, GM 5",
+  "kuluu_screenshots": "2560x1440 (2x DPI)"
+ },
+ "setup": {
+  "pose": "!pos -250 -85 430 291 (hopped through 292)",
+  "weather": 0,
+  "addtime": 1155,
+  "hud_time": "reference 16:40 at first capture, 17:06 at last; Kuluu 16:40 / 17:06 (agree)",
+  "camera": "reference achieved pitch 0.139 rad, look-rot 2.959 rad (target 0.232/121 not reached; reference refused --distance 4 readback 3.0); Kuluu pitch 0.137, yaw 1.743 requested 0.232. Cameras did not converge, both frames look west-ish with the same hill line.",
+  "frames": "build/survey-131d-w41/c3/b1..b6 (not in Git)"
+ },
+ "observations": {
+  "sun_disc_and_flare": "No disc and no flare element visible in either client over HUD 16:40 to 17:06. The sun (predicted elevation 13.3 deg, pitch cap lower than needed) sits behind the player body at the achieved pitch 0.14 in both frames, so disc position and the 3 degree tilt shift could not be measured.",
+  "sky_glow": "Reference sky above the hills saturates to white (max luma 255, frame mean luma about 156-162 at 1280x720) with a broad bright haze behind the head. Kuluu sky stays grey-pink (max luma 221-235) with a weaker glow behind the torso.",
+  "bright_centroid_x_over_w": {
+   "b1": {
+    "ref": 0.478,
+    "kuluu": 0.508
+   },
+   "b6": {
+    "ref": 0.517,
+    "kuluu": 0.538
+   }
+  },
+  "note": "Both clients put the bright sky in the same horizontal band over the hills (x/w 0.48-0.54), so sun azimuth is roughly alike. The reference centroid is saturation-limited and not a disc fit."
+ },
+ "verdicts": {
+  "sun_side_glow_zone291": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.94"
+  },
+  "sun_direction_tilt_zone291": {
+   "status": "unpaired",
+   "cause": "sun hidden behind the body; needs a frame with the sun beside the body (look-rot offset about 8 deg from the sun azimuth) at pitch near 0.232"
+  },
+  "flare_presence_zone291": {
+   "status": "unpaired",
+   "cause": "no flare element visible in either at this framing"
+  }
+ },
+ "pair_drive": {
+  "compare": "config.window and player.zone paths returned no reply or missing on both sides (key-drive config query not served); not scored",
+  "golden": "none recorded; an empty golden was removed"
+ },
+ "cleanup": "setweather 0, addtime 0, /shutdown sent; both clients exited; local 0 lock release done; leases and reservation released."
+}

@@ -3742,6 +3742,16 @@
    "status": "different",
    "reason": "Reference: yellow-green pillar with ground disc, then purple-blue radial burst. Kuluu: gold pillar, then long blue diagonal streaks.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun-side sky glow with the sun low in the west, zone 291 Reisenjima open-sky pose (-250 -85 430), Vana 16:40 to 17:06, sun behind the body",
+   "status": "different",
+   "bead": "kuluu-next-fk50.94",
+   "evidence": "docs/sun-zone291-paired-observations-survey-131d-w41-20261205.json (synthetic provider, reference november baseline game 30261102_0, Kuluu a677b651)",
+   "reason": "Reference sky saturates to white with broad haze behind the head; Kuluu sky stays grey-pink with a weaker glow. No disc or flare visible in either; tilt position not measured because the sun sat behind the body.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

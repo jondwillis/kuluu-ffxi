@@ -2454,8 +2454,8 @@
    "scenario": "Sun position and flare in zone 291 Reisenjima (zone tilt 36 degrees)",
    "basis": "Branch B4 of the residual run sheet; the tried pose (-502 -19.4 -484) is under a bamboo canopy and shows no sky in either client (survey-131d-w31 2026-12-05).",
    "reachability": "Lock server clock; find an open-sky pose with emitter_sightlines.py 291 --prefer-sky, then look-rot 121 pitch 0.232 at Vana 16.9.",
-   "state": "open: pose under cover 2026-12-05; Kuluu has no tilt (expected different, see sun-direction-observations-20261129.json row i).",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
+   "state": "partial: scored 2026-12-05 (survey-131d-w41) open-sky pose -250 -85 430 paired: sun-side glow different needs-fix fk50.94; sun hidden behind the body at pitch 0.14 so tilt position and flare presence stay unpaired (need a frame with the sun beside the body). | Earlier: open: pose under cover 2026-12-05; Kuluu has no tilt (expected different, see sun-direction-observations-20261129.json row i).",
+   "evidence": "docs/sun-zone291-paired-observations-survey-131d-w41-20261205.json; docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json"
   }
  ]
 }
