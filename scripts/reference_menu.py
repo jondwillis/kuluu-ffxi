@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Read the reference menu stack, cursor rows and row text from an owned reference.
+
+Read-only: one `lua` control action built from a fixed template that calls only xi.memory reads.
+Guest addresses and window layouts live in PINS below, keyed by the pinned reference commit and
+the game build. A different pin, or code bytes that differ from the recorded signature, fails closed.
+
+The layout comes from static reading of the pinned build (kuluu-next-k8se, survey-67d9-w12) and is
+unchecked live. Uncertain: whether the item title text is the visible row label, the window filter
+for menu levels, and the absolute row of dynamic lists (Magic, Items).
+
+Usage:
+  python3 scripts/reference_menu.py --port PORT
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from reference_packet_tap import Control  # noqa: E402
+from reference_readback import ReadbackError, guard, read_stamp_commit  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+
+PINS = {
+    ("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0"): {
+        # The window manager: a linked list of windows, bottom to top, and the focused window.
+        "manager": 0x106229F0,
+        "list_head": 0x00,
+        "focus": 0x54,
+        # List node: next pointer, data pointer, deleted byte.
+        "node_next": 0x00,
+        "node_data": 0x10,
+        "node_dead": 0x14,
+        # Window fields. The cursor and the item count are int16; the cursor counts from 1.
+        "w_resource": 0x04,  # +0x46 holds the 16-byte name "menu    xxxxxxxx"
+        "w_handler": 0x0C,
+        "w_state": 0x10,  # 0xe is hidden
+        "w_children": 0x14,
+        "w_flags": 0x34,  # bit 0 marks a window that cannot take focus (HUD)
+        "w_cursor": 0x4C,
+        "w_length": 0x58,
+        "w_layer": 0x60,
+        "w_closing": 0x6E,
+        "w_hold": 0x70,
+        "w_focus_ok": 0x98,
+        "name_offset": 0x46,
+        # Row item: kind (1 is a row), index (equals the cursor value), text pointers.
+        # The dynamic pointer wins over the static one when it is set.
+        "item_index": 0x3A,
+        "item_help": (0x4C, 0x40),
+        "item_title": (0x50, 0x44),
+        # Dynamic list handler: selected row from 0, scroll top, total rows, row base.
+        # The handler sets the window cursor to base + selected - top.
+        "list_owner": 0x08,
+        "list_selected": 0x30,
+        "list_top": 0x38,
+        "list_total": 0x40,
+        "list_base": 0x54,
+        "walk_limit": 64,
+        # Code bytes that must match before any read: the menu-name pattern site.
+        "signature": (0x101613B2, 0x850C488B, 0x8B1F74C9),
+    },
+}
+
+TEMPLATE = """
+local m = xi.memory
+local out = { sig = { m.read_uint32(@SIG@), m.read_uint32(@SIG@ + 4) }, windows = {} }
+local function text(p, n)
+  if p == 0 then return nil end
+  local s = m.read_string(p, n)
+  if not s then return nil end
+  return (s:gsub('%z.*', ''))
+end
+local function pick(item, a, b)
+  local p = m.read_uint32(item + a)
+  if p == 0 then p = m.read_uint32(item + b) end
+  return text(p, 128)
+end
+local ok, err = pcall(function()
+  out.focus = m.read_uint32(@MGR@ + @FOCUS@)
+  local node, n = m.read_uint32(@MGR@ + @HEAD@), 0
+  while node ~= 0 and n < @LIMIT@ do
+    n = n + 1
+    if m.read_uint8(node + @NDEAD@) == 0 then
+      local w = m.read_uint32(node + @NDATA@)
+      local res = m.read_uint32(w + @WRES@)
+      local e = { addr = w, flags = m.read_uint32(w + @WFLAGS@), state = m.read_int32(w + @WSTATE@),
+        closing = m.read_uint8(w + @WCLOSE@), hold = m.read_uint8(w + @WHOLD@),
+        focus_ok = m.read_uint8(w + @WFOK@), layer = m.read_uint8(w + @WLAYER@),
+        cursor = m.read_int16(w + @WCUR@), length = m.read_int16(w + @WLEN@) }
+      if res ~= 0 then e.name = text(res + @NAME@, 16) end
+      local c = m.read_uint32(w + @WKIDS@)
+      local k = 0
+      while c ~= 0 and k < 512 do
+        k = k + 1
+        local it = m.read_uint32(c + @NDATA@)
+        if m.read_uint8(c + @NDEAD@) == 0 and it ~= 0 and m.read_uint16(it) == 1
+            and m.read_int16(it + @IIDX@) == e.cursor then
+          e.help = pick(it, @IHELP@)
+          e.title = pick(it, @ITITLE@)
+          break
+        end
+        c = m.read_uint32(c + @NNEXT@)
+      end
+      local h = m.read_uint32(w + @WHAND@)
+      if h ~= 0 and m.read_uint32(h + @LOWNER@) == w then
+        e.list = { selected = m.read_int32(h + @LSEL@), top = m.read_int32(h + @LTOP@),
+          total = m.read_int32(h + @LTOTAL@), base = m.read_int32(h + @LBASE@) }
+      end
+      out.windows[#out.windows + 1] = e
+    end
+    node = m.read_uint32(node + @NNEXT@)
+  end
+end)
+if not ok then out.error = tostring(err) end
+return out
+"""
+
+
+def lookup_pin(commit, game):
+    pin = PINS.get((commit, game))
+    if pin is None:
+        known = ", ".join(f"{c[:7]}/{g}" for c, g in PINS)
+        raise ReadbackError(f"no menu layout for reference {commit[:7]} game {game}; known: {known}")
+    return pin
+
+
+def build_code(pin):
+    p = pin
+    subs = {
+        "@SIG@": p["signature"][0], "@MGR@": p["manager"], "@FOCUS@": p["focus"], "@HEAD@": p["list_head"],
+        "@LIMIT@": p["walk_limit"], "@NNEXT@": p["node_next"], "@NDATA@": p["node_data"],
+        "@NDEAD@": p["node_dead"], "@WRES@": p["w_resource"], "@WFLAGS@": p["w_flags"],
+        "@WSTATE@": p["w_state"], "@WCLOSE@": p["w_closing"], "@WHOLD@": p["w_hold"],
+        "@WFOK@": p["w_focus_ok"], "@WLAYER@": p["w_layer"], "@WCUR@": p["w_cursor"],
+        "@WLEN@": p["w_length"], "@NAME@": p["name_offset"], "@WKIDS@": p["w_children"],
+        "@IIDX@": p["item_index"], "@IHELP@": "%d, %d" % p["item_help"],
+        "@ITITLE@": "%d, %d" % p["item_title"], "@WHAND@": p["w_handler"], "@LOWNER@": p["list_owner"],
+        "@LSEL@": p["list_selected"], "@LTOP@": p["list_top"], "@LTOTAL@": p["list_total"],
+        "@LBASE@": p["list_base"],
+    }
+    code = TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def check_signature(pin, sig):
+    _, w0, w1 = pin["signature"]
+    got = [int(x) & 0xFFFFFFFF for x in sig]
+    if got != [w0, w1]:
+        raise ReadbackError(
+            f"code signature mismatch at {pin['signature'][0]:#x}: got {got[0]:#x} {got[1]:#x}; "
+            "this is not the recorded build"
+        )
+
+
+def short_name(raw):
+    """The resource name without its "menu" prefix, as control.lua reports it."""
+    if not raw:
+        return None
+    name = raw.split("\0", 1)[0].strip()
+    return name[4:].strip() if name.startswith("menu") else name
+
+
+def is_menu(w):
+    """The focus picker's test: a window that can take focus, is shown and is not closing."""
+    focusable = not (w.get("flags", 0) & 1) or w.get("focus_ok", 0)
+    return bool(focusable and w.get("state") != 0xE and not w.get("closing") and not w.get("hold"))
+
+
+def list_row(w):
+    """The absolute 0-based row of a dynamic list, or None when the handler is not one.
+
+    A list handler keeps the window cursor at base + selected - top. Other handler classes can also
+    point back at their window, so the row counts only when that relation holds.
+    """
+    lst = w.get("list")
+    if not lst:
+        return None
+    sel, top, total, base = (lst.get(k) for k in ("selected", "top", "total", "base"))
+    if None in (sel, top, total, base) or not 0 <= sel < max(total, 1) or top < 0:
+        return None
+    return sel if base + sel - top == w.get("cursor") else None
+
+
+def level_of(w):
+    """One normalised level: the row counts from 0 like the Kuluu menu_stack cursor."""
+    cursor, length = w.get("cursor"), w.get("length")
+    row = list_row(w)
+    if row is None and cursor is not None and length and 1 <= cursor <= length:
+        row = cursor - 1
+    return {"title": short_name(w.get("name")), "row": row, "label": w.get("title") or None,
+            "length": length if length and length > 0 else None}
+
+
+def menu_levels(reply, pin):
+    """Menu levels bottom to top from one template reply. Raises ReadbackError on a bad reply."""
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected menu reply: {reply!r}"[:200])
+    check_signature(pin, reply["sig"])
+    if reply.get("error"):
+        raise ReadbackError(f"menu walk failed: {reply['error']}")
+    return [level_of(w) for w in reply.get("windows") or [] if is_menu(w)]
+
+
+def read_menu(ctl, pin):
+    """The raw window list and the menu levels, for the command line."""
+    reply = ctl.lua(build_code(pin))
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    levels = menu_levels(reply, pin)
+    return {"levels": levels, "focus": reply.get("focus"), "windows": reply.get("windows") or []}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
+    ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
+    args = ap.parse_args(argv)
+    try:
+        commit = read_stamp_commit(args.reference_root)
+        result = read_menu(Control(args.port), lookup_pin(commit, args.game_build))
+    except (ReadbackError, OSError, KeyError, ValueError) as err:
+        print(f"reference_menu: {err}", file=sys.stderr)
+        return 2
+    result["identity"] = {"reference": commit, "game": args.game_build}
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

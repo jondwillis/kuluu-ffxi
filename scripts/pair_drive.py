@@ -37,7 +37,7 @@ Keys use one set of names. Case does not matter. Aliases resolve per side:
 Scene paths (read on both sides through scripts/pair_state.py, only when a path names them):
   entities[i].name|id|model|pos.x|anim   chat[i].mode|text   config.OPTION
   menu_stack.depth|top.title|top.row|top.label|levels[i].title   cursor.title|row|label
-  The reference has the menu name only; its row and label read as null (see pair_state.py).
+  Reference menu rows come from reference_menu.py and are unchecked live; an unknown build gives the name only.
   [i] is an index, -1 (the last item), or FIELD=VALUE, for example entities[name=Funguar].anim
   or chat[mode=20].text. compare and golden take --tol N for numbers such as positions.
 
@@ -795,8 +795,9 @@ class Pair:
 
         With `reset` it homes the top level to row 0 first. It presses down and reads the row back
         after each press, so a wrapped or skipped row cannot pass. It raises when the label is not
-        in the top level. The reference reports no row, so with `mirror_ref` it gets the same number
-        of down presses and the result says `ref.verified` is false with its menu name.
+        in the top level. With `mirror_ref` the reference gets the same number of down presses.
+        The reference top level is read back after them; `ref.verified` holds only when its row text
+        equals `label`, and `ref.reason` says why it does not.
         """
         if not self.kuluu:
             raise DriveError("menu_goto needs the Kuluu side attached")
@@ -819,11 +820,16 @@ class Pair:
             steps += 1
         out = {"kuluu": {"title": top["title"], "row": top["row"], "label": top["label"], "steps": steps, "verified": True}}
         if self.ref:
-            seen = pair_state.ref_menu_stack(self.ref.call)["top"]
-            out["ref"] = {"title": seen and seen["title"], "row": None, "verified": False,
-                          "reason": "the reference control port exposes the menu name only, no cursor row"}
             if mirror_ref and steps:
                 self.ref.keys(["down"] * steps)
+                self.sleep(settle)
+            seen = pair_state.ref_menu_stack(self.ref.call)["top"] or {}
+            out["ref"] = {"title": seen.get("title"), "row": seen.get("row"), "label": seen.get("label"),
+                          "verified": seen.get("label") == label}
+            if not out["ref"]["verified"]:
+                out["ref"]["reason"] = ("the reference reports no row text" if seen.get("label") is None
+                                        else "the reference row text differs from the label")
+            if mirror_ref and steps:
                 out["ref"]["steps"] = steps
         self.last_send = self.clock()
         return out

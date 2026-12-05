@@ -8,9 +8,10 @@ Both sides map into one schema, so one path reads the same on each:
   menu_stack {"depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
 
-The reference control port `state` has one menu field, the open menu's name. It has no menu stack,
-cursor row or row label, so the reference menu_stack holds at most that one level with row, label
-and length None. Row readback is Kuluu only until the control port gains a cursor field.
+The reference menu_stack comes from reference_menu.py, which owns the window-manager addresses and
+reads every focusable window with its cursor row (from 0), row text and row count. That layout is
+unchecked live. A reference build with no menu layout falls back to the control port `state` menu
+name: one level with row, label and length None.
 
 The reference adapter names game fields (Race, Look.Head, Animations) only through the control
 port `lua` command. No guest address appears here. Kuluu comes from three key-drive queries,
@@ -129,10 +130,32 @@ def cursor_of(stack):
     return {"title": top["title"], "row": top["row"], "label": top["label"]}
 
 
-def ref_menu_stack(call):
-    """The reference menu as one level named by the control `state` menu field; no row is exposed."""
-    name = (call("state", {}) or {}).get("menu")
-    return menu_stack_of([_level(name)] if name else [])
+def _default_menu_pin():
+    import os
+    import pathlib
+    import reference_menu as rm
+    root = os.environ.get("XI_REFERENCE_ROOT")
+    commit = rm.read_stamp_commit(pathlib.Path(root) if root else rm.REPO / "reference/xi-on-anything")
+    return rm.lookup_pin(commit, "30261102_0")
+
+
+def ref_menu_stack(call, pin=None):
+    """The reference menu levels read through reference_menu (the adapter that owns guest addresses).
+
+    A build with no runtime stamp or no menu layout gives one level named by the control `state`
+    menu field, with no row. A known build whose code bytes differ raises SceneUnavailable.
+    """
+    import reference_menu as rm
+    try:
+        pin = pin or _default_menu_pin()
+    except (OSError, KeyError, ValueError, rm.ReadbackError):
+        name = (call("state", {}) or {}).get("menu")
+        return menu_stack_of([_level(name)] if name else [])
+    try:
+        levels = rm.menu_levels(call("lua", {"code": rm.build_code(pin)}), pin)
+    except (rm.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference menu readback failed: {err}") from err
+    return menu_stack_of([_level(lv["title"], lv["row"], lv["label"], lv["length"]) for lv in levels])
 
 
 def ref_cursor(call):

@@ -1,0 +1,116 @@
+"""Fake-transport tests for reference_menu and the pair_state reference menu_stack reader."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import pair_state as ps  # noqa: E402
+import reference_menu as rm  # noqa: E402
+from reference_readback import ReadbackError  # noqa: E402
+from test_reference_packet_tap import serve  # noqa: E402
+
+PIN = next(iter(rm.PINS.values()))
+COMMIT, GAME = next(iter(rm.PINS))
+SIG = list(PIN["signature"][1:])
+
+
+def window(name, cursor=1, length=4, flags=0, state=0, title=None, **extra):
+    w = {"addr": 0x1000, "name": f"menu    {name}".ljust(16), "flags": flags, "state": state, "closing": 0,
+         "hold": 0, "focus_ok": 0, "layer": 2, "cursor": cursor, "length": length}
+    if title is not None:
+        w["title"] = title
+    w.update(extra)
+    return w
+
+
+def reply(*windows, sig=None):
+    return {"sig": sig or SIG, "focus": 0x1000, "windows": list(windows)}
+
+
+class Template(unittest.TestCase):
+    def test_reads_only_and_names_the_manager(self):
+        code = rm.build_code(PIN)
+        self.assertIn(str(PIN["manager"]), code)
+        self.assertIn("read_int16", code)
+        self.assertNotIn("@", code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_pin_and_signature_fail_closed(self):
+        with self.assertRaises(ReadbackError):
+            rm.lookup_pin("0" * 40, GAME)
+        with self.assertRaises(ReadbackError):
+            rm.menu_levels(reply(sig=[1, 2]), PIN)
+
+    def test_walk_error_and_bad_reply_raise(self):
+        with self.assertRaises(ReadbackError):
+            rm.menu_levels(dict(reply(), error="bad address"), PIN)
+        with self.assertRaises(ReadbackError):
+            rm.menu_levels({"ok": True, "pushed": 1}, PIN)
+
+
+class Levels(unittest.TestCase):
+    def test_hud_hidden_and_closing_windows_are_not_levels(self):
+        levels = rm.menu_levels(reply(
+            window("logwindo", flags=1),
+            window("menuwind", cursor=3, length=12, title="Equipment"),
+            window("helpwind", flags=1),
+            window("shopmain", state=0xE),
+            window("mgcmenu", closing=1),
+            window("fep", flags=1, focus_ok=1),
+        ), PIN)
+        self.assertEqual([lv["title"] for lv in levels], ["menuwind", "fep"])
+        self.assertEqual(levels[0], {"title": "menuwind", "row": 2, "label": "Equipment", "length": 12})
+
+    def test_cursor_outside_the_rows_reads_no_row(self):
+        level = rm.menu_levels(reply(window("dead", cursor=0, length=0)), PIN)[0]
+        self.assertEqual((level["row"], level["length"]), (None, None))
+
+    def test_dynamic_list_row_is_absolute_when_the_cursor_relation_holds(self):
+        lst = {"selected": 14, "top": 10, "total": 40, "base": 1}
+        level = rm.menu_levels(reply(window("magic", cursor=5, length=8, list=lst)), PIN)[0]
+        self.assertEqual(level["row"], 14)
+
+    def test_handler_without_the_relation_keeps_the_window_row(self):
+        lst = {"selected": 900, "top": 3, "total": 2, "base": 7}
+        level = rm.menu_levels(reply(window("menuwind", cursor=2, list=lst)), PIN)[0]
+        self.assertEqual(level["row"], 1)
+
+    def test_empty_lua_table_is_no_window(self):
+        self.assertEqual(rm.menu_levels({"sig": SIG, "windows": {}}, PIN), [])
+
+
+class OverControlPort(unittest.TestCase):
+    def test_read_menu_sends_one_lua_action(self):
+        port, seen = serve(lambda code: json.dumps(reply(window("menuwind", cursor=1, title="Magic"))))
+        out = rm.read_menu(rm.Control(port), PIN)
+        self.assertEqual(out["levels"][0]["label"], "Magic")
+        self.assertEqual(len(seen), 1)
+
+
+class PairStateReader(unittest.TestCase):
+    def call_with(self, payload):
+        seen = []
+
+        def call(cmd, args):
+            seen.append(cmd)
+            return payload if cmd == "lua" else {"menu": "menuwind"}
+        call.seen = seen
+        return call
+
+    def test_stack_bottom_to_top_with_rows(self):
+        call = self.call_with(reply(window("menuwind", cursor=2, title="Items"), window("inventor", cursor=1, length=30)))
+        stack = ps.ref_menu_stack(call, pin=PIN)
+        self.assertEqual(stack["depth"], 2)
+        self.assertEqual(stack["top"], {"title": "inventor", "row": 0, "label": None, "length": 30})
+        self.assertEqual(ps.cursor_of(stack), {"title": "inventor", "row": 0, "label": None})
+        self.assertEqual(call.seen, ["lua"])
+
+    def test_signature_mismatch_is_unavailable(self):
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_menu_stack(self.call_with(reply(sig=[0, 0])), pin=PIN)
+
+
+if __name__ == "__main__":
+    unittest.main()

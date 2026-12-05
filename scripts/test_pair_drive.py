@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import zlib
 from pathlib import Path
 
@@ -618,6 +619,10 @@ class MenuStackTest(unittest.TestCase):
 
     def setUp(self):
         os.environ["KULUU_TRIAL_TIMING"] = "off"
+        # A reference root with no runtime stamp: the name-only menu fallback, no guest reads.
+        patcher = mock.patch.dict(os.environ, {"XI_REFERENCE_ROOT": tempfile.mkdtemp()})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.ref = FakeCallReference({}, {"menu": "menuwind"})
         self.kuluu = MenuFakeKuluu(self.LABELS)
         self.pair = pd.Pair(self.ref, self.kuluu, sleep=lambda s: None)
