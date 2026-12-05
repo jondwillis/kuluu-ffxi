@@ -165,10 +165,45 @@ def short_name(raw):
     return name[4:].strip() if name.startswith("menu") else name
 
 
+HIDDEN = 0xE
+# Sort-order overlay windows the reference opens beside a list. Kuluu has no level for them.
+OVERLAYS = frozenset({"mgcsortw", "itmsort2"})
+
+
+def is_candidate(w):
+    """A window that can take focus and is not closing, whatever its shown state."""
+    focusable = not (w.get("flags", 0) & 1) or w.get("focus_ok", 0)
+    return bool(focusable and not w.get("closing") and not w.get("hold"))
+
+
 def is_menu(w):
     """The focus picker's test: a window that can take focus, is shown and is not closing."""
-    focusable = not (w.get("flags", 0) & 1) or w.get("focus_ok", 0)
-    return bool(focusable and w.get("state") != 0xE and not w.get("closing") and not w.get("hold"))
+    return is_candidate(w) and w.get("state") != HIDDEN
+
+
+def is_overlay(w, focus=None):
+    """A sort overlay that does not hold focus. A focused overlay is the top level."""
+    return short_name(w.get("name")) in OVERLAYS and not (focus and w.get("addr") == focus)
+
+
+def stack_windows(windows, focus=None):
+    """The windows that form the menu stack, bottom to top.
+
+    A parent menu goes hidden while its child is open, so a hidden candidate counts as a lower level
+    only when a shown level sits above it. Hidden windows above every shown level are idle. Sort
+    overlays are skipped.
+    """
+    keep, live_above = [], False
+    for w in reversed(windows):
+        if not is_candidate(w) or is_overlay(w, focus):
+            continue
+        if w.get("state") != HIDDEN:
+            live_above = True
+        elif not live_above:
+            continue
+        keep.append(w)
+    keep.reverse()
+    return keep
 
 
 def list_row(w):
@@ -205,7 +240,8 @@ def menu_levels(reply, pin):
     check_signature(pin, reply["sig"])
     if reply.get("error"):
         raise ReadbackError(f"menu walk failed: {reply['error']}")
-    return [level_of(w) for w in reply.get("windows") or [] if is_menu(w)]
+    windows = reply.get("windows") or []
+    return [level_of(w) for w in stack_windows(windows, reply.get("focus"))]
 
 
 def read_menu(ctl, pin):

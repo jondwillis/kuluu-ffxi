@@ -679,6 +679,18 @@ class MenuStackTest(unittest.TestCase):
         self.assertEqual(sent, [["down", "down"]])
         self.assertEqual(out["ref"]["steps"], 2)
 
+    def test_goto_mirror_ref_seeks_the_label_from_an_unhomed_cursor(self):
+        labels, state = ["Magic", "Items", "Equipment", "Status"], {"row": 3}
+
+        def stack(call, pin=None):
+            lv = {"title": "menuwind", "row": state["row"], "label": labels[state["row"]], "length": 4}
+            return {"depth": 1, "levels": [lv], "top": lv}
+        self.ref.keys = lambda names, *a: state.update(row=(state["row"] + len(names)) % 4)
+        with mock.patch.object(pd.pair_state, "ref_menu_stack", stack):
+            out = self.pair.menu_goto("Equipment", mirror_ref=True)
+        self.assertTrue(out["ref"]["verified"])
+        self.assertEqual(out["ref"]["steps"], 3)
+
     def test_goto_script_step(self):
         out = pd.run_step(self.pair, {"do": "menu_goto", "label": "Items"})
         self.assertEqual(out["menu_goto"]["kuluu"]["row"], 1)

@@ -821,19 +821,38 @@ class Pair:
             steps += 1
         out = {"kuluu": {"title": top["title"], "row": top["row"], "label": top["label"], "steps": steps, "verified": True}}
         if self.ref:
-            if mirror_ref and steps:
-                self.ref.keys(["down"] * steps)
-                self.sleep(settle)
+            ref_steps = self._ref_seek(label, steps, max_steps, settle) if mirror_ref else 0
             seen = pair_state.ref_menu_stack(self.ref.call)["top"] or {}
             out["ref"] = {"title": seen.get("title"), "row": seen.get("row"), "label": seen.get("label"),
                           "verified": seen.get("label") == label}
             if not out["ref"]["verified"]:
                 out["ref"]["reason"] = ("the reference reports no row text" if seen.get("label") is None
                                         else "the reference row text differs from the label")
-            if mirror_ref and steps:
-                out["ref"]["steps"] = steps
+            if mirror_ref and ref_steps:
+                out["ref"]["steps"] = ref_steps
         self.last_send = self.clock()
         return out
+
+    def _ref_seek(self, label, steps, max_steps, settle):
+        """Press down on the reference until its top row text equals `label`. Returns the presses.
+
+        The reference cursor is not homed and its rows can skip, so a fixed press count from Kuluu
+        misses. When the reference reports no row text, it sends `steps` blind presses instead.
+        """
+        seen = pair_state.ref_menu_stack(self.ref.call)["top"] or {}
+        if seen.get("label") is None:
+            if steps:
+                self.ref.keys(["down"] * steps)
+                self.sleep(settle)
+            return steps
+        presses = 0
+        limit = min(max_steps, (seen.get("length") or max_steps) + 1)
+        while seen.get("label") != label and presses < limit:
+            self.ref.keys(["down"])
+            self.sleep(settle)
+            presses += 1
+            seen = pair_state.ref_menu_stack(self.ref.call)["top"] or {}
+        return presses
 
     def side_values(self, side, specs):
         state = self.state(side, pair_state.sections_for([parse_path_spec(sp)[1 if side == "ref" else 2] for sp in specs]))[side]

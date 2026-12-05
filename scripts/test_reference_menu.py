@@ -56,12 +56,35 @@ class Levels(unittest.TestCase):
             window("logwindo", flags=1),
             window("menuwind", cursor=3, length=12, title="Equipment"),
             window("helpwind", flags=1),
-            window("shopmain", state=0xE),
             window("mgcmenu", closing=1),
             window("fep", flags=1, focus_ok=1),
+            window("shopmain", state=0xE),
         ), PIN)
         self.assertEqual([lv["title"] for lv in levels], ["menuwind", "fep"])
         self.assertEqual(levels[0], {"title": "menuwind", "row": 2, "label": "Equipment", "length": 12})
+
+    def test_hidden_parents_under_a_live_child_are_lower_levels(self):
+        lst = {"selected": 2, "top": 0, "total": 9, "base": 1}
+        levels = rm.menu_levels(reply(
+            window("logwindo", flags=1),
+            window("menuwind", state=0xE, cursor=2, length=15, title="Magic List"),
+            window("mgcmenu", state=0xE, cursor=1, length=4),
+            window("mgcsortw", cursor=1, length=3, addr=0x2000),
+            window("magic", cursor=3, length=8, list=lst, addr=0x3000),
+            window("shopmain", state=0xE, addr=0x4000),
+            window("helpwind", flags=1),
+        ) | {"focus": 0x3000}, PIN)
+        self.assertEqual([lv["title"] for lv in levels], ["menuwind", "mgcmenu", "magic"])
+        self.assertEqual(levels[-1]["row"], 2)
+
+    def test_focused_overlay_is_the_top_level(self):
+        levels = rm.menu_levels(reply(
+            window("menuwind", state=0xE), window("mgcsortw", addr=0x2000),
+        ) | {"focus": 0x2000}, PIN)
+        self.assertEqual([lv["title"] for lv in levels], ["menuwind", "mgcsortw"])
+
+    def test_idle_hidden_windows_alone_give_no_levels(self):
+        self.assertEqual(rm.menu_levels(reply(window("menuwind", state=0xE)), PIN), [])
 
     def test_cursor_outside_the_rows_reads_no_row(self):
         level = rm.menu_levels(reply(window("dead", cursor=0, length=0)), PIN)[0]
