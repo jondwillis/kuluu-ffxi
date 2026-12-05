@@ -899,7 +899,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
    "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
-   "state": "scored 2026-12-03 (survey-5ef9-w57): yaw rate matched in the ON/OFF row; new different/needs-fix rows for top/bottom pitch and for focus loss (owner kuluu-next-vxne.21.1); evidence docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json. Unpaired residual: visual turn direction, first-person routing, Kuluu Config list memory across zoning.",
+   "state": "scored 2026-12-05 (survey-67d9-p56): pitch and focus-return rows scored earlier (survey-5ef9-w57); Config list memory across a zone change paired and matched (new row). Residual unpaired: main menu cursor persistence (Kuluu keeps last page/row across zoning; reference note says Missions), first-person routing, visual turn direction.",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
