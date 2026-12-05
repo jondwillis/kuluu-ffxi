@@ -450,24 +450,12 @@ pub fn status_page_grid(
                     .collect(),
             ),
         }),
+        // The reference draws a title bar over an empty body: the per-job
+        // master levels need s2c 0x01B data that no capture has supplied.
         StatusPageOpen::MasterLevels => Some(StatusPageGrid {
             title: "Master Levels",
             widths: PROFILE_WIDTHS,
-            rows: snap
-                .stats
-                .as_ref()
-                .filter(|stats| stats.master_levels_unlocked())
-                .map(|stats| {
-                    let job = text.job_name(stats.mastery_job).unwrap_or("—");
-                    [[
-                        (job.to_string(), false),
-                        (stats.master_level.to_string(), false),
-                        Default::default(),
-                        Default::default(),
-                    ]]
-                    .into()
-                })
-                .unwrap_or_default(),
+            rows: Default::default(),
         }),
         StatusPageOpen::CombatSkills => Some(StatusPageGrid {
             title: "Combat Skills",
@@ -757,8 +745,7 @@ mod tests {
             &Default::default(),
         )
         .unwrap();
-        assert_eq!(grid.rows[0][0].0, "Warrior");
-        assert_eq!(grid.rows[0][1].0, "10");
+        assert!(grid.rows.is_empty(), "the reference body is empty");
         snap.stats.as_mut().unwrap().mastery_flags = 0;
         assert!(status_entry_dimmed(row, &snap));
     }
