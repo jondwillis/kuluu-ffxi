@@ -2371,6 +2371,14 @@
    "bead": "kuluu-next-f6s0.27.10",
    "evidence": "docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887)",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: real !naga Elvorseal status icon, Naga Raja spawn and wears-off lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.16",
+   "evidence": "docs/domain-invasion-survey-131d-w66-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu copy, local lock server slot 0 on MacBookPro, survey-131d-w66 2026-12-05 (LSB !naga, Escha Ru'Aun; fence pillar scored under Objective area fence)",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,26 @@
+{
+ "worker": "survey-131d-w66",
+ "date": "2026-12-05",
+ "host": "MacBookPro (local lock-server copy slot 0, ports 57431,57430,57001,57002; real LSB !naga, GM perm 5, Escha Ru'Aun 289)",
+ "identity": {
+  "reference": "4cb22de1 baseline, build/reference-november, control port 54390, char Surveythrr (account xssv3ref1114)",
+  "kuluu": "copy of target/debug/kuluu (build/survey-131d-w66/kuluu), baseline menu profile, fps cap 15, char Surveythrn"
+ },
+ "scenario": "Both characters placed offline at zone 289 (0,-43.775,-238). Each ran !naga once (fence, Elvorseal status, Naga Raja spawn) and !naga again (teardown), one client at a time.",
+ "reference": {
+  "spawn": "mode 200 '----== SystemMessage ==----\\nNaga Raja spawned.'; Naga Raja casts Ice Spikes; blue light pillar at the fence; status ribbon shows two HP/MP-down icons and the Elvorseal scroll icon; no gain line",
+  "clear": "mode 200 'Naga cleared.' and mode 191 \"Surveythrr's Elvorseal effect wears off.\"",
+  "frames": "build/survey-131d-w66/cap/a0_before_ref.png, a1_ref_cleared_ref.png (git-ignored)"
+ },
+ "kuluu": {
+  "spawn": "same SystemMessage 'Naga Raja spawned.' row, same Ice Spikes lines, same three ribbon icons including Elvorseal; no blue pillar",
+  "clear": "\"Surveythrn's Elvorseal effect wears off.\" then 'Naga cleared.' in the main log; Elvorseal icon removed",
+  "frames": "build/survey-131d-w66/cap/b0_kuluu_naga_kuluu.png, b1_kuluu_clear_kuluu.png (git-ignored)"
+ },
+ "verdicts": {
+  "Elvorseal status icon, spawn and wears-off lines from real !naga": "matched (new row)",
+  "fence pillar": "different, already scored: existing row 'Objective area fence' (needs-fix kuluu-next-ucg3.20.1)"
+ },
+ "unreached": "No admission NPC, Unity notice timing, phase sequence or points award exists on LSB, so those branches stay in the parent gap (needs a retail-like provider). Zurim vendor and Domain Points rows are covered by the 67d9-p36 doc.",
+ "restored": "Clients exited via /shutdown (PIDs 93011, 93013 confirmed gone); local slot 0 released (database reset); reservation released."
+}
