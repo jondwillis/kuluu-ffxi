@@ -829,6 +829,44 @@
   },
   {
    "family": "craft",
+   "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Tarutaru F",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p8-20261205.json cases TarutaruF-nobite, -giveup, -timeout; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu), survey-67d9-p8 2026-12-05",
+   "reason": "Reference means no-bite 3.66, give-up 3.70, timeout 3.63 s; Kuluu 3.63, 3.55, 3.59 s; all within 0.25 s. Reference no-bite n=2 only; the other cells n=3 to 5.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Tarutaru F",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p8-20261205.json case TarutaruF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu), survey-67d9-p8 2026-12-05",
+   "reason": "Reference 4.80 s (n=3), Kuluu 3.62 s (n=3). Same as the other races: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Hume F",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p8-20261205.json cases HumeF-nobite, -giveup, -timeout; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu), survey-67d9-p8 2026-12-05",
+   "reason": "Reference means no-bite 3.69, give-up 3.63, timeout 3.74 s; Kuluu 3.58, 3.61, 3.61 s; all within 0.25 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60), Hume F",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-survey-67d9-p8-20261205.json case HumeF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu), survey-67d9-p8 2026-12-05",
+   "reason": "Reference 5.08 s (n=3), Kuluu 3.62 s (n=3). Same as the other races: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
    "scenario": "Fishing: release delay after no-bite, give-up and timeout results (status 62), Mithra",
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.4",

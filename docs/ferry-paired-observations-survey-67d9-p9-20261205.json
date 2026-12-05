@@ -1,0 +1,35 @@
+{
+ "survey": "survey-67d9-p9",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de, baseline profile, control port 54369, pid 14450",
+  "kuluu": "target/debug/kuluu built 2026-12-04 19:41, main 64b9fd22, minimal-ui profile, agent socket /tmp/p9/k.sock, key-drive 9769, pid 14611",
+  "game": "30261102_0",
+  "server": "shared xi-trial, natural clock, no lock"
+ },
+ "characters": {"reference": "Shadecheck charid 7", "kuluu": "Shadenative charid 8", "staging": "!addkeyitem 101, then !pos 0 -3.43 -8 249 (inside cuboid 493)"},
+ "route": "Mhaura to Ship bound for Selbina (227) to Selbina (248)",
+ "capture": "scripts/pair_drive.py capture every 20 s on both clients (reference xi_mcp screenshot, Kuluu key-drive screenshot); driver build/survey-67d9-p9/ride.py; frames artifacts/survey-67d9-p9/ride/f<unix>_{ref,kuluu}.png",
+ "timeline_unix": {
+  "first_attempt_note": "Both characters, staged in Selbina inside cuboid 485 about 16 s after the 1796444784 departure, still boarded; they reached Mhaura (249) before capture started. Staging after the window close still boarded, so the cuboid fires at a later departure or on position update; not isolated.",
+  "mhaura_departure": 1796445936,
+  "both_in_227_by": 1796445995,
+  "both_in_248_by": 1796446895,
+  "ride_s": "about 890 for both, 20 s sampling"
+ },
+ "findings": [
+  "Mhaura boarding, zone 227 and arrival at Selbina matched in both clients.",
+  "Cabin 227: clock (?-?) in both; reference hides the compass, Kuluu draws it; reference camera is farther with both characters visible and lit lamps with a glow; Kuluu camera is very close and lamps have no glow.",
+  "Route chart: reference fitted chart, no menu; Kuluu cropped, translucent, Map label, (A-1) and side menu.",
+  "Pirates (Ship Wight, Crossbones) spawned in both clients during the ride.",
+  "Departure cutscene: reference ship close with sails open at +20 s, Kuluu ship already at the cave arch with furled sails; reference ship small at the arch at +40 s, Kuluu none. Timing not separable at 20 s sampling.",
+  "Arrival: Kuluu showed the ship docking at Selbina at 1796446895 while the reference was still on the black loading frame with the docking log line; by 1796446915 both stood on the Selbina beach."
+ ],
+ "unpaired": [
+  "0x3E spline interpolation per frame inside the departure and arrival cutscenes (needs 1 s or finer capture, e.g. burst_capture, around departure)",
+  "airship routes (San d'Oria-Jeuno, Jeuno routes) cabin and chart rows",
+  "chart opacity settled capture"
+ ],
+ "cleanup": "both clients /shutdown, PIDs 14450 and 14611 exited; chars 7,8 and accounts_sessions restored from before.sql, fresh dump identical; leases released"
+}

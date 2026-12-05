@@ -302,6 +302,11 @@ Verify that the exact owned process exits; wait for normal shutdown to finish.
 If normal shutdown fails, inspect diagnostics before terminating only the owned process.
 Record any forced exit and possible stale server reservation in Beads.
 Never terminate another session's client or restart shared containers for cleanup.
+If the reference ignores `/shutdown`, run `python3 scripts/reference_stop.py stop --pid <PID> --port <control port>`.
+It sends `/shutdown`, waits 90 s, then sends SIGTERM to that PID only.
+After a forced exit, confirm no `accounts_sessions` row remains for the account.
+Then run the UPDATE from `python3 scripts/reference_stop.py reset-sql --char-id <id>` for the leased character, and record both in Beads.
+The pin unloads addons before it parses `/shutdown`; `scripts/reference-patches/addon-shutdown-lifecycle.patch` removes that.
 Leave a client running only for a concrete remaining check or an explicit user request.
 Record its owner, process identity, purpose, and shutdown responsibility in Beads before handing it off.
 An idle client still costs CPU at its frame cap. Shut it down between checks; do not leave it parked.

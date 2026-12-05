@@ -711,7 +711,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-04 (survey-0a90-w40): server-forced 59 and 61 mid-fight paired on Galka M, both differ (Kuluu sends no Release), needs-fix kuluu-next-f6s0.29.20; natural 59/61 and fsh7-9 remain",
+   "state": "partial 2026-12-05 (survey-67d9-p8): Hume F and Tarutaru F paired: no-bite, give-up, timeout matched, line break differs (needs-fix dwfc.2.5); Elvaan F residual; | Earlier: partial 2026-12-04 (survey-0a90-w40): server-forced 59 and 61 mid-fight paired on Galka M, both differ (Kuluu sends no Release), needs-fix kuluu-next-f6s0.29.20; natural 59/61 and fsh7-9 remain",
    "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
@@ -723,9 +723,18 @@
     "craft: Fishing: release delay after a no-bite result (status 62), Tarutaru M",
     "craft: Fishing: release delay after a fight give-up (Esc, status 62), Tarutaru M",
     "craft: Fishing: release delay after a line break (status 60), Tarutaru M",
-    "craft: Fishing: release delay after a fight timeout (status 62), Tarutaru M"
+    "craft: Fishing: release delay after a fight timeout (status 62), Tarutaru M",
+    "craft: Fishing: release delay after no-bite, give-up and timeout results (status 62), Hume F",
+    "craft: Fishing: release delay after a line break (status 60), Hume F",
+    "craft: Fishing: release delay after no-bite, give-up and timeout results (status 62), Tarutaru F",
+    "craft: Fishing: release delay after a line break (status 60), Tarutaru F"
    ],
-   "evidence": "[\"docs/fishing-paired-observations-survey-5ef9-w73-20261204.json\",\"docs/fishing-paired-observations-survey-fish-w16-20261204.json\",\"docs/fishing-paired-observations-survey-0a90-w40-20261204.json\"]"
+   "evidence": [
+    "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
+    "docs/fishing-paired-observations-survey-fish-w16-20261204.json",
+    "docs/fishing-paired-observations-survey-0a90-w40-20261204.json",
+    "docs/fishing-paired-observations-survey-67d9-p8-20261205.json"
+   ]
   },
   {
    "family": "craft",
@@ -901,6 +910,24 @@
   },
   {
    "family": "craft",
+   "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Elvaan F",
+   "basis": "survey-67d9-p8 2026-12-05 split: Hume F and Tarutaru F paired, Elvaan F not run",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Race 4 (Elvaan F) is the last unpaired race and gender; Elvaan M, Hume F, Tarutaru F, Mithra and Galka are scored.",
+   "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "staging": "sv7 pair (chars 22/23); artifacts/survey-fish-w24/stage.py 4; run-reference.py needs --skip-agreement or the lobby launch times out."
+   }
+  },
+  {
+   "family": "craft",
    "scenario": "Fishing release delay: rod break, monster and fsh7-9 results",
    "basis": "split by survey-fish-w16 2026-12-04; static research docs/fishing-gap-research-20261202.md",
    "existing_row": null,
@@ -908,7 +935,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-04 (survey-0a90-w40): forced 59 and 61 scored different; natural outcomes and fsh7-9 still need the provider",
+   "state": "partial 2026-12-05 (survey-67d9-p8): forced 59 and 61 scored different (survey-0a90-w40); natural rod break, monster and fsh7-9 results still need the provider; forced 58, 60 and 62 mid-fight not yet tried on a local server | Earlier: partial 2026-12-04 (survey-0a90-w40): forced 59 and 61 scored different; natural outcomes and fsh7-9 still need the provider",
    "needs": "kuluu-next-f6s0.29.19",
    "reason": "No way to force rare results on xi-trial; the line-break (status 60) case is paired on Tarutaru M and Hume M. Monster and fsh7-9 results need the provider.",
    "residual_of": "Release delay for rod break, monster and fsh7-9 results and other races",
