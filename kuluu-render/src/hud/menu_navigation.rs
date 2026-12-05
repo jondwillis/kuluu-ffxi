@@ -83,6 +83,8 @@ impl MenuPageId {
 pub enum MenuVerticalPolicy {
     Clamp,
     Wrap,
+    /// Down on the last row wraps to the first. Up on the first row stays.
+    WrapDown,
     /// The rows lie side by side. Left and Right move the cursor and wrap;
     /// Up and Down do nothing.
     SideBySide,
