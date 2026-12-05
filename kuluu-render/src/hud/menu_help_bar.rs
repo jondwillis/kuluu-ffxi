@@ -243,8 +243,8 @@ fn root_entry_help(label: &str) -> &'static str {
         "Config" => "Change the game's options.",
         menu::ROOT_CURRENT_TIME => "Check the current time.",
         "Debug" => "Toggle debug panels.",
-        menu::ROOT_LOG_OUT => "Log out of the game.",
-        menu::ROOT_SHUT_DOWN => "Shut down and exit the game.",
+        // The reference shows one help line for both rows (kuluu-next-vtci).
+        menu::ROOT_LOG_OUT | menu::ROOT_SHUT_DOWN => SESSION_EXIT_HELP,
         _ => "",
     }
 }
@@ -343,6 +343,8 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         // The reference help bar is blank on the examine confirm and detail
         // (artifacts/zdd-menus-20261029 frames 40 and 42).
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
+        // The help text on the prompt was not recorded.
+        MenuKind::SessionExitConfirm { .. } => String::new(),
         MenuKind::Party(role) => role.row(cursor).map_or("", |row| row.help).to_string(),
         MenuKind::PartyDistribution => crate::hud::party_menu::DISTRIBUTION_ROWS
             .get(cursor)
@@ -400,6 +402,8 @@ pub const ITEM_DROP_HELP: &str = "Dispose of item. Most items will be placed in 
                                   will be deleted.";
 
 /// Help-bar text of the Drop prompt in the reference.
+const SESSION_EXIT_HELP: &str = "Log out from FINAL FANTASY XI and PlayOnline.";
+
 pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
 
 /// Help-bar title and hint of the reference Recycle Bin window.

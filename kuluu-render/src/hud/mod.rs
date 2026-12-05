@@ -77,6 +77,7 @@ pub mod event_map_preview;
 pub mod map_change;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod map_screen;
+pub mod session_exit_prompt;
 pub mod yes_no_prompt;
 pub mod menu;
 pub mod menu_help_bar;

@@ -1,9 +1,11 @@
 use super::map_screen::handle_map_key;
+use kuluu_render::input_mode::SessionExit;
 use super::*;
 
 #[derive(Debug, Clone, PartialEq)]
 enum MenuDispatch {
-    CommandWithToast { cmd: AgentCommand, toast: String },
+    /// Log Out and Shut Down ask first; nothing starts until Yes.
+    ConfirmSessionExit(SessionExit),
 
     OpenSubmenu(MenuKind),
 
@@ -23,23 +25,10 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::Communication, l) if l == COMM_EMOTE_LIST => {
             MenuDispatch::OpenSubmenu(MenuKind::EmoteList)
         }
-        (MenuKind::Root, ROOT_LOG_OUT) => MenuDispatch::CommandWithToast {
-            cmd: AgentCommand::ReqLogout {
-                kind: ReqLogoutKind::LogoutToggle,
-            },
-            toast: "[menu] Log Out requested (~30s; instant in Mog House). \
-                    Select again or `/logout off` to cancel."
-                .into(),
-        },
-
-        (MenuKind::Root, ROOT_SHUT_DOWN) => MenuDispatch::CommandWithToast {
-            cmd: AgentCommand::ReqLogout {
-                kind: ReqLogoutKind::ShutdownToggle,
-            },
-            toast: "[menu] Shut Down requested (~30s; instant in Mog House). \
-                    Select again or `/shutdown off` to cancel."
-                .into(),
-        },
+        (MenuKind::Root, ROOT_LOG_OUT) => MenuDispatch::ConfirmSessionExit(SessionExit::LogOut),
+        (MenuKind::Root, ROOT_SHUT_DOWN) => {
+            MenuDispatch::ConfirmSessionExit(SessionExit::ShutDown)
+        }
 
         // The Map screen is a bespoke pane (no generic right-pane preview via
         // root_child_kind), so it needs its own drill arm ahead of the catch-all.
@@ -76,6 +65,66 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         ),
 
         (_, other) => MenuDispatch::NotImplemented(other.to_string()),
+    }
+}
+
+/// The answer to a session-exit prompt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SessionExitDecision {
+    Confirmed(SessionExit),
+    Cancelled,
+}
+
+/// Only the Yes row confirms; any other row cancels.
+fn session_exit_decision(exit: SessionExit, label: &str) -> SessionExitDecision {
+    if label == kuluu_render::hud::menu::DROP_CONFIRM_YES {
+        SessionExitDecision::Confirmed(exit)
+    } else {
+        SessionExitDecision::Cancelled
+    }
+}
+
+/// Applies the answer and closes the prompt. Either answer leaves the root
+/// menu as it was; after Yes the server's countdown runs with it still open.
+fn answer_session_exit(
+    stack: &mut MenuStack,
+    exit: SessionExit,
+    label: &str,
+    cmd_tx: &Sender<AgentCommand>,
+    scene_state: &mut SceneState,
+) {
+    if let SessionExitDecision::Confirmed(exit) = session_exit_decision(exit, label) {
+        submit_session_exit(exit, cmd_tx, scene_state);
+    }
+    stack.pop();
+}
+
+/// The prompt lays Yes and No side by side, so Left and Right also move.
+fn flip_exit_prompt(stack: &mut MenuStack, bindings: &Bindings, key: &Key) -> bool {
+    let Some(level) = stack.current_mut() else {
+        return false;
+    };
+    let sideways = bindings.matches_logical(Action::NavLeft, key)
+        || bindings.matches_logical(Action::NavRight, key);
+    if !matches!(level.kind, MenuKind::SessionExitConfirm { .. }) || !sideways {
+        return false;
+    }
+    level.cursor = usize::from(level.cursor == 0);
+    true
+}
+
+/// The one place the menu starts a logout or shutdown countdown.
+fn submit_session_exit(
+    exit: SessionExit,
+    cmd_tx: &Sender<AgentCommand>,
+    scene_state: &mut SceneState,
+) {
+    let kind = match exit {
+        SessionExit::LogOut => ReqLogoutKind::LogoutOn,
+        SessionExit::ShutDown => ReqLogoutKind::ShutdownOn,
+    };
+    if let Err(e) = cmd_tx.try_send(AgentCommand::ReqLogout { kind }) {
+        push_system_chat_line(scene_state, format!("[menu] dispatch dropped: {e}"));
     }
 }
 
@@ -123,6 +172,12 @@ pub(super) fn confirm_menu_at_cursor(
             self_pos,
             scene_state,
         );
+        return None;
+    }
+
+    if let MenuKind::SessionExitConfirm { exit } = kind {
+        let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
+        answer_session_exit(stack, exit, label, cmd_tx, scene_state);
         return None;
     }
 
@@ -211,13 +266,12 @@ pub(super) fn confirm_menu_at_cursor(
                 ..Default::default()
             }))
         }
-        MenuDispatch::CommandWithToast { cmd, toast } => {
-            if let Err(e) = cmd_tx.try_send(cmd) {
-                push_system_chat_line(scene_state, format!("[menu] dispatch dropped: {e}"));
-            } else {
-                push_system_chat_line(scene_state, toast);
+        MenuDispatch::ConfirmSessionExit(exit) => {
+            stack.push(MenuKind::SessionExitConfirm { exit });
+            if let Some(level) = stack.current_mut() {
+                level.cursor = kuluu_render::hud::session_exit_prompt::DEFAULT_CURSOR;
             }
-            Some(InputMode::World)
+            None
         }
         MenuDispatch::OpenSubmenu(submenu) => {
             // The Party rows depend on the role at the time the menu opens.
@@ -730,6 +784,10 @@ pub(super) fn handle_menu_key(
         }
     }
 
+    if flip_exit_prompt(stack, bindings, key) {
+        return None;
+    }
+
     if bindings.matches_logical(Action::NavUp, key) {
         if kind.is_equipment_items() && cursor == 0 {
             return None;
@@ -853,43 +911,91 @@ mod menu_dispatch_tests {
     use super::*;
 
     #[test]
-    fn log_out_dispatches_reqlogout_with_toast() {
-        use kuluu_render::hud::menu::ROOT_LOG_OUT;
-        match resolve_menu_entry(MenuKind::Root, ROOT_LOG_OUT) {
-            MenuDispatch::CommandWithToast { cmd, toast } => {
-                assert_eq!(
-                    cmd,
-                    AgentCommand::ReqLogout {
-                        kind: ReqLogoutKind::LogoutToggle,
-                    }
-                );
-                assert!(
-                    toast.to_lowercase().contains("log out"),
-                    "toast should mention log out, got {toast:?}"
-                );
-            }
-            other => panic!("expected CommandWithToast for Log Out, got {other:?}"),
+    fn log_out_and_shut_down_open_their_own_prompt_without_a_command() {
+        use kuluu_render::hud::menu::{ROOT_LOG_OUT, ROOT_SHUT_DOWN};
+        assert_eq!(
+            resolve_menu_entry(MenuKind::Root, ROOT_LOG_OUT),
+            MenuDispatch::ConfirmSessionExit(SessionExit::LogOut)
+        );
+        assert_eq!(
+            resolve_menu_entry(MenuKind::Root, ROOT_SHUT_DOWN),
+            MenuDispatch::ConfirmSessionExit(SessionExit::ShutDown)
+        );
+    }
+
+    #[test]
+    fn only_the_yes_row_confirms_an_exit() {
+        for exit in [SessionExit::LogOut, SessionExit::ShutDown] {
+            assert_eq!(
+                session_exit_decision(exit, "Yes"),
+                SessionExitDecision::Confirmed(exit)
+            );
+            assert_eq!(
+                session_exit_decision(exit, "No"),
+                SessionExitDecision::Cancelled
+            );
         }
     }
 
     #[test]
-    fn shut_down_dispatches_shutdown_reqlogout_with_toast() {
-        use kuluu_render::hud::menu::ROOT_SHUT_DOWN;
-        match resolve_menu_entry(MenuKind::Root, ROOT_SHUT_DOWN) {
-            MenuDispatch::CommandWithToast { cmd, toast } => {
-                assert_eq!(
-                    cmd,
-                    AgentCommand::ReqLogout {
-                        kind: ReqLogoutKind::ShutdownToggle,
-                    }
-                );
-                assert!(
-                    toast.to_lowercase().contains("shut down"),
-                    "toast should mention shut down, got {toast:?}"
-                );
-            }
-            other => panic!("expected CommandWithToast for Shut Down, got {other:?}"),
+    fn confirmed_exits_send_the_arming_request_of_their_own_kind() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut scene = SceneState::default();
+        for (exit, kind) in [
+            (SessionExit::LogOut, ReqLogoutKind::LogoutOn),
+            (SessionExit::ShutDown, ReqLogoutKind::ShutdownOn),
+        ] {
+            submit_session_exit(exit, &tx, &mut scene);
+            assert_eq!(rx.try_recv().unwrap(), AgentCommand::ReqLogout { kind });
         }
+    }
+
+    fn root_with_prompt(exit: SessionExit) -> MenuStack {
+        let mut stack = MenuStack::default();
+        stack.push(MenuKind::Root);
+        stack.current_mut().unwrap().cursor = 22;
+        assert!(matches!(
+            resolve_menu_entry(MenuKind::Root, "Log Out"),
+            MenuDispatch::ConfirmSessionExit(_)
+        ));
+        stack.push(MenuKind::SessionExitConfirm { exit });
+        stack.current_mut().unwrap().cursor =
+            kuluu_render::hud::session_exit_prompt::DEFAULT_CURSOR;
+        stack
+    }
+
+    #[test]
+    fn the_default_row_is_no_and_answers_nothing() {
+        for exit in [SessionExit::LogOut, SessionExit::ShutDown] {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+            let mut scene = SceneState::default();
+            let mut stack = root_with_prompt(exit);
+            let dynamic = kuluu_render::hud::menu::DynamicMenu::default();
+            let level = stack.current().unwrap();
+            let label = kuluu_render::hud::menu::entry_label(level.kind, level.cursor, &dynamic);
+            assert_eq!(label, "No");
+            answer_session_exit(&mut stack, exit, label, &tx, &mut scene);
+            assert!(rx.try_recv().is_err(), "No must not send a request");
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+            assert_eq!(stack.current().unwrap().cursor, 22);
+        }
+    }
+
+    #[test]
+    fn yes_sends_one_request_and_returns_to_the_unchanged_root() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut scene = SceneState::default();
+        let mut stack = root_with_prompt(SessionExit::ShutDown);
+        answer_session_exit(&mut stack, SessionExit::ShutDown, "Yes", &tx, &mut scene);
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::ReqLogout {
+                kind: ReqLogoutKind::ShutdownOn
+            }
+        );
+        assert!(rx.try_recv().is_err());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(stack.current().unwrap().cursor, 22);
     }
 
     #[test]

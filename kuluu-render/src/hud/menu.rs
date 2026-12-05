@@ -788,6 +788,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::ItemAction { .. } => &[],
         MenuKind::ItemDropConfirm { .. } => DROP_CONFIRM_ENTRIES,
         MenuKind::KeyItemExamine { .. } => DROP_CONFIRM_ENTRIES,
+        MenuKind::SessionExitConfirm { .. } => DROP_CONFIRM_ENTRIES,
         // Rendered from `key_item_detail_lines`; the pane has no cursor rows.
         MenuKind::KeyItemDetail { .. } => &[],
         MenuKind::EquipSlot(_) | MenuKind::EquipInventory => &["(loading equippable items…)"],
@@ -845,7 +846,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::UsableItems => "Items",
         MenuKind::TreasurePool | MenuKind::TreasureAction { .. } => TREASURE_POOL_TITLE,
         MenuKind::ItemAction { .. } => "Item",
-        MenuKind::ItemDropConfirm { .. } => "Commands",
+        MenuKind::ItemDropConfirm { .. } | MenuKind::SessionExitConfirm { .. } => "Commands",
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => "Key Items",
         MenuKind::Status => "Status",
         MenuKind::EquipSlot(_) => "Equip",
@@ -926,6 +927,8 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
     renders_bespoke_screen(kind)
         // `treasure_window` hangs the Cast Lot / Pass rows beside the pool row.
         || matches!(kind, MenuKind::TreasureAction { .. })
+        // The Yes/No window answers the row; the root column stays drawn.
+        || matches!(kind, MenuKind::SessionExitConfirm { .. })
         || (dynamic.key_item_window && super::key_item_window::is_key_item_view(kind))
         || dynamic
             .provider_projection(kind)
@@ -1769,6 +1772,7 @@ fn current_view(stack: &MenuStack) -> Option<PaneView> {
 
 fn retained_root_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     let top = stack.current()?;
+    let exit_prompt = matches!(top.kind, MenuKind::SessionExitConfirm { .. });
     let windowed = dynamic.key_item_window && super::key_item_window::is_key_item_view(top.kind);
     let retained = dynamic
         .provider_projection(top.kind)
@@ -1776,7 +1780,7 @@ fn retained_root_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pa
             projection.presentation.surface == MenuSurface::FeatureOwned
                 && projection.presentation.retain_root_backdrop
         });
-    if !windowed && !retained {
+    if !windowed && !retained && !exit_prompt {
         return None;
     }
     stack
