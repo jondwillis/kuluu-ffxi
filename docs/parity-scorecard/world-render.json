@@ -2941,7 +2941,7 @@
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w14.json; frames build/survey-131d-w14/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at 017d14c7, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w14 2026-12-05",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Paired at identical pitch (reference 0.018, Kuluu 0.019, same look direction, HUD clocks equal): disc position matches and both clients lose the disc at the hill ridge about 17:30. After that the reference keeps a warm glow and pier-lamp starbursts at the ridge until 17:58 while Kuluu shows none, the same gap as the sun-side glow row. Occluder fractions 25/50/100 percent not isolated."
+   "reason": "Paired at identical pitch (reference 0.018, Kuluu 0.019, same look direction, HUD clocks equal): disc position matches and both clients lose the disc at the hill ridge about 17:30. After that the reference keeps a warm glow and pier-lamp starbursts at the ridge until 17:58 while Kuluu shows none, the same gap as the sun-side glow row. Occluder fractions 25/50/100 percent not isolated. Replicated by survey-67d9-p29 2026-12-05 at the same pose to 17:43 (docs/daytime-sky-paired-observations-survey-67d9-p29-20261205.json): disc glow matched at 16:47-16:59, no flare chain in either, reference lamp starbursts are lamp light (kuluu-next-45l.4), ridge glow after 17:00 stronger in the reference (fk50.94)."
   },
   {
    "family": "world-render",
