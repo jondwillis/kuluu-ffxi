@@ -20,10 +20,32 @@
 use crate::state::{FishParams, FishingArrow, FishingInput, FishingMode};
 use std::time::Duration;
 
-/// Native resolution delay before requesting release.
-/// Historical source: research/xim FishingAttemptInstance.kt `handleSuccessFish`.
-/// The reference interval remains unmeasured.
+/// Resolution delay before requesting release, for results with no recorded difference
+/// (status 59, 61, 62). Kuluu adds about 0.35 s of server turnaround, so the observed
+/// result-to-idle time is about 3.6 s, matching the reference no-bite, give-up and
+/// timeout releases (`docs/fishing-paired-observations-survey-fish-w16-20261204.json`).
 const FINISH_SECS: f32 = 3.25;
+
+/// Delay after a line break (status 60, phase 4). The reference goes idle about 5.0 s after
+/// the result (n=21 over six races) against 3.6 s for status 62. The same 0.35 s turnaround
+/// applies, so this is 5.0 s minus that turnaround.
+const LINE_BREAK_FINISH_SECS: f32 = 4.65;
+
+/// Delay after a caught fish (status 58, phase 2). The reference goes idle 5.1-6.2 s after
+/// the result, mean 5.83 s (n=13, Hume M,
+/// `docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json`).
+const CAUGHT_FINISH_SECS: f32 = 5.5;
+
+/// Resolution delay for a result animation phase. Rod break (3), monster (5), and stop (6)
+/// keep the shared value: the reference has no matching natural-result sample for rod break,
+/// and the monster sample (3.5-3.6 s) is not paired with a comparable Kuluu release.
+fn finish_delay(phase: u8) -> f32 {
+    match phase {
+        2 => CAUGHT_FINISH_SECS,
+        4 => LINE_BREAK_FINISH_SECS,
+        _ => FINISH_SECS,
+    }
+}
 
 /// Warn once while the remaining budget is positive and below this threshold.
 const TIMEOUT_WARN_SECS: f32 = 7.0;
@@ -326,7 +348,7 @@ impl FishingMachine {
             // resolution animation for a completed fight: play it out, then release.
             (Some(p), State::CheckingHook | State::Ending) if (2..=6).contains(&p) => {
                 self.state = State::Finishing {
-                    remaining: FINISH_SECS,
+                    remaining: finish_delay(p),
                 };
             }
             _ => {}
@@ -1469,5 +1491,38 @@ mod tests {
         m.on_phase(None);
         assert!(!m.is_active());
         assert_eq!(m.phase(), None);
+    }
+
+    /// Ticks needed from a result phase until the Release request is emitted.
+    fn release_after(phase: u8) -> f32 {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
+        m.on_cast(0);
+        m.tick(0.1); // CheckingHook
+        m.on_phase(Some(phase));
+        let mut t = 0.0;
+        while t < 20.0 {
+            t += 0.01;
+            if requests(&m.tick(0.01)).contains(&(FishingMode::Release, 0, 0)) {
+                return t;
+            }
+        }
+        panic!("no release for phase {phase}");
+    }
+
+    #[test]
+    fn release_delay_follows_the_result_phase() {
+        for (phase, expected) in [(2, 5.5), (3, 3.25), (4, 4.65), (5, 3.25), (6, 3.25)] {
+            let got = release_after(phase);
+            assert!(
+                (got - expected).abs() < 0.05,
+                "phase {phase}: released after {got}, expected {expected}"
+            );
+        }
+    }
+
+    #[test]
+    fn line_break_releases_later_than_stop() {
+        assert!(release_after(4) - release_after(6) > 1.3);
     }
 }
