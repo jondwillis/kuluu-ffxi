@@ -823,7 +823,8 @@
     "npc: Dremi vsStatus: glows 7835, status icon, wanes 7829",
     "npc: Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant"
    ],
-   "bundle": "kuluu-next-9mxi"
+   "bundle": "kuluu-next-9mxi",
+   "needs": "kuluu-next-n2df.17"
   },
   {
    "family": "content",
