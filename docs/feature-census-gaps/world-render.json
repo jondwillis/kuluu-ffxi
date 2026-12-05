@@ -1147,8 +1147,8 @@
    "scorecard_rows": [
     "world-render: La Theine wta4 base pose: no waterfall spray in either client"
    ],
-   "needs": "kuluu-next-sk7u",
-   "blocker_note": "Four framing attempts (2026-12-05 w2, w6, w10) found no clear pose. Needs a pose chosen from zone geometry."
+   "needs": "",
+   "blocker_note": "sk7u poses on dwfc.4.4 (wata are puff-flower emitters)"
   },
   {
    "family": "world-render",
