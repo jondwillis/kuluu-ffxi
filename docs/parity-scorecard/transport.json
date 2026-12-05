@@ -1121,6 +1121,55 @@
    "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
    "identity": "november",
    "reason": "Both read param 0: at 00:35 'depart in less than an hour (1 minute)', after !addtime to 02:40 without a zone change 'arrive in about 3 hours (8 minutes)' in both. Kuluu nums phase 84 and 384. Control for the Louis and Majjih 0x83 rows."
+  },
+  {
+   "family": "transport",
+   "scenario": "Mhaura ferry: boarding area 493 at departure zones to Ship bound for Selbina (227) and the ride arrives in Selbina (248) after about 900 s",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "identity": "november",
+   "reason": "Both clients inside the cuboid at departure unix 1796445936; both in zone 227 by 1796445995 and in Selbina 248 by 1796446895 (ride about 890 s each, sampled every 20 s)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ship bound for Selbina (227) route chart: fitted chart without side menu, no position marker",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the whole route chart with title bar, anchor and Selbina, no menu, no (A-1). Kuluu shows the chart cropped toward the upper left, translucent, with the Map label, (A-1) and the Markers, Wide Scan, Change Map menu. Same as the Selbina to Mhaura and airship rows, now on the Mhaura to Selbina direction."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ship bound for Selbina (227) cabin HUD: compass hidden, clock shows (?-?)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Clock line (?-?) matches in both clients. Reference draws no compass in the cabin; Kuluu draws the compass in every cabin frame, including after the chart closes."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ship bound for Selbina (227) cabin first frames: camera distance and lamp glow",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.12",
+   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference camera sits at normal distance behind the character with both characters in view and lit lamps with a glow halo. Kuluu camera sits very close behind the character and the lamps show no glow."
+  },
+  {
+   "family": "transport",
+   "scenario": "Mhaura ferry departure cutscene: ship progress and camera at fixed seconds after the event",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "At +20 s after departure the reference shows the ship close with sails open; Kuluu already shows it small at the cave arch with sails furled. At +40 s the reference ship is a small mark at the arch; Kuluu shows none. Camera angles differ. Samples are 20 s apart on both clients, so playback timing and start offset are not separated; needs a 1 s capture around the event."
   }
  ]
 }
