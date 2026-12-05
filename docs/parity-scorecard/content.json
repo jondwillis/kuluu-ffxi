@@ -1333,8 +1333,8 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.102",
    "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial); Abyssea Atma Infusionist pages in log: build/survey-0a90-w22/b1c.png..b4c.png. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
-   "reason_class": "undecided",
-   "reason": "Abyssea half re-trialed: Atma Infusionist pages now print in the chat log with the continue marker and the choice menu draws bottom-left, matching the recorded reference (a3 b1-b6 frames). The Nyzul Rune pages were not re-run, so the row stays different until they are. Follow-up kuluu-next-yxn4.102.",
+   "reason_class": "needs-fix",
+   "reason": "Abyssea half re-trialed: Atma Infusionist pages now print in the chat log with the continue marker and the choice menu draws bottom-left, matching the recorded reference (a3 b1-b6 frames). The Nyzul Rune pages were not re-run, so the row stays different until they are. Follow-up kuluu-next-yxn4.102. Decided needs-fix (survey-0a90): the Nyzul Rune half still carries the recorded centred-dialog difference from survey-ic1 (k_n5 vs r_n3), a Kuluu defect owned by kuluu-next-yxn4.102.",
    "identity": "november"
   },
   {
