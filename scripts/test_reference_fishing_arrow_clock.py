@@ -1,4 +1,4 @@
-import json, re, sys, unittest
+import json, re, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -33,6 +33,18 @@ def ring():
 
 
 class ArrowClock(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("lua"), "no lua interpreter")
+    def test_generated_lua_parses(self):
+        pin = next(iter(ac.PINS.values()))
+        codes = [ac.build_install(pin, ac.parse_plan("n,c200"), enter_zero_ms=500, enter_hook_ms=300),
+                 ac.build_read(), ac.build_read(packets_only=True)]
+        for code in codes:
+            with tempfile.NamedTemporaryFile("w", suffix=".lua") as f:
+                f.write(code)
+                f.flush()
+                r = subprocess.run(["lua", "-e", f"assert(loadfile({f.name!r}))"], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_install_code_is_resolved_and_read_only_on_memory(self):
         code = ac.build_install(PIN, ac.parse_plan("n,c200,w500"))
         self.assertNotIn("@", code)
