@@ -1172,6 +1172,7 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
                 | ChatChannel::Shout
                 | ChatChannel::Party
                 | ChatChannel::Linkshell
+                | ChatChannel::Linkshell2
                 | ChatChannel::Yell
                 | ChatChannel::Unity
                 | ChatChannel::Other
@@ -1184,11 +1185,13 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
             format!("{sender} : {text}")
         }
 
-        ChatChannel::Tell => format!(">>{sender} : {text}"),
+        ChatChannel::Tell => format!("{sender}>> {text}"),
 
         ChatChannel::Party => format!("({sender}) {text}"),
 
-        ChatChannel::Linkshell => format!("<{sender}> {text}"),
+        ChatChannel::Linkshell => format!("[1]<{sender}> {text}"),
+
+        ChatChannel::Linkshell2 => format!("[2]<{sender}> {text}"),
 
         ChatChannel::Yell => format!("[{sender}] : {text}"),
 
@@ -1370,7 +1373,7 @@ pub fn channel_color(c: ChatChannel) -> Color {
         ChatChannel::Shout => Color::srgb(1.00, 0.65, 0.45),
         ChatChannel::Tell => Color::srgb(0.95, 0.40, 0.95),
         ChatChannel::Party => Color::srgb(0.50, 0.65, 1.00),
-        ChatChannel::Linkshell => Color::srgb(0.40, 0.95, 0.50),
+        ChatChannel::Linkshell | ChatChannel::Linkshell2 => Color::srgb(0.40, 0.95, 0.50),
         ChatChannel::Yell => YELL_TEXT_COLOR,
         ChatChannel::Unity => UNITY_TEXT_COLOR,
         ChatChannel::System => LOG_TEXT_COLOR,
@@ -3139,7 +3142,7 @@ mod tests {
     fn tell_prepends_double_arrow() {
         assert_eq!(
             format_chat_line(ChatChannel::Tell, "Daisy", "hi"),
-            ">>Daisy : hi"
+            "Daisy>> hi"
         );
     }
 
@@ -3155,7 +3158,11 @@ mod tests {
     fn linkshell_uses_angle_brackets_no_colon() {
         assert_eq!(
             format_chat_line(ChatChannel::Linkshell, "Daisy", "hi"),
-            "<Daisy> hi"
+            "[1]<Daisy> hi"
+        );
+        assert_eq!(
+            format_chat_line(ChatChannel::Linkshell2, "Daisy", "hi"),
+            "[2]<Daisy> hi"
         );
     }
 
