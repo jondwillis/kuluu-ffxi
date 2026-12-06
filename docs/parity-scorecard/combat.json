@@ -963,11 +963,11 @@
   {
    "family": "combat",
    "scenario": "Brown casket: opening the combination number input",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k9.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens an Enter number: bar; Kuluu cancels event 1005 with an unsupported opcode 0x71 error.",
+   "evidence": "docs/casket-number-input-paired-observations-20261206.json",
+   "reason_class": "undecided",
+   "reason": "Paired 2026-12-06 (Kuluu 6ed0004c plus a local startup fix): Enter number: opens; wrong 30 gives the same greater-than-30 hunch; Escape consumes no attempt; 47 gives the succeeded-in-opening line and the same item-list prompt. Presentation differs: the reference draws a one-line lower-left bar with the chat log hidden, Kuluu a centred panel with a send/cancel hint that also logs the prompt as a chat line. Separate defects: after a wrong number the Kuluu camera pitch jumps near top-down and the target is lost; HEAD panics at startup with a schedule cycle from b590a4d8.",
    "identity": "november"
   },
   {

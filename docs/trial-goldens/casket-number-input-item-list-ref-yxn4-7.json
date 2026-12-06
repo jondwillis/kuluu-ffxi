@@ -1,0 +1,16 @@
+{
+ "name": "casket-number-input-item-list-ref-yxn4-7",
+ "specs": [
+  "menu",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796598900,
+ "ref": {
+  "menu": "query",
+  "chat[-1].text": "Surveyfivr succeeded in opening the lock!1"
+ },
+ "ref_missing": []
+}

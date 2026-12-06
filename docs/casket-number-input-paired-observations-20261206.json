@@ -1,0 +1,34 @@
+{
+  "bead": "kuluu-next-yxn4.7",
+  "date": "2026-12-06",
+  "actor": "implement-7bb2-p1",
+  "scenario": "Brown locked Treasure Casket, event 1005, East Ronfaure (zone 101): Enter a combination -> Enter number: input",
+  "identity": {
+    "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 1280x720, character Surveyfivr (charid 17)",
+    "kuluu": "commit 6ed0004c plus one uncommitted local change that removes the MenuNavigationSet::Providers membership of the vanabout_removal system (without it the client panics at startup with an Update schedule ordering cycle); binary sha256 prefix 0b93ab92dad0e260, minimal-ui 1920x1080 window, character Surveyfivn (charid 18)",
+    "server": "local lock slot 1 (copy of the trial database); casket staged by server Lua with the same local vars a natural brown casket gets: LOCKED 1, ATTEMPTS 5, CORRECT_NUM 47, LOOT_TYPE 2 (item), HINTS_TABLE 1234567, model 966, owner = the player's leader id. No despawn timer was set, so the casket did not expire."
+  },
+  "inputs": "target casket; Enter; Enter; Attempt to unlock; Enter a combination; Enter (dismiss the 10-99 line); text; Enter or Escape",
+  "observations": {
+    "reference": {
+      "bar": "One-line lower-left input bar 'Enter number:' with a text cursor; chat log hidden while it is open. 'Enter number:' is not logged as a chat line.",
+      "wrong_30": "Bar closes and the event ends. Chat line: \"You have a hunch that the lock's combination is greater than 30.\" Next open shows 'What will you do? (4 chances remaining.)' (one attempt consumed). Camera unchanged.",
+      "escape_at_bar": "Bar closes, event ends, no result line, attempts unchanged (4 chances remaining afterwards).",
+      "right_47": "Chat line: 'Surveyfivr succeeded in opening the lock!'; the lid opens with a light effect. Opening again lists 'Which item will you obtain?' with 'None of them.' and one random item (here a beehive chip).",
+      "target_after_event": "Target is kept; Enter reopens the casket."
+    },
+    "kuluu": {
+      "bar": "Event input bar opens, drawn as a centred panel with the prompt, a cursor line and a hint 'Enter send - Esc cancel'. The prompt 'Enter number:' is also logged as a chat line. No 'Cutscene error' line.",
+      "wrong_30": "Same hint line 'You have a hunch that the lock's combination is greater than 30.' Event ends. In both runs the camera pitch jumped from about 0.36 rad to about 1.34 rad (almost top-down) right after the wrong number. The target is lost, so the casket cannot be selected again until the camera is reset. Attempts afterwards were not read because of this; the second run did not repeat a wrong number.",
+      "escape_at_bar": "Bar closes, event ends, no result line, 5 chances remaining at the next open (attempt not consumed).",
+      "right_47": "Chat line 'Surveyfivn succeeded in opening the lock!'; lid opens. Camera unchanged. Target is lost after the event; Tab retargets. Next open lists 'Which item will you obtain?' with 'None of them.' and one random item (here a spool of cotton thread), as a centred panel titled 'Treasure Casket'."
+    }
+  },
+  "differences": [
+    {"row": "Brown casket: opening the combination number input", "result": "text, flow and attempt consumption on Escape match; the input bar is presented differently", "status": "different", "reason_class": "undecided", "note": "Reference draws a one-line lower-left bar and keeps the chat log hidden. Kuluu draws a centred panel with a send/cancel hint and logs the prompt as a chat line. The layout rules allow a presentation difference inside tolerance; whether a centred panel is within tolerance needs a decision."},
+    {"row": "Casket wrong number camera and target", "result": "Kuluu camera pitch jumps to near top-down after a wrong number and the target is lost", "status": "different", "reason_class": "needs-fix", "note": "Not seen after a right number or Escape. The Kuluu open-lock path keeps the camera. Cause not found."},
+    {"row": "Kuluu startup", "result": "HEAD 6ed0004c panics at startup with an Update schedule cycle (text_input_system / reconcile_provider_navigation / vanabout_removal publish_detail)", "status": "different", "reason_class": "needs-fix", "note": "Introduced with b590a4d8 (kuluu-next-f6s0.21.4.7): its plugin puts one chain into both NativeProviderMenuSet::Effects and MenuNavigationSet::Providers. Removing the Providers membership let the client start. The edit was reverted in the working tree and is not committed."}
+  ],
+  "not_observed": "A second wrong number on Kuluu (4-chances read); attempts exhaustion; Examine the lock hints; reference expiry; Kuluu prompt string types 1-5.",
+  "golden": "docs/trial-goldens/casket-number-input-item-list-ref-yxn4-7.json"
+}
