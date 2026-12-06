@@ -1,0 +1,114 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.41"
+ ],
+ "actor": "survey-67d9-p153",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "baseline profile, game 30261102_0, control port 54950",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54951",
+  "accounts": "xsjwref1102 and xsjwnat1102 (leased pair jwref1102, jwnat1102)",
+  "notes": [
+   "Synmob seeded in Cirdas Caverns 270 (pool 990270) and Abyssea Grauberg 254 (pool 990254) with --no-restart, then one map restart before the clients launched; model changed per group by UPDATE mob_pools SET modelid WHERE poolid; both clients re-zoned through 230 between groups. No client error, no relaunch.",
+   "Dense method of survey-67d9-p147: chase 8 s, damage 8 s and death 16 s at 15 fps; whitescan of every frame (min(R,G,B) above 225 in a 700x440 crop, frames above 0.02) plus eye checks of damage frames. About 2 min per group. Tall bodies (2806, 2942, 1307, 1793, 1796) ran at 10 yalms in Abyssea Grauberg 254.",
+   "Whitescan cannot separate naturally pale bodies (yorcia, hydra, cloud, fetter) or small bodies (dho 2804); those were scored by eye.",
+   "feiyin shadow rng (model 64) and blm (200) already have rows (p143, different); not re-run. Clients ended with /shutdown, PIDs 47536 and 47537 confirmed gone; server released by lock release, leases and reservation released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier corpses, synmob, NO_MOVE, setUnkillable(true), place at the listed distance, idle, chase, engage, death; capture_windows.py at 15 fps.",
+ "groups": {
+  "dho2804": {
+   "scenario": "Monster family unclassified (Dho Gates Spinescent_Protuberance 17891399, synmob model 2804, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "A small brown thorn body beside the player at 6 yalms. Idle, chase, melee and death match. Whitescan finds 0 frames in both clients because the body is small, but an eye check of damage frames 22 to 40 shows a flat white or grey silhouette beside the player in Kuluu; the reference keeps the brown body."
+  },
+  "sere2780": {
+   "scenario": "Monster family unclassified (Foret de Hennetiel Sere_Stump 17850724, synmob model 2780, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "A tree stump body. whitescan 23 Kuluu frames, 4 reference (the 4 reference frames are in the death phase). Kuluu draws a translucent grey silhouette in damage frames 27 to 40. At the end of the 16 s death window the reference has removed the body and Kuluu still shows it (corpse class kuluu-next-w7r7.12)."
+  },
+  "geyser2777": {
+   "scenario": "Monster family unclassified (Moh Gates Erupting_Geyser 17879090, synmob model 2777, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "A dark rock body. whitescan 13 Kuluu frames, 0 reference. Kuluu draws a grey silhouette in damage frames 26 to 40. At the end of the death window the reference body is gone and Kuluu keeps the rock (corpse class kuluu-next-w7r7.12)."
+  },
+  "amaranth2825": {
+   "scenario": "Monster family unclassified (Outer Ra'Kaznar Amaranth_Barrier 17899796, synmob model 2825, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.41",
+   "observation": "A 2-joint effect model. The reference draws an orange ember orb with a glow; Kuluu draws a flat red cone or streak. Both end with the mob. whitescan 2 Kuluu frames, 0 reference."
+  },
+  "fetter2139": {
+   "scenario": "Monster family unclassified (Provenance Crystal_Fetter 17686530, synmob model 2139, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.41",
+   "observation": "A 2-joint effect model. The reference draws a dark red sigil with a small white orb. Kuluu draws a larger, bright yellow-orange additive disc with glare that covers the player (whitescan 346 Kuluu frames, 38 reference). Both end at death."
+  },
+  "varanus2175": {
+   "scenario": "Monster family unclassified (Maquette Abdhaljs Legion B Varanus 17952776, synmob model 2175, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.41",
+   "observation": "A 2-joint effect model. Both clients draw a purple sigil ring with pillars. Kuluu draws it about twice as large and more saturated, and with no Synmob plate in the early frames. Both end at death. whitescan 23 Kuluu frames, 0 reference."
+  },
+  "darkness2941": {
+   "scenario": "Monster family cloud_of_darkness (Darkness 17977401, reisenjima_sanctorium, synmob model 2941, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.41",
+   "observation": "A 2-joint effect model. The reference draws a large black sphere that ends with the mob. Kuluu draws a light grey half dome with a cyan vertical beam, and the dome stays after death. whitescan 35 Kuluu frames, 0 reference (the dome, not a hit flash)."
+  },
+  "yorcia2806": {
+   "scenario": "Monster family unclassified (Yorcia Weald Arboreal_Bastion 17854798, synmob model 2806, zone 254 Abyssea - Grauberg stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "A large pink flower body. Chase, melee and the closed flower at death match. The whitescan cannot separate the pink body (whitescan 269 Kuluu frames, 281 reference). By eye (every 8th damage frame), Kuluu washes the whole flower to pale pink or white in frames about 24 to 56 and 64 to 72; the reference never does. Camera framing puts the body further left in Kuluu."
+  },
+  "hydra1796": {
+   "scenario_prefix": "Monster family hydra (Hydra 16986355",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Kuluu draws the hydra body pale white or grey in 84 frames of the damage phase (whitescan 84 Kuluu frames, 0 reference); the reference keeps its purple body. Nothing else differs.",
+   "note": "earlier sparse matched row re-paired dense"
+  },
+  "cloud2942": {
+   "scenario_prefix": "Monster family cloud_of_darkness (Cloud_of_Darkness 17977400",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Kuluu draws a solid white silhouette in damage frames 21 to 40 (whitescan 35 Kuluu frames, 9 reference; the reference's 9 frames are its pale body). Kuluu also draws a flat black quad with a purple gradient beside the body (kuluu-next-w7r7.29), which the reference does not.",
+   "note": "earlier sparse matched row re-paired dense"
+  },
+  "bahamut1307": {
+   "scenario_prefix": "Monster family bahamut (Bahamut 18001941",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Kuluu draws a solid white silhouette in damage frames 20 to 42 (whitescan 22 Kuluu frames, 0 reference); the reference keeps the purple body.",
+   "note": "earlier sparse matched row re-paired dense"
+  },
+  "cerberus1793": {
+   "scenario_prefix": "Monster family cerberus (Mount Zhayolm Cerberus 17027458",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Kuluu draws a solid white silhouette in damage frames 21 to 47 (whitescan 27 Kuluu frames, 0 reference); the reference keeps the body.",
+   "note": "earlier sparse matched row re-paired dense"
+  }
+ },
+ "not_run": "Model variants of paired groups (for example 2833, 2556, 2557, 2551), feiyin shadow variants beyond rows already recorded, and sparse matched rows in the 131d half."
+}

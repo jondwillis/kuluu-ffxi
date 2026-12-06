@@ -467,3 +467,16 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Siren 2611 is naturally pale, so the whitescan counts both sides (241 reference, 257 Kuluu). By eye, Kuluu turns body and wings solid white in the hit phase and the reference keeps its cream and green texture.
 - Small bodies (bomb, qiqirn, skeleton) pass the scan with 3 to 8 frames just over the threshold. Eye checks show the full silhouette in each.
 - No synmob matched row with a body remains from the w7r7.32 list. Confirmed matched: none.
+
+## 32. Unclassified groups and dense re-pair of four more rows (survey-67d9-p153, 2026-12-06)
+
+- Evidence: `docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- Method: the section 30 dense method on local slot 0. Synmob in Cirdas Caverns 270 and Abyssea Grauberg 254 (tall bodies at 10 yalms), 15 fps chase, damage and death, whitescan of every frame, eye checks. About 2 min per group. No client error.
+- 12 groups run, all different, needs-fix. Matched: none.
+- New rows, white hit silhouette `kuluu-next-w7r7.32`: dho_gates Spinescent_Protuberance 2804 (silhouette by eye; the whitescan misses the small body), foret_de_hennetiel Sere_Stump 2780, moh_gates Erupting_Geyser 2777, yorcia_weald Arboreal_Bastion 2806 (pale wash by eye).
+- Sere_Stump 2780 and Erupting_Geyser 2777 also keep the body at the end of the 16 s death window while the reference has removed it (corpse class `kuluu-next-w7r7.12`).
+- New Bead `kuluu-next-w7r7.41`: effect-only models draw differently. Amaranth_Barrier 2825 (reference orange orb, Kuluu red cone), Crystal_Fetter 2139 (reference dark sigil, Kuluu bright additive disc), Varanus 2175 (Kuluu about twice as large), Darkness 2941 (reference black sphere, Kuluu grey dome with cyan beam that stays after death).
+- Earlier matched rows now different, `kuluu-next-w7r7.32`: hydra 1796, cloud_of_darkness 2942 (also black quad `kuluu-next-w7r7.29`), bahamut 1307, cerberus 1793.
+- feiyin shadow rng (64) and blm (200) already have different rows from p143; not re-run.
+- Species-level and unclassified groups in the bottom-up half now all have a row. Model variants of paired groups (for example 2833, 2556, 2557, 2551) stay unrun.
+- No synmob row with a body reaches matched. The white hit silhouette is universal; every dense re-check so far shows it.
