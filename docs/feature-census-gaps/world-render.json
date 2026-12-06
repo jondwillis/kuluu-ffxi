@@ -377,7 +377,8 @@
     "reachable_on_xi_trial": "yes once 9wsn lands"
    },
    "scorecard_rows": [
-    "world-render: North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space"
+    "world-render: North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space",
+    "world-render: North Gustaberg kt river tile sheets at held floorless poses (-240 110 380 106, -290 99 and 108 380 106): visible surface from above and below"
    ]
   },
   {
@@ -390,14 +391,14 @@
    "existing_row": null,
    "residual_of": "world-render: North Gustaberg kt river line from its floorless pose (-290 102 380 106): surface and far-tile fade",
    "state": "open: residual split 2026-12-03 (survey-5ef9-w21); waits for Kuluu to hold server y without a floor (kuluu-next-9wsn)",
-   "reachability": "Needs Kuluu to hold server y without a floor (kuluu-next-9wsn); the reference already floats at y 102.",
+   "reachability": "Pose reachable now (kuluu-next-9wsn closed). The fade band needs a draw-log read because the sheet paints nothing over fog.",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes once 9wsn lands",
     "staging": "!pos -290 102 380 106; matched yaw/pitch along the river; count tiles and fade."
    },
-   "needs": "kuluu-next-9wsn"
+   "needs": "kuluu-next-fk50.15.3.1"
   },
   {
    "family": "world-render",
@@ -429,7 +430,7 @@
    },
    "residual_of": "Waterfalls, rivers and lava surfaces",
    "scorecard_rows": [],
-   "needs": "kuluu-next-9wsn"
+   "needs": "kuluu-next-fk50.15.3.1"
   },
   {
    "family": "world-render",

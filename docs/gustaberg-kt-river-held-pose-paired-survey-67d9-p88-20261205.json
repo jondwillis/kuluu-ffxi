@@ -1,0 +1,28 @@
+{
+ "survey": "survey-67d9-p88",
+ "date": "2026-12-05",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "game": "30261102_0",
+ "reference_pin": "4cb22de (reference/xi-on-anything, run-reference.py --reference-profile baseline, window 1280x720, FFXI_MOTIONLOG)",
+ "kuluu": "main c3844ce1, target/idx-pool-2/debug/kuluu built 2026-12-05 18:23 (includes kuluu-next-9wsn floorless hold 16ce170b); run-client.py --menu-profile baseline --chat-keep-visible, FFXI_WINDOW_SIZE 1280x720",
+ "server": "local slot 0 (synthetic_provider.py local any lock acquire), natural Vana time started 22:11 and was waited to day; no GM time or weather command",
+ "characters": "Surveytwor charid 11 (reference) and Surveytwon charid 12 (Kuluu) on the private copy only; staged by UPDATE chars before launch (zone 106 or 172), then in-zone !pos",
+ "frames": "build/survey-67d9-p88/s (git-ignored): k1,k2 night; g1,g2 pre-dawn; d1,u1,e1 day; each pair _ref.png and _kuluu.png",
+ "gustaberg_kt_river": {
+  "poses": [
+   {"id": "H1", "pos": "!pos -240 110 380 106, look-rot 128 (-x along the kt line), pitch -0.1 and -0.3", "vana": "22:11 and 22:27", "result": "Pose held in both (Kuluu published z 110.0; reference motion log y 110.0). Reference eye 108.375 and Kuluu eye 108.54, x -236 in both. Both frames show the same canyon wall, bridge and a uniform fog-coloured field below the horizon. No tile edge or surface in either. Mean luma ref 50.9 / Kuluu 50.4."},
+   {"id": "H2", "pos": "!pos -290 108 380 106, pitch -0.6 (looking down at kt03, 6.8 yalm below the eye)", "vana": "3:35 and 6:18", "result": "Both frames are a uniform fog field with the avatar; no tile in either, luma ref 149.99 / Kuluu 134.07 at 6:18 (fog colour only)."},
+   {"id": "H3", "pos": "!pos -290 99 380 106, pitch +0.5 (eye 1.2 yalm below the tile plane y 101.2)", "vana": "6:44", "result": "Both frames show the same sky, rock arches and the bridge from below. No tile underside in either."},
+   {"id": "H4", "pos": "!pos -240 110 380 106, pitch about -0.05 (horizon view over kt03..kt13 at D 64 to 460 yalm)", "vana": "7:13", "result": "Row profile below the horizon is flat in both (ref 177,173,142; Kuluu 189,186,144), no ramp or step. The ground colour differs by about 12 of 255 (5 percent); fog colour belongs to the fog rows and is not scored here. The two horizons sit at different rows (ref 280, Kuluu 320) because the camera pitch differs: Kuluu readback 0.034 against 0.06 asked."}
+  ],
+  "census": "kt03 and kt01 particle_census: Kuluu agent socket and reference_particle_census.py both report one instance and one live particle, at (-300 101.2 380) and (-220 101.2 460) in Kuluu; the reference reports kt03 at (-300 101.2 380). The tile exists and runs in both. Its sheet paints no pixel over a fog backdrop at any pose, day or night, from above or below, in either client.",
+  "reading": "The kt tile sheets are not distinguishable from the fog backdrop in either client, so the far-tile fade band (op 0x2E near 60 far 100) cannot be measured from frames at the held pose. A distortion-type sheet (docs/distortion-river-paired-observations-20261202.json) shows only over a textured backdrop; every backdrop below the plateau rim here is fogged flat. Next route: a reference draw-log run (scripts/reference-patches/fog-light-drawlog.patch build, FFXI_DRAWLOG capture of one frame) to read whether the kt03/kt04 sheets are issued as draws and at which distance they drop out, with Kuluu read through zone-generator state."
+ },
+ "zeruhn_ceiling_hold": {
+  "poses": "!pos -100 Y -25 172 with Y -9.3, -9.8, -8 (the ceiling is y -9.9, floor y 5.5, so a floor-clear hold needs a gap over 14.5)",
+  "reference": "Y -9.3 (gap 14.8): ends at y 5.5. Y -8 (gap 13.5): ends at y 5.5. Y -9.8 (gap 15.3): once settled at -9.38, once at 5.5.",
+  "kuluu": "holds the asked y at every one of them (-9.3, -9.8, -8.0). Its eye at Y -9.8 sits at y -11.0 inside the ceiling rock; the reference eye sits at y -0.84.",
+  "reading": "No matched eye over the Zeruhn river sheets from above, so the fade band stays unpaired there. The hold threshold differs from the Gustaberg numbers (reference holds from +14.5 there). Extra data for kuluu-next-9wsn.1."
+ },
+ "fixture": "private local server only, released with the slot; shared xi-trial and its characters were not touched"
+}
