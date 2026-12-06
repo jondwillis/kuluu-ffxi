@@ -1,0 +1,64 @@
+{
+ "beads": ["kuluu-next-vxne.9.1", "kuluu-next-vxne.26", "kuluu-next-vxne.38", "kuluu-next-vxne.53"],
+ "worker": "survey-67d9-p113",
+ "date": "2026-12-06",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline --window 1280x720, control port 54700 (build/reference-november absent)",
+  "kuluu": "target/debug/kuluu built 2026-12-05 22:46 local, run-client.py baseline menu, minimal-ui 30 FPS, key-drive 54701, agent socket /tmp/p113.sock",
+  "server": "local LSB slot 1 (synthetic_provider.py local any lock acquire), host JonathaMini8044; !synpin pinned unkillable mobs are synthetic provider (not LSB-produced behaviour)",
+  "characters": "Surveyref 9 (reference) and Surveynat 10 (Kuluu), WAR99, West Ronfaure at 147 -49.7 116 / 118; each was the other's non-party PC. Leased pair svref1111/svnat1111.",
+  "frames": "build/survey-67d9-p113 (burst captures at 12 fps, 0.5 scale, contact sheets in sheets/); local, not committed"
+ },
+ "method": "Both clients stood within 6 yalms in view of each other. One client pinned a Forest Funguar 2.2 yalms in front of its own character with !synpin, targeted it with /targetnpc and /attack <t>. The other client was the observer of a non-party PC hitting a monster (Other PC->monster relation). Burst captures of both windows ran for 14 s per direction. Reference lines read from control chat_log; Kuluu lines read from log crops. Damage Display and the Effects row were set through Config on both clients and read back (reference config.damage_display and effects_14).",
+ "cases": [
+  {
+   "id": "log-default-effects-nonparty-hits",
+   "settings": "Damage Display Log, Effects defaults",
+   "direction": "Kuluu PC attacks, reference observes",
+   "reference": "Hit and critical lines in the log, hit sparks, no floating number in 208 frames.",
+   "kuluu": "not run in this direction (reference attacks under Log default was not captured)",
+   "verdict": "reference rule only; Kuluu side covered by the Log with Effects ON case below"
+  },
+  {
+   "id": "screen-default-effects-nonparty-hits",
+   "settings": "Damage Display Screen, Effects defaults",
+   "directions": "Kuluu PC attacks, reference observes; reference PC attacks, Kuluu observes",
+   "reference": "Popups (160, 162) over the monster, hit sparks, no hit, critical or damage lines in the log (chat_log holds no hit or critical line).",
+   "kuluu": "Popups (179, 243, 175) over the monster and hit spark; the log also prints 'Surveyref hits the Forest Funguar for N points of damage.' and critical lines.",
+   "verdict": "different, needs-fix kuluu-next-vxne.9.1 (Screen consumer missing; popups match)"
+  },
+  {
+   "id": "both-default-effects-nonparty-hits",
+   "settings": "Damage Display Both, Effects defaults",
+   "directions": "both",
+   "reference": "Popups (173, 178), hit sparks and hit lines for the other PC's hits.",
+   "kuluu": "Popups (179, 233, 238), hit sparks and hit and critical lines.",
+   "verdict": "matched"
+  },
+  {
+   "id": "screen-effects-nonparty-to-monster-on",
+   "settings": "Damage Display Screen, Effects Non-party PC -> monster ON (reference readback effects_14 = 1, Kuluu row ON in capture)",
+   "directions": "both",
+   "reference": "Popups (162, 180) kept, no hit spark, log free of hit lines.",
+   "kuluu": "Popups (180, 238) kept, no hit spark, hit and critical lines printed in the log.",
+   "verdict": "different, needs-fix kuluu-next-vxne.9.1: the Effects row removes the spark and gates neither popup nor line in both clients; Kuluu's lines are the Screen defect"
+  },
+  {
+   "id": "log-effects-nonparty-to-monster-on",
+   "settings": "Damage Display Log (reference readback 0), Effects Non-party PC -> monster ON",
+   "directions": "both",
+   "reference": "Hit lines for the other PC's hits, no popup in 194 frames.",
+   "kuluu": "Hit lines and floating numbers (177, 175, 182, 180) over the monster.",
+   "verdict": "different, needs-fix kuluu-next-vxne.38 (Log consumer missing)"
+  }
+ ],
+ "reference_rule_confirmed": "Across Log, Both and Screen, the Effects Non-party PC -> monster row changed only the hit spark. It gated neither popups nor log lines. This agrees with the static decision of survey-485f-h17 (Effects bitfield has no popup or log caller).",
+ "not_run": [
+  "kuluu-next-vxne.26 rows 'Monster->you and Monster->party ON' under Screen and Log: not re-run; the existing paired rows (docs/damage-display-effects-incoming-survey-67d9-p52-20261205.json) stand",
+  "Party->monster, Party->you, Non-party PC->you, Monster->non-party PC and PC->PC cells: no party was formed and no hit on the observer was produced",
+  "Non-party PC->monster ON under Both",
+  "third-PC headless partner (kuluu-next-vxne.53 runsheet): headless_partner.py launch waited 8 min in the host capacity gate behind 1 Kuluu and 3 reference clients and was stopped; the pair itself served as the second PC, so the third PC was not needed for these cells"
+ ],
+ "setup_notes": "Host load 17 on 8 CPUs; reservation covered one Kuluu and one reference client only. Reference /shutdown unloaded the control addon but the process stayed running 8 min; SIGTERM to that one PID ended it. The server was a local slot, so no shared state was touched.",
+ "cleanup": "Both clients exited (Kuluu on /shutdown, reference after SIGTERM to its PID). Local slot 1 released (database reset). Leases for account svref1111/svnat1111, reference-port:54700, kuluu-keydrive-port:54701 and the host reservation were released. No xi-trial rows were written."
+}
