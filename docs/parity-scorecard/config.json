@@ -2730,6 +2730,15 @@
    "reason": "Party member at 30 yalms: reference draws it at limit 50 (admitted) and not at 25; Kuluu not submitted at 25. Party does not exempt. Trust untested (spawns adjacent, cannot rank last).",
    "evidence": "docs/crowd-exemptions-survey-131d-w98-20261205.json (survey-131d-w98; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0)",
    "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed Min, mid and Max with an 80-body synthetic crowd (50 counted candidates) submits limit minus 1 actors on both clients",
+   "status": "matched",
+   "bead": "kuluu-next-agai",
+   "reason": "West Ronfaure open ground, 80 fake PCs, both clients at the same spot. Reference counter 50 at every limit; submitted 24 at 25, 36 at 37, 49 at 50 on the reference and on Kuluu (local player included). At 50 both clients hold back the 50th candidate. Named membership differs by 1 to 2 bodies per limit at the cut (swapped pairs 0.02 to 0.29 yalm apart along the view axis, 1 to 3 yalm sideways; the clients use different camera positions and depth boxes), within the 0.5 yalm tie tolerance of the agai acceptance. Reference creates the injected actors over about 110 s; Kuluu at once. Crowd fixture only: no NPCs or event actors.",
+   "evidence": "docs/config-model-draws-crowd80-paired-observations-20261205-p77.json (survey-67d9-p77; reference xi-ref-modeldraw 4b0789e baseline, Kuluu main 209547b8 build with be6a4357, game 30261102_0, local lock-server slot 1, synthetic 0x00D crowd)",
+   "identity": "november-instrumented-modeldraw"
   }
  ]
 }

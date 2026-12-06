@@ -1,0 +1,35 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-67d9-p77",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-agai", "kuluu-next-vxne.6.13", "kuluu-next-vxne.6.14", "kuluu-next-gqop", "kuluu-next-ctw2.3"],
+ "label": "synthetic provider (not LSB-produced behaviour): 80 fake PCs injected as s2c 0x00D into each viewer",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "server": "ephemeral local lock-server slot 1 (xi-local-1), ports 57441,57440,57011(+57012 Kuluu)",
+  "game": "30261102_0",
+  "reference_root": "/Volumes/Kuluu/src/xi-ref-modeldraw commit 4b0789e (pin 4cb22de plus model-draws.patch), baseline profile; reference_model_draws.py --frames 4",
+  "kuluu": "target/idx-pool-1/debug/kuluu built 2026-12-05 16:22 from main 209547b8 (includes be6a4357 ActorDrawBudgetPlugin), sha256 prefix 2601da8a3292e945, --menu-profile baseline; cargo provenance reported sources changed during the build (other sessions' edits), so the binary is main plus those",
+  "characters": "reference Shadecheck (charid 7, xsjwref1102), Kuluu Shadenative (charid 8, xsjwnat1102)",
+  "scratch": "build/survey-67d9-p77/ (rec_L25.json, rec_L37.json, rec_L50b.json, mkcrowd.py, rec.py; ignored by Git)"
+ },
+ "scene": {
+  "zone": "West Ronfaure (100), open ground, both characters placed by UPDATE of chars before launch at x -214.2 y -29.781 z 2.5 heading 0 (facing +x); default zone-in chase camera",
+  "crowd": "80 fake PCs Crowd001-Crowd080, ActIndex 0x600+n, golden-angle spiral of 0.8 yalm radius step (radius up to 7.2) centred 13 yalms ahead (x -201.2, z 2.5, ground height -29.781). Injected with one !exec loop per client, packets from a scratch encoder that reuses scripts/synthetic_provider.py encode_crowd_pc.",
+  "other_actors": "the two player characters and a few wild mobs (Forest Hare, Wild Sheep)",
+  "settings": "Config > Misc. Character Models Displayed Min 25, mid 37, Max 50; Clipping Plane 25 on both. Reference set with the chat line /localsettings charanum N (option 0x3c read back), Kuluu by Config > Misc. slider (Enter grabs, Left/Right step), Esc out of the menu, 5 s settle."
+ },
+ "observations": {
+  "limit_25": {"reference": {"counter_end": 50, "submitted": 24, "crowd_drawn": 22, "frames_stable": 4}, "kuluu": {"submitted": 24, "crowd_drawn": 22}, "ref_only": ["Crowd013", "Crowd021"], "kuluu_only": ["Crowd042", "Crowd063"]},
+  "limit_37": {"reference": {"counter_end": 50, "submitted": 36, "crowd_drawn": 34, "frames_stable": 4}, "kuluu": {"submitted": 36, "crowd_drawn": 34}, "ref_only": ["Crowd008"], "kuluu_only": ["Crowd002"]},
+  "limit_50": {"reference": {"counter_end": 50, "submitted": 49, "crowd_drawn": 47, "frames_stable": 4}, "kuluu": {"submitted": 49, "crowd_drawn": 47}, "ref_only": ["Crowd024"], "kuluu_only": ["Crowd058"]},
+  "summary": "Both clients submit exactly limit minus 1 actors at 25, 37 and 50 (24, 36, 49), the local player included. The reference counter reads 50 at every limit, so the scene has 50 counted candidates and limit 50 itself holds back the 50th. Named membership differs by one or two bodies per limit at the cut. The swapped pairs lie within 0.3 yalm of each other along the view axis (Crowd013/042 0.27, 021/063 0.29, 008/002 0.21, 024/058 0.02) but 1 to 3 yalms apart sideways, and the two clients use different camera positions, so their depth order at the cut differs. Reference depth is its own farthest bounding-box corner; Kuluu uses the mesh Aabb.",
+  "reference_actor_creation": "The reference creates the injected actors over time: counter 6, 23, 29, 46, 50 at about 15, 35, 60, 85 and 110 s after the spawn line. Kuluu had all 80 at once. Measure only after the counter is steady.",
+  "stale_binary_note": "A first Kuluu run on the earlier idx-pool-1 binary (built 11:56, before be6a4357) showed 82 submitted at limits 50 and 25, so budget readings need a binary built after be6a4357. A plain cargo.py build builds only the default member without native-window and left that binary unchanged; use -p kuluu --features native-window."
+ },
+ "fixture_findings": {
+  "crowd_command_axes": "scripts/synthetic_provider.py crowd spirals in the x axis and the wire's second field (height), so the crowd stands in a vertical disc: with --center x y z, whichever axis order, the bodies float or sink. A horizontal ground crowd needs the spiral in x and the wire's third field (north-south) with height constant. This run used a scratch encoder that patches crowd_position. Commented on kuluu-next-gqop.",
+  "limits": "Only crowd actors and PCs were tested: no NPC (35 yalm rule, kuluu-next-vxne.6.14) or event actor."
+ },
+ "cleanup": "Both characters were staged by UPDATE of chars (zone 100); clients shut down by PID; local slot 1 released; Kuluu Config Icon Type and Weather Effects were toggled by stray Enter presses and restored to 2 and ON before Esc."
+}
