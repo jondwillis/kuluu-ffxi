@@ -2730,6 +2730,36 @@
    "reason": "Party member at 30 yalms: reference draws it at limit 50 (admitted) and not at 25; Kuluu not submitted at 25. Party does not exempt. Trust untested (spawns adjacent, cannot rank last).",
    "evidence": "docs/crowd-exemptions-survey-131d-w98-20261205.json (survey-131d-w98; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0)",
    "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: You->monster OFF with Damage Display Screen keeps own hit and monster Miss! popups",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "reason_class": null,
+   "reason": "Reference Screen with All effects ON and You->monster OFF: own hit numbers (26) and Miss! popups drawn. Kuluu draws own hit numbers (10, 12, 11, 13) and Miss! popups. The Effects row gates neither client's popups.",
+   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14)"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: You->monster OFF with Damage Display Screen keeps own and monster hit and miss lines out of the rendered log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "reason_class": "needs-fix",
+   "reason": "Reference with Screen and You->monster OFF: no new hit, miss, critical or damage-taken line in 30 s. Kuluu prints own hits, critical hits and monster hit and miss lines. Same missing Damage Display consumer as the default-Effects Screen rows.",
+   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14)"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: You->monster OFF with Damage Display Log shows hit and miss lines and no popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "reason_class": "needs-fix",
+   "reason": "Reference with Log and You->monster OFF: lines printed, no popup in about 150 frames (hit effects only). Kuluu prints the lines and draws own hit numbers (10, 11, 16, 18) and Miss! popups. Same defect as the default-Effects Log row.",
+   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14)"
   }
  ]
 }
