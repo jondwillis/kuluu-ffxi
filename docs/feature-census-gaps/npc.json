@@ -1284,7 +1284,7 @@
    "confidence": "exists",
    "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
    "basis": "Reference handlers set or clear actor render flag bits (2F 33 61 74 7C 84 86 92 94 A4 A5 C0), set the blink byte (81), stop the speech-frame animation (7B), and enter or leave event-model mode with a reload (95, 96). Kuluu only steps over these opcodes by width. Opcodes: 0x2F 0x33 0x61 0x74 0x7B 0x7C 0x81 0x84 0x86 0x92 0x94 0x95 0x96 0xA4 0xA5 0xC0.",
-   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "reachability": "Fixture event-vm-renderflag-ev60-z143; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 2. Waits for the flag readout kuluu-next-f6s0.67.7.",
    "scorecard_rows": [],
    "related_rows": [
     "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
@@ -1294,7 +1294,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4"
+   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4",
+   "needs": "kuluu-next-f6s0.67.7",
+   "blocker_note": "Event 60 shows no visible change; the actor flag word readout is kuluu-next-f6s0.67.7."
   },
   {
    "family": "npc",
@@ -1304,7 +1306,7 @@
    "confidence": "exists",
    "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
    "basis": "Reference handlers set the own actor speed base (91), clear an actor motion queue (D3), set actor rotation by axis (D8), and set name colour, table values and model links (AE subs 1 to 10). Kuluu steps over them by width; AE sub 8 width is 6 in the reference and 10 in Kuluu. Opcodes: 0x91 0xD3 0xD8 0xAE.",
-   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "reachability": "Reachable now. Fixture event-vm-motion-ev10098-z243; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 3. Start from a fresh login and never after !cs 104: the reference stays in the waiting event 104 scene.",
    "scorecard_rows": [],
    "related_rows": [
     "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"

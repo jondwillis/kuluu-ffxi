@@ -435,7 +435,7 @@
    "confidence": "exists",
    "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
    "basis": "When its operand is 0 the reference raises the sound-effect concurrency limit to 20. Kuluu steps over the opcode. Opcodes: 0xD9.",
-   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "reachability": "Fixture event-vm-sfxlimit-ev974-z230; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 4. Waits for the readout kuluu-next-f6s0.67.8.",
    "scorecard_rows": [],
    "related_rows": [],
    "evidence": "docs/census/event-vm-opcodes.md",
@@ -443,7 +443,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "audio.event-sound-effect-concurrency-raise-eve-267eca"
+   "feature_id": "audio.event-sound-effect-concurrency-raise-eve-267eca",
+   "needs": "kuluu-next-f6s0.67.8",
+   "blocker_note": "No peak concurrent sound readout exists; it is kuluu-next-f6s0.67.8."
   }
  ]
 }
