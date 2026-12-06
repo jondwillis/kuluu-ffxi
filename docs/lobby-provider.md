@@ -428,6 +428,29 @@ Answer: 0x2B is a character world transfer. No input sets view +0x2C in this bui
 - After any failure, the game also shows 0x73, FFXI-3115: "Connection to the FINAL FANTASY XI server lost."
 - Rename uses the same sequence with mode 0x16 and 0x28. Its status text is 0x18, "Checking name."
 
+### FFXI-3322 at the pass stage with no 0x22 (`kuluu-next-f6s0.32.15`)
+
+Answer: a local name check fails because the PlayOnline Viewer dictionary is missing. No lobby state is read. Confidence high.
+- Enter on the Gold World Pass stage runs the creator step in `f_1023ad30`. Its checks run in this order before any packet:
+  1. A world name that does not resolve (`1023c3c0`) gives 0x76. A pass with no world name gives 0x77.
+  2. A pass of 1 to 9 characters gives 0x6F. These three return to the pass stage (creator state 6).
+  3. A name shorter than 3 bytes gives 0x6E (FFXI-3110).
+  4. The local name check `101bb810` runs. A nonzero result gives 0x142, FFXI-3322 "That name is taken." (`1023b91f`).
+  5. A name and world equal to the last server-refused pair show the stored code again.
+  Steps 3 to 5 return to the name stage (state 5). Only after step 5 does `1023cb60` start the operation that sends 0x22.
+- `101bb810` returns -1 when the filter object `[0x10663f70]` is absent. Otherwise `101bbaf0` checks the name.
+- `101bbaf0` returns -1 when its name dictionary (object +0x14) is not loaded. Every name then fails.
+- `101bba50` loads that dictionary from `entryz.dic`, PlayOnline path id 0x13 (`<viewer>\data\dic\`).
+  `101bb960` loads `vulgar2.dic` into another field for the chat filter. The name check does not use it.
+- The host mounts `<game>/../PlayOnlineViewer` as the viewer (`host/host64.c`). `build/game-installs` on the mini has no such sibling.
+- Every survey-2xn8-w41 launch used `--game build/game-installs/30261102_0` (each launch's `reference-profile.json`).
+  So 3322 came from step 4, with or without the provider. The account's characters, world list and fixture are not inputs.
+- Executable confirmation on this pin: `kuluu-next-f6s0.27.3` traced no socket call between Enter and the box.
+  survey-e1c4-zz31 and survey-5ef9-w80 passed the name check with the dictionaries in a private namespace.
+- Remedy: launch the reference with `--game` set to a namespace that has `PlayOnlineViewer/data/dic/entryz.dic` beside it.
+  Add `vulgar2.dic` too, as retail installs have it. Do not add a viewer beside the shared `build/game-installs`.
+  Copy the files from the retail Viewer, `entryz.dic` sha256 `c8074018...d3edf5` (626608 bytes) and `vulgar2.dic` `d0f945de...4e69`.
+
 ## Open questions
 
 - Settings backup, race-change flag, entry +0x06, status 2 and 0x2B: answered in the recomp answers above.
@@ -488,6 +511,8 @@ KULUU_UNFOCUSED_CONTINUOUS=1 FFXI_KEY_DRIVE=127.0.0.1:<port> python3 scripts/run
 ```
 
 Leave out `--character` to stop at the character list. The reference flag takes three ports.
+For reference character creation, also pass `--game <namespace>/30261102_0` with viewer dictionaries beside it.
+Without them every name shows FFXI-3322 (see the `kuluu-next-f6s0.32.15` answer above).
 
 ### States and census gaps
 

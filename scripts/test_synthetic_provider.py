@@ -1253,6 +1253,50 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         abort = self.run_mock(rel, '{vsScen=3,vsTpP7=1}', '{}', steps)
         self.assertEqual(abort, ['update 2147483648,0,0,0,0,0,0,1'])
 
+    def run_dremi_zone_in(self, vars_, steps):
+        """Load Dremi.lua with a mock Escha_RuAun Zone table and a timer that fires at once; return the trace."""
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures/dremi-talk-9700-9704/Dremi.lua'
+        mock_lua = (
+            f"local V={vars_} local S={{}} local out={{}} "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "hasStatusEffect=function(_,id) return S[id] end,"
+            "addStatusEffect=function(_,id,t) S[id]=true out[#out+1]='add '..id..' '..t.duration end,"
+            "delStatusEffect=function(_,id) S[id]=nil out[#out+1]='del '..id end,"
+            "messageSpecial=function(_,m) out[#out+1]='msg '..m end,"
+            "timer=function(self,ms,f) out[#out+1]='timer '..ms f(self) end} "
+            "xi={zones={Escha_RuAun={Zone={onZoneIn=function(p,prev) return 7 end}}}} "
+            f"local e=dofile('{script}') local z=xi.zones.Escha_RuAun.Zone {steps} "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_dremi_zone_entry_applies_the_vorseal_status_for_buyers_and_reactivates_free(self):
+        enter = 'local r=z.onZoneIn(player,0) out[#out+1]="ret "..r'
+        bought = self.run_dremi_zone_in('{vsBought=1}', enter)
+        self.assertEqual(bought, ['timer 5000', 'add 602 3600', 'msg 7835', 'ret 7'])
+        # After expiry the status is gone again: re-entry reactivates, with no silt change and no second wrap
+        again = self.run_dremi_zone_in(
+            '{vsReact=1,vsSilt=500}',
+            enter + ' S[602]=nil ' + enter.replace('local r','r') + ' dofile(\'' + str(ROOT / 'scripts/synthetic-provider/fixtures/dremi-talk-9700-9704/Dremi.lua')
+            + '\') ' + enter + ' out[#out+1]="silt "..V.vsSilt')
+        self.assertEqual(again.count('add 602 3600'), 2, again)
+        self.assertEqual(again[-1], 'silt 500')
+
+    def test_dremi_zone_entry_skips_active_status_non_buyers_and_disabled_react(self):
+        enter = 'z.onZoneIn(player,0)'
+        self.assertEqual(self.run_dremi_zone_in('{}', enter), ['timer 5000'])
+        self.assertEqual(self.run_dremi_zone_in('{vsBought=1,vsReact=2}', enter), ['timer 5000'])
+        self.assertEqual(self.run_dremi_zone_in('{vsReact=1}', 'S[602]=true ' + enter), ['timer 5000'])
+
+    def test_dremi_purchase_sets_bought_and_status_removal_prints_wane_before_the_removal(self):
+        rel = 'dremi-talk-9700-9704/Dremi.lua'
+        buy = self.run_mock(rel, '{vsScen=7,vsInit=7,vsSilt=200000}', '{}',
+                            'e.onEventUpdate(player,9701,5+0*256+2*65536,npc) out[#out+1]="bought "..V.vsBought')
+        self.assertEqual(buy[-1], 'bought 1')
+        self.assertIn('update 0,197600,0,0,2,0,0,0', buy[0])
+
 
 class EventOverlayGapFixtures(unittest.TestCase):
     """Ancestry inspection reply and Valentione spawn command for lock bundle 9mxi (survey-4ce9-w18)."""

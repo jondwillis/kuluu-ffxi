@@ -55,6 +55,9 @@ Pass the root with `--reference-root`. Build with `build/venv/bin/python`, becau
   Without `data/dic/vulgar2.dic` and `entryz.dic`, the local name filter fails and every name shows `FFXI-3322` before any lobby packet.
 - Copy both files from `~/Library/Application Support/kuluu/installs/retail/SquareEnix/PlayOnlineViewer/data/dic` into `<trial>/PlayOnlineViewer/data/dic`.
   `artifacts/parity-survey-61fc/w17/ref.py --viewer-dic` does this. `scripts/prepare-reference-viewer.py` prepares the viewer namespace.
+- The name check reads only `entryz.dic`; `vulgar2.dic` feeds the chat filter. The 3322 box then shows at the Gold World Pass Enter.
+- On the mini, `build/game-installs` has no viewer sibling. Pass `--game` to a private namespace, such as `artifacts/survey-67d9-w35/pg/30261102_0`.
+  [lobby provider notes](../../../../docs/lobby-provider.md#ffxi-3322-at-the-pass-stage-with-no-0x22-kuluu-next-f6s03215) give the trace.
 - The trial server's `CLIENT_VER` warning is harmless (`VER_LOCK 2`).
 
 ## Addon packet handlers
