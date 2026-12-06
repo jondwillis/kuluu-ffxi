@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-dwfc.5.18",
+ "actor": "impl-ship-w55",
+ "date": "2026-12-05",
+ "method": "Same as docs/cargo-ship-door-placement-paired-observations-impl-ship-w46-20261205.json. Local server slot 1 (ports 57441/57440/57011), zone 47 Open sea route to Mhaura. Reference: run-reference.py baseline profile, --skip-agreement, FFXI_MOTIONLOG on, char Surveythrr (13). Kuluu: target/debug/kuluu built from origin/kuluu-main 68b64077 (contains fdf79657; sha256 0bcac87755d387a9...), char Surveythrn (14), --menu-profile baseline, 30 fps cap. Each trial: '!zone 47', then '!pos x -8.0 depth 47' sent to both clients. Kuluu camera read as world_input camera.view_translation polled at about 35 ms; Bevy z equals minus the game depth. Reference eye read from the motion log columns eye x, eye height, eye depth. Reference screenshot by control screenshot; Kuluu by key-drive screenshot, both 1280x720.",
+ "centre_pose": {
+  "input": "!pos 0.345 -8.0 -0.5 47",
+  "player": "both x 0.345, height -7.1634 (Kuluu -7.1635), depth -0.5; neither pushed",
+  "frame0_eye": {"reference": [-3.655, -0.5], "kuluu": [-3.655, -0.5]},
+  "frame1_eye_x_depth": {"reference": [0.2091, -0.4625], "kuluu": [0.201, -0.4608], "note": "Kuluu poll at 35 ms spacing may fall one tick away from the reference frame; 0.008 apart"},
+  "rest_eye_x_depth": {"reference": [0.3050, -0.4025], "kuluu": [0.3055, -0.4020], "difference": 0.0005},
+  "rest_eye_height": {"reference": -8.3035, "kuluu": -8.3039},
+  "kuluu_chase_yaw_rest": -2.758,
+  "view": "Both look through the doorway into the cargo hold: jamb wall on the left, a near vertical strip at the centre, hold with lantern and hatch on the right. Reference: build/impl-ship-w55/ref_c1_s.png. Kuluu: build/impl-ship-w55/k_c1_s.png. In Kuluu the player model back fills the left half of the frame (about 40 percent of the width) because the eye is 0.1 from the body; the reference draws no player body at this eye distance."
+ },
+ "offcentre_pose": {
+  "input": "!pos 0.8 -8.0 -0.45 47 (player inside the box depth range, 0.0375 south of the north face)",
+  "player": "both x 0.8, height -7.1634, depth -0.45; neither pushed",
+  "frame1_eye_x_depth": {"reference": [0.7345, -0.4402], "kuluu": [0.7296, -0.4396]},
+  "rest_eye_x_depth": {"reference": [0.7800, -0.4183], "kuluu": [0.7805, -0.4204], "difference": 0.002},
+  "side": "Both push the eye north (toward +depth, out of the hold side of the box) to depth -0.418 to -0.420, not south. The lateral test sends the eye the same way in both clients at this pose. Eye depth is 0.0058 to 0.0079 inside the box north face (-0.4125) in both, which fits the 0.17 side test (the eye stays on the open-deck side of the player).",
+  "view": "Reference: ref_o1_s.png, hold with lantern, crates and hatch right of the jamb. Kuluu: k_o1_s.png, player model and door-frame geometry fill the frame; the hold is not visible."
+ },
+ "verdicts": {
+  "eye_position": "matched: rest eye within 0.002 of the reference at both poses (limit 0.05); frame 1 within 0.01; side direction equal. The fdf79657 camera fix reproduces the reference.",
+  "rendered_view": "different: the reference shows the hold at both poses; Kuluu draws the player model at an eye 0.1 from the head, which hides most of the view (off-centre pose hides all of the hold). The reference does not draw the body at this distance. This is not the door-box rule. Cause not traced: the reference near-camera player visibility (hide or fade by eye distance) is unobserved and Kuluu does not hide the body. needs-fix, follow-up observation required."
+ },
+ "artifacts": "build/impl-ship-w55/ (ref-motion.log, k_c1.json, k_o1.json, screenshots). Not in Git.",
+ "cleanup": "Both clients shut down by their PIDs; local slot 1 released; leases released."
+}

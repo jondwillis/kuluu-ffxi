@@ -85,6 +85,25 @@
    "scenario": "Character body height and horizon row at the same pose and standoff (zone 291 open-sky pose -250 -85 430, look-rot 121, distance 3, 1280x720)",
    "bead": "kuluu-next-fk50.115",
    "reason": "Kuluu draws the body 410 px high against 285 px in the reference at a standoff of 3.0 in both and pitch within 0.006. The Kuluu horizon sits about 40 px higher. The same gap is seen in Selbina."
+  },
+  {
+   "family": "camera",
+   "identity": "november",
+   "bead": "kuluu-next-dwfc.5.18",
+   "scenario": "Cargo Ship _1b0 placement: camera eye at the closed door box (zone 47 !pos 0.345 -8.0 -0.5 and 0.8 -8.0 -0.45)",
+   "status": "matched",
+   "evidence": "docs/cargo-ship-door-box-camera-paired-observations-impl-ship-w55-20261205.json centre_pose, offcentre_pose (impl-ship-w55, 2026-12-05; reference pin 4cb22de baseline; Kuluu 68b64077 incl. fdf79657; local server slot 1)",
+   "reason": "Rest eye within 0.002 of the reference at both poses, frame-1 eye within 0.01, side push direction equal."
+  },
+  {
+   "family": "camera",
+   "identity": "november",
+   "bead": "kuluu-next-dwfc.5.18",
+   "scenario": "Cargo Ship _1b0 placement: camera views the hold (rendered view with the eye 0.1 from the player)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "evidence": "docs/cargo-ship-door-box-camera-paired-observations-impl-ship-w55-20261205.json verdicts.rendered_view (impl-ship-w55, 2026-12-05; ref_c1_s.png vs k_c1_s.png, ref_o1_s.png vs k_o1_s.png)",
+   "reason": "Eye matches, but Kuluu draws the player model across the view (all of the hold hidden at the off-centre pose); the reference draws no body at that distance. Near-camera player visibility unobserved in the reference."
   }
  ]
 }
