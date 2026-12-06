@@ -428,3 +428,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Skipped: destroyer 1784. It is already paired as the Al Zahbi troll 1784 row.
 - Fixture stop: dimensional tether 2823 (rakaznar_inner_court unclassified) was not scored. The reference showed FFXI-4001 in the chase phase, then again after one relaunch (both clients shut down, 90 s wait). Re-run it with a fresh reference session.
 - Not run: rakaznar_inner_court iron_giant 2395, naraka variants 2105, 2111, 2946, dvergr 1840, 2070, 2751, qiqirn 1735 to 1737, triple_cog 3630. Sealion's Den and the zones above belong to survey-131d.
+
+## 28. Model variants, second batch (survey-67d9-p145, 2026-12-06)
+
+- Evidence: `docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 13 variants paired through synmob in Cirdas Caverns (270) on local slot 2, one seed with `--no-restart` and one restart: rockfin 2506 and 2507, animated_weapons 1384, 1385 and 453, siren 2611, skeleton 2103, fluturini 2541, matamata 2561 and 2562, orc_s 2037 and 627, yagudo_s 2077. Drop them from the remaining list.
+- Matched: animated_weapons 1384, 1385 and 453 (neither client draws a body), siren 2611, skeleton 2103, fluturini 2541, orc_s 627.
+- Different, needs-fix `kuluu-next-w7r7.32`: rockfin 2506 and 2507, matamata 2561 and 2562, orc_s 2037, yagudo_s 2077.
+- Finding: the Kuluu white silhouette lasts about 1 to 2 s from the first hit, while the damage number shows. Sample the hit phase at 15 fps and view every third Kuluu frame. Four frames per phase can miss it, so earlier matched rows with a body (p140, p143) may hide it.
+- No client dropped and no relaunch was needed. A group took about 2.7 min.
+- Not run: variants listed in section 23 beyond these representatives (animated weapons 454 to 470, orc_s 2038 to 2053, yagudo_s 2078 to 2090).

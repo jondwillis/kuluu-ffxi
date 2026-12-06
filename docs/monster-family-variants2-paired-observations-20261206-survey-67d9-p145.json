@@ -1,0 +1,105 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.32"
+ ],
+ "actor": "survey-67d9-p145",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 2, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54920",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54921",
+  "accounts": "xssv5ref1114 (Surveyfivr) and xssv5nat1114 (Surveyfivn), leased pair sv5ref1114 and sv5nat1114, local slot 2 credentials",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) with --no-restart and one map restart before any client launched; the model changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270, and both clients re-zoned through 230 between groups.",
+   "Neither client dropped; no relaunch was needed.",
+   "Both characters were set to setPos(-180,30,-314,203) before each group; the mob was placed 6 yalms north.",
+   "Both clients ended with /shutdown and PIDs confirmed gone. Local slot 2, leases and the host reservation were released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier synmob corpses, synmob, NO_MOVE, setUnkillable(true), place 6 yalms, idle 3 s at 2 fps, chase 10 s at 10 fps, engage 7 s at 15 fps (denser than earlier runs), death 16 s at 10 fps with capture_windows.py. Per-window crops in comp2.jpg and a thumbnail strip of every third Kuluu hit frame (build/survey-67d9-p145/<group>/, git-ignored).",
+ "finding": "Kuluu white silhouette (kuluu-next-w7r7.32) lasts about 1 to 2 s from the first melee hit, not one frame; earlier sparse samples (4 frames per phase) can miss it, so earlier matched rows with a body may hide it.",
+ "groups": {
+  "rockfin variant 2506 (synmob model 2506, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A large dark grey shark with magenta fins. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Idle frames place the floating body higher in the reference frame than in Kuluu (camera framing, not scored).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "rockfin variant 2507 (synmob model 2507, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A small blue-grey shark-like body that flops on the ground. Same chase, melee with damage numbers and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "animated_weapons variant 1384 (synmob model 1384, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Neither client draws a body or a mob nameplate in idle, chase, melee or death; only a small dark floor shadow shows in reference idle. Same as the animated weapons precedent.",
+   "bead": "kuluu-next-w7r7"
+  },
+  "animated_weapons variant 1385 (synmob model 1385, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Neither client draws a body or a mob nameplate in any phase. Kuluu draws a small spark burst at the hit; the reference draws none. Within tolerance.",
+   "bead": "kuluu-next-w7r7"
+  },
+  "siren variant 2611 (synmob model 2611, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A winged feathered humanoid with green legs. Same wing beats, melee, damage numbers and fall in both clients. The ref idle frame sits the body higher than Kuluu (camera framing). No white silhouette in 40 sampled hit frames.",
+   "bead": "kuluu-next-w7r7"
+  },
+  "skeleton variant 2103 (synmob model 2103, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A dark skeleton warrior. Same approach, melee with the purple burst and collapse with a dropped weapon in both clients. No white silhouette in 40 sampled hit frames.",
+   "bead": "kuluu-next-w7r7"
+  },
+  "fluturini variant 2541 (synmob model 2541, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A yellow butterfly. Same flight path, melee with damage numbers and landing at death in both clients. No white silhouette in 40 sampled hit frames.",
+   "bead": "kuluu-next-w7r7"
+  },
+  "matamata variant 2561 (synmob model 2561, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A large pink-brown tortoise body. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "animated_weapons variant 453 (synmob model 453, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Neither client draws a body or a mob nameplate in any phase, same as animated_weapons 450 and 452. Kuluu shows the target ring and damage text only.",
+   "bead": "kuluu-next-w7r7"
+  },
+  "orc_s variant 2037 (synmob model 2037, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A brown armored orc with an axe. Same body, chase, melee with the purple burst and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "yagudo_s variant 2077 (synmob model 2077, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A dark winged yagudo with a long blade. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "orc_s variant 627 (synmob model 627, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A dark olive spiked body with a yellow weapon. Same chase, melee with damage numbers and collapse in both clients. No white silhouette in 40 sampled hit frames.",
+   "bead": "kuluu-next-w7r7"
+  },
+  "matamata variant 2562 (synmob model 2562, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A large pale yellow tortoise body. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  }
+ }
+}

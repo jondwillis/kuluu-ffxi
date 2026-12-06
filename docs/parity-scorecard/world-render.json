@@ -8821,6 +8821,123 @@
    "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "A small blue winged armoured body at 10 yalms. Same body, chase, melee burst and collapse pose in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground (kuluu-next-w7r7.12, corpse lifecycle)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family rockfin variant (synmob model 2506, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large dark grey shark with magenta fins. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Idle frames place the floating body higher in the reference frame than in Kuluu (camera framing, not scored)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family rockfin variant (synmob model 2507, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A small blue-grey shark-like body that flops on the ground. Same chase, melee with damage numbers and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family animated_weapons variant (synmob model 1384, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a body or a mob nameplate in idle, chase, melee or death; only a small dark floor shadow shows in reference idle. Same as the animated weapons precedent."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family animated_weapons variant (synmob model 1385, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a body or a mob nameplate in any phase. Kuluu draws a small spark burst at the hit; the reference draws none. Within tolerance."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family siren variant (synmob model 2611, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": null,
+   "reason": "A winged feathered humanoid with green legs. Same wing beats, melee, damage numbers and fall in both clients. The ref idle frame sits the body higher than Kuluu (camera framing). No white silhouette in 40 sampled hit frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skeleton variant (synmob model 2103, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": null,
+   "reason": "A dark skeleton warrior. Same approach, melee with the purple burst and collapse with a dropped weapon in both clients. No white silhouette in 40 sampled hit frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fluturini variant (synmob model 2541, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": null,
+   "reason": "A yellow butterfly. Same flight path, melee with damage numbers and landing at death in both clients. No white silhouette in 40 sampled hit frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family matamata variant (synmob model 2561, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large pink-brown tortoise body. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family animated_weapons variant (synmob model 453, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a body or a mob nameplate in any phase, same as animated_weapons 450 and 452. Kuluu shows the target ring and damage text only."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orc_s variant (synmob model 2037, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A brown armored orc with an axe. Same body, chase, melee with the purple burst and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family yagudo_s variant (synmob model 2077, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A dark winged yagudo with a long blade. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orc_s variant (synmob model 627, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": null,
+   "reason": "A dark olive spiked body with a yellow weapon. Same chase, melee with damage numbers and collapse in both clients. No white silhouette in 40 sampled hit frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family matamata variant (synmob model 2562, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large pale yellow tortoise body. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
   }
  ]
 }
