@@ -1,0 +1,35 @@
+{
+  "actor": "impl-chest-w80",
+  "date": "2026-12-06",
+  "kind": "paired re-trial of f8b93b2a (chest lid close)",
+  "beads": ["kuluu-next-8lvn", "kuluu-next-yxn4.104"],
+  "label": "synthetic provider (not LSB-produced behaviour), fixture shamis-trove-talk-451-453",
+  "identity": {
+    "reference": "4cb22de1 baseline profile, game build/game-installs/30261102_0, control port 54300, Shadecheck (charid 7); the launcher ran without FFXI_DAT_PATH and XI_CONTROL_PORT set, and used reference/baseline.json game 30261102_0 and the default port 54300 (not leased: lease.py refused it because the client was already up)",
+    "kuluu": "clean detached worktree of main f5290a20 (contains f8b93b2a), cargo build -p kuluu --features native-window, binary sha256 ba8eb30c640b2e11..., baseline menu profile, FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0, Shadenative (charid 8)",
+    "server": "local slot 1 on the Mac mini, ports 57441,57440,57011,57012; accounts xsjwref1102 and xsjwnat1102"
+  },
+  "staging": "!zone 246 on both; !exec GetNPCByID(id):setStatus(0) for 17784990, 17784991 and 17784992; !pos -57 0 8 246 on both. Talk: Kuluu agent action talk, reference reference_target.py --index N then control key Enter 0.5 s later.",
+  "method": {
+    "reference_frames": "capture_windows.py ScreenCaptureKit at 6 fps (scale 0.5), t_mono minus the reference Enter stamp",
+    "kuluu_frames": "capture_keydrive.py key-drive screenshot at 6 fps, t_mono minus the Kuluu agent Talk stamp (ScreenCaptureKit returns a blank Kuluu window)",
+    "reading": "contact sheets of the chest crop at 0.25 to 1 s steps from 0 to 14 s and at 30 s; close start and fully closed read by eye",
+    "resolution": "about 0.17 s per frame; close times are good to about 0.25 s"
+  },
+  "crate_452_id_17784991": {
+    "reference": {"open_begins": "about 1.4 s", "open_until": "about 3.2 s", "close_starts": "about 3.4 s", "fully_closed": "3.8 s", "final": "closed with faint sparkle residue to about 9 s, closed at 12, 13, 14, 30 s"},
+    "kuluu": {"open_begins": "about 0.5 s", "open_until": "about 8.75 s", "close_starts": "about 8.9 s", "fully_closed": "9.6 s", "final": "closed at 10, 12, 13, 14, 30 s"},
+    "close_start_delta_s": 5.5
+  },
+  "chest_453_id_17784992": {
+    "reference": {"open_begins": "about 1.0 s", "open_until": "about 3.0 s", "close_starts": "between 3.0 and 3.25 s", "fully_closed": "3.3 s (sparkle residue to about 9 s)", "final": "closed at 4 to 30 s"},
+    "kuluu": {"open_begins": "about 0.4 s", "open_until": "about 8.0 s", "close_starts": "about 8.2 to 8.5 s", "fully_closed": "9.1 s", "final": "closed at 10, 12, 13, 14, 30 s"},
+    "close_start_delta_s": 5.2
+  },
+  "result": "Final pose agrees (lid closed and stays closed to 30 s on both chests, both clients). Close start differs by 5.2 to 5.5 s, well outside the 1 s tolerance. Kuluu holds the lid open about 8 s; the reference holds it about 2 s. The earlier 'within about 12 s' reference note was not a measurement: the reference closes at about 3.3 s. This agrees with docs/chest-close-timing-survey-67d9-p104-20261205.json (reference closed by 2.9 to 3.3 s; Kuluu 8.9 s).",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "golden": "none recorded: the lid pose is an animation state that pair_state entity paths (anim, anim_set) do not expose for a mid-event actor, so no state path expresses the deciding timing",
+  "frames": "build/impl-chest-w80/crate1 and chest1 (untracked, local), sheet_ref.png and sheet_kuluu.png in each",
+  "cleanup": "both clients exited after /shutdown (Kuluu PID 4977, reference PID 64288, confirmed gone); local slot 1 released; pair accounts, key-drive port and host reservation released; scratch worktree removed. Reference port 54300 was never leased."
+}
