@@ -1,0 +1,37 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.29"
+ ],
+ "actor": "survey-131d-w198",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Dynamis - Beaucedine (134) has no mob_spawn_points or mob_groups rows. !zone 134 landed both characters in 134, so no stand-in zone was needed. Each model was seeded with synmob and a map restart, both clients were relogged, hopped to zone 80 and back, then !synmob spawned a level 1 aggressive Synmob about 2 yalms east. One test frame confirmed the mob on screen in both clients before each leg. Captures about 2 s apart through melee, then GetMobByID(id):setHP(0) and captures through fall and removal, about 30 s after the death line. Contact sheets build/survey-131d-w198/keep/<tag>_ref.jpg and <tag>_kuluu.jpg and <tag>_crop.jpg (git-ignored). Model indices come from the monster animation resource inventory (skeleton groups with fixture actor in dynamis_beaucedine).",
+ "models": {
+  "carbuncle": "17 (skeleton fenr, other index 792 unpaired)",
+  "orc_statue": "1056",
+  "yagudo_statue": "1060",
+  "goblin_statue": "1062"
+ },
+ "results": {
+  "carbuncle 17": "model, idle and melee matched; nameplate lingers (w7r7.18)",
+  "orc_statue 1056": "Kuluu draws a black quad (w7r7.29); fall and ghost frame match; nameplate lingers (w7r7.18)",
+  "yagudo_statue 1060": "black quad (w7r7.29); ghost frame absent in Kuluu (w7r7.12); nameplate lingers",
+  "goblin_statue 1062": "arm shape differs and black quad (w7r7.29); ghost frame absent in Kuluu; nameplate lingers"
+ },
+ "harness_finding": "A character left in Dynamis - Beaucedine makes the reference client fail login with FFXI-4001 (the Kuluu client logs in). Fix: after killing both clients, UPDATE chars SET pos_zone=80,pos_prevzone=80 for the two charids on the local slot, then restart the map and relog. The first reference frame of the goblin leg showed no mob because the reference body appeared about 5 s after !synmob.",
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "corpse fade": "not resolvable at 2 s spacing; ghost frame difference noted (w7r7.12)",
+  "forced skill": "not run",
+  "skeleton groups": "all four fixture groups in dynamis_beaucedine paired by one model each; other model indices in each group unpaired"
+ },
+ "cleanup": "reported by survey-131d-w198"
+}

@@ -7342,6 +7342,110 @@
    "evidence": "docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p137 2026-12-06",
    "reason_class": null,
    "reason": "A small white moogle with an orange pom. Same body in chase and damage and same removal at death in both clients. The Kuluu camera frames it above the crop at idle; the reference shows it small at 7 yalms. The w196 note that the body stayed hidden is solved by a 7 yalm offset ahead of the camera."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family carbuncle (Dagourmarches_Avatar model 17, Fenrir skeleton): model, idle and melee (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Same crystal-backed dark hound body, idle pose and melee swings in both clients. The reference shows a slightly stronger white highlight on the crystals, within the 0.9 tolerance; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family carbuncle (Dagourmarches_Avatar model 17, Fenrir skeleton): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture (kuluu-next-w7r7.18). The corpse fade is not resolvable at the 2 s spacing (kuluu-next-w7r7.12).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family orc_statue (Serjeant_Tombstone model 1056): model, idle and melee (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Same dark domed body and idle pose in both clients, but Kuluu draws an opaque flat black quad beside the body that the reference does not draw; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.29"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family orc_statue (Serjeant_Tombstone model 1056): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Same collapse, one translucent ghost frame and body removal in both clients; the black quad goes with the corpse. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family yagudo_statue (Avatar_Icon model 1060): model, idle and melee (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Same winged dark statue body in both clients, but Kuluu draws an opaque flat black gradient quad beside the body that the reference does not draw; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.29"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family yagudo_statue (Avatar_Icon model 1060): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients; the quad goes with the corpse. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture (kuluu-next-w7r7.18). The reference shows one translucent grey ghost frame of the body before it vanishes; Kuluu shows no ghost step (kuluu-next-w7r7.12), not resolvable at the 2 s spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family goblin_statue (Goblin_Replica model 1062): model, idle and melee (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Both clients draw a dark statue body beside the player, but the reference holds a curved arm shape with a round end while Kuluu draws a dome with a black quad on some frames; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed. The reference body appeared about 5 s after the Synmob line in the first test frame; later frames matched in position.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.29"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family goblin_statue (Goblin_Replica model 1062): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Dynamis - Beaucedine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-dynamis-beaucedine-paired-observations-20261206-survey-131d-w198.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w198 2026-12-06",
+   "reason": "Both clients show the fall and then no body; Kuluu shows a black gradient quad on the fall frame. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture (kuluu-next-w7r7.18). The reference shows one translucent grey ghost frame of the body before it vanishes; Kuluu shows no ghost step (kuluu-next-w7r7.12), not resolvable at the 2 s spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.12",
+    "kuluu-next-w7r7.29"
+   ]
   }
  ]
 }
