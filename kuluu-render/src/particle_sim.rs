@@ -1,7 +1,9 @@
 mod census;
+mod haze;
 mod weighted;
 
 pub use census::{CensusElement, ChunkLabel, GeneratorCensus, GeneratorKind};
+pub use haze::{project_zone_haze_fields, spawn_zone_haze_generator};
 
 use bevy::platform::time::Instant;
 use std::sync::OnceLock;
@@ -519,7 +521,7 @@ fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f
 // Color.modulateInPlace(c, 2f), a 2x modulate.
 const CELESTIAL_MODULATE: f32 = 2.0;
 // Index of the alpha channel in the 0x60..0x63 time-of-day track array (0x63 -> 0x3F).
-const TOD_ALPHA_CHANNEL: usize = 3;
+pub(crate) const TOD_ALPHA_CHANNEL: usize = 3;
 
 // The parent particle's state a child generator copies when its own def carries the sec2
 // 0x45..0x49 parent-copy blocks (research/xim ParticleInitializers.kt Parent*Config). Bevy world
@@ -829,6 +831,9 @@ struct LiveGenerator {
     start_stage: Option<usize>,
     /// The zone DAT chunk this generator was spawned from. Only `census` reads it.
     chunk_label: Option<ChunkLabel>,
+    /// The authored haze offset of a zone 0x22 generator. Its elements draw as distortion
+    /// fields (`haze`), never as a mesh.
+    haze_offset: Option<f32>,
 }
 
 /// How a generator schedules emission and when its particles expire.
@@ -1061,6 +1066,7 @@ impl LiveGenerator {
             hand_off_emissions: 0,
             start_stage: None,
             chunk_label: None,
+            haze_offset: None,
         }
     }
 
@@ -4554,6 +4560,7 @@ pub fn sync_particle_meshes(
         // logs show no draw for it at all. It keeps simulating so its children and timing stay
         // intact.
         let drawable = !g.def.distortion_model
+            && g.haze_offset.is_none()
             && (g.camera_relative
                 || frusta.is_empty()
                 || generator_bounds(g, &clock).is_some_and(|b| {
@@ -5889,6 +5896,7 @@ mod tests {
             hand_off_emissions: 0,
             start_stage: None,
             chunk_label: None,
+            haze_offset: None,
         }
     }
 
