@@ -4206,6 +4206,16 @@
    "bead": "kuluu-next-we3d",
    "evidence": "docs/yahse-mos6-gnat-swarm-survey-131d-w145-20261206.json",
    "reason": "Neither client shows specks at weather 0 or at Vana 07:11. Same ground scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.5",
+   "evidence": "docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline, Minimum 30 FPS; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-p105 2026-12-06 scenario world-render-ev104",
+   "reason_class": "needs-fix",
+   "reason": "Reference spawns Nuria and keeps the player at the start while the scene waits; Kuluu shows no Nuria and the pinned player leaves the map and falls under the floor; the opcode at fault is not isolated.",
+   "identity": "november"
   }
  ]
 }

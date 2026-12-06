@@ -401,7 +401,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "state": "open: open case paired 2026-12-06 (survey-67d9-p105) and scored different needs-fix (Temenos Furnace event 1037 card; kuluu-next-f6s0.67.3). Unpaired and kept here: operand 0 closes the card (events 1035, 1036, 1037 close it with 0).",
    "basis": "The reference opens the item info window for an item operand, or closes it for 0, and shares the window routine with 0xCC. Kuluu steps over 0x93. Opcodes: 0x93.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
    "scorecard_rows": [],
@@ -413,7 +413,8 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "items.event-item-info-window-event-opcode-0x93-dd4fe6"
+   "feature_id": "items.event-item-info-window-event-opcode-0x93-dd4fe6",
+   "json:scorecard_rows": "[\"items: Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card\"]"
   }
  ]
 }

@@ -455,6 +455,16 @@
    "evidence": "docs/map-markers-0x072-paired-observations-survey-67d9-p33-20261205.json; gate: docs/map-markers-0x072-draw-gate-static-research-survey-67d9-w18-20261205.json",
    "identity": "november",
    "reason": "Paired in West Ronfaure: neither client draws markers, before or after Map open. The reference overlay draws only on zone 286, which its static map table lacks, so the overlay cannot run in this build."
+  },
+  {
+   "family": "map",
+   "scenario": "Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.4",
+   "evidence": "docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline, Minimum 30 FPS; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-p105 2026-12-06 scenario map-0xA8",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'There is no map for this area.' twice when the event opens the map; Kuluu prints only the dialog text.",
+   "identity": "november"
   }
  ]
 }

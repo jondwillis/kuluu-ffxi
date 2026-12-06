@@ -1,0 +1,101 @@
+{
+ "bead": "kuluu-next-f6s0.67",
+ "actor": "survey-67d9-p105",
+ "date": "2026-12-06",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile, game 30261102_0",
+  "kuluu": "target/debug/kuluu built 2026-12-05 22:46 (copy under build/survey-67d9-p105/kuluu-bin), main near 7981cfd6, baseline menu profile, Minimum 30 FPS",
+  "server": "local lock server slot 0 (synthetic provider, not LSB-produced behaviour); host JonathaMini8044; released at hand-back",
+  "characters": "Surveythrr (reference) and Surveythrn (Kuluu), local copies"
+ },
+ "method": "Each scenario: !zone Z, wait for both clients, then !cs EVENT [params] (LSB player:startEvent); paired captures from scripts/pair_drive.py. Candidate events came from a linear opcode sweep of the local event DATs with the Kuluu width table; the sweep is a hypothesis (it ignores jumps and variable widths), so each result below names what the pair showed, not which opcode caused it. No Lua overlay was needed. The reference needs about 10 s after a zone-in before an event shows (Downloading data banner).",
+ "scenarios": [
+  {
+   "id": "items-0x93",
+   "gap": "items: Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0",
+   "setup": "!zone 37, !cs 1037 10018 10019 10022 (Temenos Furnace block; Kuluu resolves it as SoleOwnerElsewhere)",
+   "reference": "Item card 'Alabaster core' (icon, name, description) at the lower left while the text 'Temenos Furnace : Confirming alabaster part I, alabaster part II... Able to create alabaster core.' is up.",
+   "kuluu": "The same text, no item card.",
+   "result": "different, needs-fix (open case paired; close-with-0 case not observed)",
+   "bead": "kuluu-next-f6s0.67.3",
+   "frames": {
+    "ref": "s5_b_ref.png sha1 1357b3e8b418e2e7",
+    "kuluu": "s5_b_kuluu.png sha1 13db151415b41f73"
+   }
+  },
+  {
+   "id": "map-0xA8",
+   "gap": "map: Event map marker edits (event opcodes 0xA8 open map and reset a marker, 0xB9 edit or rename a marker) change the map as in the reference",
+   "setup": "!zone 102, !cs 210 (zone master block), Enter to end",
+   "reference": "Chat gains 'There is no map for this area.' twice around the dialog 'There is treasure somewhere in the vicinity of this marker...'; Enter ends the event.",
+   "kuluu": "Only the treasure text; no no-map lines; Enter ends the event.",
+   "result": "different, needs-fix (0xA8 only; 0xB9 unpaired)",
+   "bead": "kuluu-next-f6s0.67.4",
+   "frames": {
+    "ref": "s3_end_ref.png sha1 b6f5baac40e5e434",
+    "kuluu": "s3_end_kuluu.png sha1 19962d4d146c8a6a"
+   }
+  },
+  {
+   "id": "world-render-ev104",
+   "gap": "world-render: Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
+   "setup": "!zone 243, !cs 104 (zone master block)",
+   "reference": "NPC Nuria stands beside the player at the stairs; an open book lies on the ground; the player stays near the start (45.6, -73, 10) and the scene waits.",
+   "kuluu": "No Nuria. The pinned player moves off the map (y 14.9 then 36.9) and the camera sits in fog under the floor; the session stays open over 30 s.",
+   "result": "different, needs-fix; the opcode at fault is not isolated",
+   "bead": "kuluu-next-f6s0.67.5",
+   "frames": {
+    "ref": "s2_c_ref.png sha1 c373eee828239f3b",
+    "kuluu": "s2_c_kuluu.png sha1 20dfd0df4ef1030e"
+   }
+  },
+  {
+   "id": "world-render-ev857",
+   "gap": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
+   "setup": "!zone 237, !cs 857",
+   "reference": "Cutscene 'Cid : Welcome back, everybody!' with a row of characters, starts about 8 s later than in Kuluu.",
+   "kuluu": "The same cutscene and line.",
+   "result": "not scored: both play the scene; a wind change is not visible in frames and no wind readout exists. Gap stays open.",
+   "frames": {
+    "ref": "s4_b_ref.png sha1 8611c68ad78c66fd",
+    "kuluu": "s4_6s_kuluu.png sha1 0a4a52332c8972ef"
+   }
+  },
+  {
+   "id": "npc-0x33",
+   "gap": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
+   "setup": "!zone 143, !cs 60 (zone master block)",
+   "reference": "No visible change in 6 s.",
+   "kuluu": "Event resolved from the zone master block and ended at once (ScriptEnded); no visible change.",
+   "result": "not scored: no visible effect in either client. Gap stays open; it needs an event whose flag change is visible (hidden actor, model swap).",
+   "frames": {
+    "ref": "s1_6s_ref.png sha1 66f57bbd8662940a",
+    "kuluu": "s1_6s_kuluu.png sha1 ce6a74ac7ab6ecc9"
+   }
+  },
+  {
+   "id": "npc-motion-ev10098",
+   "gap": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
+   "setup": "!zone 243, !cs 10098",
+   "reference": "Inconclusive: the reference showed the Ru'Lude Nuria scene again with two overlapping player models; its timeline did not match a fresh 10098 start.",
+   "kuluu": "Airship cutscene on a black stage with line 'The airship Endymion is all fueled up and going through a final flight check.'",
+   "result": "not scored: inconclusive, the reference start of event 10098 is not shown.",
+   "frames": {
+    "ref": "s6_c_ref.png sha1 183ab49a2b6a9e68",
+    "kuluu": "s6_b_kuluu.png sha1 edc50fc348a6c148"
+   }
+  },
+  {
+   "id": "audio-0xD9",
+   "gap": "audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once",
+   "result": "not run; needs an audio readout of concurrent sound effects on both clients (scripts/audio-event-log.py) and an event whose sweep shows 0xD9 (zone 230 event 974 is a candidate)."
+  },
+  {
+   "id": "mog-house-0x85",
+   "gap": "mog-house: Event opens the Mog House menu (event opcode 0x85), or the layout menu in one state",
+   "result": "not run; the sweep found no unique-id event with 0x85 outside Mog House Moogle blocks. Stage chars.moghouse for the character (docs/trial-server-gm-notes.md) and talk to the Moogle on both clients."
+  }
+ ],
+ "limits": "The opcode sweep cannot prove which opcode produced a visible change. Rows scored here name the observed scene, not an opcode. Reference zone-in lag (about 10 s) shifts the start of every scene.",
+ "cleanup": "Both clients ended (Kuluu SIGTERM to its own PID; the reference by reference_stop). Local server slot 0 released (database discarded); reference-port 54350 lease released."
+}
