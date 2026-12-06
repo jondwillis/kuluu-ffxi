@@ -1,0 +1,304 @@
+//! The Quests > Vana'Bout objective detail pane and its removal prompt.
+//!
+//! The Quests owner describes the open objective in [`VanaboutDetailView`].
+//! This plugin draws it while the owner's detail page is the top menu level:
+//! the objective title, the description, `Number Required count/required`,
+//! the reward line with the repeatable flag, then the question over a
+//! Yes | No row. The reference shows two questions in turn: `Remove
+//! objective?` with the cursor on Yes, then a hold prompt with the cursor on
+//! No and a gauge that fills while Yes stays pressed (see
+//! docs/lock-bundle-ak76-paired-observations-w103-20261203.json and
+//! docs/lock-bundle-ak76-paired-observations-20261204-w46.json).
+//!
+//! The pane follows the reference's order and grouping. Layout is flexbox
+//! with the shared spacing tokens; no reference pixel positions are used.
+
+use bevy::prelude::*;
+
+use super::menu_navigation::{MenuPageId, MenuRoute};
+use super::style::{self, space, text_size, theme, Length};
+use super::{chrome, item_screen::CoversCompassClock};
+use crate::{InputMode, MenuKind};
+
+/// The detail page of the Quests route.
+pub const VANABOUT_DETAIL_PAGE: MenuPageId = MenuPageId(5);
+
+/// The first question (77.DAT entry 115).
+pub const REMOVE_QUESTION: &str = "Remove objective?";
+/// The hold question (77.DAT entry 525).
+pub const HOLD_QUESTION: &str =
+    "Deselecting the objective will clear your progress. Select and hold Yes to proceed.";
+/// 77.DAT entries 129, 131 and 132.
+pub const REQUIRED_LABEL: &str = "Number Required";
+pub const REWARDS_LABEL: &str = "Rewards:";
+pub const NOT_REPEATABLE: &str = "(Not Repeatable)";
+
+const PANE_WIDTH: Length = Length::points(366.0);
+const GAUGE_WIDTH: Length = Length::points(120.0);
+const GAUGE_HEIGHT: Length = Length::points(7.0);
+const GAUGE_TRACK: Color = theme::CELL_EDGE;
+const SECTION_GAP: Length = space::GUTTER.times(3.0);
+
+/// What the pane shows. `question_hold` selects the hold question; `hold`
+/// is the filled part of its gauge, from 0 to 1.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VanaboutDetail {
+    pub title: String,
+    pub description: String,
+    pub count: u32,
+    pub required: u32,
+    pub rewards: String,
+    pub repeatable: bool,
+    pub question_hold: bool,
+    pub hold: f32,
+}
+
+impl VanaboutDetail {
+    pub fn question(&self) -> &'static str {
+        if self.question_hold {
+            HOLD_QUESTION
+        } else {
+            REMOVE_QUESTION
+        }
+    }
+
+    pub fn required_line(&self) -> String {
+        format!("{REQUIRED_LABEL}  {}/{}", self.count, self.required)
+    }
+
+    /// The reward line, with the repeatable flag when the objective cannot repeat.
+    pub fn rewards_line(&self) -> String {
+        let flag = if self.repeatable {
+            String::new()
+        } else {
+            format!(" {NOT_REPEATABLE}")
+        };
+        format!("{REWARDS_LABEL}{flag} {}", self.rewards)
+    }
+}
+
+/// The open objective, or `None` while no detail is open.
+#[derive(Resource, Default, Debug, Clone, PartialEq)]
+pub struct VanaboutDetailView(pub Option<VanaboutDetail>);
+
+/// Present while this plugin draws the detail page.
+#[derive(Resource)]
+pub struct VanaboutDetailPresentationAvailable;
+
+#[derive(Component)]
+struct Surface(DrawKey);
+
+#[derive(Clone, PartialEq)]
+struct DrawKey {
+    detail: VanaboutDetail,
+    cursor: usize,
+}
+
+pub struct VanaboutDetailPresentationPlugin;
+
+impl Plugin for VanaboutDetailPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(VanaboutDetailPresentationAvailable)
+            .init_resource::<VanaboutDetailView>()
+            .add_systems(Update, update_surface.before(chrome::apply_panel_chrome));
+    }
+}
+
+fn open_cursor(mode: Option<&InputMode>) -> Option<usize> {
+    let InputMode::Menu(stack) = mode? else {
+        return None;
+    };
+    let level = stack.current()?;
+    let MenuKind::Provided { route, page } = level.kind else {
+        return None;
+    };
+    (route == MenuRoute::Quests && page == VANABOUT_DETAIL_PAGE).then_some(level.cursor)
+}
+
+fn update_surface(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    view: Res<VanaboutDetailView>,
+    surfaces: Query<(Entity, &Surface)>,
+) {
+    let want = open_cursor(mode.as_deref())
+        .zip(view.0.clone())
+        .map(|(cursor, detail)| DrawKey { detail, cursor });
+    let Some(key) = want else {
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    };
+    if surfaces.iter().any(|(_, surface)| surface.0 == key) {
+        return;
+    }
+    for (entity, _) in &surfaces {
+        commands.entity(entity).despawn();
+    }
+    spawn_surface(&mut commands, key);
+}
+
+fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
+    (
+        Text::new(text),
+        style::text_font(text_size::BODY),
+        style::text_outline(),
+        TextColor(colour),
+    )
+}
+
+fn spawn_surface(commands: &mut Commands, key: DrawKey) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = space::MARGIN.val();
+    node.top = space::BELOW_TOP_ROW.val();
+    node.width = PANE_WIDTH.val();
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = SECTION_GAP.val();
+    let detail = key.detail.clone();
+    let cursor = key.cursor;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Surface(key),
+            CoversCompassClock,
+            node,
+            background,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|pane| {
+            pane.spawn(line(detail.title.clone(), theme::TITLE));
+            if !detail.description.is_empty() {
+                pane.spawn(line(detail.description.clone(), theme::TEXT));
+            }
+            pane.spawn(line(detail.required_line(), theme::TEXT));
+            pane.spawn(line(detail.rewards_line(), theme::TEXT));
+            pane.spawn(line(detail.question(), theme::TEXT));
+            if detail.question_hold {
+                spawn_gauge(pane, detail.hold);
+            }
+            pane.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceEvenly,
+                ..default()
+            })
+            .with_children(|answers| {
+                for (index, label) in ["Yes", "No"].into_iter().enumerate() {
+                    let colour = if index == cursor {
+                        theme::CURSOR
+                    } else {
+                        theme::TEXT
+                    };
+                    answers.spawn(line(label, colour));
+                }
+            });
+        });
+}
+
+fn spawn_gauge(pane: &mut ChildSpawnerCommands, fraction: f32) {
+    pane.spawn((
+        Node {
+            width: GAUGE_WIDTH.val(),
+            height: GAUGE_HEIGHT.val(),
+            align_self: AlignSelf::Center,
+            ..default()
+        },
+        BackgroundColor(GAUGE_TRACK),
+    ))
+    .with_children(|track| {
+        track.spawn((
+            Node {
+                width: Val::Percent(fraction.clamp(0.0, 1.0) * 100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+            BackgroundColor(theme::CURSOR),
+        ));
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::MenuStack;
+
+    fn sample(question_hold: bool) -> VanaboutDetail {
+        VanaboutDetail {
+            title: "Here We Go Again (VB)".into(),
+            description: "Special Reward: 30 plaudits.".into(),
+            count: 2,
+            required: 1,
+            rewards: "1000 Spa. 5000 EXP".into(),
+            repeatable: false,
+            question_hold,
+            hold: 0.0,
+        }
+    }
+
+    #[test]
+    fn the_lines_follow_the_reference_wording() {
+        let detail = sample(false);
+        assert_eq!(detail.required_line(), "Number Required  2/1");
+        assert_eq!(
+            detail.rewards_line(),
+            "Rewards: (Not Repeatable) 1000 Spa. 5000 EXP"
+        );
+        assert_eq!(detail.question(), "Remove objective?");
+        assert!(sample(true).question().ends_with("hold Yes to proceed."));
+    }
+
+    #[test]
+    fn a_repeatable_objective_omits_the_flag() {
+        let mut detail = sample(false);
+        detail.repeatable = true;
+        assert_eq!(detail.rewards_line(), "Rewards: 1000 Spa. 5000 EXP");
+    }
+
+    fn app(page: MenuPageId, cursor: usize) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Quests,
+            page,
+        });
+        stack.current_mut().unwrap().cursor = cursor;
+        app.insert_resource(InputMode::Menu(stack));
+        app.init_resource::<VanaboutDetailView>();
+        app.add_systems(Update, update_surface);
+        app
+    }
+
+    fn surfaces(app: &mut App) -> usize {
+        app.world_mut()
+            .query::<&Surface>()
+            .iter(app.world())
+            .count()
+    }
+
+    #[test]
+    fn the_pane_draws_only_on_its_page_with_a_detail() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+        app.update();
+        assert_eq!(surfaces(&mut app), 0, "no detail, no pane");
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(false));
+        app.update();
+        assert_eq!(surfaces(&mut app), 1);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(true));
+        app.update();
+        assert_eq!(surfaces(&mut app), 1, "a changed detail redraws one pane");
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = None;
+        app.update();
+        assert_eq!(surfaces(&mut app), 0);
+    }
+
+    #[test]
+    fn another_page_draws_no_pane() {
+        let mut app = app(MenuPageId(4), 0);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(false));
+        app.update();
+        assert_eq!(surfaces(&mut app), 0);
+    }
+}
