@@ -1,0 +1,26 @@
+{
+ "actor": "survey-67d9-p84",
+ "date": "2026-12-05",
+ "gap": "status: Status > Master Levels: highlight-0x061 variant with a party of two, focused row checked per frame",
+ "scored_by": "survey-131d-w108 (docs/master-levels-party-survey-131d-w108-20261205.json); this run corroborates it",
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 1; fixture master-level-highlight-0x061 via !inject synthetic/master-level-highlight-0x061.bin (no character name argument: with a name the server logs 'Cannot open file')",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, reference/xi-on-anything, zone 230",
+  "kuluu": "main 6fc6e34e, target/debug/kuluu sha256 cbaa13b29a3bfafabbfba87a429b725cd73dd5d497a3ac64a74c4c697900f2b3, menu-profile baseline, minimal-ui",
+  "characters": "reference Shadecheck + headless Kuluu partner Surveytwor; Kuluu Shadenative + the same partner (one side at a time, host capacity)"
+ },
+ "frames": "build/survey-67d9-p84/ (not tracked): a71, a72, b2, b3, b4 reference; k7, k81, k82, k9, k10 Kuluu",
+ "observations": [
+  {"step": "party of two formed", "reference": "party list shows both members", "kuluu": "party list shows both members", "result": "matched"},
+  {"step": "highlight 0x061 with Status open", "reference": "left panel M.Level 10 in highlight blue, Exemplar Points 4,999, Next M.Level 5,000, full gauge", "kuluu": "same lines, Exemplar Points wraps to two lines (known typography difference within tolerance)", "result": "matched"},
+  {"step": "Down twice from Profile", "reference": "Job Levels then Master Levels focused, help 'View all master levels achieved so far.'", "kuluu": "same focus and help per frame", "result": "matched"},
+  {"step": "Enter on Master Levels", "reference": "window with title bar only, empty body", "kuluu": "window titled Master Levels, empty body", "result": "matched"},
+  {"step": "Down inside the window", "reference": "focus moves to Combat Skl., help 'View current combat skills.', window stays", "kuluu": "same", "result": "matched"}
+ ],
+ "fixture_lessons": [
+  "target/debug/kuluu and build/survey-67d9-p82/kuluu and p83/kuluu were byte-identical builds from 08:25 on 2026-12-05, before the Master Levels decoder (038f57bb). Hash the binary and compare against git log before trusting a copied build; that binary showed stats from the fixture but no M.Level lines.",
+  "A headless partner is invisible to the other client until it sends a position: `!pos 2 2 2 230` (same zone) from the partner.",
+  "party_respond echoes a party_invitation event with from null; read accounts_parties by SQL to confirm the party."
+ ],
+ "cleanup": "Kuluu and headless partner stopped by pid, reference stopped with reference_stop.py; local slot 1 released (database deleted), leases and host reservation released."
+}
