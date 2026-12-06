@@ -1,0 +1,33 @@
+# Runsheet: Escha Ru'Aun Vorseal activation on zone entry and free reactivation
+
+Bead: kuluu-next-f6s0.27.17.6 (fixture), paired run under kuluu-next-f6s0.27.17.2.
+Residual gap: "content: Escha Ru’Aun Vorseal activation on zone entry and free reactivation after expiry".
+Fixture: `dremi-talk-9700-9704`, hook documented in the header of `Dremi.lua`. Synthetic provider, not LSB behaviour.
+Expected text follows the Square Enix August 2015 update (activation on entry, free reactivation after expiry) and the p87 lines.
+
+## Before you start
+
+1. Acquire the leases and the local slot as in the bead-cycle environment reference. Stop on "held by".
+2. Run `python3 scripts/hub_push.py --sync`. Check that the overlay mounts: `python3 scripts/synthetic_provider.py place <char> dremi-talk-9700-9704` (character offline).
+3. Pick two local characters, one for the reference and one for Kuluu. Log in with `python3 scripts/synthetic_provider.py local <slot> creds`.
+4. Stage by `UPDATE chars` through `synthetic_provider.py sql` (zone 289 at -10,-34,-457; a second stage in another zone, such as 288 Escha - Zi'Tah). Never use `!pos`.
+5. Start the reference with the XI_CONTROL_PORT step: set `XI_CONTROL_PORT` to a free port, launch the pinned baseline, read the port from the launch record. Launch Kuluu with `--menu-profile baseline --chat-keep-visible`.
+
+## Steps (run both clients)
+
+1. Stage both characters in zone 288. `!exec player:setLocalVar('vsScen',7)`, `vsReset 1`.
+2. Stage in 289 next to Dremi. Talk, Receive vorseals, buy 2 seals of HP+/MP+. This sets vsBought 1. Expect the p87 purchase lines, no status icon yet.
+3. Stage to 288 by `UPDATE chars`, log in again, then stage to 289 and log in. Wait about 5 s after the zone-in.
+   Expect "The vorseal begins to glow softly." (7835) and the status 602 icon.
+4. Remove the status with `vsStatus 3` and Talk. Expect "The power of your vorseal wanes...", then the wears-off line, icon cleared.
+   The overlay now prints the wanes line before it removes the status, as the reference does.
+5. Leave and re-enter 289 as in step 3 without buying anything. Expect the glow line and icon again, silt unchanged (free reactivation).
+6. Control: `vsReact 2`, repeat step 5. Expect no glow line and no icon.
+7. Control: new character with no purchase and `vsReact 0`. Expect nothing on entry.
+
+## Record
+
+- Compare per client: glow line text and position in the chat log, icon, delay after zone-in, wears-off order after step 4.
+- Write the pair under `docs/escha-provider-paired-observations-<worker>-<date>.json` as the p87 file does.
+- If no glow line arrives, the wrap did not run: the zone loaded before this script, or `xi.zones.Escha_RuAun.Zone` is not the table the server calls. Record that as a missing loader hook on the Bead.
+- Restore: reset the fixture characters, release the server, leases and reservation.

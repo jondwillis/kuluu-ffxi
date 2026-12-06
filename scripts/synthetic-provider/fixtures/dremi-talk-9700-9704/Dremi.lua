@@ -30,6 +30,11 @@
 -- vsE picks another start event: 9702 (KI pick, hide bits in vsHide), 9703 or 9704 (hide mask vsHide in p1). 0 = 9700 then 9701.
 -- vsStatus (acts on the next Talk, no event): 1 apply status 602 for 3600 s plus the "glows" line, 2 apply it with no expiry,
 -- 3 remove it plus the "wanes" line. The image takes addStatusEffect(effect, table); verified live 2026-12-05 (survey-67d9-p4).
+-- Zone-entry activation (kuluu-next-f6s0.27.17.6): when this script loads it wraps xi.zones.Escha_RuAun.Zone.onZoneIn once. After
+-- ZONE_IN_DELAY ms a player who bought a vorseal (vsBought 1, set by a purchase with the first seal of a category) or who has
+-- vsReact 1 gets status 602 (3600 s) and the 7835 line, free of silt, only when 602 is not already active. vsReact 2 disables it.
+-- That covers the first activation on entry and the free reactivation after the status expires or vsStatus 3 removes it.
+-- Zone-load order is unverified: the wrap works only if the zone loads this NPC script before the first player zones in.
 -- Domain Invasion probes (kuluu-next-f6s0.27.16.2, survey-67d9-p48): vsDi 1 makes option 9 report an active DI (phase raw 2),
 -- vsDi 2 reports raw 1 (announced). vsSeal 1 sets the holds-elvorseal bit. Option 10 toggles the seal and status 603 (grant p6 1, return p6 0).
 -- Option 11 (teleport) replies p0 bit 31 and p7 = vsTpP7 (default 0). Event 9701 moves only with bit 31 set and p7 <= 0;
@@ -47,6 +52,9 @@ local LEGACY = true -- true keeps the earlier cycling default when vsScen is 0
 local MSG_GLOW = 7835 -- "Vorseal glows" zone line of this zone
 local MSG_WANE = 7829 -- "Vorseal wanes" zone line of this zone
 local DEFAULT_SCEN = 3
+
+local ZONE_IN_DELAY = 5000 -- ms after the zone-in call, so the client has finished zoning
+local STATUS_VORSEAL = 602
 
 local ids = { 9700, 9701, 9702, 9703, 9704 }
 
@@ -177,8 +185,10 @@ local function startStatus(player, action)
         player:addStatusEffect(602, { power = 1, duration = 0, origin = player, tick = 0, icon = 602 })
         player:messageSpecial(MSG_GLOW)
     elseif action == 3 then
-        player:delStatusEffect(602)
+        -- Wanes line first, then removal: the removal sends the wears-off line (0x029), and the reference prints wanes before it
+        -- (survey-67d9-p87). A status effect's onEffectLose runs before that line in LSB, so this order matches a real expiry.
         player:messageSpecial(MSG_WANE)
+        player:delStatusEffect(602)
     end
 end
 
@@ -295,6 +305,9 @@ entity.onEventUpdate = function(player, csid, option, npc)
         local target = math.min(amt, 15)
         sv(player, 'vsSilt', lv(player, 'vsSilt') - math.max(target - cur, 0) * (sealPrice[cat] or 0))
         putCount(player, cat, target)
+        if target > cur then
+            sv(player, 'vsBought', 1)
+        end
         replyCounts(player)
     elseif op == 6 then
         putCount(player, sub, 0)
@@ -316,6 +329,36 @@ entity.onEventFinish = function(player, csid, option, npc)
     if lv(player, 'vsTrace') == 1 then
         print(string.format('DREMI finish csid=%d option=%d pos=%.3f,%.3f,%.3f,%d', csid, option,
             player:getXPos(), player:getYPos(), player:getZPos(), player:getRotPos()))
+    end
+end
+
+-- Zone-entry hook: wrap the Escha - Ru'Aun onZoneIn once. The original return value (the cutscene or position) is kept.
+local function vorsealReactivates(player)
+    local react = lv(player, 'vsReact')
+    if react == 2 then
+        return false
+    end
+    return react == 1 or lv(player, 'vsBought') == 1
+end
+
+local function reactivate(player)
+    if not vorsealReactivates(player) or player:hasStatusEffect(STATUS_VORSEAL) then
+        return
+    end
+    player:addStatusEffect(STATUS_VORSEAL, { power = 1, duration = 3600, origin = player, tick = 0, icon = STATUS_VORSEAL })
+    player:messageSpecial(MSG_GLOW)
+end
+
+local zoneTable = xi and xi.zones and xi.zones.Escha_RuAun and xi.zones.Escha_RuAun.Zone
+if zoneTable and not zoneTable.vorsealWrapped then
+    local original = zoneTable.onZoneIn
+    zoneTable.vorsealWrapped = true
+    zoneTable.onZoneIn = function(player, prevZone)
+        local cs = original and original(player, prevZone)
+        player:timer(ZONE_IN_DELAY, function(p)
+            reactivate(p)
+        end)
+        return cs
     end
 end
 
