@@ -614,6 +614,36 @@
    "reason_class": "needs-fix",
    "reason": "Paired 2026-12-04 (survey-0a90-w19), 1.0 s stick holds locked on Tami, open ground, two repeats each side. The reference moves at 1.3-1.6 y/s (backward gait past the 135 degree sector edge); Kuluu moves at 3.65-3.77 y/s (side-step gait). Travel angle is close (reference 135, Kuluu 131 deg early) and heading stays on Tami in both. Same sector fix as the 30/60/120 row.",
    "identity": "november-virtual-gamepad-75b23616"
+  },
+  {
+   "family": "movement",
+   "scenario": "Zone arrival collision push-out: first zone-in after login at !pos -1.7 -8.0 -1.3 47 (Cargo Ship _1b0 wall)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.28",
+   "evidence": "docs/zone47-fade-push-survey-131d-w127-20261206.json (survey-131d-w127, 2026-12-05; reference pin 4cb22de baseline; Kuluu main 594dffed build with 262007ef; shared xi-trial, chars 7 and 8) dwfc_5_28_arrival_push.first_arrival_after_login; golden docs/trial-goldens/zone47-arrival-push-wall-1.7.json",
+   "reason": "Reference pushes the player to (-1.8632,-1.65056) within 16 s. Kuluu stays at the requested (-1.7,-1.3) for 31 s and more, in two of two fresh sessions, and moves only after a second !pos in the zone. Later arrivals in a session push at once.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Zone arrival collision push-out: later arrivals and in-zone !pos at -1.7 -8.0 -1.3 47",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.28",
+   "evidence": "docs/zone47-fade-push-survey-131d-w127-20261206.json (survey-131d-w127, 2026-12-05; reference pin 4cb22de baseline; Kuluu main 594dffed build with 262007ef; shared xi-trial, chars 7 and 8) dwfc_5_28_arrival_push.arrival_from_246_same_session and within_zone",
+   "reason": "Three arrivals from zone 246 and one !pos within zone 47: reference (-1.8632,-1.65056), Kuluu (-1.8648,-1.6698), inside tolerance 0.05 every time.",
+   "reason_class": null,
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Collision push direction from a wall corner: !pos -1.2 -8.0 -1.3 47 (reference x -0.70)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.28",
+   "evidence": "docs/zone47-fade-push-survey-131d-w127-20261206.json (survey-131d-w127, 2026-12-05; reference pin 4cb22de baseline; Kuluu main 594dffed build with 262007ef; shared xi-trial, chars 7 and 8) dwfc_5_28_arrival_push.wall_1_2; golden docs/trial-goldens/zone47-arrival-push-wall-1.2.json",
+   "reason": "Reference ends at (-0.7013,-1.7899); Kuluu ends at (-1.2000,-1.7876). The y push matches within 0.003, the reference also moves 0.50 in x and Kuluu does not. Seen from 246 and within the zone.",
+   "reason_class": "needs-fix",
+   "identity": "november"
   }
  ]
 }

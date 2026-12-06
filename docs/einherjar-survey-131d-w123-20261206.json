@@ -1,0 +1,48 @@
+{
+ "title": "Einherjar residual branches: event 3 entry conditions, key item line 8059, reservation expiry, combat music slots, position request",
+ "actor": "survey-131d-w123",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "gap_owner": "kuluu-next-f6s0.27.69",
+ "bead": "kuluu-next-f6s0.27.69.2",
+ "bundle": "kuluu-next-4y3c",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local lock slot 1 (client ports 57441,57440,57011,57012); EINHERJAR_ENABLED=true by !exec; EINHERJAR_RESERVATION_TIMEOUT=30 set by !exec for the later steps only; released at hand-back",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline profile, --accept-agreement, control port 54700, character Surveyfour (account xssv4ref1114), no audio",
+  "kuluu": "build/survey-131d-w117/kuluu-bin (sha256 prefix fd30afc6573e, main 55b371d9), --menu-profile baseline, RUST_LOG=info,map_packet=trace with KULUU_TRACE_OUT_IDS and KULUU_TRACE_IN_IDS for the packet reads, character Surveyfoun (account xssv4nat1114)",
+  "tools": "scripts/pair_drive.py (reference keys and chat), scripts/reference_trade.py, scripts/reference_packet_tap.py (c2s 0x05B and 0x05C, s2c 0x05F with payload), Kuluu agent socket relay (kuluu has no chat_log query: kuluu-next-j48h; chat_line and event_dialog events were logged from the agent socket), Kuluu map_packet trace in the client log",
+  "golden": "not used: pair_drive golden needs a Kuluu state path and Kuluu has no chat log path"
+ },
+ "route_notes": [
+  "Event 3 can be opened without a lamp: !exec player:startEvent(3,30,0,3,20,0,4080,5413,5414) (Rossweisse) or p0 39 for Odin's Chamber. Event 2 the same with startEvent(2,0,0,3,20,0,4080,5413,5414). Both clients open the same dialog.",
+  "Key item line 8059 needs no server reply: start event 3 with p0 39 and the initial p7 set to 1, !exec player:startEvent(3,39,0,3,20,0,0,5413,1), then Enter and Yes. p7 5414 (the LSB value) proceeds to the teleport instead.",
+  "Yes in event 3 teleports the player to the table position without a chamber; use !pos 486 -227.6 -20 78 to return to the gate.",
+  "The reference trade list shows about 40 rows; a lamp placed in a later slot does not appear. Free a low slot with !exec player:delItem(<id>,<n>) before !additem 5413 1.",
+  "Reservation timeout and lockout: !exec xi.einherjar.settings.EINHERJAR_RESERVATION_TIMEOUT = 30 and !exec player:setCharVar('[ein]lockout',0)."
+ ],
+ "observations": {
+  "event3_entry_conditions": "Proceed to Rossweisse's Chamber? row Confirm entry conditions on both clients shows ten lines 8086-8095, one Enter per line, then the Proceed menu returns with the cursor on Not yet. Text is equal on both clients: from 'When traded to the Hazhalm Testing Grounds' Entry Gate, a smoldering lamp will light and become a glowing lamp.' to 'Also, as a safety precaution, players below level sixty and those with the Battlefield status in effect will be denied entry.'",
+  "event3_battle_and_reentry_text": "Reproduced the five battle lines with 8115 ('approximately 0 minutes', p1 0) and the three re-entry lines. Text equal on both clients. Already scored by survey-67d9-p95 and p100.",
+  "channel": "All event dialog lines go to the reference log as mode 151 then two mode 190 copies; Kuluu logs them in channel say. This is the scored difference of kuluu-next-0v2r.4 and applies to every line above.",
+  "key_item_8059": "With the p7=1 start, Yes on both clients prints 'All of the valkyrie feathers in your possession are consumed!' once (reference modes 151, 190, 190; Kuluu say) and the event ends (Kuluu event_ended).",
+  "reservation_expiry": "Reservation made with the default 3 minute timeout. The server logs 'Reservation timeout, clearing chamber' for each chamber at +180 s (04:59:29Z Rossweisse, 05:00:32Z Grimgerde). Neither client logs any line at the expiry. Trading the Glowing Lamp afterwards gives 'You do not meet the requirements for entry.' (8070, chat mode 142) on both clients; the lamp is not consumed. The 8070 comes from the missing chamber (voided lamp), not the lockout.",
+  "cancel_value": "Reference c2s 0x05B payload 5b0ace047fe20401000000407f0200004e000200: option at offset 8 is 0x40000000 on Cancel recording. Kuluu (map_packet trace) sends 5b0a9f081000000000000040000400004e000200 on Cancel recording: option 0x40000000. Matches the p95 scoring.",
+  "combat_music_slots": "Chamber entry on the server (chamber created and onChamberEnter run through !exec so no lamp is spent). The reference receives s2c 0x05F four times, slots 0, 1, 2 and 3, each with track 0x8F (143). Kuluu logs music_changed for slots 0-3, each with track 143. Slots 2 and 3 are the combat slots. Playback on engage was not observed: this reference launch has no audio build and Kuluu cannot decode track 143 (kuluu-next-zm81.37).",
+  "position_request": "After Yes the clients send c2s 0x05C. Kuluu sends the table position exactly: p0 30 (446.0, -217.354, -10.0), p0 39 (-234.0, 33.646, 6.0). The reference sends p0 30 (448.434, -217.354, -7.187) and (448.266, -217.354, -7.093), p0 39 (-230.2, 33.646, 8.424). The shift is +2.3 to +3.8 on the first axis and +2.4 to +2.9 in height. Undecided: kuluu-next-nomr."
+ },
+ "verdict": [
+  {"row": "content: Einherjar event 3 Confirm entry conditions: ten lines 8086-8095 and the Proceed menu returns (synthetic provider, not LSB-produced behaviour)", "status": "matched", "bead": "kuluu-next-f6s0.27.69.2"},
+  {"row": "content: Einherjar key item line 8059 after event 3 Yes with p0 39 and p7 1: feathers consumed line (synthetic provider, not LSB-produced behaviour)", "status": "matched", "bead": "kuluu-next-f6s0.27.69.5", "note": "text matched; the chat mode difference is the row of kuluu-next-0v2r.4"},
+  {"row": "content: Einherjar reservation expiry: no line at the 3 minute timeout and the voided Glowing Lamp trade gives 8070 in mode 142 (synthetic provider, not LSB-produced behaviour)", "status": "matched", "bead": "kuluu-next-f6s0.27.69.2"},
+  {"row": "audio: Einherjar combat music slots 2 and 3 carry track 143 after chamber entry (s2c 0x05F slots 0-3)", "status": "matched", "bead": "kuluu-next-f6s0.27.69.2"},
+  {"row": "content: Einherjar event 3 position request coordinates after Yes (c2s 0x05C) (synthetic provider, not LSB-produced behaviour)", "status": "different", "reason_class": "undecided", "bead": "kuluu-next-nomr"}
+ ],
+ "not_reached": [
+  "Battle music playback on engage: needs the silent-audio reference build and an engagement in a chamber. Both clients would differ anyway while kuluu-next-zm81.37 is open.",
+  "Event 3 replies p7 0, 2 and 3 (8073, 8069, 8081): the same initial-parameter route should show them; not run.",
+  "Warning 8075 and the reference event 4 stream (gap owned by survey-67d9-p100)."
+ ],
+ "cleanup": "Reference stopped with scripts/reference_stop.py stop --pid 15077 (forced exit, account may stay logged in until the server times it out); Kuluu PID 67519 ended by SIGTERM; both confirmed gone; local slot 1 released; reference-port:54700 and key-drive-port:54701 released; host reservation released. Earlier Kuluu PIDs 15079, 57899 and 46760 (one login failed with the previous session still open) ended by SIGTERM."
+}

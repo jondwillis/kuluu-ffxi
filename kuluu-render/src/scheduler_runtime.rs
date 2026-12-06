@@ -37,6 +37,10 @@ mod control_flow;
 mod death;
 #[cfg(test)]
 mod event_routine_tests;
+#[cfg(not(target_arch = "wasm32"))]
+mod object_close;
+#[cfg(not(target_arch = "wasm32"))]
+pub use object_close::close_opened_objects;
 #[cfg(test)]
 mod model_condition_tests;
 mod routine_tasks;
@@ -1051,8 +1055,8 @@ pub struct ActionAssets {
     pub sound_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::SoundGeneratorDef>,
     /// Generators whose setup links a Distortion (0x22) — a screen-space haze/smear element.
     pub distortion_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::DistortionGeneratorDef>,
-    /// Generators of kind 0x23, 0x2C, 0x5A or 0x5C. Parsed and dispatched; drawn as an explicit
-    /// no-op until the classes are specified (kuluu-next-dwfc.5.20).
+    /// Generators of kind 0x23, 0x2C, 0x5A or 0x5C. A Particle stage that names one draws
+    /// nothing; [`ffxi_dat::particle_gen::ElementClass::outcome`] gives the reason.
     pub element_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::ElementGeneratorDef>,
     // The same defs keyed by (containing directory, name). ROM/0/0.DAT defines four different
     // generators called `g010`, one per effect directory; the flat map keeps only the last.
@@ -6213,6 +6217,9 @@ impl Plugin for SchedulerRuntimePlugin {
                 )
                     .chain(),
             );
+            // After the tick that reports an event routine's finish, so `clos` starts the same frame
+            // an `open` routine ends.
+            app.add_systems(Update, close_opened_objects.after(tick_active_schedulers));
             // The actor's own authored motion, stored as it is fired. Animation mode first: it selects the
             // family every later id in that routine resolves against, then come the orientation hold and
             // the queued turn and rotation drive each actor collects — none of these integrates anything

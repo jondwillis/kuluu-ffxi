@@ -391,6 +391,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference plays music143 (file opens every 280 ms). Kuluu logs 'bgm 143 decode failed: invalid block size 0' and is silent. ATRAC3 bgw files (format word 3, 81 files in the local install) fail the header check.",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Einherjar combat music slots 2 and 3 carry track 143 after chamber entry (s2c 0x05F slots 0-3)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-survey-131d-w123-20261206.json (survey-131d-w123; local lock slot 1 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.combat_music_slots",
+   "identity": "november",
+   "reason": "Reference 0x05F carries 143 in slots 0-3 and Kuluu music_changed shows 143 in slots 0-3. Playback on engage was not observed; the decode defect of kuluu-next-zm81.37 applies."
   }
  ]
 }

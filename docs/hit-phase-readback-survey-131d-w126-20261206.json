@@ -1,0 +1,37 @@
+{
+ "worker": "survey-131d-w126",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-opic", "kuluu-next-jkjs", "kuluu-next-dwfc.5.13", "kuluu-next-dwfc.5.8"],
+ "identity": {
+  "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54860, characters Surveyref (WHM or BLM 99)",
+  "kuluu": "build/survey-131d-w126/kuluu-bin (copy of build/survey-131d-w125/target/debug/kuluu, main 594dffed), run-client.py --menu-profile baseline --graphics-profile saved, key-drive 54861, character Surveynat",
+  "server": "synthetic provider local slot 2 (not xi-trial, not LSB-produced behaviour); fixture synpin-target-mob staged and map restarted; mob 17187262 pinned 5 yalms from the reference, mob 17187261 from Kuluu; both at West Ronfaure 147 -49.7 116",
+  "tool": "scripts/reference_particle_census.py (commit a2eadc25) with --elements and --routines; Kuluu key-drive particle_census with elements:true"
+ },
+ "steps": {
+  "option_0x92": "reference_readback.py --option 0x92 read 0 (no effect category hidden). effect_filter.hidden was [] in every sample.",
+  "idle_baseline": "West Ronfaure: 959 generator nodes, routines list empty (no ambient task). No signature error. Zone 262 idle: four sea0 ambient routines. The check was not stopped.",
+  "quake_reference": "80 census samples of --id pkue --elements --routines (about 0.17 s apart). Cause found: clones found. Routine pkue arg 2111 opcode 83 (parent) starts at sample 40; routines pkue arg g001, g000, g003, g002 and g007 (opcode 2, context true) follow. Generators g001..g008 each show clones 1, instances 1, running 1 once the routine starts (instance_list: instance 1 not a clone, live 0; instance 2 clone, running, live > 0). Caster Surveyref, target Forest Funguar 17187262 resolved, effect_block false for both. Earlier no-instance readings (w120) were the clone gap, not a missing routine, a 0x92 gate or a +0xB2 gate.",
+  "quake_reference_elements": "Element world is small and near the target origin (the target local_position is 152,116,-49.5 in guest order). g005: 18 live elements at y 0, x and z scatter to about 2.4 yalms, 2 to 56 frames old. g004: 5 live at y 0.233 (age 16), 0.368 (age 36), 0.469 (age 56); x,z -0.42..0.55. g003: 5 live at y 0.312 (age 26), 0.418 (age 46), 0.519 (age 66); x,z up to 0.9. Elements first appear about 0.5 s after the parent routine; sampling is 0.17 s, so ages below 16 (g004) and 26 (g003) are not observed.",
+  "holy_ii_reference": "90 samples, WHM 99 (a BLM cannot cast Holy II: command error, first attempt discarded). --id nr01 gave nr01 (directory holl) clones 1, instances 1, live 1 for six samples. An unfiltered --routines read shows routines holl sn40, ln00, sn00, rn01, fls1, pk04, rr00, rr01, mdam 3 and then damv. nr01 element world: age 4 (2.433,-0.5,0), age 16 (2.233,-0.5,0), age 28 (2.004,-0.5,0), age 40 (1.573,-0.5,0), age 50 (1.029,-0.5,0), age 60 (0.269,-0.5,0); z is 0 and y is -0.5 throughout; lifetime 66 frames.",
+  "holy_ii_kuluu": "agent cast_magic spell 22 on 17187261, two casts, particle_census elements. nr01 local x runs from -2.57 (age 0) through -0.15 (age 21) to +2.65 (age 64), z 0 and y -0.52 throughout (cast 2: -2.26 at age 3, +2.27 at age 59). Earlier w120 reads of the same route gave a diagonal path with z of 1.66, so the line direction can vary between runs.",
+  "quake_kuluu": "agent cast_magic spell 210 (BLM 99). g005: up to 18 live at y 0, scatter to 2.4. g004: 5 live, y 1.01 at age 3, -1.22 at age 27, -1.06 at age 51, -0.93 at age 75, x,z within 0.3. g003: 5 live, y 1.5 at age 0, -1.17 at age 25, -1.07 at age 49, -0.94 at age 73, x,z within 0.55.",
+  "reference_wedge": "After the Holy II rerun the reference control port reset every connection and the process spun at about 98 percent CPU. It ignored SIGTERM and was ended by PID with SIGKILL (own PID 17236). The Holy II rerun was lost. char_flags.disconnecting was reset in the slot database before relaunch.",
+  "0x039_zone_262_nam4": "!entityvisual nam4 in Foret de Hennetiel (reference): packet tap read one s2c 0x039 record (20 bytes, hex 390aca00 ... 6e616d34). Two 50 and 60 sample censuses (--id nam4 and unfiltered, --routines) list only sea0 ambient routines. No routine in directory 4bl1 or nam4 and no 4bl1 generator node exist. Cause: no routine started for nam4 in the reference, although the packet arrived.",
+  "0x039_zone_267_e1cl": "!entityvisual e1cl in Kamihr Drifts after !immortal and !pos -352 -1 285 267 (reference): s2c 0x039 arrives (hex 390a3600 ... 6531636c). Samples 0 to 2 read nothing. From about 0.5 s later routine iced (km24, km22, km20, km25 as parent opcode 2 args, context false) runs, and generators km20, km22..km25, km27, kh21, kh22 show clones 1, instances 1, live up to 49. Generators keep live elements for about 9 s of samples. So the reference starts e1cl from 0x039. Kuluu: key-drive particle_census for km25, km27, kh22, km23 over 150 samples after !entityvisual e1cl read no generators at all (no consumer of ZoneRoutineStart, kuluu-next-fk50.111). The reference character was K.O. by Territorial Lucerewe afterwards; it had already read the routine."
+ },
+ "classification": {
+  "quake_hit_phase": "clones found (hit-phase elements exist on the reference)",
+  "holy_ii_hit_phase": "clones found (nr01 live element exists on the reference)",
+  "0x039_e1cl": "routine starts in the reference; Kuluu has none",
+  "0x039_nam4": "no routine in the reference"
+ },
+ "pair_result": {
+  "holy_ii_nr01": "different: reference x 2.43 to 0.27 only on one side of the target (inward, z 0, y -0.50, age 4 to 60); Kuluu x -2.6 through 0 to +2.65 (z 0, y -0.52). y matches within 0.02; the x track differs. One reference sample; the rerun hung the reference.",
+  "quake_g004_g003": "different: reference y +0.23 to +0.52 rising with age; Kuluu y +1.0 or +1.5 at birth, then -1.2 rising to -0.93. Offset about 1.4 yalms at the same age; x,z spread differs (reference up to 0.9, Kuluu 0.3 to 0.55).",
+  "quake_g005": "matched on count (18), height (0) and scatter radius (about 2.4); element ages differ only by sampling phase.",
+  "pair_drive": "build/survey-131d-w126/hop.jsonl and hop2.jsonl: compare zone.id=zone_id matched (both clients in zone 267). Particle census is outside pair_state, so no golden path exists for these tracks."
+ },
+ "cleanup": "Kuluu PID 30297 exited (confirmed gone); reference PID 55835 terminated by reference_stop.py (confirmed gone); earlier reference 17236 killed by PID; local slot 2 released; account, port and host reservation leases released. A stray argument-less 'stage' call forwarded to the shared lock host once (no ill effect observed).",
+ "next": "kuluu-next-dwfc.5.13: align the Holy II nr01 track and Quake g003/g004 height with the reference tracks above (sample the reference at ages below 16 with a tighter loop). kuluu-next-fk50.111: consume ZoneRoutineStart so e1cl starts after 0x039. nam4 in zone 262 needs a reference static check of why no routine starts."
+}

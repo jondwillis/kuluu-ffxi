@@ -4048,13 +4048,12 @@
   },
   {
    "family": "world-render",
-   "scenario": "Zeruhn Mines channel (-100 Y -25 172): the player 13.5 to 20 yalm above the floor (wire y 5.5 minus the gap)",
-   "status": "different",
+   "scenario": "Zeruhn Mines channel (-100 Y -25 172): the player 13.5 to 80 yalm above the floor (wire y 5.5 minus the gap)",
+   "status": "matched",
    "bead": "kuluu-next-9wsn.1",
-   "evidence": "docs/near-camera-fade-and-zeruhn-far-below-paired-impl-mix-w68-20261206.json trial_b_zeruhn_far_below (impl-mix-w68, 2026-12-05; reference pin 4cb22de baseline; Kuluu main 4bf15236; local slot 3); earlier docs/gustaberg-kt-river-held-pose-paired-survey-67d9-p88-20261205.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference falls to the floor (y 5.5) at every gap from 14.0 to 20.0 yalm below (8 of 8). Kuluu snaps at 14.0 only and holds the asked y from 14.4 up. Kuluu far-down reach 14.0 is too short; the reference limit is at least 20 and unobserved above. The Gustaberg 14.0 limit is an up reach, not this one.",
-   "identity": "november"
+   "evidence": "docs/zeruhn-far-below-kuluu-retest-impl-zer-w72-20261206.json (impl-zer-w72, 2026-12-05; Kuluu main cf7cdae8, local slot 0) against the reference half docs/zeruhn-far-below-limit-reference-impl-zer-w69-20261206.json (pin 4cb22de baseline); earlier docs/near-camera-fade-and-zeruhn-far-below-paired-impl-mix-w68-20261206.json",
+   "identity": "november",
+   "note": "Kuluu snaps to the floor at gaps 14.0, 30, 50, 64.0 and 64.7 and holds the asked y at 65.0, 70 and 80, the same split as the reference (last snap 64.7, first hold 65.0). Kuluu reach 64.85 lies inside the reference interval. Single samples at one column; state readback only."
   },
   {
    "family": "world-render",
@@ -4101,6 +4100,45 @@
    "identity": "november",
    "evidence": "docs/door-1b0-into-arrival-survey-67d9-p101-20261206.json (reference 4cb22de scheduler name probe, Kuluu zone_doors debug log; local server slot 0)",
    "reason": "Both clients pick into for the animation 8 arrival and intc for the five animation 9 doors. The reference walks into in 0.107 s (about 3 frames); Kuluu snaps it to the final pose. The leaf poses look alike by eye (headings differ, angle not measured). The u16 delay parse in ffxi-dat stays a needs-fix for walked routines under dwfc.5.8."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Holy II (spell 22, WHM 99) hit element nr01 at the pinned target: position track over its 66-frame life",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2",
+   "reason_class": "needs-fix",
+   "reason": "Reference nr01 moves inward from x 2.43 at age 4 to 0.27 at age 60 with z 0 and y -0.5. Kuluu runs x -2.6 through 0 to +2.65 with z 0 and y -0.52. Height agrees within 0.02; the x track differs. One reference sample.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Quake (spell 210, BLM 99) hit elements g003 and g004 at the pinned target: height over the element life",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2",
+   "reason_class": "needs-fix",
+   "reason": "Reference g004 y 0.23 to 0.47 (ages 16 to 56) and g003 y 0.31 to 0.52 (ages 26 to 66), rising. Kuluu y +1.0 or +1.5 at birth then -1.2 rising to -0.93, about 1.4 yalms lower at the same age. The xz spread also differs.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Quake (spell 210) hit element g005: ground scatter count, height and radius at the pinned target",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2",
+   "reason": "Both clients show up to 18 live g005 elements at y 0 scattered to about 2.4 yalms. Ages differ only by sampling phase. Says nothing about the g005 alpha or colour.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "s2c 0x039 !entityvisual e1cl in Kamihr Drifts (zone 267) starts the iced/e1cl routine and its km2x generators",
+   "status": "different",
+   "bead": "kuluu-next-fk50.111",
+   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts routine iced about 0.5 s after the packet and shows km20, km22 to km25, km27, kh21 and kh22 with live elements. Kuluu decodes the packet but has no ZoneRoutineStart consumer; its census reads no generators over 150 samples.",
+   "identity": "november"
   }
  ]
 }
