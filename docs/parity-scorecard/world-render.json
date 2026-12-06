@@ -6653,6 +6653,101 @@
    "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Chase, melee and damage show the same red-black clawed legs and wings in both; the high flyer is out of frame at idle (not compared). Death: the reference fades and removes the body, Kuluu keeps it standing for 16 s. Bead kuluu-next-fk50.128 (needs-fix). Skills not scored (Leech base)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family khimaira (Tyger model 1806): model, idle and melee (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family khimaira (Tyger model 1806): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients. The close camera did not show the Synmob nameplate in either client, so nameplate lifetime (kuluu-next-w7r7.18) is unobserved for this model; the corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lamia (Experimental_Lamia model 1640): model, idle and melee (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "Same blue lamia body and pose, but Kuluu draws a large opaque white half-disc where the reference draws a thin curved blade, in idle and melee; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.21"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lamia (Experimental_Lamia model 1640): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients; the white disc goes with the corpse. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family meeble (Dazbog model 1972): model, idle and melee (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "Same round body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed. One hit burst frame differs in colour (red in the reference, purple in Kuluu); it is a single frame and stays unscored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family meeble (Dazbog model 1972): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "Same fall pose, white corpse and body removal in both clients. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family automaton (Mnejing model 998): model, idle and melee (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "The reference draws a small cream puppet beside the player with its nameplate; Kuluu shows no body at that spot and draws the Synmob nameplate over the player name. The cause (mob position or body) is not isolated; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.22"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family automaton (Mnejing model 998): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
+   "reason": "Both clients show the fall and then no body. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }
