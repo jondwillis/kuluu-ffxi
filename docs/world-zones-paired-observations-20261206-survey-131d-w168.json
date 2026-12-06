@@ -1,0 +1,35 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.10"
+ ],
+ "actor": "survey-131d-w168",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54368, 1280x720",
+  "kuluu": "target/debug/kuluu saved profile, key-drive 9568",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (private local-slot copies)"
+ },
+ "method": "Generators build/survey-131d-w168/gen.py and stage.py (pair_drive.py script): both characters !pos to Tahrongi Canyon (117), setPos beside the spawned mob at one fixed heading, mob held (NO_MOVE, unkillable) 10 yalms ahead, idle capture, release with updateEnmity, 10 capture steps (about 2.3 s apart). First pass placed the mob relative to the Kuluu heading only; the reference frames then missed the mob, so all chase runs were redone with both heading 64. Skill legs: mob held 5 yalms, forced useMobAbility; reference scripts/burst_capture.py 25 fps (achieved 29.8 fps, max gap 66 ms), Kuluu capture_keydrive --burst 30 fps (achieved 30.0 fps, max gap 49 to 69 ms); window raised first. Kuluu frame offsets estimated from request stamps (about 1 s uncertainty), so skill timing is judged by presence and order. Reference first idle frame often lacks the mob (entity arrival), so idle is judged from chase frames. Golden and Kuluu entity query not used (kuluu-next-j48h).",
+ "families": {
+  "dhalmel": {
+   "id": 17256537,
+   "skill": "281 Stomping",
+   "result": "model, chase-in and melee matched; Stomping ready sparks, dust burst and damage number present in both"
+  },
+  "crawler": {
+   "id": 17256520,
+   "skill": "345 Poison Breath",
+   "result": "model, chase-in and melee matched; green breath spray present in both"
+  },
+  "hound": {
+   "id": 17256540,
+   "skill": "466 Poison Breath",
+   "result": "reference draws the Barghest body and nameplate throughout and a large purple cloud at 4.8 to 6 s; Kuluu draws no body in 10 chase frames and loses it after about 1.2 s in the dense leg, no purple cloud in the dense leg (one chase frame shows it); Kuluu log shows modelid=364 dat_id=1664 dispatched without error (kuluu-next-w7r7.10)"
+  }
+ },
+ "not_run": "slow walk, damage and death reactions, Kuluu-side entity readback (kuluu-next-j48h), bat, worm, lizard, orc, skeleton re-pairs beyond earlier docs.",
+ "cleanup": "Clients ended with /shutdown (PIDs confirmed exited), local slot 1 and host reservation released."
+}

@@ -4638,6 +4638,68 @@
    "evidence": "docs/effects-particle-survey-131d-w169-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build of main 1e4b86c3; shared xi-trial server, chars Shadecheck/Shadenative; 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Reference reference_particle_census.py --id b164: brmp instance 1 running with one live element all along (blmp, life 800); brmn instance 0 before the trigger, instance 1 running with 0 live in every one of about 350 samples after it, so the negative s16 life (-32268) ends each element on its first update (birth not caught between samples). Kuluu particle_census --id b164: no generator at all in 1577 samples, before or after 0x039 brmn (received per log), so neither the ambient brmp b164 nor the brmn instance exists. Frames match, so the visible row stays matched. dwfc.5.3 (read life as s16) plus the zone-routine start path; Kuluu would keep a crhn element about 32788 frames once brmn starts. Reason class needs-fix; the missing brmp b164 instance is carried on the same Bead until a split is needed."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family dhalmel (Tahrongi Canyon Wild_Dhalmel 17256537): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
+   "reason": "Both clients draw the same pale dhalmel with orange stripes and the same approach to melee at a matched stand; melee lines print in both chats. Frames about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family dhalmel: Stomping (mobskill 281) ready sparks, dust burst and damage number",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
+   "reason": "Dense capture (reference 29.8 fps, Kuluu 30 fps): both show ready sparks, a dust starburst on the player and a damage number in the same order; Kuluu offsets are estimated to about 1 s."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family crawler (Tahrongi Canyon Canyon_Crawler 17256520): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
+   "reason": "Both clients draw the spotted yellow crawler with black spines, move it in to melee in the same frames and print melee lines."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family crawler: Poison Breath (mobskill 345) ready sparks and green spray",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
+   "reason": "Dense capture: both show the crawler body, ready rays and green breath spray in the same order."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hound (Tahrongi Canyon Barghest 17256540): model and chase-in locomotion and arrival melee",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.10"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
+   "reason": "Reference draws the dark hound and its nameplate in every chase frame; Kuluu draws no body or nameplate in 10 frames though melee lines print. Owned by kuluu-next-w7r7.10."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hound: Poison Breath (mobskill 466) body and purple cloud",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.10"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
+   "reason": "Dense capture: reference shows the hound and a large purple cloud from about 4.8 s; Kuluu loses the hound after about 1.2 s and shows no cloud in the dense leg. Owned by kuluu-next-w7r7.10."
   }
  ]
 }
