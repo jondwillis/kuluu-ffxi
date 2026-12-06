@@ -273,17 +273,13 @@ fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &st
     ));
 }
 
-/// Neutral grey sampled from the reference EXP and NEXT Level lines,
-/// about (111, 111, 115); [`theme::MUTED`] is bluer and lighter.
-const EXP_GREY: Color = Color::srgb(0.44, 0.44, 0.45);
-
 /// The reference draws the EXP and NEXT Level lines grey (kuluu-next-f6s0.79).
 fn text_colour(role: StatusSidebarText) -> Color {
     match role {
         StatusSidebarText::ExpLabel
         | StatusSidebarText::Exp
         | StatusSidebarText::NextLabel
-        | StatusSidebarText::Next => EXP_GREY,
+        | StatusSidebarText::Next => theme::NEUTRAL_GREY,
         _ => theme::TEXT,
     }
 }
@@ -581,7 +577,7 @@ mod tests {
     fn exp_and_next_lines_are_muted() {
         use StatusSidebarText::*;
         for role in [ExpLabel, Exp, NextLabel, Next] {
-            assert_eq!(text_colour(role), EXP_GREY);
+            assert_eq!(text_colour(role), theme::NEUTRAL_GREY);
         }
         assert_eq!(text_colour(SubJob), theme::TEXT);
     }
