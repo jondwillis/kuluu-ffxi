@@ -1740,10 +1740,12 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "2026-12-06 survey-131d-w126 (docs/hit-phase-readback-survey-131d-w126-20261206.json): s2c 0x039 nam4 reaches the reference in zone 262 but no nam4 or 4bl1 routine or generator starts (census clones and --routines, 110 samples). The same route for e1cl in zone 267 does start routine iced with km2x generators in the reference; Kuluu has no ZoneRoutineStart consumer (fk50.111). | Earlier: open: route note 2026-12-03 (survey-5ef9-w21)",
+   "state": "2026-12-06 survey-131d-w227: ready for a paired worker. Runsheet docs/hennetiel-nam4-0x039-repair-runsheet-survey-131d-w227-20261206.md. Trigger is GM !entityvisual nam4 (nil-actor s2c 0x039, no fixture needed). nam3/nam4 rows matched in w95 (docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json); the open point is that w126 saw no nam4 routine start on the reference in zone 262, against w90 and w95. Re-pair on a local slot to settle it. | Earlier: 2026-12-06 survey-131d-w126 (docs/hit-phase-readback-survey-131d-w126-20261206.json): s2c 0x039 nam4 reaches the reference in zone 262 but no nam4 or 4bl1 routine or generator starts (census clones and --routines, 110 samples). The same route for e1cl in zone 267 does start routine iced with km2x generators in the reference; Kuluu has no ZoneRoutineStart consumer (fk50.111). | Earlier: open: route note 2026-12-03 (survey-5ef9-w21)",
    "residual_of": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
-   "needs": "kuluu-next-fk50.111",
-   "triage": {}
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "synthetic-provider"
+   }
   },
   {
    "family": "world-render",
