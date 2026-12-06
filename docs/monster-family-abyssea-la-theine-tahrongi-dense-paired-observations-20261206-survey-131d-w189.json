@@ -1,0 +1,40 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.24",
+  "kuluu-next-fk50.124",
+  "kuluu-next-fk50.126"
+ ],
+ "actor": "survey-131d-w189",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded baseline; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54380",
+  "kuluu": "target/debug/kuluu saved profile, fps cap 60, key-drive 9580",
+  "accounts": "xssv3ref1114 Surveythrr / xssv3nat1114 Surveythrn (private local-slot copies)"
+ },
+ "method": "Abyssea La Theine (132) at (256,24.3,65.3) and Abyssea Tahrongi (45) at (121.571,-7.404,-266.06), rot 64. Each leg hops both characters through another zone first (visitant eject 5 min after zone-in), clears ambient mobs with DespawnMob, then !spawnmob, NO_MOVE, setUnkillable, setStatus(0), NO_DESPAWN, setPos 4.5 yalms ahead. Chase leg: NO_MOVE cleared and updateEnmity, 14 s. Death leg: setUnkillable(false), then NO_DESPAWN 0 and setHP 0, 28 s. Reference burst_capture 30 fps, Kuluu capture_keydrive burst 30 fps. Scripts in build/survey-131d-w189/ (git-ignored); raw frames deleted, contact sheets kept.",
+ "coverage_note": "The groups were already paired at 10 fps by survey-67d9-p129 (La Theine) and p130 (Tahrongi); this run adds the dense death and corpse fade rows and chase checks.",
+ "chase_results": {
+  "ram": "matched",
+  "elasmoth": "matched",
+  "gigas": "matched",
+  "gnole": "matched",
+  "toad": "matched",
+  "adamantoise": "matched",
+  "black_wyrm": "matched",
+  "weeper": "matched",
+  "sandworm": "matched, Kuluu worm possibly warmer tint, unresolved",
+  "titan": "tone differs (fk50.126)",
+  "corse": "caster: reference cast pillar at 3 to 5 s, Kuluu small sparks at 14 s; no chase",
+  "green_poroggo": "caster, no chase; model and idle match",
+  "opo_opo": "Kuluu body absent in the chase pass, not scorable",
+  "qutrub": "body out of frame in both, not scorable"
+ },
+ "unscored": {
+  "skills": "no forced useMobAbility run",
+  "crawl": "first Tahrongi pass used rot 125 and the reference camera missed the body; rerun at rot 64"
+ },
+ "cleanup": "clients ended by PID, local slot 0 force-released (lease had lapsed), account, port leases released, creds deleted"
+}
