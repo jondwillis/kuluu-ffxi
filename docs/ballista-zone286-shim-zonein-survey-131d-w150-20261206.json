@@ -1,0 +1,22 @@
+{
+ "actor": "survey-131d-w150",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.27.2.29",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "server": "local slot 0 (ephemeral LSB lock copy), shim image xi-survey-shim:73e01519, shim zone-map ['286','104'] (fixture ballista-zone286-0x00a-map104)",
+ "reference": "build/reference-november (pin 4cb22de1), baseline profile, game 30261102_0, --accept-agreement, character Shadecheck (charid 7, gmlevel 5), SQL pos_zone=286",
+ "kuluu": "target/debug/kuluu (built 2026-12-05 23:18), character Shadenative (charid 8), same SQL position",
+ "map_log": "Both logins print '[SYNTHETIC ZONE MAP] <name>: 0x00A keeps ZoneNo 286, MapNumber now 104', so the shim image holds the zone-map module.",
+ "reference_observation": {
+  "frame": "Error dialog 'Error code: FFXI-2003 Failed to read data.' with OK, rest black (build/survey-131d-w150/cap1/z286-zonein_ref.png, not committed).",
+  "control_state": "zone.id 286, player hp 0, level 0, menu ok. The session pointer read at [0x104e0f48] returned 0 at the dialog, so +0x3c400 and +0x40e2c could not be read.",
+  "result": "FFXI-2003 remains with MapNumber 104: a further file is keyed on ZoneNo 286. No 0x037 or 0x0E6 injection and no zone 104 control were run, because the client never reaches a playable state."
+ },
+ "kuluu_observation": {
+  "state": "session status in_zone, zone_id 286, self pose (0,0,0), hp 1293.",
+  "frame": "Character stands on an empty grey plane with no zone terrain, HUD and chat line drawn (build/survey-131d-w150/cap2/kuluu-z286_kuluu.png, not committed). Kuluu does not stop on a data error.",
+  "unrun": "0x037 allegiance 8 and 9 and 0x0E6 scoreboard injections were not run in Kuluu: no reference counterpart exists to pair against."
+ },
+ "conclusion": "Recipe B fails in the reference. Allegiance 8 and 9 element 0x10220f60 is unreachable with the pinned game data: zone value 286 cannot be set without a zone-in that needs a ZoneNo-keyed file the install lacks. No parity row is scored.",
+ "stopped": "Reference PID 89105 and Kuluu PID 94288 stopped, exits confirmed. Local server released, leases and host reservation released."
+}
