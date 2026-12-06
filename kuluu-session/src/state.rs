@@ -3658,7 +3658,7 @@ impl SessionState {
                 changed
             }
             // A one-shot cue for the renderer; the session mirror keeps no state for it.
-            AgentEvent::ZoneRoutineStart { .. } => false,
+            AgentEvent::ZoneRoutineStart { .. } | AgentEvent::ActorRoutineStart { .. } => false,
             AgentEvent::VisibilityListReplaced { ids } => {
                 let previous = self.visibility_list.replace(ids.clone());
                 let previous = previous.unwrap_or_default();
@@ -4436,6 +4436,16 @@ pub enum AgentEvent {
     /// s2c 0x039 with no actor named: start the zone Scheduler routine `key`
     /// from the current zone DAT. The actor-bound form is not decoded yet.
     ZoneRoutineStart {
+        key: [u8; 4],
+        zone_id: u16,
+    },
+
+    /// s2c 0x038: start Scheduler routine `key` on actor `caster_id`, aimed at
+    /// `target_id`. The renderer resolves `key` from the caster's own routines
+    /// first, then from the zone DAT of `zone_id`.
+    ActorRoutineStart {
+        caster_id: u32,
+        target_id: u32,
         key: [u8; 4],
         zone_id: u16,
     },

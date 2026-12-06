@@ -15,6 +15,12 @@ pub fn zone_id_to_mzb_file_id(zone_id: u16) -> Option<u32> {
         .map(|i| ZONE_DAT_TABLE[i].1)
 }
 
+/// Whether `file_id` is the model DAT of some zone, as [`zone_id_to_mzb_file_id`]
+/// maps them. Generator positions in these files are zone coordinates.
+pub fn is_zone_model_file(file_id: u32) -> bool {
+    file_id == ROSTER_MAP_FILE || ZONE_DAT_TABLE.iter().any(|&(_, file)| file == file_id)
+}
+
 /// Mog House interior MODEL id (the 0x00A `MyroomMapNumber`, produced by
 /// GetMogHouseModelID — vendor/server/src/map/packets/s2c/0x00a_login.cpp)
 /// → MZB DAT file id. Model ids are NOT zone ids; never feed them to
@@ -108,6 +114,14 @@ mod tests {
     #[test]
     fn bastok_markets_maps_to_file_335() {
         assert_eq!(zone_id_to_mzb_file_id(235), Some(335));
+    }
+
+    #[test]
+    fn dangruf_wadi_model_file_is_a_zone_model_file() {
+        assert_eq!(zone_id_to_mzb_file_id(191), Some(291));
+        assert!(is_zone_model_file(291));
+        assert!(is_zone_model_file(ROSTER_MAP_FILE));
+        assert!(!is_zone_model_file(3310), "the level-up effect DAT");
     }
 
     #[test]

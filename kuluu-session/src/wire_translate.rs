@@ -614,6 +614,17 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             param,
             mode,
         }),
+        AgentEvent::ActorRoutineStart {
+            caster_id,
+            target_id,
+            key,
+            zone_id,
+        } => Some(wire::ViewerEvent::ActorRoutineStarted {
+            actor_id: caster_id,
+            target_id,
+            key,
+            zone_id,
+        }),
         AgentEvent::VanaTimeSynced { game_time } => {
             Some(wire::ViewerEvent::VanaTimeSynced { game_time })
         }

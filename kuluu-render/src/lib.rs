@@ -576,7 +576,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(graphics::render_scale::RenderScalePlugin);
 
-        app.add_plugins(scheduler_runtime::SchedulerRuntimePlugin);
+        app.add_plugins((
+            scheduler_runtime::SchedulerRuntimePlugin,
+            scheduler_runtime::ServerActorRoutinePlugin,
+        ));
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(skybox::SkyboxPlugin);

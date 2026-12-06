@@ -2452,6 +2452,18 @@ fn handle_sub_packet(
                 }
             }
         }
+        s2c::SCHEDULOR => {
+            if let Ok(p) =
+                decode::Schedulor::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::ActorRoutineStart {
+                    caster_id: p.unique_no_cast,
+                    target_id: p.unique_no_target,
+                    key: p.fourcc,
+                    zone_id: *current_zone_id,
+                });
+            }
+        }
         s2c::MAP_SCHEDULOR => {
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
