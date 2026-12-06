@@ -395,6 +395,34 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu resolves all three ids to 'You throw away the Petra.'; the reference prints the full choice text."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone texts with valid nation, key item, temporary item, gil, Petra, point and count parameters print the same text in both clients for 31 of 32 ids (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.2",
+   "evidence": "docs/ballista-match-survey-131d-w122-20261206.json (stage2_valid_vectors.equal) (survey-131d-w122, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone texts 7449, 7503, 7505 and 7506 with one valid and one empty key item or item parameter: Kuluu prints a raw token or 'a .' for the empty slot (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.31",
+   "evidence": "docs/ballista-match-survey-131d-w122-20261206.json (stage1_single_slot) (survey-131d-w122, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints an empty name with no article; Kuluu prints a raw {KeyItemArticled:n} token or an article before an empty item name, and 7505 gains an extra period."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone text 7502 exchange list with valid item parameters: reference prints the item on its slot line, Kuluu prints another message (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.32",
+   "evidence": "docs/ballista-match-survey-131d-w122-20261206.json (stage1_single_slot 7502, stage2_valid_vectors 7502) (survey-131d-w122, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Exchange with which item?' and one item per line; Kuluu prints the 7500 text, a placeholder, or a message chosen by num[0]."
   }
  ]
 }

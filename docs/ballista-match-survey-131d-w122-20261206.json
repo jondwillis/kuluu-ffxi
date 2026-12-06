@@ -1,0 +1,1433 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "member_bead": "kuluu-next-f6s0.27.2.2",
+ "date": "2026-12-05",
+ "actor": "survey-131d-w122",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "server": "local lock server slot 0 (ports 57431,57430,57001,57002), released with lock release",
+  "reference": "pin 4cb22de1 baseline, accept-agreement, control port 54980, game 30261102_0, character Surveythrr (charid 13)",
+  "kuluu": "build/survey-131d-w122/kuluu-bin = copy of build/survey-131d-w117/kuluu-bin, --menu-profile baseline --chat-keep-visible, key-drive 54981, agent socket /tmp/w122.sock, character Surveythrn (charid 14)",
+  "staging": "!pos -594 -7.76 -442 104 on both clients (Jugner Forest)",
+  "restoration": "!setallegiance 1 on both, /shutdown on both, PIDs 75743 (Kuluu) and 77368 (reference) confirmed exited"
+ },
+ "method": "Fixture zone-msg-ballista-104-7416 rendered with --set 26:u16=0x8000+id and --set 8+4k:i32=value for slot k. Reference text read from control lua chat[-1].text; Kuluu text from agent-socket chat_line events of the same !inject (single connection). Frames by pair_drive script (build/survey-131d-w122/c, git-ignored): v7465, v7449, v7505 show matching chat text in both clients.",
+ "stage1_single_slot": {
+  "fixtures": "w122-s<id>-<k>: value 1 in slot k alone, 36 ids x 4 slots",
+  "result": "Reference slot mapping found by text change: 7419 slots 0/2 points, 1/3 nation; 7423-7425 slot 0 nation; 7440,7442,7444 slot 0 gil; 7449 slots 0,1 key items; 7451 slot 0 key item; 7457,7458 slot 0 nation slot 1 Petras; 7459 slot 0 game; 7460-7464 slots 0..2 numbers slot 3 nation; 7465-7467 slots 0,1 nations 2,3 points; 7494,7495 slot 0 Petras; 7496-7498,7503,7504 slot 0 item; 7502 slot k item at line k; 7505 slots 0,1 items; 7506 slot 0 item slot 1 reason; 7507,7508 slot 0 count. Kuluu equal to reference in every case except: empty key item slot prints raw {KeyItemArticled:n} (7449 slots 0 and 1), empty item slot prints 'a .' (7503, 7505, 7506 slot 1; 7505 also an extra period), and 7502 prints the 7500 text or a 'no printable dialog entry' placeholder.",
+  "raw": [
+   {
+    "name": "w122-s7419-0",
+    "ref": "Current point totals:\nSan d'Oria: 1 point\nSan d'Oria: 0 points1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 1 point\nSan d'Oria: 0 points"
+    ]
+   },
+   {
+    "name": "w122-s7419-1",
+    "ref": "Current point totals:\nBastok: 0 points\nSan d'Oria: 0 points1",
+    "kuluu": [
+     "Current point totals:\nBastok: 0 points\nSan d'Oria: 0 points"
+    ]
+   },
+   {
+    "name": "w122-s7419-2",
+    "ref": "Current point totals:\nSan d'Oria: 0 points\nSan d'Oria: 1 point1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 0 points\nSan d'Oria: 1 point"
+    ]
+   },
+   {
+    "name": "w122-s7419-3",
+    "ref": "Current point totals:\nSan d'Oria: 0 points\nBastok: 0 points1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 0 points\nBastok: 0 points"
+    ]
+   },
+   {
+    "name": "w122-s7423-0",
+    "ref": "Let Bastok give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let Bastok give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7423-1",
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7423-2",
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7423-3",
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7424-0",
+    "ref": "Let Bastok give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let Bastok give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7424-1",
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7424-2",
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7424-3",
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-s7425-0",
+    "ref": "And let Bastok ponder over what caused their defeat.1",
+    "kuluu": [
+     "And let Bastok ponder over what caused their defeat."
+    ]
+   },
+   {
+    "name": "w122-s7425-1",
+    "ref": "And let San d'Oria ponder over what caused their defeat.1",
+    "kuluu": [
+     "And let San d'Oria ponder over what caused their defeat."
+    ]
+   },
+   {
+    "name": "w122-s7425-2",
+    "ref": "And let San d'Oria ponder over what caused their defeat.1",
+    "kuluu": [
+     "And let San d'Oria ponder over what caused their defeat."
+    ]
+   },
+   {
+    "name": "w122-s7425-3",
+    "ref": "And let San d'Oria ponder over what caused their defeat.1",
+    "kuluu": [
+     "And let San d'Oria ponder over what caused their defeat."
+    ]
+   },
+   {
+    "name": "w122-s7440-0",
+    "ref": "Your nation was victorious! You obtain 1 gil.1",
+    "kuluu": [
+     "Your nation was victorious! You obtain 1 gil."
+    ]
+   },
+   {
+    "name": "w122-s7440-1",
+    "ref": "Your nation was victorious! You obtain 0 gil.1",
+    "kuluu": [
+     "Your nation was victorious! You obtain 0 gil."
+    ]
+   },
+   {
+    "name": "w122-s7440-2",
+    "ref": "Your nation was victorious! You obtain 0 gil.1",
+    "kuluu": [
+     "Your nation was victorious! You obtain 0 gil."
+    ]
+   },
+   {
+    "name": "w122-s7440-3",
+    "ref": "Your nation was victorious! You obtain 0 gil.1",
+    "kuluu": [
+     "Your nation was victorious! You obtain 0 gil."
+    ]
+   },
+   {
+    "name": "w122-s7442-0",
+    "ref": "Due to the cancellation of today's match, your participation fee of 1 gil was returned.1",
+    "kuluu": [
+     "Due to the cancellation of today's match, your participation fee of 1 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7442-1",
+    "ref": "Due to the cancellation of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the cancellation of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7442-2",
+    "ref": "Due to the cancellation of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the cancellation of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7442-3",
+    "ref": "Due to the cancellation of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the cancellation of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7444-0",
+    "ref": "Due to the outcome of today's match, your participation fee of 1 gil was returned.1",
+    "kuluu": [
+     "Due to the outcome of today's match, your participation fee of 1 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7444-1",
+    "ref": "Due to the outcome of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the outcome of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7444-2",
+    "ref": "Due to the outcome of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the outcome of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7444-3",
+    "ref": "Due to the outcome of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the outcome of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-s7449-0",
+    "ref": "Remember, you can only carry one of each of the following items: the Zeruhn report and .1",
+    "kuluu": [
+     "Remember, you can only carry one of each of the following items: the Zeruhn report and {KeyItemArticled:1}."
+    ]
+   },
+   {
+    "name": "w122-s7449-1",
+    "ref": "Remember, you can only carry one of each of the following items:  and the Zeruhn report.1",
+    "kuluu": [
+     "Remember, you can only carry one of each of the following items: {KeyItemArticled:0} and the Zeruhn report."
+    ]
+   },
+   {
+    "name": "w122-s7449-2",
+    "ref": "Remember, you can only carry one of each of the following items:  and .1",
+    "kuluu": [
+     "Remember, you can only carry one of each of the following items: {KeyItemArticled:0} and {KeyItemArticled:1}."
+    ]
+   },
+   {
+    "name": "w122-s7449-3",
+    "ref": "Remember, you can only carry one of each of the following items:  and .1",
+    "kuluu": [
+     "Remember, you can only carry one of each of the following items: {KeyItemArticled:0} and {KeyItemArticled:1}."
+    ]
+   },
+   {
+    "name": "w122-s7451-0",
+    "ref": "Ah yes, our records show that the time has come for you to return the Zeruhn report that you currently possess. However, I am positive that it will not be long before you wear another on your arm!1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the Zeruhn report that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-s7451-1",
+    "ref": "Ah yes, our records show that the time has come for you to return the  that you currently possess. However, I am positive that it will not be long before you wear another on your arm!1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the None that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-s7451-2",
+    "ref": "Ah yes, our records show that the time has come for you to return the  that you currently possess. However, I am positive that it will not be long before you wear another on your arm!1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the None that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-s7451-3",
+    "ref": "Ah yes, our records show that the time has come for you to return the  that you currently possess. However, I am positive that it will not be long before you wear another on your arm!1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the None that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-s7457-0",
+    "ref": "Today's high scorer contributed a total of 0 Petras to the Bastokan forces (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the Bastokan forces (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7457-1",
+    "ref": "Today's high scorer contributed a total of 1 Petra to the San d'Orian forces (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 1 Petra to the San d'Orian forces (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7457-2",
+    "ref": "Today's high scorer contributed a total of 0 Petras to the San d'Orian forces (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the San d'Orian forces (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7457-3",
+    "ref": "Today's high scorer contributed a total of 0 Petras to the San d'Orian forces (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the San d'Orian forces (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7458-0",
+    "ref": "Today's high scorer contributed a total of 0 Petras to the Griffons (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the Griffons (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7458-1",
+    "ref": "Today's high scorer contributed a total of 1 Petra to the Wyverns (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 1 Petra to the Wyverns (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7458-2",
+    "ref": "Today's high scorer contributed a total of 0 Petras to the Wyverns (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the Wyverns (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7458-3",
+    "ref": "Today's high scorer contributed a total of 0 Petras to the Wyverns (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the Wyverns (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-s7459-0",
+    "ref": "Let game 1 in the best of three series begin!1",
+    "kuluu": [
+     "Let game 1 in the best of three series begin!"
+    ]
+   },
+   {
+    "name": "w122-s7459-1",
+    "ref": "Let game 0 in the best of three series begin!1",
+    "kuluu": [
+     "Let game 0 in the best of three series begin!"
+    ]
+   },
+   {
+    "name": "w122-s7459-2",
+    "ref": "Let game 0 in the best of three series begin!1",
+    "kuluu": [
+     "Let game 0 in the best of three series begin!"
+    ]
+   },
+   {
+    "name": "w122-s7459-3",
+    "ref": "Let game 0 in the best of three series begin!1",
+    "kuluu": [
+     "Let game 0 in the best of three series begin!"
+    ]
+   },
+   {
+    "name": "w122-s7460-0",
+    "ref": "The score of match 1 in the best of three series was 0 to 0. The San d'Orian forces receive one match point.1",
+    "kuluu": [
+     "The score of match 1 in the best of three series was 0 to 0. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7460-1",
+    "ref": "The score of match 0 in the best of three series was 1 to 0. The San d'Orian forces receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 1 to 0. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7460-2",
+    "ref": "The score of match 0 in the best of three series was 0 to 1. The San d'Orian forces receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 1. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7460-3",
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The Bastokan forces receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The Bastokan forces receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7461-0",
+    "ref": "The score of match 1 in the best of three series was 0 to 0. The Wyverns receive one match point.1",
+    "kuluu": [
+     "The score of match 1 in the best of three series was 0 to 0. The Wyverns receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7461-1",
+    "ref": "The score of match 0 in the best of three series was 1 to 0. The Wyverns receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 1 to 0. The Wyverns receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7461-2",
+    "ref": "The score of match 0 in the best of three series was 0 to 1. The Wyverns receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 1. The Wyverns receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7461-3",
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The Griffons receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The Griffons receive one match point."
+    ]
+   },
+   {
+    "name": "w122-s7462-0",
+    "ref": "The score of match 1 in the best of three series was 0 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 1 in the best of three series was 0 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7462-1",
+    "ref": "The score of match 0 in the best of three series was 1 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 1 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7462-2",
+    "ref": "The score of match 0 in the best of three series was 0 to 1. The San d'Orian forces receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 1. The San d'Orian forces receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7462-3",
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The Bastokan forces receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The Bastokan forces receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7463-0",
+    "ref": "The score of match 1 in the best of three series was 0 to 0. The Wyverns receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 1 in the best of three series was 0 to 0. The Wyverns receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7463-1",
+    "ref": "The score of match 0 in the best of three series was 1 to 0. The Wyverns receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 1 to 0. The Wyverns receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7463-2",
+    "ref": "The score of match 0 in the best of three series was 0 to 1. The Wyverns receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 1. The Wyverns receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7463-3",
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The Griffons receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The Griffons receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-s7464-0",
+    "ref": "The score of match 1 in the best of three series was a draw, (0 to 0). Neither nation receives a match point.1",
+    "kuluu": [
+     "The score of match 1 in the best of three series was a draw, (0 to 0). Neither nation receives a match point."
+    ]
+   },
+   {
+    "name": "w122-s7464-1",
+    "ref": "The score of match 0 in the best of three series was a draw, (1 to 0). Neither nation receives a match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was a draw, (1 to 0). Neither nation receives a match point."
+    ]
+   },
+   {
+    "name": "w122-s7464-2",
+    "ref": "The score of match 0 in the best of three series was a draw, (0 to 1). Neither nation receives a match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was a draw, (0 to 1). Neither nation receives a match point."
+    ]
+   },
+   {
+    "name": "w122-s7464-3",
+    "ref": "The score of match 0 in the best of three series was a draw, (0 to 0). Neither nation receives a match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was a draw, (0 to 0). Neither nation receives a match point."
+    ]
+   },
+   {
+    "name": "w122-s7465-0",
+    "ref": "The current match point total in today's best of three series is:\nBastok: 0\nSan d'Oria: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nBastok: 0\nSan d'Oria: 0."
+    ]
+   },
+   {
+    "name": "w122-s7465-1",
+    "ref": "The current match point total in today's best of three series is:\nSan d'Oria: 0\nBastok: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nSan d'Oria: 0\nBastok: 0."
+    ]
+   },
+   {
+    "name": "w122-s7465-2",
+    "ref": "The current match point total in today's best of three series is:\nSan d'Oria: 1\nSan d'Oria: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nSan d'Oria: 1\nSan d'Oria: 0."
+    ]
+   },
+   {
+    "name": "w122-s7465-3",
+    "ref": "The current match point total in today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 1.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 1."
+    ]
+   },
+   {
+    "name": "w122-s7466-0",
+    "ref": "The current match point total in today's best of three series is:\nGriffons: 0\nWyverns: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nGriffons: 0\nWyverns: 0."
+    ]
+   },
+   {
+    "name": "w122-s7466-1",
+    "ref": "The current match point total in today's best of three series is:\nWyverns: 0\nGriffons: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nWyverns: 0\nGriffons: 0."
+    ]
+   },
+   {
+    "name": "w122-s7466-2",
+    "ref": "The current match point total in today's best of three series is:\nWyverns: 1\nWyverns: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nWyverns: 1\nWyverns: 0."
+    ]
+   },
+   {
+    "name": "w122-s7466-3",
+    "ref": "The current match point total in today's best of three series is:\nWyverns: 0\nWyverns: 1.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nWyverns: 0\nWyverns: 1."
+    ]
+   },
+   {
+    "name": "w122-s7467-0",
+    "ref": "The final match point result for today's best of three series is:\nBastok: 0\nSan d'Oria: 0.1",
+    "kuluu": [
+     "The final match point result for today's best of three series is:\nBastok: 0\nSan d'Oria: 0."
+    ]
+   },
+   {
+    "name": "w122-s7467-1",
+    "ref": "The final match point result for today's best of three series is:\nSan d'Oria: 0\nBastok: 0.1",
+    "kuluu": [
+     "The final match point result for today's best of three series is:\nSan d'Oria: 0\nBastok: 0."
+    ]
+   },
+   {
+    "name": "w122-s7467-2",
+    "ref": "The final match point result for today's best of three series is:\nSan d'Oria: 1\nSan d'Oria: 0.1",
+    "kuluu": [
+     "The final match point result for today's best of three series is:\nSan d'Oria: 1\nSan d'Oria: 0."
+    ]
+   },
+   {
+    "name": "w122-s7467-3",
+    "ref": "The final match point result for today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 1.1",
+    "kuluu": [
+     "The final match point result for today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 1."
+    ]
+   },
+   {
+    "name": "w122-s7494-0",
+    "ref": " of the opposing forces has obtained 1 Petra! Now is the time to attack!1",
+    "kuluu": [
+     "of the opposing forces has obtained 1 Petra! Now is the time to attack!"
+    ]
+   },
+   {
+    "name": "w122-s7494-1",
+    "ref": " of the opposing forces has obtained 0 Petras! Now is the time to attack!1",
+    "kuluu": [
+     "of the opposing forces has obtained 0 Petras! Now is the time to attack!"
+    ]
+   },
+   {
+    "name": "w122-s7494-2",
+    "ref": " of the opposing forces has obtained 0 Petras! Now is the time to attack!1",
+    "kuluu": [
+     "of the opposing forces has obtained 0 Petras! Now is the time to attack!"
+    ]
+   },
+   {
+    "name": "w122-s7494-3",
+    "ref": " of the opposing forces has obtained 0 Petras! Now is the time to attack!1",
+    "kuluu": [
+     "of the opposing forces has obtained 0 Petras! Now is the time to attack!"
+    ]
+   },
+   {
+    "name": "w122-s7495-0",
+    "ref": "Your ally, , has obtained 1 Petra! You must not let the opposition get to them!1",
+    "kuluu": [
+     "Your ally, , has obtained 1 Petra! You must not let the opposition get to them!"
+    ]
+   },
+   {
+    "name": "w122-s7495-1",
+    "ref": "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!1",
+    "kuluu": [
+     "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!"
+    ]
+   },
+   {
+    "name": "w122-s7495-2",
+    "ref": "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!1",
+    "kuluu": [
+     "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!"
+    ]
+   },
+   {
+    "name": "w122-s7495-3",
+    "ref": "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!1",
+    "kuluu": [
+     "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!"
+    ]
+   },
+   {
+    "name": "w122-s7496-0",
+    "ref": "You find the temporary item: a pile of chocobo bedding!",
+    "kuluu": [
+     "You find the temporary item: a pile of chocobo bedding!"
+    ]
+   },
+   {
+    "name": "w122-s7496-1",
+    "ref": "You find the temporary item:  !",
+    "kuluu": [
+     "You find the temporary item: a .!"
+    ]
+   },
+   {
+    "name": "w122-s7496-2",
+    "ref": "You find the temporary item:  !",
+    "kuluu": [
+     "You find the temporary item: a .!"
+    ]
+   },
+   {
+    "name": "w122-s7496-3",
+    "ref": "You find the temporary item:  !",
+    "kuluu": [
+     "You find the temporary item: a .!"
+    ]
+   },
+   {
+    "name": "w122-s7497-0",
+    "ref": "You find a pile of chocobo bedding, but you cannot carry any more temporary items.",
+    "kuluu": [
+     "You find a pile of chocobo bedding, but you cannot carry any more temporary items."
+    ]
+   },
+   {
+    "name": "w122-s7497-1",
+    "ref": "You find  , but you cannot carry any more temporary items.",
+    "kuluu": [
+     "You find a ., but you cannot carry any more temporary items."
+    ]
+   },
+   {
+    "name": "w122-s7497-2",
+    "ref": "You find  , but you cannot carry any more temporary items.",
+    "kuluu": [
+     "You find a ., but you cannot carry any more temporary items."
+    ]
+   },
+   {
+    "name": "w122-s7497-3",
+    "ref": "You find  , but you cannot carry any more temporary items.",
+    "kuluu": [
+     "You find a ., but you cannot carry any more temporary items."
+    ]
+   },
+   {
+    "name": "w122-s7498-0",
+    "ref": "You find a pile of chocobo bedding, but you cannot carry more than one of that temporary item.",
+    "kuluu": [
+     "You find a pile of chocobo bedding, but you cannot carry more than one of that temporary item."
+    ]
+   },
+   {
+    "name": "w122-s7498-1",
+    "ref": "You find  , but you cannot carry more than one of that temporary item.",
+    "kuluu": [
+     "You find a ., but you cannot carry more than one of that temporary item."
+    ]
+   },
+   {
+    "name": "w122-s7498-2",
+    "ref": "You find  , but you cannot carry more than one of that temporary item.",
+    "kuluu": [
+     "You find a ., but you cannot carry more than one of that temporary item."
+    ]
+   },
+   {
+    "name": "w122-s7498-3",
+    "ref": "You find  , but you cannot carry more than one of that temporary item.",
+    "kuluu": [
+     "You find a ., but you cannot carry more than one of that temporary item."
+    ]
+   },
+   {
+    "name": "w122-s7502-0",
+    "ref": "Exchange with which item?\nA pile of chocobo bedding.\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\nReturn.1",
+    "kuluu": [
+     "You throw away the pile of chocobo bedding."
+    ]
+   },
+   {
+    "name": "w122-s7502-1",
+    "ref": "Exchange with which item?\n .\nA pile of chocobo bedding.\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\nReturn.1",
+    "kuluu": [
+     "[zone message 7502 — no printable dialog entry; params [0, 1, 0, 0]]"
+    ]
+   },
+   {
+    "name": "w122-s7502-2",
+    "ref": "Exchange with which item?\n .\n .\nA pile of chocobo bedding.\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\nReturn.1",
+    "kuluu": [
+     "[zone message 7502 — no printable dialog entry; params [0, 0, 1, 0]]"
+    ]
+   },
+   {
+    "name": "w122-s7502-3",
+    "ref": "Exchange with which item?\n .\n .\n .\nA pile of chocobo bedding.\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\nReturn.1",
+    "kuluu": [
+     "[zone message 7502 — no printable dialog entry; params [0, 0, 0, 1]]"
+    ]
+   },
+   {
+    "name": "w122-s7503-0",
+    "ref": "You obtain the temporary item: a pile of chocobo bedding! 1",
+    "kuluu": [
+     "You obtain the temporary item: a pile of chocobo bedding!"
+    ]
+   },
+   {
+    "name": "w122-s7503-1",
+    "ref": "You obtain the temporary item:  ! (You cannot carry any more.)1",
+    "kuluu": [
+     "You obtain the temporary item: a .! (You cannot carry any more.)"
+    ]
+   },
+   {
+    "name": "w122-s7503-2",
+    "ref": "You obtain the temporary item:  ! 1",
+    "kuluu": [
+     "You obtain the temporary item: a .!"
+    ]
+   },
+   {
+    "name": "w122-s7503-3",
+    "ref": "You obtain the temporary item:  ! 1",
+    "kuluu": [
+     "You obtain the temporary item: a .!"
+    ]
+   },
+   {
+    "name": "w122-s7504-0",
+    "ref": "You throw away the pile of chocobo bedding.1",
+    "kuluu": [
+     "You throw away the pile of chocobo bedding."
+    ]
+   },
+   {
+    "name": "w122-s7504-1",
+    "ref": "You throw away the .1",
+    "kuluu": [
+     "You throw away the .."
+    ]
+   },
+   {
+    "name": "w122-s7504-2",
+    "ref": "You throw away the .1",
+    "kuluu": [
+     "You throw away the .."
+    ]
+   },
+   {
+    "name": "w122-s7504-3",
+    "ref": "You throw away the .1",
+    "kuluu": [
+     "現在の死亡カウンタ：1"
+    ]
+   },
+   {
+    "name": "w122-s7505-0",
+    "ref": "You throw away   and replace it with the pile of chocobo bedding.1",
+    "kuluu": [
+     "You throw away a . and replace it with the pile of chocobo bedding."
+    ]
+   },
+   {
+    "name": "w122-s7505-1",
+    "ref": "You throw away a pile of chocobo bedding and replace it with the .1",
+    "kuluu": [
+     "You throw away a pile of chocobo bedding and replace it with the .."
+    ]
+   },
+   {
+    "name": "w122-s7505-2",
+    "ref": "You throw away   and replace it with the .1",
+    "kuluu": [
+     "You throw away a . and replace it with the .."
+    ]
+   },
+   {
+    "name": "w122-s7505-3",
+    "ref": "You throw away   and replace it with the .1",
+    "kuluu": [
+     "現在の死亡カウンタ：1"
+    ]
+   },
+   {
+    "name": "w122-s7506-0",
+    "ref": "You find a pile of chocobo bedding, but   so you throw it away.1",
+    "kuluu": [
+     "You find a pile of chocobo bedding, but   so you throw it away."
+    ]
+   },
+   {
+    "name": "w122-s7506-1",
+    "ref": "You find  , but you cannot carry any more temporary items so you throw it away.1",
+    "kuluu": [
+     "You find a ., but you cannot carry any more temporary items so you throw it away."
+    ]
+   },
+   {
+    "name": "w122-s7506-2",
+    "ref": "You find  , but   so you throw it away.1",
+    "kuluu": [
+     "You find a ., but   so you throw it away."
+    ]
+   },
+   {
+    "name": "w122-s7506-3",
+    "ref": "You find  , but   so you throw it away.1",
+    "kuluu": [
+     "現在の死亡カウンタ：1"
+    ]
+   },
+   {
+    "name": "w122-s7507-0",
+    "ref": "You exchange 1 voucher for 1 temporary item.1",
+    "kuluu": [
+     "You exchange 1 voucher for 1 temporary item."
+    ]
+   },
+   {
+    "name": "w122-s7507-1",
+    "ref": "You exchange 0 vouchers for 0 temporary items.1",
+    "kuluu": [
+     "You exchange 0 vouchers for 0 temporary items."
+    ]
+   },
+   {
+    "name": "w122-s7507-2",
+    "ref": "You exchange 0 vouchers for 0 temporary items.1",
+    "kuluu": [
+     "You exchange 0 vouchers for 0 temporary items."
+    ]
+   },
+   {
+    "name": "w122-s7507-3",
+    "ref": "You exchange 0 vouchers for 0 temporary items.1",
+    "kuluu": [
+     "現在の死亡カウンタ：1"
+    ]
+   },
+   {
+    "name": "w122-s7508-0",
+    "ref": "You have been presented with 1 temporary item!1",
+    "kuluu": [
+     "You have been presented with 1 temporary item!"
+    ]
+   },
+   {
+    "name": "w122-s7508-1",
+    "ref": "You have been presented with 0 temporary items!1",
+    "kuluu": [
+     "You have been presented with 0 temporary items!"
+    ]
+   },
+   {
+    "name": "w122-s7508-2",
+    "ref": "You have been presented with 0 temporary items!1",
+    "kuluu": [
+     "You have been presented with 0 temporary items!"
+    ]
+   },
+   {
+    "name": "w122-s7508-3",
+    "ref": "You have been presented with 0 temporary items!1",
+    "kuluu": [
+     "現在の死亡カウンタ：1"
+    ]
+   },
+   {
+    "name": "w122-s7453-0",
+    "ref": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is !1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the Zeruhn report that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-s7453-1",
+    "ref": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] to the San d'Orian forces, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "name": "w122-s7453-2",
+    "ref": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] to the San d'Orian forces, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "name": "w122-s7453-3",
+    "ref": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] to the San d'Orian forces, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "name": "w122-s7454-0",
+    "ref": "Contributing a total of 0 Petras for the Wyverns, today's high scorer is !1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the Zeruhn report that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-s7454-1",
+    "ref": "Contributing a total of 0 Petras for the Wyverns, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] for the Wyverns, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "name": "w122-s7454-2",
+    "ref": "Contributing a total of 0 Petras for the Wyverns, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] for the Wyverns, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "name": "w122-s7454-3",
+    "ref": "Contributing a total of 0 Petras for the Wyverns, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] for the Wyverns, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "name": "w122-s7455-0",
+    "ref": "You scored 0 Petras (0 Ballista points).1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the Zeruhn report that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-s7455-1",
+    "ref": "You scored 0 Petras (0 Ballista points).1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras] ({Num:5} [Ballista point/Ballista points])."
+    ]
+   },
+   {
+    "name": "w122-s7455-2",
+    "ref": "You scored 0 Petras (0 Ballista points).1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras] ({Num:5} [Ballista point/Ballista points])."
+    ]
+   },
+   {
+    "name": "w122-s7455-3",
+    "ref": "You scored 0 Petras (0 Ballista points).1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras] ({Num:5} [Ballista point/Ballista points])."
+    ]
+   },
+   {
+    "name": "w122-s7456-0",
+    "ref": "You scored 0 Petras.1",
+    "kuluu": [
+     "Let game 1 in the best of three series begin!"
+    ]
+   },
+   {
+    "name": "w122-s7456-1",
+    "ref": "You scored 0 Petras.1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras]."
+    ]
+   },
+   {
+    "name": "w122-s7456-2",
+    "ref": "You scored 0 Petras.1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras]."
+    ]
+   },
+   {
+    "name": "w122-s7456-3",
+    "ref": "You scored 0 Petras.1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras]."
+    ]
+   }
+  ]
+ },
+ "stage2_valid_vectors": {
+  "vectors": {
+   "7419": [
+    5,
+    2,
+    7,
+    1
+   ],
+   "7423": [
+    2
+   ],
+   "7424": [
+    1
+   ],
+   "7425": [
+    2
+   ],
+   "7440": [
+    300
+   ],
+   "7442": [
+    250
+   ],
+   "7444": [
+    125
+   ],
+   "7449": [
+    1,
+    2
+   ],
+   "7451": [
+    2
+   ],
+   "7457": [
+    2,
+    5
+   ],
+   "7458": [
+    1,
+    5
+   ],
+   "7459": [
+    2
+   ],
+   "7460": [
+    2,
+    7,
+    3,
+    2
+   ],
+   "7461": [
+    2,
+    7,
+    3,
+    1
+   ],
+   "7462": [
+    2,
+    7,
+    3,
+    2
+   ],
+   "7463": [
+    2,
+    7,
+    3,
+    1
+   ],
+   "7464": [
+    2,
+    7,
+    3
+   ],
+   "7465": [
+    2,
+    1,
+    4,
+    6
+   ],
+   "7466": [
+    1,
+    0,
+    4,
+    6
+   ],
+   "7467": [
+    1,
+    2,
+    4,
+    6
+   ],
+   "7494": [
+    5
+   ],
+   "7495": [
+    5
+   ],
+   "7496": [
+    2
+   ],
+   "7497": [
+    3
+   ],
+   "7498": [
+    2
+   ],
+   "7502": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "7503": [
+    2,
+    1
+   ],
+   "7504": [
+    3
+   ],
+   "7505": [
+    2,
+    3
+   ],
+   "7506": [
+    3,
+    2
+   ],
+   "7507": [
+    3
+   ],
+   "7508": [
+    4
+   ]
+  },
+  "equal": [
+   "w122-v7419",
+   "w122-v7423",
+   "w122-v7424",
+   "w122-v7425",
+   "w122-v7440",
+   "w122-v7442",
+   "w122-v7444",
+   "w122-v7449",
+   "w122-v7451",
+   "w122-v7457",
+   "w122-v7458",
+   "w122-v7459",
+   "w122-v7460",
+   "w122-v7461",
+   "w122-v7462",
+   "w122-v7463",
+   "w122-v7464",
+   "w122-v7465",
+   "w122-v7466",
+   "w122-v7467",
+   "w122-v7494",
+   "w122-v7495",
+   "w122-v7496",
+   "w122-v7497",
+   "w122-v7498",
+   "w122-v7503",
+   "w122-v7504",
+   "w122-v7505",
+   "w122-v7506",
+   "w122-v7507",
+   "w122-v7508"
+  ],
+  "different": [
+   "w122-v7502"
+  ],
+  "raw": [
+   {
+    "name": "w122-v7419",
+    "ref": "Current point totals:\nWindurst: 5 points\nBastok: 7 points1",
+    "kuluu": [
+     "Current point totals:\nWindurst: 5 points\nBastok: 7 points"
+    ]
+   },
+   {
+    "name": "w122-v7423",
+    "ref": "Let Windurst give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let Windurst give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-v7424",
+    "ref": "Let Bastok give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let Bastok give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "name": "w122-v7425",
+    "ref": "And let Windurst ponder over what caused their defeat.1",
+    "kuluu": [
+     "And let Windurst ponder over what caused their defeat."
+    ]
+   },
+   {
+    "name": "w122-v7440",
+    "ref": "Your nation was victorious! You obtain 300 gil.1",
+    "kuluu": [
+     "Your nation was victorious! You obtain 300 gil."
+    ]
+   },
+   {
+    "name": "w122-v7442",
+    "ref": "Due to the cancellation of today's match, your participation fee of 250 gil was returned.1",
+    "kuluu": [
+     "Due to the cancellation of today's match, your participation fee of 250 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-v7444",
+    "ref": "Due to the outcome of today's match, your participation fee of 125 gil was returned.1",
+    "kuluu": [
+     "Due to the outcome of today's match, your participation fee of 125 gil was returned."
+    ]
+   },
+   {
+    "name": "w122-v7449",
+    "ref": "Remember, you can only carry one of each of the following items: the Zeruhn report and the Palborough Mines logs.1",
+    "kuluu": [
+     "Remember, you can only carry one of each of the following items: the Zeruhn report and the Palborough Mines logs."
+    ]
+   },
+   {
+    "name": "w122-v7451",
+    "ref": "Ah yes, our records show that the time has come for you to return the Palborough Mines logs that you currently possess. However, I am positive that it will not be long before you wear another on your arm!1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the Palborough Mines logs that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "name": "w122-v7457",
+    "ref": "Today's high scorer contributed a total of 5 Petras to the Windurstian forces (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 5 Petras to the Windurstian forces (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-v7458",
+    "ref": "Today's high scorer contributed a total of 5 Petras to the Griffons (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 5 Petras to the Griffons (however, is currently not within this area)."
+    ]
+   },
+   {
+    "name": "w122-v7459",
+    "ref": "Let game 2 in the best of three series begin!1",
+    "kuluu": [
+     "Let game 2 in the best of three series begin!"
+    ]
+   },
+   {
+    "name": "w122-v7460",
+    "ref": "The score of match 2 in the best of three series was 7 to 3. The Windurstian forces receive one match point.1",
+    "kuluu": [
+     "The score of match 2 in the best of three series was 7 to 3. The Windurstian forces receive one match point."
+    ]
+   },
+   {
+    "name": "w122-v7461",
+    "ref": "The score of match 2 in the best of three series was 7 to 3. The Griffons receive one match point.1",
+    "kuluu": [
+     "The score of match 2 in the best of three series was 7 to 3. The Griffons receive one match point."
+    ]
+   },
+   {
+    "name": "w122-v7462",
+    "ref": "The score of match 2 in the best of three series was 7 to 3. The Windurstian forces receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 2 in the best of three series was 7 to 3. The Windurstian forces receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-v7463",
+    "ref": "The score of match 2 in the best of three series was 7 to 3. The Griffons receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 2 in the best of three series was 7 to 3. The Griffons receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "name": "w122-v7464",
+    "ref": "The score of match 2 in the best of three series was a draw, (7 to 3). Neither nation receives a match point.1",
+    "kuluu": [
+     "The score of match 2 in the best of three series was a draw, (7 to 3). Neither nation receives a match point."
+    ]
+   },
+   {
+    "name": "w122-v7465",
+    "ref": "The current match point total in today's best of three series is:\nWindurst: 4\nBastok: 6.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nWindurst: 4\nBastok: 6."
+    ]
+   },
+   {
+    "name": "w122-v7466",
+    "ref": "The current match point total in today's best of three series is:\nGriffons: 4\nWyverns: 6.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nGriffons: 4\nWyverns: 6."
+    ]
+   },
+   {
+    "name": "w122-v7467",
+    "ref": "The final match point result for today's best of three series is:\nBastok: 4\nWindurst: 6.1",
+    "kuluu": [
+     "The final match point result for today's best of three series is:\nBastok: 4\nWindurst: 6."
+    ]
+   },
+   {
+    "name": "w122-v7494",
+    "ref": " of the opposing forces has obtained 5 Petras! Now is the time to attack!1",
+    "kuluu": [
+     "of the opposing forces has obtained 5 Petras! Now is the time to attack!"
+    ]
+   },
+   {
+    "name": "w122-v7495",
+    "ref": "Your ally, , has obtained 5 Petras! You must not let the opposition get to them!1",
+    "kuluu": [
+     "Your ally, , has obtained 5 Petras! You must not let the opposition get to them!"
+    ]
+   },
+   {
+    "name": "w122-v7496",
+    "ref": "You find the temporary item: a simple bed!",
+    "kuluu": [
+     "You find the temporary item: a simple bed!"
+    ]
+   },
+   {
+    "name": "w122-v7497",
+    "ref": "You find an oak bed, but you cannot carry any more temporary items.",
+    "kuluu": [
+     "You find an oak bed, but you cannot carry any more temporary items."
+    ]
+   },
+   {
+    "name": "w122-v7498",
+    "ref": "You find a simple bed, but you cannot carry more than one of that temporary item.",
+    "kuluu": [
+     "You find a simple bed, but you cannot carry more than one of that temporary item."
+    ]
+   },
+   {
+    "name": "w122-v7502",
+    "ref": "Exchange with which item?\nA pile of chocobo bedding.\nA simple bed.\nAn oak bed.\nA mahogany bed.\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\nReturn.1",
+    "kuluu": [
+     "当：60～2/2（係数：1 優勢：なし）出目：3"
+    ]
+   },
+   {
+    "name": "w122-v7503",
+    "ref": "You obtain the temporary item: a simple bed! (You cannot carry any more.)1",
+    "kuluu": [
+     "You obtain the temporary item: a simple bed! (You cannot carry any more.)"
+    ]
+   },
+   {
+    "name": "w122-v7504",
+    "ref": "You throw away the oak bed.1",
+    "kuluu": [
+     "You throw away the oak bed."
+    ]
+   },
+   {
+    "name": "w122-v7505",
+    "ref": "You throw away an oak bed and replace it with the simple bed.1",
+    "kuluu": [
+     "You throw away an oak bed and replace it with the simple bed."
+    ]
+   },
+   {
+    "name": "w122-v7506",
+    "ref": "You find an oak bed, but you cannot carry more than one of each temporary item so you throw it away.1",
+    "kuluu": [
+     "You find an oak bed, but you cannot carry more than one of each temporary item so you throw it away."
+    ]
+   },
+   {
+    "name": "w122-v7507",
+    "ref": "You exchange 3 vouchers for 3 temporary items.1",
+    "kuluu": [
+     "You exchange 3 vouchers for 3 temporary items."
+    ]
+   },
+   {
+    "name": "w122-v7508",
+    "ref": "You have been presented with 4 temporary items!1",
+    "kuluu": [
+     "You have been presented with 4 temporary items!"
+    ]
+   }
+  ],
+  "note": "31 of 32 ids print the same text with valid nation (Bastok, Windurst, Wyverns, Griffons), key item (Zeruhn report), temporary item (chocobo bedding, simple bed, oak bed), gil, Petra, point and count parameters. 7502 with params 1,2,3,4: reference prints 'Exchange with which item?' then one item per line; Kuluu prints an unrelated Japanese score line (num[0] selects another message, kuluu-next-f6s0.27.2.30 and .32)."
+ },
+ "not_run": [
+  "Golden steps: Kuluu serves no chat_log query (kuluu-next-j48h)",
+  "Texts 7453-7456 use parameter slots beyond num[0..3] (reference printed 0 with every num slot set); not reached",
+  "Allegiance 8 and 9 element in zone 286 (kuluu-next-f6s0.27.2.29)"
+ ]
+}

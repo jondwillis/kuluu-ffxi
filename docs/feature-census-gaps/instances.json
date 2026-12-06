@@ -314,9 +314,14 @@
    "basis": "Residual of the zone text pair (survey-131d-w118 2026-12-05): parameters were zero or the arbitrary 11, 22, 33, 44, so nation names, item names and key item names were not exercised with valid ids.",
    "reachability": "synthetic-provider: render w118-style zone-msg-ballista-104-7416 with --set 8:i32 (nation 0 to 2, item id, key item id) after kuluu-next-f6s0.27.2.30 lands, since a nonzero num[0] changes the Kuluu text today.",
    "reason": "Pair the nation-name, item-name and key-item slots with valid parameter ids on both clients.",
-   "state": "open: reachable after the num[0] fix",
-   "needs": "kuluu-next-f6s0.27.2.30",
-   "blocker_note": "A nonzero num[0] makes Kuluu print another message, so valid parameters cannot be paired yet."
+   "state": "scored survey-131d-w122 2026-12-05 (local slot 0, docs/ballista-match-survey-131d-w122-20261206.json): valid nation, key item, item, gil, Petra and count parameters paired for 32 ids; 31 equal, 7502 differs (kuluu-next-f6s0.27.2.32); empty slot beside a valid one prints a raw token or 'a .' (kuluu-next-f6s0.27.2.31). num[0] did not change the text for these ids. Texts 7453-7456 use slots beyond num[0..3] and stay covered by the raw-token row",
+   "blocker_note": "A nonzero num[0] makes Kuluu print another message, so valid parameters cannot be paired yet.",
+   "scorecard_rows": [
+    "instances: Ballista: zone texts with valid nation, key item, temporary item, gil, Petra, point and count parameters print the same text in both clients for 31 of 32 ids (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: zone texts 7449, 7503, 7505 and 7506 with one valid and one empty key item or item parameter: Kuluu prints a raw token or 'a .' for the empty slot (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: zone text 7502 exchange list with valid item parameters: reference prints the item on its slot line, Kuluu prints another message (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/ballista-match-survey-131d-w122-20261206.json"
   }
  ]
 }

@@ -79,7 +79,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored survey-67d9-p98 2026-12-05 (no new trial; every branch already paired on the proven slot-0/1 fixture): Petra and Gate Breach tokens, remote FlammeFlg, chevrons (message 219 via 0x0C9) and 227 (0x009), Scout and Sprint lines (rows listed here); scoreboard HUD gate, Set text, selectors and mode 1 (instances residual, p89, Kuluu HUD missing needs-fix kuluu-next-f6s0.27.2.4); allegiance edges 0x27-0x2C, 0x63, 0x64 (instances residual, w118); results and ceremony zone texts 7417-7467 and 7494-7508 (instances residual, p92/w118, needs-fix .30 .31 .32). Open residuals only: allegiance 8/9 element (blocked on kuluu-next-f6s0.27.2.29) and valid-parameter zone texts (needs kuluu-next-f6s0.27.2.30). Parent has no unpaired branch.)",
+   "state": "partial: scored: S4-S10 text and tokens, Gate Breach ON/OFF/allegiance 5 via 0x037, remote FlammeFlg (w29), messages 219 (0x0C9) and 227 (0x009), Scout and Sprint lines, scoreboard HUD gate and edges, results and ceremony zone texts with zero and valid parameters (survey-131d-w118, survey-131d-w122 2026-12-05). Residual gap: allegiance 8/9 element (needs kuluu-next-f6s0.27.2.29)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
