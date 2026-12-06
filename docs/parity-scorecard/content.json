@@ -770,12 +770,12 @@
   {
    "family": "content",
    "scenario": "Shami's Trove chest closes again after its open animation (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.104",
-   "evidence": "docs/chest-close-retrial-8lvn-impl-chest-w80-20261206.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu clean worktree of main f5290a20 (includes f8b93b2a), binary sha256 ba8eb30c640b2e11; local slot 1, Mac mini; impl-chest-w80 2026-12-06. Earlier: docs/chest-close-timing-survey-67d9-p104-20261205.json",
-   "reason": "Paired re-trial 2026-12-06 with 6 fps frames on both clients. Crate: reference lid closes at about 3.4 s and is shut by 3.8 s; Kuluu closes at about 8.9 s, shut by 9.6 s. Chest: reference closes at about 3.1 s, shut by 3.3 s; Kuluu closes at about 8.3 s, shut by 9.1 s. Close start differs by 5.2 to 5.5 s (tolerance 1 s). Final pose agrees: closed, and stays closed at 30 s. Kuluu holds the lid open about 8 s, the reference about 2 s.",
+   "evidence": "docs/chest-close-retrial-8lvn-impl-chest-w80-20261206.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu clean worktree of main f5290a20 (includes f8b93b2a), binary sha256 ba8eb30c640b2e11; local slot 1, Mac mini; impl-chest-w80 2026-12-06. Earlier: docs/chest-close-timing-survey-67d9-p104-20261205.json; re-check docs/chest-lamp-recheck-impl-rechk-w85-20261206.json (main 491798ac, Kuluu binary sha256 d0c5df97, local slot 0, impl-rechk-w85 2026-12-06)",
+   "reason": "Paired re-check 2026-12-06 after 2e5cb628 (6 fps frames, both clients). Crate: reference closes at about 3.4-3.5 s and is shut by 3.8 s; Kuluu closes at about 3.2 s, shut by 3.5 s. Chest: both close at about 2.75-3.0 s and are shut by 3.0-3.3 s. Close start within 0.25 s (tolerance 1 s); final pose closed in both to 14 s. Replaces the w80 reading (5.2-5.5 s apart).",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": null
   },
   {
    "family": "content",

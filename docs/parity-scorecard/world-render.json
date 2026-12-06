@@ -887,11 +887,11 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Lower Jeuno door-type streetlamp NPC lights when its animation is set to open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.98",
-   "reason_class": "needs-fix",
-   "reason": "Night paired re-trial 2026-12-05 (survey-131d-w125, Kuluu 594dffed build, local slot 0, Vana 22:37, anim 8 then 9): Kuluu lights a warm halo on bracket and arch on 8 and goes dark on 9 (matches). Reference lit glass is pale yellow with a faint cast; Kuluu glass stays dark and its halo is larger and more orange. Glass colour and halo strength differ. impl-lamp-w71 2026-12-06 (main 3d2037b9, slots 2 and 0, night 20:18-22:22): neither client lit the lamp (anim 9 then 8, no setPos-free variant tried); inconclusive, row unchanged. Re-trial impl-lamp-w79 2026-12-06 (main f5290a20, local slot 2, w125 order, camera raised to the lamp, Vana 23:01): reference glass lit pale yellow (crop RGB 96.6/82.7/58.5), Kuluu glass dark (18.8/17.8/20.0) with a larger orange halo (76.7/60.7/43.1 against 57.3/46.4/38.7); anim 9 dark in both. The w71 no-light reading was a framing miss. Still different: lit glass colour and halo strength.",
-   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01, pin 4cb22de, game 30261102_0, Lower Jeuno 245 from setPos(-112,-1.2,-171.1,128,245); artifacts/survey-e1c4-ya/ref/jod_2.png, kul/jod_2.png, kul/jod_3.png; docs/survey-131d-w93-retrial-observations-20261205.json; docs/survey-131d-w125-landed-checks-20261206.json; docs/impl-lamp-w71-trial-observations-20261206.json; docs/impl-lamp-w79-trial-observations-20261206.json; docs/trial-goldens/lamp-17780881-lit-lower-jeuno-night.json"
+   "reason_class": null,
+   "reason": "Re-check impl-rechk-w85 2026-12-06 (main 491798ac after 4c3d70aa, local slot 0, Vana 22:11 at anim 8): anim 8 glass crop Kuluu 62.1/53.6/41.3 against reference 68.8/58.4/42.1 in the same run; halo Kuluu 55.8/45.9/38.8 against target 57.3/46.4/38.7 (w79 Kuluu halo 76.7/60.7/43.1 was too strong); anim 9 dark in both. Kuluu clamps camera pitch to -0.314. Residuals: dark glass frame edge in Kuluu, lower absolute dark levels. Earlier readings (w125, w71, w79) were different.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01, pin 4cb22de, game 30261102_0, Lower Jeuno 245 from setPos(-112,-1.2,-171.1,128,245); artifacts/survey-e1c4-ya/ref/jod_2.png, kul/jod_2.png, kul/jod_3.png; docs/survey-131d-w93-retrial-observations-20261205.json; docs/survey-131d-w125-landed-checks-20261206.json; docs/impl-lamp-w71-trial-observations-20261206.json; docs/impl-lamp-w79-trial-observations-20261206.json; docs/trial-goldens/lamp-17780881-lit-lower-jeuno-night.json; docs/chest-lamp-recheck-impl-rechk-w85-20261206.json"
   },
   {
    "family": "world-render",

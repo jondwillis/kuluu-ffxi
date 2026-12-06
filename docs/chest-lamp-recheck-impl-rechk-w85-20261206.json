@@ -1,0 +1,44 @@
+{
+  "actor": "impl-rechk-w85",
+  "date": "2026-12-06",
+  "kind": "paired re-checks on main 491798ac: chest close (2e5cb628) and additive blending (4c3d70aa)",
+  "beads": ["kuluu-next-8lvn", "kuluu-next-fk50.98", "kuluu-next-yxn4.104"],
+  "label": "synthetic provider (not LSB-produced behaviour), fixture shamis-trove-talk-451-453 for check 1",
+  "identity": {
+    "reference": "4cb22de1 baseline profile, --skip-agreement, game build/game-installs/30261102_0 (reference/baseline.json), 1280x720, control port 54851 (leased), Surveyfour (charid 15)",
+    "kuluu": "clean detached worktree of main 491798ac (contains 2e5cb628 and 4c3d70aa), cargo build -p kuluu --features native-window, binary sha256 d0c5df97d14a24473ba8c263d172fc6d5e285e799386af4bc40fc66f6c304105, --menu-profile baseline, FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0, Surveyfoun (charid 16), key-drive 54861",
+    "server": "local slot 0 on the MacBook Pro (ports 57431,57430,57001,57002); accounts xssv4ref1114 and xssv4nat1114"
+  },
+  "check_1_chest_close_8lvn": {
+    "inputs": "!zone 246 on both; setStatus(0) on 17784990, 17784991, 17784992; !pos -57 0 8 246; Enter on the Abyssea prompt; reference_target.py --index N then control Enter (0.5 s after the Kuluu agent Talk). Crate 17784991 (index 159) first, then Chest 17784992 (index 160).",
+    "method": "6 fps frames, 0 to 14 s after the Talk stamp (reference capture_windows.py, Kuluu capture_keydrive.py); contact sheets read by eye at 0.25 to 1 s steps; about 0.17 s per frame so times are good to about 0.25 s",
+    "crate_17784991": {
+      "reference": {"open_begins": "about 1.4 s", "open_until": "about 3.25 s (open at 3.23, 3.52)", "close_starts": "about 3.4 to 3.5 s", "fully_closed": "3.8 s", "final": "closed at 4 to 14 s"},
+      "kuluu": {"open_begins": "about 0.9 s", "open_until": "about 3.0 s", "close_starts": "about 3.2 s (lid mid-close at 3.28)", "fully_closed": "3.5 s", "final": "closed at 3.75 to 14 s"},
+      "close_start_delta_s": -0.2
+    },
+    "chest_17784992": {
+      "reference": {"open_begins": "about 0.9 s", "open_until": "about 2.6 s", "close_starts": "about 2.75 to 3.0 s", "fully_closed": "3.0 to 3.3 s", "final": "closed at 3.5 to 14 s"},
+      "kuluu": {"open_begins": "about 0.9 s", "open_until": "about 2.6 s", "close_starts": "about 2.75 to 3.0 s", "fully_closed": "3.25 s", "final": "closed at 3.5 to 14 s"},
+      "close_start_delta_s": "0 to 0.25"
+    },
+    "result": "matched: Kuluu close start is within about 0.25 s of the reference (tolerance about 1 s); the final pose agrees (lid closed and stays closed to 14 s) on both chests. The w80 gap of 5.2 to 5.5 s is gone.",
+    "frames": "build/impl-rechk-w85/crate and chest (untracked, local): sheet_ref.png, sheet_kuluu.png, sends.json"
+  },
+  "check_2_lamp_additive_fk50_98": {
+    "inputs": "!zone 103 first; !addtime 1280 (Vana 22:00 at send; !time read 22:11 at the anim 8 frame, 22:52 at the second capture); one !exec player:setPos(-112,-1.2,-171.1,128,245) from Valkurm 103, no second setPos; camera; NPC 17780881 setAnimation(8) then capture, setAnimation(9) then capture. !addtime 0 restored.",
+    "camera": "Kuluu clamps the requested pitch 0.5 to -0.314 (yaw 1.5708) as in w79. The reference camera_view open-loop pitch did not apply (no motionlog); a synthetic right drag of +100, +150, -200 px (net raise) put the lamp in frame. The reference lamp therefore sits about 25 px left and 22 px above the w79 crop centre; Kuluu is at the w79 position.",
+    "crops_rgb_mean": {
+      "anim8_glass": {"reference_w79_target": [96.6, 82.7, 58.5], "reference_fixed_w79_box": [68.6, 54.7, 45.1], "reference_box_on_glass_shifted_-25_-22": [68.8, 58.4, 42.1], "kuluu": [62.1, 53.6, 41.3]},
+      "anim8_halo": {"reference_w79_target": [57.3, 46.4, 38.7], "reference_fixed_w79_box": [54.7, 42.0, 34.2], "reference_box_on_glass_shifted": [60.6, 48.4, 38.6], "kuluu": [55.8, 45.9, 38.8]},
+      "anim9_glass": {"reference_fixed_w79_box": [42.6, 36.8, 38.5], "reference_shifted": [37.2, 33.6, 30.7], "kuluu": [18.2, 17.1, 19.4]},
+      "anim9_halo": {"reference_fixed_w79_box": [32.0, 27.7, 28.2], "reference_shifted": [35.1, 31.4, 32.0], "kuluu": [23.3, 23.1, 29.9]},
+      "crop_boxes": "reference 1280x720 glass (582,120) r10, halo (610,110) r40; Kuluu 2560x1440 glass (1143,275) r18, halo (1180,250) r70 (same as w79)"
+    },
+    "observation": "Anim 8: both glasses pale amber with a faint warm halo; Kuluu now has a dark blue frame edge on the glass that the reference lacks. Kuluu halo 55.8/45.9/38.8 against the w79 target 57.3/46.4/38.7 (the w79 Kuluu halo was 76.7/60.7/43.1, too strong). Kuluu glass 62/54/41 against 69/58/42 for the reference in the same run (within 10 percent); it is below the w79 reference value 96.6/82.7/58.5, which was read at Vana 23:01 with the lamp at another screen position. Anim 9: both dark; Kuluu absolute levels are lower than the reference (18 against 37 on the glass), no lit halo in either.",
+    "result": "matched for the row criterion (lit glass colour and halo strength, with anim 9 dark). Residual: the Kuluu glass is not as bright as the w79 reference sample and its frame edge is dark; Kuluu dark levels are lower than the reference.",
+    "frames": "build/impl-rechk-w85/b8 (anim 8), c9 (anim 9), pair_ref.png, pair_kuluu.png, cmp.png (untracked, local)"
+  },
+  "spot_check_other_additive": "The chest open glow and sparkle particles (textured additive) in check 1 look the same in both clients at 1.5 to 2.5 s: bright bloom over the open chest, sparkle points, no clipped or darkened blend. Kuluu glow is slightly larger and whiter. No spell flash was cast: the trial characters are job 0 and a job change would alter the fixture. Spell flash not checked.",
+  "cleanup": "!addtime 0 sent; reference PID 46242 and Kuluu PID 50942 exited (confirmed gone, ports 54851 and 54861 free); local slot 0 released (database reset); no character rows changed (positions only, reset with the slot); pair accounts, ports, build lease and host reservation released; scratch worktree removed."
+}
