@@ -699,11 +699,9 @@
   {
    "family": "chat",
    "scenario": "Zone dialog 7F 93 with an empty string keeps the following comma (Smilebringer 11011, East Ronfaure)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.73",
-   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Case A1/A2. Reference: \"Hi there! I'm , your friendly ...\". Kuluu drops the comma after the code: \"I'm  your friendly ...\".",
+   "evidence": "docs/lock-ak76-survey-67d9-p103-20261205.json (survey-67d9-p103, local lock server slot 0, synthetic provider, pin 4cb22de1, game 30261102_0, baseline profile, Kuluu main 0a1b2ed8) C1: both print \"Hi there! I'm , your friendly neighborhood smile sergeant!\" (!messagespecial 11011 0, zone 101). Earlier difference fixed by e8937912.",
    "identity": "november"
   },
   {
@@ -751,7 +749,7 @@
    "scenario": "Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)",
    "status": "different",
    "bead": "kuluu-next-yxn4.78",
-   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json Re-trial 2026-12-05 survey-67d9-p103 (docs/lock-ak76-survey-67d9-p103-20261205.json (survey-67d9-p103, local lock server slot 0, synthetic provider, pin 4cb22de1, game 30261102_0, baseline profile, Kuluu main 0a1b2ed8)) E1: reference \"GIL:1,500 gil\", Kuluu \"(F)NextIdx: 77\"; same difference.",
    "reason_class": "needs-fix",
    "reason": "Case E1. Reference \"GIL:1,500 gil\"; Kuluu prints entry 7593 \"(F)NextIdx: 77\" instead. Basic 565 line matches. Index shift tracked separately.",
    "identity": "november"
@@ -933,7 +931,7 @@
    "scenario": "Dialog code 7F B4 gil amount in a zone message (Mog Garden 7592)",
    "status": "different",
    "bead": "kuluu-next-yxn4.78",
-   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) E1",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) E1 Re-trial 2026-12-05 survey-67d9-p103 (docs/lock-ak76-survey-67d9-p103-20261205.json (survey-67d9-p103, local lock server slot 0, synthetic provider, pin 4cb22de1, game 30261102_0, baseline profile, Kuluu main 0a1b2ed8)) E1: reference \"GIL:1,500 gil\", Kuluu \"(F)NextIdx: 77\"; same difference.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "'obtains 1,500 gil.' matches; the 7592 line prints '(F)NextIdx: 77' instead of 'GIL:1,500 gil'."
@@ -943,7 +941,7 @@
    "scenario": "Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-yxn4.73",
-   "evidence": "docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile); Re-trial 2026-12-05 survey-131d-w73 (docs/lock-ak76-survey-131d-w73-20261205.json, local slot 0 MacBookPro, Kuluu main 71e6a6ab): same difference, comma kept in Kuluu.",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile); Re-trial 2026-12-05 survey-131d-w73 (docs/lock-ak76-survey-131d-w73-20261205.json, local slot 0 MacBookPro, Kuluu main 71e6a6ab): same difference, comma kept in Kuluu. Re-trial 2026-12-05 survey-67d9-p103 (docs/lock-ak76-survey-67d9-p103-20261205.json (survey-67d9-p103, local lock server slot 0, synthetic provider, pin 4cb22de1, game 30261102_0, baseline profile, Kuluu main 0a1b2ed8)) A1: same difference.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints \"I'm Survey, your friendly ...\"; Kuluu prints \"I'm , your friendly ...\" and never substitutes the 0x02A String argument."

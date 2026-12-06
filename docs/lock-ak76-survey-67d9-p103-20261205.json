@@ -1,0 +1,69 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p103",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "server": "local lock server slot 0 (client ports 57431,57430,57001,57002), two holds in one session, each released with the baseline reset",
+  "reference": "pin 4cb22de1, baseline profile, in-tree reference/xi-on-anything, game 30261102_0",
+  "kuluu": "target/debug/kuluu --menu-profile baseline, main 0a1b2ed8 (no crate change since 71e6a6ab, the w73 re-trial build)",
+  "characters": "Surveyfivr (reference, id 17) and Surveyfivn (Kuluu, id 18), staged by UPDATE to zone 230 before launch; allegiance restored to 1 by !setallegiance",
+  "restoration": "both clients exited on /shutdown; lock release reset the database"
+ },
+ "method": "pair_drive.py: each GM or inject line sent to both clients, 3 s apart. Reference text from the control chat log; Kuluu text from key-drive screenshots (no Kuluu chat_log query). Zone-in latency means a zone line can appear 5 to 15 s after the command.",
+ "members_run": ["kuluu-next-yxn4.73", "kuluu-next-yxn4.78", "kuluu-next-f6s0.27.12.1 (one HUD frame)"],
+ "scenarios": [
+  {
+   "id": "C1",
+   "bead": "kuluu-next-yxn4.73",
+   "scenario": "Zone 101 !messagespecial 11011 0 (7F 93 with an empty string)",
+   "reference": "\"Hi there! I'm , your friendly neighborhood smile sergeant!\" then the second line",
+   "kuluu": "\"Hi there! I'm , your friendly neighborhood smile sergeant!\" then the second line",
+   "status": "matched",
+   "frames": "build/survey-67d9-p103/c2_k.png (git-ignored)"
+  },
+  {
+   "id": "A1",
+   "bead": "kuluu-next-yxn4.73",
+   "scenario": "Zone 101 inject zone-msg-dialog-7f93-string-101-11011 (0x02A with String 'Survey')",
+   "reference": "\"Hi there! I'm Survey, your friendly neighborhood smile sergeant!\"",
+   "kuluu": "\"Hi there! I'm , your friendly neighborhood smile sergeant!\" (String argument not substituted)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "build/survey-67d9-p103/a1_k.png"
+  },
+  {
+   "id": "B1",
+   "bead": "kuluu-next-yxn4.73",
+   "scenario": "Zone 44 under !setallegiance 5, inject zone-msg-brenner-44-7472",
+   "reference": "\"Survey has captured the Flamme from   Flammen-Brenner!   receive 0 points.\"",
+   "kuluu": "\"has captured the Flamme from   Flammen-Brenner!   receive 0 points.\" (no name)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "build/survey-67d9-p103/b1_k.png"
+  },
+  {
+   "id": "E1",
+   "bead": "kuluu-next-yxn4.78",
+   "scenario": "Mog Garden (zone 280) !messagebasic 565 1500 0 then !messagespecial 7592 77",
+   "reference": "\"Surveyfivr obtains 1,500 gil.\" then \"GIL:1,500 gil\"",
+   "kuluu": "\"Surveyfivn obtains 1,500 gil.\" then \"(F)NextIdx: 77\"",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "note": "Index shift is kuluu-next-yxn4.83; both fixes are needed for the row to match.",
+   "frames": "build/survey-67d9-p103/e1b_k.png"
+  },
+  {
+   "id": "F1",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "scenario": "Zone 44 under allegiance 5 after inject brenner-0x0e6-mode2-flammes",
+   "reference": "Conflict HUD at top left (shield score 0-0, ball count x 0); no Flamme icon row visible in the frame",
+   "kuluu": "No conflict HUD",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "note": "Known gap (no ConflictHud in Kuluu); one frame only, no new row.",
+   "frames": "build/survey-67d9-p103/f1_r.png, f1_k.png"
+  }
+ ]
+}

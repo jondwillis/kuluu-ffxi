@@ -169,7 +169,7 @@
     "kuluu-next-yxn4.73",
     "kuluu-next-yxn4.78"
    ],
-   "acceptance_met": null
+   "acceptance_met": "2026-12-05: yxn4.73 and yxn4.78 paired in one hold (docs/lock-ak76-survey-67d9-p103-20261205.json); local lock release reset the database; allegiance restored to 1"
   },
   "kuluu-next-jo28": {
    "acceptance": "See the bundle Bead acceptance field.",
