@@ -1,0 +1,40 @@
+{
+ "title": "Einherjar event 2 and 3 condition rows, cancel value and reservation claim timing: paired observation",
+ "actor": "survey-67d9-p95",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "gap_owner": "kuluu-next-f6s0.27.69",
+ "bundle": "kuluu-next-4y3c",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "server": "ephemeral local lock slot 0 (ports 57431,57430,57001,57002); EINHERJAR_ENABLED=true and EINHERJAR_TIME_LIMIT=6 by !exec; released at hand-back",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile, --accept-agreement, 1280x720, control port 54370",
+  "kuluu": "build/survey-67d9-p95/kuluu copied from target/debug/kuluu (built 19:32 on 2026-12-05, after the last Kuluu source commit fc938f02), sha256 prefix e8f33aee; menu-profile baseline, --chat-keep-visible, RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x05B",
+  "characters": "Surveyref (9, reference) and Surveynat (10, Kuluu), level 99, ToAU Immortal Sentries completed by GM, both placed at the Entry Gate (486 -227.6 -20, zone 78)",
+  "frames": "build/survey-67d9-p95/f (scratch, not committed)"
+ },
+ "steps": [
+  "Trade the Smoldering Lamp to the Entry Gate (index 639). Event 2 menu 8055: rows Confirm re-entry conditions and Confirm battle conditions, read to the end, then Cancel recording.",
+  "Reference c2s tap reference_packet_tap.py install --direction c2s --ids 0x05B --payload; Kuluu map_packet trace of opcode 91.",
+  "Reserve Rossweisse's (reference) and Grimgerde's (Kuluu) with new Smoldering Lamps, trade the Glowing Lamp, open event 3 Confirm battle conditions, then answer Yes."
+ ],
+ "observations": {
+  "event2_reentry_conditions": "Both clients show 'After visiting the testing grounds, one must wait 20 hours (Earth time) before he is granted access again.', 'This not only pertains to the chamber previously visited, but all areas within the testing grounds.', 'The amount of waiting time remaining before re-entry is permitted can be viewed by checking Hazhalm's Entry Gate.' (8109-8111), one Enter per line, then the 8055 menu returns with the cursor on Cancel recording.",
+  "event2_battle_conditions": "Both clients show four lines: 'All monsters dwelling in the testing grounds can be attacked by anyone, regardless of party or alliance.', 'In addition, any items dropped by a foe can be lotted on by anyone in the chamber.', 'However, please be aware that any items that have not been lotted on when a chamber's reservation is up will be distributed at random.', 'Also, if everyone in a chamber remains KO'd for longer than 3 minutes, they will all be automatically teleported from the grounds.' (8112-8114 and 8116). No 8115 line. The 8055 menu returns on both.",
+  "event3_battle_conditions": "Both clients show five lines: the four above with the 8115 line between 8114 and 8116: 'At any time, if the number of active adventurers participating in the cleansing of the testing grounds falls below six, the reservation will become void and any remaining members will be teleported from the area in approximately 0 minutes (Earth time).' The 0 is the mercenary rank sent in p1 by the server.",
+  "cancel_value": "Reference c2s 0x05B: 5b0a94017fe20401 00000040 7f020000 4e000200 (option 0x40000000, index 0x027f = 639). Kuluu c2s opcode 91 on the Cancel recording row: 5b0af8087fe20401 00000040 7f020000 4e000200. Kuluu on Escape: 5b0aa72d7fe20401 00000040 7f020000 4e000200. All carry option 0x40000000; only the packet sequence differs.",
+  "reference_lamp_help": "Reference Glowing Lamp trade-list help card: 'Glowing lamp / An eerie light radiates forth from the dark flame within this ornate bronze lamp. / <Rossweisse : 2026, Dec. 5 20:43:32>' (reserved 20:37:29 with a 6 minute limit, so the time is the end time in local time). Kuluu item card not captured here (kuluu-next-f6s0.27.69.1 owns it).",
+  "reference_trade_list_after_cancel": "After the cancel, the traded Smoldering Lamp did not appear in the reference trade list again until `!delitem 5413` and `!additem 5413 1` replaced it; the server still held it (the second `!additem` answered 'You cannot possess more than one of that item.'). Not seen on Kuluu, which trades by slot. Possible server item-lock state; unverified."
+ },
+ "not_reached": [
+  "Reservation expiry: both chambers were cleared by the 3 minute reservation timeout (server log 'Reservation timeout, clearing chamber.') because the entry Yes came at 179 s (reference) and 190 s (Kuluu) after the reservation. The 8074, 8075, 8071, event 4 and 8082 lines never fired. The reference then exited ('[recomp] quit') while being reset for a second attempt.",
+  "Key item line 8059: needs event 3 reply p7 = 1 with p0 = 39; LSB does not send it.",
+  "Event 3 Confirm re-entry conditions row (same lines as event 2 expected)."
+ ],
+ "notes": [
+  "Server timing for a retry: reserve and enter within 120 s of each other, with EINHERJAR_TIME_LIMIT = 2 set before the reservation; the 30 second warning then lands at +90 s and the expiry at +120 s.",
+  "The NPC is busy while another PC holds its event; the second client must wait for the first event to end. The reference prints 'No trade targets in range.' for that case; Kuluu printed 'Target out of range.' once (not compared)."
+ ],
+ "cleanup": "Kuluu /shutdown and exit confirmed; reference had already exited; local slot 0, leases and reservation released at hand-back."
+}

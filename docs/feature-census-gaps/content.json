@@ -1924,15 +1924,32 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: music branch paired 2026-12-05 (survey-131d-w111, docs/einherjar-music-survey-131d-w111-20261205.json): track 143 matches, Kuluu cannot decode it (kuluu-next-zm81.37); key item line 8059, re-entry and battle condition text, cancel value and reservation expiry not reached | Earlier: open: residual of the 4y3c chunk 3 E1 trial (2026-12-03); needs an audio-enabled reference launch for the chamber music",
+   "state": "scored 2026-12-05 survey-67d9-p95 (docs/einherjar-conditions-survey-67d9-p95-20261205.json): event 2 re-entry and battle condition lines, event 3 battle conditions with 8115 and cancel value 0x40000000 matched; music branch paired earlier (survey-131d-w111); key item line 8059, event 3 re-entry row and reservation expiry split to a residual",
    "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture",
-   "reason": "Music branch scored. Remaining branches of the Einherjar residual: key item line 8059, re-entry and battle condition rows, cancel value, reservation expiry.",
+   "reason": "Matched this run: condition text and cancel value. Music track 143 matches but Kuluu cannot decode it (kuluu-next-zm81.37). Expiry did not fire: both entries came after the 3 minute reservation timeout.",
    "bundle": "kuluu-next-4y3c",
    "scorecard_rows": [
     "audio: Einherjar chamber music: track id after Glowing Lamp entry (Hazhalm Testing Grounds, s2c 0x05F)",
-    "audio: Einherjar chamber music 143 (ATRAC3, sound4) plays after chamber entry"
+    "audio: Einherjar chamber music 143 (ATRAC3, sound4) plays after chamber entry",
+    "content: Einherjar event 2 Confirm re-entry conditions: 8109-8111 lines and return to the menu (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar event 2 Confirm battle conditions: 8112-8114 and 8116, no 8115 line (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar event 3 Confirm battle conditions: five lines with 8115 and 0 minutes (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar Cancel recording sends 0x05B option 0x40000000 (Kuluu Escape the same) (synthetic provider, not LSB-produced behaviour)"
    ]
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar: key item line 8059, event 3 re-entry row and chamber expiry lines after Glowing Lamp entry",
+   "owner_bead": "kuluu-next-f6s0.27.69",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of survey-67d9-p95 2026-12-05; expiry (8074/8075/8071, event 4, 8082) not reached because both entries came after the 3 minute reservation timeout; 8059 needs event 3 reply p7=1 with p0=39, which LSB does not send; event 3 re-entry row not walked",
+   "residual_of": "content: Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing",
+   "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture; reserve and enter within 120 s with EINHERJAR_TIME_LIMIT=2 set before the reservation",
+   "reason": "Branches not reached: chamber time warnings and expiry, key item line 8059, event 3 Confirm re-entry conditions.",
+   "bundle": "kuluu-next-4y3c",
+   "scorecard_rows": []
   },
   {
    "family": "content",
