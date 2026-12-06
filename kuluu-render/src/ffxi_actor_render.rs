@@ -7865,6 +7865,8 @@ pub fn update_ffxi_render_actor_lighting(
     weather: Res<crate::weather::ZoneWeather>,
     clock: Res<crate::vana_time::VanaClock>,
     mut registry: ResMut<FfxiSkinRegistry>,
+    graphics: Option<Res<crate::graphics_settings::GraphicsSettings>>,
+    clipping: Option<Res<crate::dat_mzb::ClippingPlane>>,
 ) {
     const AMBIENT_REF_LUX: f32 = 1000.0;
     const DIR_REF_LUX: f32 = 12000.0;
@@ -7951,16 +7953,29 @@ pub fn update_ffxi_render_actor_lighting(
         point_color: [Vec4::ZERO; crate::skinned_ffxi_material::MAX_POINT_LIGHTS],
         point_atten: [Vec4::ZERO; crate::skinned_ffxi_material::MAX_POINT_LIGHTS],
         time_params: Vec4::ZERO,
+        fog_range: Vec4::ZERO,
     };
 
     const MINUTES_PER_HOUR: f32 = 60.0;
     let minutes = (crate::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32;
+    // Actors fog through the entity range of the area they stand in, not the terrain range.
+    let fog_scale = graphics.map_or(1.0, |g| g.draw_distance_scale)
+        * clipping.map_or(1.0, |c| c.actors);
+    let entity_fog = |record: &ffxi_dat::weather::WeatherRecord| {
+        crate::weather::fog_range(record, crate::weather::FogClass::Entity, fog_scale).uniform()
+    };
+    let zone_fog = weather
+        .area_current
+        .or(weather.current)
+        .map_or(Vec4::ZERO, |record| entity_fog(&record));
     for (actor, transform) in &q_actors {
         let mut lighting = lighting.clone();
+        lighting.fog_range = zone_fog;
         if let Some(record) = ground_memo
             .lighting_at(&collision, transform.translation())
             .and_then(|ground| weather.sample_for_area(ground.area, minutes))
         {
+            lighting.fog_range = entity_fog(&record);
             let (ambient, direction, color) =
                 crate::sun_moon::actor_area_lighting(&record, minutes, zone_lighting.model_dir);
             lighting.ambient = ambient;

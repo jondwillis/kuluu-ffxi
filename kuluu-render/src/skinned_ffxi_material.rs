@@ -76,6 +76,10 @@ pub struct FfxiLightingUniform {
     /// - `y` = global wind strength scalar (foliage vertex blend, Phase C)
     /// - `z`, `w` = reserved
     pub time_params: Vec4,
+
+    /// Linear fog distances of this draw's class and area: `x` = start, `y` = end.
+    /// `y <= 0` leaves the view's `DistanceFog` range in force.
+    pub fog_range: Vec4,
 }
 
 impl Default for FfxiLightingUniform {
@@ -90,6 +94,7 @@ impl Default for FfxiLightingUniform {
             point_color: [Vec4::ZERO; MAX_POINT_LIGHTS],
             point_atten: [Vec4::ZERO; MAX_POINT_LIGHTS],
             time_params: Vec4::ZERO,
+            fog_range: Vec4::ZERO,
         }
     }
 }
