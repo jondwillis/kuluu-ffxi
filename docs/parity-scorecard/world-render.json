@@ -4926,12 +4926,12 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster family clionid (Abyssea - Altepa Desert_Clionid 17670155, model 2380): idle and approach (synthetic provider, not LSB-produced behaviour)",
+   "scenario": "Monster family clionid (Abyssea - Altepa Desert_Clionid 17670155, model 2380): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06 | survey-67d9-w48 crop audit: mob absent from both windows in the damage and death phases; only idle and chase supported, re-run needed (kuluu-next-w7r7)",
+   "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06 | earlier: docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json (idle and approach); survey-67d9-w48 crop audit",
    "reason_class": null,
-   "reason": "Same small flyer idle and approach in both clients. From the damage phase on, the mob is not visible in either client (it stays behind the player model). The chat shows Blaze Spikes and the fall line in both. Death pose is therefore not compared. AUDIT w48: in the damage and death captures neither window shows the clionid (it left frame after chase), so melee, hit and death phases are not compared. Group re-queued in the w7r7 runsheet."
+   "reason": "Re-run with the mob kept in frame (survey-67d9-p132). Both clients draw the same small blue-grey winged flyer: idle hover, approach (it hovers and casts, no close melee), damage with ring and light effects, and death to a small dark shape. The w48 doubt was a framing fault: the clionid is tiny and the large creature at the top of the Altepa view is zone scenery."
   },
   {
    "family": "world-render",
@@ -6239,6 +6239,33 @@
    "evidence": "docs/monster-family-abyssea-la-theine-paired-observations-20261206-survey-67d9-p129.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p129 2026-12-06",
    "reason_class": null,
    "reason": "Very large dark beast with a pale mane and spined head: same model, approach, melee, damage and death (body lies and stays) in both clients. The body is so large that only part of it fits the crop; a re-trial at 12 yalms would show all of it."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family shiva (synmob zone 253 Abyssea - Uleguerand, model 22; inventory Chione 17813932): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Model, idle, chase, melee and damage match: same pale blue winged female body. After setHP(0) the reference makes the body translucent, shows a light column and removes it within about 5 s; Kuluu keeps the body standing and opaque for 16 s. Bead kuluu-next-fk50.128 (needs-fix). Skills not scored (Leech base)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ramuh (synmob zone 217 Abyssea - Vunkerl, model 23; inventory Fulmotondro 17666474): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Model, idle, chase, melee and damage match: same dark robed figure with a staff. Death: the reference goes translucent with a light column and removes the body; Kuluu keeps it standing for 16 s. Bead kuluu-next-fk50.128 (needs-fix). Skills not scored (Leech base)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family diabolos (synmob zone 254 Abyssea - Grauberg, model 25; inventory Maere 17818070): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 861c2f7a), survey-67d9-p132 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Chase, melee and damage show the same red-black clawed legs and wings in both; the high flyer is out of frame at idle (not compared). Death: the reference fades and removes the body, Kuluu keeps it standing for 16 s. Bead kuluu-next-fk50.128 (needs-fix). Skills not scored (Leech base)."
   }
  ]
 }

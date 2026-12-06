@@ -221,3 +221,13 @@ Commit 476a9d41 (`kuluu-next-w7r7.17`) adds `synmob` for exactly this case: a zo
 - 7 of 7 groups matched (ram, gnole, green_poroggo, opo_opo, toad, gigas, elasmoth). Evidence: `docs/monster-family-abyssea-la-theine-paired-observations-20261206-survey-67d9-p129.json`.
 - No difference found, so no needs-fix Bead is filed. Ram and elasmoth bodies are larger than the crop, so those two compare on the visible part.
 - Setup lessons for later zone holds: set `setMobLevel(1)` on the mob, because level 80 mobs kill the characters despite `setUnkillable`. Re-enter the Abyssea zone before each group, because the 5-minute visitant eject still applies with GM level 7. Reset the Kuluu camera yaw before each group.
+
+## 14. Clionid re-run and avatar synmob groups (survey-67d9-p132, 2026-12-06)
+
+- Evidence: `docs/monster-family-clionid-avatars-paired-observations-20261206-survey-67d9-p132.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- Clionid (actor 17670155) matched for idle, approach, melee, damage and death. The w48 doubt was a framing fault. The clionid is a tiny blue-grey flyer; the large creature at the top of the Altepa view is zone scenery. Crop wide, mob 6 yalms ahead and 2 to the side. The row scenario is widened.
+- `synmob` works. Zone clear with DisallowRespawn also removes the target actor: re-enable it before `!spawnmob`. The server names the mob `DE_Synmob` (client plate `Synmob`). Find its id by scanning the zone id range for that name; the scan floods the map log, so read at least 6000 lines.
+- Seed all three zones with `--no-restart`, then one restart. The restart drops both clients: relog after 90 s.
+- Run `!zone Z` right before each group. The 5-minute visitant eject otherwise leaves both clients in South Gustaberg and the captures hold no mob.
+- Shiva (22), ramuh (23) and diabolos (25) draw the same model in both clients for idle, chase, melee and damage. After death Kuluu keeps the body standing, the reference fades it and removes it. Needs-fix `kuluu-next-fk50.128`; the three rows are different.
+- Diabolos hovers above the frame: idle is not in view at 10 or 22 yalms. Variant models 797, 798 and 1145 were not run.

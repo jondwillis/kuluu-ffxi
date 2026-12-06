@@ -1,0 +1,50 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p132",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54760",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55, main 861c2f7a, --graphics-profile saved, key-drive 54761",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 0 credentials",
+  "zone": "clionid: Abyssea - Altepa (218) at the zone-in point (435,0,320). Avatars: Uleguerand (253), Vunkerl (217), Grauberg (254) at the zone-in point. !togglegm matched on both, zone read back from both clients before every group, every group started within 60 s of the zone-in (5-minute visitant eject).",
+  "notes": [
+   "The first clionid runs were void. The mob is tiny (a small blue-grey flyer) and the large dark creature at the top of the Altepa view is zone scenery, not the clionid. A cropped composite taken after the 5-minute visitant eject showed South Gustaberg and no mob. The accepted run was made right after a zone-in with the crop widened to include the mob at 6 yalms ahead and 2 yalms to the side.",
+   "A zone clear with DisallowRespawn over the zone id range removed the clionid itself. The driver re-enabled respawn for the target actor before !spawnmob.",
+   "The map restart after the synmob seed dropped both clients. Both were ended (the reference hung on /shutdown, so its own PID was ended with SIGTERM), then relaunched after 90 s. Reference PID 45795 was not touched.",
+   "synmob names the mob DE_Synmob on the server; the mob id was found by scanning the zone id range for that name. The client plate reads Synmob.",
+   "Both clients ended with /shutdown or own-PID SIGTERM and the PIDs were confirmed gone. Server slot, leases and host reservation released."
+  ]
+ },
+ "method": "Per group: clear natives, spawn, set NO_MOVE, level 1 and setUnkillable, place the mob ahead of both characters, idle 3 s at 2 fps, chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Per-window crops 700x440 around the player and mob in composites; the mob was visible in both crops before scoring (clionid, shiva, ramuh); diabolos is a high flyer and shows only legs and wings.",
+ "synmob_check": "synmob works. The seeded Leech copy with model 22, 23 and 25 spawns in zones 253, 217 and 254, draws in both clients, chases in both clients, takes damage and dies on the server in both clients (death line in the reference chat). The model draws as the avatar body in both. Skill list and behaviour are the Leech base, not the avatars, so scripted skills are not scored. The nameplate reads Synmob in both.",
+ "groups": {
+  "clionid (Desert_Clionid 17670155, model 2380)": {
+   "result": "matched",
+   "observation": "Re-run with the mob in frame. Both clients draw the same small blue-grey winged flyer. Idle hover, approach (it hovers and casts, it does not close to melee), damage phase (engaged: ring and light effects, hits on the player) and death (it drops to a small dark shape on the ground) match in both. The w48 finding was a framing and timing fault: the clionid is tiny and the large creature at the top of the view is scenery."
+  },
+  "shiva (synmob zone 253 model 22; inventory Chione 17813932)": {
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.128",
+   "observation": "Model, idle, chase, melee and damage match: same pale blue winged female body with trailing cloth in both clients. After setHP(0) the reference makes the body translucent, shows a light column and removes it with its plate within about 5 s. Kuluu keeps the body standing and opaque for the whole 16 s. Leech copy caveat: skills not scored."
+  },
+  "ramuh (synmob zone 217 model 23; inventory Fulmotondro 17666474)": {
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.128",
+   "observation": "Model, idle, chase, melee and damage match: same dark robed figure with a staff and long beard in both clients. Death: the reference goes translucent with a light column and removes the body; Kuluu keeps it standing for 16 s. Leech copy caveat: skills not scored."
+  },
+  "diabolos (synmob zone 254 model 25; inventory Maere 17818070)": {
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.128",
+   "observation": "Run at 10 and at 22 yalms. The body hovers above the top of the frame in both clients, so idle shows no body in either (the reference shows a ground shadow at 10 yalms). Chase and melee show the same red-black clawed legs and wings in both. Death: the reference fades and removes the body, Kuluu keeps it standing for 16 s. Leech copy caveat: skills not scored. The idle phase is not compared because the body is out of frame."
+  }
+ },
+ "summary": "4 groups. Clionid matched for idle, approach, melee, damage and death after the re-run. Shiva, ramuh and diabolos draw the same model in both clients through synmob, but Kuluu never removes the dead body (needs-fix, kuluu-next-fk50.128). Variant models 797, 798 and 1145 were not run."
+}
