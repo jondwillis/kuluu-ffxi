@@ -158,6 +158,32 @@ pub(super) fn camera_json(camera: CameraReading) -> serde_json::Value {
     })
 }
 
+/// The per-actor near-camera fade factors: `self` is the local character's factor, and `actors`
+/// lists every actor below full opacity. Harness diagnostic only.
+pub(super) fn near_camera_fade_json(
+    self_id: Option<u32>,
+    fades: impl IntoIterator<Item = (u32, u16, f32)>,
+) -> serde_json::Value {
+    let mut own = None;
+    let mut faded = Vec::new();
+    for (id, index, fade) in fades {
+        if Some(id) == self_id {
+            own = Some(fade);
+        }
+        if fade < 1.0 {
+            faded.push((index, id, fade));
+        }
+    }
+    faded.sort_by_key(|&(index, id, _)| (index, id));
+    serde_json::json!({
+        "self": own,
+        "actors": faded
+            .into_iter()
+            .map(|(index, id, fade)| serde_json::json!({"index": index, "id": id, "fade": fade}))
+            .collect::<Vec<_>>(),
+    })
+}
+
 /// The lock-on state the camera and movement read: `locked` is false when the resource is absent,
 /// and `target_id` is the locked entity id. Harness diagnostic only.
 pub(super) fn lock_on_json(lock_on: Option<&kuluu_render::lock_on::LockOn>) -> serde_json::Value {
@@ -195,7 +221,31 @@ pub(super) fn full_reading(
             super::camera_pose::pose_json(controls.pose.as_deref()),
         );
     }
+    let self_id = scene.and_then(|scene| scene.snapshot.self_char_id);
+    reading["near_camera_fade"] = near_camera_fade_json(
+        self_id,
+        controls
+            .near_fades
+            .iter()
+            .map(|(entity, fade)| (entity.id, entity.act_index, fade.0)),
+    );
     reading["lock_on"] = lock_on_json(controls.lock_on.as_deref());
     reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
     reading
+}
+
+#[cfg(test)]
+mod tests {
+    use super::near_camera_fade_json;
+
+    #[test]
+    fn near_camera_fade_json_reports_self_and_faded_actors() {
+        let json = near_camera_fade_json(Some(7), [(9, 3, 1.0), (7, 1, 0.5), (8, 2, 0.0)]);
+        assert_eq!(json["self"], 0.5);
+        let actors = json["actors"].as_array().unwrap();
+        assert_eq!(actors.len(), 2);
+        assert_eq!(actors[0]["index"], 1);
+        assert_eq!(actors[1]["fade"], 0.0);
+        assert!(near_camera_fade_json(None, [])["self"].is_null());
+    }
 }
