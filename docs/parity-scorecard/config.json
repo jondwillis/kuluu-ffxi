@@ -2290,6 +2290,16 @@
   },
   {
    "family": "config",
+   "scenario": "Chat Filters Campaign-Related Data (row 48) ON and OFF: Jugner Forest [S] Campaign dialog lines (mode 142) stay drawn",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20.4",
+   "evidence": "docs/config-chat-filters-row48-campaign-paired-observations-survey-67d9-p85-20261206.json (survey-67d9-p85; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu rebuilt on main, minimal-ui; chars Shadecheck 7 / Shadenative 8, Jugner Forest [S], local lock server slot 0, fixture campaign-chat-lines-syncampaign)",
+   "reason_class": null,
+   "reason": "!syncampaign all sends six synthetic Campaign dialog lines (zone dialog ids 7302-7305, 7293, 7294). On the reference they print as chat mode 142 with row 48 OFF, ON and OFF, and with row 47 ON. Row 48 ON hides none of them. Kuluu draws all six with row 48 ON. The class row 48 hides is not reached and stays open in the census.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
    "scenario": "Chat Filters Others' synthesis and fishing results ON and OFF: another player's synthesis success line is hidden with the row ON and shown with it OFF",
    "status": "matched",
    "bead": "kuluu-next-1yjl.20",

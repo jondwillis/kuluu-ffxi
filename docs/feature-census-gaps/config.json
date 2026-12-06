@@ -2228,12 +2228,12 @@
    "basis": "Residual of 'Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines' after allies and NPC rows were scored (survey-67d9 2026-12-05).",
    "existing_row": null,
    "residual_of": "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
-   "state": "open: shared LSB does not run Campaign, so no Campaign line reaches either client; needs a synthetic Campaign message fixture or a retail-only decision",
+   "state": "open: paired run survey-67d9-p85 2026-12-05 showed row 48 ON hides none of the six Jugner Forest [S] Campaign dialog lines (reference mode 142, shown OFF/ON/OFF and with row 47 ON; Kuluu shows them too), so row 48 gates another class; needs reference research to name it, or a retail-only decision if no LSB-reachable message is gated",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-1yjl.20.3"
+   "needs": "kuluu-next-1yjl.20.4"
   },
   {
    "family": "config",
