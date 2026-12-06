@@ -1,0 +1,35 @@
+{
+ "actor": "survey-131d-w136",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-f6s0.27.27",
+  "kuluu-next-f6s0.27.27.1"
+ ],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "slot": "local slot 0, ports 57431,57430,57001,57002",
+  "reference": "4cb22de baseline, build/reference-november, game 30261102_0, control port 54360, account jwref1102 Shadecheck",
+  "kuluu": "target/debug/kuluu copied to build/survey-131d-w136/kuluu-bin, main 07767cb8, sha256 482eb05b8696660cc3c6e86added84ac34d46f998c863f70ae1e0037f91597ab, saved profile, baseline menu, account jwnat1102 Shadenative"
+ },
+ "fixture": "adoulin-nm-box-ceizak-5005 with !synadoulinbox (model 969). NPC[1e5].lua overlay extended: a player without item 1065 gets messageSpecial 7072 (override synM) instead of event 5005. The overlay loaded at slot start; no map restart was needed.",
+ "eligibility_leg": {
+  "reference": "no key: s2c 0x02A size 64, MesNum 0x9BA0 = 7072 | 0x8000, params 0; chat mode 142; no event packets; screen shows 'It won't open.'",
+  "kuluu": "agent chat_line game_message log_mode 142 'It won't open.'; no event_start",
+  "zone_text_raw": "ROM9/5/106.DAT entry 7072 = \"It won't open.\\x7f1\\x00\\x07\"; all zone system messages end 7F 31",
+  "readback_artifact": "reference control chat_log returns 'It won't open.1'; 6409 and 7073 also gain '1'; the screen has no digit. A pair_drive chat compare would show a false difference.",
+  "verdict": "matched"
+ },
+ "expiry_leg": {
+  "reference": "Talk (target index 485, Enter): lid opens with pink glow at 1 s (fr_open). !synadoulinbox off about 1.5 s later: 4 s later no box drawn (fr_off); entities list still carries the actor at its old position.",
+  "kuluu": "Talk then off at 2.4 s after event start: entity_removed 17846757 at 4.12 s, event_ended 4.77 s (event_start 3.73 s). A pale translucent box quad stays drawn at 3 s and 15 s later.",
+  "verdict": "different, needs-fix kuluu-next-f6s0.27.27.1"
+ },
+ "harness_limits": "pair_drive state --scene fails on the reference side (effect_draws has no reference reader) and Kuluu key-drive has no entities or chat_log query (kuluu-next-j48h, o90v), so compare and golden steps for entities and chat could not run. Kuluu chat and entity events were read from the agent socket with a one-connection recorder in build/survey-131d-w136 (local). XI_REFERENCE_ROOT=build/reference-november is needed for pair_state recast pins.",
+ "unpaired": "eligibility rules for a real notorious-monster kill, key consumption, retail expiry timer, rewards: retail-only. Event end time against actor removal not read in the reference.",
+ "scorecard_rows": [
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005) Talk without Orvail Box Key: zone text 7072 and no event (synthetic provider): matched",
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed with lid open: box disappears (synthetic provider): different, needs-fix"
+ ],
+ "cleanup": "box off, item 1065 deleted from both characters (sql check empty), both clients exited via /shutdown, local slot 0 released (local server removed), account, port and reservation leases released"
+}
