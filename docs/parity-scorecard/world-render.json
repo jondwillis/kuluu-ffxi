@@ -7853,6 +7853,87 @@
    "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
    "reason_class": null,
    "reason": "Same dark violet dragon: claws and wing membranes fill the top of the frame in chase and melee in both; only claws and wings are in view at 14 yalms."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes (Rakaznar Turris Teodor_OB 17911891, synmob model 2672, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": null,
+   "reason": "A hooded dark-clad human at 5 yalms. Same body, chase, melee with the red hit burst and the same collapse at death with the weapon left on the ground in both clients. Kuluu keeps a grey nameplate after death (kuluu-next-w7r7.18)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes (Rakaznar Turris August_OB 17911884, synmob model 2675, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": null,
+   "reason": "A steel-armored human with a round shield at 5 yalms. Same body and shield, same chase, melee, 'Miss!' and collapse at death in both clients. Variants 2749, 3100 and 3103 were not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family provenance_watcher (Provenance Provenance_Watcher 17686529, synmob model 2058, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.34",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a very large ice-crystal body that fills the crop at 9 yalms in idle, chase and melee. The reference draws no body in any phase, only a purple flash and light tint at death. The reference may need Provenance zone data for this model; the next trial seeds synmob in zone 222."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family alexander (Nyzul Isle Alexander_Image 17093149, synmob model 1835, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": null,
+   "reason": "A small dark spiked disc. Neither client draws it at 14 yalms in idle and chase; both draw the same disc in melee and leave the same small remnant at death. The Alexander body (model 1834, Alexander_Strange_Happenings) was not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skeleton (Nyzul Isle Skull_of_Greed 17093053, synmob model 571, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": null,
+   "reason": "A bone skeleton at 6 yalms. Same body, chase, melee with 'Miss!' and the same bone pile at death, removed in both clients near the end of the 16 s sample. Variant 579 was not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family cerberus (Mount Zhayolm Cerberus 17027458, synmob model 1793, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": null,
+   "reason": "A large dark three-headed hound at 14 yalms. Neither client shows it in idle (above the frame); both show the same body arriving in chase, the same melee and the same collapse at death."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family plated_troll (Mount Zhayolm Khromasoul_Bhurborlor 17027474, synmob model 1680, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.33",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same green plated body and chase. Kuluu draws a flat white-grey quad over the lower body in chase and melee; the reference draws none. At death Kuluu collapses the body flat while the reference keeps the slumped standing pose for the whole 16 s window."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family gabbrath (Morimar Basalt Fields Achuka 17863277, synmob model 2515, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": null,
+   "reason": "A huge red and black lava beast at 9 yalms. Tail at the top of the frame in idle, same claws and body arriving in chase, same melee and the same collapsed body at death in both clients. The body is larger than the crop, so the visible part was compared."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family rocks (Morimar Basalt Fields Grimy_Boulders 17863179, synmob model 2782, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.12",
+   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same stacked boulder pile, chase and melee. At death the reference raises a dust cloud and removes the pile; Kuluu draws no dust and keeps a dim pile at the corpse spot."
   }
  ]
 }

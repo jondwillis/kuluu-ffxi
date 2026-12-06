@@ -367,3 +367,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Method lesson: set the Kuluu camera through key-drive `{"camera":{"yaw":-6.553,"pitch":0.359}}` (heading 203) before each group. Without it, craver and orc showed a rotated Kuluu view.
 - Large mobs (hydra, bahamut) are out of view at 14 yalms in idle and fill the frame on arrival. A 3 s idle at 14 yalms is not scoreable for them.
 - Not run: species above arrapago_reef in section 19 (survey-131d), variants 1797, 3601, 2941, 415, and base orc models 612 to 639 (needed for `kuluu-next-w7r7.30`).
+
+## 22. rakaznar_turris, provenance, nyzul_isle, mount_zhayolm, morimar_basalt_fields (survey-67d9-p139, 2026-12-06)
+
+- Evidence: `docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- One synmob seed in Cirdas Caverns (270) served all groups. The model changed per group with `UPDATE mob_pools SET modelid=UNHEX(...) WHERE poolid=990270`, with both clients re-zoned through 230.
+- Matched: humes 2672 and 2675, alexander_image 1835, skeleton 571, cerberus 1793, gabbrath 2515.
+- Different, needs-fix: plated_troll 1680 (white quad and death pose, `kuluu-next-w7r7.33`), provenance_watcher 2058 (reference draws nothing, `kuluu-next-w7r7.34`), rocks 2782 (dust and pile removal, `kuluu-next-w7r7.12`).
+- Lesson: killed synmob corpses with `setUnkillable(true)` stay in the zone. Clear them with `setUnkillable(false)` and `setHP(0)` before each group, or a stale body shows in both views.
+- Lesson: after a chase and engage phase the Kuluu camera yaw differs from the reference. `setPos(x,y,z,203)` on both characters gives equal views.
+- Not run: Alexander body 1834, the unclassified Provenance group, and the model variants listed in the evidence file.

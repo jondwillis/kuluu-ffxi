@@ -1,0 +1,73 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.34"
+ ],
+ "actor": "survey-67d9-p139",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54864",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54865",
+  "accounts": "xssv4ref1114 (Surveyfour) and xssv4nat1114 (Surveyfoun), leased pair sv4ref1114 and sv4nat1114, local slot 1 credentials",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) and one map restart; the model was changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270, and both clients re-zoned through 230 between groups.",
+   "!togglegm sent once per client. Before each group both characters were set to setPos(-180,30,-314,203), which gives equal camera views; the mob was placed north (positive server z) of the pair and checked visible in both before scoring.",
+   "Kuluu got no server packets on its first two launches; SIGTERM of own PID and relaunch after 90 s fixed it. The reference lost its map session once and was relaunched after reference_stop and the char_flags disconnecting reset.",
+   "Both clients ended with /shutdown and PIDs confirmed gone. mob_pools edits lived only in local slot 1 and went with its release."
+  ]
+ },
+ "method": "Per group: zone-in, kill all earlier synmob corpses, synmob, NO_MOVE, setUnkillable(true), place 5 to 14 yalms, idle 3 s at 2 fps, chase 10 s, engage 8 s, death 16 s at 10 fps with capture_windows.py, per-window crops in comp2.jpg (build/survey-67d9-p139/<group>/comp2.jpg, git-ignored).",
+ "groups": {
+  "humes Teodor_OB (Rakaznar Turris 17911891, model 2672, 5 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Hooded dark human; same chase, melee, death. Lingering Synmob nameplate in Kuluu (w7r7.18)."
+  },
+  "humes August_OB (17911884, model 2675, 5 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Steel-armored human with round shield; same chase, melee, death."
+  },
+  "provenance_watcher (17686529, model 2058, 9 yalms)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Kuluu draws a giant ice-crystal body; reference draws nothing in any phase. Bead kuluu-next-w7r7.34. Repeat in Provenance (222)."
+  },
+  "alexander Alexander_Image (17093149, model 1835, 14 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Small dark spiked disc; neither draws it in idle and chase at 14 yalms; same disc in melee and same remnant at death. Model 1834 not run."
+  },
+  "skeleton Skull_of_Greed (17093053, model 571, 6 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Bone skeleton; same chase, melee, bone pile at death and removal. Variant 579 not run."
+  },
+  "cerberus (17027458, model 1793, 14 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Three-headed hound; same chase, melee, collapse. Idle out of frame in both."
+  },
+  "plated_troll Khromasoul_Bhurborlor (17027474, model 1680, 9 yalms)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Kuluu draws a flat white-grey quad over the lower body; death collapse in Kuluu versus standing pose in the reference. Bead kuluu-next-w7r7.33."
+  },
+  "gabbrath Achuka (17863277, model 2515, 9 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Large lava beast; same tail in idle, chase, melee and collapse. Body larger than the crop."
+  },
+  "rocks Grimy_Boulders (17863179, model 2782, 6 yalms)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Reference raises dust and removes the pile at death; Kuluu draws no dust and keeps a dim pile. Bead kuluu-next-w7r7.12."
+  }
+ },
+ "not_run": "unclassified provenance group; alexander body 1834; variants 579, 2749, 3100, 3103, 2516, 2517, 1680 variants, 1681, 1682, 1704, 3573, 1794."
+}
