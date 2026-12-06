@@ -2853,8 +2853,8 @@
    "status": "different",
    "bead": "kuluu-next-vxne.20.1",
    "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05",
-   "reason_class": "undecided",
-   "reason": "Injected s2c 0x0C8 (kind 5, two peers) plus 0x0DD self, Surveyalla and Surveyallb and 0x076 Protect and Shell for peer A. Reference: 0x0C8 drops the party list to Solo, 0x0DD self restores the own party box only, no peer row or alliance box, no icons. Kuluu: draws Party B and Party C boxes with both peers and HP and MP bars, no icons. Undecided: the reference may ignore peers that are not spawned actors, so the fixture may be incomplete; real-alliance trials matched the alliance list. Next check: stage the peers as actors (crowd) or use four characters. Party Icon Display OFF and ON not captured because the reference drew no peer row.",
+   "reason_class": "needs-fix",
+   "reason": "Injected s2c 0x0C8 (kind 5, two peers) plus 0x0DD self, Surveyalla and Surveyallb and 0x076 Protect and Shell for peer A. Reference: 0x0C8 drops the party list to Solo, 0x0DD self restores the own party box only, no peer row or alliance box, no icons. Kuluu: draws Party B and Party C boxes with both peers and HP and MP bars, no icons. Undecided: the reference may ignore peers that are not spawned actors, so the fixture may be incomplete; real-alliance trials matched the alliance list. Next check: stage the peers as actors (crowd) or use four characters. Party Icon Display OFF and ON not captured because the reference drew no peer row. Decided needs-fix 2026-12-06 (survey-67d9): Kuluu draws alliance boxes the reference does not draw from the same 0x0C8/0x0DD injection; the staged-peer re-trial under kuluu-next-vxne.20.1 settles whether the unspawned-peer fixture causes it.",
    "identity": "november"
   }
  ]
