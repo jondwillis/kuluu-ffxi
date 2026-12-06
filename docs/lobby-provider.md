@@ -470,7 +470,7 @@ Answer: a local name check fails because the PlayOnline Viewer dictionary is mis
 - Live status: the w30 and w34 P0 gates failed at select. The w38 gate (58d988d8) failed at zone-in.
   The id alias fix has loopback tests for both client shapes only. The P0 gate is open.
 - Does each client send 0x07 after a local 0x28 rename OK? LSB sets its selected character in 0x28; the provider does not.
-- After a local 0x21 OK, does the reference send 0x1F, or go to the roster with its own copy?
+- After a local 0x21 OK the reference sends 0x1F 0.41 s later, reconnects and reads a new 0x20 (survey-67d9-p90, `docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json`). Kuluu sends no 0x1F.
 - Does the reference world stage write the chosen world name into entry +0x1C before 0x22? The provider trusts 0x22 +0x40.
 - Kuluu sends no world name in 0x22. Its new characters always go to `create.world_id`.
 - A local select error leaves an odd drift. Select after such an error can fail at zone-in.
