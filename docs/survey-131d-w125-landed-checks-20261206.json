@@ -1,0 +1,41 @@
+{
+ "actor": "survey-131d-w125",
+ "date": "2026-12-05",
+ "identity": {
+  "kuluu": "main 594dffed debug build, scratch target build/survey-131d-w125/target, exe sha256 b5ded63ae474cd20..., built with other sessions' uncommitted ffxi-event and kuluu-session edits in the tree (event VM only); --menu-profile baseline, 30 fps cap",
+  "reference": "reference/xi-on-anything pin 4cb22de, baseline profile, game 30261102_0, 1280x720",
+  "servers": "shared xi-trial for the camera and log window checks (svref1111 Surveyref char 9, svnat1111 Surveynat char 10); ephemeral local slot 0 for the lamp check (xssvref1111, xssvnat1111)",
+  "host": "MacBookPro.lan"
+ },
+ "beads": {
+  "kuluu-next-dwfc.5.24": {
+   "commit": "e09a73af",
+   "scenario": "zone 47 Open sea route to Mhaura, both characters at !pos -1.7 -8.0 -1.3 47, camera yaw matched with scripts/camera_view.py (look-rot 0, pitch clamped to about 0 by the wall in both clients)",
+   "reference": "motion log eye (-2.2674,-1.6607), player (-1.8632,-1.6506): eye distance 0.404, formula (h-0.2)/0.3 = 0.681. Both bodies drawn translucent (build/survey-131d-w125/p2/pair_ref.png).",
+   "kuluu": "world_input near_camera_fade: self 0.670, other actor (Surveyref id 9) 0.677. Eye (-2.2657,-1.6698), player (-1.8648,-1.6698): eye distance 0.401 -> 0.670 by the formula, read back as 0.670. Frame shows the same two arms and a translucent torso (p2/k_s.png). Mean luma of torso, belt and arm crops 21.5/21.5/44.9 against 20.7/21.5/45.6.",
+   "difference_in_factor": 0.011,
+   "opaque_case": "!pos -1.2 -8.0 -1.3 47: Kuluu readback self 1.0 at eye distance about 1.1; reference eye distance 1.6; both opaque. The reference pushes the player to x -0.70, Kuluu leaves it at -1.20 (collision push differs, not a fade difference).",
+   "other_actor": "Both clients draw the other character translucent at about 0.68 in the matched frame; Kuluu reads 0.677 for it.",
+   "observation": "First arrival after !pos from zone 246: Kuluu's own player stayed at the server position (-1.7,-1.3), eye distance 0.219, factor 0.062, against a reference push to (-1.863,-1.651). After a second !pos in zone 47 Kuluu pushed to (-1.865,-1.670). The fade follows whichever position Kuluu holds (reading equals the formula in both cases).",
+   "not_covered": "Sheadon NPC case (needs the upper-deck hatch pose and a yaw turn); large-model variant (not implemented).",
+   "verdict": "matched within the Bead's 0.05 acceptance"
+  },
+  "kuluu-next-fk50.98": {
+   "commit": "8270ef0c",
+   "scenario": "local slot 0, !addtime 620 to Vana 22:37, Lower Jeuno 245 at !pos -112 -1.2 -171.1, camera facing -x (look-rot 128), NPC 17780881 setAnimation 8 then 9",
+   "reference": "anim 8: lantern glass pale yellow, faint warm cast on the bracket; anim 9: dark (build/survey-131d-w125/n5, n6 pair_ref.png)",
+   "kuluu": "anim 8: warm halo around the bracket and arch, larger and more orange than the reference; the lantern glass stays dark blue-black; anim 9: dark, matches (n5, n6 k_s.png; crop sheet lamps.png)",
+   "verdict": "still different: lit glass colour and halo strength. Lamp now lights at night and goes dark on 9; reference lit the same NPC on a local server this time."
+  },
+  "kuluu-next-zm81.6": {
+   "commit": "6929a7fd",
+   "verdict": "not re-run. The last paired trial (impl-lvl-w22, build 3784d4b8, includes 6929a7fd) already covers the landed behaviour. No commit since changes the other-actor attenuation or pan path, so a new run would repeat it. Row stays different (other-character cue -262 pan 3809 against -242 pan 4444; reference holds the level-up presentation 10.4 s)."
+  },
+  "kuluu-next-0v2r": {
+   "commit": "d67500d3",
+   "verdict": "goldens log-window-mode-menu and log-window-fullscreen-menu --require-match exit 0 on this build (menus logwindo and fulllog); full-screen frame shows tab strip above a left-aligned panel, compass and clock hidden, newest-line cursor bar. Escape twice returns to world. Scorecard rows F, Enter, scroll-back, tab strip, numpad+ remain matched. Bead stays open for 0v2r.1, .2, .3, .4, .5."
+  }
+ },
+ "cleanup": "Both pairs of clients exited after /shutdown (PIDs 75615, 59368; 95840, 95839 confirmed gone); one earlier Kuluu login failed with 'Disconnected from server' on the first launch and worked after relaunch about 90 s later; !addtime reset to 0 and local slot 0 released; ports and accounts released.",
+ "artifacts": "build/survey-131d-w125/ (not in Git)"
+}

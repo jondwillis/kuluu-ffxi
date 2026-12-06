@@ -110,8 +110,9 @@
    "bead": "kuluu-next-dwfc.5.24",
    "scenario": "Near-camera actor fade: partial opacity with the eye 0.35 to 0.4 from the player (zone 47 !pos -1.7 -8.0 -1.3 and -1.2 -8.0 -1.3)",
    "status": "matched",
-   "evidence": "docs/near-camera-fade-and-zeruhn-far-below-paired-impl-mix-w68-20261206.json trial_a_near_camera_fade (impl-mix-w68, 2026-12-05; reference pin 4cb22de baseline; Kuluu main 4bf15236; local slot 3)",
-   "reason": "Matched eye geometry (eye within 0.01 yalm, direction within 1 degree) at !pos -1.7 -8.0 -1.3 47: reference proximity 0.6002 at h 0.380, Kuluu near_camera_fade.self 0.639 at h 0.392, difference 0.039 under 0.05. Frames show the same translucent body. Sheadon (index 38) at eye 0.36: reference 0.528, Kuluu 0.532. Opaque case matched earlier. Replaces the w64 undecided and survey-67d9 needs-fix."
+   "evidence": "docs/near-camera-fade-and-zeruhn-far-below-paired-impl-mix-w68-20261206.json trial_a_near_camera_fade (impl-mix-w68, 2026-12-05; reference pin 4cb22de baseline; Kuluu main 4bf15236; local slot 3); docs/survey-131d-w125-landed-checks-20261206.json",
+   "reason": "Re-trial 2026-12-05 (survey-131d-w125, Kuluu main 594dffed build, ref 4cb22de1, zone 47, yaw matched with camera_view): reference eye distance 0.404 gives factor 0.681 by the formula; Kuluu reads near_camera_fade 0.670 at eye distance 0.401 (difference 0.011, inside 0.05). Matched frames show the same translucent torso and arms. Opaque case matches (both 1.0). The other player is translucent in both clients (Kuluu 0.677). Sheadon NPC and large-model cases not covered.",
+   "reason_class": null
   }
  ]
 }

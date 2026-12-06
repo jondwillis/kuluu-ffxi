@@ -890,8 +890,8 @@
    "status": "different",
    "bead": "kuluu-next-fk50.98",
    "reason_class": "needs-fix",
-   "reason": "NPC 17780881 with animation 8: reference lantern glass glows yellow and washes the bracket and pillar (night). Kuluu at 8270ef0c now lights: warm halo on bracket within 3 s, dark again after animation 9, but the glass stays dark teal. Kuluu frames were daytime, so a paired night trial must settle the glass colour. Animation 9 dark on both (matched).",
-   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01, pin 4cb22de, game 30261102_0, Lower Jeuno 245 from setPos(-112,-1.2,-171.1,128,245); artifacts/survey-e1c4-ya/ref/jod_2.png, kul/jod_2.png, kul/jod_3.png; docs/survey-131d-w93-retrial-observations-20261205.json"
+   "reason": "Night paired re-trial 2026-12-05 (survey-131d-w125, Kuluu 594dffed build, local slot 0, Vana 22:37, anim 8 then 9): Kuluu lights a warm halo on bracket and arch on 8 and goes dark on 9 (matches). Reference lit glass is pale yellow with a faint cast; Kuluu glass stays dark and its halo is larger and more orange. Glass colour and halo strength differ.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01, pin 4cb22de, game 30261102_0, Lower Jeuno 245 from setPos(-112,-1.2,-171.1,128,245); artifacts/survey-e1c4-ya/ref/jod_2.png, kul/jod_2.png, kul/jod_3.png; docs/survey-131d-w93-retrial-observations-20261205.json; docs/survey-131d-w125-landed-checks-20261206.json"
   },
   {
    "family": "world-render",
