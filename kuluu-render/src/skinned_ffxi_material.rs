@@ -1180,15 +1180,15 @@ mod tests {
     // stride; a layout drift here would misindex every actor on the GPU.
     #[test]
     fn shared_buffer_layouts_are_stable() {
-        assert_eq!(FfxiLightingUniform::min_size().get(), 864);
+        assert_eq!(FfxiLightingUniform::min_size().get(), 880);
         assert_eq!(
             FfxiJointMatrices::min_size().get(),
             (MAX_JOINTS * 64) as u64
         );
-        assert_eq!(FfxiSkin::min_size().get(), 9056);
+        assert_eq!(FfxiSkin::min_size().get(), 9072);
         assert_eq!(FfxiInstance::min_size().get(), 64);
 
-        assert_eq!(SKIN_STRIDE, 9056);
+        assert_eq!(SKIN_STRIDE, 9072);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
         assert_eq!(INSTANCE_STRIDE, 64);
