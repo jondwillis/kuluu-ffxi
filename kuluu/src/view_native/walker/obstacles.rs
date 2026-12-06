@@ -36,7 +36,7 @@ use std::collections::HashSet;
 // horizonxi-2023 RVA 0xAC670 / retail-2026-09 RVA 0xAD270 toggle RID collision through the RID
 // flag setter horizonxi-2023 RVA 0x177F20 / retail-2026-09 RVA 0x17AC40 independently of visual
 // schedulers.
-fn rid_door_closed(rect: &ZoneInteraction, entities: &[WireEntity]) -> bool {
+pub(crate) fn rid_door_closed(rect: &ZoneInteraction, entities: &[WireEntity]) -> bool {
     !entities.iter().any(|entity| {
         matches!(entity.look, Some(EntityLook::Door { door_id: Some(id), .. })
             if id == rect.source_id.0)
@@ -44,7 +44,7 @@ fn rid_door_closed(rect: &ZoneInteraction, entities: &[WireEntity]) -> bool {
     })
 }
 
-fn rid_obstacle(rect: &ZoneInteraction) -> DoorObstacle {
+pub(crate) fn rid_obstacle(rect: &ZoneInteraction) -> DoorObstacle {
     const HALF: f32 = 0.5;
     const CORNERS: [[f32; 3]; 8] = [
         [-HALF, -HALF, -HALF],
@@ -388,16 +388,16 @@ pub fn rebuild_obstacles_system(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use kuluu_render::{dat_mzb::MzbCollisionGeometry, snapshot::SceneState};
     use kuluu_snapshot::{Entity, EntityKind};
 
     const GATE: [u8; 4] = *b"_6ww";
-    const DOCK_POSITION: [f32; 3] = [18.000645, -2.385981, -59.55436];
-    const DOCK_SIZE: [f32; 3] = [5.350002, 8.300005, 0.20000018];
+    pub(crate) const DOCK_POSITION: [f32; 3] = [18.000645, -2.385981, -59.55436];
+    pub(crate) const DOCK_SIZE: [f32; 3] = [5.350002, 8.300005, 0.20000018];
 
-    fn dock_dat(yaw: f32, rect_class: u32, size_sign: f32) -> Vec<u8> {
+    pub(crate) fn dock_dat(yaw: f32, rect_class: u32, size_sign: f32) -> Vec<u8> {
         const CHUNK_HEADER: usize = 16;
         const RID_TABLE: usize = 0x30;
         const TABLE_HEADER: usize = 16;
@@ -492,7 +492,7 @@ mod tests {
         app
     }
 
-    fn gate_entity(state: u8) -> WireEntity {
+    pub(crate) fn gate_entity(state: u8) -> WireEntity {
         WireEntity {
             id: 17_793_087,
             act_index: 63,
