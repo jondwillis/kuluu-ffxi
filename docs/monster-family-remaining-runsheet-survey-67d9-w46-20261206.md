@@ -41,6 +41,7 @@ Order is by group count, so the first holds pair the most groups. Counts are ske
 | Zone | Groups | Fixture species (actor id of the first group) |
 | --- | --- | --- |
 | abyssea_altepa | 21 | amoeban, baelfyr, bishop, byrgen, chariot, clionid, cockatrice, doll, dragon, gefyrst, ladybug, limule, manticore, mimic, murex, orthrus, puk, sabotender, scorpion, ungeweder, wyvern (17670547) |
+| abyssea_altepa (re-run) | 1 | clionid (17670155): w48 crop audit found the mob out of frame in the damage and death captures of both clients; re-run with the camera or mob position kept in view |
 | abyssea_misareaux | 13 | apkallu, bird, cluster, colibri, crab, flock_bat, flytrap, leviathan, orobon, peiste, rabbit, raptor, spider (17662451) |
 | escha_ruaun | 13 | black_waktza, defiant, elvaan, galks, gallu, gnat, humes, mithra, phuabo, porxie, tarutaru, yovra, zdei (17961592) |
 | abyssea_konschtat | 12 | amphiptere, ash_lizard, bugard, clot, flan, garuda, goobbue, imp, morbol, psychopomp, rafflesia, tonberry (16838674) |

@@ -1,0 +1,79 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p123",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 2, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54700",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (same executable as survey-67d9-p117), main 030adbd7, --graphics-profile saved, key-drive 54701",
+  "accounts": "xssvref1111 (Surveyref, charid 9) and xssvnat1111 (Surveynat, charid 10) from synthetic_provider.py local 2 creds, leased pair svref1111 and svnat1111",
+  "zone": "Abyssea - Konschtat (15), both characters at x -227.8, y 72.2, z 678.8, setUnkillable(true)",
+  "notes": [
+   "Native zone spawns (Licorice flans and others) exist in this slot, unlike Altepa. The first run was killed by them and the player was raised. All mob ids 16838657 to 16839168 then got DisallowRespawn(true) and setHP(0) before the groups. The first kill loop stopped at id 16838656, which has no mob, so a nil guard is needed.",
+   "!pos takes x y z zone. Each character must be GM-toggled to the same state: with the toggle off the visitant effect ejected both characters to Konschtat Highlands after about 5 minutes. A first !togglegm sent to the reference was lost, so the two sides were out of step until a second toggle and !pos. Both stayed in zone 15 for the whole of the group runs (zone read back before every group).",
+   "!spawnmob worked by actor id after DisallowRespawn. Mob distance was 9 yalms, 6 yalms for the flying Pavan (it hovers above the 9 yalm point).",
+   "The first Kuluu launch bound its agent socket; no relaunch was needed."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, NO_MOVE and setUnkillable on the mob, setPos 9 yalms ahead of the Kuluu character, idle capture at 2 fps for 3 s, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Contact sheets and per-group comp.jpg composites are in build/survey-67d9-p123/ (git-ignored). Both clients were in the same zone at the same point, so each window shows the same mob from its own character. The Pavan death was repeated at 4 fps for 30 s (garuda2).",
+ "dropped_already_paired": [],
+ "not_in_scope": [
+  "Gneiss_Leech (16838886), Trotting_Sapling (16838687) and Abxzomit (16838810) have the same zone in the inventory but are not among the 12 runsheet groups; they were not run."
+ ],
+ "groups": {
+  "Pavan_Large (16838674, garuda, models 21,796)": {
+   "result": "different",
+   "observation": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and removes it in about 4 s. Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs."
+  },
+  "Shadow_Lizard (16838679, ash_lizard, models 328-331,2242)": {
+   "result": "matched",
+   "observation": "Same lizard model, idle, approach, bite, damage reaction and death (curls and falls) in both clients."
+  },
+  "Ypotryll (16838963, bugard, model 1351)": {
+   "result": "matched",
+   "observation": "Same horned bugard model, approach, charge melee, damage and death (collapses) in both clients. The reference model loads about 1 s after spawn, so its first idle frames show no mob."
+  },
+  "Fistule (16838913, clot, model 293)": {
+   "result": "matched",
+   "observation": "Same large red slime model, drift, damage reaction and death (vanishes) in both clients."
+  },
+  "Licorice (16838900, flan, models 1799-1801,2234-2236,2935,3595,3661)": {
+   "result": "matched",
+   "observation": "Same dark flan model, idle, cast and melee, damage and death (flattens, then vanishes) in both clients. Spell effect colours not scored."
+  },
+  "Hoary_Ragwort (16838768, goobbue, models 296,3068)": {
+   "result": "matched",
+   "observation": "Same goobbue model, idle sway, trunk and bite melee, damage and death (collapses with the plants) in both clients."
+  },
+  "Dapifer_Imp (16839034, imp, models 1726-1728,2236,2237,2935,3662)": {
+   "result": "matched",
+   "observation": "Same winged imp model. In both clients it hovers at range and casts, does not close to melee, takes damage and vanishes on death."
+  },
+  "Morboling (16838928, morbol, models 378-383,2230,2384,2923,3599)": {
+   "result": "matched",
+   "observation": "Same morbol model with tentacles and eye stalks, idle, approach, bite melee, damage and death in both clients."
+  },
+  "Dybbuk (16839008, psychopomp, models 1841,2069,2215,2418)": {
+   "result": "matched",
+   "observation": "Same floating skull model, hover idle, cast, damage and death (drops and vanishes) in both clients."
+  },
+  "Highland_Rafflesia (16838838, rafflesia, models 2024-2026)": {
+   "result": "matched",
+   "observation": "Same rafflesia model with stalks, idle sway, vine attacks, damage and death (collapses) in both clients."
+  },
+  "Tonberry_Bedeviler (16839046, tonberry, models 1177-1262,2379)": {
+   "result": "matched",
+   "observation": "Same tonberry model with knife and lantern, idle, approach, stab melee, damage and death (falls) in both clients. A chest drops in both."
+  },
+  "Turul (16838668, amphiptere, model 2222 (models 2222,2391))": {
+   "result": "matched",
+   "observation": "Same large winged dragon model. In both clients it is out of frame at idle, then arrives through the chase, attacks, takes hits and falls and vanishes on death. A chest from the earlier tonberry kill is drawn in both."
+  }
+ },
+ "decision": "11 of 12 abyssea_konschtat groups matched. The garuda group matched on model, idle, approach, melee and damage and differs on death: Kuluu keeps the corpse standing for 8 s or more where the reference fades it in about 4 s. Reason class needs-fix. Skill and spell effect colours were not scored.",
+ "cleanup": "Both clients ended with /shutdown and both PIDs (23052, 23053) confirmed gone. Local slot 2 is ephemeral and was released with lock release (database reset from baseline, so no row restore was needed). Port leases, the pair and the reservation were released."
+}

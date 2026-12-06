@@ -1,0 +1,79 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p121",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54540",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (same executable as survey-67d9-p117), main 031ffd4e, --graphics-profile saved, key-drive 54541",
+  "accounts": "xssv3ref1114 (Surveythrr, charid 13) and xssv3nat1114 (Surveythrn, charid 14) from synthetic_provider.py local 0 creds",
+  "zone": "Abyssea - Misareaux (216), both characters at x 670, y -15, z 318 (zone entry point)",
+  "notes": [
+   "The first Kuluu launch logged in but received no server packets for 60 s and returned to the launcher; it was ended with SIGTERM of its own PID and relaunched after 90 s.",
+   "The reference character was moved with !pos while the Kuluu client was down; Kuluu then re-entered zone 103 and was moved with !togglegm then !pos. Both stayed in zone 216 for the whole run (zone read back after every group); no 5-minute visitant eject occurred.",
+   "Local slot 0 had no mob_spawn_points rows for zone 216. !spawnmob worked for 12 groups by actor id. Jala (leviathan) has no mob group or spawn row; see its entry."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, NO_MOVE and setUnkillable on the mob, setPos 9 yalms ahead of the Kuluu character, idle capture at 2 fps for 3 s, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Composites are cropped per window around the character (build/survey-67d9-p121/<group>/comp2.jpg, git-ignored). Both characters stood at the same point, so each window shows the same mob from its own character; the reference window frames the mob at the character's left foot.",
+ "dropped_already_paired": [],
+ "groups": {
+  "apkallu (Overking_Apkallu 17662040, skill list 27)": {
+   "result": "matched",
+   "observation": "Same upright penguin idle, waddle approach, melee, damage reaction and death (falls over) in both clients; an Abyssea chest appears after death in both."
+  },
+  "bird (Frigatebird 17662241)": {
+   "result": "matched",
+   "observation": "Small flyer: same hover idle, dive approach, melee with Miss lines and death (drops to the ground) in both clients. The model is small at the capture crop."
+  },
+  "cluster (Dynamo_Cluster 17662311)": {
+   "result": "matched",
+   "observation": "Same spiky ball idle, rolling approach, melee, damage and death (splits into pieces on the ground) in both clients."
+  },
+  "colibri (Coastal_Colibri 17662217)": {
+   "result": "matched",
+   "observation": "Same pink hummingbird hover idle with wing beat, approach, melee and death (falls to the ground) in both clients."
+  },
+  "crab (Slasher 17662162)": {
+   "result": "matched",
+   "observation": "Same crab idle, scuttle approach, melee with claw, damage and death (curls up) in both clients."
+  },
+  "flock_bat (Gore_Bats 17662264)": {
+   "result": "matched",
+   "observation": "Small flyer: same bat swarm idle, approach, melee and death in both clients. The model is small at the capture crop."
+  },
+  "flytrap (Boartrap 17662183)": {
+   "result": "matched",
+   "observation": "Same plant idle (stalk sways, petals fixed), approach, melee, damage and death (wilts) in both clients."
+  },
+  "leviathan (Jala 17662451, model 795)": {
+   "result": "matched",
+   "observation": "The Jala actor cannot be spawned: the baseline database has no mob group or spawn row for it (scripted spawn), so !spawnmob and SpawnMob draw nothing in either client. Model 795 was applied with setModelId to an apkallu actor (17662040) instead. Same large blue-white winged leviathan, idle, flight approach, melee, damage and death in both clients. Jala's own skill set and spawn script were not observed."
+  },
+  "orobon (Ancient_Orobon 17662201)": {
+   "result": "matched",
+   "observation": "Same anglerfish idle with lure glow, crawl approach, bite melee, damage and death in both clients."
+  },
+  "peiste (Maritime_Peiste 17662381)": {
+   "result": "matched",
+   "observation": "Same long serpent idle, approach, melee bite, damage and death (body lies on the ground) in both clients. The model exceeds the capture crop in the Kuluu window."
+  },
+  "rabbit (Limestone_Hare 17662006)": {
+   "result": "matched",
+   "observation": "Same hare idle, hop approach, melee, damage and death in both clients."
+  },
+  "raptor (Atrocitraptor 17662331 (Atrociraptor))": {
+   "result": "matched",
+   "observation": "Same striped raptor idle, run approach, melee kick, damage and death (falls flat on its side) in both clients."
+  },
+  "spider (Shore_Spider 17662024)": {
+   "result": "matched",
+   "observation": "Same spider idle, approach, melee, damage and death (legs fold, body tips over) in both clients."
+  }
+ },
+ "decision": "All 13 misareaux groups matched. Leviathan is matched on model and animation through a substituted actor, not on the Jala actor itself. Skill and spell effect colours were not scored. No needs-fix Bead.",
+ "cleanup": "Both clients ended with /shutdown and both PIDs confirmed gone. Local slot 0 released (database discarded, so characters 13 and 14 need no restore). Port leases and the reservation released."
+}
