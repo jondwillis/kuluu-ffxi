@@ -477,7 +477,7 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.14",
    "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json); artifacts/fk50.23-c7a1/n1-wsp-sheet.png, ref-r1-wsp-sheet.png",
-   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence \u2014 white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
+   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence — white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
    "identity": "november-instrumented-audio"
   },
   {
@@ -4229,7 +4229,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "world-render: Dangruf Wadi geyser cuboid trigger 1 (startEvent 10): e_ev kkj2 steam routine census over 20 s",
+   "scenario": "Dangruf Wadi geyser cuboid trigger 1 (startEvent 10): e_ev kkj2 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
    "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
@@ -4239,7 +4239,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "world-render: Dangruf Wadi geyser cuboid trigger 2 (startEvent 11): e_ev kkj1 steam routine census over 20 s",
+   "scenario": "Dangruf Wadi geyser cuboid trigger 2 (startEvent 11): e_ev kkj1 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
    "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
@@ -4249,7 +4249,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "world-render: Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
+   "scenario": "Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
    "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
@@ -4259,7 +4259,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "world-render: Dangruf Wadi blank NPC 17559913 s2c 0x038 kan1 (!exec entityAnimationPacket): routine census over 30 s",
+   "scenario": "Dangruf Wadi blank NPC 17559913 s2c 0x038 kan1 (!exec entityAnimationPacket): routine census over 30 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.34",
    "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; packet tap 380a....69f10b01 69f10b01 6b616e31 received twice; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",

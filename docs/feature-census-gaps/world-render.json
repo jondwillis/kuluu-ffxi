@@ -1445,9 +1445,9 @@
     "world-render: Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
     "world-render: Dangruf Wadi blank NPC 17559913 s2c 0x038 kan1 (!exec entityAnimationPacket): routine census over 30 s"
    ],
-   "needs": "kuluu-next-dwfc.5.6.2: no reference trigger starts kan1 (wave 0x2C unreached); 0x23 Heavens Tower block not reached",
+   "needs": "kuluu-next-dwfc.5.6.2",
    "bundle": "kuluu-next-sgqb",
-   "blocker_note": "Dangruf kan1: the reference starts no routine from the 0x038 (dwfc.5.6.2); 0x23 needs the Heavens Tower block that loads file 5024; heal number needs a burst capture (dwfc.5.6.3)"
+   "blocker_note": "no reference trigger starts kan1 (wave 0x2C unreached); 0x23 Heavens Tower block not reached"
   },
   {
    "family": "world-render",
