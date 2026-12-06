@@ -373,6 +373,16 @@ Burst mode for 30 fps trials: add `--burst`. It sends one key-drive `{"capture_b
 
 Match camera distance for effects trials: `python3 scripts/camera_view.py kuluu --port <FFXI_KEY_DRIVE> --pitch P --look-rot R --distance D` sets the chase standoff (clamped to 3..6 yalms) and checks `chase_distance` in `world_input`. `camera_view.py reference ... --distance D --motionlog F` turns the mouse wheel on the reference until the motion-log eye-to-player horizontal distance matches, learning the yalms per notch. Record both readbacks and one still pair; avatar height should differ by under 10 percent of frame height.
 `capture_windows.py` takes a host-wide lock (`~/.cache/kuluu-capture/helper.lock`), so a second helper waits (`--lock-timeout`, default 60 s) instead of stalling the first. The kernel drops the lock when its holder exits.
+### Dense strips, white silhouettes and freshness
+
+`scripts/frame_scan.py` (needs numpy and Pillow; Mac mini: `/opt/homebrew/Caskroom/miniconda/base/bin/python3`) replaces the ad hoc `whitescan.sh` and `dsheet.sh` helpers. Capture the hit phase at 30 fps (`capture_keydrive.py --burst`, with `run-client.py --fps-cap 60` and a visible window), then:
+
+- `frame_scan.py scan DIR [DIR...] --crop x0,y0,x1,y1`: per directory, `white_frames`, `white_runs` (first, last, duration from `timestamps.json`), `duplicate_frames`, `blank_frames`, `effective_fps` and `stale`. Exit code 1 when a directory is stale or has blank frames; treat that as no evidence. Use `--json` for records.
+- A white silhouette is a flat near-white region that fills whole blocks (`--white`, `--block`, `--solid`, `--min-blocks`). Thin text, damage numbers and anything white in the median frame do not flag. A white-bodied monster is white in the reference too, so scan the reference and Kuluu directories of the same phase and compare run counts; a silhouette row needs Kuluu white frames that the reference lacks.
+- `frame_scan.py sheet DIR --out sheet.png --crop ... --every 1 --start N --limit 40`: labelled tiles (frame index in the corner) so you can read every frame of a run instead of every third.
+
+Checked offline 2026-12-06 (kuluu-next-3dac) on `build/survey-67d9-p145`: v2562 Kuluu 24 white frames in runs of 8 against 1 in the reference, confirmed on the sheet; v2611 white in both (white body). Live use on a fresh 30 fps capture is still pending.
+
 ### Burst capture around a synthetic injection
 
 For transient effects (an injected s2c 0x00D/0x00E that the server overwrites within about 1 s, turn clips) use `scripts/burst_capture.py`. It arms one `capture_windows.py` helper on both windows, waits for a first frame in each, then sends the GM line to the reference (`chat_send`) and to Kuluu (agent `chat`), and stamps each send with `time.monotonic()`.
