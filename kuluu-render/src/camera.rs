@@ -13,12 +13,9 @@ use crate::graphics_settings::AaMode;
 use crate::graphics_settings::GraphicsSettings;
 use crate::scene::{BakedActor, NameplateLocator, StandingCameraLocator};
 
-/// Kept for the camera systems and the client's collision clamp, which all
-/// subtract `offset` from the anchor Y. Step smoothing now happens at the
-/// source (the rendered self Transform Y is low-pass filtered in
-/// `apply_self_prediction_system`), so this offset stays 0 — the field exists
-/// so every camera-path anchor stays wired through one place if a camera-side
-/// offset is ever needed again.
+/// Vertical offset that the camera systems and the client's collision clamp subtract from the
+/// anchor Y. Nothing sets it, so it stays 0. First-person eye height eases through
+/// [`FirstPersonEyeFollow`] instead.
 #[derive(Resource, Default)]
 pub struct CameraStepSmoothing {
     pub offset: f32,
@@ -79,6 +76,40 @@ const FIRST_PERSON_ENTRY_KEEP: f32 = 0.875;
 /// which lands 0.78 seconds after the switch.
 const FIRST_PERSON_ENTRY_DONE: f32 = 0.01;
 const FIRST_PERSON_TICKS_PER_SEC: f32 = 60.0;
+
+/// The share of its gap that each first-person eye-height stage keeps per reference frame.
+/// Two stages fit the reference curb trace (kuluu-next-0cy.18): a 0.5 rise in 2 frames lags
+/// the eye by about 0.47, with 5 percent left after about 0.4 s and 1 percent after about 0.65 s.
+const FIRST_PERSON_EYE_KEEP: f32 = 0.7;
+const FIRST_PERSON_EYE_FRAMES_PER_SEC: f32 = 30.0;
+/// A body height jump larger than this is a placement, not a step, and the eye lands at once.
+const FIRST_PERSON_EYE_SNAP: f32 = 4.0;
+
+/// Eased body height that places the first-person eye. Both stages hold world Y.
+#[derive(Default, Debug, Clone, Copy)]
+pub struct FirstPersonEyeFollow {
+    stages: Option<(f32, f32)>,
+}
+
+impl FirstPersonEyeFollow {
+    /// Moves toward `target` over `dt` seconds and returns the eased height.
+    pub fn advance(&mut self, target: f32, dt: f32) -> f32 {
+        let (first, second) = match self.stages {
+            Some((first, second)) if (target - second).abs() <= FIRST_PERSON_EYE_SNAP => {
+                let keep = FIRST_PERSON_EYE_KEEP.powf(dt * FIRST_PERSON_EYE_FRAMES_PER_SEC);
+                let first = target + (first - target) * keep;
+                (first, first + (second - first) * keep)
+            }
+            _ => (target, target),
+        };
+        self.stages = Some((first, second));
+        second
+    }
+
+    pub fn reset(&mut self) {
+        self.stages = None;
+    }
+}
 
 /// A first-person entry still easing in from the previous view. The eye and its look point each
 /// close [`FIRST_PERSON_ENTRY_KEEP`] of their gap per tick, starting the frame after the switch.
@@ -921,9 +952,11 @@ pub fn firstperson_camera_system(
         (With<IsSelf>, Without<OperatorCamera>),
     >,
     mut q_cam: Query<&mut Transform, (With<OperatorCamera>, Without<IsSelf>)>,
+    mut eye_follow: Local<FirstPersonEyeFollow>,
 ) {
     if !matches!(*mode, CameraMode::FirstPerson) {
         *entry = FirstPersonEntry::Pending;
+        eye_follow.reset();
         return;
     }
     // An event camera owns the view, and first person resumes on its own pose afterwards.
@@ -938,7 +971,12 @@ pub fn firstperson_camera_system(
         return;
     };
 
-    let pose = first_person_pose(self_t, locator, step.offset, chase.yaw, chase.pitch);
+    if chase.snap_to_anchor {
+        eye_follow.reset();
+    }
+    let mut body = *self_t;
+    body.translation.y = eye_follow.advance(self_t.translation.y, time.delta_secs());
+    let pose = first_person_pose(&body, locator, step.offset, chase.yaw, chase.pitch);
     let target_look = pose.translation + pose.forward() * FIRST_PERSON_LOOK_AHEAD;
     match *entry {
         FirstPersonEntry::Pending if !chase.snap_to_anchor => {
@@ -1058,6 +1096,24 @@ pub fn heading_for_yaw(yaw: f32) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_person_eye_eases_a_curb_rise_like_the_reference() {
+        let mut follow = FirstPersonEyeFollow::default();
+        let frame = 1.0 / 30.0;
+        assert_eq!(follow.advance(0.0, frame), 0.0);
+        let mut lags = Vec::new();
+        for n in 1..=30 {
+            let body = (n as f32 * 0.25).min(0.5);
+            lags.push(body - follow.advance(body, frame));
+        }
+        let peak = lags.iter().cloned().fold(0.0, f32::max);
+        assert!((peak - 0.47).abs() < 0.1, "peak lag {peak}");
+        let settle = lags.iter().rposition(|lag| *lag > 0.025).unwrap() + 1;
+        assert!((9..=18).contains(&settle), "5 percent after {settle} frames");
+        assert!(lags[25] < 0.01);
+        assert_eq!(follow.advance(20.0, frame), 20.0, "a placement lands at once");
+    }
 
     #[test]
     fn first_person_pose_uses_body_facing_and_authored_rise() {
