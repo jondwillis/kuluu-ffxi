@@ -1036,12 +1036,12 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle scene backdrop and noon lighting while the menu runs",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.32.7.4",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) reference-scene",
+   "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a daylight meadow scene (scene map 744 via 0x34) with the player alone while the menu runs and returns to Port Bastok afterwards. Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so the zone stays on screen with no scene."
+   "reason": "Reference shows a daylight meadow scene (scene map 744 via 0x34) with the player alone while the menu runs. Kuluu no longer stalls: it holds the clock at 11:00 (zone lit bright) and shows the menu, but the view is still Port Bastok with the camera on a wall and no scene map is loaded. Map 744 identity is open."
   },
   {
    "family": "lobby",
@@ -1052,6 +1052,24 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference pulls the camera in on the head in the face and hair submenus and back out for size and the camera toggle. Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no preview camera appears."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle clock hold lifts and the zone clock resumes on exit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.4",
+   "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason": "Reference clock 15:39 to 19:42 over about 10 minutes after the 11:00 hold. Kuluu 20:55 before, 21:57 after about 2 minutes: hold lifted, elapsed time continues."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit returns to the Port Bastok zone view",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.4",
+   "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason": "Both clients show Port Bastok with the original look after Exit. Entry and exit fades were not compared for Kuluu."
   }
  ]
 }

@@ -1,0 +1,35 @@
+{
+ "retrial": "survey-131d-w220",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.32.7.4",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu": "target/debug/kuluu built 2026-12-06 11:44 (after ce613b75), minimal-ui baseline, 15 FPS cap, hidden window, agent socket and key-drive on private ports",
+  "server": "local ephemeral lock-server copy slot 0 (synthetic overlay ancestry-moogle-talk-479-480; synS 3, synU 99 with look words 0,8,8,8,8,0,0,10). Char Surveynat placed by GM !pos in Port Bastok (zone 236). Released afterwards.",
+  "reference_half": "Reused from docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0, baseline): scene map 744 daylight meadow while the menu runs; zone clock 15:39 before and 19:42 after about 10 real minutes.",
+  "scratch": "build/survey-131d-w220 (shots, events.jsonl; not committed)"
+ },
+ "duplicate_check": "kuluu-next-f6s0.32.7.4 does not duplicate .3. .3 owns the preview actor, ghost and camera. .4 owns the scene map backdrop and clock/zone restore. .3 actors draw inside the .4 scene, so .4 lands first or together.",
+ "results": [
+  {
+   "scenario": "Ancestry Moogle scene backdrop and noon lighting while the menu runs",
+   "result": "different",
+   "detail": "Kuluu no longer stalls. The event emits camera lock, local mode 32, ClockHold 11:00, hides the Moogle, places the player at the origin and the Previous Race actor at (0,1500,0), then opens the menu. The 3D view still shows the Port Bastok walls and floor with the camera against a wall and the Hume player; there is no meadow scene (no scene map 744 load or zone render-set swap). The noon hold itself works: the stone is lit bright while the menu runs, against the dusk blue before the event. Frames shots/a2_scene.png, a0_before.png."
+  },
+  {
+   "scenario": "Ancestry Moogle clock hold lifts and the zone clock resumes on exit",
+   "result": "matched",
+   "detail": "Kuluu HUD zone clock read 20:55 before the event (a0_before.png) and 21:57 after Exit about 2 real minutes later (a5_after.png), so the 11:00 hold is lifted and elapsed time continues, as in the reference (15:39 to 19:42 over about 10 minutes). No visible jump to 11:00 after the event."
+  },
+  {
+   "scenario": "Ancestry Moogle exit returns to the Port Bastok zone view",
+   "result": "matched",
+   "detail": "After Exit the player stands at the original position in Port Bastok with the Moogle visible again and chat resumed (a5_after.png). Kuluu never left the zone, so a fade to black on exit and the 0x35 restore were not distinguished from the reference; the reference fade was not re-observed."
+  }
+ ],
+ "unpaired": [
+  "Kuluu fade out on entry and fade to black on exit (reference fades; Kuluu fade not captured)",
+  "scene map 744 identity (which DAT or room it names): needs a reference trace of opcode 0x34 and the loaded file id",
+  "zone change and cancel during the scene restoring the zone map and clock"
+ ]
+}
