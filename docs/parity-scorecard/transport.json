@@ -1208,6 +1208,24 @@
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
    "identity": "november",
    "reason": "Both clients switch text inside the same sample window at both edges (A: arrive soon to depart in less than an hour in (29.3, 31.5] reference and (29.1, 31.3] Kuluu; D: depart soon to arrive in about 4 hours in (174.1, 176.5] and (173.9, 176.3]). Both read param 0, so they agree to the sample resolution of about 2.2 s."
+  },
+  {
+   "family": "transport",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "identity": "november",
+   "scenario": "transport: Port Jeuno berth 474: walk on foot from the Avijit landing into the berth before the departure edge",
+   "evidence": "docs/port-jeuno-berth-walk-observations-20261205-w94.json",
+   "reason": "Closed-loop waypoint walk from the landing: both reach the gangway inside area 474 (z 11.447) about 35 s before the 614.5 edge within 0.4 yd of each other, get no event on entry, and both board (zone 223) at the edge."
+  },
+  {
+   "family": "transport",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.5",
+   "identity": "november",
+   "scenario": "transport: Port Jeuno berth walk with the ship away: collision stop short of area 474",
+   "evidence": "docs/port-jeuno-berth-walk-observations-20261205-w94.json",
+   "reason": "With the ship away, both stop on the same collision at x about -85.3 (0.1 to 0.7 yd apart in y), about 4 yd short of area 474."
   }
  ]
 }

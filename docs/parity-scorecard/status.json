@@ -1055,11 +1055,9 @@
   {
    "family": "status",
    "scenario": "Status > Master Levels with 0x061 unlocked: Master Levels window and left-panel M.Level, Exemplar Points and Next M.Level lines (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.64",
-   "evidence": "docs/master-levels-paired-impl-ml-w24-20261205.json; artifacts/impl-ml-w24/ (11-reopen, 12, 14, 09-unl-enter pairs) synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0 (build/reference-november); Kuluu main 9874be0b incl 038f57bb sha256 8ba8b289bdb690333636822a560d295aff69c79559ae41c3cc6c6f25d2812373; baseline menu profile; zone 230 lvl 99",
-   "reason_class": "needs-fix",
-   "reason": "Retrial on 038f57bb: Kuluu opens the window and shows the three lines, but the reference REPLACES Level/EXP/NEXT in the left panel with M.Level 10 / Exemplar Points 1,234 / Next M.Level 5,000 (3 lines) while Kuluu appends them after NEXT (6 lines). The reference window body is empty (title bar only, no per-job list without 0x01B) while Kuluu lists 'Warrior 10'.",
+   "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w30-20261205.json; artifacts/impl-mlvb-w30/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 14fe0285 sha256 5fe9d0332ff30b49ae6cdf7e79532b854e1fc79b920b4c9c1b5d9332a3f9b81f",
    "identity": "november"
   },
   {
@@ -1141,12 +1139,10 @@
   {
    "family": "status",
    "scenario": "Status > Master Levels with 0x061 highlight flag: M.Level line colour and EP gauge (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.64",
-   "evidence": "docs/master-levels-paired-impl-ml-w24-20261205.json; artifacts/impl-ml-w24/15-highlight_ref.png, 16-kul-highlight_kuluu.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the M.Level 10 line in the highlight colour with Exemplar Points 4,999 and a full alternate-colour gauge; Kuluu shows the same text in the normal colour with no gauge."
+   "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w32-20261205.json; artifacts/impl-mlvb-w32/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 50dafe5d sha256 abeacac068a30446bb6fa5dfc78313461dad2f551ee9aca59a8ff8be0ab44217",
+   "identity": "november"
   }
  ]
 }

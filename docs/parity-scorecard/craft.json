@@ -728,10 +728,10 @@
    "family": "craft",
    "scenario": "Synthesis request c2s 0x096 orders materials of equal item id (separate bag stacks) as the reference does",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.5.10",
+   "bead": "kuluu-next-zdd.23.5.11",
    "evidence": "docs/synthesis-order-impl-syn-w25-20261205.json; ref pin 4cb22de baseline (build/reference-november), game 30261102_0; Kuluu build/impl-syn-w25/target/debug/kuluu sha256 10d6cc29cddfca7d52b854b0dbb0e11f47994bc33a6a23e54776ee05ca0b7101 on main 5000ea95 (4a56692e included); local server slot 0 (baseline, LSB image, not synthetic overlay); pair sv5ref1114/sv5nat1114 via local-slot private accounts; impl-syn-w25 2026-12-05",
    "reason_class": "needs-fix",
-   "reason": "Recipe 41514 placed skin46,tea43,skin47,tea44,vat,skin45,tea42,water. Reference TableNo 42,43,44 (tea) then 47,46,45 (skin), not placement order and not one slot direction. Kuluu keeps placement order 43,44,42 then 46,47,45. Server accepts both. One sample; the reference sort rule is unknown.",
+   "reason": "Recipe 41514 placed skin46,tea43,skin47,tea44,vat,skin45,tea42,water. Reference TableNo 42,43,44 (tea) then 47,46,45 (skin), not placement order and not one slot direction. Kuluu keeps placement order 43,44,42 then 46,47,45. Server accepts both. One sample; the reference sort rule is unknown. Re-trial pass survey-131d-w99 2026-12-05: reused impl-syn-w25 pair (787b1fb6 landed ascending item-id sort; no synthesis.rs change since); tie order still differs, so row stays different needs-fix, owned by open Bead kuluu-next-zdd.23.5.11 (earlier owner zdd.23.5.10 closed).",
    "identity": "november"
   },
   {
@@ -1054,6 +1054,25 @@
    "reason": "Both natural (rod ranks 0, Enter 1.0 s after stamina 0). Reference n=5 mean 5.07 s (4.81-5.35), Kuluu n=5 mean 3.57 s (3.49-3.66), 1.5 s apart, outside 0.5 s. Kuluu keeps the 3.25 s default for 59. needs-fix, owner kuluu-next-dwfc.2.5.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight (synthetic provider shim): a shown arrow accepts a press until it expires; correct press -200 and wrong press +100 stamina, a press after the arrow ended is ignored",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-arrow-window-paired-observations-20261205.json (reference docs/fishing-arrow-clock-observations-20261205.json); ref 4cb22de game 30261102_0 baseline, Kuluu main working tree 2026-12-05 baseline menu profile, local slot 0 shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known, survey-131d-w92 and survey-131d-w95 2026-12-05",
+   "identity": "november",
+   "reason": "Reference 8 pressed arrows (window left 18-66 ticks, arrival 2 frames); Kuluu 12 pressed arrows incl. two presses after expiry that scored nothing. Deltas equal. Synthetic provider evidence."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-arrow-window-paired-observations-20261205.json (reference docs/fishing-arrow-clock-observations-20261205.json); ref 4cb22de game 30261102_0 baseline, Kuluu main working tree 2026-12-05 baseline menu profile, local slot 0 shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known, survey-131d-w92 and survey-131d-w95 2026-12-05; docs/fishing-arrow-visible-span-paired-observations-20261205.json (survey-131d-w96, per-frame captures both clients)",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Per-frame captures (survey-131d-w96): the reference draws the arrow 2 frames after the first phase-2 frame and removes it 1 frame after the last, so its visible span is (10k-6)/60 s (k=4: 0.567 s, k=9: 1.4 s). Kuluu shows 10k/60 s (0.65 s, 1.475 s). Kuluu is 0.075-0.1 s (about 3 reference frames) longer on screen, outside one frame. Kuluu must shorten the visible arrow by 6 ticks."
   }
  ]
 }

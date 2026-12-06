@@ -230,10 +230,10 @@
    "scenario": "Quests > Vana'Bout objective list with progress bars",
    "status": "different",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/vanabout-list-retrial-impl-vb-w26-20261205.json",
+   "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w32-20261205.json; artifacts/impl-mlvb-w32/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 50dafe5d sha256 abeacac068a30446bb6fa5dfc78313461dad2f551ee9aca59a8ff8be0ab44217",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial on main 787b1fb6 (fix 2c54c22d): names, order, counts, bar fill, class text colours, orb size classes, cursor arrow, header arrows, scrollbar and one-row scroll now match. Remaining: reference shows 8 full rows in a 25 px pitch panel and the cursor reaches row 8 before scrolling, Kuluu shows 7 full plus a clipped eighth at 32 px pitch; reference wraps from last row to first on Down, Kuluu stops; partial gauge fills are pink in the reference and white on Kuluu cursor and in-log rows; remaining art differences (orbs, arrows, scrollbar, gauge caps) are presentation."
+   "reason": "Re-trial on 50dafe5d: Up on the first row now wraps to the last row on both. Remaining: after the wrap, Kuluu scrolls the window one row on every Up so the cursor stays on the bottom row; the reference keeps the 8-row window fixed and the cursor walks up through it. Art (count text over gauge, orbs, arrows, scrollbar) is presentation within tolerance."
   },
   {
    "family": "quests-roe",

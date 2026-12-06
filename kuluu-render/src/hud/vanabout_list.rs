@@ -14,7 +14,7 @@
 //! [`VanaboutRowClass::look`]); the palette comes from the paired observation
 //! docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json.
 //! The window also draws a list cursor arrow, header page arrows, a scrollbar
-//! and a clipped partial row after the seven full rows.
+//! and eight full rows; the cursor reaches the eighth before the list scrolls.
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
@@ -35,13 +35,16 @@ pub const VANABOUT_PAGE: MenuPageId = MenuPageId(4);
 /// The heading inside the window (77.DAT entry 520).
 pub const HEADING: &str = "Vana'Bout";
 
-/// The reference showed seven objective rows at once.
-pub const VISIBLE_ROWS: usize = 7;
+/// The reference shows eight full objective rows at once (paired trial
+/// impl-vb-w26); the first scroll happens on the ninth row.
+pub const VISIBLE_ROWS: usize = 8;
 
 const WINDOW_WIDTH: Length = Length::points(366.0);
 const HEADING_HEIGHT: Length = Length::points(25.0);
-const ROW_HEIGHT: Length = Length::points(32.0);
-const TOP_PADDING: Length = Length::points(8.0);
+/// Row pitch is about 25/247 of the panel height in the reference.
+const ROW_HEIGHT: Length = Length::points(25.0);
+/// Heading, eight rows and this padding twice give a panel of 247 points.
+const TOP_PADDING: Length = Length::points(11.0);
 const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(38.0);
 const ORB_LARGE: Length = Length::points(12.0);
@@ -52,10 +55,8 @@ const CURSOR_ARROW_LEFT: Length = Length::points(18.0);
 const HEADER_ARROW_INSET: Length = Length::points(24.0);
 const SCROLLBAR_WIDTH: Length = Length::points(4.0);
 const SCROLLBAR_INSET: Length = Length::points(6.0);
-/// The part of the eighth row that shows below the seventh.
-const CLIPPED_ROW_FRACTION: f32 = 0.5;
 const GAUGE_WIDTH: Length = Length::points(72.0);
-const GAUGE_HEIGHT: Length = Length::points(5.0);
+const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_RIGHT: Length = Length::points(14.0);
 
 const fn rgb8(r: u8, g: u8, b: u8) -> Color {
@@ -68,9 +69,10 @@ const TEXT_COMPLETABLE: Color = rgb8(255, 255, 195);
 const TEXT_IN_LOG: Color = rgb8(194, 255, 243);
 const ORB_COMPLETABLE: Color = rgb8(207, 236, 174);
 const ORB_IN_LOG: Color = rgb8(255, 255, 179);
-const GAUGE_COMPLETABLE: Color = rgb8(255, 175, 215);
-const GAUGE_IN_LOG: Color = rgb8(228, 230, 239);
-const GAUGE_TRACK: Color = Color::Srgba(Srgba::new(0.30, 0.33, 0.45, 1.0));
+/// A partial fill is pink on every row class, including the cursor row.
+const GAUGE_FILL: Color = rgb8(255, 175, 215);
+/// The grey-blue track stays visible when the fill is a sliver (6/1000).
+const GAUGE_TRACK: Color = rgb8(112, 124, 168);
 const SCROLLBAR_TRACK: Color = Color::Srgba(Srgba::new(0.30, 0.33, 0.45, 0.6));
 const SCROLLBAR_THUMB: Color = theme::FRAME_EDGE;
 
@@ -109,13 +111,13 @@ impl VanaboutRowClass {
                 text: TEXT_COMPLETABLE,
                 orb: ORB_COMPLETABLE,
                 orb_size: ORB_SMALL,
-                gauge_fill: GAUGE_COMPLETABLE,
+                gauge_fill: GAUGE_FILL,
             },
             Self::Pinned | Self::InLog => RowLook {
                 text: TEXT_IN_LOG,
                 orb: ORB_IN_LOG,
                 orb_size: ORB_LARGE,
-                gauge_fill: GAUGE_IN_LOG,
+                gauge_fill: GAUGE_FILL,
             },
         }
     }
@@ -178,6 +180,7 @@ struct DrawKey {
     projection: MenuProjectionKey,
     rows: Vec<VanaboutListRow>,
     cursor: usize,
+    first: usize,
 }
 
 #[derive(Component)]
@@ -205,10 +208,14 @@ impl Plugin for VanaboutListPresentationPlugin {
     }
 }
 
-/// The first row index shown, so that the cursor row stays visible.
-pub fn first_visible_row(cursor: usize, rows: usize) -> usize {
+/// The first row index shown after the cursor moves. The window keeps its
+/// place while the cursor stays inside it and moves only far enough to show
+/// the cursor, as the reference does after Up wraps to the last row.
+pub fn first_visible_row(previous: usize, cursor: usize, rows: usize) -> usize {
     let last_top = rows.saturating_sub(VISIBLE_ROWS);
-    cursor.saturating_sub(VISIBLE_ROWS - 1).min(last_top)
+    previous
+        .clamp(cursor.saturating_sub(VISIBLE_ROWS - 1), cursor)
+        .min(last_top)
 }
 
 /// The open Vana'Bout page and its cursor.
@@ -236,8 +243,10 @@ fn update_surface(
     dynamic: Option<Res<DynamicMenu>>,
     view: Res<VanaboutListView>,
     surfaces: Query<(Entity, &Surface)>,
+    mut first: Local<usize>,
 ) {
     let Some((cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref()) else {
+        *first = 0;
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -247,7 +256,9 @@ fn update_surface(
         projection: projection.key,
         rows: view.rows.clone(),
         cursor,
+        first: first_visible_row(*first, cursor, projection.rows.len()),
     };
+    *first = key.first;
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
         return;
     }
@@ -264,21 +275,21 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     node.top = space::BELOW_TOP_ROW.val();
     node.width = WINDOW_WIDTH.val();
     node.min_height = HEADING_HEIGHT
-        .plus(ROW_HEIGHT.times(VISIBLE_ROWS as f32 + CLIPPED_ROW_FRACTION))
+        .plus(ROW_HEIGHT.times(VISIBLE_ROWS as f32))
         .plus(TOP_PADDING.times(2.0))
         .val();
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::vertical(TOP_PADDING.val());
     let cursor = key.cursor;
     let total = projection.rows.len();
-    let first = first_visible_row(cursor, total);
+    let first = key.first;
     let shown: Vec<(usize, MenuRowSelection, VanaboutListRow)> = projection
         .rows
         .iter()
         .zip(&key.rows)
         .enumerate()
         .skip(first)
-        .take(VISIBLE_ROWS + 1)
+        .take(VISIBLE_ROWS)
         .map(|(index, (row, view))| {
             let selection = MenuRowSelection {
                 projection: projection.key,
@@ -313,9 +324,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
             panel
                 .spawn(Node {
                     flex_direction: FlexDirection::Column,
-                    height: ROW_HEIGHT
-                        .times(VISIBLE_ROWS as f32 + CLIPPED_ROW_FRACTION)
-                        .val(),
+                    height: ROW_HEIGHT.times(VISIBLE_ROWS as f32).val(),
                     overflow: Overflow::clip(),
                     ..default()
                 })
@@ -420,8 +429,9 @@ fn spawn_row(
     panel
         .spawn((
             Node {
-                flex_direction: FlexDirection::Column,
-                min_height: ROW_HEIGHT.val(),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                height: ROW_HEIGHT.val(),
                 padding: UiRect::left(NAME_INSET.val()),
                 ..default()
             },
@@ -437,7 +447,7 @@ fn spawn_row(
             line.spawn(Node {
                 position_type: PositionType::Absolute,
                 left: ORB_LEFT.val(),
-                top: Length::points(4.0).val(),
+                top: ROW_HEIGHT.plus(ORB_LARGE.times(-1.0)).times(0.5).val(),
                 width: look.orb_size.val(),
                 height: look.orb_size.val(),
                 margin: UiRect::all(ORB_LARGE.plus(look.orb_size.times(-1.0)).times(0.5).val()),
@@ -449,7 +459,7 @@ fn spawn_row(
                 line.spawn(Node {
                     position_type: PositionType::Absolute,
                     left: CURSOR_ARROW_LEFT.val(),
-                    top: Length::points(6.0).val(),
+                    top: ROW_HEIGHT.plus(ARROW.times(-1.0)).times(0.5).val(),
                     ..default()
                 })
                 .with_children(|slot| {
@@ -463,10 +473,12 @@ fn spawn_row(
                 TextColor(row.class.text_colour(selected)),
             ));
             line.spawn(Node {
+                position_type: PositionType::Absolute,
+                right: GAUGE_RIGHT.val(),
+                top: Val::ZERO,
+                height: Val::Percent(100.0),
                 flex_direction: FlexDirection::Row,
-                align_self: AlignSelf::FlexEnd,
                 align_items: AlignItems::Center,
-                margin: UiRect::right(GAUGE_RIGHT.val()),
                 ..default()
             })
             .with_children(|gauge| {
@@ -475,6 +487,7 @@ fn spawn_row(
                         Node {
                             width: GAUGE_WIDTH.val(),
                             height: GAUGE_HEIGHT.val(),
+                            flex_shrink: 0.0,
                             border_radius: BorderRadius::all(GAUGE_HEIGHT.val()),
                             ..default()
                         },
@@ -656,8 +669,9 @@ mod tests {
         assert_eq!(done.look().text, TEXT_COMPLETABLE);
         assert_eq!(log.look().text, TEXT_IN_LOG);
         assert_eq!(VanaboutRowClass::Pinned.look(), log.look());
-        assert_eq!(done.look().gauge_fill, GAUGE_COMPLETABLE);
-        assert_eq!(log.look().gauge_fill, GAUGE_IN_LOG);
+        assert_eq!(done.look().gauge_fill, GAUGE_FILL);
+        assert_eq!(log.look().gauge_fill, GAUGE_FILL);
+        assert_eq!(VanaboutRowClass::Pinned.look().gauge_fill, GAUGE_FILL);
         assert_eq!(done.look().orb, ORB_COMPLETABLE);
         assert_eq!(log.look().orb, ORB_IN_LOG);
         assert!(done.look().orb_size.pt() < log.look().orb_size.pt());
@@ -669,17 +683,31 @@ mod tests {
     #[test]
     fn the_scrollbar_thumb_tracks_the_first_row() {
         assert_eq!(scrollbar_thumb(0, 5), (0.0, 1.0));
-        assert_eq!(scrollbar_thumb(0, 14), (0.0, 0.5));
-        assert_eq!(scrollbar_thumb(7, 14), (0.5, 0.5));
+        assert_eq!(scrollbar_thumb(0, 16), (0.0, 0.5));
+        assert_eq!(scrollbar_thumb(8, 16), (0.5, 0.5));
     }
 
     #[test]
-    fn seven_rows_show_and_the_window_follows_the_cursor() {
-        assert_eq!(first_visible_row(0, 14), 0);
-        assert_eq!(first_visible_row(6, 14), 0);
-        assert_eq!(first_visible_row(7, 14), 1);
-        assert_eq!(first_visible_row(13, 14), 7);
-        assert_eq!(first_visible_row(3, 5), 0);
+    fn after_wrapping_to_the_last_row_up_walks_the_cursor_inside_a_fixed_window() {
+        // Up on row 0 wraps to row 13 of 14: the window shows rows 6-13.
+        let first = first_visible_row(0, 13, 14);
+        assert_eq!(first, 6);
+        // Further Up keeps the window until the cursor passes its top row.
+        assert_eq!(first_visible_row(first, 12, 14), 6);
+        assert_eq!(first_visible_row(first, 6, 14), 6);
+        assert_eq!(first_visible_row(6, 5, 14), 5);
+        // Down wrapping to row 0 jumps the window back to the top.
+        assert_eq!(first_visible_row(6, 0, 14), 0);
+    }
+
+    #[test]
+    fn eight_rows_show_and_the_list_scrolls_on_the_ninth() {
+        assert_eq!(VISIBLE_ROWS, 8);
+        assert_eq!(first_visible_row(0, 0, 14), 0);
+        assert_eq!(first_visible_row(0, 7, 14), 0, "the cursor reaches row 8 first");
+        assert_eq!(first_visible_row(0, 8, 14), 1);
+        assert_eq!(first_visible_row(0, 13, 14), 6);
+        assert_eq!(first_visible_row(0, 3, 5), 0);
         let rows = (43..57)
             .map(|slot| view_row(slot, Some("Row"), 0, Some(1)))
             .collect();
@@ -692,11 +720,24 @@ mod tests {
             .map(|row| row.index)
             .collect();
         assert_eq!(shown.len(), VISIBLE_ROWS);
-        assert!(shown.contains(&13) && !shown.contains(&6));
+        assert!(shown.contains(&13) && shown.contains(&6) && !shown.contains(&5));
         let mut app = app_with_cursor_at_top();
         app.update();
         let shown = app.world_mut().query::<&Row>().iter(app.world()).count();
-        assert_eq!(shown, VISIBLE_ROWS + 1, "the clipped eighth row is spawned");
+        assert_eq!(shown, VISIBLE_ROWS, "no clipped extra row is spawned");
+    }
+
+    #[test]
+    fn a_partial_gauge_fill_is_pink_on_every_class_and_the_track_differs() {
+        for class in [
+            VanaboutRowClass::Completable,
+            VanaboutRowClass::Pinned,
+            VanaboutRowClass::InLog,
+        ] {
+            assert_eq!(class.look().gauge_fill, rgb8(255, 175, 215));
+        }
+        assert_ne!(GAUGE_TRACK, GAUGE_FILL);
+        assert_eq!(view_row(43, Some("A"), 6, Some(1000)).gauge_fraction(), 0.006);
     }
 
     #[test]

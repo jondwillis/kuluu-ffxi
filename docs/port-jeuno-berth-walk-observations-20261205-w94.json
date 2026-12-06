@@ -1,0 +1,27 @@
+{
+ "schema": "kuluu.port-jeuno-berth-walk-observations/1",
+ "date": "2026-12-05",
+ "actor": "survey-131d-w94",
+ "bead": "kuluu-next-f6s0.30.5",
+ "label": "shared xi-trial server, natural clock (not LSB-produced claim)",
+ "identities": {
+  "reference": {"root": "build/reference-november", "profile": "baseline", "character": "Shadecheck (account jwref1102)", "control_port": 54394},
+  "kuluu": {"binary": "target/debug/kuluu", "graphics_profile": "saved", "character": "Shadenative (account jwnat1102)"}
+ },
+ "method": "Both zoned with !zone 246, got key item 8 (!addkeyitem 8), then !pos -67.7 11 75.5 (landing). scripts/pair_drive.py walk step, waypoints (-74,77) (-89,100) (-88,112) (-81,116), both sides at once, closed loop (reference with FFXI_MOTIONLOG).",
+ "trials": {
+  "ship_away": {
+   "unix_mod_864": "about 830",
+   "result": "Both stop on a collision at x about -85.3, y 115 to 116.3 (reference (-85.31,115.58), Kuluu (-85.18,116.29)), 4.3 and 4.2 yd short of area 474 at (-81,116), z 12.0. Status stuck on both.",
+   "traces": ["docs/waypoint-walk-port-jeuno-berth-reference-shipaway-20261205-w94.json", "docs/waypoint-walk-port-jeuno-berth-kuluu-shipaway-20261205-w94.json"]
+  },
+  "docked_before_edge": {
+   "walk_start_mod": 555.0,
+   "result": "Both arrived (reference (-80.79,116.45,11.447) in 26.9 s, Kuluu (-80.80,116.81,11.447) in 22.9 s), standing on the gangway inside area 474 at mod about 582 and 578. No event, no zone change and no state change for the 35 s before the 614.5 edge. At the edge both boarded: zone 223 (reference zone id 223 by about mod 645, Kuluu already 223 at 645.2). Matches the w47 teleport result.",
+   "traces": ["docs/waypoint-walk-port-jeuno-berth-reference-boarding-20261205-w94.json", "docs/waypoint-walk-port-jeuno-berth-kuluu-boarding-20261205-w94.json"],
+   "frames": "build/survey-131d-w94/capA/A-after_ref.png and A-after_kuluu.png (git-ignored): both show the gangway at the ship doorway, two characters, near-identical framing."
+  }
+ },
+ "capture_skew": {"before": {"skew": 0.284, "max_skew": 0.4665, "ref_latency": 0.169, "kuluu_latency": 0.367, "ok": true}, "after": {"skew": 0.281, "max_skew": 0.4725, "ok": true}, "note": "The default max_skew passed on both captures."},
+ "limits": "Dock announcements (NEARING/DOCKING) and Avijit dialogue were not framed: the Kuluu chat_log key-drive query is unavailable (kuluu-next-j48h), so chat could not be read on either side in this run. The just-after-edge arrival was not run; w47 covers it by teleport. No golden step was recorded."
+}

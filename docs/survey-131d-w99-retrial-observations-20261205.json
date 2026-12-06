@@ -1,0 +1,13 @@
+{
+ "actor": "survey-131d-w99",
+ "date": "2026-12-05",
+ "mode": "re-trial pass, reused paired evidence; no client launched, no lease or server taken",
+ "rows": [
+  {"family": "craft", "scenario": "Synthesis request c2s 0x096 orders materials of equal item id (separate bag stacks) as the reference does",
+   "result": "different, needs-fix", "owner_bead": "kuluu-next-zdd.23.5.11",
+   "evidence": "docs/synthesis-order-impl-syn-w25-20261205.json; ascending item-id sort matched, tie order differs (ref TableNo tea 42,43,44, Kuluu 43,44,42); Kuluu synthesis.rs unchanged since 4a56692e"},
+  {"family": "hud", "scenario": "Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
+   "result": "different, needs-fix", "owner_bead": "kuluu-next-f6s0.27.2.28",
+   "evidence": "docs/lock-ak76-survey-67d9-p67-20261205.json and docs/ballista-retrial-paired-observations-survey-131d-w55-20261205.json; bi0/5/7 match, bi1-4 and bi6 differ; follow-up bead still open"}
+ ]
+}

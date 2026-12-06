@@ -1,0 +1,598 @@
+{
+ "tool": "waypoint_walk",
+ "version": 1,
+ "side": "kuluu",
+ "walker": {
+  "walk_key": "numpad8",
+  "key_drive": 57394,
+  "turn_settle_s": 0.5
+ },
+ "heading_source": "chase_yaw",
+ "route": {
+  "waypoints": [
+   [
+    -74.0,
+    77.0
+   ],
+   [
+    -89.0,
+    100.0
+   ],
+   [
+    -88.0,
+    112.0
+   ],
+   [
+    -81.0,
+    116.0
+   ]
+  ]
+ },
+ "params": {
+  "radius": 1.0,
+  "pass_radius": 2.0,
+  "deadband": 0.15,
+  "lateral_frac": 0.7,
+  "speed": 5.0,
+  "min_step_s": 0.12,
+  "max_step_s": 1.2,
+  "probe_s": 0.5,
+  "timeout_s": 120.0,
+  "max_ticks": 400,
+  "stuck_window": 3,
+  "stuck_progress": 0.5,
+  "max_turns": 6,
+  "min_observe": 0.4
+ },
+ "started_unix": 1796511736.119,
+ "steps": [
+  {
+   "tick": 0,
+   "t": 0.054,
+   "wp": 0,
+   "pos": [
+    -67.7,
+    75.5,
+    11.0
+   ],
+   "dist": 6.476,
+   "cam": -0.0,
+   "heading": null,
+   "est": -0.0,
+   "err": 2.9078,
+   "action": "turn",
+   "yaw": 1.3371,
+   "turn": 2.9078
+  },
+  {
+   "tick": 1,
+   "t": 0.679,
+   "wp": 0,
+   "pos": [
+    -67.7,
+    75.5,
+    11.0
+   ],
+   "dist": 6.476,
+   "cam": 2.9078,
+   "heading": null,
+   "est": 2.9078,
+   "err": 0.0,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 6.333
+  },
+  {
+   "tick": 2,
+   "t": 2.162,
+   "wp": 1,
+   "pos": [
+    -73.882,
+    76.878,
+    11.0
+   ],
+   "dist": 27.626,
+   "cam": 2.917,
+   "heading": null,
+   "est": 2.917,
+   "err": -0.7671,
+   "action": "turn",
+   "yaw": 0.5791,
+   "turn": -0.7671
+  },
+  {
+   "tick": 3,
+   "t": 2.785,
+   "wp": 1,
+   "pos": [
+    -73.882,
+    76.878,
+    11.0
+   ],
+   "dist": 27.626,
+   "cam": 2.3927,
+   "heading": null,
+   "est": 2.3927,
+   "err": -0.2428,
+   "action": "turn",
+   "yaw": 0.5791,
+   "turn": -0.2428
+  },
+  {
+   "tick": 4,
+   "t": 3.412,
+   "wp": 1,
+   "pos": [
+    -73.882,
+    76.878,
+    11.0
+   ],
+   "dist": 27.626,
+   "cam": 2.1501,
+   "heading": null,
+   "est": 2.1501,
+   "err": -0.0003,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 4.638
+  },
+  {
+   "tick": 5,
+   "t": 4.906,
+   "wp": 1,
+   "pos": [
+    -78.209,
+    78.549,
+    11.0
+   ],
+   "dist": 24.013,
+   "cam": 2.5275,
+   "heading": null,
+   "est": 2.5275,
+   "err": -0.4906,
+   "action": "turn",
+   "yaw": 0.4661,
+   "turn": -0.4906
+  },
+  {
+   "tick": 6,
+   "t": 5.529,
+   "wp": 1,
+   "pos": [
+    -78.209,
+    78.549,
+    11.0
+   ],
+   "dist": 24.013,
+   "cam": 2.0394,
+   "heading": null,
+   "est": 2.0394,
+   "err": -0.0025,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 5.159
+  },
+  {
+   "tick": 7,
+   "t": 7.011,
+   "wp": 1,
+   "pos": [
+    -82.656,
+    81.164,
+    11.0
+   ],
+   "dist": 19.876,
+   "cam": 2.3268,
+   "heading": null,
+   "est": 2.3268,
+   "err": -0.4311,
+   "action": "turn",
+   "yaw": 0.3249,
+   "turn": -0.4311
+  },
+  {
+   "tick": 8,
+   "t": 7.629,
+   "wp": 1,
+   "pos": [
+    -82.656,
+    81.164,
+    11.0
+   ],
+   "dist": 19.876,
+   "cam": 1.9019,
+   "heading": null,
+   "est": 1.9019,
+   "err": -0.0062,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 5.6
+  },
+  {
+   "tick": 9,
+   "t": 9.111,
+   "wp": 1,
+   "pos": [
+    -86.308,
+    85.409,
+    11.0
+   ],
+   "dist": 14.838,
+   "cam": 2.1026,
+   "heading": null,
+   "est": 2.1026,
+   "err": -0.3494,
+   "action": "turn",
+   "yaw": 0.1824,
+   "turn": -0.3494
+  },
+  {
+   "tick": 10,
+   "t": 9.737,
+   "wp": 1,
+   "pos": [
+    -86.308,
+    85.409,
+    11.0
+   ],
+   "dist": 14.838,
+   "cam": 1.7583,
+   "heading": null,
+   "est": 1.7583,
+   "err": -0.005,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 5.926
+  },
+  {
+   "tick": 11,
+   "t": 11.219,
+   "wp": 1,
+   "pos": [
+    -88.494,
+    90.917,
+    11.0
+   ],
+   "dist": 9.098,
+   "cam": 1.8576,
+   "heading": null,
+   "est": 1.8576,
+   "err": -0.2311,
+   "action": "turn",
+   "yaw": 0.0557,
+   "turn": -0.2311
+  },
+  {
+   "tick": 12,
+   "t": 11.841,
+   "wp": 1,
+   "pos": [
+    -88.494,
+    90.917,
+    11.0
+   ],
+   "dist": 9.098,
+   "cam": 1.6276,
+   "heading": null,
+   "est": 1.6276,
+   "err": -0.0011,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 6.166
+  },
+  {
+   "tick": 13,
+   "t": 13.32,
+   "wp": 1,
+   "pos": [
+    -89.153,
+    97.047,
+    11.0
+   ],
+   "dist": 2.957,
+   "cam": 1.6531,
+   "heading": null,
+   "est": 1.6531,
+   "err": -0.1342,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 0.606,
+   "moved": 3.417
+  },
+  {
+   "tick": 14,
+   "t": 14.219,
+   "wp": 2,
+   "pos": [
+    -89.433,
+    100.452,
+    11.0
+   ],
+   "dist": 11.636,
+   "cam": 1.6523,
+   "heading": null,
+   "est": 1.6528,
+   "err": -0.2055,
+   "action": "turn",
+   "yaw": -0.1241,
+   "turn": -0.2055
+  },
+  {
+   "tick": 15,
+   "t": 14.844,
+   "wp": 2,
+   "pos": [
+    -89.433,
+    100.452,
+    11.0
+   ],
+   "dist": 11.636,
+   "cam": 1.4468,
+   "heading": null,
+   "est": 1.4473,
+   "err": -0.0001,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 6.231
+  },
+  {
+   "tick": 16,
+   "t": 16.336,
+   "wp": 2,
+   "pos": [
+    -89.038,
+    106.671,
+    12.0
+   ],
+   "dist": 5.429,
+   "cam": 1.4877,
+   "heading": null,
+   "est": 1.4882,
+   "err": -0.1098,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.055,
+   "moved": 5.498
+  },
+  {
+   "tick": 17,
+   "t": 17.67,
+   "wp": 3,
+   "pos": [
+    -88.996,
+    112.169,
+    12.0
+   ],
+   "dist": 8.866,
+   "cam": 1.5286,
+   "heading": null,
+   "est": 1.5393,
+   "err": -1.0925,
+   "action": "turn",
+   "yaw": -1.1347,
+   "turn": -1.0925
+  },
+  {
+   "tick": 18,
+   "t": 18.295,
+   "wp": 3,
+   "pos": [
+    -88.996,
+    112.169,
+    12.0
+   ],
+   "dist": 8.866,
+   "cam": 0.7127,
+   "heading": null,
+   "est": 0.7234,
+   "err": -0.2766,
+   "action": "turn",
+   "yaw": -1.1347,
+   "turn": -0.2766
+  },
+  {
+   "tick": 19,
+   "t": 18.92,
+   "wp": 3,
+   "pos": [
+    -88.996,
+    112.169,
+    12.0
+   ],
+   "dist": 8.866,
+   "cam": 0.4365,
+   "heading": null,
+   "est": 0.4472,
+   "err": -0.0004,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 2.925
+  },
+  {
+   "tick": 20,
+   "t": 20.404,
+   "wp": 3,
+   "pos": [
+    -86.677,
+    113.953,
+    12.001
+   ],
+   "dist": 6.035,
+   "cam": 0.5352,
+   "heading": null,
+   "est": 0.546,
+   "err": -0.1999,
+   "action": "turn",
+   "yaw": -1.2354,
+   "turn": -0.1999
+  },
+  {
+   "tick": 21,
+   "t": 21.02,
+   "wp": 3,
+   "pos": [
+    -86.677,
+    113.953,
+    12.001
+   ],
+   "dist": 6.035,
+   "cam": 0.3417,
+   "heading": null,
+   "est": 0.3525,
+   "err": -0.0063,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.2,
+   "moved": 2.773
+  },
+  {
+   "tick": 22,
+   "t": 22.512,
+   "wp": 3,
+   "pos": [
+    -85.176,
+    116.284,
+    12.001
+   ],
+   "dist": 4.186,
+   "cam": 0.5726,
+   "heading": null,
+   "est": 0.5834,
+   "err": -0.6514,
+   "action": "turn",
+   "yaw": -1.6495,
+   "turn": -0.6514
+  },
+  {
+   "tick": 23,
+   "t": 23.133,
+   "wp": 3,
+   "pos": [
+    -85.176,
+    116.284,
+    12.001
+   ],
+   "dist": 4.186,
+   "cam": -0.0704,
+   "heading": null,
+   "est": -0.0596,
+   "err": -0.0084,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.124,
+   "moved": 0.415
+  },
+  {
+   "tick": 24,
+   "t": 24.54,
+   "wp": 3,
+   "pos": [
+    -85.176,
+    115.869,
+    12.001
+   ],
+   "dist": 4.178,
+   "cam": -0.1359,
+   "heading": null,
+   "est": -0.1252,
+   "err": 0.1566,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.108,
+   "moved": 0.797
+  },
+  {
+   "tick": 25,
+   "t": 25.939,
+   "wp": 3,
+   "pos": [
+    -85.176,
+    115.072,
+    12.001
+   ],
+   "dist": 4.278,
+   "cam": -0.2627,
+   "heading": null,
+   "est": -0.2519,
+   "err": 0.4707,
+   "action": "turn",
+   "yaw": -1.3628,
+   "turn": 0.4707
+  },
+  {
+   "tick": 26,
+   "t": 26.562,
+   "wp": 3,
+   "pos": [
+    -85.176,
+    115.072,
+    12.001
+   ],
+   "dist": 4.278,
+   "cam": 0.204,
+   "heading": null,
+   "est": 0.2147,
+   "err": 0.0041,
+   "action": "walk",
+   "key": "numpad8",
+   "hold_s": 1.148,
+   "moved": 1.215
+  }
+ ],
+ "result": {
+  "status": "stuck",
+  "detail": "last 3 steps closed under 0.5 yd toward waypoint 3",
+  "reached": [
+   {
+    "waypoint": 0,
+    "t": 2.162,
+    "pos": [
+     -73.882,
+     76.878,
+     11.0
+    ],
+    "dist": 0.17
+   },
+   {
+    "waypoint": 1,
+    "t": 14.219,
+    "pos": [
+     -89.433,
+     100.452,
+     11.0
+    ],
+    "dist": 0.626
+   },
+   {
+    "waypoint": 2,
+    "t": 17.67,
+    "pos": [
+     -88.996,
+     112.169,
+     12.0
+    ],
+    "dist": 1.01
+   }
+  ],
+  "waypoints_reached": 3,
+  "final_pos": [
+   -85.176,
+   116.286,
+   12.001
+  ],
+  "elapsed_s": 28.056,
+  "ticks": 27,
+  "learned_speed": 3.725,
+  "heading_offset": 0.0108,
+  "heading_events": [],
+  "final_dist": 4.186
+ }
+}
