@@ -1,0 +1,104 @@
+{
+ "survey": "survey-67d9-r6",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-fk50.15.3.2",
+ "reference_half": "docs/river-far-tile-fade-drawlog-survey-67d9-p94-20261206.json (pin 4cb22de, game 30261102_0)",
+ "kuluu": "main 646c3eb6 debug build features native-window,relay, --menu-profile baseline; local LSB server slot 0 (synthetic provider, not xi-trial); character Surveythrn; key-drive query particle_census elements:true; poses by !pos through the agent chat command; camera_view.py look-rot pitch -0.1",
+ "gustaberg_zone106_kt03": {
+  "pose": "!pos X 110 380 106, look-rot 128 pitch -0.1, X from the eye distance",
+  "fit": "alpha = 1 - (d - 60)/40, d = eye distance + radius 29.73; reference radius 29.73",
+  "rows": [
+   {
+    "eye_to_origin": 39.98,
+    "kuluu_distance_alpha": 0.7572,
+    "kuluu_drawn": true,
+    "fade_near": 60.0,
+    "fade_far": 100.0,
+    "fade_radius": 29.732
+   },
+   {
+    "eye_to_origin": 59.95,
+    "kuluu_distance_alpha": 0.2579,
+    "kuluu_drawn": true,
+    "fade_near": 60.0,
+    "fade_far": 100.0,
+    "fade_radius": 29.732
+   },
+   {
+    "eye_to_origin": 68.0,
+    "kuluu_distance_alpha": 0.0568,
+    "kuluu_drawn": true,
+    "fade_near": 60.0,
+    "fade_far": 100.0,
+    "fade_radius": 29.732
+   },
+   {
+    "eye_to_origin": 69.99,
+    "kuluu_distance_alpha": 0.007,
+    "kuluu_drawn": true,
+    "fade_near": 60.0,
+    "fade_far": 100.0,
+    "fade_radius": 29.732
+   },
+   {
+    "eye_to_origin": 71.98,
+    "kuluu_distance_alpha": 0.0,
+    "kuluu_drawn": false,
+    "fade_near": 60.0,
+    "fade_far": 100.0,
+    "fade_radius": 29.732
+   }
+  ],
+  "reference": [
+   {
+    "eye": 39.99,
+    "model_factor": 0.757,
+    "tfactor_alpha": "43/58"
+   },
+   {
+    "eye": 59.91,
+    "model_factor": 0.259,
+    "tfactor_alpha": "15/58"
+   },
+   {
+    "eye": 67.9,
+    "model_factor": 0.059,
+    "tfactor_alpha": "3/58"
+   },
+   {
+    "eye": 70.0,
+    "drawn": false
+   }
+  ],
+  "reading": "Same near 60, far 100 and radius 29.73. Alphas at 40, 60 and 68 yalm equal the reference model factors within 0.002. At eye 69.99 Kuluu reports 0.007 and drawn true (0.4 of 58, below one 8-bit alpha step); the reference does not draw at 70.0. At 71.98 Kuluu drawn false. Cull point about 70.27 in both fits. Within tolerance: matched."
+ },
+ "zeruhn_zone172_kaw1": {
+  "pose": "!pos -100 5.5 Z 172, look-rot 192 pitch -0.1; eye 4.5 yalm from the stand position; tiles kw00 (upper layer) and kwh0 (lower layer) at -100 +-3.1 -140",
+  "rows": [
+   {
+    "eye_to_origin_kw00": 60.51,
+    "kw00_alpha": 0.681,
+    "kwh0_eye": 60.92,
+    "kwh0_alpha": 0.6603,
+    "fade_near": 80.0,
+    "fade_far": 100.0,
+    "fade_radius_kw00": 25.874,
+    "fade_radius_kwh0": 25.875
+   },
+   {
+    "eye_to_origin_kw00": 70.51,
+    "kw00_alpha": 0.181,
+    "kwh0_eye": 70.86,
+    "kwh0_alpha": 0.1632,
+    "fade_near": 80.0,
+    "fade_far": 100.0,
+    "fade_radius_kw00": 25.874,
+    "fade_radius_kwh0": 25.875
+   }
+  ],
+  "reference": "model_factor 0.75 at 60 and 0.275 at 70 (TFACTOR 23/30, 36/48 and 8/30, 12/48); radius from the drawn box about 24.5",
+  "reading": "Same near 80 and far 100. Kuluu radius is 25.87, 1.4 yalm above the reference box half extent 24.5, so the multiplier is 0.04 to 0.07 lower (at an exact 60 yalm 0.706 against 0.75; at 70 0.206 against 0.275) and the cull falls at eye 74.1 against 75.5. The difference is at most 3 of 255 in alpha and sits where the tile is nearly invisible. Within tolerance: matched. The Kuluu readings follow 1 - (eye + radius - 80)/20 exactly (60.51 gives 0.681)."
+ },
+ "readback_note": "census elements carry distance_alpha, drawn, fade_near, fade_far and fade_radius as of 646c3eb6.",
+ "artifacts": "build/survey-67d9-r6 (git-ignored): kuluu_kt03.jsonl, kuluu_kaw1.jsonl, kstepA.py, kstepB.py"
+}

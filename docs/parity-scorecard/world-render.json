@@ -4169,6 +4169,24 @@
    "reason_class": "needs-fix",
    "reason": "Reference curv routine with damv/cur0 and cur1 one live element each in 4 to 6 samples; Kuluu census holds none (text owned by CombatPopupPlugin, which has no heal text per static research). Frames taken after the cast show no number in either client, so the visible difference is not shown; reason stays undecided until a burst capture. Decided needs-fix: the reference holds cur0/cur1 elements on a self Cure and Kuluu holds none; kuluu-next-dwfc.5.6.3 captures the visible number and adds the heal popup.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg kt03 river tile far fade (op 0x2E near 60, far 100 yalms) at held floorless poses 40 to 72 yalm",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3.2",
+   "evidence": "docs/river-far-tile-fade-kuluu-census-survey-67d9-r6-20261206.json; reference half docs/river-far-tile-fade-drawlog-survey-67d9-p94-20261206.json (ref 4cb22de, game 30261102_0); Kuluu main 646c3eb6 debug build, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-r6, 2026-12-06",
+   "note": "Kuluu census distance_alpha 0.757, 0.258, 0.057 at eye 40, 60, 68 against reference 0.757, 0.259, 0.059; same near, far and radius 29.73. At eye 69.99 Kuluu 0.007 drawn (under one alpha step), reference not drawn at 70.0; Kuluu drawn false at 71.98. Read from the census, not frames (the sheet paints no pixel over fog).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines kaw1 river tile far fade (op 0x2E near 80, far 100 yalms) at 60 and 70 yalm from the floor",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3.2",
+   "evidence": "docs/river-far-tile-fade-kuluu-census-survey-67d9-r6-20261206.json; reference half docs/river-far-tile-fade-drawlog-survey-67d9-p94-20261206.json (ref 4cb22de, game 30261102_0); Kuluu main 646c3eb6 debug build, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-r6, 2026-12-06",
+   "note": "Same near 80 and far 100. Kuluu radius 25.87 against about 24.5 in the reference box, so the multiplier is 0.04 to 0.07 lower (0.706 against 0.75 at 60, 0.206 against 0.275 at 70) and the cull falls at eye 74.1 against 75.5. At most 3 of 255 in alpha: inside the 0.9 tolerance.",
+   "identity": "november"
   }
  ]
 }
