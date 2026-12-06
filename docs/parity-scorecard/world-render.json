@@ -5410,12 +5410,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster family zdei (Escha - Ru'Aun Eschan_Zdei 17960961, zdei, models 1157,1158): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "scenario": "Monster family zdei (Escha - Ru'Aun Eschan_Zdei 17960961, zdei, models 1157,1158): idle, and refusal of the attack (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-family-escha-ruaun-paired-observations-20261206-survey-67d9-p122.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main dcbcc40c), survey-67d9-p122 2026-12-06",
-   "reason_class": "undecided",
-   "reason": "Idle matched: same dark urn-like object at the same place in both clients. The object is not attackable ('You cannot attack that target') and vanishes at the same time in both, so approach, melee, damage and death are not reachable."
+   "reason": "Idle matched: same dark urn-like object at the same place in both clients. The object is not attackable ('You cannot attack that target') and vanishes at the same time in both, so approach, melee, damage and death are not reachable. | Decided 2026-12-06 (survey-67d9 coordinator): both clients draw the same idle model, print \"You cannot attack that target\" and lose the mob, so the reachable phases match. Approach, melee, damage and death were unreachable in both and go to the w7r7 runsheet re-run list."
   },
   {
    "family": "world-render",
@@ -5428,12 +5427,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster family black_waktza (Escha - Ru'Aun Palila 17961415, black_waktza, models 2580,2581,2582): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "scenario": "Monster family black_waktza (Escha - Ru'Aun Palila 17961415, black_waktza, models 2580,2581,2582): idle, and refusal of the attack (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-family-escha-ruaun-paired-observations-20261206-survey-67d9-p122.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main dcbcc40c), survey-67d9-p122 2026-12-06",
-   "reason_class": "undecided",
-   "reason": "Idle matched: same large black winged bird with the same wing flap in both clients. The target is then refused ('You cannot attack that target') and the bird is gone in both, so approach, melee, damage and death are not reachable."
+   "reason": "Idle matched: same large black winged bird with the same wing flap in both clients. The target is then refused ('You cannot attack that target') and the bird is gone in both, so approach, melee, damage and death are not reachable. | Decided 2026-12-06 (survey-67d9 coordinator): both clients draw the same idle model, print \"You cannot attack that target\" and lose the mob, so the reachable phases match. Approach, melee, damage and death were unreachable in both and go to the w7r7 runsheet re-run list."
   },
   {
    "family": "world-render",
