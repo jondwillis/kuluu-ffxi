@@ -3586,8 +3586,9 @@ class SurveyR2Fixtures(unittest.TestCase):
             self.assertTrue((provider.PROVIDER / o['file']).is_file())
         text = (provider.PROVIDER / 'fixtures/adoulin-nm-box-ceizak-5005/synadoulinbox.lua').read_text()
         for needle in ('Not LSB-produced behaviour', '17846757', 'addItem(ORVAIL_BOX_KEY', 'ORVAIL_BOX_KEY = 1065',
-                       'xi.status.NORMAL', 'xi.status.DISAPPEAR'):
+                       'xi.status.NORMAL', 'xi.status.DISAPPEAR', 'BOX_MODEL = 969'):
             self.assertIn(needle, text)
+        self.assertLess(text.index('box:setModelId(BOX_MODEL)'), text.index('box:setStatus(xi.status.NORMAL)'))
 
     def test_chacharoon_scene_presets_match_the_overlay(self):
         item = provider.fixture(provider.load_registry(), 'mog-garden-chacharoon-1075')

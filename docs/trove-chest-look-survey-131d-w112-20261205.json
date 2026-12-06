@@ -1,0 +1,40 @@
+{
+ "actor": "survey-131d-w112",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-h6oq", "kuluu-next-r78k", "kuluu-next-vjqy"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "slot": "local slot 0, ports 57431,57430,57001,57002",
+  "reference": "4cb22de baseline, build/reference-november, game 30261102_0, control port 54360, account jwref1102 Shadecheck",
+  "kuluu": "build/survey-131d-w109/kuluu-bin (main 6fc6e34e), saved profile, baseline menu, key-drive 55860, account jwnat1102 Shadenative"
+ },
+ "s2c_0x00E_chest_look": {
+  "tap": "scripts/reference_packet_tap.py --ids 0x00E --payload; raw 72-byte payloads; build/survey-131d-w112/tap.json (local)",
+  "zone": "246 Port Jeuno, setStatus(0) on 17784990-92, then !pos -57 0 8 246",
+  "records": [
+   {"name": "Shamis_Coffer", "id": 17784990, "index": 158, "bytes_0x30_0x33": "0000c903", "model_word_0x32": "0x03C9 (969)", "byte_0x21": "0x03", "pos": [-57.0, 0.0, 9.75]},
+   {"name": "Shamis_Crate", "id": 17784991, "index": 159, "bytes_0x30_0x33": "0000c803", "model_word_0x32": "0x03C8 (968)", "byte_0x21": "0x03", "pos": [-55.5, 0.0, 9.75]},
+   {"name": "Shamis_Chest", "id": 17784992, "index": 160, "bytes_0x30_0x33": "0000c603", "model_word_0x32": "0x03C6 (966)", "byte_0x21": "0x03", "pos": [-58.5, 0.0, 9.75]}
+  ],
+  "layout_observed": "bytes 0x30-0x31 are zero (race 0); the model number is the u16 at 0x32; the name follows at 0x34",
+  "ceizak_box_after_setModelId_969": "0e247400e5511001e5010fed2b62d643c891e83e40e030430000000032326400000100000000000000000000000000000000c9034e50435b3165355d (index 485 id 17846757, model word 0x03C9, byte 0x21 0x01, name NPC[1e5])",
+  "drawn": "both clients draw all three chests in Port Jeuno (frames build/survey-131d-w112/frames/a, local)"
+ },
+ "ceizak_box": {
+  "method": "!exec GetNPCByID(17846757):setModelId(969) then !synadoulinbox; reference entities lists 'Treasure Box' index 485 at 2.5 yalms",
+  "reference": "draws the coffer at the player's feet (frames/e, rsheet.png); an earlier capture showed no box only because the camera faced away",
+  "kuluu": "draws the same coffer (frames/d)",
+  "talk": {
+   "reference": "reference_target.py --index 485, Enter: lid opens with pink glow about 0.3 s after Enter, open for about 3.3 s, then closes (cap_ref, 30 fps requested, 23 to 25 fps achieved)",
+   "kuluu": "agent action talk: event_start low word 0x138D (5005; the logged event_id 1373967245 carries extra high bits) to event_ended 3.4 s; glow starts within 0.2 s; lid stays open afterwards (known defect kuluu-next-8lvn); burst 30.0 fps, 300 of 300 frames (first burst was all zero because the window was occluded)"
+  },
+  "unpaired": "reference 0x032/0x05B tap recorded no records, so the Talk reply packet was not compared; golden and compare steps not run because the reference scene reader lacks runtime.json in this root (kuluu-next-0bcz, kuluu-next-o90v)"
+ },
+ "fixture_change": "synadoulinbox.lua now calls box:setModelId(969) before setStatus(NORMAL). The call was verified live through !exec; the file edit itself needs a map restart and was not run. Unit test SurveyR2Fixtures.test_adoulin_box_command_is_mounted_beside_the_npc_overlay checks it.",
+ "scorecard_rows": [
+  "content: Treasure chest NPC (Shami's Trove Coffer/Crate/Chest, Ceizak Treasure Box with model 969) drawn from s2c 0x00E look word (synthetic provider): matched",
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) open motion: lid opens with glow on Talk, then closes (synthetic provider): different, needs-fix kuluu-next-8lvn"
+ ],
+ "cleanup": "box off and delitem 1065 sent; both clients exited via /shutdown (pids 78844, 78703 gone); local slot 0 released; leases released"
+}

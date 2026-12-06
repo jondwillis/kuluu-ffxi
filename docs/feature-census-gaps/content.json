@@ -1167,7 +1167,7 @@
    "owner_bead": "kuluu-next-f6s0.27.27",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial 2026-12-05 survey-131d-w7 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json): Talk to the synthetic Treasure Box (event 5005) starts and ends the event with no dialogue in both clients (row matched); the box is not drawn in either client and no 30 fps capture was possible, so open motion is unpaired; eligibility, key use, expiry, rewards stay retail-only | earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-06 survey-131d-w112 (docs/trove-chest-look-survey-131d-w112-20261205.json): model 969 on the Treasure Box is drawn by both clients; Talk opens the lid with glow for about 3.4 s of event in both, but Kuluu never closes the lid (needs-fix kuluu-next-8lvn); eligibility, key use, expiry, rewards stay retail-only | earlier: partial 2026-12-05 survey-131d-w7 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json): Talk to the synthetic Treasure Box (event 5005) starts and ends the event with no dialogue in both clients (row matched); the box is not drawn in either client and no 30 fps capture was possible, so open motion is unpaired; eligibility, key use, expiry, rewards stay retail-only | earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead https://forum.square-enix.com/ffxi/threads/64574-August-12-2026-%28JST%29-Version-Update; no paired executable trial. Key purchase tracked separately by kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -1180,12 +1180,15 @@
     "npc: One dialogue line shown at a time",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
+    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
+    "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005) Talk: event starts, no dialogue, event ends (synthetic provider)",
+    "content: Treasure chest NPC (Shami's Trove Coffer/Crate/Chest, Ceizak Treasure Box with model 969) drawn from s2c 0x00E look word (synthetic provider)",
+    "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) open motion: lid opens with glow on Talk, then closes (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
-   "needs": "kuluu-next-vjqy",
+   "needs": "kuluu-next-8lvn",
    "bundle": "kuluu-next-9mxi",
-   "blocker_note": "No fixture places a Treasure Box actor and starts events 5004-5007; eligibility and expiry are retail-only server behaviour"
+   "blocker_note": "Eligibility, key use, expiry and rewards are retail-only server behaviour. Open motion paired 2026-12-06; lid close tracked by kuluu-next-8lvn."
   },
   {
    "family": "content",
