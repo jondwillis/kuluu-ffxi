@@ -2712,6 +2712,24 @@
    "reason_class": null,
    "reason": "For Self and For Others have 6 rows and System has 3 on both clients, in the same order and wording. The cursor stops at the last row with no wrap and no scroll.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed 25 with the current target among the hidden farthest bodies keeps that body hidden",
+   "status": "matched",
+   "bead": "kuluu-next-agai",
+   "reason": "Targeted Crowd040 and Crowd024 (beyond the first 25): hidden on both clients, hidden set unchanged. Target does not exempt. Lock-on not tried.",
+   "evidence": "docs/crowd-exemptions-survey-131d-w98-20261205.json (survey-131d-w98; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0)",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed 25 with a party member ranked last hides that member",
+   "status": "matched",
+   "bead": "kuluu-next-agai",
+   "reason": "Party member at 30 yalms: reference draws it at limit 50 (admitted) and not at 25; Kuluu not submitted at 25. Party does not exempt. Trust untested (spawns adjacent, cannot rank last).",
+   "evidence": "docs/crowd-exemptions-survey-131d-w98-20261205.json (survey-131d-w98; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0)",
+   "identity": "november-instrumented-modeldraw"
   }
  ]
 }

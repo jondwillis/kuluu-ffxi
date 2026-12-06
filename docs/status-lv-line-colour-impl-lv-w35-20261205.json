@@ -1,0 +1,26 @@
+{
+ "actor": "impl-lv-w35",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.77"],
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 2; character state set by UPDATE (zone 230, WAR 99 / WHM 49) and then by GM !changejob on the reference",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720, character Surveythrr (charid 13)",
+  "kuluu": "not run; Kuluu comparison frame reused from artifacts/impl-mlvb-w30/02-status_kuluu.png (kuluu-next worktree 14fe0285, Surveysixn Lv99 Summoner, 2560x1440)"
+ },
+ "frames": "artifacts/impl-lv-w35/ (not tracked)",
+ "rule": "In the reference Status page, the main-job line ('Lv<N> <Job>') and the left-panel 'Level <N>' line are always drawn in highlight blue. The sub-job line ('Lv<N> <Job>') is white and the EXP and NEXT Level lines are grey. No level, cap or Master Level condition was found to change this.",
+ "observations": [
+  {"state": "WAR 99 / WHM 49", "frame": "01-ref-lv99", "main_line_rgb": [59,162,215], "sub_line_rgb": [216,218,218], "panel_level_rgb": [74,176,210]},
+  {"state": "WAR 98 / WHM 49", "frame": "02-ref-lv98", "main_line_rgb": [59,162,216], "sub_line_rgb": [216,218,218], "panel_level_rgb": [74,175,210]},
+  {"state": "WAR 50 / WHM 25", "frame": "03-ref-WAR_50", "main_line_rgb": [60,162,216], "sub_line_rgb": [216,218,218], "panel_level_rgb": [73,175,210]},
+  {"state": "WAR 1 / WHM 1", "frame": "03-ref-WAR_1", "main_line_rgb": [60,163,216], "sub_line_rgb": [214,217,215], "panel_level_rgb": [73,175,210]},
+  {"state": "SMN 75 (different main job)", "frame": "03-ref-SMN_75", "main_line_rgb": [60,162,216], "sub_line_rgb": [216,218,218], "panel_level_rgb": [73,174,210]}
+ ],
+ "sampling": "brightest repeated pixels in the main-line, sub-line and panel Level boxes of the 1280x720 frame; text edges antialiased so values vary by about 2",
+ "master_levels": "Not re-varied. Earlier trials (docs/master-levels-vanabout-retrial-impl-mlvb-w30-20261205.json, w32) saw the main line blue with Master Levels locked, unlocked and highlight, so no Master Level state affects it. Per those trials the unlocked panel replaces the Level/EXP/NEXT lines with M.Level lines.",
+ "kuluu": "Kuluu draws the main-job line 'Lv99 Summoner' and the panel 'Level 99' line white, and the sub-job line white.",
+ "static_note": "A grep of generated C for the highlight colour constants found nothing; the colour is not tied to a literal there. No generated code was read for the rule.",
+ "reason_class": "needs-fix",
+ "fix": "Draw the Status main-job line and the left-panel Level line in the highlight blue unconditionally; keep the sub-job line white and EXP/NEXT grey.",
+ "cleanup": "Reference PID stopped via reference_stop.py (own PID); first launch without a control port stopped by PID; slot 2 server, reference-port:54735 lease and host reservation released."
+}
