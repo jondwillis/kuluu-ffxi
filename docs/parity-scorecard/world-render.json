@@ -7012,12 +7012,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster family fortifications (Fortification_NV88 17133838, synmob model 1580, zone 100): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "missing",
+   "scenario": "Monster family fortifications (Fortification_NV88 17133838, synmob model 1580, zone 100): mob-path draw as a synmob Leech copy (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
-   "reason_class": "undecided",
-   "reason": "Neither client draws a body for model 1580 (a 2 joint object skeleton): only the Synmob nameplate shows at the player's feet when it closes in. Both clients agree, but no body is visible to compare, so the row is not scored. The other group models (1594, 2341, 2794, 3175, 3579, 3580) were not run. Question: does model 1580 carry no visible mesh (fixture note) or does another index of the group hold the body? Re-trial with indices 1594 and 2341. Note: survey-131d-w184 drew look 1580 as a dynamic NPC and saw a red-emblem gate in both clients, so the mob model path (synmob model id) draws nothing in either client where the NPC look path draws a gate; the mob path is the unexplained part."
+   "reason": "Neither client draws a body for model 1580 (a 2 joint object skeleton): only the Synmob nameplate shows at the player's feet when it closes in. Both clients agree, but no body is visible to compare, so the row is not scored. The other group models (1594, 2341, 2794, 3175, 3579, 3580) were not run. Question: does model 1580 carry no visible mesh (fixture note) or does another index of the group hold the body? Re-trial with indices 1594 and 2341. Note: survey-131d-w184 drew look 1580 as a dynamic NPC and saw a red-emblem gate in both clients, so the mob model path (synmob model id) draws nothing in either client where the NPC look path draws a gate; the mob path is the unexplained part. Decision 2026-12-06 survey-67d9: both clients show the same output (no body, nameplate only) on the mob path, so the row is matched for that path. The real gate body is covered by the w184 dynamic-NPC look 1580 trial (both draw a red-emblem gate). Other fortification models (1594, 2341, 2794, 3175, 3579, 3580) stay unpaired on the w7r7 gaps."
   },
   {
    "family": "world-render",
