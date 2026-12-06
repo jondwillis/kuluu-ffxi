@@ -1,0 +1,78 @@
+# kuluu-next-f6s0.72.6 inventory full with treasure pool items. Survey survey-131d-w234, 2026-12-06.
+# Class: parts 1, 3, 4 shared-server (own party, !addtreasure); part 2 (real mob drop) lock-server. Zone 100 West Ronfaure.
+# Party: reference leader, Kuluu member (as docs/multi-client-followup-paired-observations-20261128.json treasure cases). Form it before this script.
+# !addtreasure is sent from the reference leader only. Bronze Cap 12448, Onion Sword 16534.
+{"do":"note","text":"pre: party formed, both in zone 100, pool empty, menu empty. Bags: !setbag 35 then five Onion Swords each so both are 36 of 36."}
+{"do":"reset"}
+{"do":"chat","line":"!setbag 35"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!additem 16534"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!additem 16534"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!additem 16534"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!additem 16534"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!additem 16534"}
+{"do":"sleep","s":3}
+{"do":"note","text":"PART 1 pool item added with both bags full: Find line, pool window, then lot and pass."}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"state","path":"menu"}
+{"do":"state","path":"chat[-1].text"}
+{"do":"capture","name":"P1-pool-appears","out":"OUT"}
+{"do":"note","text":"Open the pool: F2 on the party member, Enter, Treasure row, Enter on the Bronze Cap (verify with a frame; the row path differs by side)."}
+{"do":"capture","name":"P1-pool-window","out":"OUT"}
+{"do":"golden","name":"w234-pool-window-open","paths":["menu"]}
+{"do":"note","text":"Reference Cast Lot: expect the 8409 result 'You cannot cast lots. Your inventory is full.' This is the control for the matched row; Kuluu colour is tracked by 0x8c.2."}
+{"do":"note","text":"PART 3 pool timeout with both bags still full: do nothing for 330 s (pool time limit not yet measured), poll the pool every 15 s."}
+{"do":"wait","expr":"!menu","timeout":360,"interval":15,"optional":true}
+{"do":"state","path":"chat[-1].text"}
+{"do":"state","path":"chat[-2].text"}
+{"do":"capture","name":"P3-after-timeout","out":"OUT"}
+{"do":"note","text":"PART 4 pool overflow: add 11 Bronze Caps without a decision (the 11th must displace or be refused). 3 s apart."}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"capture","name":"P4-ten-in-pool","out":"OUT"}
+{"do":"chat","line":"!addtreasure 12448","side":"ref"}
+{"do":"sleep","s":3}
+{"do":"state","path":"chat[-1].text"}
+{"do":"state","path":"chat[-2].text"}
+{"do":"capture","name":"P4-eleventh","out":"OUT"}
+{"do":"note","text":"PART 5 solo direct award with a full bag: leave the party first (slash_line /pcmd leave on each side), then the line below."}
+{"do":"chat","line":"!exec player:addTreasure(12448)"}
+{"do":"sleep","s":3}
+{"do":"state","path":"chat[-1].text"}
+{"do":"state","path":"chat[-1].mode"}
+{"do":"capture","name":"P5-solo-full","out":"OUT"}
+{"do":"note","text":"PART 2 (lock slot only, run last): real mob drop. Seed a droplist row and hold the Funguar, kill it by a party member's attack, bags full. See the runsheet for the SQL."}
+{"do":"chat","line":"!spawnmob 17187262"}
+{"do":"sleep","s":8}
+{"do":"chat","line":"!exec local m=GetMobByID(17187262);m:setDropID(990100);m:setMobMod(xi.mobMod.NO_MOVE,1)"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!exec local m=GetMobByID(17187262);m:setHP(5);player:printToPlayer(m:getDropID())"}
+{"do":"note","text":"Engage and kill with the reference leader (control target {index:446}, /attack <t>), then read the Find line and the pool window on both. Repeat with the Kuluu member as killer."}
+{"do":"sleep","s":6}
+{"do":"state","path":"chat[-1].text"}
+{"do":"state","path":"chat[-2].text"}
+{"do":"capture","name":"P2-mob-drop-pool","out":"OUT"}
+{"do":"reset"}

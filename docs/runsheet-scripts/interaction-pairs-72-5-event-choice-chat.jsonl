@@ -1,0 +1,82 @@
+# kuluu-next-f6s0.72.5 chat entry and log controls during an event choice menu. Survey survey-131d-w234, 2026-12-06.
+# Class: shared-server (own character only). Zone 231 Northern San d'Oria, event !cs 862 (Explorer Moogle). Never pick a teleport row (300 gil).
+# Run with both clients attached: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE
+# Reference choice-menu state is menu==query; Kuluu shows input_mode==dialog for page and choice alike, so rely on frames at those points.
+{"do":"note","text":"pre: both characters in zone 231, menu empty, input_mode world, chat line closed"}
+{"do":"reset"}
+{"do":"chat","line":"!zone 231"}
+{"do":"wait","side":"ref","expr":"player.zone==231","timeout":60}
+{"do":"wait","side":"kuluu","expr":"player.zone==231","timeout":60}
+{"do":"compare","paths":["player.zone","menu","input_mode"],"require_match":false}
+{"do":"note","text":"TRIAL A: open the line over the choice menu, send a real say line"}
+{"do":"chat","line":"!cs 862"}
+{"do":"wait","side":"ref","expr":"menu==rem4li2","timeout":30}
+{"do":"sleep","s":2}
+{"do":"capture","name":"A1-dialogue-page","out":"OUT","expect_change":false}
+{"do":"key","keys":["enter"]}
+{"do":"wait","side":"ref","expr":"menu==query","timeout":20}
+{"do":"sleep","s":2}
+{"do":"capture","name":"A2-choice-menu","out":"OUT"}
+{"do":"golden","name":"w234-evchoice-menu-open","paths":["menu"]}
+{"do":"key","keys":["/"]}
+{"do":"sleep","s":0.6}
+{"do":"state","path":"chat_input"}
+{"do":"state","path":"input_mode"}
+{"do":"state","path":"menu"}
+{"do":"text","text":"s hello"}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"A3-line-typed","out":"OUT"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1.5}
+{"do":"state","path":"chat[-1].text"}
+{"do":"state","path":"chat[-1].mode"}
+{"do":"state","path":"menu"}
+{"do":"capture","name":"A4-after-send","out":"OUT"}
+{"do":"compare","paths":["menu","chat_input","chat[-1].text"],"loose":true}
+{"do":"note","text":"TRIAL B: log scroll and menu key, then Escape alone on the choice menu (no line open)"}
+{"do":"key","keys":["pageup"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"B1-pageup","out":"OUT"}
+{"do":"key","keys":["pagedown","menu"]}
+{"do":"sleep","s":0.6}
+{"do":"state","path":"menu"}
+{"do":"state","path":"input_mode"}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":1.0}
+{"do":"state","path":"menu"}
+{"do":"state","path":"input_mode"}
+{"do":"capture","name":"B2-escape-alone","out":"OUT"}
+{"do":"note","text":"If the event is still on the choice menu, finish with Enter on the highlighted Nowhere row. If Escape ended the event, record that as the cancel binding."}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":2}
+{"do":"state","path":"menu"}
+{"do":"state","path":"input_mode"}
+{"do":"note","text":"TRIAL C: slash command typed into the line over the choice menu (reference answer for an unknown or real command)"}
+{"do":"chat","line":"!cs 862"}
+{"do":"wait","side":"ref","expr":"menu==rem4li2","timeout":30}
+{"do":"sleep","s":2}
+{"do":"key","keys":["enter"]}
+{"do":"wait","side":"ref","expr":"menu==query","timeout":20}
+{"do":"sleep","s":2}
+{"do":"key","keys":["/"]}
+{"do":"text","text":"time"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1.5}
+{"do":"state","path":"chat[-1].text"}
+{"do":"state","path":"menu"}
+{"do":"capture","name":"C1-slash-time","out":"OUT"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":2}
+{"do":"note","text":"TRIAL D (p17 lead): a second !cs after a finished event. Kuluu did nothing until a zone change in p17."}
+{"do":"state","path":"input_mode"}
+{"do":"chat","line":"!cs 862"}
+{"do":"sleep","s":10}
+{"do":"state","path":"menu"}
+{"do":"state","path":"input_mode"}
+{"do":"capture","name":"D1-second-cs","out":"OUT"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":2}
+{"do":"reset"}
+{"do":"note","text":"post: menu empty, chat line closed, world input; /shutdown both only at the end of the fixture hold"}

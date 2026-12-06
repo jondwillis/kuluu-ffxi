@@ -1,0 +1,92 @@
+# kuluu-next-f6s0.72.8 shop window with range loss, NPC leaving, damage and K.O. Survey survey-131d-w234, 2026-12-06.
+# Class: parts 1-2 shared-server; parts 3-5 lock-server (local slot). Zone 231, Arlenne 17723446 index 54.
+# Parts that need Kuluu walking with the shop open wait for kuluu-next-f6s0.72.12: run them with "side":"ref" until it lands.
+{"do":"note","text":"pre: !gotoid 17723446 on both, 5.9 yalms from Arlenne, menu empty. Wall 2 yalms behind the p24 spot: walk key numpad8."}
+{"do":"reset"}
+{"do":"chat","line":"!gotoid 17723446"}
+{"do":"sleep","s":6}
+{"do":"compare","paths":["player.zone","menu","input_mode"]}
+{"do":"note","text":"PART 1 range threshold, reference only. Open the shop (control target index 54 then Enter; Kuluu agent talk), then tap numpad8 and read distance until menu closes."}
+{"do":"note","text":"open shop on ref: python3 scripts/reference_trade.py is not needed; use control target {index:54} then pair_drive key enter --side ref"}
+{"do":"key","side":"ref","keys":["enter"]}
+{"do":"wait","side":"ref","expr":"menu==shopmain","timeout":10}
+{"do":"state","side":"ref","path":"entities[name=Arlenne].pos"}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"note","text":"PART 2 Buy list open (two levels) then leave range. After kuluu-next-f6s0.72.12 change side to both."}
+{"do":"reset"}
+{"do":"chat","line":"!gotoid 17723446"}
+{"do":"sleep","s":6}
+{"do":"key","side":"ref","keys":["enter"]}
+{"do":"wait","side":"ref","expr":"menu==shopmain","timeout":10}
+{"do":"key","side":"ref","keys":["enter"]}
+{"do":"sleep","s":1.2}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"capture","name":"P2-buy-list-open","out":"OUT"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":2.5}
+{"do":"sleep","s":1}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"player.pos"}
+{"do":"capture","name":"P2-after-walk","out":"OUT"}
+{"do":"note","text":"PART 3 (lock slot) NPC leaves the player: move Arlenne 14 yalms along x, then back. Open the shop first on both clients."}
+{"do":"reset"}
+{"do":"chat","line":"!gotoid 17723446"}
+{"do":"sleep","s":6}
+{"do":"key","side":"ref","keys":["enter"]}
+{"do":"wait","side":"ref","expr":"menu==shopmain","timeout":10}
+{"do":"chat","line":"!exec local n=GetNPCByID(17723446);n:setPos(n:getXPos()+14,n:getYPos(),n:getZPos(),n:getRotPos(),231)","side":"ref"}
+{"do":"sleep","s":2}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"entities[name=Arlenne].pos"}
+{"do":"capture","name":"P3-npc-moved","out":"OUT"}
+{"do":"chat","line":"!exec local n=GetNPCByID(17723446);n:setPos(n:getXPos()-14,n:getYPos(),n:getZPos(),n:getRotPos(),231)","side":"ref"}
+{"do":"key","keys":["escape"]}
+{"do":"note","text":"PART 4 (lock slot) damage-bearing attack with the shop open: character at level 1 so hits do damage. Level and job restored in cleanup."}
+{"do":"reset"}
+{"do":"chat","line":"!setplayerlevel 1"}
+{"do":"sleep","s":4}
+{"do":"chat","line":"!synaggro"}
+{"do":"sleep","s":4}
+{"do":"key","side":"ref","keys":["enter"]}
+{"do":"wait","side":"ref","expr":"menu==shopmain","timeout":10}
+{"do":"chat","line":"!synaggro release"}
+{"do":"sleep","s":10}
+{"do":"state","path":"menu"}
+{"do":"state","path":"input_mode"}
+{"do":"state","path":"chat[-1].text"}
+{"do":"capture","name":"P4-hit-with-shop","out":"OUT"}
+{"do":"chat","line":"!synaggro off"}
+{"do":"note","text":"PART 5 (lock slot) K.O. while the shop is open. Overlaps kuluu-next-f6s0.72.7: check that Bead's evidence first and skip if it recorded a shop-open K.O."}
+{"do":"chat","line":"!raise"}
+{"do":"sleep","s":6}
+{"do":"key","side":"ref","keys":["enter"]}
+{"do":"wait","side":"ref","expr":"menu==shopmain","timeout":10}
+{"do":"chat","line":"!exec player:setHP(0)"}
+{"do":"sleep","s":3}
+{"do":"state","path":"menu"}
+{"do":"state","path":"input_mode"}
+{"do":"capture","name":"P5-ko-with-shop","out":"OUT"}
+{"do":"reset"}
