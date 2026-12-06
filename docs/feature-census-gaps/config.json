@@ -2228,12 +2228,12 @@
    "basis": "Residual of 'Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines' after allies and NPC rows were scored (survey-67d9 2026-12-05).",
    "existing_row": null,
    "residual_of": "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
-   "state": "open: paired run survey-67d9-p85 2026-12-05 showed row 48 ON hides none of the six Jugner Forest [S] Campaign dialog lines (reference mode 142, shown OFF/ON/OFF and with row 47 ON; Kuluu shows them too), so row 48 gates another class; needs reference research to name it, or a retail-only decision if no LSB-reachable message is gated",
+   "state": "retail-only: survey-67d9-w34 2026-12-05 (kuluu-next-1yjl.20.4): the pinned reference has no client reader of word C bit 10. Word C (+0x2cfe0) is read only by getter 0x100e49d0, whose sole caller is battle filter 0x100ade80; its 11 descriptor tables (0x1035d248..0x1035da18) hold no C10. Row 48 only sets bit 10 of the 0x0DB dword at offset 16, so suppression is a server decision. LSB stores but never reads campaign_related_data, and a synthetic packet is drawn regardless (p85 saw mode 142 Campaign lines shown with row 48 ON).",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-1yjl.20.4"
+   "reason": "Only the retail server applies row 48. The pinned client has no reader of word C bit 10 (sole C getter 0x100e49d0 serves battle filter 0x100ade80, whose tables hold no C10); it only sends the bit in c2s 0x0DB offset 16 bit 10. LSB stores campaign_related_data but never reads it, and the client draws any synthetic packet regardless of the bit."
   },
   {
    "family": "config",
