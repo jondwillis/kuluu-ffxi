@@ -137,3 +137,10 @@ This pass needs no client. Record the result as `docs/monster-family-nofixture-c
 
 Rewrite the gap `state` after each hold with the groups paired and the groups left. Never drop a group from the list. Never write matched from one run.
 Known different rows stay linked to their Beads: Sandblast ready line `kuluu-next-w7r7.1`, Evil Weapon and Ooze skill visuals `kuluu-next-w7r7.2`, mandragora model 2352 `kuluu-next-w7r7.6`, Pashhow light column and dusk ground slab `kuluu-next-w7r7.7`, Burst effect `kuluu-next-fk50.116`.
+
+## 6. Static classification of no-fixture groups (survey-67d9-w47)
+
+Result file: [classification](monster-family-nofixture-classification-survey-67d9-w47-20261206.json). Static evidence only: skeleton name prefixes. The repo has no model-index class table, so index ranges were not used.
+The file lists 428 families with no representative fixture, not 423. The 5-group difference is the paired groups that section 0 removes. The pairing match was not reproducible from the files here, so those 5 are not identified.
+Counts (428): player-race 71, npc 24, pet 6, object 34, monster 23, unknown 270.
+Next: a client observation pass or a name table is needed to resolve the 270 unknown groups.
