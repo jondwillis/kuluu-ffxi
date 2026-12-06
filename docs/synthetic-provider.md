@@ -507,3 +507,29 @@ Status: seen live on both clients 2026-12-06 (survey-131d-w224, local slot 0, ku
 The reference tap shows one 0x028 (size 36) with actor id 20 (H). The Kuluu agent shows `action_started` with `actor_id` 20 and a `combat_popups` Damage event.
 The damage is the fourth word: `!synpvp A V hit 7`. A number as third word is ignored (damage 5).
 Evidence: `docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json`.
+
+## Forced fishing results (`fishing-stage`, kuluu-next-f6s0.29.19)
+
+LSB picks the catch in C++ from DB pools, so Lua cannot force a result. Two routes cover the result statuses. Both are lock-server-only.
+
+Monster (status 61): `fishing-stage` raises the rarity of one `fishing_mob` row so it outweighs the fish rows.
+It sets a nonzero `areaid`, saves the stock row in the slot private directory and restarts the map.
+
+```sh
+python3 scripts/synthetic_provider.py local N lock acquire --ttl 2h --note kuluu-next-f6s0.29.19
+python3 scripts/synthetic_provider.py local N fishing-stage apply [--mobid 17186819] [--dry-run] [--no-restart]
+python3 scripts/synthetic_provider.py local N fishing-stage revert [--stock]   # restores the saved row, restarts, deletes the save
+```
+
+- The default `--mobid` 17186819 is the West Ronfaure Land_Crab_fished row. Relog both clients after the restart.
+- Check `!exec print(GetMobByID(17186819) ~= nil)` is true before casting. Then `/fish` until a monster result appears.
+- After `revert`, `local N sql 'SELECT rarity,areaid FROM fishing_mob WHERE mobid=17186819'` must show `1000 0`.
+
+Rod break (59), line break (60) and the other results: no server route exists.
+The shipped fixtures `fishing-0x037-result-58-caught` to `fishing-0x037-result-62-*` inject a 0x037 status after a real 0x115 fight start.
+They force the client leg only. The server does not release the cast, so a Kuluu release delay is unmeasured there.
+A server-forced rod break needs `fishing_rod.breakable` and `broken_rodid` behaviour from the LSB C++ source. That source is not in `vendor`, so no route is claimed.
+
+fsh7-9 are arrow-phase nudge motions with no result status. A provider cannot force them. Observe them through `fishing_progress` arrow events.
+
+Status: monster route staged by survey-67d9-w25 (commit 0caa30a9), seen live by survey-131d-w16 and survey-67d9-p21. Rod break is not forced by the server.
