@@ -5402,11 +5402,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family phuabo (Escha - Ru'Aun Eschan_Phuabo 17961012, phuabo, model 1155): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-escha-ruaun-paired-observations-20261206-survey-67d9-p122.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main dcbcc40c), survey-67d9-p122 2026-12-06",
-   "reason_class": "undecided",
-   "reason": "Mob refuses melee ('You cannot attack that target') and is gone within 3 s in both clients, so approach, melee, damage and death are not reached. At idle Kuluu draws the large cyan winged body while the reference shows only the name label in the same frames; the reference drew the body in an earlier contaminated run, so this may be model load timing. Needs a repeat with a longer settle."
+   "evidence": "docs/monster-family-escha-ruaun-rerun-paired-observations-20261206-survey-67d9-p125.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main e68fdacd), survey-67d9-p125 2026-12-06",
+   "reason_class": null,
+   "reason": "Zone cleared of wild mobs and 10 s settle: both clients draw the same large cyan winged body at idle. Both lose it in the chase phase and refuse the attack, so approach, melee, damage and death are unreachable in both. The p122 body difference was load timing or contamination."
   },
   {
    "family": "world-render",
@@ -5450,6 +5450,15 @@
    "evidence": "docs/monster-family-escha-ruaun-paired-observations-20261206-survey-67d9-p122.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main dcbcc40c), survey-67d9-p122 2026-12-06",
    "reason_class": null,
    "reason": "Same small winged porxie, hover, cast effects on the player, damage lines and fall on death in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hpemde (Escha - Ru'Aun Eschan_Hpemde 17961120, hpemde): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.120",
+   "evidence": "docs/monster-family-escha-ruaun-rerun-paired-observations-20261206-survey-67d9-p125.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main e68fdacd), survey-67d9-p125 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Idle, range-keeping hover and damage reactions match. At death the reference holds the body lying flat for about 5 s then dissolves it; Kuluu shows the upright hover pose (brief fall in one run, none in the other) until it vanishes. Two runs."
   }
  ]
 }

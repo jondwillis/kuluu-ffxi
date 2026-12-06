@@ -1,0 +1,37 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-fk50.120"
+ ],
+ "actor": "survey-67d9-p125",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54760",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55, main e68fdacd, --graphics-profile saved, key-drive 54761",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative)",
+  "zone": "Escha - Ru'Aun (289), platform x -292 y -42.6 z -400",
+  "notes": [
+   "Before any staging every zone mob was killed with DisallowRespawn(true) and setHP(0) over 17960960..17961984 (nil guard); no wild mob attacked in this run.",
+   "setMobLevel(1) on each staged mob; mob 9 yalms ahead; 10 fps captures. Mob level and hit values differ from retail and are not scored.",
+   "Kuluu draws the zone with black rock blocks and a closer camera (zone render, not scored here)."
+  ]
+ },
+ "method": "p122 recipe (build/survey-67d9-p125 copies of fam.py, comp.py): !spawnmob, NO_MOVE, setUnkillable, setMobLevel(1), setPos, 9 s settle, idle 2 fps for 5 s, chase 10 s, damage (engage) 8 s, death 16 s, both windows at once. Frames and composites are in build/survey-67d9-p125/ (git-ignored).",
+ "groups": {
+  "Eschan_Phuabo (17961012, phuabo, model 1155)": {
+   "result": "matched",
+   "observation": "With the zone cleared and a settle of more than 10 s after spawn, both clients draw the same large cyan winged body at idle (the reference does draw the body; the p122 difference was model load timing or a wild-mob contaminated run). Both then lose the body within the chase phase and the attack is refused, so approach, melee, damage and death are not reachable in either client. Scored matched on the phases both clients reach."
+  },
+  "Eschan_Hpemde (17961120, hpemde, species hpemde)": {
+   "result": "different (needs-fix)",
+   "observation": "Idle, approach/range-keeping hover at the platform edge, and damage reactions match. Death differs: the reference lays the body flat at the player's feet, holds it about 5 s and dissolves it; Kuluu falls briefly (run 1) or not at all (run 2) and shows the upright hover pose until the despawn. Reproduced in two full runs (hpemde, hpemde3). Owner Bead kuluu-next-fk50.120. Frames: build/survey-67d9-p125/hpemde/death_late.jpg, hpemde3/death_seq.jpg."
+  },
+  "Eschan_Zdei (17960961) and Palila (17961415)": {
+   "result": "unreachable",
+   "observation": "Zone has no mob_groups rows for these names and no zone script. One 10 min try on zdei with setUntargetable(false), setStatus(UPDATE), setMobLevel(1) then engage: the body appeared late at the platform edge in both clients, Kuluu showed a target ring, and no approach, melee or death followed in either. No attackable state found within the 15 min budget; black_waktza not retried (same mob family behaviour, p122). Rows stay partial."
+  }
+ },
+ "not_run": "zdei approach, melee, damage, death; black_waktza (Palila) approach, melee, damage, death"
+}

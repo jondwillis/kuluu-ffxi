@@ -151,3 +151,9 @@ Next: a client observation pass or a name table is needed to resolve the 270 unk
 - phuabo (Eschan_Phuabo 17961012, model 1155): Kuluu drew the body at idle, the reference only the name label. Repeat with a 10 s settle after spawn before idle capture. Its row stays undecided until this run.
 - zdei (17960961) and black_waktza (Palila 17961415): both clients refuse the attack. Find an attackable state (for example a different mob id or a scripted trigger) to reach approach, melee, damage and death.
 - hpemde: in the zone fixture list but not in the 13-group hold.
+
+### Re-run result (survey-67d9-p125, 2026-12-06)
+
+- phuabo: zone cleared first, 10 s settle. Both clients draw the same cyan body at idle, so the p122 difference was load timing. Row matched on the phases both reach (the mob refuses melee and vanishes in both).
+- hpemde (17961120): five phases paired. Idle, hover and damage match. Death differs: the reference holds the body lying flat then dissolves it, Kuluu stands it back in the hover pose. Row different, needs-fix, owner kuluu-next-fk50.120.
+- zdei and black_waktza: no attackable state found. The zone has no mob_groups rows or scripts for them. With setUntargetable(false) and setStatus(UPDATE) the zdei body appeared late at the platform edge and neither client let the attack proceed. Both rows stay partial. Evidence: docs/monster-family-escha-ruaun-rerun-paired-observations-20261206-survey-67d9-p125.json.
