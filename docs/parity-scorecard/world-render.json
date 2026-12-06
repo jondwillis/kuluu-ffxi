@@ -6533,6 +6533,99 @@
    "status": "matched",
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
    "reason": "Both clients show the rabbit leap and a kick; damage lines and number appear in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gorger (Gorger model 1129): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same egg-shaped body, idle and swing timing in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gorger (Gorger model 1129): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Body removed in both clients at the same capture; no nameplate in frame. Corpse fade (kuluu-next-w7r7.12) not resolvable at 2 s spacing.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family receptacle (Memory Receptacle model 1102): model and idle (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same cyan glowing orb flooding the frame before death in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family receptacle (Memory Receptacle model 1102): death reaction and glow removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "The reference ends the glow with the death. Kuluu fades the glow in and out and floods the frame cyan again to about 30 s after the death line, and keeps the grey Synmob nameplate.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.20",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wanderer (Wanderer model 1106): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same round body with legs, but Kuluu draws blue ice-spike shards around it in every frame; the reference draws none.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.19"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wanderer (Wanderer model 1106): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Body falls and is removed in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to about 30 s; the reference drops it with the body.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seether (Seether model 1117): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same body, stance and melee in both, but Kuluu draws blue ice-spike shards around it; the reference draws none.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.19"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seether (Seether model 1117): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same collapse to the floor and removal at the same capture; no lingering nameplate in either. Corpse fade (kuluu-next-w7r7.12) not resolvable at 2 s spacing.",
+   "reason_class": null
   }
  ]
 }

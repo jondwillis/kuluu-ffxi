@@ -1,0 +1,31 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.19",
+  "kuluu-next-w7r7.20"
+ ],
+ "actor": "survey-131d-w193",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Promyvion-Dem (18), which has no mob_spawn_points rows. Both characters hopped to zone 100 and back before each !synmob. Each model spawned as a dynamic mob named Synmob, level 1, 4 yalms away and already attacking, then killed with GetMobByID(id):setHP(0). Captures about 2 s apart through melee, fall and removal, about 30 s after the death line. Contact sheets build/survey-131d-w193/keep/<tag>_ref.jpg and <tag>_kuluu.jpg (git-ignored).",
+ "results": {
+  "gorger 1129": "model, idle, melee and death matched",
+  "receptacle 1102": "model and idle matched; Kuluu glow and nameplate linger after death (w7r7.20, w7r7.18)",
+  "wanderer 1106": "Kuluu draws blue ice-spike shards, reference none (w7r7.19); nameplate lingers (w7r7.18)",
+  "seether 1117": "model and death matched; Kuluu draws blue ice-spike shards (w7r7.19)"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob attacking 4 yalms away",
+  "corpse fade": "not resolvable at 2 s spacing (kuluu-next-w7r7.12)",
+  "other model indices": "gorger 1130-1143, receptacle 1103-1105, wanderer 1107-1111 and 3614-3618, seether 1119-1128 and 3624-3628 are in the same skeleton groups; unpaired",
+  "forced skills": "not run"
+ },
+ "cleanup": "both clients shut down with /shutdown after an unclean first relog (own PIDs ended); local slot 1 released; leases and reservation released"
+}
