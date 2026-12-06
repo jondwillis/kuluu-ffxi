@@ -4139,6 +4139,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference starts routine iced about 0.5 s after the packet and shows km20, km22 to km25, km27, kh21 and kh22 with live elements. Kuluu decodes the packet but has no ZoneRoutineStart consumer; its census reads no generators over 150 samples.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg dis1 (negative-life 0x22 generator) element census at night: reference births one element per update and ends it at age 0, Kuluu holds none",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.3",
+   "evidence": "docs/effects-particle-survey-131d-w128-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 2 (synthetic provider, not LSB-produced behaviour); chars Shadecheck/Shadenative; 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference reference_particle_census.py --id dis1 --elements: one running instance; 6 of 54 samples (3 of 24 by day, 3 of 30 at Vana 01:00) held one element with remaining_frames -32748 and age 0, so the negative s16 life ends it on its first update. Kuluu particle_census: instance 1, emitting 1, live_particles 0 in 54 of 54 samples and effect_draws shows no screen-copy class, so no element is born (is_zone_haze starts only generators with an alpha time-of-day track). Frames match (bonfire, quadavs, sapling; no visible haze either side), so the visible row stays matched. The u16 life read in particle_gen.rs (payload+30) is latent and would keep an element about 32788 frames once a negative-life 0x22 generator starts. Fix stays dwfc.5.3 (read s16, expire on first aging step); element census differs until then.",
+   "identity": "november"
   }
  ]
 }

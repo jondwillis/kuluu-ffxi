@@ -1,0 +1,17 @@
+{
+ "worker": "survey-131d-w128",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-dwfc.5.3"],
+ "identity": {
+  "reference": "pin 4cb22de1 baseline profile, game 30261102_0, build/reference-november, control port 54830",
+  "kuluu": "exe copy of main 594dffed (build/survey-131d-w125), sha256 prefix b5ded63ae474cd20, run-client.py --menu-profile baseline --graphics-profile saved",
+  "server": "synthetic provider local slot 2 (not xi-trial, not LSB-produced behaviour); accounts jwref1102/jwnat1102, characters Shadecheck (reference) and Shadenative (Kuluu)"
+ },
+ "setup": "North Gustaberg !pos 500 -2 618 106 in both. Day census first (Vana 12:47 to 14:55), then !addtime 4040 plus a hop through zone 230 gave Vana 00:54 to 01:21 midnight in both (HUD clock); frames build/survey-131d-w128/cap/n4_ref.png and n4_kuluu.png (scratch).",
+ "reference_census": "reference_particle_census.py --id dis1 --elements: 54 samples, instances 1, running 1. Samples with a live element: 6 of 54 (3 of 24 by day, 3 of 30 at night). Every one: remaining_frames -32748, age_frames 0, world position within 0.6 yalm of (500.05,-1.74,618.28). The element is born and ends on the first update, as the negative s16 life predicts.",
+ "kuluu_census": "key-drive particle_census id dis1 elements:true: kind zone, instances 1, emitting 1, live_particles 0 in 54 of 54 samples (day and night). effect_draws classes in 5 of 5 night samples: particle only (96 to 98), no screen-copy.",
+ "visible": "Frames at night: bonfire, two Amethyst Quadavs, sapling and rocks draw alike; no haze patch visible in either client.",
+ "result": "different, needs-fix, owner dwfc.5.3. Reference births a dis1 element per update that dies at age 0; Kuluu starts no element for this generator (zone haze starts only with a time-of-day alpha track), so the u16 life read in ffxi-dat particle_gen.rs stays latent. No visible difference. The b164 branch (Pso'Xja 9) is still untraced and stays in the gap.",
+ "scorecard": "New row in docs/parity-scorecard/world-render.json (status different, needs-fix). The existing visible dis1-site row is unchanged.",
+ "cleanup": "Both clients ended by own PID/shutdown; local slot 2, accounts, ports and host reservation released."
+}

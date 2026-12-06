@@ -1389,19 +1389,17 @@
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
    "owner_bead": "kuluu-next-dwfc.5.3",
-   "needs": "kuluu-next-fk50.99",
+   "needs": "kuluu-next-fk50.111",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 2026-12-05 survey-131d-w117 (docs/effects-particle-survey-131d-w117-20261205.json): dis1 at night, no haze fan in 20 reference draw-log frames and no screen-copy element in Kuluu; Kuluu holds no dis1 element (live 0) so the u16 life defect is not exercised; reference census flickers 0/1. Unscored. Fix stays dwfc.5.3. | Earlier: partial: folded residual dis1 and dis2 control into this gap (see history)",
+   "state": "partial: 2026-12-06 survey-131d-w128 paired (docs/effects-particle-survey-131d-w128-20261206.json): dis1 element census differs. Reference births an element per update with remaining -32748 age 0 (6 of 54 samples); Kuluu holds none (0 of 54), no screen-copy. No visible difference. Scored needs-fix row owned by dwfc.5.3. Residual: b164 (Pso'Xja 9) trigger untraced (fk50.111). | Earlier: open (see history)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative-life generators' (survey-f8a8-w26)",
     "route_note": "needs a trigger trace for dis1/b164 (kuluu-next-dwfc.5.17); dwfc.5.3 is the Kuluu fix, not a prerequisite for the observation."
    },
-   "scorecard_rows": [
-    "world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side"
-   ]
+   "scorecard_rows": "[\"world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side\",\"world-render: North Gustaberg dis1 (negative-life 0x22 generator) element census at night: reference births one element per update and ends it at age 0, Kuluu holds none\"]"
   },
   {
    "family": "world-render",
