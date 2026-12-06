@@ -111,8 +111,11 @@ fn empty_template() -> SpriteTemplate {
 /// The haze field one live element draws this frame, or `None` when it would draw nothing.
 ///
 /// The footprint is the built-in unit diamond at the element's current scale. The alpha is
-/// PS2 half-scale, as the spell path reads it, so an authored 0x80 is full strength. An element
-/// at zero alpha (bonfire haze by day) arms no field, so the pass takes no frame copy for it.
+/// PS2 half-scale, as the spell path reads it, so an authored 0x80 is full strength. The
+/// reference fan stage multiplies the vertex alpha by a 0x80 texture factor and then by 4, so a
+/// 0x80 centre alpha saturates (`docs/effects-haze-strength-reanalysis-impl-haze-w52-20261206.json`).
+/// An element at zero alpha (bonfire haze by day) arms no field, so the pass takes no frame copy
+/// for it.
 fn element_field(
     g: &LiveGenerator,
     p: &super::Particle,
@@ -464,5 +467,33 @@ mod tests {
             "kota is 0 by day"
         );
         assert_eq!(noon.generator_census(Some(*b"dis1"))[0].live_particles, 1);
+    }
+
+    /// Reference draw-log frame (w50 `west_8`, 1280x720, projection 1.0814 / 1.8229): the copy
+    /// quad puts the unshifted dis1 centre at view (1.3600, 1.1214) at depth 8.81, and the fan
+    /// draws at (1.38, 1.14), rounded to 0.01. The fan must land there, not 0.034 and 0.040 away.
+    #[test]
+    fn real_dat_bonfire_haze_shift_matches_the_reference_frame() {
+        let Some((night, _)) = west_ronfaure_dis1(NIGHT) else {
+            return;
+        };
+        let (p0, p5, depth) = (1.0814_f32, 1.8229_f32, 8.81_f32);
+        let clip = Mat4::perspective_rh(2.0 * (1.0 / p5).atan(), p5 / p0, 0.1, 500.0);
+        let field = LiveField {
+            center: Vec3::new(1.3600, 1.1214, -depth),
+            ..night.haze_fields(Instant::now())[0].clone()
+        };
+        let viewport = Vec2::new(1280.0, 720.0);
+        let fan = crate::distortion_pass::build_fan(
+            Mat4::IDENTITY,
+            clip,
+            &field,
+            field.started_at,
+            viewport,
+        )
+        .expect("in front of the eye");
+        let drawn = fan[0].pos_shifted * depth / Vec2::new(p0, p5);
+        assert!((drawn.x - 1.38).abs() <= 0.006, "{drawn:?}");
+        assert!((drawn.y - 1.14).abs() <= 0.006, "{drawn:?}");
     }
 }
