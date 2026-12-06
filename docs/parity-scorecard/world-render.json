@@ -4036,6 +4036,25 @@
    "bead": "kuluu-next-mvll",
    "evidence": "docs/landed-check-impl-flr-w23-20261205.json step1 (impl-flr-w23, 2026-12-05, build of 5b2f3f12): numpad8 2 s moved neither client; step3 control at !pos 180 1.9 255 106 moved both about 10.2 yalms; step2 golden floorless-hold-gustaberg-106 exit 0",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg kt river tile sheets at held floorless poses (-240 110 380 106, -290 99 and 108 380 106): visible surface from above and below",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/gustaberg-kt-river-held-pose-paired-survey-67d9-p88-20261205.json gustaberg_kt_river H1-H4 (survey-67d9-p88, 2026-12-05)",
+   "note": "Both clients hold the pose and draw the same scene (canyon wall, bridge, fog field). Neither paints a kt tile pixel, day or night, above or below the plane; kt03 census is one live particle in both. The far-tile fade band is not observable from frames here and stays a gap.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines channel (-100 -8 to -9.8 -25 172): the player over the river sheets, 13.5 to 15.3 yalm above the floor",
+   "status": "different",
+   "bead": "kuluu-next-9wsn.1",
+   "evidence": "docs/gustaberg-kt-river-held-pose-paired-survey-67d9-p88-20261205.json zeruhn_ceiling_hold (survey-67d9-p88, 2026-12-05)",
+   "reason_class": "needs-fix",
+   "reason": "The reference falls to the floor (y 5.5) at 13.5 and 14.8 yalm above it and settles either way at 15.3. Kuluu holds the asked y at all three, with its eye inside the ceiling rock. Same floorless-hold threshold defect as kuluu-next-9wsn.1.",
+   "identity": "november"
   }
  ]
 }
