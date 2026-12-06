@@ -1,0 +1,45 @@
+{
+ "actor": "survey-67d9-p104",
+ "date": "2026-12-05",
+ "bundle": "kuluu-next-4y3c",
+ "beads": ["kuluu-next-8lvn", "kuluu-next-f6s0.27.27.1", "kuluu-next-f6s0.27.27", "kuluu-next-yxn4.104"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "slot": "local slot 1, ports 57441,57440,57011,57012",
+  "reference": "4cb22de1 baseline, run with --reference-root reference/xi-on-anything (build/reference-november is absent on the mini), game 30261102_0, accounts svref1111 Surveyref",
+  "kuluu": "target/debug/kuluu copied to build/survey-67d9-p104/kuluu-bin, built 2026-12-05 22:46 from a tree that contains f8b93b2a (chest close) and not cfbc6d5e; sha256 e73dae38dabc6b55; baseline menu profile; account svnat1111 Surveynat"
+ },
+ "fixtures": ["shamis-trove-talk-451-453", "adoulin-nm-box-ceizak-5005"],
+ "method": {
+  "kuluu_frames": "key-drive capture_burst at 30 fps (achieved 29.0 fps, max gap 52 ms) started 1.0 s before the agent Talk action; time axis is request_s minus the Talk send time.",
+  "reference_frames": "scripts/capture_windows.py ScreenCaptureKit at 15 fps (about 3.5 fps effective), t_mono minus the Talk send time. Reference Talk is reference_target.py --index N then Enter, sent 0.46 s after the Kuluu Talk.",
+  "measure": "mean pixel brightness in a fixed box over the lid, checked by viewing cropped frames. The reference box and Kuluu box use their own box coordinates."
+ },
+ "shamis_crate_452": {
+  "setup": "!zone 246; !exec setStatus(0) on 17784990-92; !pos -57 0 8 246; Talk to Shami's Crate index 159 (id 17784991)",
+  "kuluu": "event_start (event 452) 0.21 s, event_ended 2.63 s; lid starts opening at 0.85 s, peak glow 1.5 s, lid open until 8.7 s, closed at 8.9 s and stays closed at 12 s and 37 s",
+  "reference": "lid opens at 1.2 s (Enter at 0.46 s), glow peak 1.2 to 1.6 s, lid closed by 2.9 to 3.3 s (about 1.8 s open); brightness settles to rest by 9.4 s (faint sparkle residue only); closed at 12 s and 37 s",
+  "second_sample": "a coarse 2 s sampling run (same Talk) gave Kuluu open at 7.2 s, partly at 8.8 s, closed at 10.5 s; reference closed (sparkle only) at 5.1 s",
+  "verdict": "both close; timing differs. Kuluu close is about 6 s later than the reference"
+ },
+ "ceizak_box_5005": {
+  "setup": "!zone 261; !synadoulinbox on both characters (the Kuluu character needs !exec player:setLocalVar('synE', 5005) because !synadoulinbox put no item 1065 in its inventory in this slot); Talk to Treasure Box index 485 (id 17846757)",
+  "kuluu": "event_start 0.12 s, event_ended 3.53 s; cropped frame at 5.0 s shows the lid open with a pink interior; closed from about 8.9 s",
+  "reference": "glow 1.25 to 3.0 s; cropped frame at 5.0 s shows the box closed",
+  "verdict": "same close timing difference as the Shami chests"
+ },
+ "ceizak_box_removal_with_lid_open": {
+  "setup": "Talk, then !synadoulinbox off 1.95 s after the Talk",
+  "kuluu": "entity_removed 2.32 s, event_ended 3.4 s; a pale translucent box-shaped quad is still drawn 3 s and 15 s after the removal",
+  "reference": "no box drawn at 15 s after the removal",
+  "verdict": "still different (kuluu-next-f6s0.27.27.1); the f8b93b2a close fix does not change it"
+ },
+ "not_run": "Shami's Chest (453) and Coffer (451) Talk were not repeated; the Crate row text covers both chests and was timed on the Crate only. The reference event end time was not read (no packet tap).",
+ "scorecard_rows": [
+  "content: Shami's Trove chest closes again after its open animation (synthetic provider): different, needs-fix, kuluu-next-yxn4.104",
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) open motion: lid opens with glow on Talk, then closes (synthetic provider): different, needs-fix, kuluu-next-yxn4.104",
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed with lid open: box disappears (synthetic provider): different, needs-fix, kuluu-next-f6s0.27.27.1 (re-confirmed)"
+ ],
+ "cleanup": "box off, both clients exited through /shutdown (pids gone), local slot 1 released (local server removed), account, port and reservation leases released. Frames are local under build/survey-67d9-p104."
+}
