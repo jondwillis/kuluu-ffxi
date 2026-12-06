@@ -1,0 +1,48 @@
+{
+ "worker": "survey-131d-w121",
+ "date": "2026-12-06",
+ "host": "MacBookPro, local lock server slot 3 (ports 57461,57460,57031,57032), fixture dremi-talk-9700-9704 at b366c615 (synthetic provider Zone.lua overlay, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pinned baseline via run-reference.py, game 30261102_0, control port 54700",
+  "kuluu": "build/survey-131d-w117/kuluu-bin (main aa9aaf27) sha256 fd30afc6, --menu-profile baseline --chat-keep-visible",
+  "pair": "Surveysixr (charid 20, reference) and Surveysixn (charid 21, Kuluu), staged at zone 289 (-10,-34,-457) by synthetic_provider place"
+ },
+ "setup": "Fresh map start loaded the mounted Zone.lua; !exec printed vorsealWrapped true right after login with no Talk. Char vars set with !exec player:setCharVar. Driver scripts/pair_drive.py script, both clients stayed logged in; status read by !exec printToPlayer of hasStatusEffect(602) and by the status icon in paired frames.",
+ "members": [
+  {
+   "id": "Escha Ru'Aun Vorseal: glow line and status 602 about 5 s after zone entry for a purchased vorseal",
+   "case": "vsBought 1, vsReact 0; !zone 288, wait 9 s, !zone 289",
+   "reference": "No glow line at 2 s; 'The vorseal begins to glow softly.' by 7 s; S602=true at 13 s; second status icon present.",
+   "kuluu": "Same: no line at 2 s, line by 7 s, icon present, S602=true.",
+   "verdict": "matched"
+  },
+  {
+   "id": "Escha Ru'Aun Vorseal: free reactivation after expiry on re-entry",
+   "case": "vsBought 0, vsReact 1; delStatusEffect(602); !zone 288; !zone 289",
+   "reference": "Wears-off line on removal; after re-entry glow line, icon, S602=true.",
+   "kuluu": "Same.",
+   "verdict": "matched"
+  },
+  {
+   "id": "control vsReact 2 (vsBought 1)",
+   "case": "delStatusEffect(602), re-enter",
+   "reference": "No glow line, S602=false, one icon.",
+   "kuluu": "Same.",
+   "verdict": "matched control"
+  },
+  {
+   "id": "control clean character (vsBought 0, vsReact 0)",
+   "case": "re-enter",
+   "reference": "No glow line, S602=false.",
+   "kuluu": "Same.",
+   "verdict": "matched control"
+  }
+ ],
+ "frames": "build/survey-131d-w121/cap (A2s, A7s, A13s, B3s/7s/12s, C*, D*; git-ignored)",
+ "limits": "Kuluu chat_log key-drive query does not exist (kuluu-next-j48h), so the Kuluu chat side was compared in frames, not by compare steps; no golden written. Both characters were KO'd by Eschan Warriors during the run; the glow and status paths were unaffected.",
+ "incidents": [
+  "!zone wait path is zone.id, not player.zone.id (first wait timed out, no harm).",
+  "Reference ignored /shutdown; ended with reference_stop.py stop --pid 59919 (SIGTERM to that PID); Kuluu exited on /shutdown."
+ ],
+ "restored": "Both clients gone (PIDs 59919, 59998, wrapper 60119 confirmed), local slot 3 released with database reset, leases and host reservation released."
+}
