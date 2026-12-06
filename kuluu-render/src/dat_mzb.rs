@@ -545,15 +545,25 @@ pub const MAX_GROUND_STEP_UP: f32 = 0.5;
 const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 
 /// Fall window for a freshly placed walker, in yalms from the seed
-/// ([`MzbCollisionGeometry::ground_seed_wire_z`]). Not decoded for placement:
-/// these reuse the map-number segment lengths, which fit every recorded seed.
+/// ([`MzbCollisionGeometry::ground_seed_wire_z`]). Not decoded for placement.
+/// The start offset reuses the map-number segment length, which fits every
+/// recorded seed.
 const GROUND_SEED_START_OFFSET: f32 = MAP_QUERY_START_OFFSET;
+/// Farthest a floor may lie below the seed and still catch it when no nearer
+/// surface above competes. Measured, not
+/// decoded: at Gustaberg x -290 z 380 (floor 39.968) the reference snapped at
+/// 13.93 above the floor and held at 14.03 (docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json).
+/// Zeruhn Mines snapped from 14.8, so 14.0 is a lower bound there, not exact.
+const GROUND_SEED_FAR_DOWN_REACH: f32 = 14.0;
+/// Fall window used while a surface above the seed competes: a recorded seed
+/// with a floor 3.9 above and one 12.5 below was caught by the one above, and a
+/// seabed 6 below still wins over a dock 4 above. Reuses the map-number reach.
 const GROUND_SEED_DOWN_REACH: f32 = MAP_QUERY_DOWN_REACH;
 /// Farthest a surface above the seed may lie and still catch it. The recorded
 /// catches are 2.2 to 3.9 yalms above; a plateau 62.5 above the North Gustaberg
-/// seed is held over, not climbed to. Set equal to the fall reach as a symmetric
-/// bound, not a decoded value.
-const GROUND_SEED_UP_REACH: f32 = MAP_QUERY_DOWN_REACH;
+/// seed is held over, not climbed to. Not measured; kept at the former 9.49
+/// bound, independent of the fall reach.
+const GROUND_SEED_UP_REACH: f32 = 9.49;
 
 /// Map-number query segments, in yalms from the feet
 /// ([`MzbCollisionGeometry::map_number_at`]; FFXiMain VA 0x101827A0).
@@ -893,7 +903,9 @@ impl MzbCollisionGeometry {
     /// A seed with an up-facing surface within `GROUND_SEED_DOWN_REACH` below it
     /// (or `GROUND_SEED_START_OFFSET` above it) falls to the highest such surface,
     /// so a seed under a dock lands on the seabed. With no surface in that window,
-    /// the nearest up-facing surface wins: a floor 3.9 above beats one 12.5 below.
+    /// the nearest surface above wins: a floor 3.9 above beats one 12.5 below.
+    /// With nothing above either, a floor up to `GROUND_SEED_FAR_DOWN_REACH` below
+    /// catches the seed.
     pub fn ground_seed_wire_z(&self, x: f32, y: f32, z: f32) -> Option<f32> {
         match self.ground_seed_resolution(x, y, z) {
             SeedResolution::Floor(z) => Some(z),
@@ -907,32 +919,35 @@ impl MzbCollisionGeometry {
     /// A nearer surface above the seed still wins, within `GROUND_SEED_UP_REACH`.
     pub fn ground_seed_resolution(&self, x: f32, y: f32, z: f32) -> SeedResolution {
         let seed_y = -z;
-        let mut nearest: Option<f32> = None;
+        let mut above: Option<f32> = None;
         let mut fall: Option<f32> = None;
+        let mut far_fall: Option<f32> = None;
+        let mut any = false;
         self.for_each_hit_in_column(Vec2::new(x, -y), |_, _, height, normal| {
             if !height.is_finite() || !normal.is_finite() || normal.y <= 0.0 {
                 return;
             }
-            if height <= seed_y + GROUND_SEED_START_OFFSET
-                && height >= seed_y - GROUND_SEED_DOWN_REACH
-                && fall.is_none_or(|prior| height > prior)
+            any = true;
+            if height <= seed_y + GROUND_SEED_START_OFFSET {
+                if height >= seed_y - GROUND_SEED_DOWN_REACH {
+                    if fall.is_none_or(|prior| height > prior) {
+                        fall = Some(height);
+                    }
+                } else if height >= seed_y - GROUND_SEED_FAR_DOWN_REACH
+                    && far_fall.is_none_or(|prior| height > prior)
+                {
+                    far_fall = Some(height);
+                }
+            } else if height <= seed_y + GROUND_SEED_UP_REACH
+                && above.is_none_or(|prior| height < prior)
             {
-                fall = Some(height);
-            }
-            if nearest.is_none_or(|prior| (height + z).abs() < (prior + z).abs()) {
-                nearest = Some(height);
+                above = Some(height);
             }
         });
-        match fall.or(nearest) {
-            None => SeedResolution::Unresolved,
-            Some(height)
-                if fall.is_none()
-                    && (height < seed_y - GROUND_SEED_DOWN_REACH
-                        || height > seed_y + GROUND_SEED_UP_REACH) =>
-            {
-                SeedResolution::Floorless
-            }
+        match fall.or(above).or(far_fall) {
             Some(height) => SeedResolution::Floor(-height),
+            None if any => SeedResolution::Floorless,
+            None => SeedResolution::Unresolved,
         }
     }
 
@@ -4212,6 +4227,24 @@ pub(crate) mod ground_tests {
             reachable.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floor(_)
         ));
+    }
+
+    #[test]
+    fn a_placed_seed_snaps_to_a_floor_13_9_below_and_holds_over_one_14_1_below() {
+        // Reference, Gustaberg: snap at 13.93 above the floor, hold at 14.03.
+        let snap = slabs(&[(-13.9, Vec3::Y)]);
+        assert!(matches!(
+            snap.ground_seed_resolution(0.0, 0.0, 0.0),
+            SeedResolution::Floor(_)
+        ));
+        // A surface above still beats a floor in the far band.
+        let both = two_floors(-12.5, 3.9);
+        assert!((both.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() + 3.9).abs() < 1e-3);
+        let hold = slabs(&[(-14.1, Vec3::Y)]);
+        assert_eq!(
+            hold.ground_seed_resolution(0.0, 0.0, 0.0),
+            SeedResolution::Floorless
+        );
     }
 
     #[test]
