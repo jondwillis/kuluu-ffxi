@@ -1,0 +1,56 @@
+{
+ "bead": "kuluu-next-dwfc.4.19",
+ "worker": "survey-67d9-r419",
+ "date": "2026-12-06",
+ "kind": "static reference research (DAT chunk reading plus pinned recomp reading as evidence only; no live trial)",
+ "identity": {
+  "reference_pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "binary": "FFXiMain.dll sha256 d809ebe3..., recomp generated/all/funcs_*.c and generated/FFXiMain.unpacked.dll at that pin",
+  "timing_source": "docs/world-render-breakga-particle-census-paired-observations-survey-131d-w208-20261206.json reference_generators (first_s/max_live/last_s)"
+ },
+ "why_no_live_trace": "The DAT routines name each start stage and its delay, w208 gives the reference start times, and the recomp gives the handlers. The three agree, so a live --routines trace adds no decision. Re-pair after the fix instead.",
+ "dat_layout_contract": {
+  "provenance": "chunk walk of the game DATs above; matches ffxi-dat chunk and generator parsers",
+  "chunk_header": "name u32, then word w: kind = w & 0x7F, size = ((w >> 7) & 0x7FFFF) * 16",
+  "routine_stage": "section 2 of a kind 0x07 chunk; stage word: opcode byte 0, length in dwords bits 8..12, i16 delay, i16 duration, 4-char id at +8. Opcode 0x02 starts a generator, 0x03 starts a routine. Each stage's delay is the wait in frames (60 fps) before the next stage.",
+  "generator_setup": "body = chunk minus 16-byte header; body[0x68] low 9 bits = count; body[0x66] = frames per emission minus 1; body[0x70..0x80] = four section offsets. sec2 opcode 0x01 setup block: linked id at block+12, render state u16 at payload+2, linked kind u8 at payload+29, life at payload+30 (frames)."
+ },
+ "starts": {
+  "ge34": {
+   "dat": "file 0 = ROM/0/0.DAT, directory syst/effe/eis3 (identical copies also in ROM/304/94.DAT geo_, ROM/350/34.DAT eis_, ROM/250/30.DAT ork_)",
+   "started_by": "routine eis3, opcode 0x02 stage 'ge34' (delay 0, duration 40), immediately after the 0x02 'ge30' stage (delay 45) and before the 0x02 'ge31' stage. So ge34 and ge31 start on the same tick, 45 frames (0.75 s) after ge30.",
+   "definition": "linked 'ring', kind 0x24 (procedural ring mesh), render state 0x0010 (distortion-model element class), life 60 frames, count 1, frames per emission minus 1 = 19, sec2 0x1e, 0x27/0x28 keyframe ke36, 0x2d keyframe ke37, 0x32, 0x3a (10 words of ring parameters).",
+   "reference_handler": "element factory switch at VA 0x10050D92 (byte table 0x10052754, jump table 0x1005271C): kind 0x24 takes case 0x100510AB, which builds a ring element object with no resource lookup (two object sizes chosen by setup bit 0x100000).",
+   "reference_timing_w208": "first 8.0 s (same as ge31), max_live 2, last 9.2 s; ge30 first 7.2 s, so ge34 - ge30 = 0.8 s (DAT: 0.75 s).",
+   "kuluu_failure": "ffxi-dat/src/particle_gen.rs ParticleGeneratorDef::parse_detailed claims only StaticMesh, WeightedMesh and SpriteSheet linked kinds and returns Ok(None) for RingMesh 0x24. kuluu-render/src/scheduler_runtime.rs parse_action_tree_reporting therefore puts ge34 in no def map, and kuluu-render/src/particle_sim.rs spawn_particle_generators finds no particle, sound, distortion or element def for the Particle stage and logs it as unresolved. resolve_routine_mesh and resolve_mesh have no RingMesh case.",
+   "reason_class": "needs-fix"
+  },
+  "vib0": {
+   "dat": "file 3071 = ROM/95/74.DAT, directory brak (spell effect for Breakga)",
+   "started_by": "routine sub0 (started by routine main through opcode 0x03), opcode 0x02 stage 'vib0'. sub0 order with delays in frames: 0x02 dis0 (37), 0x02 st00 (0), 0x02 st01 (17), 0x02 vib0 (2), 0x02 km00 (2), 0x02 gr00 (9), 0x03 tkm0 (17), 0x02 km01 (100), 0x03 mdam. So vib0 starts 54 frames (0.9 s) after dis0, between st01 and km00.",
+   "definition": "attach 0x5402, flags 0x20000000 (batched), linked 'nulp' kind 0x57 (null element), life 60 frames. sec2 includes 0x82 keyframe 'vb00'. sec3 includes 0x5F with near 1.0, far 10.0 and word 3 = 0.0.",
+   "reference_handler": "element factory case for kind 0x57 at 0x10050E66 builds a null element (no resource lookup). sec3 updater dispatch at 0x1004A980 (table 0x1004E03C): the 0x5F case at 0x1004C0D9 is skipped when config option 0x92 is set; otherwise it scales the 0x82 keyframe value by a camera-distance falloff between near and far and adds it to a vibration accumulator, which the input side consumes. It calls the camera shake routine only for a 4-word block with nonzero word 3, so vib0 causes no camera shake.",
+   "reference_timing_w208": "first 9.3 s, max_live 1, last 10.3 s; dis0 first 8.5 s, so vib0 - dis0 = 0.8 s (DAT: 0.9 s).",
+   "kuluu_failure": "Same parser gate: Null 0x57 returns Ok(None), so no def exists and spawn_particle_generators drops the stage as unresolved. The rumble path (def.rumble_track plus rumble_falloff, then arm_rumble_effect) runs only after a particle def is found, so vib0 never arms rumble either.",
+   "reason_class": "needs-fix"
+  },
+  "ge33": {
+   "dat": "file 0 = ROM/0/0.DAT, directory syst/effe/eis3 (same copies as ge34)",
+   "started_by": "not by a routine stage. ge31's sec4 (element-die script) holds opcode 0x01 naming 'ge33'. When each ge31 element dies, the reference emits one ge33 element at the dying element's position.",
+   "definition": "linked 'hit6', kind 0x0E (sprite sheet), life 30 frames, count 0. ge31: linked 'hit6' kind 0x0E, life 60 frames, count 2, sec2 0x44 child 'ge32', sec4 0x01 'ge33'.",
+   "reference_handler": "sec4 link pass near 0x1004903F resolves opcode 1 targets as generators (kind 5) and opcode 2 targets as routines (kind 7). ElemDie interpreter at 0x1004E720 (table 0x1004E8B4): opcode 0x01 case 0x1004E7E6 emits one element from the linked generator placed at the dying element; 0x02 starts a routine; 0x05 is relife. This contradicts the particle_gen.rs comment that ElemDie has no case for 0x01.",
+   "reference_timing_w208": "first 8.9 s (ge31 last 8.8 s; ge31 elements live 1.0 s from 8.0 s), max_live 3 (= ge31 max_live), last 9.3 s (0.5 s life).",
+   "kuluu_status": "Kuluu does decode ge31 sec4 0x01 as emit_child_id and builds an on_expiry child factory (particle_sim.rs child factory list, reap_expired queues pending_expiry_spawns, instantiate_child_generators). Each expiry burst becomes a separate LiveGenerator with no chunk_label, origin_routine or auto_owner, so particle_sim/census.rs label() reports it as Unlabelled with id [0;4]. It merges into the NUL-id row, which is why the census shows no ge33. The w208 Kuluu NUL row (first 7.8, max 30, last 9.3) fits ge32 children plus ge33 (reference 24 + 3, last 9.3). Whether each burst emits exactly one element is not checked: ge33 count is 0 and the burst window is 0.",
+   "reason_class": "needs-fix (census label for child and expiry generators); undecided for the start itself until the labelled re-pair"
+  }
+ },
+ "ruled_out": {
+  "option_0x92_hit_phase_gating": "Not the cause. ge30 and ge31 start through the same opcode 0x02 in Kuluu, and the reference gates on option 0x92 (opcode 2 clone gate, sec3 0x5F) are off in the baseline profile. The missing starts come from the def gate (kinds 0x24 and 0x57) and the census label (ge33)."
+ },
+ "uncertain": [
+  "Kuluu ge33 expiry emission count per ge31 death (expected 1).",
+  "The visible form of a distortion-model ring (render state 0x0010): Kuluu currently simulates and does not draw distortion-model elements. The census row does not depend on it.",
+  "Whether the reference vibration accumulator drives pad vibration only (treated as pad vibration; no screen shake for vib0 in either case)."
+ ]
+}

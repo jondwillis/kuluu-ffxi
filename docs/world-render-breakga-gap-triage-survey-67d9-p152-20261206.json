@@ -1,0 +1,11 @@
+{
+ "worker": "survey-67d9-p152",
+ "date": "2026-12-06",
+ "gap": "world-render: Breakga (spell 365) effect, cast by a monster",
+ "decision": "No new paired trial. Both reachable branches are already paired (w17, p106 matched; w163, w208 different/needs-fix) and no Kuluu change has landed since, so a re-pair would repeat the same observation.",
+ "finding": "The census difference (ge33, ge34, vib0 never started in Kuluu) is not colour arithmetic, so kuluu-next-dwfc.4.7 does not cover it. Filed kuluu-next-dwfc.4.19 with design and acceptance.",
+ "rows_changed": ["Breakga particle generators census by id: bead dwfc.4.7 -> dwfc.4.19 (status different, needs-fix unchanged)"],
+ "gap_update": "needs=kuluu-next-dwfc.4.19 (not the owner); open until re-pair after it lands",
+ "fixtures_used": "none; no leases, servers or clients started",
+ "evidence_inputs": ["docs/world-render-breakga-particle-census-paired-observations-survey-131d-w208-20261206.json", "docs/world-render-breakga-timing-paired-observations-survey-131d-w163-20261206.json"]
+}

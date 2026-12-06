@@ -1,0 +1,95 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.32"
+ ],
+ "actor": "survey-67d9-p151",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "baseline profile, game 30261102_0, control port 54940",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54941",
+  "accounts": "xsjwref1102 and xsjwnat1102 (leased pair jwref1102, jwnat1102)",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) with --no-restart and one map restart before any client launched; model changed per group by UPDATE mob_pools SET modelid WHERE poolid=990270; both clients re-zoned through 230 between groups. No client error, no relaunch.",
+   "Dense method: chase 8 s, damage 8 s and death 16 s captured at 15 fps (about 150, 150 and 290 frames per side); whitescan over every frame (fraction of pixels with min(R,G,B) above 225 in a 700x440 crop, frame counts above 0.02) plus eye checks of every third frame in the hit phase.",
+   "Whitescan misses small bodies (bomb) and cannot separate naturally white bodies (wamoura); those rows were scored by eye and say so.",
+   "Both clients ended with /shutdown, PIDs confirmed gone; server released by lock release (database restore), leases and reservation released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier corpses, synmob, NO_MOVE, setUnkillable(true), place at the listed distance, idle, chase, engage, death; capture_windows.py at 15 fps; whitescan of every frame.",
+ "groups": {
+  "blue_sahagin3184": {
+   "model": "blue_sahagin, synmob model 3184, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 9 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "bomb283": {
+   "model": "bomb, synmob model 283, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The body is small; the whitescan finds 8 Kuluu frames just above the 0.02 threshold and 0 reference frames. By eye (frames 24 to 42, every second frame), Kuluu draws a solid white bomb silhouette during the hit phase and the reference keeps its dark grey body. Chase, melee and the body left at death otherwise match."
+  },
+  "snapweed2704": {
+   "model": "snapweed, synmob model 2704, zone 270 stand-in at 5 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 14 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "qiqirn1581": {
+   "model": "qiqirn, synmob model 1581, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Whitescan 7 Kuluu frames, 0 reference. By eye (damage frames 38 to 56), Kuluu shows the whole small qiqirn as a solid white silhouette; the reference body stays dark and small in the crop. Chase, melee and the body left at death otherwise match."
+  },
+  "triple_cog1820": {
+   "model": "triple_cog, synmob model 1820, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 28 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "siren2611": {
+   "model": "siren, synmob model 2611, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The siren is naturally pale, so the whitescan counts both sides (241 reference, 257 Kuluu) and cannot decide. By eye (damage frames 20 to 92), Kuluu shows body and wings as solid white in about frames 28 to 52 while the reference keeps its cream and green wing texture. Chase, melee and the body left at death otherwise match."
+  },
+  "skeleton2103": {
+   "model": "skeleton, synmob model 2103, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Whitescan 4 Kuluu frames, 0 reference. By eye (damage frames 44 to 62) Kuluu draws a solid white skeleton silhouette beside the player in frames about 48 to 54; the reference never does. Chase, melee and the body left at death otherwise match."
+  },
+  "fluturini2541": {
+   "model": "fluturini, synmob model 2541, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 32 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "orc_s627": {
+   "model": "orc_s, synmob model 627, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 15 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "qiqirn1735": {
+   "model": "qiqirn, synmob model 1735, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Whitescan 3 Kuluu frames, 0 reference. By eye (damage frames 34 to 52), Kuluu shows the qiqirn as a solid white silhouette; the reference does not. The earlier 'faint 4 frames' note is the same hit silhouette. Chase, melee and the body left at death otherwise match."
+  }
+ },
+ "not_run": "None. All 10 groups ran; no client error, no relaunch."
+}
