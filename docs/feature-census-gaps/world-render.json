@@ -1391,14 +1391,17 @@
    "owner_bead": "kuluu-next-dwfc.5.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-06 survey-131d-w128 paired (docs/effects-particle-survey-131d-w128-20261206.json): dis1 element census differs. Reference births an element per update with remaining -32748 age 0 (6 of 54 samples); Kuluu holds none (0 of 54), no screen-copy. No visible difference. Scored needs-fix row owned by dwfc.5.3. Residual: b164 (Pso'Xja 9) trigger untraced (fk50.111). | Earlier: open (see history)",
+   "state": "scored 2026-12-06 survey-131d-w128: dis1 element census differs (needs-fix on dwfc.5.3), visible site matched. The b164 (Pso'Xja 9) branch lives in its residual gap (fk50.111).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative-life generators' (survey-f8a8-w26)",
     "route_note": "needs a trigger trace for dis1/b164 (kuluu-next-dwfc.5.17); dwfc.5.3 is the Kuluu fix, not a prerequisite for the observation."
    },
-   "scorecard_rows": "[\"world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side\",\"world-render: North Gustaberg dis1 (negative-life 0x22 generator) element census at night: reference births one element per update and ends it at age 0, Kuluu holds none\"]"
+   "scorecard_rows": [
+    "world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side",
+    "world-render: North Gustaberg dis1 (negative-life 0x22 generator) element census at night: reference births one element per update and ends it at age 0, Kuluu holds none"
+   ]
   },
   {
    "family": "world-render",
