@@ -169,12 +169,10 @@
   {
    "family": "instances",
    "scenario": "Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.73",
-   "evidence": "docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile); Re-trial 2026-12-05 survey-131d-w73 (docs/lock-ak76-survey-131d-w73-20261205.json, local slot 0 MacBookPro, Kuluu main 71e6a6ab): same difference, comma kept in Kuluu. Re-trial 2026-12-06 survey-67d9-p119 (docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json, local slot 1, Kuluu main c64c86b6, pin 4cb22de1): same difference (reference \"Survey has captured the Flamme\", Kuluu no name); no change to the String argument since.",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'Survey has captured the Flamme from ...'; Kuluu omits the name (same 7F 93 argument defect)."
+   "evidence": "2026-12-06 survey-131d-w214 re-trial B1 (docs/zone-dialog-7f93-string-retrial-survey-131d-w214-20261206.json; local slot 3, Kuluu main 4b088fc6 incl. 105516e4, baseline profile): Kuluu substitutes the 0x02A String and matches the stored reference half (docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json, pin 4cb22de1, game 30261102_0). Earlier difference fixed by 105516e4. | Prior: docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile); Re-trial 2026-12-05 survey-131d-w73 (docs/lock-ak76-survey-131d-w73-20261205.json, local slot 0 MacBookPro, Kuluu main 71e6a6ab): same difference, comma kept in Kuluu. Re-trial 2026-12-06 survey-67d9-p119 (docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json, local slot 1, Kuluu main c64c86b6, pin 4cb22de1): same difference (reference \"Survey has captured the Flamme\", Kuluu no name); no change to the String argument since.",
+   "identity": "november"
   },
   {
    "family": "instances",

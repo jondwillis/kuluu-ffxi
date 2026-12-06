@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-yxn4.73",
+ "date": "2026-12-06",
+ "actor": "survey-131d-w214",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "server": "local lock server slot 3, synthetic provider",
+  "reference": "stored reference halves, pin 4cb22de1, game 30261102_0, baseline profile: docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json (A1, B1) and docs/trial-goldens/chat-zone-dialog-7f93-hostel-9706.json",
+  "kuluu": "target/debug/kuluu --menu-profile baseline, main 4b088fc6 (includes 105516e4), character Surveyfivn (charid 18), fps cap 15",
+  "restoration": "client /shutdown, local slot released with baseline reset"
+ },
+ "method": "Kuluu half only. GM and inject lines through pair_drive.py --side kuluu; text read from key-drive screenshots of the chat log box (git-ignored build/survey-131d-w214/).",
+ "scenarios": [
+  {"id": "A1", "scenario": "Zone 101 inject zone-msg-dialog-7f93-string-101-11011 (0x02A with String 'Survey')", "reference": "Hi there! I'm Survey, your friendly neighborhood smile sergeant!", "kuluu": "Hi there! I'm Survey, your friendly neighborhood smile sergeant! then I'm in charge of running the beginner level Smilebringer Boot Camp in this area.", "status": "matched"},
+  {"id": "B1", "scenario": "Zone 44 under !setallegiance 5, inject zone-msg-brenner-44-7472", "reference": "Survey has captured the Flamme from   Flammen-Brenner!   receive 0 points.", "kuluu": "Survey has captured the Flamme from   Flammen-Brenner!   receive 0 points.", "status": "matched"},
+  {"id": "W1", "scenario": "Zone 50 Whitegate, 11011 fixture rendered with MesNum 0x8000+9706 (--set 26:u16=42474)", "reference": "Survey has entered the hostel.", "kuluu": "Survey has entered the hostel.", "status": "matched"}
+ ],
+ "result": "All three 7F 93 string-argument rows match the stored reference halves. Fix 105516e4 confirmed live."
+}

@@ -939,12 +939,10 @@
   {
    "family": "chat",
    "scenario": "Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.73",
-   "evidence": "docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile); Re-trial 2026-12-05 survey-131d-w73 (docs/lock-ak76-survey-131d-w73-20261205.json, local slot 0 MacBookPro, Kuluu main 71e6a6ab): same difference, comma kept in Kuluu. Re-trial 2026-12-05 survey-67d9-p103 (docs/lock-ak76-survey-67d9-p103-20261205.json (survey-67d9-p103, local lock server slot 0, synthetic provider, pin 4cb22de1, game 30261102_0, baseline profile, Kuluu main 0a1b2ed8)) A1: same difference. Re-trial 2026-12-06 survey-67d9-p119 (docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json, local slot 1, Kuluu main c64c86b6, pin 4cb22de1): same difference (reference \"I'm Survey,\", Kuluu \"I'm ,\"); no change to the String argument since.",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints \"I'm Survey, your friendly ...\"; Kuluu prints \"I'm , your friendly ...\" and never substitutes the 0x02A String argument."
+   "evidence": "2026-12-06 survey-131d-w214 re-trial A1 (docs/zone-dialog-7f93-string-retrial-survey-131d-w214-20261206.json; local slot 3, Kuluu main 4b088fc6 incl. 105516e4, baseline profile): Kuluu substitutes the 0x02A String and matches the stored reference half (docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json, pin 4cb22de1, game 30261102_0). Earlier difference fixed by 105516e4. | Prior: docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile); Re-trial 2026-12-05 survey-131d-w73 (docs/lock-ak76-survey-131d-w73-20261205.json, local slot 0 MacBookPro, Kuluu main 71e6a6ab): same difference, comma kept in Kuluu. Re-trial 2026-12-05 survey-67d9-p103 (docs/lock-ak76-survey-67d9-p103-20261205.json (survey-67d9-p103, local lock server slot 0, synthetic provider, pin 4cb22de1, game 30261102_0, baseline profile, Kuluu main 0a1b2ed8)) A1: same difference. Re-trial 2026-12-06 survey-67d9-p119 (docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json, local slot 1, Kuluu main c64c86b6, pin 4cb22de1): same difference (reference \"I'm Survey,\", Kuluu \"I'm ,\"); no change to the String argument since.",
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -1294,12 +1292,10 @@
   {
    "family": "chat",
    "scenario": "Zone dialog 7F 93 name argument in a second zone: Aht Urhgan Whitegate 9706 'N has entered the hostel.' (0x02A String 'Survey', synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.73",
-   "evidence": "survey-131d-w158 2026-12-06 (local lock server slot 1, MacBookPro, synthetic provider fixture zone-msg-dialog-7f93-string-101-11011 rendered with MesNum 0x8000+9706, pin 4cb22de1, game 30261102_0, baseline profile): after !zone 50 and !inject on each client, reference chat log mode 142 'Survey has entered the hostel.' (docs/trial-goldens/chat-zone-dialog-7f93-hostel-9706.json); Kuluu frame shows 'has entered the hostel.' with no name (build/survey-131d-w158/now_kuluu.png, git-ignored). Kuluu chat_log query gave no reply (kuluu-next-j48h), so Kuluu text is from a frame.",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same defect as the Smilebringer row: Kuluu never substitutes the 0x02A String argument into 7F 93, here in a zone line with no preceding text."
+   "evidence": "2026-12-06 survey-131d-w214 re-trial W1 (docs/zone-dialog-7f93-string-retrial-survey-131d-w214-20261206.json; local slot 3, Kuluu main 4b088fc6 incl. 105516e4, baseline profile): Kuluu substitutes the 0x02A String and matches the stored reference half (docs/zone-dialog-7f93-string-paired-survey-67d9-p119-20261206.json, pin 4cb22de1, game 30261102_0). Earlier difference fixed by 105516e4. | Prior: survey-131d-w158 2026-12-06 (local lock server slot 1, MacBookPro, synthetic provider fixture zone-msg-dialog-7f93-string-101-11011 rendered with MesNum 0x8000+9706, pin 4cb22de1, game 30261102_0, baseline profile): after !zone 50 and !inject on each client, reference chat log mode 142 'Survey has entered the hostel.' (docs/trial-goldens/chat-zone-dialog-7f93-hostel-9706.json); Kuluu frame shows 'has entered the hostel.' with no name (build/survey-131d-w158/now_kuluu.png, git-ignored). Kuluu chat_log query gave no reply (kuluu-next-j48h), so Kuluu text is from a frame.",
+   "identity": "november"
   },
   {
    "family": "chat",
