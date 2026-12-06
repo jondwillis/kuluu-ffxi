@@ -46,6 +46,9 @@ use ffxi_dat::scheduler::{StageKind, NO_LOCAL_DIR};
 pub struct ParticleSimulator {
     generators: Vec<LiveGenerator>,
     clock: CelestialClock,
+    // The zone-view camera eye `sync_particle_meshes` last drew with. The harness census reads
+    // it so its distance fade matches the draw; `None` until the first sync.
+    camera_pos: Option<Vec3>,
 }
 
 // The Vana'diel clock inputs the celestial particle opcodes read. research/xim
@@ -4471,6 +4474,7 @@ pub fn sync_particle_meshes(
     let frusta: Vec<&bevy::camera::primitives::Frustum> =
         cam.iter().filter_map(|(_, f)| f).collect();
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
+    sim.camera_pos = Some(cam_pos);
     // XiZone.cpp XiZone::GetDrawDistance: the band a 0x0A block with no authored maximum
     // falls back to.
     let zone_draw = draw
@@ -4941,14 +4945,20 @@ fn draw_distance_alpha(
     cam_pos: Vec3,
 ) -> f32 {
     match (g.def.draw_distance_near, g.def.draw_distance_far) {
-        (Some(near), Some(far)) => {
-            let axial = is_axial_camera_billboard(g);
-            let scale = draw.scale.extend(depth_scale(g, axial, draw));
-            let radius = (g.bounds_half_extent * scale).length();
-            crate::rumble::distance_falloff(cam_pos.distance(world_pos) + radius, near, far)
-        }
+        (Some(near), Some(far)) => crate::rumble::distance_falloff(
+            cam_pos.distance(world_pos) + draw_distance_radius(g, draw),
+            near,
+            far,
+        ),
         _ => 1.0,
     }
+}
+
+/// The bounding-radius term `draw_distance_alpha` adds to the camera distance.
+fn draw_distance_radius(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
+    let axial = is_axial_camera_billboard(g);
+    let scale = draw.scale.extend(depth_scale(g, axial, draw));
+    (g.bounds_half_extent * scale).length()
 }
 
 fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshKey {
@@ -5950,6 +5960,7 @@ mod tests {
         let mut sim = ParticleSimulator {
             generators: vec![live(def(60.0, 1.0, 1), 60.0)],
             clock: CelestialClock::default(),
+            camera_pos: None,
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
@@ -14165,6 +14176,7 @@ mod tests {
         let mut sim = ParticleSimulator {
             generators: vec![parent, child, unrelated],
             clock: CelestialClock::default(),
+            camera_pos: None,
         };
         advance(&mut sim.generators[0], 1.0);
         let clock = CelestialClock::default();
@@ -14202,6 +14214,7 @@ mod tests {
         let mut sim = ParticleSimulator {
             generators: vec![parent, weighted_child, plain_child],
             clock: CelestialClock::default(),
+            camera_pos: None,
         };
         sim.set_generator_weather_weight(root, 0.25);
         let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();

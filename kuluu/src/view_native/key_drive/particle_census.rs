@@ -49,6 +49,11 @@ fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
                     "remaining_frames": e.remaining_frames,
                     "world": e.world.to_array(),
                     "local": e.local.to_array(),
+                    "distance_alpha": e.distance_alpha,
+                    "drawn": e.drawn,
+                    "fade_near": e.fade_near_far.map(|(near, _)| near),
+                    "fade_far": e.fade_near_far.map(|(_, far)| far),
+                    "fade_radius": e.fade_radius,
                 })
             })
             .collect();

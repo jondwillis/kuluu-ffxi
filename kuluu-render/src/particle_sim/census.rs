@@ -6,7 +6,10 @@
 
 use bevy::prelude::*;
 
-use super::{particle_world, LiveGenerator, ParticleSimulator};
+use super::{
+    draw_distance_alpha, draw_distance_radius, particle_draw, particle_world, CelestialClock,
+    LiveGenerator, ParticleSimulator,
+};
 
 /// How a generator was started. The census groups generators of different kinds separately.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -74,6 +77,29 @@ pub struct CensusElement {
     pub remaining_frames: f32,
     pub world: Vec3,
     pub local: Vec3,
+    /// The sec3 0x2E distance fade the draw applies to this element's alpha, 1.0 for a
+    /// generator with no 0x2E. `None` before the first draw frame has given a camera.
+    pub distance_alpha: Option<f32>,
+    /// False when the fade is zero and the draw skips the element. `None` without a camera.
+    pub drawn: Option<bool>,
+    /// The generator's 0x2E near and far distances, when it has them.
+    pub fade_near_far: Option<(f32, f32)>,
+    /// The bounding-radius term added to the camera distance: the linked resource's half
+    /// extent after this element's scale. Zero for a generator with no linked mesh.
+    pub fade_radius: f32,
+}
+
+/// The fade fields of one element, from the same computation the mesh rebuild uses.
+fn distance_fade(
+    g: &LiveGenerator,
+    clock: &CelestialClock,
+    p: &super::Particle,
+    cam_pos: Option<Vec3>,
+) -> (Option<f32>, f32) {
+    let draw = particle_draw(g, p, clock);
+    let world = g.entity_world.transform_point(draw.world);
+    let alpha = cam_pos.map(|cam| draw_distance_alpha(g, &draw, world, cam));
+    (alpha, draw_distance_radius(g, &draw))
 }
 
 /// The newest particle: the smallest age, with a later spawn slot winning a tie.
@@ -108,6 +134,8 @@ fn matches(filter: Option<[u8; 4]>, directory: [u8; 4], id: [u8; 4]) -> bool {
 
 impl ParticleSimulator {
     /// Count the live generators, grouped by kind, directory and id, in first-seen order.
+    ///
+    /// Element fade fields use the camera of the last `sync_particle_meshes` frame.
     ///
     /// `filter` keeps only rows whose id or directory equals it, so `wata` selects every
     /// generator in the `effe/wata` directory and `wta4` selects one generator id.
@@ -157,6 +185,8 @@ impl ParticleSimulator {
             row.elements
                 .extend(g.particles.iter().enumerate().map(|(index, p)| {
                     let world = particle_world(g, p);
+                    let (distance_alpha, fade_radius) =
+                        distance_fade(g, &self.clock, p, self.camera_pos);
                     CensusElement {
                         instance,
                         index,
@@ -164,6 +194,10 @@ impl ParticleSimulator {
                         remaining_frames: p.life_frames - p.age_frames,
                         world: ffxi_frame(world),
                         local: ffxi_frame(world - origin),
+                        distance_alpha,
+                        drawn: distance_alpha.map(|m| m != 0.0),
+                        fade_near_far: g.def.draw_distance_near.zip(g.def.draw_distance_far),
+                        fade_radius,
                     }
                 }));
         }
