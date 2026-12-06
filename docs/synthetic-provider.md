@@ -287,9 +287,9 @@ Open questions for the first live run: whether `injectPacket` in a `!exec` loop 
 
 ## Shims (derived image)
 
-Three server answers have no Lua or `!inject` route: c2s 0x05A (Region Info), the lobby character select and the fishing fight start (s2c 0x115).
+Four server answers have no Lua or `!inject` route: c2s 0x05A (Region Info), the lobby character select, the fishing fight start (s2c 0x115) and the zone-in s2c 0x00A.
 LSB makes them in C++ with its own data. `scripts/synthetic-provider/lsb/` holds small changes for the pinned LSB source:
-two map modules (`synthetic_region_info.cpp`, `synthetic_fish_fight.cpp`) and a `data_session.cpp` patch. Each reads a file in `/server/synthetic`, so they need no restart.
+three map modules (`synthetic_region_info.cpp`, `synthetic_fish_fight.cpp`, `synthetic_zone_map.cpp`) and a `data_session.cpp` patch. Each reads a file in `/server/synthetic`, so they need no restart.
 Without that file they change nothing.
 
 ```sh
@@ -298,6 +298,7 @@ XI_SURVEY_SHIM_IMAGE=xi-survey-shim:73e01519 python3 scripts/synthetic_provider.
 python3 scripts/synthetic_provider.py shim enable besieged-0x05e-region-info      # and colonization-0x071-mode3
 python3 scripts/synthetic_provider.py shim enable lobby-error-select --code <N>   # loginErrors code
 python3 scripts/synthetic_provider.py shim enable fishing-0x115-fight-serve-known  # or ...-golden-intuition100
+python3 scripts/synthetic_provider.py shim enable ballista-zone286-0x00a-map104    # before the zone-in
 python3 scripts/synthetic_provider.py shim status
 python3 scripts/synthetic_provider.py shim disable                                # or lock release
 ```
@@ -307,6 +308,7 @@ python3 scripts/synthetic_provider.py shim disable                              
   Fetch: `git init build/lsb-server`, then `git fetch --depth 1 https://github.com/LandSandBoat/server.git 73e015192696e3208d0e3af46215db8fc79fb49c` and `git checkout FETCH_HEAD`.
 - `besieged-0x05e-region-info` and `colonization-0x071-mode3` replace the matching LSB packet in the 0x05A reply. The other stays stock.
 - A `fish-fight` fixture gives the body of every server 0x115 its fields. The server keeps its hook timing and catch, and takes the same values into its hooked-fish record.
+- A `zone-map` fixture (kind `packet-rewrite`) adds a `<zone> <map>` line to `zone-map.cfg`. A 0x00A with that ZoneNo keeps ZoneNo and gets the installed MapNumber. EventNo and EventNum follow when they equal ZoneNo. It lets a client enter a zone whose area files are missing (zone 286).
 - The shim image differs from the pinned digest by these patches only. Record the tag with the evidence. It is untested until a lock trial builds it.
 - `lock release` deletes the shim files. Staging without `XI_SURVEY_SHIM_IMAGE` runs the pinned digest and `shim enable` refuses.
 

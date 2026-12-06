@@ -414,7 +414,9 @@
     "provider": "lsb"
    },
    "feature_id": "items.event-item-info-window-event-opcode-0x93-dd4fe6",
-   "json:scorecard_rows": "[\"items: Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card\"]"
+   "json:scorecard_rows": "[\"items: Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card\"]",
+   "needs": "kuluu-next-j48h",
+   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   }
  ]
 }

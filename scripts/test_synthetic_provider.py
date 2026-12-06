@@ -2246,6 +2246,9 @@ class ShimFixtures(unittest.TestCase):
                 self.assertIn('packet', item)
             elif item['shim'] == 'fish-fight':
                 self.assertEqual((item['serve']['replaces'], item['packet']['opcode']), ('0x115', '0x115'))
+            elif item['shim'] == 'zone-map':
+                self.assertNotIn('packet', item)
+                self.assertEqual(item['rewrite']['opcode'], '0x00A')
             else:
                 self.assertNotIn('packet', item)
         gaps = {g['scenario']: g for g in registry['gaps']}
@@ -2262,7 +2265,11 @@ class ShimFixtures(unittest.TestCase):
         for needle in ('0x115', 'synthetic/fish-fight.cfg', 'OnPushPacket', 'hookedFish', 'fish->special',
                        'REGISTER_CPP_MODULE'):
             self.assertIn(needle, module)
-        self.assertEqual(set(provider.SHIM_CONFIGS.values()), {'region-info.cfg', 'lobby-error.cfg', 'fish-fight.cfg'})
+        module = (provider.PROVIDER / 'lsb/synthetic_zone_map.cpp').read_text()
+        for needle in ('synthetic/zone-map.cfg', 'OnPushPacket', 'REGISTER_CPP_MODULE'):
+            self.assertIn(needle, module)
+        self.assertEqual(set(provider.SHIM_CONFIGS.values()),
+                         {'region-info.cfg', 'lobby-error.cfg', 'fish-fight.cfg', 'zone-map.cfg'})
         for path in provider.LSB_PATCHES + provider.LSB_MODULES:
             self.assertTrue((provider.PROVIDER / path).is_file(), path)
 
@@ -2328,6 +2335,220 @@ class ShimFixtures(unittest.TestCase):
             map_lines, connect_lines = provider.shim_image_lines()
             self.assertIn('    image: xi-survey-shim:test', map_lines)
             self.assertIn('  connect:', connect_lines)
+
+
+class ZoneMapShim(unittest.TestCase):
+    """The s2c 0x00A zone-map shim: ZoneNo stays 286, MapNumber names an installed zone (kuluu-next-f6s0.27.2.34)."""
+
+    FIXTURE = 'ballista-zone286-0x00a-map104'
+    GAP = 'Ballista: scoreboard allegiance 8 and 9 element in zone 286'
+    MODULE = provider.PROVIDER / 'lsb/synthetic_zone_map.cpp'
+    # Module constant for each rewrite field name prefix in the registry.
+    CONSTANTS = {'ZoneNo': 'ZONE_NO', 'EventNo': 'EVENT_NO', 'MapNumber': 'MAP_NUMBER', 'EventNum': 'EVENT_NUM',
+                 'MyroomMapNumber': 'MYROOM_MAP_NUMBER'}
+
+    def item(self):
+        return provider.fixture(provider.load_registry(), self.FIXTURE)
+
+    def module_constants(self):
+        text = self.MODULE.read_text()
+        return {name: int(value, 16) for name, value in
+                re.findall(r'constexpr std::size_t (\w+)\s*=\s*(0x[0-9A-Fa-f]+);', text)}
+
+    def test_fixture_targets_zone_286_with_installed_map_104(self):
+        item = self.item()
+        self.assertEqual((item['kind'], item['shim'], item['owner_bead']),
+                         ('packet-rewrite', 'zone-map', 'kuluu-next-f6s0.27.2.34'))
+        self.assertEqual(provider.zone_map_pair(item), (286, 104))
+        self.assertLess(item['rewrite']['map_number'], 0x100, 'the client adds 0x1BC to MapNumber 0x100 and above')
+        self.assertEqual(item['census_gaps'], [self.GAP])
+        census = {g['scenario'] for g in census_gaps_store.load(root=ROOT)['gaps']}
+        self.assertIn(self.GAP, census)
+        gap = {g['scenario']: g for g in provider.load_registry()['gaps']}[self.GAP]
+        self.assertEqual((gap['fixture'], gap['fixture_kind']), (self.FIXTURE, 'packet-rewrite'))
+
+    def test_registry_offsets_match_the_module(self):
+        constants = self.module_constants()
+        fields = self.item()['rewrite']['fields']
+        self.assertEqual({f['name'].split()[0] for f in fields}, set(self.CONSTANTS))
+        for field in fields:
+            self.assertEqual(field['offset'], constants[self.CONSTANTS[field['name'].split()[0]]], field['name'])
+        self.assertEqual(constants['LOGIN_STATE'], 0x80)
+        zone_no = next(f for f in fields if f['name'].startswith('ZoneNo'))
+        self.assertEqual((zone_no['offset'], zone_no['type'], zone_no['value']), (0x30, 'u32', 286))
+
+    @staticmethod
+    def lsb_offsets(header):
+        """Byte offsets of GP_SERV_COMMAND_LOGIN::PacketData members, after the 4-byte packet header."""
+        sizes = {'uint8_t': 1, 'int8_t': 1, 'char': 1, 'uint16_t': 2, 'int16_t': 2, 'uint32_t': 4, 'int32_t': 4,
+                 'float': 4, 'SAVE_LOGIN_STATE': 4}
+
+        def members(struct_name):
+            body = re.search(r'struct ' + struct_name + r'\s*\{(.*?)\n\s*\};', header, re.S).group(1)
+            return re.findall(r'^\s*(\w+)\s+(\w+)(?:\[(\d+)\])?;', body, re.M)
+
+        sizes['GP_SERV_POS_HEAD'] = sum(sizes[t] * int(n or 1) for t, _, n in members('GP_SERV_POS_HEAD'))
+        offsets, offset = {}, 4
+        for kind, name, count in members('PacketData'):
+            if kind not in sizes:
+                break  # the rewrite fields all come before the Dancer block
+            size = sizes[kind]
+            assert offset % min(size, 4) == 0, f'{name} is not naturally aligned'
+            offsets[name] = offset
+            offset += size * int(count or 1)
+        return offsets
+
+    def test_offsets_match_the_pinned_lsb_struct(self):
+        shown = subprocess.run(['git', '-C', str(LSB_SOURCE), 'show',
+                                f'{provider.LSB_REVISION}:src/map/packets/s2c/0x00a_login.h'],
+                               capture_output=True, text=True)
+        if shown.returncode != 0:
+            self.skipTest('pinned LSB source is not available')
+        offsets = self.lsb_offsets(shown.stdout)
+        constants = self.module_constants()
+        for field, constant in {**self.CONSTANTS, 'LoginState': 'LOGIN_STATE'}.items():
+            self.assertEqual(offsets[field], constants[constant], field)
+
+    def build_module(self, tmp):
+        compiler = shutil.which('c++') or shutil.which('clang++') or shutil.which('g++')
+        if not compiler:
+            self.skipTest('no C++ compiler')
+        stubs = Path(tmp) / 'stubs'
+        for name, text in {
+            'map/packets/basic.h': """#pragma once
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <memory>
+using uint8 = std::uint8_t;
+using uint16 = std::uint16_t;
+using uint32 = std::uint32_t;
+#define ShowInfo(...) (std::fprintf(stderr, __VA_ARGS__), std::fprintf(stderr, "\\n"))
+class CBasicPacket
+{
+public:
+    std::array<uint8, 0x1FF> buffer_{};
+    auto getType() -> uint16 { return buffer_[0] | (buffer_[1] & 1) << 8; }
+    template <typename T> auto ref(std::size_t index) -> T& { return *reinterpret_cast<T*>(buffer_.data() + index); }
+};
+""",
+            'map/entities/char_entity.h': """#pragma once
+#include <string>
+class CCharEntity
+{
+public:
+    std::string name = "Probe";
+    auto getName() const -> const std::string& { return name; }
+};
+""",
+            'map/utils/moduleutils.h': """#pragma once
+#include <memory>
+class CPPModule;
+inline CPPModule* registered = nullptr;
+class CPPModule
+{
+public:
+    CPPModule() { registered = this; }
+    virtual ~CPPModule() = default;
+    virtual void OnInit() = 0;
+    virtual void OnPushPacket(CCharEntity*, const std::unique_ptr<CBasicPacket>&) {}
+    template <typename T> static T* Register() { return new T(); }
+};
+#define REGISTER_CPP_MODULE(className) static CPPModule* classNamePtr = className::Register<className>();
+""",
+        }.items():
+            (stubs / name).parent.mkdir(parents=True, exist_ok=True)
+            (stubs / name).write_text(text)
+        harness = Path(tmp) / 'harness.cpp'
+        harness.write_text(f'''#include "{self.MODULE}"
+#include <iostream>
+int main(int argc, char** argv)
+{{
+    auto packet = std::make_unique<CBasicPacket>();
+    std::string hex = argv[1];
+    for (std::size_t i = 0; i < hex.size() / 2; ++i)
+        packet->buffer_[i] = static_cast<uint8>(std::stoi(hex.substr(2 * i, 2), nullptr, 16));
+    CCharEntity character;
+    registered->OnPushPacket(&character, packet);
+    for (std::size_t i = 0; i < hex.size() / 2; ++i)
+        std::printf("%02x", packet->buffer_[i]);
+    return 0;
+}}
+''')
+        binary = Path(tmp) / 'harness'
+        done = subprocess.run([compiler, '-std=c++20', '-I', str(stubs), '-o', str(binary), str(harness)],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return binary
+
+    @staticmethod
+    def login(opcode=0x00A, zone=286, map_number=None, event_no=0, event_num=0, state=2, myroom=0x01FF):
+        packet = bytearray(0xB0)
+        packet[0], packet[1] = opcode & 0xFF, opcode >> 8
+        struct.pack_into('<I', packet, 0x30, zone)
+        struct.pack_into('<HH', packet, 0x40, event_no, zone if map_number is None else map_number)
+        struct.pack_into('<H', packet, 0x62, event_num)
+        struct.pack_into('<I', packet, 0x80, state)
+        struct.pack_into('<H', packet, 0xAA, myroom)
+        return bytes(packet)
+
+    def test_module_rewrites_only_a_listed_zone_login(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = self.build_module(tmp)
+            work = Path(tmp) / 'server'
+            (work / 'synthetic').mkdir(parents=True)
+
+            def run(packet):
+                done = subprocess.run([str(binary), packet.hex()], cwd=work, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                return bytes.fromhex(done.stdout)
+
+            stock = self.login()
+            self.assertEqual(run(stock), stock, 'no zone-map.cfg: stock packet')
+            item = self.item()
+            with mock.patch.object(provider, 'STAGE', work.parent / 'stage'):
+                (work.parent / 'stage/packets').mkdir(parents=True)
+                provider.zone_map_enable(item)
+                (work / 'synthetic/zone-map.cfg').write_text(provider.shim_config_path('zone-map').read_text())
+            self.assertEqual(run(stock), self.login(map_number=104), 'only MapNumber changes; ZoneNo stays 286')
+            self.assertEqual(run(self.login(event_no=286, event_num=286)),
+                             self.login(map_number=104, event_no=104, event_num=104), 'event ids follow the map')
+            self.assertEqual(run(self.login(event_no=300, event_num=286)),
+                             self.login(map_number=104, event_no=300, event_num=104), 'a text table id stays')
+            self.assertEqual(run(self.login(state=1, myroom=0x0100)),
+                             self.login(map_number=104, state=1, myroom=104), 'Mog House login uses MyroomMapNumber')
+            for untouched in (self.login(zone=104), self.login(zone=230), self.login(opcode=0x115)):
+                self.assertEqual(run(untouched), untouched)
+
+    def test_enable_disable_and_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            (stage / 'packets').mkdir()
+            (stage / 'manifest.json').write_text(json.dumps({'shim_image': 'xi-survey-shim:test'}))
+            config = stage / 'packets/zone-map.cfg'
+            with mock.patch.object(provider, 'STAGE', stage), \
+                    mock.patch.object(provider, 'require_holder', return_value=True), \
+                    redirect_stdout(io.StringIO()):
+                provider.shim_enable(argparse.Namespace(owner='me', code=None, fixture='fishing-0x115-fight-serve-known'))
+                fish = (stage / 'packets/fish-fight.cfg').read_text()
+                config.write_text('230 104\n286 105\n')
+                args = argparse.Namespace(owner='me', code=None, fixture=self.FIXTURE)
+                provider.shim_enable(args)
+                provider.shim_enable(args)
+                self.assertEqual(config.read_text(), '230 104\n286 104\n', 'one line per zone, others kept')
+                self.assertEqual((stage / 'packets/fish-fight.cfg').read_text(), fish, 'other shims unchanged')
+                provider.clear_overlays()
+                self.assertFalse(config.exists(), 'lock release removes the shim')
+                provider.shim_enable(args)
+                provider.shim_disable(args)
+                self.assertFalse(config.exists())
+
+    def test_pair_rejects_bad_ids(self):
+        for zone, map_number in ((286, 286), (0, 104), (286, 0x10000)):
+            with self.assertRaises(SystemExit):
+                provider.zone_map_pair({'id': 'x', 'rewrite': {'zone': zone, 'map_number': map_number}})
 
 
 class RenderFixtures(unittest.TestCase):

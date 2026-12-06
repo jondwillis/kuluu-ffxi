@@ -2450,7 +2450,9 @@
     "provider": "lsb"
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
-   "json:scorecard_rows": "[\"Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player\"]"
+   "json:scorecard_rows": "[\"Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player\"]",
+   "needs": "kuluu-next-j48h",
+   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   },
   {
    "family": "world-render",
