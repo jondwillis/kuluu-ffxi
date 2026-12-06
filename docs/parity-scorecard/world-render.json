@@ -7698,6 +7698,26 @@
    "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
    "reason": "Body removed at death in both clients and the Kuluu nameplate went with it in this run. Kuluu shows the body faintly for one frame longer; the corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family doomed (Jnun_AR model 321): model and idle (Arrapago Reef, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-arrapago-reef-paired-observations-20261206-survey-131d-w197.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w197 2026-12-06",
+   "reason": "Same large red-grey toad body at the same spot left of the player, same idle pose, in both clients over six burst frames. The mob was held still with NO_MOVE 2.5 yalms from the players, so chase-in and melee swings are not observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family doomed (Jnun_AR model 321): death reaction and body removal (setHP 0, burst about 2 s apart, 30 s) (Arrapago Reef, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-arrapago-reef-paired-observations-20261206-survey-131d-w197.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w197 2026-12-06",
+   "reason": "Both clients keep the same body and the grey Synmob nameplate for about 10 s after the death line, then remove both together. The fall pose is not resolvable at the 2 s spacing, and a second Synmob left from a framing test walked in after the removal in both clients. The corpse fade (kuluu-next-w7r7.12) is not resolvable at this spacing.",
+   "reason_class": null
   }
  ]
 }

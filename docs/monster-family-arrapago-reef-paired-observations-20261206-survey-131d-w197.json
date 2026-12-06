@@ -1,0 +1,36 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17"
+ ],
+ "actor": "survey-131d-w197",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Arrapago Reef (54). Both players player:setPos(-456,-3,-405,64) on the pier, game time set to 11:00 with !addtime from the Vana clock, Synmob spawned with !synmob, mob held with NO_MOVE and set at (-454,-3,-403.5) by GetMobByID(17000448). Each client zoned out and back to zone 80 in turn so the other kept the zone alive. Burst captures about 2 s apart through idle, then GetMobByID(17000448):setHP(0) and 15 frames of death. Contact sheets build/survey-131d-w197/keep/<tag>_ref.jpg and <tag>_kuluu.jpg (git-ignored).",
+ "results": {
+  "doomed 321": "model, idle, death and body removal matched",
+  "leech 277": "unrun: Kuluu disconnected after the restart, no mob in either client",
+  "draugar 569": "unrun: no body drawn in either client on a fresh-server first spawn",
+  "medusa 1865": "unrun: Kuluu draws Medusa at 6 yalms, the reference shows no body at the placed spot"
+ },
+ "harness_findings": [
+  "Entity queries (state --path entities) return no reply in Arrapago Reef; mobs were addressed by id 17000448 (zone base 16998400 + 0x800), never by entity query.",
+  "A GM !exec with a for loop over GetMobByID ids did not kill or move the mob; direct GetMobByID(id) calls did.",
+  "!synmob off followed by !synmob hid the new body in the reference but not in Kuluu.",
+  "A Synmob spawned live draws in neither client until each client zones out and back while the other stays in the zone.",
+  "Time of day drifts to gloom and dusk across legs; the Vana clock formula (unix - 1009810800) * 25 mod 86400 matched the in-game clock."
+ ],
+ "unscored": {
+  "chase-in": "mob held with NO_MOVE",
+  "melee swings": "mob held out of reach",
+  "corpse fade": "not resolvable at 2 s spacing (w7r7.12)",
+  "forced skill": "not run",
+  "skeleton groups": "arrapago_reef leech, draugar and medusa groups unpaired"
+ },
+ "cleanup": "clients ended by PID, local slot 1 released, leases released, credentials deleted"
+}
