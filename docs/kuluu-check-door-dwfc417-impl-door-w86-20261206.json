@@ -1,0 +1,35 @@
+{
+  "actor": "impl-door-w86",
+  "date": "2026-12-06",
+  "kind": "Kuluu-only check on a local synthetic slot (no reference half; no reference reservation held)",
+  "provenance": "synthetic provider (not LSB-produced behaviour); door state driven by GM !exec openDoor",
+  "bead": "kuluu-next-dwfc.4.17",
+  "build": {"commit": "64271b42 (HEAD, contains 8270ef0c and db3fa852), clean detached worktree, python3 scripts/cargo.py build -p kuluu --features native-window, CARGO_TARGET_DIR target/idx-pool-2", "game": "/Users/jon/src/kuluu/build/game-installs/30261102_0 (FFXI_DAT_PATH, absolute)", "menu_profile": "baseline", "launch": "scripts/run-client.py, KULUU_WINDOW_HIDDEN=1, default 30 fps minimal-ui profile"},
+  "server": {"local_slot": 1, "ports": "57441,57440,57011,57012", "character": "Surveythrn (private xssv3nat1114 copy), placed with 'local 1 place Surveythrn promyvion-door-0g1-open-close-exec' at zone 16 (-279.97, 0.54, 274.0)"},
+  "fixture": "promyvion-door-0g1-open-close-exec (NPC index 302, id 16843054)",
+  "precheck": "!exec player:printToPlayer(tostring(GetNPCByID(16843054))) printed CLuaBaseEntity(TYPE_NPC | 16843054 | _0g1 | warp_01), not nil. Client log at zone-in: 'zone_doors: DAT Some(116) -> 11 animated door group(s)' and 'server door state door=_0g1 animation=9' (initial state closed, no routine started at zone-in).",
+  "trigger": "!exec GetNPCByID(16843054):openDoor(20) sent on the agent socket at driver t=2.105 s. Client log: 'zone_doors: server door state _0g1 animation=8' then 'zone_doors: _0g1 runs open' (08:51:14.657Z); animation=9 then 'zone_doors: _0g1 runs clos' (08:51:34.757Z), 20.10 s later.",
+  "method": "build/impl-door-w86/drive.py (untracked scratch): key-drive particle_census every about 0.33 s (all rows, filtered to routine rows and the snwg/mar1/mawa ids), key-drive screenshots at +1,2,3,5,8,12,18,20,21,22,23,24,26,30 s, agent socket events. 112 census samples, 0 to 38 s.",
+  "result_open_animation_8": {
+    "routines_started": "kra1 and krb1 routine rows appear at t=2.45 s (0.35 s after the send, first census after the trigger); nsen, nuzu, sen1 and sen2 (the lpa loop generators) appear at t=3.8 s (about 1.7 s after the send)",
+    "emitting": "all six rows emit (emitting >= 1) from first sight, live particles rise to 6 (nsen), 9 (nuzu), 5 (sen1, sen2), 2 (kra1, krb1)",
+    "not_seen": "no routine row for mar1 (only the static zone-kind 'wout' mar1 row with 1 live particle, constant) and none for mawa (zone rows 'wmod' and 'wout' stay at 0 live particles through 38 s). The census was polled from 0 to 38 s, so a 300-frame (10 s) mawa loop would have shown."
+  },
+  "result_close_animation_9": {
+    "routines_started": "'_0g1 runs clos' logged; no new routine row appears (the clos wk0s/wk01 start is inferred from the log line and the stops below, not from a separate routine row)",
+    "kra1_krb1": "emitting 1 -> 0 at the first census after the close (t=22.37 s, close at about 22.1 s), live_particles 2 -> 1; rows gone by t=23.36 s (next sample after 23.02 s where live_particles was still 1). Emission stops, the live particle plays out: matches the 0x2D contract in the recorded reference observation for kra1 and krb1.",
+    "sen1_sen2_nsen_nuzu": "keep emitting counts and live particles after the close and drain without a hard cut: sen1/sen2 rows end t=23.36 s (live 1), nsen ends t=24.05 s, nuzu ends t=24.72 s (live 9 -> 2 over 2.5 s). Rows gone by t=25.07 s. These are the lpa1-5 kills (0x5F) in wk0s, not 0x2D.",
+    "no_new_spawn": "no routine row gains instances after the close, no new maru/eis2 rows appear (these ids never appeared in Kuluu, see not_seen)."
+  },
+  "recorded_reference_observation": "docs/feature-census-gaps/world-render.json route_rs3 (survey-rs3 2026-12-02, static, game 30261102_0, pin 4cb22de1) and the fixture expected_reference in scripts/synthetic-provider/registry.json: after animation 8 the swirl appears about 0.83 s later and loop bursts about 1.4 s after that; from animation 9 no new maru or eis2 particle spawns, live particles finish with no hard cut, close sound se02 at about +0.83 s. wk0s (13 stages): 0x1E se01; 0x2D mar1, krb1, kra1, mawa; 0x5F lpa5..lpa1; 0x02 se02 at delay 50. This is a static reading only. There is no recorded live reference census, particle timing, or 0x2D tail capture for this door.",
+  "comparison": {
+    "routine_resolution": "PASS. Kuluu resolves the nested snwg open and clos routines through the scheduler start path and starts them on animations 8 and 9 (the bug as filed is not reproducible at 64271b42).",
+    "emission_stop_on_9": "PASS for kra1 and krb1 (emitting to 0, live particle finishes). NOT OBSERVED for mar1 and mawa (see not_seen).",
+    "lpa_kill_on_9": "Consistent with 0x5F: lpa generators stop spawning and drain over 1 to 2.7 s.",
+    "timing_vs_static_reference": "Open start at +0.35 s (kra1, krb1) and +1.7 s (lpa loop) after the send; the static note gives swirl +0.83 s and loop +1.4 s after that (+2.2 s). Sampling interval and request latency are about 0.33 s and the client send-to-animation latency was not measured, so no offset claim is made.",
+    "sound": "Client muted; se01 and se02 not captured."
+  },
+  "frames": {"dir": "build/impl-door-w86/ (untracked, not committed)", "files": "pre.png, pre_trigger.png, f_01 ... f_30.png at 2560x1440", "observed": "The camera faced south, away from the door (north of the player). Frames f_05, f_18 and f_23 were viewed and show a Stray mob with its effect and no stream; the door stream was not in frame, so frames give no visual evidence for the swirl or its tail. Census is the only evidence."},
+  "verdict": "PASS on the Bead's first acceptance branch inverted: the failure (no resolution) does not reproduce; Kuluu starts open on 8 and clos on 9, and clos stops emission on kra1 and krb1 with live particles playing out. DIFFERENCE or GAP remaining: mar1 and mawa routine generators never appeared in Kuluu's census, and 0x2D on them was not exercised. The acceptance phrase 'as in the reference' needs a live paired 0x2D tail that the recorded reference evidence (static only) does not cover. A paired capture needs a reference reservation and the same trigger on the reference client at matched camera facing the door; none was run. No scorecard row moves.",
+  "cleanup": "client PID 59762 exited after the key-drive /shutdown line (confirmed with wait_for --pid-exit; a first /shutdown through agent chat did not end it); local slot 1 released; leases account:sv3nat1114, build:idx-pool-2 and kuluu-keydrive-port:54530 released; host capacity reservation released; scratch worktree removed"
+}
