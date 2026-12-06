@@ -1,0 +1,111 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.34"
+ ],
+ "actor": "survey-67d9-p146",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54940",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54941",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 0 credentials",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) with --no-restart and one map restart before any client launched; model changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270, both clients re-zoned through 230 between groups.",
+   "Dimensional tether 2823 ran clean on a fresh reference session: no FFXI-4001 in any phase (p144 saw it twice).",
+   "Whitescan: for every frame of damage, chase and death, the fraction of pixels with min(R,G,B) above 225 in the 700x440 crop; a frame counts above 0.02. Reference 0 frames for every group. White silhouette class (w7r7.32) is recorded when Kuluu has about 9 or more frames, with up to 0.2 of the crop white.",
+   "Mimic re-check: the reference entity list holds a Synmob entity (id in the zone 270 dynamic range) for both 960 and 961 while no body is drawn. Entity race and look read 0 for a synmob entity, so the list shows spawn, name and position only.",
+   "Both clients ended with /shutdown and PIDs confirmed gone. Local slot 0, leases and host reservation were released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier corpses, synmob, NO_MOVE, setUnkillable(true), place at the listed distance, idle 3 s at 2 fps, chase 10 s, engage 8 s, death 16 s at 10 fps with capture_windows.py (dense around the first hit and after death); crops in comp2.jpg (build/survey-67d9-p146/<group>/comp2.jpg, git-ignored), plus a whitescan over every frame and the last death frame of both sides compared by eye.",
+ "groups": {
+  "tether2823": {
+   "model": "dimensional tether (rakaznar_inner_court, unclassified), synmob model 2823, zone 270 stand-in at 6 yalms; body a dark crystalline spire with an orange core",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 16 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, chase, melee and lying/standing pose at death otherwise; both clients keep the body for 16 s. The reference stayed connected through all four phases on a fresh session (no FFXI-4001)."
+  },
+  "iron_giant2395": {
+   "model": "iron_giant (Rakaznar Inner Court), synmob model 2395, zone 270 stand-in at 10 yalms; body a small armoured winged body with an orange crest",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Same body, chase, melee burst and collapse in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground. Kuluu also shows 4 faint white frames at the first hit (0.02 of the crop), below the silhouette class threshold."
+  },
+  "naraka2105": {
+   "model": "naraka (Rakaznar Inner Court variant 2105), synmob model 2105, zone 270 stand-in at 8 yalms; body a grey four-armed armoured body",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 34 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee burst and collapse pose match; both keep the body at 16 s."
+  },
+  "naraka2111": {
+   "model": "naraka (Rakaznar Inner Court variant 2111), synmob model 2111, zone 270 stand-in at 8 yalms; body a red four-armed armoured body",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 13 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee burst and collapse pose match; both keep the body at 16 s."
+  },
+  "naraka2946": {
+   "model": "naraka (Rakaznar Inner Court variant 2946), synmob model 2946, zone 270 stand-in at 8 yalms; body a silver-grey four-armed armoured body",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 14 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee burst and collapse pose match; both keep the body at 16 s."
+  },
+  "dvergr1840": {
+   "model": "dvergr (Rakaznar Inner Court variant 1840), synmob model 1840, zone 270 stand-in at 8 yalms; body a red-brown dvergr with floating skulls",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 9 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, skull orbit, chase and melee; both keep the body at 16 s."
+  },
+  "dvergr2070": {
+   "model": "dvergr (Rakaznar Inner Court variant 2070), synmob model 2070, zone 270 stand-in at 8 yalms; body a gold dvergr with floating skulls",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 12 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, skull orbit, chase and melee; both keep the body at 16 s."
+  },
+  "dvergr2751": {
+   "model": "dvergr (Rakaznar Inner Court variant 2751), synmob model 2751, zone 270 stand-in at 8 yalms; body a gold and dark dvergr with floating skulls",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 12 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, skull orbit, chase and melee; both keep the body at 16 s."
+  },
+  "qiqirn1735": {
+   "model": "qiqirn (Rakaznar Inner Court variant 1735), synmob model 1735, zone 270 stand-in at 6 yalms; body a small tan qiqirn",
+   "status": "matched",
+   "reason_class": null,
+   "bead": "kuluu-next-w7r7",
+   "observation": "Same body, chase, melee with damage numbers and the same body left at death in both clients. Kuluu shows 4 faint white frames (0.02 of the crop) at the hit, below the silhouette class threshold; reference 0."
+  },
+  "triple_cog3630": {
+   "model": "triple_cog (Rakaznar Inner Court variant 3630), synmob model 3630, zone 270 stand-in at 9 yalms; body a cluster of silver gear cogs",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The whitescan over the damage, chase and death frames finds 48 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee and the cogs left at death match."
+  },
+  "mimic960": {
+   "model": "mimic synmob model 960, zone 270 stand-in at 5 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.34",
+   "observation": "Re-check with the reference entity list (pair_drive state --path entities) while the mob is staged: the reference lists Synmob entity id 17885198 at x -180, y -309, z 29.2448 (3 to 5 yalms from the player), so the entity spawned. The reference draws no body and no nameplate in idle, chase, damage or death; Kuluu draws the small dark chest and follows it to melee range. Same class as w7r7.34."
+  },
+  "mimic961": {
+   "model": "mimic synmob model 961, zone 270 stand-in at 5 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.34",
+   "observation": "Re-check with the reference entity list (pair_drive state --path entities) while the mob is staged: the reference lists Synmob entity id 17885197 at x -180, y -312.038, z 30.0361 (3 to 5 yalms from the player), so the entity spawned. The reference draws no body and no nameplate in idle, chase, damage or death; Kuluu draws the small dark chest and follows it to melee range. Same class as w7r7.34."
+  }
+ }
+}

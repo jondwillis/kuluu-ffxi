@@ -438,3 +438,14 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Finding: the Kuluu white silhouette lasts about 1 to 2 s from the first hit, while the damage number shows. Sample the hit phase at 15 fps and view every third Kuluu frame. Four frames per phase can miss it, so earlier matched rows with a body (p140, p143) may hide it.
 - No client dropped and no relaunch was needed. A group took about 2.7 min.
 - Not run: variants listed in section 23 beyond these representatives (animated weapons 454 to 470, orc_s 2038 to 2053, yagudo_s 2078 to 2090).
+
+## 29. Rakaznar Inner Court variants and mimic re-check (survey-67d9-p146, 2026-12-06)
+
+- Evidence: `docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 10 groups paired through synmob in Cirdas Caverns 270 on local slot 0: tether 2823, iron_giant 2395, naraka 2105, 2111 and 2946, dvergr 1840, 2070 and 2751, qiqirn 1735, triple_cog 3630. Drop them from the remaining list.
+- Matched: qiqirn 1735.
+- Different, needs-fix `kuluu-next-w7r7.32` (white hit silhouette, Kuluu only): tether 2823, naraka 2105, 2111 and 2946, dvergr 1840, 2070 and 2751, triple_cog 3630. A whitescan of every frame finds 9 to 48 white frames in Kuluu and 0 in the reference.
+- Different, needs-fix `kuluu-next-w7r7.12`: iron_giant 2395. The reference removes the body by 16 s after death; Kuluu keeps it.
+- Tether 2823 ran clean on a fresh reference session. No FFXI-4001 appeared.
+- Mimic 960 and 961 re-checked: `pair_drive.py state --path entities` on the reference lists a Synmob entity beside the player while the reference draws no body. Both rows stay different on `kuluu-next-w7r7.34`. The `--scene` verb fails (no reference effect_draws reader); use `--path entities`. The Kuluu entity query gets no reply.
+- Not run: qiqirn 1736 and 1737. Scoring method note: the 4-frame contact sheets miss the 1 to 2 s white flash; scan every frame.

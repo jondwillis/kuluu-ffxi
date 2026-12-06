@@ -8583,18 +8583,18 @@
    "scenario": "Monster family mimic (Balgas Dais Coffer_OPlenty 17375770, synmob model 960, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.34",
-   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06 | re-check docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json survey-67d9-p146 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a small dark treasure coffer at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 965, 966, 2425 and 2426 were not run."
+   "reason": "Kuluu draws a small dark treasure coffer at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 965, 966, 2425 and 2426 were not run. Re-checked by survey-67d9-p146: the reference entity list holds the Synmob entity beside the player, so the missing body is a draw difference, not a missing spawn."
   },
   {
    "family": "world-render",
    "scenario": "Monster family mimic (Balgas Dais Chest_OPlenty 17375737, synmob model 961, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.34",
-   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06 | re-check docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json survey-67d9-p146 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a small dark treasure chest at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 962, 967, 968 and 969 were not run."
+   "reason": "Kuluu draws a small dark treasure chest at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 962, 967, 968 and 969 were not run. Re-checked by survey-67d9-p146: the reference entity list holds the Synmob entity beside the player, so the missing body is a draw difference, not a missing spawn."
   },
   {
    "family": "world-render",
@@ -8938,6 +8938,96 @@
    "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "A large pale yellow tortoise body. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family dimensional tether (rakaznar_inner_court, unclassified) (synmob model 2823, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A dark crystalline spire with an orange core at 6 yalms. The whitescan over the damage, chase and death frames finds 16 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, chase, melee and lying/standing pose at death otherwise; both clients keep the body for 16 s. The reference stayed connected through all four phases on a fresh session (no FFXI-4001)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family iron_giant (Rakaznar Inner Court) (synmob model 2395, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.12",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A small armoured winged body with an orange crest at 10 yalms. Same body, chase, melee burst and collapse in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground. Kuluu also shows 4 faint white frames at the first hit (0.02 of the crop), below the silhouette class threshold."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family naraka (Rakaznar Inner Court variant 2105) (synmob model 2105, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A grey four-armed armoured body at 8 yalms. The whitescan over the damage, chase and death frames finds 34 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee burst and collapse pose match; both keep the body at 16 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family naraka (Rakaznar Inner Court variant 2111) (synmob model 2111, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A red four-armed armoured body at 8 yalms. The whitescan over the damage, chase and death frames finds 13 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee burst and collapse pose match; both keep the body at 16 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family naraka (Rakaznar Inner Court variant 2946) (synmob model 2946, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A silver-grey four-armed armoured body at 8 yalms. The whitescan over the damage, chase and death frames finds 14 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee burst and collapse pose match; both keep the body at 16 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family dvergr (Rakaznar Inner Court variant 1840) (synmob model 1840, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A red-brown dvergr with floating skulls at 8 yalms. The whitescan over the damage, chase and death frames finds 9 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, skull orbit, chase and melee; both keep the body at 16 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family dvergr (Rakaznar Inner Court variant 2070) (synmob model 2070, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A gold dvergr with floating skulls at 8 yalms. The whitescan over the damage, chase and death frames finds 12 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, skull orbit, chase and melee; both keep the body at 16 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family dvergr (Rakaznar Inner Court variant 2751) (synmob model 2751, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A gold and dark dvergr with floating skulls at 8 yalms. The whitescan over the damage, chase and death frames finds 12 frames with a solid white silhouette in Kuluu and 0 in the reference. Same body, skull orbit, chase and melee; both keep the body at 16 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family qiqirn (Rakaznar Inner Court variant 1735) (synmob model 1735, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": null,
+   "reason": "A small tan qiqirn at 6 yalms. Same body, chase, melee with damage numbers and the same body left at death in both clients. Kuluu shows 4 faint white frames (0.02 of the crop) at the hit, below the silhouette class threshold; reference 0."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family triple_cog (Rakaznar Inner Court variant 3630) (synmob model 3630, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A cluster of silver gear cogs at 9 yalms. The whitescan over the damage, chase and death frames finds 48 frames with a solid white silhouette in Kuluu and 0 in the reference. Chase, melee and the cogs left at death match."
   }
  ]
 }
