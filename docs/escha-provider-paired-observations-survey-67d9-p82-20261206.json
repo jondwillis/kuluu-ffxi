@@ -1,0 +1,22 @@
+{
+ "worker": "survey-67d9-p82",
+ "date": "2026-12-06",
+ "label": "local lock-server copy, slot 0 (ports 57431,57430,57001,57002); synthetic provider fixture dremi-talk-9700-9704, vsScen 3 (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54320",
+  "kuluu": "target/debug/kuluu built 2026-12-05 08:25 (copy build/survey-67d9-p82/kuluu; includes 6af5dd0e), baseline menu profile, fps cap 15",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), both placed in zone 289 at (-10,-34,-457)"
+ },
+ "members": [
+  {
+   "id": "Dremi targetable and named, Talk starts event 9700",
+   "setup": "!exec player:setLocalVar('vsScen', 3) on both. Kuluu: /target Dremi then Enter. Reference: scripts/reference_target.py --name Dremi (index 751) then Enter; chat /target left the reference target on Register of Deeds.",
+   "reference": "Dremi nameplate drawn; Target window shows Dremi; Enter starts event 9700: five lines in order (Unreal, isn't it? / You ever seen anything quite like this place? / The name's Dremi. Yours? / Surveyref, eh? Heh, I'll have to remember that one. / I'm here on behalf of the Tenshodo.).",
+   "kuluu": "Dremi nameplate drawn; /target Dremi selects it; Enter starts event 9700 with the same five lines in the same order (player name substituted).",
+   "frames": "build/survey-67d9-p82/cap/t1_*.png to t7_*.png (git-ignored)",
+   "verdict": "matched; row 'Escha Ru'Aun: Dremi is targetable and named (synthetic provider)' (n2df.17 fix confirmed)"
+  }
+ ],
+ "not_run": "vsScen 10 effect pages, vsScen 9, vsScen 11 temporary items and the first purchase to reactivation chain were not paired in this run.",
+ "restored": "Both clients exited by /shutdown; local server released; leases and reservation released."
+}
