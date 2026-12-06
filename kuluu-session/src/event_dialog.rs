@@ -202,6 +202,9 @@ pub struct DialogSession {
     zone_rects: Option<std::sync::Arc<Vec<ffxi_dat::zone_interaction::ZoneInteraction>>>,
     event_dat: Option<Arc<EventDat>>,
     player_position: Option<ffxi_event::vm::scene::EventPosition>,
+    /// The four start strings of the s2c 0x033 trigger the next event begins
+    /// from; the event string slots start from them.
+    start_strings: Option<[[u8; 16]; 4]>,
     scene_actions: Vec<ffxi_event::vm::scene::SceneAction>,
     strings: Option<StringDat>,
     runner: Option<DialogRunner>,
@@ -290,6 +293,7 @@ impl DialogSession {
             zone_rects: None,
             event_dat: None,
             player_position: None,
+            start_strings: None,
             scene_actions: Vec::new(),
             strings: None,
             runner: None,
@@ -425,6 +429,7 @@ impl DialogSession {
     }
 
     fn begin_admitted(&mut self, trigger: EventTrigger) -> Begin {
+        let start_strings = self.start_strings.take();
         self.clear();
         let EventTrigger {
             mode: _,
@@ -480,6 +485,9 @@ impl DialogSession {
                     runner.set_zone_rects(rects);
                 }
                 runner.set_current_zone(event_zone as i32);
+                if let Some(strings) = &start_strings {
+                    runner.apply_pending_str(strings);
+                }
                 // Bootstrap waits need motion lengths from the install that supplied this event.
                 runner.set_dat_root(self.dat_root.clone());
                 if let Some(position) = self.player_position {
@@ -1016,6 +1024,12 @@ impl DialogSession {
             self.staged_end = Some(advance.clone());
         }
         advance
+    }
+
+    /// Set the start strings of the next event: the four strings of an s2c
+    /// 0x033 trigger, or `None` for the triggers that carry none.
+    pub fn set_start_strings(&mut self, strings: Option<[[u8; 16]; 4]>) {
+        self.start_strings = strings;
     }
 
     pub fn set_player_position(&mut self, position: ffxi_event::vm::scene::EventPosition) {
@@ -2336,16 +2350,15 @@ fn frame_to_dialog(
         choice_ids: _,
         map_rows,
         query_serial,
+        string_slots,
     } = frame;
-    let naming_marker = format!("{{{}:", ffxi_dat::dmsg::MARKER_NAMING_WORD);
-    let in_naming_list = choices.iter().any(|c| c.contains(&naming_marker));
     let substitute = |text: String| {
         let text = substitute_nums(
             substitute_names(text, player, active.npc_name.as_deref()),
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
-        let text = clear_event_chocobo_names(text, in_naming_list);
+        let text = substitute_event_strings(text, &string_slots);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
@@ -2457,21 +2470,17 @@ pub fn substitute_text_params(text: String, name: Option<&str>) -> String {
     }
 }
 
-/// Clear the `{ChocoboName:N}` slots of event text. The event path has no
-/// source for their strings. For a character with no named chocobo, the
-/// reference prints nothing for both slots of the Chocobo NPC debug header in
-/// Bastok Mines ("Debug menu for :"). The text of a named chocobo is not
-/// observed.
-///
-/// The naming word list (message 10699, "Choose a word.(`<name>`)") is the
-/// one observed exception: the reference printed "???" in its slot for a
-/// chocobo with no name (docs/chocobo-naming-escape-logout-observations-20261205-w17.json).
-/// What the slot shows after a first word is chosen was not observed.
-/// The header text holds no word marker; `in_naming_list` is set when the
-/// frame's choices are the word rows.
-fn clear_event_chocobo_names(text: String, in_naming_list: bool) -> String {
-    let fill = if in_naming_list { "???" } else { "" };
-    substitute_param_marker(text, MARKER_CHOCOBO_NAME, &|_| Some(fill.to_string()))
+/// Print the event string slots in the `{ChocoboName:N}` markers of event
+/// text (text code `<1c><N>`); a marker past the four slots prints nothing.
+/// The event writes the slots itself: the chocobo naming event stores "???"
+/// and then each chosen word (docs/chocobo-raising-research-20261202.md,
+/// section 8.2). For a character with no named chocobo, the reference
+/// prints nothing for both slots of the Chocobo NPC debug header in Bastok
+/// Mines ("Debug menu for :").
+fn substitute_event_strings(text: String, slots: &[String; 4]) -> String {
+    substitute_param_marker(text, MARKER_CHOCOBO_NAME, &|index| {
+        Some(slots.get(index).cloned().unwrap_or_default())
+    })
 }
 
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
@@ -6071,6 +6080,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             query_serial: 1,
+            string_slots: Default::default(),
         };
         let dialog = frame_to_dialog(
             &active,
@@ -6108,6 +6118,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             query_serial: 1,
+            string_slots: ["???".to_string(), String::new(), String::new(), String::new()],
         };
         let dialog = frame_to_dialog(
             &active,
@@ -6250,6 +6261,7 @@ pub(crate) mod tests {
             choice_ids: Vec::new(),
             map_rows: Vec::new(),
             query_serial: 1,
+            string_slots: Default::default(),
         };
         let wording = chocobo_license_wording();
         let license = frame(
@@ -6312,6 +6324,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             query_serial: 1,
+            string_slots: Default::default(),
         };
         let dialog = frame_to_dialog(
             &active,
@@ -6344,7 +6357,10 @@ pub(crate) mod tests {
         let wording = ItemWording::new(Some(Arc::new(root)));
         let params = [0, 206, 0, 0, 0, 0, 1, 0];
         let song = dat.text(8984).expect("song entry");
-        let song = clear_event_chocobo_names(substitute_title_names(song, &params, &wording), false);
+        let song = substitute_event_strings(
+            substitute_title_names(song, &params, &wording),
+            &Default::default(),
+        );
         assert!(
             song.starts_with("Fodderchief Flayer, a hero's story!"),
             "{song:?}"
@@ -6562,13 +6578,14 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_naming_list_header_shows_unknown_marks_where_other_text_shows_nothing() {
+    fn event_string_markers_print_their_slot() {
+        let slots = ["Ace".to_string(), "Air".to_string(), String::new(), String::new()];
         assert_eq!(
-            clear_event_chocobo_names("Choose a word.({ChocoboName:0})".into(), true),
-            "Choose a word.(???)"
+            substitute_event_strings("{ChocoboName:0} {ChocoboName:1}? Yes!".into(), &slots),
+            "Ace Air? Yes!"
         );
         assert_eq!(
-            clear_event_chocobo_names("Debug menu for {ChocoboName:0}:".into(), false),
+            substitute_event_strings("Debug menu for {ChocoboName:2}{ChocoboName:9}:".into(), &slots),
             "Debug menu for :"
         );
     }

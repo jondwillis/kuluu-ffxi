@@ -6769,6 +6769,7 @@ async fn keepalive_loop(
                                 if let Some(trigger) =
                                     named_event_trigger(&sub, &name_cache, &mut npc_name_resolver)
                                 {
+                                    dialog_session.set_start_strings(event_start_strings(&sub));
                                     let Some(trigger) = queue_event_actor_load(
                                         trigger,
                                         &mut dialog_session,
@@ -9252,6 +9253,22 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
         params: dialog.nums,
         npc_name: None,
     })
+}
+
+/// The four 16-byte strings of an s2c 0x033 trigger, which fill the event
+/// string slots before its first step; `None` for the other triggers.
+fn event_start_strings(sub: &framing::SubPacket<'_>) -> Option<[[u8; 16]; 4]> {
+    const STRINGS_AT: usize = 12;
+    const STRING_LEN: usize = 16;
+    if sub.opcode != ffxi_proto::map::s2c::EVENTSTR
+        || sub.data.len() < STRINGS_AT + 4 * STRING_LEN
+    {
+        return None;
+    }
+    Some(std::array::from_fn(|i| {
+        let at = STRINGS_AT + i * STRING_LEN;
+        sub.data[at..at + STRING_LEN].try_into().unwrap()
+    }))
 }
 
 /// [`event_trigger`] with the speaker name taken from the name caches.

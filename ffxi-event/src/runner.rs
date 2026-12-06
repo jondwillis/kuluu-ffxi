@@ -52,6 +52,10 @@ pub struct DialogFrame {
     /// open the same question again; the count tells the two apart. Zero for
     /// a frame with no choices.
     pub query_serial: u32,
+    /// The four event string slots as they stood when the frame opened, each
+    /// up to its first NUL. A `{ChocoboName:N}` marker (text code `<1c><N>`)
+    /// prints slot N.
+    pub string_slots: [String; 4],
 }
 
 /// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
@@ -468,6 +472,7 @@ impl DialogRunner {
             let result = self.vm.step();
             let messages = self.vm.take_message_publications();
             let published = !messages.is_empty();
+            let string_slots = self.vm.event_strings().map(|slot| slot_text(&slot));
             self.published_frames.extend(messages.into_iter().map(|m| {
                 DialogFrame {
                     speaker_index: m.speaker_index,
@@ -481,6 +486,7 @@ impl DialogRunner {
                     choice_ids: Vec::new(),
                     map_rows: Vec::new(),
                     query_serial: 0,
+                    string_slots: string_slots.clone(),
                 }
             }));
             if published {
@@ -509,6 +515,7 @@ impl DialogRunner {
                         choice_ids: Vec::new(),
                         map_rows: Vec::new(),
                         query_serial: 0,
+                        string_slots,
                     });
                 }
                 StepResult::AwaitMessageAck
@@ -558,6 +565,7 @@ impl DialogRunner {
                         choice_ids,
                         map_rows,
                         query_serial,
+                        string_slots,
                     };
                     self.shown_choice = Some(frame.clone());
                     return DialogStep::Frame(frame);
@@ -590,6 +598,13 @@ impl DialogRunner {
             }
         }
     }
+}
+
+/// An event string slot up to its first NUL. The traced slot writers carry
+/// ASCII words; a byte outside UTF-8 prints as U+FFFD.
+fn slot_text(slot: &[u8; 16]) -> String {
+    let len = slot.iter().position(|&b| b == 0).unwrap_or(slot.len());
+    String::from_utf8_lossy(&slot[..len]).into_owned()
 }
 
 fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String {
