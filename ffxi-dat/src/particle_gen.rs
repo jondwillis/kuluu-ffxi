@@ -813,12 +813,14 @@ pub struct ParticleGeneratorDef {
 
     // Per-particle keyframe tracks referenced by DAT-id (resolved against the action's 0x19 chunks).
     // sec2 0x21/0x22/0x23 KeyFrameValueSetup: a keyframe track on the element's position
-    // x/y/z; the section-3 ProgressValueUpdater 0x0F/0x10/0x11 replaces the channel each
-    // frame, key 0 overridden by the particle's spawn-time value (research/xim
-    // ParticleGeneratorParser.kt sec2Handler/sec3Handler — p.position.x = v).
+    // x/y/z. Each frame the section-3 updater 0x0F/0x10/0x11 sets the channel to the
+    // spawn-time value plus the track sample, with key 0 read as 0
+    // (docs/particle-position-track-spec-20261206.md).
     pub position_x_track: Option<[u8; 4]>,
     pub position_y_track: Option<[u8; 4]>,
     pub position_z_track: Option<[u8; 4]>,
+    /// The x/y/z position tracks' interpolation, from each setup record's flags word.
+    pub position_track_curves: [KeyFrameCurve; 3],
     // sec2 0x33..0x37 KeyFrameValueSetup (Weight Mesh[0..4]): the weighted-mesh blend-weight
     // tracks sampled by section-three opcodes 0x1E through 0x22.
     pub weight_flags: [u32; WEIGHTED_MESH_WEIGHTS],
@@ -1297,7 +1299,6 @@ const SEC2_OPCODE_SPHERICAL_VARIANCE_FULL: u8 = 0x1F;
 // research/xim ParticleGeneratorParser.kt sec2Handler — KeyFrameValueSetup bound to the
 // element's position channels, read back by the section-3 ProgressValueUpdater 0x0F..0x11.
 const SEC2_OPCODE_POSITION_X_TRACK: u8 = 0x21;
-const SEC2_OPCODE_POSITION_Y_TRACK: u8 = 0x22;
 const SEC2_OPCODE_POSITION_Z_TRACK: u8 = 0x23;
 const SEC2_OPCODE_ROTATION_X_TRACK: u8 = 0x24;
 const SEC2_OPCODE_ROTATION_Z_TRACK: u8 = 0x26;
@@ -1468,6 +1469,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) position_x_track: Option<[u8; 4]>,
     pub(crate) position_y_track: Option<[u8; 4]>,
     pub(crate) position_z_track: Option<[u8; 4]>,
+    pub(crate) position_track_curves: [KeyFrameCurve; 3],
     pub(crate) weight_flags: [u32; WEIGHTED_MESH_WEIGHTS],
     pub(crate) weight_updaters: [bool; WEIGHTED_MESH_WEIGHTS],
     pub(crate) weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS],
@@ -1661,6 +1663,7 @@ impl ParticleGeneratorDef {
             position_x_track: s.position_x_track,
             position_y_track: s.position_y_track,
             position_z_track: s.position_z_track,
+            position_track_curves: s.position_track_curves,
             weight_flags: s.weight_flags,
             weight_updaters: s.weight_updaters,
             weighted_mesh_weight_tracks: s.weighted_mesh_weight_tracks,
@@ -1852,6 +1855,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut position_x_track = None;
     let mut position_y_track = None;
     let mut position_z_track = None;
+    let mut position_track_curves = [KeyFrameCurve::Linear; 3];
     let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
     let mut weight_updaters = [false; WEIGHTED_MESH_WEIGHTS];
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
@@ -2231,15 +2235,22 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     i16::from_le_bytes([body[payload + 6], body[payload + 7]]),
                 ]);
             }
-            // KeyFrameValueSetup: opcode selects the target channel; the track id is at payload+4.
-            SEC2_OPCODE_POSITION_X_TRACK if payload + 8 <= body.len() => {
-                position_x_track = track_id(body, payload + 4)
-            }
-            SEC2_OPCODE_POSITION_Y_TRACK if payload + 8 <= body.len() => {
-                position_y_track = track_id(body, payload + 4)
-            }
-            SEC2_OPCODE_POSITION_Z_TRACK if payload + 8 <= body.len() => {
-                position_z_track = track_id(body, payload + 4)
+            // KeyFrameValueSetup: opcode selects the target channel; the track id is at
+            // payload+4 and the flags word at payload+8.
+            SEC2_OPCODE_POSITION_X_TRACK..=SEC2_OPCODE_POSITION_Z_TRACK
+                if payload + 8 <= body.len() =>
+            {
+                let axis = usize::from(opcode - SEC2_OPCODE_POSITION_X_TRACK);
+                let id = track_id(body, payload + 4);
+                match axis {
+                    0 => position_x_track = id,
+                    1 => position_y_track = id,
+                    _ => position_z_track = id,
+                }
+                if payload + 12 <= body.len() {
+                    position_track_curves[axis] =
+                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             SEC2_OPCODE_ROTATION_X_TRACK..=SEC2_OPCODE_ROTATION_Z_TRACK
                 if payload + 8 <= body.len() =>
@@ -2933,6 +2944,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             position_x_track,
             position_y_track,
             position_z_track,
+            position_track_curves,
             weight_flags,
             weight_updaters,
             weighted_mesh_weight_tracks,
@@ -3369,6 +3381,17 @@ impl KeyFrameTrack {
     // first keyframe when interpolating the opening segment (a ProgressValueUpdater seeds the curve
     // with the particle's initial channel value, e.g. its starting scale).
     pub fn sample_from(&self, progress: f32, initial: Option<f32>) -> f32 {
+        self.sample_curve(KeyFrameCurve::Linear, progress, initial)
+    }
+
+    /// Samples the track at `progress` with the interpolation `curve` selects between the
+    /// two keys that bracket it. `initial` replaces the value of key 0 in the opening segment.
+    ///
+    /// The eased curve is FFXiMain.dll's (reference-november samplers 0x100546f0 and
+    /// 0x100547a0, spec `docs/particle-position-track-spec-20261206.md`). With
+    /// `f = (progress - t0) / (t1 - t0)`, the key-1 weight is `2f^2` while `f < 0.5` and
+    /// `1 - 2(1 - f)^2` after: a quadratic ease-in-out inside each segment.
+    pub fn sample_curve(&self, curve: KeyFrameCurve, progress: f32, initial: Option<f32>) -> f32 {
         match self.points.as_slice() {
             [] => 0.0,
             [single] => single.1,
@@ -3392,8 +3415,34 @@ impl KeyFrameTrack {
                     return pv;
                 }
                 let f = (progress - pt) / span;
-                (1.0 - f) * pv + f * nv
+                let w = match curve {
+                    KeyFrameCurve::Linear => f,
+                    KeyFrameCurve::Eased if f < 0.5 => 2.0 * f * f,
+                    KeyFrameCurve::Eased => 1.0 - 2.0 * (1.0 - f) * (1.0 - f),
+                };
+                (1.0 - w) * pv + w * nv
             }
+        }
+    }
+}
+
+/// How a sec2 KeyFrameValueSetup track interpolates between keys.
+///
+/// The setup record's flags word (payload + 8) selects it: FFXiMain.dll (reference-november)
+/// track appliers test `flags & 0xF` and call the eased sampler when the nibble is nonzero.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum KeyFrameCurve {
+    #[default]
+    Linear,
+    Eased,
+}
+
+impl KeyFrameCurve {
+    pub fn from_flags(flags: u32) -> Self {
+        if flags & 0xF == 0 {
+            Self::Linear
+        } else {
+            Self::Eased
         }
     }
 }
@@ -4683,14 +4732,20 @@ mod tests {
     }
 
     // sec2 0x21/0x22/0x23 KeyFrameValueSetup (position.x/y/z) + the section-3 ProgressValueUpdater
-    // 0x0F..0x11 — the shipped sakura sway track is 'gjpx' on position.x.
+    // 0x0F..0x11 — the shipped sakura sway track is 'gjpx' on position.x. Only the low nibble
+    // of the payload+8 flags word selects the eased curve.
     #[test]
     fn position_tracks_read_the_keyframe_ids() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
         let mut sec2 = setup.clone();
-        for (opcode, id) in [(0x21u8, b"gjpx"), (0x22, b"gjpy"), (0x23, b"gjpz")] {
+        for (opcode, id, flags) in [
+            (0x21u8, b"gjpx", 0x10u32),
+            (0x22, b"gjpy", 0x1),
+            (0x23, b"gjpz", 0xF),
+        ] {
             let mut payload = [0u8; 12];
             payload[4..8].copy_from_slice(id);
+            payload[8..12].copy_from_slice(&flags.to_le_bytes());
             sec2.extend(op(opcode, 4, &payload));
         }
         sec2.extend(op(OPCODE_END, 0, &[]));
@@ -4705,6 +4760,14 @@ mod tests {
         assert_eq!(def.position_x_track, Some(*b"gjpx"));
         assert_eq!(def.position_y_track, Some(*b"gjpy"));
         assert_eq!(def.position_z_track, Some(*b"gjpz"));
+        assert_eq!(
+            def.position_track_curves,
+            [
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Eased,
+                KeyFrameCurve::Eased
+            ]
+        );
 
         let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
             .unwrap()
@@ -7099,6 +7162,31 @@ mod tests {
         assert!((kf.sample(0.5) - 0.22).abs() < 1e-6);
         assert!((kf.sample(0.75) - 0.17).abs() < 1e-6);
         assert!((kf.sample(1.5) - 0.12).abs() < 1e-6, "clamps to last");
+    }
+
+    // The eased curve weights key 1 by 2f^2 in the first half of a segment and by
+    // 1 - 2(1 - f)^2 in the second, so it passes through each key and the segment midpoint.
+    #[test]
+    fn eased_keyframe_track_eases_in_and_out_of_each_segment() {
+        let kf = KeyFrameTrack {
+            points: vec![(0.0, 0.0), (0.5, 8.0), (1.0, 0.0)],
+        };
+        let eased =
+            |p: f32, initial: Option<f32>| kf.sample_curve(KeyFrameCurve::Eased, p, initial);
+        assert_eq!(eased(0.0, None), 0.0);
+        assert!((eased(0.125, None) - 1.0).abs() < 1e-6, "f 0.25: w 0.125");
+        assert!((eased(0.25, None) - 4.0).abs() < 1e-6, "segment midpoint");
+        assert!((eased(0.375, None) - 7.0).abs() < 1e-6, "f 0.75: w 0.875");
+        assert!((eased(0.5, None) - 8.0).abs() < 1e-6);
+        assert!(
+            (eased(0.625, None) - 7.0).abs() < 1e-6,
+            "second segment eases out of key 1"
+        );
+        assert!((eased(1.5, None) - 0.0).abs() < 1e-6, "clamps to last");
+        assert!(
+            (eased(0.125, Some(4.0)) - 4.5).abs() < 1e-6,
+            "the key-0 override joins the eased opening segment"
+        );
     }
 
     #[test]
