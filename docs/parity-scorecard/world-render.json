@@ -2534,12 +2534,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family evil weapon: Smite of Rage action pose (raised arms)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.2",
-   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
    "identity": "november",
-   "reason": "The reference frame at about 1.2 s after the ready line shows both arms raised; Kuluu frames at 0.7 s steps show only a spark. Single frames, so a dense paired capture decides.",
-   "reason_class": "needs-fix"
+   "reason": "Dense capture: both clients show the mob rise on its hind legs with both arms raised about 0.5 s before the hit (reference 5.6-5.9 s, Kuluu 5.6-5.8 s), then a white-gold flash and radial starburst on the player that fades over about 0.6 s (reference 6.2-6.7 s, Kuluu 6.1-6.7 s). The single-frame absence was timing. Kuluu burst is a little less dense; within tolerance."
   },
   {
    "family": "world-render",
@@ -2562,12 +2561,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family slime: Fluid Toss bubble burst effect",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.2",
-   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
    "identity": "november",
-   "reason": "The reference frame about 1.2 s after the ready line shows a bubble burst around the player; Kuluu frames at the same delay show the tendril pose and no bubbles. Single frames, so a dense paired capture decides.",
-   "reason_class": "needs-fix"
+   "reason": "Dense capture: both clients show the Ooze raise its tendrils, a violet flash at the Ooze, then bubbles and a violet-white burst on the player that fades by about 1 s (reference peak 3.7-3.9 s, Kuluu 3.5-3.8 s). The single-frame absence was timing. Kuluu burst is slightly dimmer with a green tint late in the fade; within tolerance."
   },
   {
    "family": "world-render",
@@ -4503,13 +4501,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family beetle: Power Attack (mobskill 338) dust at the mob",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
-   "reason": "Reference frame at the skill shows a pale dust ring at the beetle's feet; the Kuluu frame at the same step shows the beetle and a damage number only. The ready line prints in both chats. Single frames about 0.4 s skewed, so state timing may explain it; the dense capture is owned by kuluu-next-w7r7.2."
+   "status": "matched",
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
+   "reason": "Dense capture: both clients show the beetle leap up and over the player, an impact flash and white sphere ring on the player, then a pale dust patch at the beetle's feet (reference impact 3.7 s, Kuluu 3.3 s after the send; Kuluu offset +/-0.2 s and server wind-up varies). The single-frame absence was timing. Kuluu flash is a little dimmer; within tolerance."
   },
   {
    "family": "world-render",
@@ -4534,13 +4528,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family antica: Spikeball (mobskill 789) cloud around the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
-   "reason": "Reference frame at the skill shows a large grey-green cloud around the player; the Kuluu frame at the same step shows a small green glow on the player. Single frames, so state timing may explain it; the dense capture is owned by kuluu-next-w7r7.2."
+   "status": "matched",
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
+   "reason": "Dense capture: both clients draw a white starburst on the player, a grey-green cloud that expands to about two player widths and thins over about 1 s, then a green poison glow on the player. Kuluu cloud is slightly smaller and lighter; within tolerance. Mob wind-up to burst took 5.0 s in the reference and 3.1 s in Kuluu on separate casts (server-side wind-up, not a client difference). The single-frame difference was timing."
   },
   {
    "family": "world-render",

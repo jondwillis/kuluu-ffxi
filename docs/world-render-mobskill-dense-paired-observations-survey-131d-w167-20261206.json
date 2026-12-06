@@ -1,0 +1,42 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.2",
+  "kuluu-next-w7r7"
+ ],
+ "worker": "survey-131d-w167",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "server": "local slot 0 (lock baseline); Eastern Altepa Desert 114 at !pos 321 -9 89, Batallia Downs 105 at !pos -720 -17 113, Castle Oztroja 151 at !zone 151 entry",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu, launch --fps-cap 60",
+  "pair": "Surveysevr / Surveysevn (sv7)"
+ },
+ "method": "As survey-131d-w166: mob spawned, held (NO_MOVE, NO_DESPAWN, unkillable) 5 yalms ahead, both characters HP 99999, skill forced with !exec local m=GetMobByID(ID);m:useMobAbility(SKILL,player). Reference leg: burst_capture.py 25 fps requested (29.9-30.0 achieved, max gap under 60 ms). Kuluu leg: window raised, key-drive capture_burst 30 fps (360 of 360 frames, 27-30 fps, max gap 95-358 ms), GM line sent 1.5 s after the burst request (Kuluu offsets +/-0.2 s). Each leg cast on its own character, one after the other. One reference !pos/!zone line was dropped when sent in the same call as a Kuluu line; resent to the reference alone and the evil weapon legs re-run.",
+ "results_s_after_send": {
+  "beetle Power Attack 338 (Sand_Beetle 17244172)": {
+   "result": "matched",
+   "reference": "leaps over player from 3.1, impact flash and white sphere ring at 3.7, dust patch at beetle feet 4.2-4.5, Miss at 4.5",
+   "kuluu": "leap from 2.5, impact flash and ring at 3.3, faint dust at beetle feet 3.7-3.9"
+  },
+  "antica Spikeball 789 (Antican_Decurio 17244285)": {
+   "result": "matched",
+   "reference": "throw 4.4-4.9, white starburst 5.0, grey-green cloud 5.2-5.6, green glow on player to 6.4, damage 41",
+   "kuluu": "throw 2.6-3.0, starburst 3.1, cloud 3.3-3.7 slightly smaller, green glow to 4.6 and beyond"
+  },
+  "evil weapon Smite of Rage 513 (Evil_Weapon 17207635)": {
+   "result": "matched",
+   "reference": "both arms raised 5.6-5.9, flash 6.2, starburst 6.4-6.6, dust to 7.1, Miss",
+   "kuluu": "arms raised 5.5-5.8, flash 6.1, starburst 6.3-6.5, dust to 6.9"
+  },
+  "ooze Fluid Toss 432 (Ooze 17396050)": {
+   "result": "matched",
+   "reference": "tendrils up 3.2, violet flash at Ooze 3.4, bubbles then violet burst on player 3.7-3.9, bubbles to 4.2, Miss",
+   "kuluu": "tendrils up 3.0, flash 3.2, bubbles 3.4, burst on player 3.5-3.8, bubbles to 4.2"
+  }
+ },
+ "not_done": "Kuluu chat and entity readback (kuluu-next-j48h); no golden",
+ "artifacts_local": "build/survey-131d-w167/ (untracked)",
+ "cleanup": "both clients ended with /shutdown (processes confirmed gone); local slot 0, port leases and host reservation released"
+}
