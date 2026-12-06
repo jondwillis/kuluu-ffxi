@@ -2417,7 +2417,7 @@
    "confidence": "exists",
    "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
-   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "reachability": "Fixture event-vm-wind-ev857-z237; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6.",
    "scorecard_rows": [],
    "related_rows": [
     "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
@@ -2428,8 +2428,8 @@
     "provider": "lsb"
    },
    "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d",
-   "needs": "kuluu-next-j48h",
-   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
+   "needs": "kuluu-next-f6s0.67.6",
+   "blocker_note": "No wind readout exists on either client; the reference scene wind pair readout is kuluu-next-f6s0.67.6."
   },
   {
    "family": "world-render",
