@@ -2854,6 +2854,36 @@
    "reason_class": "needs-fix",
    "reason": "Talk opens the lid in both, then !synadoulinbox off. Reference frame 4 s later shows no box. Kuluu agent entity_removed at 4.12 s and event_ended at 4.77 s, but a pale translucent box-shaped quad stays drawn at the spot 3 s and 15 s later. Event end timing against removal was not read in the reference.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Ballista: s2c 0x027 zone texts 7453-7456 with Num:4..7 at +0x60..+0x6C (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.33",
+   "evidence": "docs/ballista-num47-survey-131d-w138-20261205.json (survey-131d-w138, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You scored 12 Petras (340 Ballista points).', 'You scored 1 Petra.' and the 7453/7454 lines with 25 Petras and the string at +0x20 ('Zed'). Kuluu prints 0 for every one of them because it ignores +0x60..+0x6C."
+  },
+  {
+   "family": "content",
+   "scenario": "Ballista: s2c 0x027 value at +0x50 only with ids 7453 and 7455 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.33",
+   "evidence": "docs/ballista-num47-survey-131d-w138-20261205.json (survey-131d-w138, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores +0x50..+0x5F and prints 0 Petras. Kuluu reads +0x50 as Num:4 (99 Petras) and prints the 7456 text for id 7453."
+  },
+  {
+   "family": "content",
+   "scenario": "Ballista: s2c 0x05C persistent slots 4, 5 and 7 then 0x02A zone texts 7455 and 7453 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.33",
+   "evidence": "docs/ballista-num47-survey-131d-w138-20261205.json (survey-131d-w138, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 12 Petras (340 Ballista points) and 25 Petras after a silent 0x05C. Kuluu does not read 0x05C and prints raw {Num:4}, {Num:5} and {Num:7} tokens."
   }
  ]
 }

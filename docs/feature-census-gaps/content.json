@@ -79,7 +79,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored: S4-S10 text and tokens, Gate Breach ON/OFF/allegiance 5 via 0x037, remote FlammeFlg (w29), messages 219 (0x0C9) and 227 (0x009), Scout and Sprint lines, scoreboard HUD gate and edges, results and ceremony zone texts with zero and valid parameters (survey-131d-w118, survey-131d-w122 2026-12-05), texts 7453-7456 score slots with nonzero packet values and after 0x0E6 (survey-131d-w129 2026-12-06: reference prints 0, Kuluu raw tokens, f6s0.27.2.31). Residual gap: allegiance 8/9 element (needs kuluu-next-f6s0.27.2.29); source of the reference Num:4..7 values is unobserved client state",
+   "state": "scored 2026-12-05 survey-131d-w138 (docs/ballista-num47-survey-131d-w138-20261205.json): Num:4..7 source paired. Reference: s2c 0x027 +0x60..+0x6C and persistent s2c 0x05C slots feed the score texts 7453-7456; +0x50..+0x5F unread. Kuluu reads +0x50, ignores the rest and prints raw tokens after 0x05C, needs-fix kuluu-next-f6s0.27.2.33. Only residual: allegiance 8/9 element (needs kuluu-next-f6s0.27.2.29) | Earlier: scored: S4-S10 text and tokens, Gate Breach ON/OFF/allegiance 5 via 0x037, remote FlammeFlg (w29), messages 219 (0x0C9) and 227 (0x009), Scout and Sprint lines, scoreboard HUD gate and edges, results and ceremony zone texts with zero and valid parameters (survey-131d-w118, survey-131d-w122 2026-12-05), texts 7453-7456 score slots with nonzero packet values and after 0x0E6 (survey-131d-w129 2026-12-06: reference prints 0, Kuluu raw tokens, f6s0.27.2.31).",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -101,7 +101,10 @@
     "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "instances: Ballista: scoreboard shield and Petra icon 'x 3' and 'x 0' under allegiance 3, hidden under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
-    "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)"
+    "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
+    "content: Ballista: s2c 0x027 zone texts 7453-7456 with Num:4..7 at +0x60..+0x6C (synthetic provider, not LSB-produced behaviour)",
+    "content: Ballista: s2c 0x027 value at +0x50 only with ids 7453 and 7455 (synthetic provider, not LSB-produced behaviour)",
+    "content: Ballista: s2c 0x05C persistent slots 4, 5 and 7 then 0x02A zone texts 7455 and 7453 (synthetic provider, not LSB-produced behaviour)"
    ],
    "bundle": "kuluu-next-ak76",
    "blocker_note": "carriers identified (219: s2c 0x0C9 Params, paired; 227: s2c 0x009 string2, fixture ballista-sysmes227-0x009-checks-data); the paired 227 line runs in kuluu-next-f6s0.27.2.20"
