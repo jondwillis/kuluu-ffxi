@@ -5702,8 +5702,8 @@
    "status": "matched",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
-   "reason_class": null,
-   "reason": "Dynamic NPC with look 1580 at 8 yalms draws the same red-emblem gate with the same yellow base glow in both clients. Static object: no animation or melee."
+   "reason_class": "undecided",
+   "reason": "Dynamic NPC with look 1580 at 8 yalms draws the same red-emblem gate with the same yellow base glow in both clients. Static object: no animation or melee. Question: does model 1580 carry no visible mesh (fixture note) or does another index of the group hold the body? Re-trial with indices 1594 and 2341."
   },
   {
    "family": "world-render",
@@ -6793,6 +6793,69 @@
    "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
    "reason_class": null,
    "reason": "With setStatus UPDATE both clients draw the same small tan figure with a staff; both drop it to a heap at death. The w184 no-body result was a hidden status."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family belfrys (Confederate_Belfry 17133778, synmob model 2320, zone 87): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
+   "reason_class": null,
+   "reason": "A banner pole with a red-orange emblem crown. Same model, chase (walks to the player), engage and death in both clients; the body stays standing after setHP(0) in both for the 16 s sample. Narrow street, so a 7 yalm distance."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family belfrys (Allied_Mantelet 17133678, synmob model 2327, zone 253): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.23",
+   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large dark shield wall with a yellow lamp notch at the top. Model, chase and engage match. At death the reference turns the notch black and removes the target ring; Kuluu keeps the notch yellow. The Kuluu camera frames the body larger than the reference camera in this zone. Bead kuluu-next-w7r7.23."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family belfrys (Allied_Belfry 17133690, synmob model 2329, zone 254): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.23",
+   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A tall pole with a gold ring. Model, chase and engage match. The reference draws a wide additive gold streak across the ring in idle and damage that Kuluu lacks; at death the reference tilts the pole over and dims the ring while Kuluu keeps it upright and lit for 16 s. The first run at 9 yalms cut the head off in the crop and was discarded; the accepted run is at 14 yalms with a taller crop. Bead kuluu-next-w7r7.23."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fortifications (Confederate_Mantelet 17133766, synmob model 2328, zone 217): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
+   "reason_class": null,
+   "reason": "A dark spiked shield with an orange lamp slit. Same model, chase, engage and death (the body is removed in both). Kuluu's camera yaw sat about 15 degrees off, so the mob is at the right edge of the Kuluu crop; it stays visible in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fortifications (Fortification_NV88 17133838, synmob model 1580, zone 100): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
+   "reason_class": "undecided",
+   "reason": "Neither client draws a body for model 1580 (a 2 joint object skeleton): only the Synmob nameplate shows at the player's feet when it closes in. Both clients agree, but no body is visible to compare, so the row is not scored. The other group models (1594, 2341, 2794, 3175, 3579, 3580) were not run. Question: does model 1580 carry no visible mesh (fixture note) or does another index of the group hold the body? Re-trial with indices 1594 and 2341."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family quadav_turret (Quadav_Turret 17133785, synmob model 2168, zone 218): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
+   "reason_class": null,
+   "reason": "A wooden Quadav siege cart with a barrel and wheels. Same model; chase drives it onto the player in both; engage and death (body removed) match."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes (Degenhard 17133853, synmob model 2177, zone 107): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
+   "reason_class": null,
+   "reason": "A green clad Hume body. Same model, chase, engage ('Miss!' in both) and death (body fades and is removed in both). Variants 3037, 3064, 3134 and 3638 were not run."
   }
  ]
 }

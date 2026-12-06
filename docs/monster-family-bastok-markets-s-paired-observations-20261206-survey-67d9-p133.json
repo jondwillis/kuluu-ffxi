@@ -1,0 +1,70 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p133",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54770",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55, main 4404f2be, --graphics-profile saved, key-drive 54771",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 1 credentials",
+  "zone": "zone 87 for the first group, other zones for the rest (see per-group). !togglegm matched on both; zone read back from both clients before every group.",
+  "notes": [
+   "Bastok Markets [S] (87) has no mob_spawn_points or mob_groups rows, so every group used synmob with the group model. One seed per zone (87, 253, 217, 254, 218, 107, 100) with --no-restart, then one map restart; clients were launched after it.",
+   "Zone 87 is a narrow cobbled street, so only the first group (a thin pole) ran there. The other models went to open zone-in points because a seed holds one model per zone.",
+   "The mob was placed along the reference character's heading read from the reference state (heading 0 east, pi west). For headings other than 0 and pi the z sign was a guess and the mob framing differs between the clients (confed mantelet).",
+   "Kuluu camera yaw was not closed-loop reset (default -4.71 at zone-in); framing differences are camera, not model.",
+   "These are static banner, shield and siege models, but synmob gives them a Leech body, so they chase and take damage like a mob; skills not scored.",
+   "Both clients ended with /shutdown and the PIDs were confirmed gone. Local slot 1 released, leases and host reservation released. Reference PID 45795 was not touched."
+  ]
+ },
+ "method": "Per group: zone-in, synmob, NO_MOVE, setUnkillable(true) and level 1, place the mob 6 to 14 yalms along the heading, idle 3 s at 2 fps, chase 10 s, engage 8 s and death 16 s at 10 fps, both windows with capture_windows.py. Per-window crops around the player and mob in composites (build/survey-67d9-p133/<group>/comp2.jpg, git-ignored); the mob was visible in both before scoring.",
+ "groups": {
+  "Confederate_Belfry (belfrys, actor 17133778, model 2320)": {
+   "zone_and_distance": "87 Bastok Markets [S] (zone-in point, mob 7 yalms west)",
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A banner pole with a red-orange emblem crown. Same model, chase (walks to the player), engage and death in both clients; the body stays standing after setHP(0) in both for the 16 s sample. Narrow street, so a 7 yalm distance."
+  },
+  "Allied_Mantelet (belfrys, actor 17133678, model 2327)": {
+   "zone_and_distance": "253 Abyssea - Uleguerand zone-in point, 7 yalms ahead",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A large dark shield wall with a yellow lamp notch at the top. Model, chase and engage match. At death the reference turns the notch black and removes the target ring; Kuluu keeps the notch yellow. The Kuluu camera frames the body larger than the reference camera in this zone. Bead kuluu-next-w7r7.23."
+  },
+  "Allied_Belfry (belfrys, actor 17133690, model 2329)": {
+   "zone_and_distance": "254 Abyssea - Grauberg zone-in point, 14 yalms ahead",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A tall pole with a gold ring. Model, chase and engage match. The reference draws a wide additive gold streak across the ring in idle and damage that Kuluu lacks; at death the reference tilts the pole over and dims the ring while Kuluu keeps it upright and lit for 16 s. The first run at 9 yalms cut the head off in the crop and was discarded; the accepted run is at 14 yalms with a taller crop. Bead kuluu-next-w7r7.23."
+  },
+  "Confederate_Mantelet (fortifications, actor 17133766, model 2328)": {
+   "zone_and_distance": "217 Abyssea - Vunkerl zone-in point, 9 yalms ahead",
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A dark spiked shield with an orange lamp slit. Same model, chase, engage and death (the body is removed in both). Kuluu's camera yaw sat about 15 degrees off, so the mob is at the right edge of the Kuluu crop; it stays visible in both."
+  },
+  "Fortification_NV88 (fortifications, actor 17133838, model 1580)": {
+   "zone_and_distance": "100 West Ronfaure zone-in point, 8 yalms along the heading",
+   "status": "missing",
+   "reason_class": null,
+   "observation": "Neither client draws a body for model 1580 (a 2 joint object skeleton): only the Synmob nameplate shows at the player's feet when it closes in. Both clients agree, but no body is visible to compare, so the row is not scored. The other group models (1594, 2341, 2794, 3175, 3579, 3580) were not run."
+  },
+  "Quadav_Turret (quadav_turret, actor 17133785, model 2168)": {
+   "zone_and_distance": "218 Abyssea - Altepa zone-in point, 8 yalms along the heading",
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A wooden Quadav siege cart with a barrel and wheels. Same model; chase drives it onto the player in both; engage and death (body removed) match."
+  },
+  "Degenhard (humes, actor 17133853, model 2177)": {
+   "zone_and_distance": "107 South Gustaberg zone-in point, 6 yalms along the heading",
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A green clad Hume body. Same model, chase, engage ('Miss!' in both) and death (body fades and is removed in both). Variants 3037, 3064, 3134 and 3638 were not run."
+  }
+ },
+ "residual": "Not run: other model indices of each group (fortifications 1594 2341 2794 3175 3579 3580, humes 3037 3064 3134 3638 3175 etc.); Fortification_NV88 model 1580 shows no body in either client."
+}

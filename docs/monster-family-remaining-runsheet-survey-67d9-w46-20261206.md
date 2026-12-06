@@ -329,3 +329,13 @@ Scope: zone rows from bastok_markets_s downward in section 3, except bastok_mark
 | yorcia_weald | unclassified (no species name, cannot match) | none |
 
 Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 species unpaired in 67 zones. 11 unclassified groups cannot be matched.
+
+## 15. bastok_markets_s (survey-67d9-p133, 2026-12-06)
+
+- Evidence: `docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- Zone 87 has no spawn rows, so all 7 groups used `synmob`. One seed holds one model per zone: seed several zones with `--no-restart`, restart once, then relog.
+- Zone 87 is a narrow street. Only the pole (Confederate_Belfry 2320) ran there. The others ran at open zone-in points (253, 217, 254, 218, 107, 100).
+- 4 matched: Confederate_Belfry 2320, Confederate_Mantelet 2328, Quadav_Turret 2168, Degenhard 2177.
+- 2 differ, needs-fix `kuluu-next-w7r7.23`: Allied_Mantelet 2327 (lamp notch stays lit at death) and Allied_Belfry 2329 (reference topples it and draws a gold streak).
+- Fortification_NV88 (model 1580): neither client draws a body. Row stays missing and undecided. Re-trial with model indices 1594 and 2341.
+- Place the mob along the reference heading (read from reference state). Tall poles need 14 yalms and a taller crop.
