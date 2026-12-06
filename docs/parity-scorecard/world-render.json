@@ -4971,6 +4971,64 @@
    "reason_class": null,
    "reason": "survey-131d-w170 2026-12-06, synthetic provider (not LSB-produced behaviour): lamp _l11 dark after anim 9, !addtime to Vana 00:55, 16 paired captures. Both clients keep it dark until Vhana walks in, then draw it lit (glass glow and wall halo) at the same capture. The 05:00 turn-off leg is not observed.",
    "evidence": "docs/world-render-lower-jeuno-lamp-clock-survey-131d-w170-20261206.json; ref 4cb22de1 baseline game 30261102_0"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skeleton (La Theine Plateau Skeleton Warrior 17195047): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
+   "reason": "Both clients draw the skeleton with shield and nameplate walking in and meleeing the player with the same purple and orange hit effects over 10 frames about 2.9 s apart. The reference also prints floating damage numbers in these frames; chat lines print in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skeleton: Blood Saber (mobskill 485) purple aura and damage number",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
+   "reason": "Dense capture (reference 30.0 fps, Kuluu 29.8 fps): both show ready sparks and an orange pumpkin ring, but the reference then shows a strong purple aura around the player and floating damage 18 at about 4.5 to 6 s, while Kuluu shows only a faint pink tint and no number. Owned by kuluu-next-w7r7.2."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family orc: slow walk locomotion (released without enmity, dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
+   "reason": "Mob held at 5 to 10 yalms then walked 8 yalms across the view with pathTo and no enmity: both clients play the leaning orc walk cycle moving right to left over about 6 s. Reference camera was closer than Kuluu's (player not in frame)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skeleton: slow walk locomotion (released without enmity, dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
+   "reason": "Same walk-across: both clients show the skeleton walking across in the same direction at a similar pace. The reference camera was pitched down in this leg, so the skeleton is only visible near the top edge of its frames."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family orc: death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
+   "reason": "Both clients play the fall to the ground (chat prints falls to the ground) and leave the body lying; the body disappears at about 19 to 20 s in both. Frames sampled every 1 to 2 s, so a fade shape is not resolved; Kuluu offsets are estimated to about 1 s."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skeleton: death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
+   "reason": "Both clients show the skeleton collapse into a pile of bones that stays until about 19 to 20 s and then vanishes. Kuluu offsets are estimated to about 1 s."
   }
  ]
 }
