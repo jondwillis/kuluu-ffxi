@@ -4434,7 +4434,7 @@ pub enum AgentEvent {
     },
 
     /// s2c 0x039 with no actor named: start the zone Scheduler routine `key`
-    /// from the current zone DAT. The actor-bound form is not decoded yet.
+    /// from the current zone DAT. The actor-bound form is `ActorRoutineStart`.
     ZoneRoutineStart {
         key: [u8; 4],
         zone_id: u16,

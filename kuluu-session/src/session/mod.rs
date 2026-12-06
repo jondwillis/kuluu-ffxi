@@ -2468,12 +2468,20 @@ fn handle_sub_packet(
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                if p.is_zone_routine() {
-                    let _ = event_tx.send(AgentEvent::ZoneRoutineStart {
+                // With actors named, the reference validates them as for 0x038.
+                let _ = if p.is_zone_routine() {
+                    event_tx.send(AgentEvent::ZoneRoutineStart {
                         key: p.fourcc,
                         zone_id: *current_zone_id,
-                    });
-                }
+                    })
+                } else {
+                    event_tx.send(AgentEvent::ActorRoutineStart {
+                        caster_id: p.unique_no_cast,
+                        target_id: p.unique_no_target,
+                        key: p.fourcc,
+                        zone_id: *current_zone_id,
+                    })
+                };
             }
         }
         s2c::WEATHER => {
