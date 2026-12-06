@@ -1,0 +1,24 @@
+{
+  "bead": "kuluu-next-9wsn.1",
+  "actor": "impl-thr-w56",
+  "date": "2026-12-06",
+  "scenario": "Gustaberg (zone 106) x -290 z 380, floor about 39.968 (reference snap height). GM '!pos -290 Y 380 106' on both clients, 12 s wait, 2 s numpad8 hold, 2 s wait, then pose read. Kuluu y is height; reference z is height. Snap = reference height falls to the floor and the character walks about 10.3 yalms; hold = height and x unchanged.",
+  "identity": {
+    "reference": "pin 4cb22de baseline, game 30261102_0, FFXI_DAT_PATH build/game-installs/30261102_0, --skip-agreement",
+    "kuluu": "build/impl-9wsn-w48/target/debug/kuluu (detached worktree of origin/kuluu-main 6d422b2b, same binary as the earlier paired trial)",
+    "server": "local slot 0 (ports 57431,57430,57001), accounts xssvref1111 / xssvnat1111, chars Surveyref / Surveynat"
+  },
+  "rows": [
+    {"set_height_y": 53.0,  "above_floor": 13.03, "reference": "snap (ref x -300.286, z 39.968)", "kuluu": "hold (z 53.0, x -290)"},
+    {"set_height_y": 53.5,  "above_floor": 13.53, "reference": "snap (x -300.271/-300.281, z 39.968)", "kuluu": "hold"},
+    {"set_height_y": 53.75, "above_floor": 13.78, "reference": "snap (x -300.295, z 39.969)", "kuluu": "hold"},
+    {"set_height_y": 53.9,  "above_floor": 13.93, "reference": "snap (x -300.284, z 39.968)", "kuluu": "hold"},
+    {"set_height_y": 54.0,  "above_floor": 14.03, "reference": "hold (x -290, z 54), repeated twice", "kuluu": "hold"}
+  ],
+  "result": {
+    "reference_threshold_above_floor": "between 13.93 (snap) and 14.03 (hold) yalms; likely 14.0",
+    "kuluu": "holds at every height tested, 13.03 to 14.03; earlier trial (docs/floorless-placement-paired-20261205.md) held from 10 and snapped at 5",
+    "reason_class": "needs-fix",
+    "note": "MAP_QUERY_DOWN_REACH 9.49 in dat_mzb.rs is also below the observed 10 yalm Kuluu hold. Ledge-edge placement and other zones (Zeruhn snaps up to about 14.8) were not run here."
+  }
+}
