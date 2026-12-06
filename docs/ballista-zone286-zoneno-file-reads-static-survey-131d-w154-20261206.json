@@ -1,0 +1,29 @@
+{
+ "actor": "survey-131d-w154",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.27.2.35",
+ "method": "Static read only. Recomp build/reference-november (pin 4cb22de1) generated C, FFXiMain.unpacked.dll data tables, VTABLE/FTABLE of game 30261102_0. No client or server run.",
+ "ffxi_2003_path": "Thiscall wrappers 0x101c60c0 (file size) and 0x101c5d10 (file read) call 0x10254ca0(id) and then 0x100182e0(0x7d3) when the lookup fails. 0x7d3 is error 2003, 'Failed to read data'.",
+ "zone_in_reads_keyed_on_zone": [
+  {
+   "function": "0x1008a7d0 (zone dialog text), called by zone loader 0x10094190 at 0x100950cb",
+   "key": "ZoneSubNo (session+0x3c40a, s2c 0x00A u16 0x9E) when 1000..1299, else ZoneNo (session+0x3c400)",
+   "file_id": "lang[0x6d]+ZoneSubNo-1000; else lang[0x6e]+ZoneNo-256 for ZoneNo 256..999; else lang[0x6b]+ZoneNo. lang = 0x1025cb90 table; English 0x1038b610 gives 6420, 85591, 68511.",
+   "zone_286": "85621 (Japanese 85321): missing. The first 2003 at zone-in."
+  },
+  {
+   "function": "0x10095380 (NPC name list), called at 0x100950ea",
+   "key": "same as above",
+   "file_id": "66911+ZoneSubNo for 1000..1299; else 86235+ZoneNo for 256..999; else 6720+ZoneNo.",
+   "zone_286": "86521: missing."
+  }
+ ],
+ "not_keyed_on_zoneno": "Area model from MapNumber (+0x40e2c). Event script 0x100aeb80 and event text 0x100ae1e0 from EventNum/EventNo, or ZoneSubNo+1000 when ZoneSubNo is 1000..1299 (0x100aed00). Weather and music fields (+0x40e6c.., +0x40e34). The other +0x3c400 readers compare ids, look up names or flags, or pick a fixed map-frame file (0x101e8f50); none reads a ZoneNo-numbered file.",
+ "zone_sub_no_1000": "Dialog 68511 (ROM/214/64), NPC list 67911 (ROM/214/62), event script 67611 (ROM/214/61): all installed. ZoneSubNo 1000..1032 all have dialog, NPC list and event files.",
+ "scoreboard_gate": "0x10220a20 reads u32 session+0x3c400 once per draw (0x10220a68 cmp 0x11e). Only the 0x00A handler writes it (0x100fb065).",
+ "routes": {
+  "shim": "zone-map line '286 104 1000': MapNumber 104 and ZoneSubNo 1000 while ZoneNo stays 286. Needs a shim image rebuild.",
+  "control_write": "After a normal zone-in to 104, control lua xi.memory.write_uint32(read_uint32(0x104e0f48)+0x3c400, 286). A guest memory mutation, not a zone-in."
+ },
+ "label": "static research; routes unobserved"
+}

@@ -30105,7 +30105,7 @@
       "shim": "zone-map",
       "serve": {
         "on": "s2c 0x00A (GP_SERV_COMMAND_LOGIN) that LSB queues after c2s 0x00A at zone-in",
-        "replaces": "0x00A MapNumber; EventNo and EventNum only when they equal ZoneNo; MyroomMapNumber only on a Mog House login",
+        "replaces": "0x00A MapNumber; ZoneSubNo only when LSB sent 0; EventNo and EventNum only when they equal ZoneNo; MyroomMapNumber only on a Mog House login",
         "config": "zone-map.cfg",
         "stock": "GP_SERV_COMMAND_LOGIN with ZoneNo = MapNumber = 286"
       },
@@ -30113,6 +30113,7 @@
         "opcode": "0x00A",
         "zone": 286,
         "map_number": 104,
+        "zone_sub_no": 1000,
         "fields": [
           {
             "offset": 48,
@@ -30139,6 +30140,12 @@
             "value": 104
           },
           {
+            "offset": 158,
+            "type": "u16",
+            "name": "ZoneSubNo (only when LSB set it to 0, outside an instance)",
+            "value": 1000
+          },
+          {
             "offset": 170,
             "type": "u16",
             "name": "MyroomMapNumber (only when LoginState u32 at 0x80 is 1, Mog House)",
@@ -30146,17 +30153,17 @@
           }
         ]
       },
-      "layout_source": "LSB 73e01519 src/map/packets/s2c/0x00a_login.h and .cpp: GP_SERV_POS_HEAD is 0x2C bytes, so ZoneNo u32 0x30, EventNo u16 0x40, MapNumber u16 0x42, EventNum u16 0x62, LoginState u32 0x80, MyroomMapNumber u16 0xAA. LSB sets ZoneNo = MapNumber = zone, EventNo and EventNum = zone only with a pending cutscene, and MyroomMapNumber 0x01FF outside the Mog House. c2s 0x00a_login.cpp sends it with pushPacket, and CCharEntity::pushPacket calls every module's OnPushPacket before it queues the packet. Recomp 4cb22de1 handler 0x100fae40 (static read, survey-131d-w149): it adds 0x1BC to MapNumber when MapNumber is 0x100 or more (286 gives model 730), then copies MapNumber to session+0x40e2c, MyroomMapNumber to +0x40e30, ZoneNo u32 to +0x3c400 (write 0x100fb065), EventNum to +0x40e40 and EventNo to +0x40e3e. Map 104 is below 0x100, so the model id stays 104.",
-      "values_note": "Zone 286 needs area file 83921 and event DAT 85621; both are missing from game 30261102_0 (survey-131d-w141). Map 104 (Jugner Forest) is installed and is the Ballista zone of the other fixtures.",
+      "layout_source": "LSB 73e01519 src/map/packets/s2c/0x00a_login.h and .cpp: GP_SERV_POS_HEAD is 0x2C bytes, so ZoneNo u32 0x30, EventNo u16 0x40, MapNumber u16 0x42, EventNum u16 0x62, LoginState u32 0x80, MyroomMapNumber u16 0xAA. LSB sets ZoneNo = MapNumber = zone, EventNo and EventNum = zone only with a pending cutscene, and MyroomMapNumber 0x01FF outside the Mog House. c2s 0x00a_login.cpp sends it with pushPacket, and CCharEntity::pushPacket calls every module's OnPushPacket before it queues the packet. Recomp 4cb22de1 handler 0x100fae40 (static read, survey-131d-w149): it adds 0x1BC to MapNumber when MapNumber is 0x100 or more (286 gives model 730), then copies MapNumber to session+0x40e2c, MyroomMapNumber to +0x40e30, ZoneNo u32 to +0x3c400 (write 0x100fb065), EventNum to +0x40e40 and EventNo to +0x40e3e. Map 104 is below 0x100, so the model id stays 104. ZoneSubNo u16 0x9E (LSB: instance overlay id, else 0) goes to +0x3c40a (0x100fb08c).",
+      "values_note": "Zone 286 needs area file 83921 (from MapNumber), English dialog 85621 and NPC name list 86521; all three are missing from game 30261102_0. The client keys the dialog (0x1008a7d0) and NPC list (0x10095380) on ZoneNo, or on ZoneSubNo when it is 1000..1299 (survey-131d-w154). ZoneSubNo 1000 selects dialog 68511, NPC list 67911 and, at event id 2000, event DAT 67611; all are installed. Map 104 (Jugner Forest) is installed and is the Ballista zone of the other fixtures.",
       "probe_variant": "Controls: shim disable gives the stock 0x00A and reproduces FFXI-2003 (survey-131d-w146). A zone-in to 104 is untouched because zone-map.cfg has no line for ZoneNo 104; with allegiance 8 or 9 it must draw no scoreboard.",
       "staging": {
         "zone": 286,
-        "note": "Server staged with XI_SURVEY_SHIM_IMAGE. shim enable ballista-zone286-0x00a-map104 before the zone-in. Then, with the character offline, UPDATE chars SET pos_zone=286,pos_prevzone=286,pos_x=0,pos_y=0,pos_z=0 WHERE charid=<id>, or type !zone 286. The map log shows '[SYNTHETIC ZONE MAP] <name>: 0x00A keeps ZoneNo 286, MapNumber now 104'. On the reference, u32 at [0x104e0f48]+0x3c400 reads 286. Full recipe in the notes of kuluu-next-f6s0.27.2.34.",
+        "note": "Server staged with XI_SURVEY_SHIM_IMAGE. shim enable ballista-zone286-0x00a-map104 before the zone-in. Then, with the character offline, UPDATE chars SET pos_zone=286,pos_prevzone=286,pos_x=0,pos_y=0,pos_z=0 WHERE charid=<id>, or type !zone 286. The map log shows '[SYNTHETIC ZONE MAP] <name>: 0x00A keeps ZoneNo 286, MapNumber now 104, ZoneSubNo 1000'. On the reference, u32 at [0x104e0f48]+0x3c400 reads 286. Full recipe in the notes of kuluu-next-f6s0.27.2.34.",
         "restore": "!zone 104 or UPDATE chars SET pos_zone=104 while offline, then shim disable"
       },
-      "expected_reference": "Unobserved. Static prediction: the client loads the zone 104 area model and keeps zone value 286, so the scoreboard gate 0x10220a20 accepts allegiance 8 and 9 and draws element 0x10220f60. If the client also reads a zone-286 file keyed on ZoneNo, FFXI-2003 can still appear; record that.",
+      "expected_reference": "Unobserved with ZoneSubNo. Without it (survey-131d-w150) FFXI-2003 remained, from the ZoneNo-keyed dialog 85621. Static prediction: the client loads the zone 104 area model, dialog 68511 and NPC list 67911, and keeps zone value 286, so the scoreboard gate 0x10220a20 accepts allegiance 8 and 9 and draws element 0x10220f60.",
       "cleanup": "shim disable, or lock release (it removes zone-map.cfg and resets the database).",
-      "limits": "Not built or run yet. The server side stays zone 286: entities, weather, music and zone lines are LSB zone 286. The client draws zone 104 terrain under zone-286 entities. Only 0x00A changes; other packets that name a zone id stay stock. The module applies to every character whose 0x00A carries ZoneNo 286 while zone-map.cfg exists.",
+      "limits": "The ZoneSubNo field needs an image rebuild; not run yet. With ZoneSubNo 1000 the client takes NPC names, dialog and event scripts from instance id 1000, not zone 286. The server side stays zone 286: entities, weather, music and zone lines are LSB zone 286. The client draws zone 104 terrain under zone-286 entities. Only 0x00A changes; other packets that name a zone id stay stock. The module applies to every character whose 0x00A carries ZoneNo 286 while zone-map.cfg exists.",
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },

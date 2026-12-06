@@ -834,14 +834,25 @@ def zone_map_pair(item):
     return zone, map_number
 
 
+def zone_map_sub(item):
+    """The optional ZoneSubNo (1000..1299) that keys the zone dialog and NPC name files instead of ZoneNo."""
+    sub = item['rewrite'].get('zone_sub_no')
+    if sub is not None and not 1000 <= sub <= 1299:
+        raise SystemExit(f"{item['id']}: zone_sub_no must be in 1000..1299")
+    return sub
+
+
 def zone_map_enable(item):
-    """Add the fixture's pair to zone-map.cfg. A new pair for the same zone replaces the old one."""
+    """Add the fixture's line to zone-map.cfg. A new line for the same zone replaces the old one."""
     zone, map_number = zone_map_pair(item)
+    sub = zone_map_sub(item)
     path = shim_config_path('zone-map')
     lines = path.read_text().splitlines() if path.exists() else []
     keep = [line for line in lines if line.split()[:1] != [str(zone)]]
-    path.write_text('\n'.join([*keep, f'{zone} {map_number}']) + '\n')
-    return f's2c 0x00A with ZoneNo {zone} now carries MapNumber {map_number}; ZoneNo stays {zone}'
+    entry = f'{zone} {map_number}' + (f' {sub}' if sub else '')
+    path.write_text('\n'.join([*keep, entry]) + '\n')
+    extra = f' and ZoneSubNo {sub} when LSB sends 0' if sub else ''
+    return f's2c 0x00A with ZoneNo {zone} now carries MapNumber {map_number}{extra}; ZoneNo stays {zone}'
 
 
 def shim_enable(args):

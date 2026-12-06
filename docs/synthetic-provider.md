@@ -308,7 +308,8 @@ python3 scripts/synthetic_provider.py shim disable                              
   Fetch: `git init build/lsb-server`, then `git fetch --depth 1 https://github.com/LandSandBoat/server.git 73e015192696e3208d0e3af46215db8fc79fb49c` and `git checkout FETCH_HEAD`.
 - `besieged-0x05e-region-info` and `colonization-0x071-mode3` replace the matching LSB packet in the 0x05A reply. The other stays stock.
 - A `fish-fight` fixture gives the body of every server 0x115 its fields. The server keeps its hook timing and catch, and takes the same values into its hooked-fish record.
-- A `zone-map` fixture (kind `packet-rewrite`) adds a `<zone> <map>` line to `zone-map.cfg`. A 0x00A with that ZoneNo keeps ZoneNo and gets the installed MapNumber. EventNo and EventNum follow when they equal ZoneNo. It lets a client enter a zone whose area files are missing (zone 286).
+- A `zone-map` fixture (kind `packet-rewrite`) adds a `<zone> <map> [<sub>]` line to `zone-map.cfg`. A 0x00A with that ZoneNo keeps ZoneNo and gets the installed MapNumber. EventNo and EventNum follow when they equal ZoneNo. It lets a client enter a zone whose area files are missing (zone 286).
+  The client keys the zone dialog and NPC name files on ZoneNo, unless ZoneSubNo (u16 0x9E) is 1000..1299. So `<sub>` (fixture `zone_sub_no`) sets ZoneSubNo when LSB sent 0. Zone 286 uses 1000.
 - The shim image differs from the pinned digest by these patches only. Record the tag with the evidence. It is untested until a lock trial builds it.
 - `lock release` deletes the shim files. Staging without `XI_SURVEY_SHIM_IMAGE` runs the pinned digest and `shim enable` refuses.
 

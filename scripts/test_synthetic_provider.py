@@ -2345,7 +2345,7 @@ class ZoneMapShim(unittest.TestCase):
     MODULE = provider.PROVIDER / 'lsb/synthetic_zone_map.cpp'
     # Module constant for each rewrite field name prefix in the registry.
     CONSTANTS = {'ZoneNo': 'ZONE_NO', 'EventNo': 'EVENT_NO', 'MapNumber': 'MAP_NUMBER', 'EventNum': 'EVENT_NUM',
-                 'MyroomMapNumber': 'MYROOM_MAP_NUMBER'}
+                 'ZoneSubNo': 'ZONE_SUB_NO', 'MyroomMapNumber': 'MYROOM_MAP_NUMBER'}
 
     def item(self):
         return provider.fixture(provider.load_registry(), self.FIXTURE)
@@ -2360,6 +2360,8 @@ class ZoneMapShim(unittest.TestCase):
         self.assertEqual((item['kind'], item['shim'], item['owner_bead']),
                          ('packet-rewrite', 'zone-map', 'kuluu-next-f6s0.27.2.34'))
         self.assertEqual(provider.zone_map_pair(item), (286, 104))
+        # The client keys the zone dialog and NPC name files on ZoneSubNo 1000..1299 instead of ZoneNo.
+        self.assertEqual(provider.zone_map_sub(item), 1000)
         self.assertLess(item['rewrite']['map_number'], 0x100, 'the client adds 0x1BC to MapNumber 0x100 and above')
         self.assertEqual(item['census_gaps'], [self.GAP])
         census = {g['scenario'] for g in census_gaps_store.load(root=ROOT)['gaps']}
@@ -2484,13 +2486,14 @@ int main(int argc, char** argv)
         return binary
 
     @staticmethod
-    def login(opcode=0x00A, zone=286, map_number=None, event_no=0, event_num=0, state=2, myroom=0x01FF):
+    def login(opcode=0x00A, zone=286, map_number=None, event_no=0, event_num=0, state=2, myroom=0x01FF, sub=0):
         packet = bytearray(0xB0)
         packet[0], packet[1] = opcode & 0xFF, opcode >> 8
         struct.pack_into('<I', packet, 0x30, zone)
         struct.pack_into('<HH', packet, 0x40, event_no, zone if map_number is None else map_number)
         struct.pack_into('<H', packet, 0x62, event_num)
         struct.pack_into('<I', packet, 0x80, state)
+        struct.pack_into('<H', packet, 0x9E, sub)
         struct.pack_into('<H', packet, 0xAA, myroom)
         return bytes(packet)
 
@@ -2512,15 +2515,21 @@ int main(int argc, char** argv)
                 (work.parent / 'stage/packets').mkdir(parents=True)
                 provider.zone_map_enable(item)
                 (work / 'synthetic/zone-map.cfg').write_text(provider.shim_config_path('zone-map').read_text())
-            self.assertEqual(run(stock), self.login(map_number=104), 'only MapNumber changes; ZoneNo stays 286')
+            self.assertEqual(run(stock), self.login(map_number=104, sub=1000),
+                             'MapNumber and ZoneSubNo change; ZoneNo stays 286')
             self.assertEqual(run(self.login(event_no=286, event_num=286)),
-                             self.login(map_number=104, event_no=104, event_num=104), 'event ids follow the map')
+                             self.login(map_number=104, event_no=104, event_num=104, sub=1000), 'event ids follow the map')
             self.assertEqual(run(self.login(event_no=300, event_num=286)),
-                             self.login(map_number=104, event_no=300, event_num=104), 'a text table id stays')
+                             self.login(map_number=104, event_no=300, event_num=104, sub=1000), 'a text table id stays')
             self.assertEqual(run(self.login(state=1, myroom=0x0100)),
-                             self.login(map_number=104, state=1, myroom=104), 'Mog House login uses MyroomMapNumber')
+                             self.login(map_number=104, state=1, myroom=104, sub=1000),
+                             'Mog House login uses MyroomMapNumber')
+            self.assertEqual(run(self.login(sub=1003)), self.login(map_number=104, sub=1003), 'an instance id stays')
             for untouched in (self.login(zone=104), self.login(zone=230), self.login(opcode=0x115)):
                 self.assertEqual(run(untouched), untouched)
+            for line, sub in (('286 104\n', 0), ('286 104 999\n', 0), ('286 104 1300\n', 0), ('286 104 1299\n', 1299)):
+                (work / 'synthetic/zone-map.cfg').write_text(line)
+                self.assertEqual(run(stock), self.login(map_number=104, sub=sub), line)
 
     def test_enable_disable_and_release(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -2537,7 +2546,7 @@ int main(int argc, char** argv)
                 args = argparse.Namespace(owner='me', code=None, fixture=self.FIXTURE)
                 provider.shim_enable(args)
                 provider.shim_enable(args)
-                self.assertEqual(config.read_text(), '230 104\n286 104\n', 'one line per zone, others kept')
+                self.assertEqual(config.read_text(), '230 104\n286 104 1000\n', 'one line per zone, others kept')
                 self.assertEqual((stage / 'packets/fish-fight.cfg').read_text(), fish, 'other shims unchanged')
                 provider.clear_overlays()
                 self.assertFalse(config.exists(), 'lock release removes the shim')
@@ -2549,6 +2558,10 @@ int main(int argc, char** argv)
         for zone, map_number in ((286, 286), (0, 104), (286, 0x10000)):
             with self.assertRaises(SystemExit):
                 provider.zone_map_pair({'id': 'x', 'rewrite': {'zone': zone, 'map_number': map_number}})
+        for sub in (0, 999, 1300):
+            with self.assertRaises(SystemExit):
+                provider.zone_map_sub({'id': 'x', 'rewrite': {'zone': 286, 'map_number': 104, 'zone_sub_no': sub}})
+        self.assertIsNone(provider.zone_map_sub({'id': 'x', 'rewrite': {'zone': 286, 'map_number': 104}}))
 
 
 class RenderFixtures(unittest.TestCase):
