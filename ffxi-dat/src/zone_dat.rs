@@ -55,6 +55,14 @@ pub fn moghouse_model_to_mzb_file_id(model: u16) -> Option<u32> {
         .map(|i| MOGHOUSE_MODEL_DAT_TABLE[i].1)
 }
 
+/// Whether `file_id` is the model DAT of a Mog House interior, as
+/// [`moghouse_model_to_mzb_file_id`] maps them. The client loads it in place of a zone DAT.
+pub fn is_moghouse_model_file(file_id: u32) -> bool {
+    MOGHOUSE_MODEL_DAT_TABLE
+        .iter()
+        .any(|&(_, file)| file == file_id)
+}
+
 /// The single render key: which MZB DAT file the client should draw. The Mog House
 /// interior model (when the player is in one) overrides the surrounding city's zone
 /// DAT — inside the MH the server keeps `zone_id` equal to the city.

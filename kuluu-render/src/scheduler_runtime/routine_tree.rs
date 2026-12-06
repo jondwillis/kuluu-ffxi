@@ -9,7 +9,7 @@ use std::cmp::Reverse;
 
 use ffxi_dat::chunk::ChunkNode;
 use ffxi_dat::kind::ChunkKind;
-use ffxi_dat::scheduler::Scheduler;
+use ffxi_dat::scheduler::{RoutineActivation, Scheduler};
 
 use super::{ActiveScheduler, RoutineLookup};
 
@@ -24,6 +24,7 @@ struct TreeRoutine {
     /// Directory names from the tree root down to the directory that holds the routine.
     dir: Vec<[u8; 4]>,
     scheduler: Scheduler,
+    activation: RoutineActivation,
 }
 
 impl RoutineTree {
@@ -43,6 +44,7 @@ impl RoutineTree {
                             out.push(TreeRoutine {
                                 dir: dir.clone(),
                                 scheduler,
+                                activation: RoutineActivation::parse(child.chunk.data),
                             });
                         }
                     }
@@ -56,9 +58,23 @@ impl RoutineTree {
         Self { routines }
     }
 
-    /// Adds `scheduler` as held by the directory path `dir`, root first.
+    /// Adds `scheduler` as held by the directory path `dir`, root first. It neither loops nor
+    /// auto-starts.
     pub fn push(&mut self, dir: Vec<[u8; 4]>, scheduler: Scheduler) {
-        self.routines.push(TreeRoutine { dir, scheduler });
+        self.routines.push(TreeRoutine {
+            dir,
+            scheduler,
+            activation: RoutineActivation::default(),
+        });
+    }
+
+    /// The directory path and name of each routine that starts when its DAT loads
+    /// ([`RoutineActivation::auto_starts`]), in file order.
+    pub fn auto_starts(&self) -> impl Iterator<Item = (&[[u8; 4]], [u8; 4])> {
+        self.routines
+            .iter()
+            .filter(|r| r.activation.auto_starts())
+            .map(|r| (r.dir.as_slice(), r.scheduler.name))
     }
 
     pub fn is_empty(&self) -> bool {
