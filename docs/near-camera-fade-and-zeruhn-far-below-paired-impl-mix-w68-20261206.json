@@ -1,0 +1,53 @@
+{
+ "beads": ["kuluu-next-dwfc.5.24", "kuluu-next-9wsn.1"],
+ "actor": "impl-mix-w68",
+ "date": "2026-12-05",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de, build/reference-november, baseline profile, --skip-agreement, char Surveyfour, control port 54968",
+  "kuluu": "main 4bf15236 (includes 262007ef near_camera_fade readout), debug build from detached worktree, --menu-profile baseline, 30 fps cap, char Surveyfoun, key-drive 55968",
+  "game": "build/game-installs/30261102_0",
+  "server": "ephemeral local server slot 3 (ports 57461/57460/57031), private accounts xssv4ref1114 / xssv4nat1114",
+  "host": "MacBookPro.lan",
+  "reference_read": "per-frame read of the actor proximity factor, actor position and camera eye through the control Lua bridge (same method as impl-hide-w60 and impl-fade-w64)",
+  "kuluu_read": "key-drive world_input near_camera_fade {self, actors} and camera.view_translation"
+ },
+ "trial_a_near_camera_fade": {
+  "partial_wall": {
+   "input": "!pos -1.7 -8.0 -1.3 47 on both; Kuluu camera yaw set to 3.078 rad (key-drive camera step) so its eye direction from the player equals the reference's",
+   "reference": {"eye_xz": [-1.8329, -1.2717], "player_xz": [-1.8632, -1.6506], "h": 0.3801, "eye_dir_deg": 85.4, "proximity": 0.6002},
+   "kuluu": {"eye_xz": [-1.8399, -1.2788], "h": 0.3918, "eye_dir_deg": 86.4, "near_camera_fade.self": 0.6393, "formula_at_h": 0.6393},
+   "difference": "factor 0.039 (limit 0.05); eye positions within 0.01 yalm; eye direction within 1.0 degree",
+   "frames": "build/impl-mix-w68/shots/partial_ref.png and partial_kuluu.png: same view, translucent body with the hold, lanterns and hatch visible through it; fresh and non-flat",
+   "verdict": "matched"
+  },
+  "sheadon_npc": {
+   "input": "!pos 0.34 -12.2 -1.1 47 on both (player ends at 0.368, -1.479, height -12.83); Kuluu yaw 0.0, reference camera turned with Arrow Right (hold 500, 1200 and 1100 ms) until the eye sat at (0.337, -4.478), 3.0 from the player toward Sheadon (index 38, x 0.340, z -4.120)",
+   "reference": {"eye_height": -13.970, "npc_feet_height": -12.233, "proximity": 0.5279},
+   "kuluu": {"eye_xz": [0.368, -4.478], "near_camera_fade.actors[index 38]": 0.5318},
+   "difference": "0.004",
+   "frames": "none usable: the ship docked at Mhaura (We are now docking in Mhaura) between the reads and the capture, so the screenshots show Mhaura",
+   "verdict": "matched on the factor"
+  }
+ },
+ "trial_b_zeruhn_far_below": {
+  "scenario": "Zeruhn Mines (zone 172) x -100 z -25, floor y 5.5, ceiling y -9.9. Wire y grows downward, so a floor BELOW is a smaller asked y: asked y = 5.5 - gap. Each case: !pos -100 Y -25 172, 12 s wait, 2 s numpad8, 2 s wait, then read the height. Reference height is the actor y; Kuluu height is pos.z.",
+  "rows": [
+   {"gap_below": 14.0, "asked_y": -8.5, "reference": "snapped, 5.5 at 12 s, 4.58 after the walk", "kuluu": "snapped, 5.5 at 12 s, 4.51 after the walk"},
+   {"gap_below": 14.4, "asked_y": -8.9, "reference": "snapped (5.5, then 4.58)", "kuluu": "held (-8.9 before and after)"},
+   {"gap_below": 14.8, "asked_y": -9.3, "reference": "snapped (5.5, then 4.59)", "kuluu": "held (-9.3)"},
+   {"gap_below": 15.2, "asked_y": -9.7, "reference": "snapped (5.5, then 5.0 after walking to x -110.2)", "kuluu": "held (-9.7)"},
+   {"gap_below": 15.6, "asked_y": -10.1, "reference": "snapped (5.5, then 4.58)", "kuluu": "held (-10.1)"},
+   {"gap_below": 16.5, "asked_y": -11.0, "reference": "snapped", "kuluu": "held"},
+   {"gap_below": 18.0, "asked_y": -12.5, "reference": "snapped", "kuluu": "held"},
+   {"gap_below": 20.0, "asked_y": -14.5, "reference": "snapped", "kuluu": "held"}
+  ],
+  "result": {
+   "reference": "snaps to the floor at every gap from 14.0 to 20.0 yalm below; no hold limit was reached (earlier survey-67d9-p88 saw one hold at 15.3, not reproduced in 8 of 8 here). The asked y above 15.4 gap lies above the ceiling y -9.9.",
+   "kuluu": "snaps at 14.0 only (GROUND_SEED_FAR_DOWN_REACH 14.0) and holds from 14.4",
+   "reading": "The Gustaberg limit of about 14.0 is a floor-ABOVE (up reach) threshold. The far-below reach of the reference is at least 20 yalm at Zeruhn, so 14.0 is wrong as a far-below value. Kuluu far-down reach needs raising to at least 20; the true limit is unobserved above 20.",
+   "reason_class": "needs-fix"
+  }
+ },
+ "artifacts": "build/impl-mix-w68/ (screenshots, scratch). Not in Git.",
+ "cleanup": "Both clients exited after /shutdown; control port 54968 stopped listening and no Kuluu process remained."
+}

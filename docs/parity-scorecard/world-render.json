@@ -4048,12 +4048,12 @@
   },
   {
    "family": "world-render",
-   "scenario": "Zeruhn Mines channel (-100 -8 to -9.8 -25 172): the player over the river sheets, 13.5 to 15.3 yalm above the floor",
+   "scenario": "Zeruhn Mines channel (-100 Y -25 172): the player 13.5 to 20 yalm above the floor (wire y 5.5 minus the gap)",
    "status": "different",
    "bead": "kuluu-next-9wsn.1",
-   "evidence": "docs/gustaberg-kt-river-held-pose-paired-survey-67d9-p88-20261205.json zeruhn_ceiling_hold (survey-67d9-p88, 2026-12-05)",
+   "evidence": "docs/near-camera-fade-and-zeruhn-far-below-paired-impl-mix-w68-20261206.json trial_b_zeruhn_far_below (impl-mix-w68, 2026-12-05; reference pin 4cb22de baseline; Kuluu main 4bf15236; local slot 3); earlier docs/gustaberg-kt-river-held-pose-paired-survey-67d9-p88-20261205.json",
    "reason_class": "needs-fix",
-   "reason": "The reference falls to the floor (y 5.5) at 13.5 and 14.8 yalm above it and settles either way at 15.3. Kuluu holds the asked y at all three, with its eye inside the ceiling rock. Same floorless-hold threshold defect as kuluu-next-9wsn.1.",
+   "reason": "The reference falls to the floor (y 5.5) at every gap from 14.0 to 20.0 yalm below (8 of 8). Kuluu snaps at 14.0 only and holds the asked y from 14.4 up. Kuluu far-down reach 14.0 is too short; the reference limit is at least 20 and unobserved above. The Gustaberg 14.0 limit is an up reach, not this one.",
    "identity": "november"
   },
   {
