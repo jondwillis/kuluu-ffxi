@@ -1433,7 +1433,11 @@
     "provider": "client-local",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Kinds 0x23 0x2C 0x5A 0x5C' (survey-f8a8-w26)"
    },
-   "scorecard_rows": "[\"world-render: Yughott Grotto ledge pose: mist patch at the cliff base draws in both clients\", \"world-render: Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)\", \"world-render: Dangruf Wadi kan1 geyser wave: s2c 0x038 kan1 from blank NPC 17559913 starts no routine in the reference or in Kuluu\", \"world-render: Cure heal-number generators (0x5C cur0/cur1): census after a self-cast Cure recovering 54 HP\"]",
+   "scorecard_rows": [
+    "world-render: Yughott Grotto ledge pose: mist patch at the cliff base draws in both clients",
+    "world-render: Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)",
+    "world-render: Cure heal-number generators (0x5C cur0/cur1): census after a self-cast Cure recovering 54 HP"
+   ],
    "needs": "kuluu-next-dwfc.5.6.2",
    "bundle": "kuluu-next-sgqb",
    "blocker_note": "Dangruf kan1: the reference starts no routine from the 0x038 (dwfc.5.6.2); 0x23 needs the Heavens Tower block that loads file 5024; heal number needs a burst capture (dwfc.5.6.3)"

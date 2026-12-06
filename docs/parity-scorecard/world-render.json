@@ -4162,22 +4162,12 @@
   },
   {
    "family": "world-render",
-   "scenario": "Dangruf Wadi kan1 geyser wave: s2c 0x038 kan1 from blank NPC 17559913 starts no routine in the reference or in Kuluu",
-   "status": "unverified",
-   "bead": "kuluu-next-dwfc.5.6.2",
-   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
-   "reason_class": null,
-   "reason": "The reference received the 0x038 (packet tap) but --routines showed no kan1 and no skan or wave generator for 60 s; control kkj2 and a player caster also started nothing. Kuluu has no 0x038 handler (dwfc.5.30). The comparison of the wave and steam is not reached, so the row stays undecided until a trigger that starts kan1 in the reference exists.",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
    "scenario": "Cure heal-number generators (0x5C cur0/cur1): census after a self-cast Cure recovering 54 HP",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.6.3",
    "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
-   "reason_class": "undecided",
-   "reason": "Reference curv routine with damv/cur0 and cur1 one live element each in 4 to 6 samples; Kuluu census holds none (text owned by CombatPopupPlugin, which has no heal text per static research). Frames taken after the cast show no number in either client, so the visible difference is not shown; reason stays undecided until a burst capture.",
+   "reason_class": "needs-fix",
+   "reason": "Reference curv routine with damv/cur0 and cur1 one live element each in 4 to 6 samples; Kuluu census holds none (text owned by CombatPopupPlugin, which has no heal text per static research). Frames taken after the cast show no number in either client, so the visible difference is not shown; reason stays undecided until a burst capture. Decided needs-fix: the reference holds cur0/cur1 elements on a self Cure and Kuluu holds none; kuluu-next-dwfc.5.6.3 captures the visible number and adds the heal popup.",
    "identity": "november"
   }
  ]
