@@ -550,13 +550,12 @@ const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 /// recorded seed.
 const GROUND_SEED_START_OFFSET: f32 = MAP_QUERY_START_OFFSET;
 /// Farthest a floor may lie below the seed and still catch it when no nearer
-/// surface above competes. Not decoded, and not set by a threshold scan. In
-/// Zeruhn Mines (`!pos -100 Y -25 172`, floor wire z 5.5) the reference reached the
-/// floor from 13.5 and 14.8 below the seed
-/// (docs/gustaberg-kt-river-held-pose-paired-survey-67d9-p88-20261205.json,
-/// `zeruhn_ceiling_hold`). This value still holds the 14.8 seed. The Gustaberg
-/// scan bounds [`GROUND_SEED_UP_REACH`], not this reach: those seeds lie under their floor.
-const GROUND_SEED_FAR_DOWN_REACH: f32 = 14.0;
+/// surface above competes. Not decoded. A reference scan in Zeruhn Mines
+/// (`!pos -100 Y -25 172`, floor wire z 5.5) snapped from 64.7 below the seed and
+/// held from 65.0 (docs/zeruhn-far-below-limit-reference-impl-zer-w69-20261206.json).
+/// One column only; other floor heights are unscanned. The Gustaberg scan bounds
+/// [`GROUND_SEED_UP_REACH`], not this reach: those seeds lie under their floor.
+const GROUND_SEED_FAR_DOWN_REACH: f32 = 64.85;
 /// Fall window used while a surface above the seed competes: a recorded seed
 /// with a floor 3.9 above and one 12.5 below was caught by the one above, and a
 /// seabed 6 below still wins over a dock 4 above. Reuses the map-number reach.
@@ -4235,8 +4234,8 @@ pub(crate) mod ground_tests {
     }
 
     #[test]
-    fn a_placed_seed_snaps_to_a_floor_13_9_below_and_holds_over_one_14_1_below() {
-        let snap = slabs(&[(-13.9, Vec3::Y)]);
+    fn a_placed_seed_snaps_to_a_floor_64_7_below_and_holds_over_one_65_below() {
+        let snap = slabs(&[(-64.7, Vec3::Y)]);
         assert!(matches!(
             snap.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floor(_)
@@ -4244,7 +4243,7 @@ pub(crate) mod ground_tests {
         // A surface above still beats a floor in the far band.
         let both = two_floors(-12.5, 3.9);
         assert!((both.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() + 3.9).abs() < 1e-3);
-        let hold = slabs(&[(-14.1, Vec3::Y)]);
+        let hold = slabs(&[(-65.0, Vec3::Y)]);
         assert_eq!(
             hold.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floorless
