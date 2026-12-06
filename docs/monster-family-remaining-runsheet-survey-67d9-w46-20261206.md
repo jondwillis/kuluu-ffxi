@@ -216,7 +216,7 @@ Commit 476a9d41 (`kuluu-next-w7r7.17`) adds `synmob` for exactly this case: a zo
 - Caveats: `synmob` is lock-server only and was "not run live yet" at commit time. The first worker must confirm the mob chases and dies in both clients. The mob is named `Synmob` on the server; the client takes nameplates from its own zone table, so the plate may differ and must be noted. Skill list and behaviour are the Leech base, not Chione, Maere or Fulmotondro, so scripted skills are not scored. Label `synthetic provider (not LSB-produced behaviour)`.
 - Alternative not taken: `!spawnmob` with a new `mob_spawn_points` row needs the same `mob_groups` and `mob_pools` inserts that `synmob` already does, plus a map restart, with no gain.
 
-## 10. abyssea_la_theine (survey-67d9-p129, 2026-12-06)
+## 13. abyssea_la_theine (survey-67d9-p129, 2026-12-06)
 
 - 7 of 7 groups matched (ram, gnole, green_poroggo, opo_opo, toad, gigas, elasmoth). Evidence: `docs/monster-family-abyssea-la-theine-paired-observations-20261206-survey-67d9-p129.json`.
 - No difference found, so no needs-fix Bead is filed. Ram and elasmoth bodies are larger than the crop, so those two compare on the visible part.
