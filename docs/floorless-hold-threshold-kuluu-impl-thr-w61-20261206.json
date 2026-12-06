@@ -1,0 +1,26 @@
+{
+  "bead": "kuluu-next-9wsn.1",
+  "actor": "impl-thr-w61",
+  "date": "2026-12-06",
+  "scenario": "Same method as docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json: Gustaberg (zone 106) x -290 z 380, floor about 39.968. GM '!pos -290 Y 380 106', 12 s wait, 2 s numpad8 hold, 2 s wait, then published_self_pose read. Kuluu only; the reference half is the w56 file (same pin and geometry). Kuluu y is height. Snap = height falls to the floor and the character walks; hold = x and height unchanged.",
+  "identity": {
+    "kuluu": "build/impl-thr-w61/target/debug/kuluu, detached worktree of main at 1c707d31 (includes fc938f02, GROUND_SEED_FAR_DOWN_REACH 14.0), native-window features, game 30261102_0",
+    "server": "local slot 2 (ports 57451,57450,57021,57022), account xssv4nat1114, char Surveyfoun"
+  },
+  "rows": [
+    {"set_height_y": 53.0,  "above_floor": 13.03, "reference": "snap (w56)", "kuluu": "hold (x -290, y 53.0)", "same": false},
+    {"set_height_y": 53.0,  "above_floor": 13.03, "note": "repeat", "kuluu": "hold", "same": false},
+    {"set_height_y": 53.9,  "above_floor": 13.93, "reference": "snap (w56)", "kuluu": "hold (x -290, y 53.9)", "same": false},
+    {"set_height_y": 54.0,  "above_floor": 14.03, "reference": "hold (w56)", "kuluu": "hold", "same": true},
+    {"set_height_y": 54.5,  "above_floor": 14.53, "reference": "hold (w56 pattern)", "kuluu": "hold", "same": true}
+  ],
+  "kuluu_threshold_scan": {
+    "snap (x -279.664, y 40.012)": [40.5, 47, 48],
+    "hold (x -290, y unchanged)": [49, 49.5, 50, 51, 52, 53.0, 53.9, 54.0, 54.5]
+  },
+  "result": {
+    "kuluu_threshold_above_floor": "between 8.03 (snap at y 48) and 9.03 (hold at y 49) yalms; reference is between 13.93 and 14.03",
+    "reason_class": "needs-fix",
+    "note": "The fc938f02 constant GROUND_SEED_FAR_DOWN_REACH 14.0 does not change this placement: the threshold is near MAP_QUERY_DOWN_REACH 9.49 (dat_mzb.rs). Rows at 53.0 and 53.9 still hold where the reference snaps. Kuluu process exited after /shutdown; leases and local slot 2 released."
+  }
+}

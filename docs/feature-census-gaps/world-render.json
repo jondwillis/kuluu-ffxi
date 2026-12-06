@@ -1392,7 +1392,7 @@
    "needs": "kuluu-next-fk50.99",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: folded residual 'Negative-life generator dis1 (North Gustaberg bonfire 1 heat haze, zone-load auto-run) ends on its first update' back into this gap (survey-0a90 2026-12-04, census depth/blocker rule): open: 2026-12-03 survey-4ce9-w43: Kuluu never creates dis1-dis5 (kind 0x22 is dropped by ParticleGeneratorDef::parse; zone 0x22 dispatch is kuluu-next-fk50.99; dis1's negative life 32788 is dwfc.5.3, order recorded on fk50.99) | open: 2026-12-03 survey-4ce9-w42 (docs/effects-particle-census-paired-observations-20261203-w42.json): reference census dis1 = 1 node, 0 particles, dis2 control 1 particle (matches static research); Kuluu census lists no dis1-dis5 rows (kuluu-next-dwfc.12.1). Stills inconclusive (character stood on the fire; quadav walked in) | survey-5ef9-w38 2026-12-03: dis1 bonfire 1 and dis2 control bonfire 2 on xi-trial (sv3 pair, chars 13/14, game 30261102_0, ref pin 4cb22de). Frames at 0/10/60 s in both clients. Reference shows no heat haze at either bonfire, so the control cannot show the expected dis2 haze and the route cannot separate dis1 from dis2. Kuluu 60 s frame at bonfire 1 shows no visible haze; at bonfire 2 the Kuluu camera was inside the character after !pos, no verdict. Unscored; needs an observation that makes dis2 haze visible in the reference (different camera angle, daylight, or a pixel diff of the dist mesh region). | Earlier: open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire) | Earlier: partial 2026-12-03: triggers identified statically (survey-4ce9-w39, docs/negative-life-generator-triggers-20261203.md); the parent was split into a dis1 branch and a b164 branch (residual gaps). | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.5.3 to the trigger-trace Bead kuluu-next-dwfc.5.17. | Earlier: partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
+   "state": "open: 2026-12-05 survey-131d-w117 (docs/effects-particle-survey-131d-w117-20261205.json): dis1 at night, no haze fan in 20 reference draw-log frames and no screen-copy element in Kuluu; Kuluu holds no dis1 element (live 0) so the u16 life defect is not exercised; reference census flickers 0/1. Unscored. Fix stays dwfc.5.3. | Earlier: partial: folded residual dis1 and dis2 control into this gap (see history)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -1496,14 +1496,14 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-fx-w55. Both need a mob target; shared-zone mob staging on xi-trial is denied as lock-server work, so run on a local server. Crackler and Popper scored by survey-5ef9-w71. | Earlier: partial: 2026-12-04 survey-5ef9-w71 (docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json): Crackler and Popper paired, different/needs-fix on dwfc.5.13 (text at floor level in Kuluu, head height in the reference; camera distance unmatched, no Kuluu zoom control). Holy II, Quake a",
+   "state": "open: 2026-12-05 survey-131d-w117 (docs/effects-particle-survey-131d-w117-20261205.json): local slot, Kuluu draws the mob, reference mob leaves view within 2 s and Tab, /targetnpc and /ma <t> never targeted it; no cast observed. Next: one-line pin fixture right after !mobhere. Needs dwfc.5.13 for the fix; fixture is the open task.",
    "residual_of": "Position-track offset: Holy II, Quake, Crackler, Popper and Phantom Roll routes",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
    "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
-   "needs": "kuluu-next-bxoa"
+   "needs": "kuluu-next-dwfc.5.13"
   },
   {
    "family": "world-render",

@@ -1,0 +1,20 @@
+{
+ "beads": ["kuluu-next-vxne.26", "kuluu-next-vxne.9.1", "kuluu-next-vxne.38"],
+ "worker": "survey-131d-w116",
+ "date": "2026-12-05",
+ "status": "complete for Monster->party and Monster->you under Both; Log and Screen scored for Monster->party; Monster->you under Log and Screen not run",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, build/reference-november, control port 54916",
+  "kuluu": "target/debug/kuluu existing build, minimal-ui 30 FPS, key-drive 55916, agent socket /tmp/w116.sock",
+  "characters": "Shadecheck 7 (reference), Shadenative 8 (Kuluu), West Ronfaure, Trust Shantotto from spawnTrust(896) on each"
+ },
+ "fixture": "Hare setPos near the player, setUnkillable, NO_MOVE, enmity on the Trust with the 115-byte updateEnmity loop. Kuluu hare 17187090 (17187093 was not in the Kuluu entity list). Cameras turned (reference Left key, Kuluu key-drive camera yaw 0 pitch 0.5) so the Trust is in open view. Monster->you: updateEnmity(player) on the hare.",
+ "results": {
+  "Log, Monster->party OFF and ON": "Reference: lines, no popup in 141 frames each. Kuluu: lines and popups (Miss, 4, 2). different, vxne.38.",
+  "Both, Monster->party OFF and ON": "Both clients: Miss and number popups plus lines in both states (reference ON sheet shows a 2 and Miss; Kuluu shows popups, blood bursts). matched.",
+  "Screen, Monster->party OFF and ON": "Reference: Miss popups, empty log. Kuluu: popups and hit and miss lines in the log. different, vxne.9.1.",
+  "Both, Monster->you OFF vs ON": "Reference OFF: red numbers and blood bursts; ON: numbers stay, bursts gone. Kuluu OFF: popup events and bursts; ON: 7 popup events in 30 s, bursts gone. matched. A Dust Cloud skill cloud hid some Kuluu OFF frames."
+ },
+ "caveats": "Kuluu menu navigation scrolls the Effects list: one run toggled Party->non-party PC ON by mistake and was corrected before the ON sample (screens s2, s3). Ref Monster->party ON verified in the Effects menu; Kuluu ON was applied with the same key route, not each time read back. Monster->you under Log and Screen not run. Frames under build/survey-131d-w116 (not committed).",
+ "cleanup": "Both clients ended with /shutdown, PIDs 30708 (Kuluu) and the reference confirmed gone. Client profiles are per-launch isolated, so the Damage Display and Effects settings did not persist. Leases and the host reservation released."
+}
