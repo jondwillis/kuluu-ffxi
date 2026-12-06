@@ -299,7 +299,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "state": "open: 0xA8 paired 2026-12-06 (survey-67d9-p105) and scored different needs-fix (La Theine event 210 no-map lines; kuluu-next-f6s0.67.4). Unpaired and kept here: 0xA8 with a map present (map window opens, marker reset), sub 1 reset without opening, and 0xB9 marker edit or rename.",
    "basis": "0xA8 sub 0 opens a map and resets a marker to the empty default; sub 1 resets without opening. 0xB9 edits or renames a marker. Kuluu steps over both. Opcodes: 0xA8 0xB9.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
    "scorecard_rows": [],
@@ -311,7 +311,8 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48"
+   "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48",
+   "json:scorecard_rows": "[\"map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map\"]"
   }
  ]
 }

@@ -665,6 +665,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference adds a centred size and weight line, with (Ranking:×) for a ranked fish; Kuluu shows the name and flavour text only.",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.3",
+   "evidence": "docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline, Minimum 30 FPS; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-p105 2026-12-06 scenario items-0x93",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the item card (icon, name, description) at the lower left while the furnace text is up; Kuluu shows the text only.",
+   "identity": "november"
   }
  ]
 }

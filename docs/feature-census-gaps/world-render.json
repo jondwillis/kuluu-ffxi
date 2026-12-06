@@ -2435,7 +2435,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "state": "open: partly paired 2026-12-06 (survey-67d9-p105): Ru'Lude Gardens zone event 104 (opcode sweep shows 0xAD) differs, scored needs-fix (kuluu-next-f6s0.67.5); the opcode at fault is not isolated. Unpaired and kept here: 0xA2 and 0x60 subs 0 to 2, and a trial that isolates 0xAD.",
    "basis": "0xA2 is the wait twin of the 0xC7EF scheduler family and yields while that scheduler runs; Kuluu handles the load and end twins but not 0xA2. 0x60 sets a flag or spawns a zone resource by FourCC with sub-dependent widths (4, 6, 2; Kuluu uses 6). 0xAD starts an actor-to-actor motion action. Opcodes: 0xA2 0x60 0xAD.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
    "scorecard_rows": [],
@@ -2447,7 +2447,8 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b"
+   "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
+   "json:scorecard_rows": "[\"Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player\"]"
   },
   {
    "family": "world-render",

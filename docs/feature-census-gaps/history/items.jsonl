@@ -1,0 +1,1 @@
+{"scenario": "Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0", "field": "observation_2026_12_06", "value": "Reference shows the item card at the lower left with the furnace text; Kuluu shows the text only. Evidence docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json scenario items-0x93."}
