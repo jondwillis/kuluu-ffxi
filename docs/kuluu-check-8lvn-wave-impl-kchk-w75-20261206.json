@@ -1,0 +1,25 @@
+{
+  "actor": "impl-kchk-w75",
+  "date": "2026-12-06",
+  "kind": "kuluu-only check (no reference half)",
+  "build": {"base": "main 0c833127 (includes f8b93b2a and 1ea84f50), built from a clean detached worktree: cargo build -p kuluu --features native-window", "game": "build/game-installs/30261102_0", "menu_profile": "baseline"},
+  "server": {"local_slot": 0, "synthetic_fixture": "shamis-trove-talk-451-453 (synthetic overlay, not LSB behaviour)", "character": "Surveynat (charid 10), local copy only; slot removed at release, no xi-trial change"},
+  "check_a": {
+    "bead": "kuluu-next-8lvn",
+    "staging": "setStatus(0) on actors 17784990/1/2, !zone 246, then !pos -57 0 8 246 (the zone call moved the player to the zone default; chests were 1.75 yalms away only after the !pos)",
+    "capture": "key-drive screenshots; times are offsets from the agent Talk send",
+    "crate_17784991": {"event": "cutscene_started/event_start 0.19 s after Talk, event_ended 2.4 s after Talk", "frames": {"0": "closed", "4": "open, sparkle", "8": "open", "12": "closed", "30": "closed", "60": "closed"}, "close_begins": "between 8 and 12 s (no frames between)"},
+    "chest_17784992": {"event": "event_start 0.64 s, event_ended 3.24 s", "frames": {"0": "closed", "4": "open", "6": "open", "7": "open", "8": "open", "9": "open", "10": "closed (translucent ghost)", "11": "closed (translucent ghost)", "12": "closed", "30": "closed", "60": "closed"}, "close_begins": "between 9 and 10 s after Talk (about 6.5 s after event_ended)"},
+    "result": "PASS for closes and stays closed at 12, 30 and 60 s on both chests. Lid is still open at 8 s and 9 s on the chest, so 'closed by about 8 s' is missed by about 1 to 2 s; closed by 10 s. Lid-open state at 12 s and later matches the reference window (about 12 s).",
+    "note": "A first Talk series before the player reached the chests produced no event; discarded. Frames in build/impl-kchk-w75/ (untracked): crate_*.png, chest_*.png, sheets."
+  },
+  "check_b": {
+    "bead": "kuluu-next-dwfc.5.20",
+    "position": "!pos -426.21 4.1 -4.3 191 (fifth argument 171 omitted: it would be read as a player name); pose readback x -426.21, y -4.30, z 4.09, zone 191",
+    "census": "key-drive particle_census, 3 samples 5 s apart, 142 generator rows each",
+    "wave_row": "absent in all three samples (no row with id 'wave'); expected, no trigger reaches it (0x038 unhandled, kuluu-next-dwfc.5.30)",
+    "other_rows": "zone rows from DAT chunks, 3 unlabelled instances with live 3, one actor row i900",
+    "log_check": "no parse, decode or unknown-kind message for generator kinds 0x23, 0x2C, 0x5A or 0x5C in the client log. Unrelated WARN lines: dropped effect opcodes (fmrk 0x8f, tob1 0x87/0x64/0x04, umi1 0x48) and two 'discarding undecodable datagram during zone-in drain' network lines at the Dangruf Wadi zone-in."
+  },
+  "cleanup": "client PID 27721 exited after typed /shutdown; local slot 0 released; leases, keydrive port and host reservation released; scratch worktree removed"
+}
