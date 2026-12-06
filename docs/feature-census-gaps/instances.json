@@ -280,9 +280,9 @@
    "basis": "Residual of the scoreboard gate: allegiance 8 or 9 also needs the client zone value 0x11e and draws an extra element.",
    "reachability": "Zone 286 is hosted by the local map server, but a real zone-in fails in the reference (FFXI-2003). The 0x00A zone-map shim (fixture ballista-zone286-0x00a-map104, shim image) keeps ZoneNo 286 and sends installed MapNumber 104; recipe in kuluu-next-f6s0.27.2.34 notes.",
    "state": "blocked-unreachable: Recipe B run live 2026-12-06 (survey-131d-w150, docs/ballista-zone286-shim-zonein-survey-131d-w150-20261206.json; synthetic provider, not LSB-produced behaviour). Shim kept ZoneNo 286 with MapNumber 104 (map log confirms), yet the reference still stops on FFXI-2003 Failed to read data, so a further file is keyed on ZoneNo. Kuluu zones in to 286 and draws an empty grey plane. No allegiance 8/9 or 0x0E6 observation, no control, no row scored.",
-   "blocker_note": "Zone value 0x11e has one writer (0x00A handler) and the reference cannot survive a zone-in with ZoneNo 286 in game 30261102_0. Needs a DAT or file-id route that removes the ZoneNo-keyed read, or a reference addon setter for session+0x3c400.",
+   "blocker_note": "Route found (static, kuluu-next-f6s0.27.2.35; docs/ballista-zone286-zoneno-file-reads-static-survey-131d-w154-20261206.json): the 2003 is the zone dialog 85621, then NPC list 86521, both keyed on ZoneNo unless 0x00A ZoneSubNo is 1000..1299. Shim fixture ballista-zone286-0x00a-map104 now also sets ZoneSubNo 1000 (commit 658b41be); needs a rebuilt shim image and a live run. Fallback: control-Lua write of 286 to the zone value after a normal zone-in to 104 (guest memory mutation, label it).",
    "scorecard_rows": [],
-   "needs": "kuluu-next-f6s0.27.2.35"
+   "needs": "kuluu-next-f6s0.27.2.29"
   },
   {
    "family": "instances",
