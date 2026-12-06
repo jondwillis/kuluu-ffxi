@@ -3068,9 +3068,9 @@
    "scenario": "Config > Misc.: Damage Display Log shows a player-vs-player hit's lines and no popups",
    "status": "different",
    "bead": "kuluu-next-vxne.38",
-   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial)",
    "reason_class": "needs-fix",
-   "reason": "Reference Log: lines only, no number or Miss! in any cell. Kuluu Log: lines plus red number and Miss! over the victim. Same Log popup gate defect as the other Log rows."
+   "reason": "Reference Log: lines only, no number or Miss! in any cell. Kuluu Log: lines plus red number and Miss! over the victim. Same Log popup gate defect as the other Log rows. | 2026-12-06 survey-131d-w226: state E (R solo, K in party) shows the same split: reference lines only, Kuluu lines plus popups."
   },
   {
    "family": "config",
@@ -3078,9 +3078,18 @@
    "scenario": "Config > Misc.: Damage Display Screen shows a player-vs-player hit's popups and keeps its lines out of the log",
    "status": "different",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial)",
    "reason_class": "needs-fix",
-   "reason": "Reference Screen: popups only, chat_log unchanged across the cell. Kuluu Screen: popups and four hit and miss lines. Same missing Screen log consumer as the other Screen rows."
+   "reason": "Reference Screen: popups only, chat_log unchanged across the cell. Kuluu Screen: popups and four hit and miss lines. Same missing Screen log consumer as the other Screen rows. | 2026-12-06 survey-131d-w226: state E shows the same split: reference popups and no lines, Kuluu popups and four lines."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: Party->you, Party->party, Party->non-party PC and Non-party PC->you ON keep a player-vs-player hit's popups and lines under Damage Display Both",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
+   "reason": "With the four PC-vs-PC relation rows ON on both clients, every hit and miss line and every popup (own-victim and other-victim) is unchanged in party states A, D and E; the rows gate neither popups nor lines. Kuluu removes the hit spark on the toggled relations. The other-victim number gap is ts5s and the line-channel split is unchanged."
   }
  ]
 }

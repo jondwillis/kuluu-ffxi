@@ -90,7 +90,7 @@ impl CentredDialogScope {
     /// presents it.
     pub fn presents(self, dialog: &DialogState, hud_hidden: bool) -> bool {
         self == Self::AllFrames
-            || !chat_and_query_frame(dialog)
+            || (!chat_and_query_frame(dialog) && !dialog.event_text_entry())
             || (hud_hidden && !subtitle_frame(dialog, hud_hidden))
     }
 }

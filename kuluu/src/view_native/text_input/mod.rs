@@ -97,6 +97,7 @@ pub mod provider_menu;
 pub mod quests_menu;
 pub mod synthesis;
 pub mod unity;
+pub mod vanabout_removal;
 pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;

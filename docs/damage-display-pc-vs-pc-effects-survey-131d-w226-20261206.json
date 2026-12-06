@@ -1,0 +1,42 @@
+{
+ "beads": ["kuluu-next-vxne.26", "kuluu-next-vxne.9.1", "kuluu-next-vxne.38", "kuluu-next-ts5s"],
+ "worker": "survey-131d-w226",
+ "date": "2026-12-06",
+ "host": "MacBookPro",
+ "setup": "Same as docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json: local LSB slot 0; R = Surveyfour (reference, pid 64773, control 54921), K = Surveyfoun (Kuluu, pid 64774, key-drive 54922), H = Surveysixr (headless partner) at West Ronfaure 147 -49.7 116 (zone 100); H sends `!synpvp H V hit|miss N` (damage as the fourth word), four actions 4.5 s apart: hit R 7, hit K 8, miss R, miss K. Party set with agent party_invite / party_kick from H, /join on R, party_respond on K. !synpvp 0x028 actions are synthetic provider. Same pin, game and Kuluu build as w224 (target/debug/kuluu, not rebuilt). Capture and scoring as w224 (reference capture_windows 12 fps, Kuluu key-drive 8 fps, strips of 8 frames per action).",
+ "states": {"A": "H leader, R and K in H's party", "D": "H and R in a party, K solo", "E": "H and K in a party, R solo"},
+ "settings_readback": "Reference config readback is null (known), so each setting was confirmed by screenshot of the Config page on both clients before and after every cell (Effects rows ON/OFF markers, Misc. underline).",
+ "cells": [
+  {
+   "id": "A-control",
+   "settings": "Damage Display Both, Effects default (all OFF), state A",
+   "reference": "Lines 28 (hit R), 25 (hit K), 29, 26. Red 7 over R, white 8 over K, Miss! over both.",
+   "kuluu": "Lines 25 (hit R), 28 (hit K), 26, 29. Red number on own victim, no number on the other PC (ts5s), Miss! over both, cyan hit spark on both victims.",
+   "verdict": "reproduces w224 (matched except ts5s)"
+  },
+  {
+   "id": "effects-pcvspc-on-both",
+   "settings": "Damage Display Both; Effects rows Party->you, Party->party, Party->non-party PC and Non-party PC->you set ON together (rows 9, 11, 12, 13; all others OFF) on both clients, confirmed on the page screenshot",
+   "states": "A (Party->you, Party->party), D (Party->you, Party->non-party PC, Non-party PC->you), E (Party->you, Party->non-party PC, Non-party PC->you)",
+   "reference": "In A, D and E every hit line (modes 28/25/29/26 in A and D, 28/40/29/41 in E) and every popup (red 7, white 8, both Miss!) is still shown, same as the control.",
+   "kuluu": "In A, D and E every line (25/28/26/29 in A and E, battle channel and 28/29 in D) and the Miss! popups and own-victim number are still shown. The cyan hit spark is removed on the toggled relations (no spark in A, none on the Non-party PC->you hit in D, none in E) and stays on the untoggled Non-party PC->Non-party PC hit in D.",
+   "verdict": "matched: the PC-vs-PC relation toggles gate neither popups nor lines under Both in either client; they remove only the hit spark (reference sparks are not visible in these frames at either setting, so spark removal is Kuluu-observed only)"
+  },
+  {
+   "id": "log-state-E",
+   "settings": "Damage Display Log, Effects default, state E",
+   "reference": "R solo: lines 28, 40, 29, 41; no popup of any kind in 4 actions.",
+   "kuluu": "K in party: lines 25/28/26/29 and Miss! popups (and numbers) drawn.",
+   "verdict": "different, needs-fix kuluu-next-vxne.38 (same Log popup gate defect as states A and D)"
+  },
+  {
+   "id": "screen-state-E",
+   "settings": "Damage Display Screen, Effects default, state E",
+   "reference": "Popups 7, 8, Miss!, Miss! and no hit or miss line (chat_log count unchanged across the cell).",
+   "kuluu": "Popups and four hit and miss lines (25/28/26/29).",
+   "verdict": "different, needs-fix kuluu-next-vxne.9.1 (same Screen log consumer defect as states A and D)"
+  }
+ ],
+ "restore": "Effects rows 9, 11, 12, 13 toggled back OFF and Damage Display set back to Both on both clients; final Effects page scrolled to Screen shaking on both clients shows every row OFF (shots v1) and the Misc. page shows Both underlined on both (z6). Both clients use isolated per-launch profiles, so nothing persists.",
+ "cleanup": "Headless partner stopped (SIGTERM), Kuluu exited on /shutdown, reference exited through reference_stop; local slot 0 released (database restored); reference-port and active leases released; host reservation released; credential files deleted; scratch frames under build/survey-131d-w226 not committed."
+}

@@ -3740,6 +3740,9 @@ async fn keepalive_loop(
     // `recipient_lookup` serializes 0x04D Queries so each PBX_RESULT
     // RecipientCheck settles only the name it answers (kuluu-next-2b4).
     let mut awaiting_recipient = false;
+    // The reply to an event script's text-input window, held for the
+    // `EndEventChoice` below that carries it into the event VM.
+    let mut event_text_reply: Option<String> = None;
     let mut recipient_lookup = crate::delivery_box::RecipientLookup::default();
     // The recipient locked by a successful Query; the session injects it into
     // outgoing `Set` so the dedicated screen (and relay) never re-send it.
@@ -3822,6 +3825,25 @@ async fn keepalive_loop(
                 if let Some(c) = cmd.as_ref() {
                     tracing::debug!(variant = ?std::mem::discriminant(c), "cmd_rx recv");
                 }
+                // An open event text-input window takes the reply before the
+                // recipient prompt and the other text consumers see it.
+                let cmd = match cmd {
+                    Some(AgentCommand::TextInput { text }) if !awaiting_recipient => {
+                        match dialog_session.text_input_target() {
+                            Some((event_id, act_index, event_num)) => {
+                                event_text_reply = Some(text);
+                                Some(AgentCommand::EndEventChoice {
+                                    event_id,
+                                    act_index,
+                                    event_num,
+                                    choice: 0,
+                                })
+                            }
+                            None => Some(AgentCommand::TextInput { text }),
+                        }
+                    }
+                    other => other,
+                };
                 match cmd {
                     None => break,
                     // Direct session callers bypass the reactor's boundary check.
@@ -3974,6 +3996,7 @@ async fn keepalive_loop(
                         event_num,
                         choice,
                     }) => {
+                        let text_reply = event_text_reply.take();
                         // Local menus consume choices before the event VM.
                         if local_menu.active() {
                             match local_menu.advance(Some(choice)) {
@@ -4120,7 +4143,9 @@ async fn keepalive_loop(
                         // VM-driven event: feed the selection to the script and
                         // advance; only send EVENT_END once it ends.
                         } else if let Some(step) = event_transport::prepare(
-                                &mut dialog_session, event_transport::Drive::Choice(choice), current_zone_id,
+                                &mut dialog_session,
+                                text_reply.map_or(event_transport::Drive::Choice(choice), event_transport::Drive::Text),
+                                current_zone_id,
                                 &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                             ) {
                             let (advance, cues, dialogs) = step
