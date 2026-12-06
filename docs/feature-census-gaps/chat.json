@@ -614,7 +614,9 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "needs": "kuluu-next-yxn4.83",
+   "blocker_note": "Re-trial 2026-12-06 (survey-131d-w207, 99cd87b9) still differs: index shift (yxn4.83) and 7F B4 formatter (yxn4.78) must land before re-pairing."
   },
   {
    "family": "chat",
