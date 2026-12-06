@@ -1990,6 +1990,22 @@ fn start_routine_auto_run(
     generator.auto_run = true;
 }
 
+/// Why a Particle stage that names an element-class generator draws nothing in this simulator
+/// (docs/particle-element-kinds-23-2c-5a-5c-static-research-20261205.md).
+fn element_stage_note(outcome: ffxi_dat::particle_gen::ElementOutcome) -> &'static str {
+    use ffxi_dat::particle_gen::ElementOutcome;
+    match outcome {
+        // The reference needs a chunk of the generator's own kind under the linked name. No
+        // shipped DAT has one, so it creates no element either.
+        ElementOutcome::NeedsLinkedResource { .. } => {
+            "no element: no resource of the linked kind exists"
+        }
+        // `CombatPopupPlugin` draws this text from the 0x028 result. A second copy here would
+        // double it.
+        ElementOutcome::CombatText => "combat text, drawn by CombatPopupPlugin",
+    }
+}
+
 pub fn spawn_particle_generators(
     mut events: MessageReader<SchedulerStageEvent>,
     q_actors: Query<(&Transform, Option<&ActionAssets>)>,
@@ -2161,15 +2177,16 @@ pub fn spawn_particle_generators(
                 .flatten()
                 .find_map(|a| a.element_defs.get(&gen_id))
                 {
-                    // Kinds 0x23/0x2C/0x5A/0x5C parse into `ElementGeneratorDef`. Their draw
-                    // behaviour is unspecified (kuluu-next-dwfc.5.20 residual), so the spawn
-                    // is an explicit no-draw and the rest of the scheduler effect still plays.
+                    // Kinds 0x23/0x2C/0x5A/0x5C start nothing here. The rest of the routine
+                    // still plays.
                     if tracing {
                         info!(
-                            "animationtest trace: particle stage {} [{}] — element kind {:#04x} recognised, draw unspecified (no-op)",
+                            "animationtest trace: particle stage {} [{}] — element kind {:#04x} link {}: {}",
                             String::from_utf8_lossy(&gen_id),
                             String::from_utf8_lossy(&local_dir),
                             element.class.kind_byte(),
+                            String::from_utf8_lossy(&element.linked_id),
+                            element_stage_note(element.class.outcome()),
                         );
                     }
                 } else if tracing {

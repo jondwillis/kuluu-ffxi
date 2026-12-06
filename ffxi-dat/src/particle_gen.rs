@@ -108,26 +108,41 @@ pub enum LinkedDataKind {
     PointLight,
     /// 0x57 — null particle; nothing to resolve.
     Null,
-    /// 0x23, 0x2C, 0x5A and 0x5C — element classes the reference factory creates but whose draw
-    /// behaviour is not yet specified. [`ElementGeneratorDef`] carries them.
+    /// 0x23, 0x2C, 0x5A and 0x5C. [`ElementGeneratorDef`] carries them and
+    /// [`ElementClass::outcome`] states what an emission does.
     Element(ElementClass),
 }
 
-/// The four generator kinds that [`ElementGeneratorDef`] parses
-/// (docs/reference-citation-formats-particle-gen-contracts.json FM-C2; the pinned element
-/// factory creates an element for each).
+/// The four generator kinds that [`ElementGeneratorDef`] parses. The shipped generators and the
+/// reference outcome per kind are in
+/// docs/particle-element-kinds-23-2c-5a-5c-static-research-20261205.md.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ElementClass {
-    /// 0x23 — 1 shipped generator (ability file 5024).
+    /// 0x23 — 1 shipped generator (ROM/16/86.DAT `uran/g012`, link `vlin`).
     #[default]
     Kind23,
-    /// 0x2C — 8 shipped generators, including the Dangruf Wadi geyser `wave`.
+    /// 0x2C — 8 shipped generators: the Dangruf Wadi geyser `wave` (ROM/0/52.DAT ekn1..ekn3),
+    /// two `d_gh` `wave` and three `wat1` that link `wate`.
     Kind2C,
-    /// 0x5A — 7 shipped generators (ability files 5036, 5069-5071).
+    /// 0x5A — 7 shipped generators, all linking `disg`.
     Kind5A,
-    /// 0x5C — 7 shipped generators (ROM/0/27.DAT dam0/dam1/cur0/cur1/mis0/mis1). The loader
-    /// resolves no linked resource for it.
+    /// 0x5C — combat text: ROM/0/27.DAT dam0/dam1/cur0/cur1/mis0/mis1 and ROM/171/90.DAT
+    /// `evte/fire`.
     Kind5C,
+}
+
+/// What one emission of an [`ElementClass`] generator does in the reference. In every case the
+/// generator itself starts, runs its timers and stops like any other generator.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ElementOutcome {
+    /// The element needs a resource whose chunk kind is `resource_kind` and whose name is the
+    /// linked name. Without one, the emission creates no element. No shipped DAT holds a chunk
+    /// of kind 0x23, 0x2C or 0x5A, so these generators never draw.
+    NeedsLinkedResource { resource_kind: u8 },
+    /// One text element that shows the starting routine's damage or cure value, or the Miss
+    /// glyph. It needs no resource. It carries the same information as the 0x028 result's combat
+    /// popup.
+    CombatText,
 }
 
 impl ElementClass {
@@ -137,6 +152,17 @@ impl ElementClass {
             Self::Kind2C => 0x2C,
             Self::Kind5A => 0x5A,
             Self::Kind5C => 0x5C,
+        }
+    }
+
+    /// The loader looks 0x23, 0x2C and 0x5A up under their own kind byte (it remaps only
+    /// 0x0B/0x0C/0x0E/0x1D/0x39). It skips the lookup for 0x5C.
+    pub const fn outcome(self) -> ElementOutcome {
+        match self {
+            Self::Kind23 | Self::Kind2C | Self::Kind5A => ElementOutcome::NeedsLinkedResource {
+                resource_kind: self.kind_byte(),
+            },
+            Self::Kind5C => ElementOutcome::CombatText,
         }
     }
 }
@@ -3129,14 +3155,13 @@ impl SoundGeneratorDef {
 }
 
 /// A 0x05 Generator whose setup kind is 0x23, 0x2C, 0x5A or 0x5C. The setup, timing and attach
-/// words parse as for any generator. The element's own draw behaviour is unspecified, so the sim
-/// treats it as an explicit no-draw (residual kuluu-next-dwfc.5.20).
+/// words parse as for any generator; [`ElementClass::outcome`] says what an emission does.
 /// [`ParticleGeneratorDef::parse`] declines the same chunks (mirrors [`SoundGeneratorDef`]).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct ElementGeneratorDef {
     pub class: ElementClass,
-    /// The four-character name in the setup record. Only 0x2C and 0x23 may name a resource; the
-    /// loader resolves nothing for 0x5C.
+    /// The four-character name in the setup record. 0x23, 0x2C and 0x5A look it up as a resource
+    /// of their own kind. 0x5C names `damv` but looks nothing up.
     pub linked_id: [u8; 4],
     pub base_position: [f32; 3],
     pub frames_per_emission: f32,
@@ -3735,8 +3760,8 @@ mod tests {
         assert_eq!(def.tod_scale_driven, [true, false, false]);
     }
 
-    // Kinds 0x23, 0x2C, 0x5A and 0x5C parse into `ElementGeneratorDef` and are declined by the
-    // mesh particle parser instead of hard-erroring (kuluu-next-dwfc.5.20).
+    // Kinds 0x23, 0x2C, 0x5A and 0x5C parse into `ElementGeneratorDef`, and the mesh particle
+    // parser declines them.
     #[test]
     fn element_kinds_parse_into_typed_records() {
         for class in [
@@ -3759,8 +3784,116 @@ mod tests {
         assert!(ElementGeneratorDef::parse(&mesh).unwrap().is_none());
     }
 
-    // Dangruf Wadi (zone 191) carries the 0x2C `wave` geyser generators under ekn1..ekn3; the
-    // parser used to refuse every one of them.
+    #[test]
+    fn element_outcomes_follow_the_loader_lookup() {
+        for class in [
+            ElementClass::Kind23,
+            ElementClass::Kind2C,
+            ElementClass::Kind5A,
+        ] {
+            assert_eq!(
+                class.outcome(),
+                ElementOutcome::NeedsLinkedResource {
+                    resource_kind: class.kind_byte()
+                }
+            );
+        }
+        assert_eq!(ElementClass::Kind5C.outcome(), ElementOutcome::CombatText);
+    }
+
+    /// Every shipped generator of kinds 0x23, 0x2C, 0x5A and 0x5C in game 30261102_0, as
+    /// (DAT path, chunk offset, generator id, kind byte, linked name).
+    const SHIPPED_ELEMENT_GENERATORS: [(&str, usize, &[u8; 4], u8, &[u8; 4]); 23] = [
+        ("ROM/16/86.DAT", 0xde0, b"g012", 0x23, b"vlin"),
+        ("ROM/0/28.DAT", 0x20, b"wat1", 0x2C, b"wate"),
+        ("ROM/0/32.DAT", 0x720, b"wat1", 0x2C, b"wate"),
+        ("ROM/0/33.DAT", 0x15f0, b"wat1", 0x2C, b"wate"),
+        ("ROM/0/52.DAT", 0x8bd270, b"wave", 0x2C, b"wave"),
+        ("ROM/0/52.DAT", 0x8c0f70, b"wave", 0x2C, b"wave"),
+        ("ROM/0/52.DAT", 0x8c4d80, b"wave", 0x2C, b"wave"),
+        ("ROM/1/6.DAT", 0xe77e0, b"wave", 0x2C, b"wave"),
+        ("ROM/1/8.DAT", 0x51650, b"wave", 0x2C, b"wave"),
+        ("ROM/128/76.DAT", 0x8d0, b"g001", 0x5A, b"disg"),
+        ("ROM/155/39.DAT", 0x7f0, b"g001", 0x5A, b"disg"),
+        ("ROM/16/98.DAT", 0x870, b"mt00", 0x5A, b"disg"),
+        ("ROM2/23/93.DAT", 0x1d0, b"g001", 0x5A, b"disg"),
+        ("ROM2/23/94.DAT", 0x1b0, b"g001", 0x5A, b"disg"),
+        ("ROM2/23/95.DAT", 0x1b0, b"g001", 0x5A, b"disg"),
+        ("ROM2/23/95.DAT", 0xae0, b"gp01", 0x5A, b"disg"),
+        ("ROM/0/27.DAT", 0x4c0, b"dam1", 0x5C, b"damv"),
+        ("ROM/0/27.DAT", 0x640, b"dam0", 0x5C, b"damv"),
+        ("ROM/0/27.DAT", 0x7c0, b"cur0", 0x5C, b"damv"),
+        ("ROM/0/27.DAT", 0x940, b"cur1", 0x5C, b"damv"),
+        ("ROM/0/27.DAT", 0xac0, b"mis0", 0x5C, b"damv"),
+        ("ROM/0/27.DAT", 0xc60, b"mis1", 0x5C, b"damv"),
+        ("ROM/171/90.DAT", 0x20, b"fire", 0x5C, b"damv"),
+    ];
+
+    // All 23 shipped generators parse into typed records. For the three resource-linked kinds,
+    // the generator's own DAT holds no chunk of the linked kind, which is why the reference
+    // creates no element for them (a full-install scan found none in any DAT either).
+    #[test]
+    fn real_dat_all_shipped_element_generators_parse() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let mut parsed = 0;
+        for (rel, offset, id, kind, link) in SHIPPED_ELEMENT_GENERATORS {
+            let path = root.root().join(rel);
+            let Ok(bytes) = std::fs::read(&path) else {
+                eprintln!("skipping: {} unreadable", path.display());
+                return;
+            };
+            let chunks: Vec<_> = crate::chunk::ChunkWalker::new(&bytes)
+                .map(|c| c.unwrap())
+                .collect();
+            let chunk = chunks
+                .iter()
+                .find(|c| c.offset == offset)
+                .unwrap_or_else(|| panic!("{rel}: no chunk at {offset:#x}"));
+            assert_eq!(&chunk.name, id, "{rel} {offset:#x}");
+            assert_eq!(chunk.kind, crate::kind::ChunkKind::Generator as u8);
+            let def = ElementGeneratorDef::parse(chunk.data)
+                .unwrap()
+                .unwrap_or_else(|| panic!("{rel} {}: not an element generator", chunk.name_str()));
+            assert_eq!(def.class.kind_byte(), kind);
+            assert_eq!(&def.linked_id, link);
+            assert!(ParticleGeneratorDef::parse(chunk.data).unwrap().is_none());
+            if let ElementOutcome::NeedsLinkedResource { resource_kind } = def.class.outcome() {
+                assert!(
+                    !chunks.iter().any(|c| c.kind == resource_kind),
+                    "{rel}: holds a kind {resource_kind:#04x} chunk; the element could resolve"
+                );
+            }
+            parsed += 1;
+        }
+        assert_eq!(parsed, SHIPPED_ELEMENT_GENERATORS.len());
+    }
+
+    // ROM/0/27.DAT pairs each combat-text generator with a 0x0B `hit8` mesh generator; the
+    // mesh parser keeps those and the element parser declines them.
+    #[test]
+    fn real_dat_combat_text_partners_stay_mesh_particles() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(root.root().join("ROM/0/27.DAT")) else {
+            eprintln!("skipping: ROM/0/27.DAT unreadable");
+            return;
+        };
+        let mut partners = 0;
+        for c in crate::chunk::ChunkWalker::new(&bytes).map(|c| c.unwrap()) {
+            if [b"dam2", b"cur2", b"mis2"].contains(&&c.name) {
+                assert!(ElementGeneratorDef::parse(c.data).unwrap().is_none());
+                let def = ParticleGeneratorDef::parse(c.data).unwrap().unwrap();
+                assert_eq!(&def.mesh_id, b"hit8");
+                partners += 1;
+            }
+        }
+        assert_eq!(partners, 3);
+    }
+
+    // Dangruf Wadi (zone 191) carries the 0x2C `wave` geyser generators under ekn1..ekn3.
     #[test]
     fn real_dat_dangruf_wadi_geyser_generators_parse() {
         let Some(root) = crate::archive::open_test_install() else {

@@ -1055,8 +1055,8 @@ pub struct ActionAssets {
     pub sound_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::SoundGeneratorDef>,
     /// Generators whose setup links a Distortion (0x22) — a screen-space haze/smear element.
     pub distortion_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::DistortionGeneratorDef>,
-    /// Generators of kind 0x23, 0x2C, 0x5A or 0x5C. Parsed and dispatched; drawn as an explicit
-    /// no-op until the classes are specified (kuluu-next-dwfc.5.20).
+    /// Generators of kind 0x23, 0x2C, 0x5A or 0x5C. A Particle stage that names one draws
+    /// nothing; [`ffxi_dat::particle_gen::ElementClass::outcome`] gives the reason.
     pub element_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::ElementGeneratorDef>,
     // The same defs keyed by (containing directory, name). ROM/0/0.DAT defines four different
     // generators called `g010`, one per effect directory; the flat map keeps only the last.
