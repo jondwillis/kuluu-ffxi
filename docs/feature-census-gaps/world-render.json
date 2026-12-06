@@ -1540,7 +1540,10 @@
     "provider": "xi-trial",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Batched 0x56 cloud' (survey-f8a8-w26)"
    },
-   "scorecard_rows": "[\"world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike\", \"world-render: Yahse Hunting Grounds ground poses near the mos1 base (-455,-3,366) and (-456,-2.5,363), clouds and sunshine: ambient cloud under canopy\"]",
+   "scorecard_rows": [
+    "world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike",
+    "world-render: Yahse Hunting Grounds ground poses near the mos1 base (-455,-3,366) and (-456,-2.5,363), clouds and sunshine: ambient cloud under canopy"
+   ],
    "needs": "kuluu-next-we3d",
    "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
    "bundle": "kuluu-next-8nbt",
