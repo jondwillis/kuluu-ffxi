@@ -319,6 +319,26 @@
    "status": "matched",
    "evidence": "docs/ballista-scoreboard-edges-paired-observations-survey-67d9-p89-20261205.json A4 | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 d1e794966c1eb276 (main 40520eb2), survey-67d9-p89 2026-12-05",
    "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone 104 results, ceremony, reward and temporary-item texts 7417-7467 and 7494-7508 print the indexed entry (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.2.1",
+   "evidence": "docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json T1 | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e8f33aeeab921031, survey-67d9-p92 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints entry N for each of the 66 ids. Kuluu prints another entry for 64: 7417-7426 the 7410 Petra line, 7427-7432 and 7454-7468 the entry three ahead, 7433-7453 the 7449 line, 7494-7508 a neighbouring temporary-item line. Only 7449 and 7505 match."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard HUD gate at allegiance 0x27 to 0x2C and 0x62 to 0x65 through a rendered self 0x037: hidden at 0x28 to 0x2B and 0x65, drawn at 0x27, 0x2C and 0x62 to 0x64 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json E1, E2 | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e8f33aeeab921031, survey-67d9-p92 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the HUD at 0x27, 0x2C, 0x62, 0x63 and 0x64 and hides it at 0x28, 0x29, 0x2A, 0x2B and 0x65 (Scoreboard[0..1] = 0). With Scoreboard[1] = 1 only allegiance 2 to 4 draws. The upper edge is 0x64, one above the static contract. Kuluu draws no HUD at any allegiance."
   }
  ]
 }

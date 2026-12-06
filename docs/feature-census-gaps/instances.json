@@ -263,8 +263,11 @@
    "existing_row": null,
    "basis": "Residual of the scoreboard gate: the static contract hides 0x28..0x2B and draws 2..0x63; !setallegiance accepts only 0 to 6.",
    "reachability": "synthetic-provider: render ballista-0x037-self-gatebreach-on-team3 --base <captured 0x037> with --set 0x34:u32 carrying allegiance bits 21-28 (docs/synthetic-provider.md run-time values), then ballista-0x0e6-mode2-scoreboard.",
-   "state": "open: reachable; not run in survey-67d9-p89 2026-12-05, whose clients used the GM command only",
-   "bundle": "kuluu-next-ak76"
+   "state": "scored survey-67d9-p92 2026-12-05 (local slot 0, docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json): reference hides 0x28-0x2B and 0x65, draws 0x27, 0x2C and 0x62-0x64 (Scoreboard[0..1]=0); Kuluu draws no HUD (missing needs-fix kuluu-next-f6s0.27.2.4)",
+   "scorecard_rows": [
+    "instances: Ballista: scoreboard HUD gate at allegiance 0x27 to 0x2C and 0x62 to 0x65 through a rendered self 0x037: hidden at 0x28 to 0x2B and 0x65, drawn at 0x27, 0x2C and 0x62 to 0x64 (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json"
   },
   {
    "family": "instances",
@@ -290,8 +293,11 @@
    "existing_row": null,
    "basis": "The parent title names results. Only zone texts 7379-7416 have fixtures (zone-msg-ballista-104-*); the point totals, closing ceremony, rewards, set lines and Petra alerts are unpaired.",
    "reachability": "synthetic-provider: render zone-msg-ballista-104-7416 --set 26:u16=<0x8000+id> in Jugner Forest (104), with a nonzero num[0].",
-   "state": "open: reachable; not run in survey-67d9-p89 2026-12-05 (host_capacity refused a second paired hold: 0.7 idle cores)",
-   "bundle": "kuluu-next-ak76"
+   "state": "scored survey-67d9-p92 2026-12-05 (local slot 0): reference prints entry N for all 66 ids; Kuluu prints another entry for 64 (different needs-fix kuluu-next-f6s0.27.2.2.1)",
+   "scorecard_rows": [
+    "instances: Ballista: zone 104 results, ceremony, reward and temporary-item texts 7417-7467 and 7494-7508 print the indexed entry (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json"
   }
  ]
 }

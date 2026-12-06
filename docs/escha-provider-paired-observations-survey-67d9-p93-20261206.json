@@ -1,0 +1,15 @@
+{
+ "worker": "survey-67d9-p93",
+ "date": "2026-12-06",
+ "label": "local lock-server copy, slot 1; synthetic provider fixture dremi-talk-9700-9704 at e884fa42 (not LSB-produced behaviour)",
+ "members": [
+  {
+   "id": "Escha Ru'Aun Vorseal activation on zone entry and free reactivation after expiry",
+   "setup": "Surveythrr (reference) and Surveythrn (Kuluu) at 289 beside Dremi. vsReact char var 1 on both, !zone 288, !zone 289, wait 35 s.",
+   "reference": "vorsealWrapped printed nil at login and after NPC spawn, true after the first Talk with Dremi. getCharVar vsReact read 1 on both characters. After !zone 288 and !zone 289 there was no 7835 line and no status 602 (hasStatusEffect(602) false). Calling xi.zones.Escha_RuAun.Zone.onZoneIn(player, 288) through !exec gave the glow line and the icon 5 s later. A probe override of Zone.onZoneIn that prints did not print on a later zone-in.",
+   "kuluu": "Not run: a login at slot start failed because the client loaded for over 60 s and the pending session expired; after the relogin the server defect showed on the reference, so a Kuluu pass adds nothing.",
+   "verdict": "not paired. The engine does not call the replaced Zone.onZoneIn field, so the lazy wrap cannot fire on zone-in. NPC onSpawn also does not apply the wrap. Fixture Bead kuluu-next-f6s0.27.17.7 stays open."
+  }
+ ],
+ "restored": "Clients ended, local slot 1 released, leases and reservation released."
+}
