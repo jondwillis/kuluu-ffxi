@@ -1,0 +1,32 @@
+{
+ "survey": "survey-67d9-p149",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.28.22",
+ "identity": {
+  "server": "local ephemeral lock-server copy slot 1 seeded from trial (synthetic provider overlay ancestry-moogle-talk-479-480, selector synI 100, synS 6; not LSB-produced behaviour)",
+  "host": "JonathaMini8044.lan",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 1280x720, control port 54990",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b559ca53dd166d56e00d2ec0019819ec3b0a6a9b2c82403d43d, built 2026-12-05 22:46 local (before ce613b75, so the 0xB6 event VM fix is absent), minimal-ui baseline menu, agent socket collector",
+  "characters": "Surveythrr (char 13, reference) and Surveythrn (char 14, Kuluu), Hume males, gmlevel 5, Port Bastok (52, 8.5, -223.5), actor 17744239 index 367",
+  "pacing": "GM lines 2.4 s apart; Kuluu chat read through a persistent agent-socket collector (the key-drive chat_log query has no reply on this build)"
+ },
+ "scenarios": [
+  {
+   "id": "inspect-five-piece-male-gear",
+   "inputs": "synS 6, synI 100, synG 0; !additem 16138 14578 15002 15659 15746; Talk; Enter through welcome, thanks, trade-offer, 'Let me see if you have any.', ineligible line; Yes at 'Have the moogle check?'",
+   "result": "matched",
+   "detail": "Both clients print 'I can take the following:', then Your dancer's tiara, casaque, bangles, tights, toe shoes, then 'That should cover it!'. Five pieces, same order. Paired frames build/survey-67d9-p149/shots/toe5_ref.png and toe5_kuluu.png (private scratch)."
+  },
+  {
+   "id": "inspect-five-piece-female-gear",
+   "inputs": "synG 1; !additem 16139 14579 15003 15660 15747 on top of the male set",
+   "result": "matched",
+   "detail": "Both clients list the same five female-model lines (tiara, casaque, bangles, tights, toe shoes) and 'That should cover it!'. The female-model ids are listed, not the male ids that are also carried. Frames toe5f_ref.png and toe5f_kuluu.png."
+  }
+ ],
+ "unpaired": [
+  "race, face, size and camera rows of the actual gender change: reference walked them (kuluu-next-f6s0.32.7.1); Kuluu fix ce613b75 landed after this binary, so a re-trial needs a fresh build",
+  "trade-based swap on the real provider (kuluu-next-f6s0.28.22 exchange gap)"
+ ],
+ "notes": "A fresh Kuluu build was started and stopped because the host had no idle cores. The reference was launched twice; the first launch's control port never bound and it was ended by exact PID after the run."
+}

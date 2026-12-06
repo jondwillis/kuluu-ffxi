@@ -3144,6 +3144,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference: bare !cs 10098 after 20 s idle in zone 243 starts nothing (no chat line, no camera change, no menu in 25 s). Kuluu: a black airship cutscene starts at once with 'The airship Endymion is all fueled up and going through a final flight check.' and a deployment prompt. Opcode 0xD3 itself is not isolated.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle inspection: five-piece Dancer's list including toe shoes for male and female models, then 'That should cover it!'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/ancestry-moogle-toe-shoes-survey-67d9-p149-20261206.json (survey-67d9-p149, local synthetic server slot 1, pin 4cb22de baseline, game 30261102_0)",
+   "reason_class": null,
+   "reason": "Both clients print 'I can take the following:', the same five 'Your dancer's ...' lines in the same order (toe shoes last) and 'That should cover it!' for the male-model set and for the female-model set (synthetic provider).",
+   "identity": "november"
   }
  ]
 }
