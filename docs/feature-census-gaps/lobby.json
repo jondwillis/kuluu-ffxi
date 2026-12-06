@@ -300,7 +300,9 @@
     "lobby: Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
     "lobby: Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes",
     "lobby: Ancestry Moogle scene backdrop and noon lighting while the menu runs",
-    "lobby: Ancestry Moogle face submenu closes the camera in on the head"
+    "lobby: Ancestry Moogle face submenu closes the camera in on the head",
+    "lobby: Ancestry Moogle clock hold lifts and the zone clock resumes on exit",
+    "lobby: Ancestry Moogle exit returns to the Port Bastok zone view"
    ]
   },
   {

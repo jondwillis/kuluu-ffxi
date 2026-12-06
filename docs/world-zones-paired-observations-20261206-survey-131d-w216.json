@@ -1,0 +1,11 @@
+{
+  "actor": "survey-131d-w216",
+  "date": "2026-12-06",
+  "beads": ["kuluu-next-w7r7.4"],
+  "setup": "Local slot 0 (synthetic_provider.py local any lock acquire). Reference Surveyfour (id 15, control port 54316) and Kuluu Surveyfoun (id 16, debug build target/debug/kuluu 2026-12-06 11:44, commit 2655590f) on the same slot. Both sent '!zone 182' then '!pos -200 12 227 182' twice. Frames: build/survey-131d-w216/c/ (git-ignored): default_*, cam1_* (camera_view pitch -0.1 look-rot 0 both sides).",
+  "server_position": "chars table for ids 15 and 16 both read pos -200/12/227 zone 182 after the !pos.",
+  "reference": "player.position {x:-200, y:227, z:12} (the reference swaps the y and z labels; z is height). Stays at 12 for the whole run. Frame shows the avatar standing on the dark floating platform with the bridge, spires and sky islands in view.",
+  "kuluu": "published_self_pose pos {x:-200, y:227, z:56}. Kuluu moved the avatar 44 yalms down from the wire height. debug_heights log: mzb_floor_bevy_y -56.0, nav_bevy_y -55.8, so the MZB floor and the navmesh both read a floor at 56. Frame shows the avatar in open air below the platform; the platform underside, bridge and islands are drawn (zone geometry loads and draws).",
+  "conclusion": "Kuluu does draw the zone terrain. The earlier flat-red frame was a view of the void. The remaining difference is the self stand height: reference holds 12 on the platform, Kuluu drops to 56. No floor at 12 was found by Kuluu's ground query at this column, while the platform is drawn at that height. Reason class needs-fix (platform floor collision or fall rule); first check is ground_raycast_all at (-200,227) against the drawn platform.",
+  "not_run": "Reference walk test (key up --hold did not move the reference; no step observed). Kuluu hits list from ground_raycast_all (toast only, not logged)."
+}

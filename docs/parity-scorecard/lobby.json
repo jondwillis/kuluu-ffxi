@@ -660,20 +660,18 @@
    "family": "lobby",
    "scenario": "Ancestry Moogle event 832 entry: welcome, time-left and warning lines, then the race-change scene",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) entry-832-lines, kuluu-stall",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06)",
    "reason_class": "needs-fix",
-   "reason": "The four entry lines match in both clients. Reference then fades to a daylight meadow scene with the menu; Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no scene or menu appears.",
+   "reason": "The 0xB6 stall is fixed (ce613b75): the four entry lines match and the menu opens. Kuluu stays in Port Bastok with the camera on a wall; the reference fades to the daylight meadow scene. Scene, preview model and camera are owned by kuluu-next-f6s0.32.7.3.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle main menu 12233 rows, markers and cursor memory",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) reference-scene",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so the menu never appears. Reference menu: 'Character Race Change Service Menu', cursor on 'Select race.', 'Changing' markers on edited rows.",
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06, Kuluu main 4b088fc6 incl. ce613b75; reference half docs/ancestry-moogle-survey-131d-w140-20261205.json)",
    "identity": "november"
   },
   {
@@ -729,31 +727,25 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) confirm-declined",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no confirm prompt appears. Reference: both queries default to No and No returns to the menu with no packet.",
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06, Kuluu main 4b088fc6 incl. ce613b75; reference half docs/ancestry-moogle-survey-131d-w140-20261205.json)",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) exit-with-edits",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no exit prompt appears. Reference: 12235 then query 12236 (cursor No); Yes sends 0x05B option 0x40000000 and restores the look.",
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06, Kuluu main 4b088fc6 incl. ce613b75; reference half docs/ancestry-moogle-survey-131d-w140-20261205.json)",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle exit with no edits leaves without a confirm",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) exit-no-edits",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so the exit row is unreachable. Reference: no confirm, 0x05B option 0x40000000 at once.",
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06, Kuluu main 4b088fc6 incl. ce613b75; reference half docs/ancestry-moogle-survey-131d-w140-20261205.json)",
    "identity": "november"
   },
   {
@@ -791,22 +783,18 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) menu-cancel",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference ignores Escape in the main menu again (no packet, menu stays). Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no menu appears. Fixing the 0xB6 widths is a prerequisite; then re-pair the cancel keys."
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06, Kuluu main 4b088fc6 incl. ce613b75; reference half docs/ancestry-moogle-survey-131d-w140-20261205.json)",
+   "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) exit-with-edits, exit-no-edits",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Exit sends 0x05B end option 0x40000000 both with edits (5b0a70076fc10e01000000406f010000ec00df01) and without (5b0a66086fc10e01000000406f010000ec00df01). Kuluu never reaches the menu because of the 0xB6 stall, so its Exit packet is unobserved. Re-pair after the VM fix."
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06, Kuluu main 4b088fc6 incl. ce613b75; reference half docs/ancestry-moogle-survey-131d-w140-20261205.json)",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -1048,12 +1036,12 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle scene backdrop and noon lighting while the menu runs",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.32.7.4",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) reference-scene",
+   "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a daylight meadow scene (scene map 744 via 0x34) with the player alone while the menu runs and returns to Port Bastok afterwards. Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so the zone stays on screen with no scene."
+   "reason": "Reference shows a daylight meadow scene (scene map 744 via 0x34) with the player alone while the menu runs. Kuluu no longer stalls: it holds the clock at 11:00 (zone lit bright) and shows the menu, but the view is still Port Bastok with the camera on a wall and no scene map is loaded. Map 744 identity is open."
   },
   {
    "family": "lobby",
@@ -1064,6 +1052,24 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference pulls the camera in on the head in the face and hair submenus and back out for size and the camera toggle. Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no preview camera appears."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle clock hold lifts and the zone clock resumes on exit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.4",
+   "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason": "Reference clock 15:39 to 19:42 over about 10 minutes after the 11:00 hold. Kuluu 20:55 before, 21:57 after about 2 minutes: hold lifted, elapsed time continues."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit returns to the Port Bastok zone view",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.4",
+   "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason": "Both clients show Port Bastok with the original look after Exit. Entry and exit fades were not compared for Kuluu."
   }
  ]
 }

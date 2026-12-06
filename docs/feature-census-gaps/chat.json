@@ -740,9 +740,7 @@
     "chat: Zone dialog 7F 93 name argument in a second zone: Aht Urhgan Whitegate 9706 'N has entered the hostel.' (0x02A String 'Survey', synthetic provider)",
     "chat: Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
     "instances: Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)"
-   ],
-   "needs": "",
-   "blocker_note": ""
+   ]
   },
   {
    "family": "chat",

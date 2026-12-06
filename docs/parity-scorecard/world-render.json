@@ -2921,7 +2921,7 @@
    "bead": "kuluu-next-w7r7.5",
    "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
    "identity": "november",
-   "reason": "The reference draws the hanging tentacle body and swings it on approach. Kuluu draws no mesh for the same actor, only the nameplate, with dat dispatch logged and no error (follow-up kuluu-next-w7r7.5).",
+   "reason": "The reference draws the hanging tentacle body and swings it on approach. Kuluu draws no mesh for the same actor, only the nameplate, with dat dispatch logged and no error (follow-up kuluu-next-w7r7.5). survey-131d-w219 2026-12-06 paired re-measure: Kuluu draws the body about 23 yalms too high (idl0/btl0 joint 1 y -23.557 added in ffxi-actor update_joint), so a pitched-up Kuluu frame shows sky; the reference body spans about 0.6 to 7 yalms above the entity (kuluu-next-w7r7.5).",
    "reason_class": "needs-fix"
   },
   {
@@ -8748,6 +8748,16 @@
    "evidence": "docs/monster-family-variants-paired-observations-20261206-survey-67d9-p143.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p143 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Same light-robed humanoid body, chase, melee and fall. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Walk of Echoes (182): stand -200 12 227 after !pos, self height and terrain view",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.4",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w216.json",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the zone terrain. After the same !pos the reference holds height 12 on the visible platform; Kuluu drops the avatar to height 56 (MZB floor and navmesh read 56), 44 yalms below the platform, so the matched camera shows the platform underside.",
+   "identity": "november"
   },
   {
    "family": "world-render",
