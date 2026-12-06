@@ -35,6 +35,7 @@ The chat command needs `kind`: `{"cmd":"chat","kind":0,"text":"!pos 0 0 0 230"}`
 For per-generator particle counts, send `{"cmd":"particle_census","id":"wata"}` on the agent socket.
 The window host replies with one `particle_census` line: instances, live elements, and the first element position per generator id.
 Run `python3 scripts/reference_particle_census.py --port PORT --id wata` for the same counts in the reference.
+Add `--routines` to list the effect routines and option 0x92 when a hit-phase generator shows no instances.
 Both are read-only. Compare `live_particles` per id, and expect the reference to count each duplicated DAT copy.
 Checked live in both clients 2026-12-05 (survey-67d9-p4). For per-age pairing send `{"query":"particle_census","id":"wta4","elements":true}` on key-drive and run the reference script with `--elements`.
 `!pos` takes `x y z zone` only; a fifth argument is read as a player name.

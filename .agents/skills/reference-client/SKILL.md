@@ -333,11 +333,19 @@ Run `python3 scripts/reference_particle_census.py --port PORT --id wata` for liv
 It is one read-only `lua` action. It walks the resource handle table and keeps generator chunks (kind 5).
 For each generator it follows the live element list and counts its length.
 `--id` keeps rows whose generator id or parent directory id matches. Omit it for every generator.
+A clone is named `clon` and its parent is the source generator. The script counts each clone in its source's row.
+So `--id` with a directory id also finds clones, and `clones` counts them.
 It refuses an unrecorded reference commit, game build, or code signature.
 Each row gives `nodes`, `clones`, `running`, `instances` (running or with elements), `live_particles`, and `first_particle_local`.
 `first_particle_local` is the first element's integrated position vector. Its frame is not yet established.
 The script's `PINS` table holds the offsets and their provenance. The Kuluu counterpart is the agent socket `particle_census` command.
-Add `--elements` to list every live element newest first with `age_frames`, `remaining_frames` and `world`.
+Add `--elements` to list every live element newest first with `instance`, `age_frames`, `remaining_frames` and `world`.
+It also adds `instance_list`: clone and running flags, live count, and the linked `caster` and `target` actors.
+An actor gives `server_id`, `effect_block`, and, when xi.game resolves it, `name` and `local_position`.
+Add `--routines` to list running effect routines (schedulers) and to decode config option 0x92 as `effect_filter`.
+Each routine gives `id`, `directory`, the current command `opcode`, `step` and `arg`, `context`, `elapsed`, `wait`, and actors.
+`context` true means opcode 2 checks option 0x92 before it clones a generator. `effect_filter.hidden` names the pairs that option hides.
+The clone, link, and routine fields come from static reading only. They were not yet read from a running reference.
 The element life offsets (+0x110 remaining, +0x114 total) were observed live at La Theine wta4 on 2026-12-05 (survey-67d9-p4), not read from code.
 Counts and positions were paired with the Kuluu `particle_census` with `elements:true` on 2026-12-05.
 

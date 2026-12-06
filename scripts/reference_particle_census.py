@@ -2,15 +2,22 @@
 """Count the live elements of each particle generator in an owned reference.
 
 Read-only: one `lua` control action built from a fixed template that calls only
-xi.memory.read_uint32, read_uint8, read_float and read_bytes. Guest addresses and
-offsets live in PINS below, keyed by the pinned reference commit and the game build.
-A different pin, or code bytes that differ from the recorded signatures, fails closed.
+xi.memory.read_uint32, read_uint8, read_float and read_bytes, plus xi.game entity reads.
+Guest addresses and offsets live in PINS below, keyed by the pinned reference commit and
+the game build. A different pin, or code bytes that differ from the recorded signatures,
+fails closed.
 
 The reply has the same shape as the Kuluu agent socket `particle_census` command:
 one row per (directory, generator id) with instance and live element counts.
+A cloned generator is counted in the row of the generator it was copied from.
+
+`--elements` adds one entry per generator instance with its linked caster and target
+actors, and tags each element with its instance. `--routines` lists the running effect
+routines (schedulers) and reads the effect-filter config option 0x92.
 
 Usage:
   python3 scripts/reference_particle_census.py --port PORT --id wata
+  python3 scripts/reference_particle_census.py --port PORT --id pkue --elements --routines
 """
 import argparse
 import json
@@ -19,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from reference_packet_tap import Control  # noqa: E402
+import reference_readback  # noqa: E402
 from reference_readback import ReadbackError, guard, read_stamp_commit  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -32,8 +40,8 @@ REPO = Path(__file__).resolve().parent.parent
 # The signatures cover the code that uses the element list and position offsets, so a build
 # with a different layout fails closed before any count is reported.
 # The signature words match the pin's unpacked FFXiMain.dll (sha256 9ffe724c...5143869), which
-# also holds reference_readback.py's live-observed signature. Unverified: no generator or
-# element field here has been read from a running reference yet.
+# also holds reference_readback.py's live-observed signature. The element countdown fields
+# were observed live; the clone, link and routine fields come from static reading only.
 PINS = {
     ("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0"): {
         "resource_root": 0x1047E2D8,  # pointer to the resource manager
@@ -54,11 +62,60 @@ PINS = {
         "element_remaining": 0x110,
         "element_life": 0x114,
         "max_elements": 4096,
+        # Generator clone (VA 0x100536C0) copies its source, names the copy 'clon', stores the
+        # source's handle as the copy's parent, and registers the copy in the handle table.
+        # So a clone row would otherwise show id "clon" under the source generator's id.
+        "clone_depth": 4,  # clones of clones followed before giving up
+        # Each generator holds a link pair: caster (first) and target (second) actor objects.
+        # The clone and the routine's direct start both set it. The pointer is read as stored,
+        # without the handle check the game's getter makes, so a stale value can appear.
+        "generator_links": 0x30,
+        "link_first": 0xC,
+        "link_second": 0x10,
+        "actor_record": 0x70,  # actor object -> entity record; the record's ActorPointer points back
+        "record_server_id": 0x78,
+        # Byte. The routine skips a generator start for some attach types when bit 1 is set
+        # on the caster or the target actor (VA 0x10057840).
+        "actor_effect_block": 0xB2,
+        # Effect routines (scheduler instances) are tasks in the task manager's list.
+        "task_manager": 0x1047E2F0,  # pointer to the task manager
+        "task_head": 0xD50,
+        "task_next": 0xC,
+        "max_tasks": 20000,
+        "routine_vtable": 0x1032C860,
+        "routine_resource": 0x80,  # handle of the routine's resource node
+        "routine_command": 0x88,  # current command; byte 0 is the opcode, bits 8..12 the length in dwords
+        "routine_start": 0x8C,  # first command
+        "routine_context": 0x90,  # nonzero: opcode 2 checks config option 0x92 before it clones
+        "routine_elapsed": 0x94,  # f32
+        "routine_wait": 0x98,  # f32, time left before the next command
+        "routine_links": 0x34,  # link pair, same layout as the generator's
+        "command_arg": 0x8,  # four-character id of the generator or routine that the command names
         # Code bytes that must match before any read: address, two little-endian words.
         "signatures": (
             (0x10048100, 0x00B0918B, 0x448B0000),  # element list insert: head at +0xB0
             (0x10048140, 0x0424448B, 0x014C908B),  # element list unlink: links at +0x14C/+0x150
             (0x1004B5AD, 0x3C2444D9, 0xD95443D8),  # element update: position += step at +0x54
+            (0x1005378C, 0x632046C7, 0x816E6F6C),  # clone: name = 'clon'
+            (0x100537A5, 0x8914458B, 0x81662846),  # clone: parent = source handle
+            (0x10053711, 0xB8307E8D, 0x3F800000),  # clone: link pair at +0x30
+            (0x1003B7F8, 0x740C7E89, 0x70478B25),  # link: first object at +0xC, actor +0x70
+            (0x1003B876, 0x7E89FF85, 0x8B257410),  # link: second object at +0x10
+            (0x10056D3F, 0x8978518B, 0x07EB1856),  # entity record server id at +0x78
+            (0x10057840, 0x00B280F6, 0x0F020000),  # actor effect block bit at +0xB2
+            (0x10074A10, 0xE2F00D8B, 0x05E91047),  # task manager pointer
+            (0x10074B64, 0x0D508F8B, 0x07C70000),  # task list head at +0xD50
+            (0x10074B74, 0xE80C718B, 0xFFFFFF34),  # task next at +0xC
+            (0x100572A7, 0xC86006C7, 0x07C71032),  # routine vtable
+            (0x10057279, 0x8B347E8D, 0x42BDE8CF),  # routine link pair at +0x34
+            (0x1005743E, 0x00808689, 0x9E890000),  # routine resource handle at +0x80
+            (0x10057453, 0x00889689, 0x5B5E0000),  # routine current command at +0x88
+            (0x10056D24, 0x008C8689, 0x86890000),  # routine first command at +0x8C
+            (0x10057CC8, 0x00908189, 0xFF660000),  # routine context at +0x90
+            (0x100575B5, 0x009886D9, 0xE1D80000),  # routine wait at +0x98
+            (0x100575C3, 0x009486D8, 0x9ED90000),  # routine elapsed at +0x94
+            (0x100576CE, 0x8B08508B, 0x0000808E),  # command id at +0x8
+            (0x10059AC0, 0x00009268, 0xE8E88B00),  # opcode 2 clone gate reads option 0x92
         ),
     },
 }
@@ -75,15 +132,86 @@ if root == 0 then
   return out
 end
 local filter = @FILTER@
-local function name4(node)
-  local b = m.read_bytes(node + @NAME@, 4)
-  if b == nil then
+local want_elements = @WANT_ELEMENTS@
+-- Linked actor and command pointers can be stale; a failed read counts as 0.
+local function rd(a)
+  if a == nil or a < 65536 then
+    return 0
+  end
+  local ok, v = pcall(m.read_uint32, a)
+  if ok and v ~= nil then
+    return v
+  end
+  return 0
+end
+local function rd8(a)
+  if a == nil or a < 65536 then
+    return 0
+  end
+  local ok, v = pcall(m.read_uint8, a)
+  if ok and v ~= nil then
+    return v
+  end
+  return 0
+end
+local function name_at(a)
+  if a < 65536 then
+    return ""
+  end
+  local ok, b = pcall(m.read_bytes, a, 4)
+  if not ok or b == nil then
     return ""
   end
   return (string.gsub(b, "[^%w]", "_"))
 end
+local function name4(node)
+  return name_at(node + @NAME@)
+end
 local function bit_set(value, mask)
   return math.floor(value / mask) % 2 == 1
+end
+local function is_generator(node)
+  return node ~= 0 and rd(node + @HANDLE@) ~= 0 and rd(node + @KIND@) % 128 == @GEN_KIND@
+end
+local function directory_of(node)
+  local parent = rd(rd(node + @PARENT@))
+  if parent ~= 0 and parent ~= node then
+    return name4(parent)
+  end
+  return ""
+end
+local g = xi.game
+local actors = nil
+local function who(actor)
+  if actor == 0 then
+    return nil
+  end
+  if actors == nil then
+    actors = {}
+    pcall(function()
+      local n = g.entity_count() or 0
+      for i = 0, n - 1 do
+        local p = g.entity(i, "ActorPointer")
+        if p ~= nil and p ~= 0 then
+          actors[p] = i
+        end
+      end
+    end)
+  end
+  local r = { id = rd(rd(actor + @ACTOR_RECORD@) + @RECORD_SID@),
+              blocked = bit_set(rd8(actor + @ACTOR_BLOCK@), 2), resolved = false }
+  local i = actors[actor]
+  if i ~= nil then
+    pcall(function()
+      r.index = i
+      r.id = g.entity(i, "ServerId")
+      r.name = g.entity(i, "Name")
+      r.position = { g.entity(i, "Movement.LocalPosition.X"), g.entity(i, "Movement.LocalPosition.Y"),
+                     g.entity(i, "Movement.LocalPosition.Z") }
+      r.resolved = true
+    end)
+  end
+  return r
 end
 local rows, order = {}, {}
 for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
@@ -91,13 +219,27 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
   if node ~= 0 and m.read_uint32(node + @HANDLE@) == slot
       and m.read_uint32(node + @KIND@) % 128 == @GEN_KIND@ then
     out.generators = out.generators + 1
-    local id = name4(node)
-    local parent = m.read_uint32(m.read_uint32(node + @PARENT@))
-    local dir = ""
-    if parent ~= 0 and parent ~= node then
-      dir = name4(parent)
+    local clone = bit_set(m.read_uint8(node + @FLAGS@), 4)
+    local source = node
+    local via = ""
+    if clone then
+      local depth = 0
+      local up = rd(rd(source + @PARENT@))
+      while depth < @CLONE_DEPTH@ and up ~= source and is_generator(up) do
+        if via == "" then
+          via = name4(up)
+        end
+        source = up
+        if not bit_set(rd8(source + @FLAGS@), 4) then
+          break
+        end
+        up = rd(rd(source + @PARENT@))
+        depth = depth + 1
+      end
     end
-    if filter == nil or filter == id or filter == dir then
+    local id = name4(source)
+    local dir = directory_of(source)
+    if filter == nil or filter == id or filter == dir or filter == via then
       local key = dir .. "/" .. id
       local row = rows[key]
       if row == nil then
@@ -107,9 +249,10 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
         order[#order + 1] = key
       end
       row.nodes = row.nodes + 1
-      if bit_set(m.read_uint8(node + @FLAGS@), 4) then
+      if clone then
         row.clones = row.clones + 1
       end
+      local instance = row.nodes
       local count = 0
       local elem = m.read_uint32(node + @HEAD@)
       while elem ~= 0 and count < @MAX_ELEMS@ do
@@ -117,11 +260,11 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
           row.first_particle_local = { m.read_float(elem + @POS@), m.read_float(elem + @POS@ + 4),
                                        m.read_float(elem + @POS@ + 8) }
         end
-        if @WANT_ELEMENTS@ then
+        if want_elements then
           row.elements = row.elements or {}
           row.elements[#row.elements + 1] = {
             m.read_float(elem + @POS@), m.read_float(elem + @POS@ + 4), m.read_float(elem + @POS@ + 8),
-            m.read_float(elem + @REMAINING@), m.read_float(elem + @LIFE@) }
+            m.read_float(elem + @REMAINING@), m.read_float(elem + @LIFE@), instance }
         end
         count = count + 1
         elem = m.read_uint32(elem + @NEXT@)
@@ -134,11 +277,55 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
         row.instances = row.instances + 1
       end
       row.live_particles = row.live_particles + count
+      if want_elements then
+        row.instance_list = row.instance_list or {}
+        row.instance_list[#row.instance_list + 1] = {
+          instance = instance, clone = clone, running = running, live = count,
+          caster = who(rd(node + @GEN_LINKS@ + @LINK_FIRST@)),
+          target = who(rd(node + @GEN_LINKS@ + @LINK_SECOND@)) }
+      end
     end
   end
 end
 for i, key in ipairs(order) do
   out.rows[i] = rows[key]
+end
+if @WANT_ROUTINES@ then
+  out.routines = {}
+  local mgr = rd(@TASKS@)
+  out.task_manager = mgr ~= 0
+  local task = rd(mgr + @TASK_HEAD@)
+  local seen = 0
+  while task ~= 0 and seen < @MAX_TASKS@ do
+    if rd(task) == @ROUTINE_VTABLE@ then
+      local res = rd(rd(task + @R_RES@))
+      local id = name4(res)
+      local dir = directory_of(res)
+      if filter == nil or filter == id or filter == dir then
+        local cmd = rd(task + @R_CMD@)
+        local first = rd(task + @R_START@)
+        local word = rd(cmd)
+        local r = { id = id, directory = dir, opcode = word % 256,
+                    length = math.floor(word / 256) % 32,
+                    context = rd(task + @R_CTX@) ~= 0,
+                    elapsed = m.read_float(task + @R_ELAPSED@),
+                    wait = m.read_float(task + @R_WAIT@),
+                    caster = who(rd(task + @R_LINKS@ + @LINK_FIRST@)),
+                    target = who(rd(task + @R_LINKS@ + @LINK_SECOND@)) }
+        if cmd == 0 then
+          r.opcode = nil
+        elseif first ~= 0 and cmd >= first then
+          r.step = (cmd - first) / 4
+        end
+        if cmd ~= 0 and r.length >= 3 then
+          r.arg = name_at(cmd + @ARG@)
+        end
+        out.routines[#out.routines + 1] = r
+      end
+    end
+    seen = seen + 1
+    task = rd(task + @TASK_NEXT@)
+  end
 end
 return out
 """
@@ -161,7 +348,7 @@ def chunk_filter(text):
     return f'"{text}"'
 
 
-def build_code(pin, filter_id=None, want_elements=False):
+def build_code(pin, filter_id=None, want_elements=False, want_routines=False):
     subs = {
         "@SIG_ADDRS@": ", ".join(str(addr) for addr, _, _ in pin["signatures"]),
         "@ROOT@": str(pin["resource_root"]),
@@ -182,6 +369,27 @@ def build_code(pin, filter_id=None, want_elements=False):
         "@WANT_ELEMENTS@": "true" if want_elements else "false",
         "@REMAINING@": str(pin["element_remaining"]),
         "@LIFE@": str(pin["element_life"]),
+        "@CLONE_DEPTH@": str(pin["clone_depth"]),
+        "@GEN_LINKS@": str(pin["generator_links"]),
+        "@LINK_FIRST@": str(pin["link_first"]),
+        "@LINK_SECOND@": str(pin["link_second"]),
+        "@ACTOR_RECORD@": str(pin["actor_record"]),
+        "@RECORD_SID@": str(pin["record_server_id"]),
+        "@ACTOR_BLOCK@": str(pin["actor_effect_block"]),
+        "@WANT_ROUTINES@": "true" if want_routines else "false",
+        "@TASKS@": str(pin["task_manager"]),
+        "@TASK_HEAD@": str(pin["task_head"]),
+        "@TASK_NEXT@": str(pin["task_next"]),
+        "@MAX_TASKS@": str(pin["max_tasks"]),
+        "@ROUTINE_VTABLE@": str(pin["routine_vtable"]),
+        "@R_RES@": str(pin["routine_resource"]),
+        "@R_CMD@": str(pin["routine_command"]),
+        "@R_START@": str(pin["routine_start"]),
+        "@R_CTX@": str(pin["routine_context"]),
+        "@R_ELAPSED@": str(pin["routine_elapsed"]),
+        "@R_WAIT@": str(pin["routine_wait"]),
+        "@R_LINKS@": str(pin["routine_links"]),
+        "@ARG@": str(pin["command_arg"]),
     }
     code = TEMPLATE
     for key, value in subs.items():
@@ -203,18 +411,61 @@ def check_signatures(pin, sig):
             )
 
 
-def census(ctl, pin, filter_id=None, want_elements=False):
-    res = ctl.lua(build_code(pin, filter_id, want_elements))
+def _seq(value):
+    """Return a Lua sequence as a list; an empty or sparse table can arrive as an object."""
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        return [value[k] for k in sorted(value, key=int)]
+    return list(value)
+
+
+def _actor(raw):
+    if not raw:
+        return None
+    out = {"server_id": raw.get("id"), "resolved": bool(raw.get("resolved")),
+           "effect_block": bool(raw.get("blocked"))}
+    if raw.get("resolved"):
+        out["name"] = raw.get("name")
+        out["entity_index"] = raw.get("index")
+        out["local_position"] = _seq(raw.get("position"))
+    return out
+
+
+# Config option 0x92 row bits: bit n hides the effect when the caster has class
+# CASTER and the target has class TARGET (table at VA 0x10331184, filter VA 0x100ADEE0).
+# Caster classes: self, entity record +0x120 bit 13 set, party member, other.
+EFFECT_FILTER_CLASSES = ("self", "flag13", "party", "other")
+EFFECT_FILTER_OPTION = 0x92
+
+
+def decode_effect_filter(value):
+    """Name the caster/target pairs that config option 0x92 hides."""
+    value = int(value) & 0xFFFFFFFF
+    hidden = []
+    for bit in range(1, 17):
+        if value >> bit & 1:
+            caster = EFFECT_FILTER_CLASSES[(bit - 1) // 4]
+            target = EFFECT_FILTER_CLASSES[(bit - 1) % 4]
+            hidden.append(f"{caster}->{target}")
+    return {
+        "value": f"{value:#x}",
+        # Bit 0: the filter applies only while the local player's state is 1 or 3.
+        "only_in_state_1_or_3": bool(value & 1),
+        "hidden": hidden,
+        "other_bits": f"{value & ~0x1FFFF & 0xFFFFFFFF:#x}",
+    }
+
+
+def census(ctl, pin, filter_id=None, want_elements=False, want_routines=False, config_pin=None):
+    res = ctl.lua(build_code(pin, filter_id, want_elements, want_routines))
     if isinstance(res, str):
         res = json.loads(res)
     check_signatures(pin, res["sig"])
     if not res.get("root"):
         raise ReadbackError("the resource manager is not allocated; is the game past the title?")
-    rows = res.get("rows") or []
-    if isinstance(rows, dict):
-        rows = [rows[k] for k in sorted(rows, key=int)]
     generators = []
-    for row in rows:
+    for row in _seq(res.get("rows")):
         out = {
             "id": row["id"],
             "directory": row["directory"] or None,
@@ -226,34 +477,73 @@ def census(ctl, pin, filter_id=None, want_elements=False):
             "first_particle_local": row.get("first_particle_local"),
         }
         if want_elements:
-            raw = row.get("elements") or []
-            if isinstance(raw, dict):
-                raw = [raw[k] for k in sorted(raw, key=int)]
-            out["elements"] = [
-                {
+            elements = []
+            for i, e in enumerate(_seq(row.get("elements"))):
+                e = _seq(e)
+                elements.append({
                     "index": i,
-                    "world": [e[0], e[1], e[2]] if isinstance(e, list) else [e["1"], e["2"], e["3"]],
-                    "remaining_frames": e[3] if isinstance(e, list) else e["4"],
-                    "age_frames": (e[4] - e[3]) if isinstance(e, list) else e["5"] - e["4"],
+                    "instance": int(e[5]) if len(e) > 5 else None,
+                    # The element's integrated vector. Its frame is unverified; values near
+                    # +-1 in survey-131d-w120 suggest an offset from the generator origin.
+                    "world": [e[0], e[1], e[2]],
+                    "remaining_frames": e[3],
+                    "age_frames": e[4] - e[3],
+                })
+            out["elements"] = elements
+            out["instance_list"] = [
+                {
+                    "instance": inst["instance"],
+                    "clone": bool(inst.get("clone")),
+                    "running": bool(inst.get("running")),
+                    "live": inst.get("live", 0),
+                    "caster": _actor(inst.get("caster")),
+                    "target": _actor(inst.get("target")),
                 }
-                for i, e in enumerate(raw)
+                for inst in _seq(row.get("instance_list"))
             ]
         generators.append(out)
-    return {"type": "particle_census", "generator_nodes": res["generators"], "generators": generators}
+    result = {"type": "particle_census", "generator_nodes": res["generators"], "generators": generators}
+    if want_routines:
+        if not res.get("task_manager"):
+            raise ReadbackError("the task manager is not allocated; is the game past the title?")
+        result["routines"] = [
+            {
+                "id": r.get("id"),
+                "directory": r.get("directory") or None,
+                "opcode": r.get("opcode"),
+                "length": r.get("length"),
+                "step": r.get("step"),
+                "arg": r.get("arg"),
+                "context": bool(r.get("context")),
+                "elapsed": r.get("elapsed"),
+                "wait": r.get("wait"),
+                "caster": _actor(r.get("caster")),
+                "target": _actor(r.get("target")),
+            }
+            for r in _seq(res.get("routines"))
+        ]
+        if config_pin is not None:
+            value = reference_readback.readback(ctl, config_pin, [EFFECT_FILTER_OPTION], models=False)
+            result["effect_filter"] = decode_effect_filter(value["options"][f"{EFFECT_FILTER_OPTION:#x}"])
+    return result
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
-    ap.add_argument("--id", help="keep generators whose id or directory is this, for example wata")
-    ap.add_argument("--elements", action="store_true", help="list every live element, newest first, with its age")
+    ap.add_argument("--id", help="keep generators and routines whose id or directory is this, for example wata")
+    ap.add_argument("--elements", action="store_true",
+                    help="list every live element, newest first, with its age, and every instance's actors")
+    ap.add_argument("--routines", action="store_true",
+                    help="list running effect routines and decode config option 0x92")
     ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     try:
         commit = read_stamp_commit(args.reference_root)
         pin = lookup_pin(commit, args.game_build)
-        result = census(Control(args.port), pin, args.id, args.elements)
+        config_pin = reference_readback.lookup_pin(commit, args.game_build) if args.routines else None
+        result = census(Control(args.port), pin, args.id, args.elements, args.routines, config_pin)
     except (ReadbackError, OSError, KeyError, ValueError, RuntimeError) as err:
         print(f"reference_particle_census: {err}", file=sys.stderr)
         return 2
