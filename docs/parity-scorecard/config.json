@@ -2931,6 +2931,24 @@
    "reason_class": "needs-fix",
    "reason": "Reference with Screen and Monster->you OFF: Miss! popups over the player in 7 of 72 frames and no battle line. Kuluu prints the hare's dodge lines (5 in 15 s) and showed no popup in 75 frames. The line difference is the missing Damage Display consumer (vxne.9.1, vxne.38); the popup gap is not conclusive at this sample size.",
    "evidence": "docs/damage-display-effects-monster-you-survey-131d-w155-20261206.json (survey-131d-w155, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 17 and 18)"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane 25 far limit of the mountain ring in yalms (La Theine Plateau)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15.1",
+   "reason": "At slider 25 both clients drop the last visible east peak piece at the same step (Kuluu eye distance 301.7 drawn, 302.6 gone; reference gone at the same step). The reference far limit is about 302 yalms in Kuluu eye-distance terms, within 1 yalm of Kuluu. Kuluu cuts at 252.5 yalms in East Ronfaure, so its cutoff differs by zone; the reference was measured only in La Theine. Slider steps 12 to 25 add the same ridges in the same order, and the tall peak appears at 22 on both.",
+   "evidence": "docs/config-clipping-far-limit-paired-survey-67d9-p118-20261206.json (survey-67d9-p118; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 15 to 17; La Theine Plateau, daytime clock 13:15 to 13:45)",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane Min removes all mountain pieces and shows a pale fog backdrop in daytime",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15.1",
+   "reason": "At 0 both clients draw the near hills and trees, no mountains, and a flat pale blue-grey backdrop above the terrain edge (mean 165/175/181 reference, 168/178/186 Kuluu). At 25 both show the full mountain ring. Fog start and end distances were not isolated.",
+   "evidence": "docs/config-clipping-far-limit-paired-survey-67d9-p118-20261206.json (survey-67d9-p118; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 15 to 17; La Theine Plateau, daytime clock 13:15 to 13:45)",
+   "identity": "november"
   }
  ]
 }

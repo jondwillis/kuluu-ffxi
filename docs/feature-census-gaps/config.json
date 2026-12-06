@@ -2279,10 +2279,14 @@
    "confidence": "exists",
    "scenario": "Config > Misc. 2: Clipping Plane 25 far limit in yalms on the reference, and fog at Min on both clients",
    "reachability": "LSB trial; needs an open sightline fixture about 250 yalms from a yama piece",
-   "state": "open: split from the cutoff gap by survey-67d9-p116 (2026-12-06). The reference far limit at position 25 and fog at position 0 on both clients are unpaired. Kuluu cuts near 252.5 yalms at 25.",
+   "state": "scored 2026-12-06 (survey-67d9-p118): La Theine Plateau fixture; reference far limit at 25 matches Kuluu within 1 yalm (about 302), fog at Min matched on both. Kuluu cutoff is zone dependent (252.5 in East Ronfaure); reference East Ronfaure not measured.",
    "reason": "At 44 and 48 yalms behind the spawn the reference camera sat under tree canopy and hid the range.",
    "residual_of": "config: Config > Misc. 2: Clipping Plane cutoff distance in yalms for a measured landmark, and fog versus draw distance",
-   "residual": "Find a spot with an open sightline at about 250 yalms, step 2 yalms across 248 to 256 at 25 on both clients, and capture a daytime frame at Min for fog."
+   "residual": "Find a spot with an open sightline at about 250 yalms, step 2 yalms across 248 to 256 at 25 on both clients, and capture a daytime frame at Min for fog.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Clipping Plane 25 far limit of the mountain ring in yalms (La Theine Plateau)",
+    "config: Config > Misc. 2: Clipping Plane Min removes all mountain pieces and shows a pale fog backdrop in daytime"
+   ]
   }
  ]
 }

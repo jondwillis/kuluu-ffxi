@@ -1,0 +1,54 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-67d9-p118",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-vxne.15.1",
+  "kuluu-next-vxne.15"
+ ],
+ "builds_on": "docs/config-clipping-cutoff-paired-survey-67d9-p116-20261206.json",
+ "identity": {
+  "host": "JonathaMini8044.lan (xi-trial shared server)",
+  "host_load": "1-minute load average 15 to 17 during captures; visual comparison only, no timing claim",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, launcher baseline profile, window 1280x720, control port 54720, /shutdown and exit confirmed",
+  "kuluu": "target/debug/kuluu built 2026-12-05 22:46, graphics profile saved, key-drive 54721, /shutdown and exit confirmed",
+  "characters": "reference Shadecheck (charid 7, jwref1102), Kuluu Shadenative (charid 8, jwnat1102); no stale session for either account before the lease; staged by UPDATE of chars to La Theine Plateau (102) x 397.6, vertical 0, y 311.2; both start in the air over open ground with an unobstructed eastward view",
+  "scratch": "build/survey-67d9-p118/ (git-ignored); frames in artifacts/survey-67d9-p118/ (git-ignored)"
+ },
+ "fixture_change": "East Ronfaure (p116 fixture) was dropped: the spawn sits in a stream bed under canopy and every east, north and south sightline at 250 yalms crosses trees. La Theine Plateau has open ground and a mountain ring out to 300 yalms, and the game clock read 13:15 to 13:45 (daytime) during the fog and far-limit captures.",
+ "observations": {
+  "fog_at_min": {
+   "method": "Same position, camera (Kuluu pitch 0.05, yaw -1.5708; reference default heading east) and clock 13:16 to 13:42, slider 25 then 0 (reference /localsettings distance 0 with 0x3e read back 0; Kuluu Config > Misc. 2 Clipping Plane 0, model_draws clipping_plane 0). Frames f25_ref, f00_ref, f25_kuluu, f00_kuluu.",
+   "result": "At 0 both clients remove every mountain piece and show a flat pale blue-grey backdrop between the near terrain edge and the sky. Both keep the near hills and the trees beside the character, and both show the terrain edge cut off against the backdrop. Mean RGB of the empty backdrop crop: reference 165/175/181, Kuluu 168/178/186 (within 2 percent). Sky crop at the top is unchanged between 25 and 0 on both (reference 163/177/202 to 159/170/194, Kuluu 153/158/189 to 173/174/193, clouds move with the clock)."
+  },
+  "slider_order_12_to_25": {
+   "method": "Reference 0x3e 12, 15, 17, 20, 22, 25 (distance N 5 to 10) and Kuluu positions 12, 15, 17, 20, 22, 25 at one position. Frames sw5ref..sw10ref and sw12..sw25 kuluu, sheet sweep.png.",
+   "kuluu_drawn": "largest drawn eye distance (zone_lod) 222.8, 240.2, 252.8, 271.1, 282.8, 301.5 at 12, 15, 17, 20, 22, 25; drawn placements 213, 246, 274, 339, 357, 396.",
+   "result": "Both clients add the same tall east peak at 22 (absent at 20 on both). Positions 12 to 20 add the same lower ridges in the same order. 25 adds a slightly larger outline on both."
+  },
+  "far_limit_at_25": {
+   "kuluu_rule": "Kuluu cutoff is 301.5 to 302 yalms times the world clipping factor in La Theine (largest drawn eye distance 301.5 to 301.7, smallest undrawn 302.0 to 302.6 at 25). The same factor, 0.50 + 0.02 x position, holds (222.8 at 12 is 301 x 0.74). It is not the Ronfaure value 252.5: the cutoff differs by zone on Kuluu.",
+   "method": "A thin east peak made of pl_moa_coi1_m placements at x 660 (z -260, -300, -340, -380, shown by zone_lod) is visible against sky. Both characters were stepped west with !pos in 1 to 6 yalm steps at slider 25 (reference 0x3e 25, Kuluu 25), so each piece moved away; the reference and Kuluu eye positions agree (same !pos). Frames v0..v34 and v27..v33, sheets walk2.png and walk3.png.",
+   "kuluu_by_step": "Piece (660,-260): eye distance 274.4, 290.0, 295.8, 299.7, 300.7, 301.7 drawn at steps 0, 16, 22, 26, 27, 28; 302.6 undrawn at 29 and beyond. Piece (660,-380): drawn to 299.3, undrawn from 303.2. Piece (660,-300): drawn to 301.4, undrawn at 302.4.",
+   "reference_by_step": "The tall peak is whole at 0 and 16, shorter at 22 and 26 (nearer pieces still shown), a thin sliver at 27 and 28, and gone at 29, 30, 31 and 33. One thin vertical sliver shows again at 32 in a single frame (a single-frame pop, not seen at 31 or 33).",
+   "result": "The reference drops the last visible piece between step 28 and step 29, the same step as Kuluu (eye distance 301.7 to 302.6). The reference far limit at slider 25 is therefore about 302 yalms in Kuluu eye-distance terms in La Theine, within 1 yalm of Kuluu, inside the 5 yalm criterion. The reference yalm value itself stays tied to the Kuluu eye measure (the reference camera position is not readable)."
+  },
+  "tool_notes": [
+   "Kuluu zone_lod placement translation is (x, up, -y) in the FFXI frame (y is the third !pos argument, the DB pos_z). The yaw for east is -1.5708.",
+   "!pos x vertical y: a vertical value below the ground makes the client settle at the ground; a first step onto a ledge east of x 411 dropped the character 66 yalms.",
+   "A K.O. character stayed dead from an earlier trial on chars 7 and 8; !raise from the partner and the accept prompt (Enter) revived both."
+  ]
+ },
+ "not_covered": [
+  "Whether the reference cutoff is also zone dependent: Kuluu cuts at 252.5 yalms in East Ronfaure and 301.5 in La Theine; the reference was measured only in La Theine. A reference East Ronfaure far limit would need an open sightline there (p116 and p118 found none).",
+  "Actors beyond 40 yalms (none in the fixture).",
+  "Fog end distance: both clients show a pale backdrop at 0 but the fog start and end distances were not isolated."
+ ],
+ "incidents": [
+  "Both characters were K.O. on login (state left by an earlier trial). Revived with !raise from the partner. Not a fixture failure for this gap.",
+  "First fixture, East Ronfaure, was abandoned for canopy; recorded under fixture_change."
+ ],
+ "restored": "Reference 0x3e 25 read back before shutdown; Kuluu Clipping Plane 25 and no menu. Both clients ended with /shutdown and exit confirmed (no process, ports 54720 and 54721 closed). Chars 7 and 8 restored by UPDATE to zone 9, prevzone 47 and 249, x 123.5, y 16, z -288, rot 0 (build/survey-67d9-p118/orig_rows.txt) and read back equal.",
+ "frames_dir": "artifacts/survey-67d9-p118/"
+}
