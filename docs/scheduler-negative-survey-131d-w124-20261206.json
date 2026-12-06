@@ -1,0 +1,37 @@
+{
+  "actor": "survey-131d-w124",
+  "bead": "kuluu-next-dwfc.5.8",
+  "date": "2026-12-05",
+  "gap": "world-render: Scheduler routine with a negative stage delay or duration (for example ROM4/0/1.DAT into)",
+  "result": "not paired; no scorecard row moved; stopped at the first setup failure",
+  "server": "ephemeral local server slot 0 (xi-local, accounts xsjwref1102 and xsjwnat1102, characters Shadecheck and Shadenative)",
+  "builds": {
+    "reference": "build/reference-november, game 30261102_0, pin 4cb22de, baseline profile, run-reference.py without --silent-audio",
+    "kuluu": "build/survey-131d-w117/kuluu-bin (19:29 Dec 5)"
+  },
+  "routine_chosen": {
+    "zone": 267,
+    "zone_name": "Kamihr Drifts",
+    "file": "ROM9/0/14.DAT",
+    "path": "/f_ka/door/iced/e1cl",
+    "stages": "11 stages; the 0x02 Particle stage km25 at frame 228 carries delay -440 (s16). In Kuluu the end stage that follows lands at frame 65324 (about 36 min at 30 fps).",
+    "correction": "The negative delay sits on the LAST particle stage, so it moves only the end stage, not later particle stages. Kuluu starts km25 at frame 228 like the reference; the difference is when the routine ends. The Bead and gap text 'every stage after fires 18 minutes late' does not apply to e1cl. A paired e1cl check must measure routine end (generator stop and cleanup), not stage starts.",
+    "generator_positions": "km25 at zone (-352.0, -1.698, 272.0); other e1cl generators km20..km27, kh21, kh22, sec1 share x -352, z 272",
+    "door_state": "Door 'iced' has only the e1cl routine (no open/clos/into/intc), so zone_doors never starts it. The local server npc_list has no rows for zones 267, 133, 189, 275, 9, 54 or 79.",
+    "trigger_tried": "GM !entityvisual e1cl (s2c 0x039 MAPSCHEDULOR, nil actors) at !pos -352 -1 285 267"
+  },
+  "observations": [
+    "Reference census (scripts/reference_particle_census.py --id iced) read 0 instances for every e1cl generator for 40 s after !entityvisual e1cl; Kuluu particle_census over key-drive read 0 (samples in this run: 198 reference, 71 Kuluu; first run had a K.O. reference, second had a living one and read 0 too).",
+    "Control: in zone 262 Foret de Hennetiel the reference received s2c 0x039 'nam4' with nil actors (reference_packet_tap, 20 bytes, hex 390a54...6e616d34) but 4bl1 and 4os1 stayed at 0 instances in six census reads over about 10 s. The 0x039 route did not start a routine in the reference census. Cause not isolated (kind-7 lookup, census coverage of routine-started generators, or timing).",
+    "Kuluu: kuluu-session decodes 0x039 and emits AgentEvent::ZoneRoutineStart (commit 73030c28), but no kuluu-render or kuluu code consumes it (grep of kuluu-render, kuluu, kuluu-snapshot finds none). Kuluu cannot start a zone routine from 0x039, so no Kuluu timing exists. Owner Bead kuluu-next-fk50.111 (in progress, lease expired).",
+    "Kuluu ffxi-dat/src/scheduler.rs still reads delay and duration with read_u16 (lines 1082-1098); the signed fix is not landed.",
+    "Fixture hazard: !pos -352 -1 285 267 stands in Icy Palisade and Territorial Lucerewe aggro range; the reference character was K.O. within 2 minutes (a K.O. reference ignores typed GM lines). Recovery used !raise from the Kuluu side, Enter on the Allow revival prompt, and !immortal on both characters. Both characters are left immortal until the local server reset."
+  ],
+  "next": [
+    "Land kuluu-next-fk50.111 (render consumer of ZoneRoutineStart) and the signed s16 parse (dwfc.5.8).",
+    "Find why the reference census shows no 0x039-started generators (control nam4 in zone 262), for example by reading draws with FFXI_DRAWLOG or a screenshot at the generator, before relying on the route.",
+    "For e1cl measure routine end, not stage starts: generator live counts at 8 s, 20 s and 60 s after start in both clients.",
+    "Zone 267 route needs a safe spot or !immortal before !pos."
+  ],
+  "cleanup": "reference PID 26456 exited through reference_stop.py stop (exited); Kuluu PID 26564 exited after /shutdown; local server slot 0 released; pair account leases jwref1102 and jwnat1102, reference-port 54740, key-drive-port 54741 and host reservation released."
+}
