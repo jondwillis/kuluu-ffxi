@@ -490,10 +490,11 @@
    "confidence": "exists",
    "state": "scored survey-131d-w108 2026-12-05: matched with a party of two (docs/master-levels-party-survey-131d-w108-20261205.json); row, help, Enter window, Down focus and highlight panel all match",
    "residual_of": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
-   "needs": "kuluu-next-f6s0.64",
    "reachability": "synthetic-provider: fixture master-level-highlight-0x061; reference cursor skips disabled rows, so check the focused row in each frame",
    "bundle": "kuluu-next-jo28",
-   "blocker_note": "Kuluu opens no Master Levels window (f6s0.64), and the reference cursor skips disabled rows, so the focused-row check has no Kuluu side"
+   "scorecard_rows": [
+    "status: Status > Master Levels with 0x061 highlight flag and a party of two: focused row, help, window and panel lines per frame (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",
