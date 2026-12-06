@@ -1,0 +1,30 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.26",
+  "kuluu-next-w7r7.32"
+ ],
+ "actor": "survey-131d-w205",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54640",
+  "kuluu": "target/debug/kuluu saved profile, key-drive 54641",
+  "accounts": "xssv3ref1114 Surveythrr and xssv3nat1114 Surveythrn from local slot 0 creds",
+  "zone": "Al Zahbi (48), both characters player:setPos(41,0,-61,192) (this setPos maps to client x 41, y -61, z 0), HP mod 30000"
+ },
+ "method": "One synmob model per map restart (tibi 24, trol 1784, toum 1790, knuk 1869), both clients relogged, !zone 48, setPos, then !synmob sent to the reference side only (sending to both spawns two mobs). Three 1.5 s-spaced melee stills, then the mob was killed with setHP(0) on the id read from reference_target.py --read (16975872 to 16975875) while the reference ran burst_capture.py (30 fps, 10 s after the kill) and Kuluu ran capture_keydrive.py --burst (30 fps requested, 15 to 22 fps achieved). Contact sheets every 0.5 s are in build/survey-131d-w205/keep/ (git-ignored); raw frames were deleted after each leg.",
+ "results": {
+  "tibi 24 wyvern": "matched model, idle, melee, death body",
+  "trol 1784 troll": "differs: Kuluu white wedge during melee (w7r7.32)",
+  "toum 1790 Qiqirn mine": "matched; Kuluu tone lighter",
+  "knuk 1869 Bastion Gate": "differs: Kuluu white-out flash at death (w7r7.26), gate off frame"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "forced skill": "not run",
+  "variants": "models 530, 761, 780, 1791, 1792, 2224, 2915 not run",
+  "framing": "Kuluu camera pitch and mob placement differ, so sizes are not compared",
+  "kuluu_burst_rate": "15 to 22 fps, below the 30 fps target; corpse fade timing not resolved (w7r7.12)"
+ }
+}
