@@ -1,0 +1,21 @@
+{
+  "actor": "survey-67d9-r1",
+  "date": "2026-12-06",
+  "kind": "source-and-record re-trial (no client launched)",
+  "beads": {
+    "kuluu-next-0v2r": {
+      "landed": "d67500d3",
+      "rows_listed_by_check_beads": ["Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full", "Window 2 untouched default Resize Time: reference interval stays slow until the slider is edited"],
+      "result": "both stay different/needs-fix. d67500d3 changes the full-log layout only; the speaker panel (owner kuluu-next-0v2r.2) and the Window 2 default interval (owner kuluu-next-0v2r.3) have no landed code (no speaker code in chat_panel/log_view since 83e93b71). The F, Enter, scroll-back, tab rows are already matched by paired trials on 2026-12-05.",
+      "closed": false
+    },
+    "kuluu-next-f6s0.21.4.4": {
+      "landed": "ade974b9",
+      "rows_listed_by_check_beads": ["slot 44 detail and Remove objective prompt", "VBD row opens no removal prompt", "hold prompt sends no 0x10D"],
+      "result": "rows stay different/missing needs-fix. ade974b9 is the list window; quests_menu.rs has not changed since the 2026-12-05 paired check (survey-131d-w107), where Enter on a list row opened nothing. List, scroll, wrap and live-empty rows are matched. Follow-up kuluu-next-f6s0.21.4.7 filed for the detail pane, removal prompt and hold dialog.",
+      "closed": false
+    }
+  },
+  "reference_launched": false,
+  "reason_no_launch": "The recorded reference observation covers the scenarios and the landed commits add no code for the differing rows; a Kuluu capture would repeat the 2026-12-05 result."
+}
