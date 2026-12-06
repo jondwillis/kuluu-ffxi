@@ -511,16 +511,16 @@
    "owner_bead": "kuluu-next-f6s0.27.70.5",
    "confidence": "exists",
    "priority": 3,
-   "state": "partial 2026-12-04 (survey-a0a0-w54): closed-menu 828 paired (Kuluu prints literal <category>; reference crashes); fp_cat-open spend text needs the Trust Ascension trial",
+   "state": "scored survey-131d-w109 2026-12-05 (docs/survey-131d-w109-lock-trials-20261205.json): fp_cat2 open, reference prints 'Max HP attribute increased to 4.' (param 0 category, param 1 level), Kuluu prints '<category> attribute increased to 8.'; different needs-fix",
    "scorecard_rows": [
     "chat: Basic message 828 rendered text with the fp_cat menu closed (messageBasic(828, 8, 4); synthetic provider, not LSB-produced behaviour)",
-    "chat: Basic message 828 with the fp_cat menu closed: reference process crash (synthetic provider, not LSB-produced behaviour)"
+    "chat: Basic message 828 with the fp_cat menu closed: reference process crash (synthetic provider, not LSB-produced behaviour)",
+    "chat: Basic message 828 with fp_cat2 open (messageBasic(828, 8, 4)): 'Max HP attribute increased to 4.' (synthetic provider, not LSB-produced behaviour)"
    ],
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider"
-   },
-   "needs": "kuluu-next-f6s0.27.70.6"
+   }
   },
   {
    "confidence": "exists",

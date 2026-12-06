@@ -1,0 +1,29 @@
+{
+ "worker": "survey-131d-w109",
+ "date": "2026-12-05",
+ "host": "MacBookPro.lan",
+ "server": "local lock server slot 3 (synthetic provider, not LSB-produced behaviour), released",
+ "pin": "reference pin 4cb22de1 baseline profile, game 30261102_0",
+ "kuluu": "main 6fc6e34e built this session (target/debug/kuluu copy sha256 e341206ae354e8992e36718b909fc7ecf9172f777dd898ce5295cbe53b2c82de), --menu-profile baseline, graphics saved",
+ "characters": "reference Surveyfour (charid 15), Kuluu Surveyfoun (charid 16); accounts sv4ref1114/sv4nat1114; staged in the Mog House (moghouse=charid, zone 230), alter_ego_points 50, key items 3361 and 3375 by GM",
+ "evidence_dir": "build/survey-131d-w109/cap (not in Git)",
+ "beads": {
+  "kuluu-next-f6s0.27.70.6": {
+   "reference": {
+    "list_and_balance": "fp_cat rows HP/MP, Attributes, Skills, header 50/1000 in the normal colour; fp_cat2 for HP/MP: Max HP 3/60 NEXT 4 P, Max MP 60/60 and /60 in blue with no cost.",
+    "maxed_row": "Enter on Max MP does nothing: no dialog, no line.",
+    "unaffordable_row": "Skills page: Combat Skills 5/60 NEXT 6 P, Magic Skills 0/60 with only the NEXT 75 P cost dim; the name stays normal text (the fixture note 'name dim' is wrong: cost column only). Enter opens no dialog.",
+    "dialog": "Max HP Enter: 'Use 4 alter ego points to raise your \"Max HP\" by one level?', Yes left, cursor on No.",
+    "refresh_with_dialog_open": "Injecting trust-ascension-points-0x08e-after-spend with the dialog open redraws the list at once (Max HP 4/60 NEXT 5 P) and the balance 46/1000; the dialog stays open with its old text (cost 4). Answers open question 6.",
+    "no": "Enter on No closes the dialog and the list returns to the 3/60 row; the c2s tap read 0 records (no 0x0C1).",
+    "cap": "Injecting trust-ascension-points-0x08e-cap draws 1000/1000 in the blue highlight.",
+    "message_828_fp_cat_open": "!exec player:messageBasic(828, 8, 4) prints 'Max HP attribute increased to 4.' in the reference (no crash with fp_cat2 open). Parameter 0 is the category id, parameter 1 the level. Answers open question 3."
+   },
+   "kuluu": "Status > Trust Ascension Enter opens no window; no fp_cat, balance or dialog. messageBasic 828 prints '<category> attribute increased to 8.' (code 0x7F 0xB7 undecoded; level read from parameter 0).",
+   "not_run": "Yes sending c2s 0x0C1 and the zero 0x08E echo (paired by w103); outside the Mog House refusal (w103); the packet tap read 0 records, so no new c2s bytes here; default button of the dialog already shown (No)."
+  },
+  "kuluu-next-f6s0.27.2.20": {
+   "no_trial_run": "Every leg already has a paired observation: Gate Breach ON/OFF/allegiance 5 suppression (docs/ak76-lock1-paired-observations-20261202.json), remote FlammeFlg glyph (docs/lock-bundle-ak76-paired-observations-20261204-w29.json), message 219 from 0x0C9 (w54 JSON), message 227 from 0x009 (docs/ballista-227-0x009-paired-observations-20261204-w35.json). Acceptance holds; no new run was needed."
+  }
+ }
+}
