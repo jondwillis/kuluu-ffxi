@@ -847,12 +847,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Tarutaru F",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-67d9-p8-20261205.json case TarutaruF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu), survey-67d9-p8 2026-12-05",
-   "reason": "Reference 4.80 s (n=3), Kuluu 3.62 s (n=3). Same as the other races: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w209-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w209/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 2, Carpenters' Landing bank, MacBookPro, survey-131d-w209 2026-12-06 Earlier: docs/fishing-paired-observations-survey-67d9-p8-20261205.json case TarutaruF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina ban",
+   "reason": "Re-trial after 8e213eca: reference 4.91 s (4.79-5.06; n=5), Kuluu 5.03 s (4.76-5.20; n=8), 0.12 s apart at 1-min load 5.4-8.2. Was reference 4.80 s against Kuluu 3.62 s.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -866,12 +865,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Hume F",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-67d9-p8-20261205.json case HumeF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu), survey-67d9-p8 2026-12-05",
-   "reason": "Reference 5.08 s (n=3), Kuluu 3.62 s (n=3). Same as the other races: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w209-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w209/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 2, Carpenters' Landing bank, MacBookPro, survey-131d-w209 2026-12-06 Earlier: docs/fishing-paired-observations-survey-67d9-p8-20261205.json case HumeF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 19:41, xi-trial Selbina bank, s",
+   "reason": "Re-trial after 8e213eca: reference 4.96 s (4.81, 4.78, 5.08, 5.16; n=4), Kuluu 5.01 s (4.81-5.23; n=9), 0.05 s apart at 1-min load 5.4-14 (no stalls). Was reference 5.08 s against Kuluu 3.62 s.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -1081,6 +1079,15 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Per-frame captures (survey-131d-w96): the reference draws the arrow 2 frames after the first phase-2 frame and removes it 1 frame after the last, so its visible span is (10k-6)/60 s (k=4: 0.567 s, k=9: 1.4 s). Kuluu shows 10k/60 s (0.65 s, 1.475 s). Kuluu is 0.075-0.1 s (about 3 reference frames) longer on screen, outside one frame. Kuluu must shorten the visible arrow by 6 ticks."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a natural caught fish (status 58), Hume F",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w209-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w209/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 2, Carpenters' Landing bank, MacBookPro, survey-131d-w209 2026-12-06",
+   "reason": "Reference 5.71 s (5.55-5.85; n=8), Kuluu 5.78 s (5.59-5.91; n=3); 0.07 s apart, inside 0.5 s.",
+   "identity": "november"
   }
  ]
 }

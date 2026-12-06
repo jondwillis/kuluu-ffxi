@@ -1,0 +1,397 @@
+{
+ "title": "Fishing release delay after the 8e213eca release table: Hume F and Tarutaru F paired, natural results",
+ "date": "2026-12-06",
+ "actor": "survey-131d-w209",
+ "bead": "kuluu-next-dwfc.2.5",
+ "identity": {
+  "reference": "build/reference-november (pin 4cb22de baseline, game 30261102_0), arrow plan c150 via scripts/reference_fishing_arrow_clock.py, Enter 1.0 s after stamina 0 (finish) or 3.0 s after the hook (early); result and idle times from s2c 0x037 status byte (payload offset 0x30) stamped by scripts/reference_packet_tap.py",
+  "kuluu": "build/survey-131d-w209/kuluu-bin, copy of target/debug/kuluu built 2026-12-05 23:18 (descendant of 8e213eca), sha256 895d5bdb4025fc5d69db0e5ba1be34afa65a029ad9f9621dda87c189aa9ed18e, minimal-ui 30 FPS, Standard keyboard, bot scripts/kuluu_fish_bot.py Bot class, times from agent self_server_status events on receipt clock",
+  "server": "ephemeral local slot 2 (synthetic_provider.py local 2), pair chars 13 (reference) and 14 (Kuluu) on the local copy; xi-trial untouched; database reset by lock release",
+  "fixture": "UPDATE char_look race (2 Hume F, then 6 Tarutaru F); char_skills skill 48 = 200; Little Worm 17396 x60; Willow rod 17391 equipped on char 14; both chars at Carpenters' Landing bank zone 2 (-184.10 -0.837 109.79 rot 16); fishing_mob unchanged (rarity 1000). The race change is a database edit; character model race was not verified by screenshot.",
+  "host": "MacBookPro.lan; 1-min load 5.4-14 during samples (other workers compiling). The loop gated casts at load 6, then 10, then 8, and recorded load1 per sample. No sample shows the 7-14 s stall pattern of earlier overloaded runs; every delay lies in the 2.7-6.0 s band of earlier low-load runs. Both clients ran concurrently."
+ },
+ "results_by_race": {
+  "Hume F": {
+   "reference": {
+    "62": {
+     "n": 5,
+     "mean_s": 3.79,
+     "samples": [
+      {
+       "delay_s": 3.69,
+       "load1": 11.2,
+       "mode": "early"
+      },
+      {
+       "delay_s": 3.65,
+       "load1": 6.1,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 3.85,
+       "load1": 7.2,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 4.09,
+       "load1": 7.2,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 3.69,
+       "load1": 6.5,
+       "mode": "timeout",
+       "note": "probe, tap1.json"
+      }
+     ]
+    },
+    "60": {
+     "n": 4,
+     "mean_s": 4.96,
+     "samples": [
+      {
+       "delay_s": 4.81,
+       "load1": 11.2,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.78,
+       "load1": 9.0,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.08,
+       "load1": 7.3,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.16,
+       "load1": 6.5,
+       "mode": "early",
+       "note": "first probe cast, tap1.json, 2026-12-06 11:49"
+      }
+     ]
+    },
+    "58": {
+     "n": 8,
+     "mean_s": 5.71,
+     "samples": [
+      {
+       "delay_s": 5.65,
+       "load1": 8.3,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.75,
+       "load1": 7.8,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.85,
+       "load1": 7.6,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.69,
+       "load1": 5.9,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.55,
+       "load1": 7.2,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.76,
+       "load1": 6.0,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.73,
+       "load1": 6.2,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.71,
+       "load1": 7.2,
+       "mode": "finish"
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 9,
+     "mean_s": 5.01,
+     "samples": [
+      {
+       "delay_s": 5.18,
+       "load1": 5.6,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.91,
+       "load1": 5.4,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.07,
+       "load1": 8.9,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.81,
+       "load1": 13.9,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.81,
+       "load1": 6.5,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.23,
+       "load1": 6.4,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.9,
+       "load1": 5.7,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.08,
+       "load1": 5.9,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.08,
+       "load1": 5.8,
+       "mode": "finish"
+      }
+     ]
+    },
+    "62": {
+     "n": 3,
+     "mean_s": 3.56,
+     "samples": [
+      {
+       "delay_s": 3.49,
+       "load1": 6.0,
+       "mode": "early"
+      },
+      {
+       "delay_s": 3.62,
+       "load1": 6.3,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 3.58,
+       "load1": 6.5,
+       "mode": "finish"
+      }
+     ]
+    },
+    "58": {
+     "n": 3,
+     "mean_s": 5.78,
+     "samples": [
+      {
+       "delay_s": 5.85,
+       "load1": 5.9,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.91,
+       "load1": 6.6,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.59,
+       "load1": 6.2,
+       "mode": "finish"
+      }
+     ]
+    }
+   }
+  },
+  "Tarutaru F": {
+   "reference": {
+    "62": {
+     "n": 2,
+     "mean_s": 3.63,
+     "samples": [
+      {
+       "delay_s": 3.7,
+       "load1": 8.2,
+       "mode": "early"
+      },
+      {
+       "delay_s": 3.56,
+       "load1": 7.2,
+       "mode": "early"
+      }
+     ]
+    },
+    "60": {
+     "n": 5,
+     "mean_s": 4.91,
+     "samples": [
+      {
+       "delay_s": 5.06,
+       "load1": 8.2,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.79,
+       "load1": 7.2,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.88,
+       "load1": 6.9,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.85,
+       "load1": 6.1,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.96,
+       "load1": 6.8,
+       "mode": "early"
+      }
+     ]
+    },
+    "58": {
+     "n": 1,
+     "mean_s": 5.75,
+     "samples": [
+      {
+       "delay_s": 5.75,
+       "load1": 5.9,
+       "mode": "early"
+      }
+     ]
+    },
+    "61": {
+     "n": 1,
+     "mean_s": 2.7,
+     "samples": [
+      {
+       "delay_s": 2.7,
+       "load1": 7.0,
+       "mode": "finish"
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 8,
+     "mean_s": 5.03,
+     "samples": [
+      {
+       "delay_s": 4.81,
+       "load1": 8.1,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.2,
+       "load1": 7.1,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.76,
+       "load1": 7.2,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.2,
+       "load1": 6.9,
+       "mode": "early"
+      },
+      {
+       "delay_s": 4.79,
+       "load1": 5.8,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.18,
+       "load1": 5.7,
+       "mode": "early"
+      },
+      {
+       "delay_s": 5.2,
+       "load1": 5.9,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.11,
+       "load1": 6.9,
+       "mode": "finish"
+      }
+     ]
+    },
+    "62": {
+     "n": 1,
+     "mean_s": 3.56,
+     "samples": [
+      {
+       "delay_s": 3.56,
+       "load1": 7.4,
+       "mode": "finish"
+      }
+     ]
+    },
+    "58": {
+     "n": 3,
+     "mean_s": 6.0,
+     "samples": [
+      {
+       "delay_s": 6.02,
+       "load1": 6.8,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 6.0,
+       "load1": 7.4,
+       "mode": "finish"
+      },
+      {
+       "delay_s": 5.98,
+       "load1": 6.6,
+       "mode": "finish"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "scenario": "Fishing: release delay after a line break (status 60), Hume F",
+   "status": "matched",
+   "reason_class": null
+  },
+  {
+   "scenario": "Fishing: release delay after a line break (status 60), Tarutaru F",
+   "status": "matched",
+   "reason_class": null
+  },
+  {
+   "scenario": "Fishing: release delay after a natural caught fish (status 58), Hume F",
+   "status": "matched (new)",
+   "reason_class": null
+  }
+ ],
+ "not_scored": [
+  "Tarutaru F 58: reference n=1",
+  "Hume F and Tarutaru F 62: already matched, re-measure agrees (3.5-3.7 s)",
+  "Tarutaru M, Elvaan M and F, Mithra line break: not run (reservation ended)",
+  "natural rod break 59 other races and fsh7-9: not run",
+  "Kuluu 61 not produced on Tarutaru F (reference natural 61 2.70 s, n=1)"
+ ],
+ "caveat": "Samples were taken at 1-min load 5.4-14, above the load-5 gate of earlier runs. Agreement within 0.2 s in both directions and absence of stalls support the match, but a re-check at load below 5 would strengthen it."
+}
