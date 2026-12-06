@@ -1,0 +1,103 @@
+{
+ "actor": "survey-131d-w132",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-dwfc.5.29",
+  "kuluu-next-dwfc.5.31"
+ ],
+ "identity": {
+  "kuluu": "debug exe from the w125 scratch target (build/survey-131d-w125/target/debug/kuluu, near_camera_fade readout, default rule only); --menu-profile baseline",
+  "reference": "reference/xi-on-anything pin 4cb22de, build/reference-november, baseline profile, game 30261102_0",
+  "server": "ephemeral local server slot 0 (synthetic_provider.py local); pair jwref1102/jwnat1102 as local copies (xsjwref1102, chars 7 Shadecheck ref, 8 Shadenative Kuluu), gmlevel 5",
+  "host": "MacBookPro.lan",
+  "driver": "scripts/pair_drive.py script and compare steps; reference proximity read through the control Lua bridge (actor +0x664, +0x85C, camera eye); scratch build/survey-131d-w132/ (not in Git)"
+ },
+ "scenario": "Mhaura 249, both players at !pos 20 0 10, camera pitch 0 and heading-0 yaw on both. Both eyes at (16, 10) horizontal; reference eye height 0.70, Kuluu 1.00 (both below the model axis point). 13 GM dynamic NPCs (!exec insertDynamicEntity, no setModelSize) placed at stated horizontal distances h from the eye, then read after 12 s. Kuluu world_input near_camera_fade.actors lists only actors with a factor under 1.",
+ "reference_readings": {
+  "fenrir_look_792_f85c_nonzero": [
+   {
+    "h": 1.0,
+    "reference": 0.0,
+    "kuluu": 1.0,
+    "static_prediction": 0.0
+   },
+   {
+    "h": 2.0,
+    "reference": 0.1344,
+    "kuluu": 1.0,
+    "static_prediction": 0.0
+   },
+   {
+    "h": 2.1,
+    "reference": 0.3844,
+    "kuluu": 1.0,
+    "static_prediction": 0.0
+   },
+   {
+    "h": 2.2,
+    "reference": 0.6344,
+    "kuluu": 1.0,
+    "static_prediction": 0.0
+   },
+   {
+    "h": 2.3,
+    "reference": 0.8844,
+    "kuluu": 1.0,
+    "static_prediction": 0.51
+   },
+   {
+    "h": 2.5,
+    "reference": 1.0,
+    "kuluu": 1.0,
+    "static_prediction": 1.0
+   },
+   {
+    "h": 2.7,
+    "reference": 1.0,
+    "kuluu": 1.0,
+    "static_prediction": 1.0
+   }
+  ],
+  "titan_look_794_f85c_nonzero": [
+   {
+    "h": 0.5,
+    "reference": 0.0,
+    "kuluu": 1.0
+   },
+   {
+    "h": 0.76,
+    "reference": 0.02,
+    "kuluu": 1.0,
+    "static_prediction": 0.5
+   },
+   {
+    "h": 0.9,
+    "reference": 0.37,
+    "kuluu": 1.0
+   },
+   {
+    "h": 1.1,
+    "reference": 0.87,
+    "kuluu": 1.0
+   }
+  ],
+  "behemoth_look_404_f85c_zero": [
+   {
+    "h": 1.0,
+    "reference": 1.0,
+    "kuluu": 1.0
+   },
+   {
+    "h": 0.35,
+    "reference": 0.5,
+    "kuluu": 0.5,
+    "note": "default rule; same actor class on both, so Kuluu does draw these dynamic NPCs"
+   }
+  ]
+ },
+ "fit": "Reference factor is linear with slope 1/0.4 per yalm in h, so the large rule is (h - near)/0.4. Measured near: Fenrir 1.946 (far 2.346), Titan 0.752 (far 1.152). Static research predicted near 2.096 and 0.56. The offsets are 0.15 and 0.19, not one constant, so the static radius R (0.96 x reference point 44) is off by a model-dependent amount (R_measured/R_static: Fenrir 0.94, Titan 1.20). The width 0.4 holds. +0x85C and +0x714 are equal and non-zero for look 792 (0x0e9557c4) and 794 (0x0e955ad0), and zero for look 404.",
+ "kuluu_result": "Kuluu has no large rule: every Fenrir and Titan reads 1.0 (absent from near_camera_fade.actors) and the 404 control at h 0.35 reads 0.5000, matching the reference 0.5000. Differences: Fenrir h 1.0 is 1.0, h 2.3 is 0.116; Titan h 0.76 is 0.98.",
+ "verdict": "different, needs-fix (kuluu-next-dwfc.5.31). The dwfc.5.31 radius source needs revising: the measured far values (2.346 Fenrir, 1.152 Titan) do not equal 0.96 x point-44 length from static research; compute them against these readings.",
+ "cleanup": "both clients ended through /shutdown (reference pid 68278, Kuluu pid 68279, confirmed gone); local server slot 0 released; account, port and pair leases released",
+ "artifacts": "build/survey-131d-w132/ (read.lua, spawn.jsonl, spawn2.jsonl, final.jsonl; not in Git)"
+}
