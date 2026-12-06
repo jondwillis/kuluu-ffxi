@@ -1,0 +1,167 @@
+{
+ "bead": "kuluu-next-dwfc.4.7",
+ "worker": "survey-131d-w208",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "server": "local slot 1 (lock baseline), West Ronfaure zone 100, held Forest Funguar 17187262 5 yalms ahead (NO_MOVE, NO_DESPAWN, unkillable, NO_SPELL_COST)",
+  "reference": "pin 4cb22de1 baseline game 30261102_0, window 1280x720",
+  "kuluu": "target/debug/kuluu main, baseline menu profile, --fps-cap 60",
+  "pair": "Surveyref / Surveynat (xs accounts of the svref1111/svnat1111 pair)"
+ },
+ "method": "Cast sent with !exec ...m:setMobMod(84,1);m:castSpell(365,player) on each side in turn. The particle census was polled for 14 s from 1 s before the send: reference scripts/reference_particle_census.py (about 7 polls per second), Kuluu key-drive particle_census query (about 30 polls per second). A generator is listed when its live_particles differs from the first poll. Times are seconds from the first poll, so the cast started about 1.5 s in; compare order and gaps, not absolute times. No frames were captured in this run; the visual phases come from the w163 pair (docs/world-render-breakga-timing-paired-observations-survey-131d-w163-20261206.json).",
+ "reference_generators": {
+  "gn10": {
+   "first_s": 1.9,
+   "max_live": 2,
+   "last_s": 7.8
+  },
+  "gn11": {
+   "first_s": 1.9,
+   "max_live": 2,
+   "last_s": 7.8
+  },
+  "gn12": {
+   "first_s": 1.9,
+   "max_live": 2,
+   "last_s": 7.8
+  },
+  "gn13": {
+   "first_s": 1.9,
+   "max_live": 4,
+   "last_s": 8.9
+  },
+  "ge30": {
+   "first_s": 7.2,
+   "max_live": 6,
+   "last_s": 8.5
+  },
+  "ge31": {
+   "first_s": 8.0,
+   "max_live": 3,
+   "last_s": 8.8
+  },
+  "ge32": {
+   "first_s": 8.0,
+   "max_live": 24,
+   "last_s": 9.3
+  },
+  "ge34": {
+   "first_s": 8.0,
+   "max_live": 2,
+   "last_s": 9.2
+  },
+  "dis0": {
+   "first_s": 8.5,
+   "max_live": 2,
+   "last_s": 9.8
+  },
+  "ge33": {
+   "first_s": 8.9,
+   "max_live": 3,
+   "last_s": 9.3
+  },
+  "st00": {
+   "first_s": 9.1,
+   "max_live": 1,
+   "last_s": 11.5
+  },
+  "st01": {
+   "first_s": 9.1,
+   "max_live": 1,
+   "last_s": 11.5
+  },
+  "vib0": {
+   "first_s": 9.3,
+   "max_live": 1,
+   "last_s": 10.3
+  },
+  "gr00": {
+   "first_s": 9.5,
+   "max_live": 1,
+   "last_s": 9.8
+  },
+  "km00": {
+   "first_s": 9.5,
+   "max_live": 3,
+   "last_s": 10.1
+  },
+  "km01": {
+   "first_s": 9.9,
+   "max_live": 10,
+   "last_s": 12.2
+  }
+ },
+ "kuluu_generators": {
+  "gn12": {
+   "first_s": 1.8,
+   "max_live": 3,
+   "last_s": 7.8
+  },
+  "gn11": {
+   "first_s": 1.9,
+   "max_live": 3,
+   "last_s": 7.8
+  },
+  "gn10": {
+   "first_s": 1.9,
+   "max_live": 3,
+   "last_s": 7.9
+  },
+  "gn13": {
+   "first_s": 2.0,
+   "max_live": 5,
+   "last_s": 8.9
+  },
+  "ge30": {
+   "first_s": 7.0,
+   "max_live": 7,
+   "last_s": 8.4
+  },
+  "ge31": {
+   "first_s": 7.8,
+   "max_live": 3,
+   "last_s": 8.8
+  },
+  "ge32?(id reads 4 NULs)": {
+   "first_s": 7.8,
+   "max_live": 30,
+   "last_s": 9.3
+  },
+  "dis0": {
+   "first_s": 8.2,
+   "max_live": 2,
+   "last_s": 9.6
+  },
+  "st00": {
+   "first_s": 8.9,
+   "max_live": 1,
+   "last_s": 11.3
+  },
+  "st01": {
+   "first_s": 8.9,
+   "max_live": 1,
+   "last_s": 11.3
+  },
+  "km00": {
+   "first_s": 9.2,
+   "max_live": 3,
+   "last_s": 10.0
+  },
+  "gr00": {
+   "first_s": 9.2,
+   "max_live": 1,
+   "last_s": 9.7
+  },
+  "km01": {
+   "first_s": 9.6,
+   "max_live": 11,
+   "last_s": 12.0
+  }
+ },
+ "result": "Both clients start the cast sparkles gn10-gn13, then ge30, ge31 and one more large generator (the reference reads it as ge32; the Kuluu census reports its id as four NUL bytes), dis0, st00/st01, gr00, km00 and km01 with matching order and counts. Three generators run only in the reference: ge34 (about 8.0-9.2 s, up to 2 live), ge33 (about 8.9-9.3 s, 3 live) and vib0 (about 9.3-10.3 s, 1 live). Kuluu never instantiates them (census by id returned no generator for ge33, ge34 or vib0 after the cast). ge33/ge34 begin at the time of the reference's bright white mass inside the slab ring, so they are the leading candidates for the white-mass half of the w163 difference. The violet sphere at 7.0-7.6 s starts with ge30 in both clients, so its absence in Kuluu is not a missing generator: it is a rendering difference of ge30/ge31 (same family as the colour defects of this Bead). The Kuluu NUL id is a separate census-label defect.",
+ "next": "Implement: find why ge33, ge34 and vib0 are not started (effect routine opcode or option 0x92 hit-phase gating, see reference_particle_census.py --routines), then re-trial the w163 timing row.",
+ "artifacts_local": "build/survey-131d-w208/ (ref_census.json, kul_census.json; untracked)",
+ "cleanup": "clients shut down, dead pids confirmed; local slot 1 and leases released"
+}
