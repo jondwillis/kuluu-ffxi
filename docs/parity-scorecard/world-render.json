@@ -4406,6 +4406,87 @@
    ],
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w153.json ; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w153 2026-12-06",
    "reason": "The reference frame at the skill hit shows an orange radial burst around the player and mob; the Kuluu frame at the same step shows only a faint red edge. Single frames, so timing may differ; the dense skill-visual capture is owned by kuluu-next-w7r7.2."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family crab (West Ronfaure River Crab 17187215): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "Both clients draw the same crab body, scuttle in from 10 yalms and stand at melee range; the reference chat shows the crab hits and misses. Reference anim_set idl, si1, wlk, run, ci1. Frames are about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family crab: Bubble Shower (mobskill 442) ready line",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "Reference chat prints 'The River Crab readies Bubble Shower.' and the damage line. Kuluu chat_log queries get no reply (kuluu-next-j48h), so the Kuluu line is not read back; the Kuluu frames show the same crab skill pose."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family crab: Bubble Shower burst on the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "Reference frame at the skill hit shows a purple burst and bubbles around the player; the Kuluu frame at the same step shows a few bubbles and no burst. Single frames; the dense skill-visual capture is owned by kuluu-next-w7r7.2."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family sheep (West Ronfaure Wild Sheep 17186995): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "Both clients draw the same sheep, trotting in from 10 yalms and standing at melee range with swings. Frames are about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family sheep: Lamb Chop (mobskill 260) windup glow",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "Both clients draw the same pale glow around the player in the frame after the ready line; the reference chat prints 'readies Lamb Chop'."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family sheep: Lamb Chop hit burst on the player",
+   "status": "different",
+   "reason_class": "undecided",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "One reference frame shows a red hit burst with a damage number on the player; the paired Kuluu frame shows none. Frames are 2.3 s apart and Kuluu lags 0.37 s, so a timing offset is not excluded; a dense capture decides it."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family goblin fisher (West Ronfaure Goblin_Fisher 17187211): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "Both clients draw the armored goblin running in from 10 yalms and standing at melee range. Frames are about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family goblin fisher: Goblin Rush (mobskill 590) ring on the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
+   "reason": "Reference frame at the skill shows a large pale ring around the player and the goblin; the Kuluu frame at the same step shows the goblin and player only. The ready line prints in the reference chat. Single frames; the dense capture is owned by kuluu-next-w7r7.2."
   }
  ]
 }

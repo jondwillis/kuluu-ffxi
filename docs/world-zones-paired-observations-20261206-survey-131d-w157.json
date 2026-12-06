@@ -1,0 +1,39 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-131d-w157",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, build/reference-november, game 30261102_0, control port 54357, 1280x720",
+  "kuluu": "target/debug/kuluu sha256 895d5bdb4025fc5d (built 2026-12-05 23:18), --graphics-profile saved, key-drive 9557",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (private local-slot copies)"
+ },
+ "method": "Reused survey-131d-w153 generator (build/survey-131d-w157/gen.py): both characters at !pos 147 -49.7 116 100 (West Ronfaure); !spawnmob, NO_MOVE/NO_DESPAWN/unkillable hold, place 10 yalms ahead, idle capture, compare zone.id=zone_id (match), release hold and updateEnmity, 10 paired capture steps, one mobskill, 5 paired capture steps, reference chat readback, golden of reference anim_set (docs/trial-goldens/monster-{crab,sheep,gobf}-ref-entity-w157.json). Capture steps about 2.3 s apart (Kuluu 0.37 s capture latency).",
+ "families": {
+  "crab": {
+   "id": 17187215,
+   "skill": "442 Bubble Shower",
+   "result": "approach and melee matched; ready line in reference chat; purple burst absent in Kuluu frame (w7r7.2)"
+  },
+  "sheep": {
+   "id": 17186995,
+   "skill": "260 Lamb Chop",
+   "result": "approach and melee matched; windup glow matched; hit burst seen in one reference frame only (undecided)"
+  },
+  "gobf": {
+   "id": 17187211,
+   "skill": "590 Goblin Rush",
+   "result": "approach and melee matched; ring around the player in reference frame, absent in Kuluu (w7r7.2)"
+  },
+  "bigp": {
+   "id": 17187337,
+   "result": "!spawnmob answered Invalid mobID: fixture failure, not paired; stop per brief"
+  }
+ },
+ "not_run": "slow walk, dense skill capture, Kuluu-side entity and chat readback (entities/chat_log key-drive queries get no reply, kuluu-next-j48h), remaining unpaired families in the w46 runsheet.",
+ "cleanup": "/shutdown sent; Kuluu exited, reference exited on its own control unload (no process of this actor left); local 0 lock released (server removed); reference-port 54357, key-drive 9557 and host reservation released"
+}

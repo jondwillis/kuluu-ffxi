@@ -1,0 +1,25 @@
+{
+ "name": "monster-crab-ref-entity-w157",
+ "specs": [
+  "entities[id=17187215].anim_set"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796548678,
+ "ref": {
+  "entities[id=17187215].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ]
+ },
+ "ref_missing": []
+}
