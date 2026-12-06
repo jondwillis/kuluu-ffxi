@@ -3,13 +3,14 @@
 use std::collections::HashSet;
 
 use bevy::prelude::*;
-use ffxi_dat::particle_gen::ParticleGeneratorDef;
+use ffxi_dat::particle_gen::{DistortionGeneratorDef, ParticleGeneratorDef};
 use ffxi_dat::ChunkKind;
 use kuluu_snapshot::Vec3 as WireVec3;
 
 use crate::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceScopes};
 use crate::particle_sim::{
-    spawn_bound_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions,
+    project_zone_haze_fields, spawn_bound_zone_particle_generator, spawn_zone_haze_generator,
+    ParticleSimulator, ZoneGeneratorOptions, TOD_ALPHA_CHANNEL,
 };
 use crate::scene::mzb_to_bevy;
 use crate::scheduler_runtime::{parse_action_bytes, GlobalEffectDir};
@@ -35,51 +36,127 @@ pub(crate) struct ZoneStaticDef {
     pub dat_offset: usize,
 }
 
+/// Calls `visit` with (directory, name, data, offset) for every generator chunk of a zone DAT,
+/// outside the `weat/` subtree. Weather owns that subtree (`weather_particles`).
+fn for_each_zone_generator(bytes: &[u8], mut visit: impl FnMut([u8; 4], [u8; 4], &[u8], usize)) {
+    fn walk(
+        node: &ffxi_dat::chunk::ChunkNode<'_>,
+        visit: &mut dyn FnMut([u8; 4], [u8; 4], &[u8], usize),
+    ) {
+        for child in &node.children {
+            let c = &child.chunk;
+            if !child.children.is_empty() || c.kind == ChunkKind::Rmp as u8 {
+                if c.name != crate::weather_particles::WEAT_DIR {
+                    walk(child, visit);
+                }
+                continue;
+            }
+            if ChunkKind::from_u8(c.kind) == Some(ChunkKind::Generator) {
+                visit(node.chunk.name, c.name, c.data, c.offset);
+            }
+        }
+    }
+    walk(&ffxi_dat::chunk::walk_tree(bytes), &mut visit);
+}
+
 /// The same emitter is sometimes authored twice (West Ronfaure's effe/fir1 campfire subtree
 /// appears in file 200 twice, byte for byte), and a second additive flame on the same spot
 /// doubles its brightness, so an exact repeat of (name, mesh, base position) collapses to
 /// one. A repeated NAME alone is not a repeat: many sit at distinct positions
 /// (Manaclipper's g000 under saki/, sira/ and shik/) and every one of them runs in retail.
 fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
-    fn walk(
-        node: &ffxi_dat::chunk::ChunkNode<'_>,
-        seen: &mut HashSet<([u8; 4], [u8; 4], [u32; 3])>,
-        out: &mut Vec<ZoneStaticDef>,
-    ) {
-        for child in &node.children {
-            let c = &child.chunk;
-            if !child.children.is_empty() || c.kind == ChunkKind::Rmp as u8 {
-                if c.name != crate::weather_particles::WEAT_DIR {
-                    walk(child, seen, out);
-                }
-                continue;
-            }
-            if ChunkKind::from_u8(c.kind) != Some(ChunkKind::Generator) {
-                continue;
-            }
-            let Ok(Some(def)) = ParticleGeneratorDef::parse(c.data) else {
-                continue;
-            };
-            if !is_zone_static(&def) {
-                continue;
-            }
-            if seen.insert((c.name, def.mesh_id, def.base_position.map(f32::to_bits))) {
-                out.push(ZoneStaticDef {
-                    directory: node.chunk.name,
-                    name: c.name,
-                    def,
-                    dat_offset: c.offset,
-                });
-            }
-        }
-    }
+    let mut seen = HashSet::new();
     let mut out = Vec::new();
-    walk(
-        &ffxi_dat::chunk::walk_tree(bytes),
-        &mut HashSet::new(),
-        &mut out,
-    );
+    for_each_zone_generator(bytes, |directory, name, data, dat_offset| {
+        let Ok(Some(def)) = ParticleGeneratorDef::parse(data) else {
+            return;
+        };
+        if is_zone_static(&def)
+            && seen.insert((name, def.mesh_id, def.base_position.map(f32::to_bits)))
+        {
+            out.push(ZoneStaticDef {
+                directory,
+                name,
+                def,
+                dat_offset,
+            });
+        }
+    });
     out
+}
+
+/// An auto-run zone 0x22 generator that Kuluu starts: heat haze over a fire.
+pub(crate) struct ZoneHazeDef {
+    pub directory: [u8; 4],
+    pub name: [u8; 4],
+    pub def: DistortionGeneratorDef,
+}
+
+/// Kuluu starts an auto-run 0x22 zone generator only when a time-of-day track drives its alpha.
+///
+/// West Ronfaure's bonfire and lamp haze (mode/ligh/taki and s_li `dis*`) carries such a track.
+/// The reference draws it at night (paired trial w34, `docs/distortion-river-paired-observations-20261202.json`).
+/// The always-on gate brazier haze (effe/fir1 and fir2 `fid1`) carries none. On the same build
+/// the reference draws no 0x22 copy for it by day, for a reason not yet found
+/// (`docs/screen-distortion-research-20261202.md`, open question 4). Starting it would add a
+/// patch the reference does not draw, so it stays out until that reason is known.
+fn is_zone_haze(def: &DistortionGeneratorDef) -> bool {
+    def.auto_run
+        && def.generator_view.tod_color_driven[TOD_ALPHA_CHANNEL]
+        && def.generator_view.tod_color_tracks[TOD_ALPHA_CHANNEL].is_some()
+}
+
+/// The zone's started 0x22 generators, with exact repeats collapsed as in [`zone_static_defs`].
+pub(crate) fn zone_haze_defs(bytes: &[u8]) -> Vec<ZoneHazeDef> {
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for_each_zone_generator(bytes, |directory, name, data, _| {
+        let Ok(Some(def)) = DistortionGeneratorDef::parse(data) else {
+            return;
+        };
+        if is_zone_haze(&def) && seen.insert((name, def.base_position.map(f32::to_bits))) {
+            out.push(ZoneHazeDef {
+                directory,
+                name,
+                def,
+            });
+        }
+    });
+    out
+}
+
+/// Starts the zone's haze generators beside its other zone generators, with the same lifetime.
+fn spawn_zone_haze(
+    bytes: &[u8],
+    assets: &crate::scheduler_runtime::ActionAssets,
+    global: Option<&crate::scheduler_runtime::ActionAssets>,
+    meshes: &mut Assets<Mesh>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Vec<Entity> {
+    zone_haze_defs(bytes)
+        .into_iter()
+        .map(
+            |ZoneHazeDef {
+                 directory,
+                 name,
+                 def,
+             }| {
+                let bp = def.base_position;
+                let origin = mzb_to_bevy(WireVec3 {
+                    x: bp[0],
+                    y: bp[1],
+                    z: bp[2],
+                });
+                let opts = ZoneGeneratorOptions {
+                    directory,
+                    name: Some(name),
+                    ..Default::default()
+                };
+                spawn_zone_haze_generator(&def, assets, global, origin, opts, meshes, sim, commands)
+            },
+        )
+        .collect()
 }
 
 /// Spawns the zone's static particle generators. The load key carries the global
@@ -196,8 +273,19 @@ fn sync_zone_particles(
         }
     }
 
+    let haze = spawn_zone_haze(
+        tree.bytes(),
+        &assets,
+        global,
+        &mut meshes,
+        &mut sim,
+        &mut commands,
+    );
+    let hazes = haze.len();
+    store.entities.extend(haze);
+
     info!(
-        "zone_particles: DAT {file_id} → {spawned} zone-static particle generator(s), {} without a resolvable mesh{}{}",
+        "zone_particles: DAT {file_id} → {spawned} zone-static particle generator(s), {hazes} haze generator(s), {} without a resolvable mesh{}{}",
         unresolved.len(),
         if global.is_none() {
             " (global effect dir not loaded yet)"
@@ -231,9 +319,12 @@ impl Plugin for ZoneParticlesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneParticles>().add_systems(
             Update,
-            (sync_zone_particles, track_zone_particles)
-                .chain()
-                .before(crate::particle_sim::sync_particle_meshes),
+            (
+                (sync_zone_particles, track_zone_particles)
+                    .chain()
+                    .before(crate::particle_sim::sync_particle_meshes),
+                project_zone_haze_fields.after(crate::particle_sim::sync_particle_meshes),
+            ),
         );
     }
 }
@@ -418,5 +509,68 @@ mod tests {
             .collect();
         assert_eq!(fir1.len(), 4, "s_li, taki, effe/fir1, effe/fir2");
         assert_eq!(positions.len(), fir1.len(), "no two at one spot");
+    }
+
+    fn haze_names(defs: &[ZoneHazeDef], directory: &[u8; 4]) -> Vec<String> {
+        let mut names: Vec<String> = defs
+            .iter()
+            .filter(|d| &d.directory == directory)
+            .map(|d| String::from_utf8_lossy(&d.name).into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// The night bonfire (taki) and lamp (s_li) haze starts; the always-on gate brazier haze
+    /// (effe/fir1, fir2 `fid1`), which the reference does not draw by day, does not.
+    #[test]
+    fn real_dat_west_ronfaure_haze_is_the_time_of_day_bonfire_and_lamp_set() {
+        let Some(bytes) = zone_dat(WEST_RONFAURE_ZONE_DAT) else {
+            return;
+        };
+        let defs = zone_haze_defs(&bytes);
+        let dis = |n: usize| (1..=n).map(|i| format!("dis{i}")).collect::<Vec<_>>();
+        assert_eq!(haze_names(&defs, b"taki"), dis(8));
+        assert_eq!(haze_names(&defs, b"s_li"), dis(5));
+        assert_eq!(defs.len(), 13, "no fid1");
+        for d in &defs {
+            let track = if &d.directory == b"taki" {
+                b"kota"
+            } else {
+                b"kohi"
+            };
+            assert_eq!(
+                d.def.generator_view.tod_color_tracks[TOD_ALPHA_CHANNEL],
+                Some(*track)
+            );
+            assert!((d.def.haze_offset - 0.02).abs() < 1e-6);
+            assert_eq!(d.def.generator_view.init_scale[..2], [1.7, 2.0]);
+        }
+        let (_, assets, _) = parse_action_bytes(&bytes);
+        let kota = assets.keyframe(*b"taki", b"kota").expect("kota");
+        assert_eq!(kota.sample(0.5), 0.0, "noon");
+        // The authored night key is a few ulps under 1.
+        assert!(kota.sample(22.0 / 24.0) > 0.999, "22:00");
+        assert!(zone_static_defs(&bytes).iter().all(|d| d.name != *b"dis1"));
+    }
+
+    /// North Gustaberg's five bonfires each start a haze generator (census dir `taki`).
+    #[test]
+    fn real_dat_north_gustaberg_bonfires_start_dis1_to_dis5() {
+        const NORTH_GUSTABERG_ZONE_DAT: u32 = 206;
+        let Some(bytes) = zone_dat(NORTH_GUSTABERG_ZONE_DAT) else {
+            return;
+        };
+        let defs = zone_haze_defs(&bytes);
+        assert_eq!(
+            haze_names(&defs, b"taki"),
+            ["dis1", "dis2", "dis3", "dis4", "dis5"]
+        );
+        assert_eq!(defs.len(), 5, "no fid1");
+        let dis1 = defs.iter().find(|d| d.name == *b"dis1").expect("dis1");
+        assert_eq!(
+            dis1.def.generator_view.max_life_frames, 32788.0,
+            "s16 -32748 read unsigned"
+        );
     }
 }
