@@ -2461,6 +2461,7 @@ fn handle_sub_packet(
                     target_id: p.unique_no_target,
                     key: p.fourcc,
                     zone_id: *current_zone_id,
+                    zone_dat: false,
                 });
             }
         }
@@ -2468,7 +2469,8 @@ fn handle_sub_packet(
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                // With actors named, the reference validates them as for 0x038.
+                // With actors named, the reference validates them as for 0x038 but
+                // searches the zone DAT, not the caster's model.
                 let _ = if p.is_zone_routine() {
                     event_tx.send(AgentEvent::ZoneRoutineStart {
                         key: p.fourcc,
@@ -2480,6 +2482,7 @@ fn handle_sub_packet(
                         target_id: p.unique_no_target,
                         key: p.fourcc,
                         zone_id: *current_zone_id,
+                        zone_dat: true,
                     })
                 };
             }

@@ -9,12 +9,12 @@ The body is the 0x038 layout: UniqueNoCas +4, UniqueNoTar +8, routine FourCC +0x
 ## Semantics (reference handler 0x1009DD20)
 
 - Both actor ids and both indices 0: the handler takes the nil-actor branch (0x1018B770). It looks the FourCC up in the current map root and starts that routine.
-- Any actor field set: the handler validates both actors as 0x038 does.
+- Any actor field set: the handler validates both actors as 0x038 does, except that it tests +0x124 bit 30 instead of bit 29 and has no `hov1` gate. It then searches the current map root with the caster as host and the target as target. It never searches the caster's model (`docs/s2c-038-routine-lookup-research-20261206.md`).
 
 ## Kuluu implementation
 
-- Nil-actor form: `AgentEvent::ZoneRoutineStart` becomes `ViewerEvent::ZoneRoutineStarted` (protocol v110). `ServerActorRoutinePlugin` resolves the file with `ffxi_dat::scheduler::zone_scene_file_id` and starts the routine through the 0x038 path.
-- Actor-set form: emitted as `AgentEvent::ActorRoutineStart`, the 0x038 path.
+- Nil-actor form: `AgentEvent::ZoneRoutineStart` becomes `ViewerEvent::ZoneRoutineStarted` (protocol v110). `ServerActorRoutinePlugin` resolves the file with `ffxi_dat::scheduler::zone_scene_file_id` and starts the routine from the zone file.
+- Actor-set form: emitted as `AgentEvent::ActorRoutineStart` with `zone_dat` true (protocol v111). The plugin searches the zone DAT only, with the caster as host and the target as target. The actor gates match 0x038, and the bit 30 gate is not modeled.
 - The routine host is the local player. Zone-DAT generators place in zone coordinates (`zone_space_unattached`), so the host only matters for routines with actor-relative tracks.
 - Zone change: the host entity and its schedulers go with the zone's entities.
 

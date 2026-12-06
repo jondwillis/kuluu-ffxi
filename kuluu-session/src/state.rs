@@ -4440,14 +4440,16 @@ pub enum AgentEvent {
         zone_id: u16,
     },
 
-    /// s2c 0x038: start Scheduler routine `key` on actor `caster_id`, aimed at
-    /// `target_id`. The renderer resolves `key` from the caster's own routines
-    /// first, then from the zone DAT of `zone_id`.
+    /// Start Scheduler routine `key` on actor `caster_id`, aimed at `target_id`.
+    /// From s2c 0x038 (`zone_dat` false) the renderer resolves `key` from the caster's
+    /// own routines, then the global DAT. From s2c 0x039 with actors (`zone_dat` true)
+    /// it resolves `key` from the zone DAT of `zone_id` alone.
     ActorRoutineStart {
         caster_id: u32,
         target_id: u32,
         key: [u8; 4],
         zone_id: u16,
+        zone_dat: bool,
     },
 
     /// s2c 0x077 with bit 0 set: these ids replace the visibility list.
