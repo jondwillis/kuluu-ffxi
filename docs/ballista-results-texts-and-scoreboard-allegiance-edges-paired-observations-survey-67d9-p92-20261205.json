@@ -1,0 +1,582 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "member_bead": "kuluu-next-f6s0.27.2.2",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p92",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "server": "local lock server slot 0 (client ports 57431,57430,57001,57002), released",
+  "reference": "pin 4cb22de1, baseline profile, in-tree reference/xi-on-anything with --accept-agreement, game 30261102_0, control port 54910",
+  "kuluu": "target/debug/kuluu built this session from main 1ca399b4 plus fast-forward, sha256 e8f33aeeab921031 (cargo provenance warned that sources changed during the build), --menu-profile baseline --chat-keep-visible, key-drive 54911",
+  "characters": "Surveyref (reference, charid 9) and Surveynat (Kuluu, charid 10), staged by UPDATE of chars in Jugner Forest (104) at (-594,-7.76,-442) and (-591,-7.76,-442); no !pos",
+  "restoration": "!setallegiance 1 sent on both; both clients exited; local slot released with lock release (database reset from baseline); leases and host reservation released"
+ },
+ "method": {
+  "zone_text": "Fixture zone-msg-ballista-104-7416 rendered per id with --set 26:u16=0x8000+id --set 8:i32=5 --set 12:i32=7 (nonzero num[0] avoids the earlier reference SIGBUS on zero-parameter text), injected one at a time after !setallegiance 3. Each side's own client lines were read after each inject: reference control chat_log (the trailing stray 1 on reference lines is dropped, as in the 2026-12-02 ak76 trial), Kuluu agent-socket chat_line events. Each inject waited for its first line plus 2 s, so no line is carried over between ids. Raw output kept in the gitignored build/survey-67d9-p92/zt_b.json, zt_c.json, zt_d.json.",
+  "scoreboard_edges": "Live 0x037 read from the reference with xi.packets.last(false,0x37) (96 bytes, allegiance 3, u32@0x34 = 0x600000). Fixture ballista-0x037-self-gatebreach-on-team3 rendered with --base that capture, --set 0x24:u32=<charid> and --set 0x34:u32=allegiance<<21, one file per side. Per allegiance: inject ballista-0x0e6-mode2-scoreboard (or the variant sbv0, Scoreboard[0] and [1] = 0), then the self 0x037, wait 3.5 s, capture a matched pair. Frames in the gitignored build/survey-67d9-p92/c (hud_<alleg>_{ref,kuluu}.png and hud_v0_<alleg>_*.png)."
+ },
+ "scenarios": [
+  {
+   "id": "T1",
+   "scenario": "Zone 104 texts 7417-7467 and 7494-7508 injected through 0x02A (66 ids)",
+   "reference": "Every id prints its own entry: 7417 'This Rook is used in the military exercise known as Ballista.', 7418 'You were unable to complete your throw.', 7419 point totals, 7420 'Time has expired!', 7421-7429 closing ceremony, 7430-7452 rewards and fee lines, 7453-7458 high scorer and 'You scored N Petras', 7459-7467 set lines, 7494/7495 Petra alerts, 7496-7508 temporary items. Empty name parameters leave a blank. All lines use log mode 142.",
+   "kuluu": "Kuluu prints a different entry for 64 of the 66 ids. 7417-7426 all print the 7410 line 'You obtain 5 Petras. You now possess 7.'; 7427-7432 print the entries three ahead (Kuluu 7427 shows the reference 7430 text); 7433-7453 all print the 7449 line 'Remember, you can only carry one of each of the following items...'; 7454-7468 print the entries three ahead; 7494-7508 print 'You obtain the temporary item: a bronze bed!' or neighbouring temporary item lines. Only 7449 and 7505 print the same text in both. Log mode is 142 on both.",
+   "result": "different, needs-fix: Kuluu zone 104 text lookup above 7416 does not return the indexed entry",
+   "table": {
+    "7417": {
+     "reference": [
+      "This Rook is used in the military exercise known as Ballista."
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7418": {
+     "reference": [
+      "You were unable to complete your throw."
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7419": {
+     "reference": [
+      "Current point totals:|: 5 points|San d'Oria: 0 points"
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7420": {
+     "reference": [
+      "Time has expired!"
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7421": {
+     "reference": [
+      "Would the members of both forces please line up!"
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7422": {
+     "reference": [
+      "Salute!"
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7423": {
+     "reference": [
+      "Let  give out a triumphant cry of victory!"
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7424": {
+     "reference": [
+      "Let  give out a triumphant cry of victory!"
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7425": {
+     "reference": [
+      "And let  ponder over what caused their defeat."
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7426": {
+     "reference": [
+      "While both sides fought valiantly, a victor did not emerge."
+     ],
+     "kuluu": [
+      "You obtain 5 Petras.|You now possess 7."
+     ]
+    },
+    "7427": {
+     "reference": [
+      "Reflect over your failed strategies and strive to improve, for the next battle is near."
+     ],
+     "kuluu": [
+      "Because today's match has been cancelled, speak with me and I shall reimburse your participation fee and present you with your parting gift."
+     ]
+    },
+    "7428": {
+     "reference": [
+      "Though today you competed on opposing sides, do not forget that we are all children of the Goddess Altana; this simple game of Ballista has succeeded in bringing us closer together. Let not the battles fought today break the bonds that we share."
+     ],
+     "kuluu": [
+      "Because today's match was a draw, speak with me and I shall reimburse your participation fee and present you with your parting gift."
+     ]
+    },
+    "7429": {
+     "reference": [
+      "Now return to your nations and rest.|And remember, we always welcome you for another match.|Dismissed!"
+     ],
+     "kuluu": [
+      "The members of the winning forces, come forth to accept your reward. All others, speak with me to receive your parting gift."
+     ]
+    },
+    "7430": {
+     "reference": [
+      "Because today's match has been cancelled, speak with me and I shall reimburse your participation fee and present you with your parting gift."
+     ],
+     "kuluu": [
+      "All participants, speak with me to receive your parting gift."
+     ]
+    },
+    "7431": {
+     "reference": [
+      "Because today's match was a draw, speak with me and I shall reimburse your participation fee and present you with your parting gift."
+     ],
+     "kuluu": [
+      "The members of the San d'Orian forces should speak with me to receive their reward."
+     ]
+    },
+    "7432": {
+     "reference": [
+      "The members of the winning forces, come forth to accept your reward. All others, speak with me to receive your parting gift."
+     ],
+     "kuluu": [
+      "The members of the Bastokan forces should speak with me to receive their reward."
+     ]
+    },
+    "7433": {
+     "reference": [
+      "All participants, speak with me to receive your parting gift."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7434": {
+     "reference": [
+      "The members of the San d'Orian forces should speak with me to receive their reward."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7435": {
+     "reference": [
+      "The members of the Bastokan forces should speak with me to receive their reward."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7436": {
+     "reference": [
+      "The members of the Windurstian forces should speak with me to receive their reward."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7437": {
+     "reference": [
+      "The entry period for today's match will be ending shortly."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7438": {
+     "reference": [
+      "Congratulations!|Here is your reward. Use it wisely!"
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7439": {
+     "reference": [
+      "I wish you better luck during the next match.|Here is your parting gift."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7440": {
+     "reference": [
+      "Your nation was victorious! You obtain 5 gil."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7441": {
+     "reference": [
+      "Let me return your participation fee."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7442": {
+     "reference": [
+      "Due to the cancellation of today's match, your participation fee of 5 gil was returned."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7443": {
+     "reference": [
+      "Both nations fought well.|Let me return your participation fee."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7444": {
+     "reference": [
+      "Due to the outcome of today's match, your participation fee of 5 gil was returned."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7445": {
+     "reference": [
+      "Congratulations on your victory!|Here is your reward."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7446": {
+     "reference": [
+      "I wish you better luck during the next match.|Here is your parting gift."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7447": {
+     "reference": [
+      "Both nations fought well.|Please accept this parting gift."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7448": {
+     "reference": [
+      "I apologize that today's match was cancelled.|Please accept this gift."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7449": {
+     "reference": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7450": {
+     "reference": [
+      "Also, EXP bonuses are being rewarded to all those adventurers who fought well during today's match."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7451": {
+     "reference": [
+      "Ah yes, our records show that the time has come for you to return the letter to the consuls that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7452": {
+     "reference": [
+      "The requested action cannot be performed."
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7453": {
+     "reference": [
+      "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is !"
+     ],
+     "kuluu": [
+      "Remember, you can only carry one of each of the following items: a letter to the consuls and a letter to the consuls."
+     ]
+    },
+    "7454": {
+     "reference": [
+      "Contributing a total of 0 Petras for the Wyverns, today's high scorer is !"
+     ],
+     "kuluu": [
+      "Today's high scorer contributed a total of 7 Petras to the San d'Orian forces (however, is currently not within this area)."
+     ]
+    },
+    "7455": {
+     "reference": [
+      "You scored 0 Petras (0 Ballista points)."
+     ],
+     "kuluu": [
+      "Today's high scorer contributed a total of 7 Petras to the Wyverns (however, is currently not within this area)."
+     ]
+    },
+    "7456": {
+     "reference": [
+      "You scored 0 Petras."
+     ],
+     "kuluu": [
+      "Today's high scorer contributed a total of 7 Petras to the San d'Orian forces (however, is currently not within this area)."
+     ]
+    },
+    "7457": {
+     "reference": [
+      "Today's high scorer contributed a total of 7 Petras to the  forces (however, is currently not within this area)."
+     ],
+     "kuluu": [
+      "The score of match 5 in the best of three series was 7 to 0. The San d'Orian forces receive one match point."
+     ]
+    },
+    "7458": {
+     "reference": [
+      "Today's high scorer contributed a total of 7 Petras to the  (however, is currently not within this area)."
+     ],
+     "kuluu": [
+      "The score of match 5 in the best of three series was 7 to 0. The Wyverns receive one match point."
+     ]
+    },
+    "7459": {
+     "reference": [
+      "Let game 5 in the best of three series begin!"
+     ],
+     "kuluu": [
+      "The score of match 5 in the best of three series was 7 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer."
+     ]
+    },
+    "7460": {
+     "reference": [
+      "The score of match 5 in the best of three series was 7 to 0. The San d'Orian forces receive one match point."
+     ],
+     "kuluu": [
+      "The score of match 5 in the best of three series was 7 to 0. The Wyverns receive two match points for the victory and for having the high scorer."
+     ]
+    },
+    "7461": {
+     "reference": [
+      "The score of match 5 in the best of three series was 7 to 0. The Wyverns receive one match point."
+     ],
+     "kuluu": [
+      "The score of match 5 in the best of three series was a draw, (7 to 0). Neither nation receives a match point."
+     ]
+    },
+    "7462": {
+     "reference": [
+      "The score of match 5 in the best of three series was 7 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer."
+     ],
+     "kuluu": [
+      "The current match point total in today's best of three series is:|San d'Oria: 0|San d'Oria: 0."
+     ]
+    },
+    "7463": {
+     "reference": [
+      "The score of match 5 in the best of three series was 7 to 0. The Wyverns receive two match points for the victory and for having the high scorer."
+     ],
+     "kuluu": [
+      "The current match point total in today's best of three series is:|Wyverns: 0|Wyverns: 0."
+     ]
+    },
+    "7464": {
+     "reference": [
+      "The score of match 5 in the best of three series was a draw, (7 to 0). Neither nation receives a match point."
+     ],
+     "kuluu": [
+      "The final match point result for today's best of three series is:|San d'Oria: 0|San d'Oria: 0."
+     ]
+    },
+    "7465": {
+     "reference": [
+      "The current match point total in today's best of three series is:|: 0|: 0."
+     ],
+     "kuluu": [
+      "Today's high scorer contributed a total of 7 Petras to the Wyverns (however, is currently not within this area)."
+     ]
+    },
+    "7466": {
+     "reference": [
+      "The current match point total in today's best of three series is:|: 0|: 0."
+     ],
+     "kuluu": [
+      "Today's high scorer contributed a total of 7 Petras to the Wyverns (however, is currently not within this area)."
+     ]
+    },
+    "7467": {
+     "reference": [
+      "The final match point result for today's best of three series is:|: 0|: 0."
+     ],
+     "kuluu": [
+      "Today's high scorer contributed a total of 7 Petras to the Wyverns (however, is currently not within this area)."
+     ]
+    },
+    "7494": {
+     "reference": [
+      " of the opposing forces has obtained 5 Petras! Now is the time to attack!"
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7495": {
+     "reference": [
+      "Your ally, , has obtained 5 Petras! You must not let the opposition get to them!"
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7496": {
+     "reference": [
+      "You find the temporary item: a bronze bed!"
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7497": {
+     "reference": [
+      "You find a bronze bed, but you cannot carry any more temporary items."
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7498": {
+     "reference": [
+      "You find a bronze bed, but you cannot carry more than one of that temporary item."
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7499": {
+     "reference": [
+      "You find a Petra!|Keep it.|Throw it away."
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7500": {
+     "reference": [
+      "You throw away the Petra."
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7501": {
+     "reference": [
+      "What do you do?|Keep the item.|Exchange the item.|Use the item.|Throw the item away."
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7502": {
+     "reference": [
+      "Exchange with which item?|A bronze bed.|A gold bed.| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .| .|Return."
+     ],
+     "kuluu": [
+      "You throw away a gold bed and replace it with the bronze bed."
+     ]
+    },
+    "7503": {
+     "reference": [
+      "You obtain the temporary item: a bronze bed! "
+     ],
+     "kuluu": [
+      "You find a bronze bed, but   so you throw it away."
+     ]
+    },
+    "7504": {
+     "reference": [
+      "You throw away the bronze bed."
+     ],
+     "kuluu": [
+      "You obtain the temporary item: a bronze bed!"
+     ]
+    },
+    "7505": {
+     "reference": [
+      "You throw away a gold bed and replace it with the bronze bed."
+     ],
+     "kuluu": [
+      "You throw away a gold bed and replace it with the bronze bed."
+     ]
+    },
+    "7506": {
+     "reference": [
+      "You find a bronze bed, but  so you throw it away."
+     ],
+     "kuluu": [
+      "You find a bronze bed, but   so you throw it away."
+     ]
+    },
+    "7507": {
+     "reference": [
+      "You exchange 5 vouchers for 5 temporary items."
+     ],
+     "kuluu": [
+      "You find a bronze bed, but   so you throw it away."
+     ]
+    },
+    "7508": {
+     "reference": [
+      "You have been presented with 5 temporary items!"
+     ],
+     "kuluu": [
+      "You find a bronze bed, but   so you throw it away."
+     ]
+    }
+   },
+   "same_ids": [
+    7449,
+    7505
+   ]
+  },
+  {
+   "id": "E1",
+   "scenario": "Scoreboard HUD gate at allegiance 0x27, 0x28..0x2B, 0x2C, 0x62, 0x63, 0x64 and 0x65 with Scoreboard[0..1] = 0 (variant sbv0), allegiance injected through a rendered self 0x037",
+   "reference": "HUD (Set 1, pips, two crests, '120 -80', Petra icon 'x 3') drawn at 0x27, 0x2C, 0x62, 0x63 and 0x64; hidden at 0x28, 0x29, 0x2A, 0x2B and 0x65. The same HUD also draws at 2 and 5. The drawn range reaches 0x64, one above the static contract (0x63).",
+   "kuluu": "No HUD at any allegiance; 0x0E6 and 0x037 packets arrive.",
+   "result": "missing, needs-fix kuluu-next-f6s0.27.2.4",
+   "frames": "hud_v0_27, v0_28, v0_29, v0_2a, v0_2b, v0_2c, v0_62, v0_63, v0_64, v0_65, v0_5, v0_2 (ref and Kuluu)"
+  },
+  {
+   "id": "E2",
+   "scenario": "Label rule with the fixture selectors (Scoreboard[1] = 1): the HUD needs allegiance 2 to 4 in the reference",
+   "reference": "With ballista-0x0e6-mode2-scoreboard (Scoreboard[1] = 1, '40 -120'), allegiance 2 and 3 draw the HUD with the nation crest; allegiance 5, 0x27, 0x28, 0x62, 0x63 and 0x64 draw nothing. With Scoreboard[0..1] = 0 the same allegiances 5, 0x27, 0x62-0x64 draw the HUD (E1). The gate therefore depends on the selector values as well as the allegiance range.",
+   "kuluu": "No HUD.",
+   "result": "missing, needs-fix kuluu-next-f6s0.27.2.4",
+   "frames": "hud_2, hud_3, hud_5, hud_27, hud_28, hud_62, hud_63, hud_64 (ref and Kuluu)"
+  }
+ ],
+ "not_run": [
+  "Allegiance 8 and 9 extra element in zone 286 stays blocked on kuluu-next-f6s0.27.2.29.",
+  "Allegiance 0x66 to 0xFF, 0x2D to 0x61 and 6 to 0x26 were not swept; only the edges and the controls above."
+ ]
+}
