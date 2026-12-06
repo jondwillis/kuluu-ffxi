@@ -2949,6 +2949,41 @@
    "reason": "At 0 both clients draw the near hills and trees, no mountains, and a flat pale blue-grey backdrop above the terrain edge (mean 165/175/181 reference, 168/178/186 Kuluu). At 25 both show the full mountain ring. Fog start and end distances were not isolated.",
    "evidence": "docs/config-clipping-far-limit-paired-survey-67d9-p118-20261206.json (survey-67d9-p118; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 15 to 17; La Theine Plateau, daytime clock 13:15 to 13:45)",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Both with Effects Non-party PC->monster ON shows the other PC's hit popups and lines",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob)",
+   "reason": "Both directions: popups over the monster plus hit lines in both clients with the Effects row ON. The row gates neither. Hit spark not isolated."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: Party->monster ON with Damage Display Screen shows a party member's hit popups and keeps hit lines out of the log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-vxne.9.1"
+   ],
+   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob)",
+   "reason": "Reference: popups 158 and 166, no hit line. Kuluu: popup 16 and the hit line is printed. Popups match; the Screen log consumer is missing (vxne.9.1)."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: Party->monster ON with Damage Display Log shows a party member's hit lines and no popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-vxne.38"
+   ],
+   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob)",
+   "reason": "Reference: hit lines, no popup in 167 frames. Kuluu: hit lines and floating number 19. The Log popup gate is missing (vxne.38)."
   }
  ]
 }

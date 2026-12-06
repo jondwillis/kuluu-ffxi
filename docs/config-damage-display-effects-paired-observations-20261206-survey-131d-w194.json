@@ -1,0 +1,51 @@
+{
+ "beads": [
+  "kuluu-next-vxne.26",
+  "kuluu-next-vxne.9.1",
+  "kuluu-next-vxne.38"
+ ],
+ "worker": "survey-131d-w194",
+ "date": "2026-12-06",
+ "host": "MacBookPro.lan",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, window 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-05 23:18, minimal-ui 30 FPS",
+  "server": "local LSB slot 1 (ports 57441,57440,57011), West Ronfaure; !synpin Forest Funguars 17187262 (reference side) and 17187261 (Kuluu side) are synthetic provider (not LSB-produced behaviour)",
+  "characters": "Surveyref 9 (reference) and Surveynat 10 (Kuluu), WAR99, within 5 yalms; each is the other's non-party PC until a party was formed by /pcmd add and agent party_respond"
+ },
+ "method": "Reference window captured at 10 fps through capture_windows (pid), Kuluu through key-drive screenshots at 8 fps, 14 s per cell. Reference lines from control chat_log; Kuluu lines and popups from frames. Popup presence scored by a bright-pixel scan of the crop above the monster plus visual check of the hit frames. Settings set through Config on both clients (Misc row and Effects row; the Config option readback path was unavailable, so each mode was confirmed by the page selection and by the reference line behaviour). Frames were deleted after scoring.",
+ "cells": [
+  {
+   "id": "both-np-to-monster-on",
+   "settings": "Damage Display Both, Effects Non-party PC->monster ON (all other rows OFF)",
+   "directions": "reference PC hits, Kuluu observes; Kuluu PC hits, reference observes",
+   "reference": "Popup 161 over the monster and hit and critical lines in the log.",
+   "kuluu": "Popup 20 over the monster and hit lines in the log.",
+   "verdict": "matched; hit spark presence not isolated in this run"
+  },
+  {
+   "id": "screen-party-to-monster-on",
+   "settings": "Damage Display Screen, Effects Party->monster ON (Non-party PC->monster also ON), party of two formed",
+   "directions": "both",
+   "reference": "Popups 158 and 166 over the monster for the partner's hits; no new hit line in chat_log.",
+   "kuluu": "Popup 16 for the partner's hit; the line 'Surveyref hits the Forest Funguar for 16 points of damage.' is printed.",
+   "verdict": "different, needs-fix kuluu-next-vxne.9.1 (popups match; Screen log consumer missing)"
+  },
+  {
+   "id": "log-party-to-monster-on",
+   "settings": "Damage Display Log, Effects Party->monster ON, party of two",
+   "directions": "both",
+   "reference": "Hit and critical lines (mode 25), no popup in 167 frames (bright-pixel peak 2).",
+   "kuluu": "Hit lines and a floating number 19 over the monster.",
+   "verdict": "different, needs-fix kuluu-next-vxne.38 (Log popup gate missing)"
+  }
+ ],
+ "reference_rule_confirmed": "Across Both, Screen and Log, the Effects Non-party PC->monster and Party->monster rows never removed a popup or a log line in either client. Popups and lines followed Damage Display only. This agrees with the static decision in kuluu-next-vxne.26.",
+ "not_run": [
+  "Effects OFF vs ON particle comparison inside the party cells (hit spark and weapon effects were not isolated; earlier rows cover Non-party PC->monster spark removal)",
+  "Party->you, Party->party, Party->non-party PC, Non-party PC->you, Monster->non-party PC and PC->PC cells (need a third PC or a duel route; runsheet docs/damage-display-third-pc-runsheet-survey-131d-t27-20261206.md)",
+  "Config option 0x13 readback on the reference (config path returned null)"
+ ],
+ "setup_notes": "menu-goto could not find Config on page 2 of the Kuluu Commands menu: use key minus for the page, then Down presses. Reference menu reopens on the last page; Disengage before opening it. Kuluu engage uses the agent command {\"cmd\":\"engage\",\"target_id\":N}; a typed '/attack <t>' did not engage. Reference /attack <t> needs the monster pinned at 2.2 yalms (4.0 is out of range).",
+ "cleanup": "Both clients exited (Kuluu on /shutdown, reference exited). Local slot 1 released; pair leases, ports and host reservation released. No xi-trial rows touched."
+}
