@@ -4149,6 +4149,24 @@
    "reason_class": "needs-fix",
    "reason": "Reference reference_particle_census.py --id dis1 --elements: one running instance; 6 of 54 samples (3 of 24 by day, 3 of 30 at Vana 01:00) held one element with remaining_frames -32748 and age 0, so the negative s16 life ends it on its first update. Kuluu particle_census: instance 1, emitting 1, live_particles 0 in 54 of 54 samples and effect_draws shows no screen-copy class, so no element is born (is_zone_haze starts only generators with an alpha time-of-day track). Frames match (bonfire, quadavs, sapling; no visible haze either side), so the visible row stays matched. The u16 life read in particle_gen.rs (payload+30) is latent and would keep an element about 32788 frames once a negative-life 0x22 generator starts. Fix stays dwfc.5.3 (read s16, expire on first aging step); element census differs until then.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg kt03 river tile far fade (op 0x2E near 60, far 100 yalms) at held floorless poses 40 to 72 yalm",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3.2",
+   "evidence": "docs/river-far-tile-fade-kuluu-census-survey-67d9-r6-20261206.json; reference half docs/river-far-tile-fade-drawlog-survey-67d9-p94-20261206.json (ref 4cb22de, game 30261102_0); Kuluu main 646c3eb6 debug build, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-r6, 2026-12-06",
+   "note": "Kuluu census distance_alpha 0.757, 0.258, 0.057 at eye 40, 60, 68 against reference 0.757, 0.259, 0.059; same near, far and radius 29.73. At eye 69.99 Kuluu 0.007 drawn (under one alpha step), reference not drawn at 70.0; Kuluu drawn false at 71.98. Read from the census, not frames (the sheet paints no pixel over fog).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines kaw1 river tile far fade (op 0x2E near 80, far 100 yalms) at 60 and 70 yalm from the floor",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3.2",
+   "evidence": "docs/river-far-tile-fade-kuluu-census-survey-67d9-r6-20261206.json; reference half docs/river-far-tile-fade-drawlog-survey-67d9-p94-20261206.json (ref 4cb22de, game 30261102_0); Kuluu main 646c3eb6 debug build, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-r6, 2026-12-06",
+   "note": "Same near 80 and far 100. Kuluu radius 25.87 against about 24.5 in the reference box, so the multiplier is 0.04 to 0.07 lower (0.706 against 0.75 at 60, 0.206 against 0.275 at 70) and the cull falls at eye 74.1 against 75.5. At most 3 of 255 in alpha: inside the 0.9 tolerance.",
+   "identity": "november"
   }
  ]
 }
