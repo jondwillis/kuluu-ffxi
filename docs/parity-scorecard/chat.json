@@ -1290,6 +1290,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference prints 'Max HP attribute increased to 4.' (parameter 0 category id, parameter 1 level). Kuluu prints '<category> attribute increased to 8.' (0x7F 0xB7 undecoded, level taken from parameter 0). Decode rule in docs/sysmes-7f-b7-research-20261202.md.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F 93 name argument in a second zone: Aht Urhgan Whitegate 9706 'N has entered the hostel.' (0x02A String 'Survey', synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.73",
+   "evidence": "survey-131d-w158 2026-12-06 (local lock server slot 1, MacBookPro, synthetic provider fixture zone-msg-dialog-7f93-string-101-11011 rendered with MesNum 0x8000+9706, pin 4cb22de1, game 30261102_0, baseline profile): after !zone 50 and !inject on each client, reference chat log mode 142 'Survey has entered the hostel.' (docs/trial-goldens/chat-zone-dialog-7f93-hostel-9706.json); Kuluu frame shows 'has entered the hostel.' with no name (build/survey-131d-w158/now_kuluu.png, git-ignored). Kuluu chat_log query gave no reply (kuluu-next-j48h), so Kuluu text is from a frame.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same defect as the Smilebringer row: Kuluu never substitutes the 0x02A String argument into 7F 93, here in a zone line with no preceding text."
   }
  ]
 }
