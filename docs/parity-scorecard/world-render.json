@@ -4090,7 +4090,7 @@
    "status": "matched",
    "bead": "kuluu-next-dwfc.5.26",
    "evidence": "docs/effects-particle-survey-67d9-p99-20261206.json (reference 4cb22de scheduler name probe ref-sched.jsonl; Kuluu zone_doors info log; local server slot 0)",
-   "identity": "4cb22de baseline game 30261102_0; Kuluu build of 2026-12-05 20:40",
+   "identity": "november",
    "reason": "Both clients run open then clos. Close delay 8.27 s on the reference and 7.05 s on Kuluu from one sample each, server-driven. The arrival routine into, which holds the negative-delay stage, is not covered."
   }
  ]
