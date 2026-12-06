@@ -2167,16 +2167,17 @@
    "confidence": "exists",
    "existing_row": null,
    "residual_of": "content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
-   "reachability": "Dremi.lua lazy wrap applies but the engine does not call the wrapped table field on zone-in; vsBought char var survives zoning (survey-131d-w119, local slot 1).",
-   "needs": "kuluu-next-f6s0.27.17.8",
-   "blocker_note": "Fixture Bead kuluu-next-f6s0.27.17.8: hook onZoneIn before zone load, for example a Zone.lua overlay; the table-field wrap has no effect.",
-   "state": "open: survey-131d-w119 2026-12-06 paired run on local slot 1 after fixture f6s0.27.17.7: lazy wrap applies (vorsealWrapped true) and vsBought survives zoning, but neither client gets the glow line or status 602 after zone 288 to 289. The server calls the onZoneIn it captured at zone load, so the table wrap never runs (a manual call works). Evidence docs/escha-vorseal-survey-131d-w119-20261205.json. Waits for kuluu-next-f6s0.27.17.8.",
+   "state": "scored 2026-12-06: survey-67d9-p96 paired on local slot 1 with the mounted Zone.lua overlay: both clients show the 7835 glow line and status icon on zone-in (vsReact 1), none for vsReact 2. Unpaired: no-purchase vsReact 0 control and silt unchanged on reactivation.",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "event-overlay (needs a zone-entry hook)",
     "reachable_on_xi_trial": "no"
    },
-   "bundle": "kuluu-next-9mxi"
+   "bundle": "kuluu-next-9mxi",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Vorseal: glow line and status 602 on zone entry with vsReact 1, free reactivation after the status is removed (synthetic provider)"
+   ],
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p96-20261206.json"
   }
  ]
 }

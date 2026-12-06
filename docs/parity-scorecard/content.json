@@ -2692,6 +2692,14 @@
    "reason_class": "needs-fix",
    "reason": "Event 5005 runs about 3.4 s in Kuluu (agent event_start to event_ended) and the reference lid is open for about 3.3 s (frame brightness 30 fps capture ref cap_ref, ~23 to 25 fps achieved). Kuluu opens with the same glow within 0.2 s of event start, but the lid stays open after the event ends (same defect as the Shami's Trove chests, kuluu-next-8lvn); the reference closes it. The reference tap did not record 0x032 frames, so the Talk reply packet was not compared.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Vorseal: glow line and status 602 on zone entry with vsReact 1, free reactivation after the status is removed (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.7",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p96-20261206.json; survey-67d9-p96 2026-12-06, Mac mini local slot 1, ref pin baseline control port 54960, Kuluu build copy of p95 baseline profile; overlay Zone.lua of dremi-talk-9700-9704. Both clients print 'The vorseal begins to glow softly.' and show the status icon after zone 288 to 289 with vsReact 1 after the status was removed; vsReact 2 gives neither. Timing is load-dependent on both clients.",
+   "identity": "november"
   }
  ]
 }
