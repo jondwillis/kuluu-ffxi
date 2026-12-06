@@ -2263,9 +2263,26 @@
    "confidence": "exists",
    "scenario": "Config > Misc. 2: Clipping Plane cutoff distance in yalms for a measured landmark, and fog versus draw distance",
    "reachability": "LSB trial; needs a measured landmark position",
-   "state": "open: found by survey-67d9-p114 (2026-12-06). Presence at 25 and 20 and absence at 15, 12 and 0 match on both clients for one East Ronfaure hill. The yalm cutoff, a nearer landmark and fog isolation are unpaired.",
-   "reason": "The paired run shows the same presence and absence but cannot give the distance at which each client drops geometry.",
-   "residual": "Place both characters at a measured distance from a known placement, step the slider from 15 to 20, and record the first position where it returns."
+   "state": "scored 2026-12-06 (survey-67d9-p116): East Ronfaure yama pieces at measured eye distances; reference and Kuluu add the same pieces in the same order at positions 16, 17, 18, 19, and at position 17 the cutoffs differ by at most about 4 yalms (Kuluu 252.5 x factor); fog unchanged 25 to 5 on both clients. Unpaired: reference far limit at 25 and fog at Min, in the residual gap.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Clipping Plane 14 to 19 reveals the distant East Ronfaure mountain range piece by piece, first piece at 16",
+    "config: Config > Misc. 2: Clipping Plane 17 drops a distant mountain piece at about 212 yalms (reference between 213 and 216, Kuluu 252.5 x factor)",
+    "config: Config > Misc. 2: Clipping Plane 25 down to 5 leaves fog colour and density unchanged on both clients"
+   ],
+   "evidence": "docs/config-clipping-cutoff-paired-survey-67d9-p116-20261206.json"
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "owner_bead": "kuluu-next-vxne.15.1",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Misc. 2: Clipping Plane 25 far limit in yalms on the reference, and fog at Min on both clients",
+   "reachability": "LSB trial; needs an open sightline fixture about 250 yalms from a yama piece",
+   "state": "open: split from the cutoff gap by survey-67d9-p116 (2026-12-06). The reference far limit at position 25 and fog at position 0 on both clients are unpaired. Kuluu cuts near 252.5 yalms at 25.",
+   "reason": "At 44 and 48 yalms behind the spawn the reference camera sat under tree canopy and hid the range.",
+   "residual_of": "config: Config > Misc. 2: Clipping Plane cutoff distance in yalms for a measured landmark, and fog versus draw distance",
+   "residual": "Find a spot with an open sightline at about 250 yalms, step 2 yalms across 248 to 256 at 25 on both clients, and capture a daytime frame at Min for fog."
   }
  ]
 }

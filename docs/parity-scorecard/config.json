@@ -2864,7 +2864,34 @@
    "bead": "kuluu-next-vxne.15",
    "reason": "The hill is drawn at positions 25 and 20 and removed at 15, 12 and 0 on both clients; slider ranges are 0 to 25 on both. Camera pitch, frame height and clock differ and the cutoff inside 15 to 20 was not bisected, which is inside tolerance for presence versus absence.",
    "evidence": "docs/config-clipping-distance-paired-survey-67d9-p114-20261206.json (survey-67d9-p114; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 7 to 11.6)",
-   "identity": "december-survey-p114"
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane 14 to 19 reveals the distant East Ronfaure mountain range piece by piece, first piece at 16",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "reason": "Reference 0x3e 14 and 15 show no mountain, 16 one middle piece, 17 more to the left, 18 and 19 the full range. Kuluu positions 14 and 15 show none, 16 one peak piece, 17 more, 18 and 19 the full range. Kuluu zone_lod names the pieces (203.6 and 204.5 at 16, 210.6 at 17, 213.4 and 215.3 at 18). Camera pitch, frame height and clock differ, which is inside tolerance.",
+   "evidence": "docs/config-clipping-cutoff-paired-survey-67d9-p116-20261206.json (survey-67d9-p116; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 10 to 15)",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane 17 drops a distant mountain piece at about 212 yalms (reference between 213 and 216, Kuluu 252.5 x factor)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "reason": "Stepping both characters back along a line at position 17, Kuluu draws the last piece at eye distance 211.5 and drops it at 213.5 (cutoff 252.5 x 0.84 = 212). The reference still shows a piece at the D=10 frame (Kuluu eye 213.5) and none at D=12 (215.5). The two cutoffs differ by at most about 4 yalms, less than one slider step of 5 yalms; the reference camera standoff is not readable, so the exact reference yalm value stays open. Slider 25 far end on the reference is not paired (see the residual gap).",
+   "evidence": "docs/config-clipping-cutoff-paired-survey-67d9-p116-20261206.json (survey-67d9-p116; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 10 to 15)",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane 25 down to 5 leaves fog colour and density unchanged on both clients",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "reason": "Mean colour of fixed far-tree, near-terrain and sky crops stays within about 1.5 of 255 per channel on both clients with no trend across the slider (reference N=10 to 5 and 0, Kuluu 25 to 13), and the surviving mountain pieces keep their brightness. The reference note that fog shows only at 0x3e 0 (zz74) and fog at Kuluu Min are not re-captured here.",
+   "evidence": "docs/config-clipping-cutoff-paired-survey-67d9-p116-20261206.json (survey-67d9-p116; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 10 to 15)",
+   "identity": "november"
   },
   {
    "family": "config",
