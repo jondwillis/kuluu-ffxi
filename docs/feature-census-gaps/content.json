@@ -1923,10 +1923,10 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05 survey-67d9-p95 (docs/einherjar-conditions-survey-67d9-p95-20261205.json): event 2 re-entry and battle condition lines, event 3 battle conditions with 8115 and cancel value 0x40000000 matched; music branch paired earlier (survey-131d-w111); key item line 8059, event 3 re-entry row and reservation expiry split to a residual",
+   "state": "scored 2026-12-05 survey-131d-w123 (docs/einherjar-survey-131d-w123-20261206.json): combat music slots (track 143 on both), reservation expiry (silent, voided lamp gives 8070), event 3 entry conditions matched; event 3 Yes position request differs (undecided, kuluu-next-nomr). Every branch of this gap is now paired: music (w111), re-entry, battle conditions and cancel value (p95, p100), key item 8059 and chamber expiry through the residual below. Battle music playback on engage was not run; the decode defect kuluu-next-zm81.37 covers all track 143 playback | Earlier: scored 2026-12-05 survey-67d9-p95 (docs/einherjar-conditions-survey-67d9-p95-20261205.json): event 2 re-entry and battle condition lines, event 3 battle conditions with 8115 and cancel value 0x40000000 matched; music branch paired earlier (survey-131d-w111); key item line 8059, event 3 re-entry row and reservation expiry split to a residual",
    "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture",
-   "reason": "Matched this run: condition text and cancel value. Music track 143 matches but Kuluu cannot decode it (kuluu-next-zm81.37). Expiry did not fire: both entries came after the 3 minute reservation timeout.",
+   "reason": "Matched or scored: music track id, combat slot track id, condition text, cancel value, reservation expiry. Open differences have Beads: zm81.37 (playback), 0v2r.4 (chat mode), nomr (position request).",
    "bundle": "kuluu-next-4y3c",
    "scorecard_rows": [
     "audio: Einherjar chamber music: track id after Glowing Lamp entry (Hazhalm Testing Grounds, s2c 0x05F)",
@@ -1934,7 +1934,10 @@
     "content: Einherjar event 2 Confirm re-entry conditions: 8109-8111 lines and return to the menu (synthetic provider, not LSB-produced behaviour)",
     "content: Einherjar event 2 Confirm battle conditions: 8112-8114 and 8116, no 8115 line (synthetic provider, not LSB-produced behaviour)",
     "content: Einherjar event 3 Confirm battle conditions: five lines with 8115 and 0 minutes (synthetic provider, not LSB-produced behaviour)",
-    "content: Einherjar Cancel recording sends 0x05B option 0x40000000 (Kuluu Escape the same) (synthetic provider, not LSB-produced behaviour)"
+    "content: Einherjar Cancel recording sends 0x05B option 0x40000000 (Kuluu Escape the same) (synthetic provider, not LSB-produced behaviour)",
+    "audio: Einherjar combat music slots 2 and 3 carry track 143 after chamber entry (s2c 0x05F slots 0-3)",
+    "content: Einherjar reservation expiry: no line at the 3 minute timeout and the voided Glowing Lamp trade gives 8070 in mode 142 (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar event 3 Confirm entry conditions: ten lines 8086-8095 and the Proceed menu returns (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
@@ -1943,18 +1946,17 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-67d9-p100 2026-12-05 paired the event 3 re-entry row, warning 8074 and expiry 8071/8082 with return to the gate (3 scorecard rows matched); remaining: key item line 8059 (needs event 3 reply p7=1 with p0=39, which LSB does not send), warning 8075 (no trigger with a 2 minute limit) and the reference event 4 stream",
+   "state": "open: survey-131d-w123 2026-12-05 paired key item line 8059 (route: event 3 started with p0 39 and initial p7 1 by !exec startEvent, no server reply needed); remaining: warning 8075 and the reference event 4 stream | Earlier: open: survey-67d9-p100 2026-12-05 paired the event 3 re-entry row, warning 8074 and expiry 8071/8082 with return to the gate (3 scorecard rows matched); remaining: key item line 8059 (needs event 3 reply p7=1 with p0=39, which LSB does not send), warning 8075 (no trigger with a 2 minute limit) and the reference event 4 stream",
    "residual_of": "content: Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture; reserve and enter within 120 s with EINHERJAR_TIME_LIMIT=2 set before the reservation",
-   "reason": "Branches not reached: chamber time warnings and expiry, key item line 8059, event 3 Confirm re-entry conditions.",
+   "reason": "Branches not reached: warning 8075 (30 second warning did not fire with a 2 minute limit; retry with EINHERJAR_TIME_LIMIT=1) and the reference event 4 stream.",
    "bundle": "kuluu-next-4y3c",
    "scorecard_rows": [
     "Einherjar event 3 Confirm re-entry conditions: three lines 8109-8111 and the Proceed menu returns (synthetic provider, not LSB-produced behaviour)",
     "Einherjar chamber 30 second reservation warning 8074 in chat mode 141 (synthetic provider, not LSB-produced behaviour)",
-    "Einherjar chamber expiry: 8071 faded line (mode 141), 8082 ichor line (mode 142) and return to the Entry Gate (synthetic provider, not LSB-produced behaviour)"
-   ],
-   "needs": "kuluu-next-f6s0.27.69.5",
-   "blocker_note": "No cheap synthetic route for the event 3 p7=1 reply; fixture Bead filed"
+    "Einherjar chamber expiry: 8071 faded line (mode 141), 8082 ichor line (mode 142) and return to the Entry Gate (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar key item line 8059 after event 3 Yes with p0 39 and p7 1: feathers consumed line (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
