@@ -5308,6 +5308,33 @@
    "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
    "reason_class": null,
    "reason": "Same large winged dragon model. In both clients it is out of frame at idle, then arrives through the chase, attacks, takes hits and falls and vanishes on death. A chest from the earlier tonberry kill is drawn in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bat (Acro Bat): slow walk without enmity (pathTo 8 yalms, dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06",
+   "reason": "Both clients show the bat flying across the view in the same direction during the 9 s walk, in frame at 7 yalms. Kuluu offsets are estimated to about 1 s."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bat (Acro Bat): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06",
+   "reason": "Both clients show the bat fall to the ground at about 1.5 s. The body stays until about 16.5 s in the reference and about 18.8 s in Kuluu, a gap inside the estimated Kuluu offset error. The name label stays to about 17 s in the reference."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family worm (Rock Eater): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06",
+   "reason": "Both clients show the worm go from upright to lying flat in the first seconds. The body is gone at about 17 s in the reference and about 18.6 s in Kuluu, inside the estimated offset error."
   }
  ]
 }

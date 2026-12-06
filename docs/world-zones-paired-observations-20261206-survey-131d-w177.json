@@ -1,0 +1,28 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.11"
+ ],
+ "actor": "survey-131d-w177",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54377",
+  "kuluu": "target/debug/kuluu saved profile, key-drive 9577",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (private local-slot copies)"
+ },
+ "method": "La Theine Plateau (102). Both characters player:setPos(-833.4,15.77,480.8,rot 64) through one GM line sent to both clients. Each mob: !spawnmob, NO_MOVE=1, setUnkillable, setStatus(0) (needed or the mob stays hidden), clearPath, setAnimationSub(0) (Rock Eater spawns with sub 1 and draws no body), then setPos(-829.4,15.8,474.8). Positions read back with GetMobByID(id):getPos() printed by printToPlayer to the reference chat log, and with the reference control entities query (reference y is server z, reference z is server y). Camera: Kuluu camera_view pitch -0.1 look-rot 64; reference camera_view then a raw drag -60 (open loop). Reference burst_capture 25 fps requested (30 fps achieved, one run 8.9 fps under host load 15), Kuluu capture_keydrive burst 30 fps with the window raised. Scripts: build/survey-131d-w177/ (stage.py, leg.sh, kleg.py, rd.py, rent.py, vanish.py).",
+ "results": {
+  "bat_walk": "matched",
+  "bat_death": "matched",
+  "worm_death": "matched",
+  "worm_walk": "not producible: Rock Eater getSpeed is 0 and setSpeed, setRoamFlags and pathTo leave it still",
+  "bird_walk": "unscored: Akbaba is a few pixels at this camera; present in both frames",
+  "bird_death": "unscored: body not distinguishable in either clip"
+ },
+ "observations": [
+  "Bat and bird framing needed no extra pitch: at 7 yalms with pitch -0.1 both flyers sit in the upper left third in both clients. Kuluu draws the flyers a little higher than the reference.",
+  "Acro Bat is at_evening spawn; after !spawnmob status stays 1 until setStatus(0)."
+ ],
+ "cleanup": "see Bead kuluu-next-w7r7.11"
+}
