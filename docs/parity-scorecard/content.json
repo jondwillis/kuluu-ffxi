@@ -771,9 +771,9 @@
    "family": "content",
    "scenario": "Shami's Trove chest closes again after its open animation (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-8lvn",
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-chest-3.png, sh-crate-3.png; kuluu nat-chest-3.png",
-   "reason": "The reference chest is closed again within about 12 s. Kuluu keeps the lid open for the rest of the visit.",
+   "bead": "kuluu-next-yxn4.104",
+   "evidence": "docs/chest-close-timing-survey-67d9-p104-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 e73dae38 (includes f8b93b2a); local slot 1, Mac mini; survey-67d9-p104 2026-12-05",
+   "reason": "Re-trial after f8b93b2a: Kuluu now closes the Crate lid, but at 8.9 s after Talk (lid open about 8 s). The reference lid opens at 1.2 s and is closed by 2.9 to 3.3 s (open about 1.8 s). Chest 453 not repeated.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -2687,10 +2687,10 @@
    "family": "content",
    "scenario": "Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) open motion: lid opens with glow on Talk, then closes (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-8lvn",
-   "evidence": "docs/trove-chest-look-survey-131d-w112-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu build/survey-131d-w109/kuluu-bin (main 6fc6e34e); local slot 0; survey-131d-w112 2026-12-06",
+   "bead": "kuluu-next-yxn4.104",
+   "evidence": "docs/chest-close-timing-survey-67d9-p104-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 e73dae38 (includes f8b93b2a); local slot 1, Mac mini; survey-67d9-p104 2026-12-05",
    "reason_class": "needs-fix",
-   "reason": "Event 5005 runs about 3.4 s in Kuluu (agent event_start to event_ended) and the reference lid is open for about 3.3 s (frame brightness 30 fps capture ref cap_ref, ~23 to 25 fps achieved). Kuluu opens with the same glow within 0.2 s of event start, but the lid stays open after the event ends (same defect as the Shami's Trove chests, kuluu-next-8lvn); the reference closes it. The reference tap did not record 0x032 frames, so the Talk reply packet was not compared.",
+   "reason": "Re-trial after f8b93b2a: Kuluu opens the lid with the same glow within 0.2 s of event start and now closes it, at about 8.9 s. The reference box is closed at 5 s (glow 1.25 to 3.0 s). Same late close as the Shami chests.",
    "identity": "november"
   },
   {
@@ -2850,9 +2850,9 @@
    "scenario": "Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed with lid open: box disappears (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.27.1",
-   "evidence": "docs/adoulin-nm-box-survey-131d-w136-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu build/survey-131d-w136/kuluu-bin (target/debug/kuluu, main 07767cb8, sha256 482eb05b); local slot 0; survey-131d-w136 2026-12-06",
+   "evidence": "docs/adoulin-nm-box-survey-131d-w136-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu build/survey-131d-w136/kuluu-bin (target/debug/kuluu, main 07767cb8, sha256 482eb05b); local slot 0; survey-131d-w136 2026-12-06; re-confirmed docs/chest-close-timing-survey-67d9-p104-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 e73dae38 (includes f8b93b2a); local slot 1, Mac mini; survey-67d9-p104 2026-12-05",
    "reason_class": "needs-fix",
-   "reason": "Talk opens the lid in both, then !synadoulinbox off. Reference frame 4 s later shows no box. Kuluu agent entity_removed at 4.12 s and event_ended at 4.77 s, but a pale translucent box-shaped quad stays drawn at the spot 3 s and 15 s later. Event end timing against removal was not read in the reference.",
+   "reason": "Talk opens the lid in both, then !synadoulinbox off. Reference frame 4 s later shows no box. Kuluu agent entity_removed at 4.12 s and event_ended at 4.77 s, but a pale translucent box-shaped quad stays drawn at the spot 3 s and 15 s later. Event end timing against removal was not read in the reference. Re-confirmed 2026-12-05 after f8b93b2a: the pale translucent quad stays drawn 3 s and 15 s after entity_removed (2.32 s after Talk); the reference draws nothing.",
    "identity": "november"
   },
   {
