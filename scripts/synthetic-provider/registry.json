@@ -589,7 +589,7 @@
         "vsDi, vsSeal": "Domain Invasion probes: vsDi 1 makes option 9 report an active DI, 2 an announced DI; vsSeal 1 sets the holds-elvorseal bit",
         "vsTpP7": "option 11 (teleport) reply p7, default 0 (moves); 1 repeats the survey-67d9-p48 no-move abort",
         "vsTrace": "1 prints each update option and, at onEventFinish, the server position",
-        "vsReact, vsBought": "zone-entry activation (kuluu-next-f6s0.27.17.6): five seconds after a zone-in to 289 a player with vsBought 1 (set by a seal purchase) or vsReact 1 gets status 602 (3600 s) and the 7835 line when 602 is not active; vsReact 2 disables it. Needs the zone to load Dremi.lua before the first zone-in"
+        "vsReact, vsBought": "zone-entry activation (kuluu-next-f6s0.27.17.6): five seconds after a zone-in to 289 a player with vsBought 1 (set by a seal purchase) or vsReact 1 gets status 602 (3600 s) and the 7835 line when 602 is not active; vsReact 2 disables it. Both are char variables (setCharVar), so they survive zoning; vsReset 1 clears them. The zone wrap is applied at load, NPC spawn or first Talk (f6s0.27.17.7)"
       },
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi",

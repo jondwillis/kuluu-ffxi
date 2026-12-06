@@ -1046,6 +1046,7 @@ class FellowAndGardenFixtures(unittest.TestCase):
             f"local V={vars_} local C={currency} local I={items or '{}'} local out={{}} "
             "npcUtil={giveItem=function(_,i) out[#out+1]='give '..(type(i)=='table' and i[1] or i) end} "
             "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "getCharVar=function(_,k) return V[k] or 0 end,setCharVar=function(_,k,v) V[k]=v end,"
             "startEvent=function(_,...) out[#out+1]='start '..table.concat({...},',') end,"
             "updateEvent=function(_,...) out[#out+1]='update '..table.concat({...},',') end,"
             "printToPlayer=function(_,m) out[#out+1]=m end,injectPacket=function(_,f) out[#out+1]='inject '..f end,"
@@ -1260,7 +1261,8 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         mock_lua = (
             f"local V={vars_} local S={{}} local out={{}} "
             "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
-            "hasStatusEffect=function(_,id) return S[id] end,"
+            "getCharVar=function(_,k) return V[k] or 0 end,setCharVar=function(_,k,v) V[k]=v end,"
+            "hasStatusEffect=function(_,id) return S[id] end,startEvent=function() end,"
             "addStatusEffect=function(_,id,t) S[id]=true out[#out+1]='add '..id..' '..t.duration end,"
             "delStatusEffect=function(_,id) S[id]=nil out[#out+1]='del '..id end,"
             "messageSpecial=function(_,m) out[#out+1]='msg '..m end,"
@@ -1283,6 +1285,18 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
             + '\') ' + enter + ' out[#out+1]="silt "..V.vsSilt')
         self.assertEqual(again.count('add 602 3600'), 2, again)
         self.assertEqual(again[-1], 'silt 500')
+
+    def test_dremi_zone_wrap_is_applied_lazily_from_spawn_or_first_talk(self):
+        # The zone table can appear after the NPC script loads (kuluu-next-f6s0.27.17.7).
+        lazy = ('xi=nil local e=dofile("%s") xi={zones={Escha_RuAun={Zone={onZoneIn=function() return 7 end}}}} '
+                'local z=xi.zones.Escha_RuAun.Zone out[#out+1]="pre "..tostring(z.vorsealWrapped) ')
+        script = str(ROOT / 'scripts/synthetic-provider/fixtures/dremi-talk-9700-9704/Dremi.lua')
+        for step in ('e.onSpawn({})', 'e.onTrigger(player,{})'):
+            steps = (lazy % script) + step + ' e.onSpawn({}) out[#out+1]="post "..tostring(z.vorsealWrapped) z.onZoneIn(player,0)'
+            trace = self.run_dremi_zone_in('{}', steps.replace('local e=dofile', 'e=dofile', 0))
+            self.assertEqual(trace[0], 'pre nil', trace)
+            self.assertIn('post true', trace)
+            self.assertEqual(trace.count('timer 5000'), 1, trace)
 
     def test_dremi_zone_entry_skips_active_status_non_buyers_and_disabled_react(self):
         enter = 'z.onZoneIn(player,0)'
