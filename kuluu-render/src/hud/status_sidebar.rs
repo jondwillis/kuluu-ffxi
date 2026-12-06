@@ -268,9 +268,20 @@ fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &st
         role,
         Text::new(initial),
         style::text_font(TEXT_SIZE),
-        TextColor(theme::TEXT),
+        TextColor(text_colour(role)),
         style::text_outline(),
     ));
+}
+
+/// The reference draws the EXP and NEXT Level lines grey (kuluu-next-f6s0.79).
+fn text_colour(role: StatusSidebarText) -> Color {
+    match role {
+        StatusSidebarText::ExpLabel
+        | StatusSidebarText::Exp
+        | StatusSidebarText::NextLabel
+        | StatusSidebarText::Next => theme::MUTED,
+        _ => theme::TEXT,
+    }
 }
 
 fn line(justify: JustifyContent) -> Node {
@@ -562,6 +573,15 @@ mod tests {
     /// The reported case: the party list carries zeros for the player while
     /// CLISTATUS names Blue Mage 99 / White Mage 49.
     /// kuluu-next-f6s0.64: fixture master-level-unlocked-0x061.
+    #[test]
+    fn exp_and_next_lines_are_muted() {
+        use StatusSidebarText::*;
+        for role in [ExpLabel, Exp, NextLabel, Next] {
+            assert_eq!(text_colour(role), theme::MUTED);
+        }
+        assert_eq!(text_colour(SubJob), theme::TEXT);
+    }
+
     #[test]
     fn unlocked_master_levels_replace_the_level_lines() {
         let mut snap = snapshot();
