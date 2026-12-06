@@ -1,0 +1,32 @@
+{
+ "actor": "impl-ec11-w54",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-bxoa", "kuluu-next-fk50.99"],
+ "provenance": "synthetic provider local slot 0 (not LSB-produced behaviour); chars Surveyref (9, reference) and Surveynat (10, Kuluu), accounts svref1111/svnat1111",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, build/reference-november, game 30261102_0, --skip-agreement, 1280x720, FFXI_DRAWLOG and FFXI_MOTIONLOG",
+  "kuluu": "origin/kuluu-main 09a35f9f (contains 57df5951 Tab tie rank and d0f52125 haze offset) debug build in detached worktree build/impl-ec11-w54/src, --menu-profile baseline, 30 fps cap, KULUU_WINDOW_HIDDEN=1, screenshots 2560x1440"
+ },
+ "tab_exact_overlap": {
+  "bead": "kuluu-next-bxoa",
+  "setup": "S. San d'Oria (230). Fulchia (id 17719323, index 27) at (158.522, 164.928, -2). The reference char was placed on the same point with !pos 158.522 -2 164.928 230; the reference entities list shows both at x 158.522, y 164.928, z -2. Kuluu observer at (158.5, 154.9, -2), 10.028 yalms away, chase camera yaw 0 (view eye at y 150.9, looking toward the pair; camera_view.py --look-rot 192), pitch about 0, distance 4.0.",
+  "kuluu_first_tab": "6 of 6 (Escape twice, then Tab) select Surveyref (target.id 9, act_index 1025), not Fulchia.",
+  "reference_half": "Stored, not repeated: docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json, 6 of 6 first Tab select the player (same pin, game, geometry, roles swapped). Reference Tab is facing dependent, so the stored half faced the pair.",
+  "result": "matched: both clients select the player first at an exact tie"
+ },
+ "haze_west_ronfaure_night": {
+  "bead": "kuluu-next-fk50.99",
+  "setup": "!pos -287 -39.3 136.5 100 on both after a hop through 230; clock set with !addtime 1859 and !exec SetTimeOffset(1859) (Vana 22:30), reference !time later read 23:08 on an earlier 23:00 setting; captures ran inside 21:18-04:22 and the offset was restored with !addtime 0 and SetTimeOffset(0). Camera toward the fire at yaw 1.5708 (west), reference pitch +0.02, Kuluu pitch -0.02, eye standoff 4.0 both (reference standoff is fixed, 4.0 at this pose; w50 read 3.0). Reference eye (-283.0,-40.14,136.44) from the motion log; Kuluu view translation x -283.",
+  "projection": "Reference draw-log projection here is 1.0073 x 1.6979 (w50 read 1.0814 x 1.8229, a different focal state). Kuluu implied projection from its displacement is about 1.02 x 1.82. Each client is scored against 0.02 / depth x its own projection x half-viewport.",
+  "reference_frames": "west_1..6 draw logs, 6 frames: exactly 1 fan per frame. Copy quad box 199-215 x 222-239 px; fan shift against the unshifted copy centre, measured as in docs/effects-haze-strength-reanalysis-impl-haze-w52-20261206.json: view (0.015-0.022, 0.016-0.024), mean about 0.020; px 0.92-1.35 x, 0.94-1.46 y against expected 1.17-1.26 / 1.11-1.20. Second set west2_1..6: 1 fan, copy 210-220 x 234-245, shift px 0.98-1.45 x, 1.13-1.49 y against expected 1.24-1.29 / 1.17-1.23.",
+  "kuluu_frames": "distortion_draws and effect_draws, 6 samples: 1 field (dis1, drawn) and 1 screen-copy element per sample. displacement_px at 1280 scale 1.17-1.28 on both axes (key-drive value / 2). Footprint at 1280 scale 200-217 x 235-255. Implied shift 0.020 world units (haze_offset 0.0200).",
+  "tolerance_check": {
+   "centre_shift": "Kuluu 1.17-1.28 px against expected 0.02 / depth x projection x 640 of 1.15-1.27 px (depth 10.2-10.7 from the Kuluu centre): inside 0.4 px. Reference measured mean about 1.2 px, equal.",
+   "count": "1 vs 1 in every frame.",
+   "footprint": "Kuluu 200-217 x 235-255 against reference 199-220 x 222-245: width within about 3 percent, height within about 6 percent (limit 10)."
+  },
+  "alpha": "Not decided by pixels. Screenshot pairs were taken (build/impl-ec11-w54/cap/ref2_N.png, kul_N.png; N 1-6) but neither client can draw the scene without the haze patch, and the two scenes differ (the other player and a tree edge cover different pixels), so a mean-luminance ratio of the patch against a surrounding ring gave no stable value (ref 0.6-0.8, Kuluu 0.9-1.1 with unrelated scene content). The static fan alpha at kota 1.0 (w52: 1.008 clamped to 1.0 against Kuluu 254/255) stands, and no drawlog line was added to the reference.",
+  "result": "geometry matched (count, footprint, centre shift); alpha still unobserved, so the row stays different, reason undecided"
+ },
+ "cleanup": "Clock restored with !addtime 0 and SetTimeOffset(0). Kuluu (PID 66589) and reference (PID 58146) both exited after /shutdown, confirmed by wait_for pid-exit; no forced stop. Leases, local server slot 0, reservation released by the actor; worktree and scratch left in build/impl-ec11-w54/."
+}

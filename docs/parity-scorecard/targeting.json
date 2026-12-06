@@ -599,11 +599,11 @@
   {
    "family": "targeting",
    "scenario": "Tab with an exact overlapping player and NPC selects the player first",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-bxoa",
-   "evidence": "docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json (reference 4cb22de baseline, Kuluu 8bc23ee6, synthetic provider): reference first Tab picks the player 6/6, Kuluu picks the static NPC 6/6",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu breaks an exact distance tie toward the non-player (10b13c21); the reference picks the player.",
+   "evidence": "docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json (reference 4cb22de baseline, Kuluu 8bc23ee6, synthetic provider): reference first Tab picks the player 6/6, Kuluu picks the static NPC 6/6; re-trial docs/tab-tie-and-haze-repair-paired-impl-ec11-w54-20261206.json (Kuluu origin/kuluu-main 09a35f9f, synthetic provider local slot 0): Kuluu first Tab picks the player 6/6, same as the stored reference 6/6",
+   "reason_class": null,
+   "reason": "Fixed by 57df5951: at an exact tie a mob, then a player, then an NPC. Paired re-trial 2026-12-05 matches the reference.",
    "identity": "november"
   }
  ]
