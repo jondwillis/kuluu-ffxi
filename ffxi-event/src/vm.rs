@@ -612,6 +612,12 @@ const INDEXED_GET: u8 = 0x00;
 const INDEXED_SET: u8 = 0x05;
 const INDEXED_GET_BOUNDED: u8 = 0x0A;
 const INDEXED_SET_BOUNDED: u8 = 0x0F;
+/// 0x9D case 7: call the code offset a table in the event data holds at an
+/// index. The 6-byte instruction is also the return width.
+const INDEXED_CALL: u8 = 0x07;
+const INDEXED_CALL_TABLE_OFS: usize = 2;
+const INDEXED_CALL_INDEX_OFS: usize = 4;
+const INDEXED_CALL_SIZE: usize = 6;
 /// The trigger packet's num fields land in Work_Zone at this offset: Selbina's
 /// Lucia event 221 reads num[0] as Work_Zone[2] and Southern San d'Oria event
 /// 599 reads num[1..2] as Work_Zone[3..4], both in the retail event DATs.
@@ -1167,6 +1173,17 @@ impl EventVm {
         self.event_data.get(self.exec_pointer).copied().unwrap_or(0)
     }
 
+    /// Whether the instruction at the exec pointer pushes a return address:
+    /// 0x1A, or the 0x9D case 7 indexed call. Both share the per-actor jump
+    /// stack, so both yield in place when it is full.
+    fn at_call(&self) -> bool {
+        match self.current_opcode() {
+            OP_JUMP => true,
+            OP_STRINGOPS => self.event_data.get(self.exec_pointer + 1) == Some(&INDEXED_CALL),
+            _ => false,
+        }
+    }
+
     /// The timed wait's remaining units (1/60 s, the [`Self::tick`] clock),
     /// 0 when no wait is held: the host's liveness check watches it move.
     pub fn wait_units_remaining(&self) -> f32 {
@@ -1213,7 +1230,7 @@ impl EventVm {
         let full_stack_yield = self.last_waiting
             && !self.finished
             && self.actor_state.lock().unwrap().jump_index == JUMP_STACK_LEN
-            && self.current_opcode() == OP_JUMP;
+            && self.at_call();
         if self.parked_on_request && !self.owns_scheduler() {
             return Park::RequestWait;
         }
@@ -1583,6 +1600,36 @@ impl EventVm {
             }
         }
         self.exec_pointer = at + if bounded { 10 } else { 8 };
+    }
+
+    /// Push `ret` on the per-actor jump stack and jump to `target`, the call
+    /// step 0x1A and 0x9D case 7 share. A full stack leaves the exec pointer
+    /// on the call and returns `false`, so the caller yields and retries.
+    fn push_call(&mut self, target: usize, ret: usize) -> bool {
+        let mut actor = self.actor_state.lock().unwrap();
+        if actor.jump_index == JUMP_STACK_LEN {
+            return false;
+        }
+        let index = actor.jump_index;
+        actor.jump_table[index] = ret as u16;
+        actor.jump_index += 1;
+        drop(actor);
+        self.exec_pointer = target;
+        true
+    }
+
+    /// 0x9D case 7's callee: the u16 code offset at entry `index` of the
+    /// table. The table operand at +2 is a raw byte offset into the event
+    /// data; the index at +4 is a work operand, read signed, and each entry
+    /// is 2 bytes (docs/ancestry-moogle-research-20261202.md section 13).
+    /// `None` when the entry lies outside the event data. The reference reads
+    /// whatever memory is there; this VM stops instead of jumping to a guess.
+    fn indexed_call_target(&mut self) -> Option<usize> {
+        let table = self.eventgetcode(INDEXED_CALL_TABLE_OFS) as isize;
+        let index = self.getworkofs(INDEXED_CALL_INDEX_OFS, 0) as i16;
+        let entry = usize::try_from(table + isize::from(index) * 2).ok()?;
+        let bytes = self.event_data.get(entry..entry + 2)?;
+        Some(u16::from_le_bytes([bytes[0], bytes[1]]) as usize)
     }
 
     /// Arm the 0x24-style choice the 0xD4 cases 0/2 open. The embedded 0x24
@@ -2303,15 +2350,10 @@ impl EventVm {
                     return StepResult::Unimplemented(op);
                 }
                 OP_JUMP => {
-                    let mut actor = self.actor_state.lock().unwrap();
-                    if actor.jump_index == JUMP_STACK_LEN {
+                    let target = self.eventgetcode(1) as usize;
+                    if !self.push_call(target, self.exec_pointer + 3) {
                         return StepResult::Waiting;
                     }
-                    let index = actor.jump_index;
-                    actor.jump_table[index] = (self.exec_pointer + 3) as u16;
-                    actor.jump_index += 1;
-                    drop(actor);
-                    self.exec_pointer = self.eventgetcode(1) as usize;
                 }
                 OP_RETURN => {
                     let target = {
@@ -2393,6 +2435,14 @@ impl EventVm {
                         return StepResult::Waiting;
                     }
                 },
+                OP_STRINGOPS if self.byte_at(1) == INDEXED_CALL => {
+                    let Some(target) = self.indexed_call_target() else {
+                        return StepResult::Unimplemented(op);
+                    };
+                    if !self.push_call(target, self.exec_pointer + INDEXED_CALL_SIZE) {
+                        return StepResult::Waiting;
+                    }
+                }
                 // The indexed work reads and writes. The other 0x9D cases are
                 // stepped over by width below.
                 OP_STRINGOPS
@@ -5752,7 +5802,7 @@ mod tests {
     /// instruction and start executing operands as opcodes.
     #[test]
     fn sub_width_opcodes_stop_rather_than_falling_back_to_the_fixed_size() {
-        for (op, sub) in [(OP_LOOKSET, 0x16u8), (OP_STRINGOPS, 0x07)] {
+        for (op, sub) in [(OP_LOOKSET, 0x18u8), (OP_STRINGOPS, 0x0C)] {
             let mut data = vec![op, sub];
             data.extend(std::iter::repeat_n(
                 0u8,
@@ -5773,6 +5823,8 @@ mod tests {
     fn sub_width_opcodes_advance_by_their_case_width() {
         for (op, sub, width) in [
             (OP_LOOKSET, 0x0Bu8, 20usize),
+            (OP_LOOKSET, 0x16, 22),
+            (OP_LOOKSET, 0x17, 4),
             (OP_EVENTPOSSET, 0x01, 2),
             (OP_LOADROOM, 0x00, 4),
             (OP_ITEMINFO, 0x02, 14),
@@ -6993,6 +7045,58 @@ mod tests {
         assert_eq!(e.work_zone(7), 77, "the read came from entry 1");
     }
 
+    /// 0x9D case 7 calls the code offset at entry `index` of a table in the
+    /// event data and returns past its own 6 bytes. Layout: [0..6] the call
+    /// with index ref[0] (=1); [6] END; [7..11] entry 0's body; [11..15]
+    /// entry 1's body; [15..19] the table.
+    #[test]
+    fn indexed_call_runs_the_table_entry_and_returns_past_the_call() {
+        const TABLE: u16 = 15;
+        let work_zone = |slot: u16| (WORK_ZONE_BASE as u16 + slot).to_le_bytes();
+        let mut data = vec![OP_STRINGOPS, INDEXED_CALL];
+        data.extend_from_slice(&TABLE.to_le_bytes());
+        data.extend_from_slice(&REF0);
+        data.push(OP_END);
+        for slot in [3, 4] {
+            data.push(OP_SET_ONE);
+            data.extend_from_slice(&work_zone(slot));
+            data.push(OP_RETURN);
+        }
+        assert_eq!(data.len(), usize::from(TABLE));
+        data.extend_from_slice(&7u16.to_le_bytes());
+        data.extend_from_slice(&11u16.to_le_bytes());
+        let mut e = vm(data, vec![1]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 6, "the return lands past the call");
+        assert_eq!(e.work_zone(3), 0, "entry 0 does not run");
+        assert_eq!(e.work_zone(4), 1, "entry 1 runs");
+        assert_eq!(e.actor_state.lock().unwrap().jump_index, 0);
+    }
+
+    /// 0x9D case 7 shares 0x1A's jump stack: a full stack yields in place
+    /// and parks as CallStackFull, and an entry outside the event data stops
+    /// the VM rather than jumping to a guessed offset.
+    #[test]
+    fn indexed_call_yields_on_a_full_stack_and_stops_outside_the_data() {
+        let call = |table: u16| {
+            let mut data = vec![OP_STRINGOPS, INDEXED_CALL];
+            data.extend_from_slice(&table.to_le_bytes());
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&[OP_END, 0, 0]);
+            data
+        };
+        let mut e = vm(call(6), vec![0]);
+        e.actor_state.lock().unwrap().jump_index = JUMP_STACK_LEN;
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 0);
+        assert_eq!(e.park(), Park::CallStackFull);
+
+        let mut e = vm(call(8), vec![0]);
+        assert_eq!(e.step(), StepResult::Unimplemented(OP_STRINGOPS));
+        assert_eq!(e.exec_pointer(), 0);
+        assert_eq!(e.actor_state.lock().unwrap().jump_index, 0);
+    }
+
     /// Work operands 0x1700..0x171F are message parameters 8..39. A query
     /// after a write there carries all forty parameters.
     #[test]
@@ -7287,6 +7391,8 @@ mod tests {
             [EventCue::CameraLock { lock: false }]
         );
         assert!(cues_of(OP_DEFCAMERA, &[2, 0x0A, 0x00], vec![]).is_empty());
+        // Case 3's player-relative offset has no cue yet; it only steps its 8 bytes.
+        assert!(cues_of(OP_DEFCAMERA, &[3, 0, 0x80, 0, 0x80, 0, 0x80], vec![0]).is_empty());
     }
 
     /// 0x38 writes the operand's high byte with 0x20 forced: retail's Ailevia

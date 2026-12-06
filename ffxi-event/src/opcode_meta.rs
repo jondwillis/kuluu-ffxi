@@ -439,7 +439,7 @@ pub const OPCODE_META: &[OpMeta] = &[
         valid: true,
     }, // 0x0045
     OpMeta {
-        size: 4,
+        size: 8,
         jumps: false,
         sets_ret: false,
         valid: true,
@@ -1121,7 +1121,7 @@ pub const OPCODE_META: &[OpMeta] = &[
         valid: true,
     }, // 0x00B5
     OpMeta {
-        size: 20,
+        size: 22,
         jumps: false,
         sets_ret: true,
         valid: true,
@@ -1353,14 +1353,20 @@ pub const OPCODE_META: &[OpMeta] = &[
 /// Rules transcribed from the retail pseudo-code *body* in atom0s/XiEvents
 /// `OpCodes/*.md` — never its `OpCode Size` header row, which is incomplete
 /// (0x0071.md lists `2,4,6,8,10` and omits its case 0x20's 16). Only opcodes
-/// whose dispatch is decided by the sub byte alone appear here: 0x9D cases
-/// 0x07 (a jump) and 0x0C have widths entangled with a runtime value, so they
-/// are left to the wider VM work rather than guessed at.
+/// whose dispatch is decided by the sub byte alone appear here. 0x9D case
+/// 0x07 is listed with its return width, but it is a call the VM dispatches;
+/// case 0x0C has a width entangled with a runtime value, so it is left to the
+/// wider VM work rather than guessed at.
 pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
     match op {
-        // 0x0046.md: sub 2 reads a work offset (4); every other path, including
-        // the render-flag-gated fall-through, advances 2.
-        OP_DEFCAMERA => Some(if sub == 2 { 4 } else { 2 }),
+        // 0x0046.md: sub 2 reads a work offset (4); sub 3 reads a three-operand
+        // camera offset (8, docs/ancestry-moogle-research-20261202.md section
+        // 4). Every other path, including the render-flag-gated fall-through, advances 2.
+        OP_DEFCAMERA => Some(match sub {
+            2 => 4,
+            3 => 8,
+            _ => 2,
+        }),
         // 0x0072.md: mode 0 (the forecast read) is 4 bytes, mode 1 (the value
         // copy) is 6; an unknown mode retail spins on, so no width is encoded.
         OP_GETWEATHER => match sub {
@@ -1401,14 +1407,18 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         // 0x00B6.md: the entity-look family. Cases 0x0B/0x0D/0x0E carry a whole
         // Look struct, 0x0F a model size, 0x14/0x15 an actor lookup. Case 0x10
         // advances 2 only once the player entity has finished loading; this VM
-        // models no load state, so it takes the loaded path.
+        // models no load state, so it takes the loaded path. Case 0x16 sets the
+        // local player's race and nine look words (22) and case 0x17 its model
+        // scale percent (4), per docs/ancestry-moogle-research-20261202.md
+        // section 4.
         OP_LOOKSET => match sub {
-            0x00..=0x0A | 0x0C | 0x0F | 0x11 => Some(4),
+            0x00..=0x0A | 0x0C | 0x0F | 0x11 | 0x17 => Some(4),
             0x0B => Some(20),
             0x0D => Some(14),
             0x0E => Some(16),
             0x10 | 0x12 | 0x13 => Some(2),
             0x14 | 0x15 => Some(6),
+            0x16 => Some(22),
             _ => None,
         },
         // 0x0047.md: case 0 sends the position tag (10); case 1 polls until the
@@ -1630,12 +1640,14 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         // 0x009D.md: the string/indirect-work family. The cases that consult
         // `PTR_Ptr_Work_Zone` (0x0D, 0x0E) take the branch for an unpopulated
         // slot, and the string-compare cases (0x08, 0x09) take their
-        // fall-through, because this VM models neither store. Case 0x07 is a
-        // real jump and 0x0C's width depends on a runtime value, so both are
-        // absent and keep stopping the VM.
+        // fall-through, because this VM models neither store. Case 0x07 is an
+        // indexed call: 6 is the width of its operands and of the return
+        // address it pushes, but the VM must dispatch it rather than step over
+        // it. Case 0x0C's width depends on a runtime value, so it is absent and
+        // keeps stopping the VM.
         OP_STRINGOPS => match sub {
             0x00 | 0x01 | 0x03 | 0x04 | 0x05 | 0x06 | 0x0E => Some(8),
-            0x02 => Some(6),
+            0x02 | 0x07 => Some(6),
             0x08 => Some(23),
             0x09 => Some(9),
             0x0A | 0x0B | 0x0D | 0x0F | 0x10 => Some(10),
@@ -1714,9 +1726,11 @@ mod tests {
     // executing operand bytes as opcodes.
     #[test]
     fn variable_width_opcodes_pick_their_width_from_the_sub_byte() {
-        // 0x0046.md — only sub 2 is the 4-byte work-offset form.
+        // 0x0046.md — sub 2 is the 4-byte work-offset form; sub 3 carries a
+        // three-operand camera offset.
         assert_eq!(sub_size(0x46, 2), Some(4));
-        for sub in [0u8, 1, 3, 0xFF] {
+        assert_eq!(sub_size(0x46, 3), Some(8));
+        for sub in [0u8, 1, 4, 0xFF] {
             assert_eq!(sub_size(0x46, sub), Some(2), "0x46 sub {sub}");
         }
         // 0x0079.md — only sub 1 carries the trailing work offset.
@@ -1752,7 +1766,9 @@ mod tests {
         assert_eq!(sub_size(0xB6, 0x0E), Some(16));
         assert_eq!(sub_size(0xB6, 0x10), Some(2));
         assert_eq!(sub_size(0xB6, 0x15), Some(6));
-        assert_eq!(sub_size(0xB6, 0x16), None);
+        assert_eq!(sub_size(0xB6, 0x16), Some(22));
+        assert_eq!(sub_size(0xB6, 0x17), Some(4));
+        assert_eq!(sub_size(0xB6, 0x18), None);
         // 0x0047.md
         assert_eq!(sub_size(0x47, 0), Some(10));
         assert_eq!(sub_size(0x47, 1), Some(2));
@@ -1865,10 +1881,10 @@ mod tests {
         assert_eq!(sub_size(0x5F, 5), Some(18));
         assert_eq!(sub_size(0x5F, 7), Some(14));
         assert_eq!(sub_size(0x5F, 8), None);
-        // 0x009D.md — 0x07 is a real jump and 0x0C's width is runtime-decided.
+        // 0x009D.md — 0x07's 6 is its return width; 0x0C's is runtime-decided.
         assert_eq!(sub_size(0x9D, 0x00), Some(8));
         assert_eq!(sub_size(0x9D, 0x02), Some(6));
-        assert_eq!(sub_size(0x9D, 0x07), None);
+        assert_eq!(sub_size(0x9D, 0x07), Some(6));
         assert_eq!(sub_size(0x9D, 0x08), Some(23));
         assert_eq!(sub_size(0x9D, 0x09), Some(9));
         assert_eq!(sub_size(0x9D, 0x0A), Some(10));
