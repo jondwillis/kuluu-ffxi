@@ -339,6 +339,62 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws the HUD at 0x27, 0x2C, 0x62, 0x63 and 0x64 and hides it at 0x28, 0x29, 0x2A, 0x2B and 0x65 (Scoreboard[0..1] = 0). With Scoreboard[1] = 1 only allegiance 2 to 4 draws. The upper edge is 0x64, one above the static contract. Kuluu draws no HUD at any allegiance."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/ballista-survey-131d-w118-20261205.json (a39..a100 frames; reference also hides it at 5-10, 16, 34, 38, 43-45, 98; drawn only for 2, 3 and 4). Kuluu draws no HUD in any state, so the hidden states match by absence; the drawn states stay on the scoreboard rows. (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone texts 7417-7467 and 7494-7508 injected with all parameters zero print the same text for 50 of 66 ids (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.2",
+   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_param_zero.equal_ids; ids 7449, 7451, 7453-7456, 7496-7499, 7501-7506 are separate rows) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone texts 7417-7467 and 7494-7508 injected with num[0] nonzero: Kuluu prints another message for 53 of 66 ids (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.30",
+   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_num_11_22_33_44; single-id check 7417 num[0]=1) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the text of MesNum for every num[]; Kuluu changes the selected message when num[0] is nonzero."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone texts 7449, 7451, 7453-7456 with zero parameters: Kuluu prints raw placeholder tokens (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.31",
+   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_param_zero.different) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You scored 0 Petras.' style text; Kuluu prints {Num:4} [Petra/Petras] and {KeyItemArticled:0}."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: temporary-item texts 7496-7498 and 7503-7506 with item parameter 0: Kuluu prints 'a .' where the reference prints empty name and no article (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.31",
+   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_param_zero.different) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference leaves the item slot and article empty; Kuluu prints an article before an empty name."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: choice-menu zone texts 7499, 7501 and 7502 print the choice lines in the reference and the 7500 line in Kuluu (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.32",
+   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_param_zero.different) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu resolves all three ids to 'You throw away the Petra.'; the reference prints the full choice text."
   }
  ]
 }

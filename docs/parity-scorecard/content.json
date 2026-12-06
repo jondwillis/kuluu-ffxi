@@ -2695,10 +2695,18 @@
   },
   {
    "family": "content",
-   "scenario": "Escha Ru'Aun Vorseal: glow line and status 602 on zone entry with vsReact 1, free reactivation after the status is removed (synthetic provider)",
+   "scenario": "Escha Ru'Aun Vorseal: glow line and status 602 about 5 s after zone entry for a purchased vorseal (synthetic provider)",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.27.17.7",
-   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p96-20261206.json; survey-67d9-p96 2026-12-06, Mac mini local slot 1, ref pin baseline control port 54960, Kuluu build copy of p95 baseline profile; overlay Zone.lua of dremi-talk-9700-9704. Both clients print 'The vorseal begins to glow softly.' and show the status icon after zone 288 to 289 with vsReact 1 after the status was removed; vsReact 2 gives neither. Timing is load-dependent on both clients.",
+   "bead": "kuluu-next-f6s0.27.17.8",
+   "evidence": "docs/escha-vorseal-survey-131d-w121-20261206.json; survey-131d-w121 2026-12-06: ref pin baseline game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin sha256 fd30afc6 (main aa9aaf27), --menu-profile baseline, local lock server slot 3 with fixture dremi-talk-9700-9704 at b366c615 (synthetic provider Zone.lua overlay, not LSB-produced behaviour), pair Surveysixr/Surveysixn. vsBought 1: after !zone 288 then !zone 289 neither client shows the glow line at 2 s; both show 'The vorseal begins to glow softly.' (7835) by 7 s, and the status icon plus server hasStatusEffect(602) true. Negative controls (vsReact 2 with vsBought 1, and a clean character) get no line and no icon on both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Vorseal: free reactivation after expiry on re-entry (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.8",
+   "evidence": "docs/escha-vorseal-survey-131d-w121-20261206.json; survey-131d-w121 2026-12-06: ref pin baseline game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin sha256 fd30afc6 (main aa9aaf27), --menu-profile baseline, local lock server slot 3 with fixture dremi-talk-9700-9704 at b366c615 (synthetic provider Zone.lua overlay, not LSB-produced behaviour), pair Surveysixr/Surveysixn. vsReact 1 (vsBought 0), status 602 removed (both clients print the wears-off line), then !zone 288 and !zone 289: both clients print the glow line again and show the icon with no purchase.",
    "identity": "november"
   }
  ]

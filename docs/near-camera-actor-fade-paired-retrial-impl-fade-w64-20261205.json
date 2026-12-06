@@ -1,0 +1,49 @@
+{
+ "bead": "kuluu-next-dwfc.5.24",
+ "also": "kuluu-next-dwfc.5.18",
+ "actor": "impl-fade-w64",
+ "date": "2026-12-05",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de, build/reference-november, baseline profile, --skip-agreement, char Shadecheck (7), control port 54990",
+  "kuluu": "main cc2ac04d (includes e09a73af near-camera fade), debug build from detached worktree, --menu-profile baseline, 30 fps cap, char Shadenative (8)",
+  "game": "build/game-installs/30261102_0",
+  "server": "ephemeral local lock server slot 1 (ports 57441/57440/57011), zone 47 Open sea route to Mhaura",
+  "host": "MacBookPro.lan",
+  "screens": "both 1280x720 (Kuluu key-drive PNG is 2560x1440 and was downscaled with sips)"
+ },
+ "cases": {
+  "zone47_rest_centre": {
+   "input": "!pos 0.345 -8.0 -0.5 47, rest camera, both clients",
+   "reference": "no player body; hold with lantern and hatch visible (build/impl-fade-w64/c1_ref.png)",
+   "kuluu": "no player body; same view (build/impl-fade-w64/c1_kuluu_s.png)",
+   "verdict": "matched"
+  },
+  "zone47_rest_offcentre": {
+   "input": "!pos 0.8 -8.0 -0.45 47",
+   "reference": "no body; hold, crates, hatch right of the jamb (o1_ref.png)",
+   "kuluu": "no body; same view (o1_kuluu_s.png)",
+   "verdict": "matched. w55 showed the body filling the frame here."
+  },
+  "partial_wall": {
+   "input": "!pos -1.7 -8.0 -1.3 47 (both clients pushed to about -1.86, -1.65)",
+   "reference": "live read: eye (-1.833, -1.272), h 0.380, proximity 0.600 = (h-0.2)/0.3; body translucent with the hold visible through it (p17b_ref.png)",
+   "kuluu": "eye (-2.252, -1.656) from camera.view_translation, player (-1.865, -1.670): h 0.388, formula 0.627, within 0.05 of the reference value. Body drawn; frame shows the wall behind it faintly (p17b_kuluu_s.png).",
+   "caveat": "Kuluu has no opacity readout, so the factor is predicted from eye distance, not read. Camera yaw differs (reference eye north of the player, Kuluu eye west), so the images are not like for like. Not scored matched."
+  },
+  "opaque_case": {
+   "input": "!pos -1.2 -8.0 -1.3 47",
+   "result": "both draw an opaque body (f12_ref.png, f12_kuluu_s.png). Reference player ended at x -0.70, Kuluu at -1.20, so the poses differ; both are far from the wall (h above 0.5).",
+   "verdict": "matched in kind"
+  },
+  "sheadon_npc": {
+   "status": "not reached",
+   "cause": "Sheadon (idx 38) is at x 0.34, depth -4.12 on the upper deck. The default camera stands 3.0 to 3.1 behind the player along -x, so eye 0.36 from Sheadon needs the player at x about 3.4, which is the open hatch (Kuluu snapped to the hold floor, the reference pushed the player to x 2.14). Only a camera yaw turn would reach it; the reference yaw cannot be set directly. Needs a pair_drive camera step or arrow-key rotation on the reference."
+  }
+ },
+ "side_observations": [
+  "Default standoff differs: at the same player x 1.1 the reference eye sat 3.145 behind and Kuluu 3.0 behind (ship motion or camera difference; not traced).",
+  "Both clients are bounced to Mhaura (249) while the ship is docked; !zone 47 retried until both were in 47."
+ ],
+ "artifacts": "build/impl-fade-w64/ (screenshots, scratch). Not in Git.",
+ "cleanup": "Both clients exited after /shutdown (PIDs 51706 and 45339 confirmed gone); local slot 1 released; leases and host reservation released at hand-back."
+}

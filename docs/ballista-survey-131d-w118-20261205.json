@@ -1,0 +1,1128 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "member_bead": "kuluu-next-f6s0.27.2.2",
+ "date": "2026-12-05",
+ "actor": "survey-131d-w118",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "server": "local lock server slot 0 (ports 57431,57430,57001,57002), released with lock release",
+  "reference": "pin 4cb22de1 baseline, accept-agreement, control port 54880, game 30261102_0, character Surveythrr (charid 13)",
+  "kuluu": "build/survey-131d-w118/kuluu-bin = copy of build/survey-131d-w117/kuluu-bin (built at aa9aaf27), sha256 fd30afc6573e2710, --menu-profile baseline --chat-keep-visible, key-drive 54881, character Surveythrn (charid 14)",
+  "staging": "UPDATE chars to Jugner Forest (104) at x -594 and -591, y -7.76, z -442",
+  "restoration": "!setallegiance 1 on both, clients ended by /shutdown (PIDs 5469 and 5555 confirmed exited), local slot released, leases and host reservation released"
+ },
+ "method": "pair_drive script for frames (build/survey-131d-w118/c, git-ignored). Text readout: reference control lua chat[-1].text after each '!inject'; Kuluu agent-socket chat_line events from the same inject (one connection, so pair_drive GM lines were not mixed in). Self 0x037 base captured with xi.packets.last(false,0x37) at allegiance 3 on the reference and reused for both clients with each own id at 0x24; --bit 46:0=0 (Gate Breach off) and --field 437:8=<allegiance> (bits 21..28 of the u32 at 0x34).",
+ "allegiance_hud": {
+  "values_tried_reference": {
+   "drawn": [
+    2,
+    3,
+    4
+   ],
+   "hidden": [
+    0,
+    1,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    16,
+    34,
+    38,
+    39,
+    40,
+    43,
+    44,
+    45,
+    98,
+    99,
+    100
+   ]
+  },
+  "paired_values": [
+   39,
+   40,
+   43,
+   44,
+   99,
+   100
+  ],
+  "result": "After ballista-0x0e6-mode2-scoreboard under allegiance 3 (HUD drawn in reference, none in Kuluu), the injected self 0x037 with allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 hides the HUD in the reference; Kuluu draws none in any state. Allegiance 5 and 6 set by !setallegiance (Flammes 7, flag 0 in the fixture) also draw no HUD in the reference in Jugner Forest. Contradicts the static contract 'drawn for 2..0x63 except 0x28..0x2B': in this zone the reference draws it only for 2, 3 and 4 (team = allegiance - 2). Allegiance 8 and 9 hide it outside zone 286.",
+  "frames": "a3_base, a39, a40, a43, a44, a99, a100, r*_ref (reference only), g5, g6, g3"
+ },
+ "zone_texts_param_zero": {
+  "fixtures": "w118-z<id> (zone-msg-ballista-104-7416 with 26:u16 set)",
+  "equal_ids": [
+   7417,
+   7418,
+   7419,
+   7420,
+   7421,
+   7422,
+   7423,
+   7424,
+   7425,
+   7426,
+   7427,
+   7428,
+   7429,
+   7430,
+   7431,
+   7432,
+   7433,
+   7434,
+   7435,
+   7436,
+   7437,
+   7438,
+   7439,
+   7440,
+   7441,
+   7442,
+   7443,
+   7444,
+   7445,
+   7446,
+   7447,
+   7448,
+   7450,
+   7452,
+   7457,
+   7458,
+   7459,
+   7460,
+   7461,
+   7462,
+   7463,
+   7464,
+   7465,
+   7466,
+   7467,
+   7494,
+   7495,
+   7500,
+   7507,
+   7508
+  ],
+  "different": {
+   "7449,7451,7453-7456": "Kuluu prints raw tokens such as {Num:7} [Petra/Petras] and {KeyItemArticled:0}",
+   "7496-7498,7503-7506": "item parameter 0: Kuluu 'a .' reference two spaces",
+   "7499,7501,7502": "Kuluu prints 'You throw away the Petra.' (text of 7500); reference prints the choice menu text"
+  },
+  "note": "7494 differs only by a leading space; the reference chat text read carries a trailing '1' that is a readback artifact, stripped in the comparison."
+ },
+ "zone_texts_num_11_22_33_44": {
+  "fixtures": "w118-m<id>",
+  "reference": "prints the zone text for the id for all 66 ids",
+  "kuluu_correct_ids": [
+   7436,
+   7437,
+   7438,
+   7439,
+   7440,
+   7441,
+   7442,
+   7443,
+   7494,
+   7495,
+   7496,
+   7497,
+   7498
+  ],
+  "kuluu_wrong_text_ids": "see kuluu_differs_ids; most print another message (7417 prints the text of 7419, 7444-7460 print the text of 7460, 7500-7508 print a Japanese score line); a few differ only in nation-name slots (7461, 7463, 7465-7467: reference leaves them empty, Kuluu fills nation names from the arbitrary parameters)",
+  "single_check": "num zero: 7417 prints 'This Rook is used in the military exercise known as Ballista.'; num[0]=1: 'You find and use a pile of chocobo bedding.' Same behaviour for 7418, 7444, 7445, 7500, 7501.",
+  "bead": "kuluu-next-f6s0.27.2.30",
+  "kuluu_differs_ids": [
+   7417,
+   7418,
+   7419,
+   7420,
+   7421,
+   7422,
+   7423,
+   7424,
+   7425,
+   7426,
+   7427,
+   7428,
+   7429,
+   7430,
+   7431,
+   7432,
+   7433,
+   7434,
+   7435,
+   7444,
+   7445,
+   7446,
+   7447,
+   7448,
+   7449,
+   7450,
+   7451,
+   7452,
+   7453,
+   7454,
+   7455,
+   7456,
+   7457,
+   7458,
+   7459,
+   7460,
+   7461,
+   7462,
+   7463,
+   7464,
+   7465,
+   7466,
+   7467,
+   7499,
+   7500,
+   7501,
+   7502,
+   7503,
+   7504,
+   7505,
+   7506,
+   7507,
+   7508
+  ]
+ },
+ "raw": {
+  "param_zero": [
+   {
+    "id": 7417,
+    "ref": "This Rook is used in the military exercise known as Ballista.1",
+    "kuluu": [
+     "This Rook is used in the military exercise known as Ballista."
+    ]
+   },
+   {
+    "id": 7418,
+    "ref": "You were unable to complete your throw.1",
+    "kuluu": [
+     "You were unable to complete your throw."
+    ]
+   },
+   {
+    "id": 7419,
+    "ref": "Current point totals:\nSan d'Oria: 0 points\nSan d'Oria: 0 points1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 0 points\nSan d'Oria: 0 points"
+    ]
+   },
+   {
+    "id": 7420,
+    "ref": "Time has expired!1",
+    "kuluu": [
+     "Time has expired!"
+    ]
+   },
+   {
+    "id": 7421,
+    "ref": "Would the members of both forces please line up!1",
+    "kuluu": [
+     "Would the members of both forces please line up!"
+    ]
+   },
+   {
+    "id": 7422,
+    "ref": "Salute!1",
+    "kuluu": [
+     "Salute!"
+    ]
+   },
+   {
+    "id": 7423,
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "id": 7424,
+    "ref": "Let San d'Oria give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Let San d'Oria give out a triumphant cry of victory!"
+    ]
+   },
+   {
+    "id": 7425,
+    "ref": "And let San d'Oria ponder over what caused their defeat.1",
+    "kuluu": [
+     "And let San d'Oria ponder over what caused their defeat."
+    ]
+   },
+   {
+    "id": 7426,
+    "ref": "While both sides fought valiantly, a victor did not emerge.1",
+    "kuluu": [
+     "While both sides fought valiantly, a victor did not emerge."
+    ]
+   },
+   {
+    "id": 7427,
+    "ref": "Reflect over your failed strategies and strive to improve, for the next battle is near.1",
+    "kuluu": [
+     "Reflect over your failed strategies and strive to improve, for the next battle is near."
+    ]
+   },
+   {
+    "id": 7428,
+    "ref": "Though today you competed on opposing sides, do not forget that we are all children of the Goddess Altana; this simple game of Ballista has succeeded in bringing us closer together. Let not the battles fought today break the bonds that we share.1",
+    "kuluu": [
+     "Though today you competed on opposing sides, do not forget that we are all children of the Goddess Altana; this simple game of Ballista has succeeded in bringing us closer together. Let not the battles fought today break the bonds that we share."
+    ]
+   },
+   {
+    "id": 7429,
+    "ref": "Now return to your nations and rest.\nAnd remember, we always welcome you for another match.\nDismissed!1",
+    "kuluu": [
+     "Now return to your nations and rest.\nAnd remember, we always welcome you for another match.\nDismissed!"
+    ]
+   },
+   {
+    "id": 7430,
+    "ref": "Because today's match has been cancelled, speak with me and I shall reimburse your participation fee and present you with your parting gift.1",
+    "kuluu": [
+     "Because today's match has been cancelled, speak with me and I shall reimburse your participation fee and present you with your parting gift."
+    ]
+   },
+   {
+    "id": 7431,
+    "ref": "Because today's match was a draw, speak with me and I shall reimburse your participation fee and present you with your parting gift.1",
+    "kuluu": [
+     "Because today's match was a draw, speak with me and I shall reimburse your participation fee and present you with your parting gift."
+    ]
+   },
+   {
+    "id": 7432,
+    "ref": "The members of the winning forces, come forth to accept your reward. All others, speak with me to receive your parting gift.1",
+    "kuluu": [
+     "The members of the winning forces, come forth to accept your reward. All others, speak with me to receive your parting gift."
+    ]
+   },
+   {
+    "id": 7433,
+    "ref": "All participants, speak with me to receive your parting gift.1",
+    "kuluu": [
+     "All participants, speak with me to receive your parting gift."
+    ]
+   },
+   {
+    "id": 7434,
+    "ref": "The members of the San d'Orian forces should speak with me to receive their reward.1",
+    "kuluu": [
+     "The members of the San d'Orian forces should speak with me to receive their reward."
+    ]
+   },
+   {
+    "id": 7435,
+    "ref": "The members of the Bastokan forces should speak with me to receive their reward.1",
+    "kuluu": [
+     "The members of the Bastokan forces should speak with me to receive their reward."
+    ]
+   },
+   {
+    "id": 7436,
+    "ref": "The members of the Windurstian forces should speak with me to receive their reward.1",
+    "kuluu": [
+     "The members of the Windurstian forces should speak with me to receive their reward."
+    ]
+   },
+   {
+    "id": 7437,
+    "ref": "The entry period for today's match will be ending shortly.1",
+    "kuluu": [
+     "The entry period for today's match will be ending shortly."
+    ]
+   },
+   {
+    "id": 7438,
+    "ref": "Congratulations!\nHere is your reward. Use it wisely!1",
+    "kuluu": [
+     "Congratulations!\nHere is your reward. Use it wisely!"
+    ]
+   },
+   {
+    "id": 7439,
+    "ref": "I wish you better luck during the next match.\nHere is your parting gift.1",
+    "kuluu": [
+     "I wish you better luck during the next match.\nHere is your parting gift."
+    ]
+   },
+   {
+    "id": 7440,
+    "ref": "Your nation was victorious! You obtain 0 gil.1",
+    "kuluu": [
+     "Your nation was victorious! You obtain 0 gil."
+    ]
+   },
+   {
+    "id": 7441,
+    "ref": "Let me return your participation fee.1",
+    "kuluu": [
+     "Let me return your participation fee."
+    ]
+   },
+   {
+    "id": 7442,
+    "ref": "Due to the cancellation of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the cancellation of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "id": 7443,
+    "ref": "Both nations fought well.\nLet me return your participation fee.1",
+    "kuluu": [
+     "Both nations fought well.\nLet me return your participation fee."
+    ]
+   },
+   {
+    "id": 7444,
+    "ref": "Due to the outcome of today's match, your participation fee of 0 gil was returned.1",
+    "kuluu": [
+     "Due to the outcome of today's match, your participation fee of 0 gil was returned."
+    ]
+   },
+   {
+    "id": 7445,
+    "ref": "Congratulations on your victory!\nHere is your reward.1",
+    "kuluu": [
+     "Congratulations on your victory!\nHere is your reward."
+    ]
+   },
+   {
+    "id": 7446,
+    "ref": "I wish you better luck during the next match.\nHere is your parting gift.1",
+    "kuluu": [
+     "I wish you better luck during the next match.\nHere is your parting gift."
+    ]
+   },
+   {
+    "id": 7447,
+    "ref": "Both nations fought well.\nPlease accept this parting gift.1",
+    "kuluu": [
+     "Both nations fought well.\nPlease accept this parting gift."
+    ]
+   },
+   {
+    "id": 7448,
+    "ref": "I apologize that today's match was cancelled.\nPlease accept this gift.1",
+    "kuluu": [
+     "I apologize that today's match was cancelled.\nPlease accept this gift."
+    ]
+   },
+   {
+    "id": 7449,
+    "ref": "Remember, you can only carry one of each of the following items:  and .1",
+    "kuluu": [
+     "Remember, you can only carry one of each of the following items: {KeyItemArticled:0} and {KeyItemArticled:1}."
+    ]
+   },
+   {
+    "id": 7450,
+    "ref": "Also, EXP bonuses are being rewarded to all those adventurers who fought well during today's match.1",
+    "kuluu": [
+     "Also, EXP bonuses are being rewarded to all those adventurers who fought well during today's match."
+    ]
+   },
+   {
+    "id": 7451,
+    "ref": "Ah yes, our records show that the time has come for you to return the  that you currently possess. However, I am positive that it will not be long before you wear another on your arm!1",
+    "kuluu": [
+     "Ah yes, our records show that the time has come for you to return the None that you currently possess. However, I am positive that it will not be long before you wear another on your arm!"
+    ]
+   },
+   {
+    "id": 7452,
+    "ref": "The requested action cannot be performed.1",
+    "kuluu": [
+     "The requested action cannot be performed."
+    ]
+   },
+   {
+    "id": 7453,
+    "ref": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] to the San d'Orian forces, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "id": 7454,
+    "ref": "Contributing a total of 0 Petras for the Wyverns, today's high scorer is !1",
+    "kuluu": [
+     "Contributing a total of {Num:7} [Petra/Petras] for the Wyverns, today's high scorer is {ChocoboName:0}!"
+    ]
+   },
+   {
+    "id": 7455,
+    "ref": "You scored 0 Petras (0 Ballista points).1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras] ({Num:5} [Ballista point/Ballista points])."
+    ]
+   },
+   {
+    "id": 7456,
+    "ref": "You scored 0 Petras.1",
+    "kuluu": [
+     "You scored {Num:4} [Petra/Petras]."
+    ]
+   },
+   {
+    "id": 7457,
+    "ref": "Today's high scorer contributed a total of 0 Petras to the San d'Orian forces (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the San d'Orian forces (however, is currently not within this area)."
+    ]
+   },
+   {
+    "id": 7458,
+    "ref": "Today's high scorer contributed a total of 0 Petras to the Wyverns (however, is currently not within this area).1",
+    "kuluu": [
+     "Today's high scorer contributed a total of 0 Petras to the Wyverns (however, is currently not within this area)."
+    ]
+   },
+   {
+    "id": 7459,
+    "ref": "Let game 0 in the best of three series begin!1",
+    "kuluu": [
+     "Let game 0 in the best of three series begin!"
+    ]
+   },
+   {
+    "id": 7460,
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The San d'Orian forces receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7461,
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The Wyverns receive one match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The Wyverns receive one match point."
+    ]
+   },
+   {
+    "id": 7462,
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The San d'Orian forces receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "id": 7463,
+    "ref": "The score of match 0 in the best of three series was 0 to 0. The Wyverns receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was 0 to 0. The Wyverns receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "id": 7464,
+    "ref": "The score of match 0 in the best of three series was a draw, (0 to 0). Neither nation receives a match point.1",
+    "kuluu": [
+     "The score of match 0 in the best of three series was a draw, (0 to 0). Neither nation receives a match point."
+    ]
+   },
+   {
+    "id": 7465,
+    "ref": "The current match point total in today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 0."
+    ]
+   },
+   {
+    "id": 7466,
+    "ref": "The current match point total in today's best of three series is:\nWyverns: 0\nWyverns: 0.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nWyverns: 0\nWyverns: 0."
+    ]
+   },
+   {
+    "id": 7467,
+    "ref": "The final match point result for today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 0.1",
+    "kuluu": [
+     "The final match point result for today's best of three series is:\nSan d'Oria: 0\nSan d'Oria: 0."
+    ]
+   },
+   {
+    "id": 7494,
+    "ref": " of the opposing forces has obtained 0 Petras! Now is the time to attack!1",
+    "kuluu": [
+     "of the opposing forces has obtained 0 Petras! Now is the time to attack!"
+    ]
+   },
+   {
+    "id": 7495,
+    "ref": "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!1",
+    "kuluu": [
+     "Your ally, , has obtained 0 Petras! You must not let the opposition get to them!"
+    ]
+   },
+   {
+    "id": 7496,
+    "ref": "You find the temporary item:  !",
+    "kuluu": [
+     "You find the temporary item: a .!"
+    ]
+   },
+   {
+    "id": 7497,
+    "ref": "You find  , but you cannot carry any more temporary items.",
+    "kuluu": [
+     "You find a ., but you cannot carry any more temporary items."
+    ]
+   },
+   {
+    "id": 7498,
+    "ref": "You find  , but you cannot carry more than one of that temporary item.",
+    "kuluu": [
+     "You find a ., but you cannot carry more than one of that temporary item."
+    ]
+   },
+   {
+    "id": 7499,
+    "ref": "You find a Petra!\nKeep it.\nThrow it away.1",
+    "kuluu": [
+     "You throw away the Petra."
+    ]
+   },
+   {
+    "id": 7500,
+    "ref": "You throw away the Petra.1",
+    "kuluu": [
+     "You throw away the Petra."
+    ]
+   },
+   {
+    "id": 7501,
+    "ref": "What do you do?\nKeep the item.\nExchange the item.\nUse the item.\nThrow the item away.1",
+    "kuluu": [
+     "You throw away the Petra."
+    ]
+   },
+   {
+    "id": 7502,
+    "ref": "Exchange with which item?\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\nReturn.1",
+    "kuluu": [
+     "You throw away the Petra."
+    ]
+   },
+   {
+    "id": 7503,
+    "ref": "You obtain the temporary item:  ! 1",
+    "kuluu": [
+     "You obtain the temporary item: a .!"
+    ]
+   },
+   {
+    "id": 7504,
+    "ref": "You throw away the .1",
+    "kuluu": [
+     "You throw away the .."
+    ]
+   },
+   {
+    "id": 7505,
+    "ref": "You throw away   and replace it with the .1",
+    "kuluu": [
+     "You throw away a . and replace it with the .."
+    ]
+   },
+   {
+    "id": 7506,
+    "ref": "You find  , but   so you throw it away.1",
+    "kuluu": [
+     "You find a ., but   so you throw it away."
+    ]
+   },
+   {
+    "id": 7507,
+    "ref": "You exchange 0 vouchers for 0 temporary items.1",
+    "kuluu": [
+     "You exchange 0 vouchers for 0 temporary items."
+    ]
+   },
+   {
+    "id": 7508,
+    "ref": "You have been presented with 0 temporary items!1",
+    "kuluu": [
+     "You have been presented with 0 temporary items!"
+    ]
+   }
+  ],
+  "params_11_22_33_44": [
+   {
+    "id": 7417,
+    "ref": "This Rook is used in the military exercise known as Ballista.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7418,
+    "ref": "You were unable to complete your throw.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7419,
+    "ref": "Current point totals:\n: 11 points\n: 33 points1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7420,
+    "ref": "Time has expired!1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7421,
+    "ref": "Would the members of both forces please line up!1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7422,
+    "ref": "Salute!1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7423,
+    "ref": "Let  give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7424,
+    "ref": "Let  give out a triumphant cry of victory!1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7425,
+    "ref": "And let  ponder over what caused their defeat.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7426,
+    "ref": "While both sides fought valiantly, a victor did not emerge.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7427,
+    "ref": "Reflect over your failed strategies and strive to improve, for the next battle is near.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7428,
+    "ref": "Though today you competed on opposing sides, do not forget that we are all children of the Goddess Altana; this simple game of Ballista has succeeded in bringing us closer together. Let not the battles fought today break the bonds that we share.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7429,
+    "ref": "Now return to your nations and rest.\nAnd remember, we always welcome you for another match.\nDismissed!1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7430,
+    "ref": "Because today's match has been cancelled, speak with me and I shall reimburse your participation fee and present you with your parting gift.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7431,
+    "ref": "Because today's match was a draw, speak with me and I shall reimburse your participation fee and present you with your parting gift.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7432,
+    "ref": "The members of the winning forces, come forth to accept your reward. All others, speak with me to receive your parting gift.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7433,
+    "ref": "All participants, speak with me to receive your parting gift.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7434,
+    "ref": "The members of the San d'Orian forces should speak with me to receive their reward.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7435,
+    "ref": "The members of the Bastokan forces should speak with me to receive their reward.1",
+    "kuluu": [
+     "Current point totals:\nSan d'Oria: 11 points\nSan d'Oria: 33 points"
+    ]
+   },
+   {
+    "id": 7436,
+    "ref": "The members of the Windurstian forces should speak with me to receive their reward.1",
+    "kuluu": [
+     "The members of the Windurstian forces should speak with me to receive their reward."
+    ]
+   },
+   {
+    "id": 7437,
+    "ref": "The entry period for today's match will be ending shortly.1",
+    "kuluu": [
+     "The entry period for today's match will be ending shortly."
+    ]
+   },
+   {
+    "id": 7438,
+    "ref": "Congratulations!\nHere is your reward. Use it wisely!1",
+    "kuluu": [
+     "Congratulations!\nHere is your reward. Use it wisely!"
+    ]
+   },
+   {
+    "id": 7439,
+    "ref": "I wish you better luck during the next match.\nHere is your parting gift.1",
+    "kuluu": [
+     "I wish you better luck during the next match.\nHere is your parting gift."
+    ]
+   },
+   {
+    "id": 7440,
+    "ref": "Your nation was victorious! You obtain 11 gil.1",
+    "kuluu": [
+     "Your nation was victorious! You obtain 11 gil."
+    ]
+   },
+   {
+    "id": 7441,
+    "ref": "Let me return your participation fee.1",
+    "kuluu": [
+     "Let me return your participation fee."
+    ]
+   },
+   {
+    "id": 7442,
+    "ref": "Due to the cancellation of today's match, your participation fee of 11 gil was returned.1",
+    "kuluu": [
+     "Due to the cancellation of today's match, your participation fee of 11 gil was returned."
+    ]
+   },
+   {
+    "id": 7443,
+    "ref": "Both nations fought well.\nLet me return your participation fee.1",
+    "kuluu": [
+     "Both nations fought well.\nLet me return your participation fee."
+    ]
+   },
+   {
+    "id": 7444,
+    "ref": "Due to the outcome of today's match, your participation fee of 11 gil was returned.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7445,
+    "ref": "Congratulations on your victory!\nHere is your reward.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7446,
+    "ref": "I wish you better luck during the next match.\nHere is your parting gift.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7447,
+    "ref": "Both nations fought well.\nPlease accept this parting gift.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7448,
+    "ref": "I apologize that today's match was cancelled.\nPlease accept this gift.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7449,
+    "ref": "Remember, you can only carry one of each of the following items: the letter from Domien and a letter to Aldo.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7450,
+    "ref": "Also, EXP bonuses are being rewarded to all those adventurers who fought well during today's match.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7451,
+    "ref": "Ah yes, our records show that the time has come for you to return the letter from Domien that you currently possess. However, I am positive that it will not be long before you wear another on your arm!1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7452,
+    "ref": "The requested action cannot be performed.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7453,
+    "ref": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is !1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7454,
+    "ref": "Contributing a total of 0 Petras for the Wyverns, today's high scorer is !1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7455,
+    "ref": "You scored 0 Petras (0 Ballista points).1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7456,
+    "ref": "You scored 0 Petras.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7457,
+    "ref": "Today's high scorer contributed a total of 22 Petras to the  forces (however, is currently not within this area).1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7458,
+    "ref": "Today's high scorer contributed a total of 22 Petras to the  (however, is currently not within this area).1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7459,
+    "ref": "Let game 11 in the best of three series begin!1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7460,
+    "ref": "The score of match 11 in the best of three series was 22 to 33.  receive one match point.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive one match point."
+    ]
+   },
+   {
+    "id": 7461,
+    "ref": "The score of match 11 in the best of three series was 22 to 33.  receive one match point.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The Wyverns receive one match point."
+    ]
+   },
+   {
+    "id": 7462,
+    "ref": "The score of match 11 in the best of three series was 22 to 33.  receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The San d'Orian forces receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "id": 7463,
+    "ref": "The score of match 11 in the best of three series was 22 to 33.  receive two match points for the victory and for having the high scorer.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The Wyverns receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "id": 7464,
+    "ref": "The score of match 11 in the best of three series was a draw, (22 to 33). Neither nation receives a match point.1",
+    "kuluu": [
+     "The score of match 11 in the best of three series was 22 to 33. The Wyverns receive two match points for the victory and for having the high scorer."
+    ]
+   },
+   {
+    "id": 7465,
+    "ref": "The current match point total in today's best of three series is:\n: 33\n: 44.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nSan d'Oria: 33\nSan d'Oria: 44."
+    ]
+   },
+   {
+    "id": 7466,
+    "ref": "The current match point total in today's best of three series is:\n: 33\n: 44.1",
+    "kuluu": [
+     "The current match point total in today's best of three series is:\nWyverns: 33\nWyverns: 44."
+    ]
+   },
+   {
+    "id": 7467,
+    "ref": "The final match point result for today's best of three series is:\n: 33\n: 44.1",
+    "kuluu": [
+     "The final match point result for today's best of three series is:\nSan d'Oria: 33\nSan d'Oria: 44."
+    ]
+   },
+   {
+    "id": 7494,
+    "ref": " of the opposing forces has obtained 11 Petras! Now is the time to attack!1",
+    "kuluu": [
+     "of the opposing forces has obtained 11 Petras! Now is the time to attack!"
+    ]
+   },
+   {
+    "id": 7495,
+    "ref": "Your ally, , has obtained 11 Petras! You must not let the opposition get to them!1",
+    "kuluu": [
+     "Your ally, , has obtained 11 Petras! You must not let the opposition get to them!"
+    ]
+   },
+   {
+    "id": 7496,
+    "ref": "You find the temporary item: a .!",
+    "kuluu": [
+     "You find the temporary item: a .!"
+    ]
+   },
+   {
+    "id": 7497,
+    "ref": "You find a ., but you cannot carry any more temporary items.",
+    "kuluu": [
+     "You find a ., but you cannot carry any more temporary items."
+    ]
+   },
+   {
+    "id": 7498,
+    "ref": "You find a ., but you cannot carry more than one of that temporary item.",
+    "kuluu": [
+     "You find a ., but you cannot carry more than one of that temporary item."
+    ]
+   },
+   {
+    "id": 7499,
+    "ref": "You find a Petra!\nKeep it.\nThrow it away.1",
+    "kuluu": [
+     "[zone message 7499 — no printable dialog entry; params [11, 22, 33, 44]]"
+    ]
+   },
+   {
+    "id": 7500,
+    "ref": "You throw away the Petra.1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7501,
+    "ref": "What do you do?\nKeep the item.\nExchange the item.\nUse the item.\nThrow the item away.1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7502,
+    "ref": "Exchange with which item?\nA ..\nA workbench.\nA millionaire desk.\nA ..\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\n .\nReturn.1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7503,
+    "ref": "You obtain the temporary item: a .! 1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7504,
+    "ref": "You throw away the ..1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7505,
+    "ref": "You throw away a workbench and replace it with the ..1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7506,
+    "ref": "You find a ., but  so you throw it away.1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7507,
+    "ref": "You exchange 11 vouchers for 11 temporary items.1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   },
+   {
+    "id": 7508,
+    "ref": "You have been presented with 11 temporary items!1",
+    "kuluu": [
+     "当：60～22/22（係数：11 優勢：なし）出目：33"
+    ]
+   }
+  ]
+ },
+ "not_run": [
+  "Allegiance 8 and 9 extra element in zone 286 (kuluu-next-f6s0.27.2.29)",
+  "Golden steps: Kuluu serves no chat_log query (kuluu-next-j48h), so text was compared from agent-socket events and frames, not a golden"
+ ]
+}

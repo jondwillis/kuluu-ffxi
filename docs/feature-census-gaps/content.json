@@ -2167,7 +2167,8 @@
    "confidence": "exists",
    "existing_row": null,
    "residual_of": "content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
-   "state": "scored 2026-12-06: survey-67d9-p96 paired on local slot 1 with the mounted Zone.lua overlay: both clients show the 7835 glow line and status icon on zone-in (vsReact 1), none for vsReact 2. Unpaired: no-purchase vsReact 0 control and silt unchanged on reactivation.",
+   "reachability": "Dremi.lua plus the mounted Zone.lua overlay (dremi-talk-9700-9704, b366c615) on a local slot; vsBought/vsReact set by !exec setCharVar.",
+   "state": "scored: survey-131d-w121 2026-12-06 paired run on local slot 3: glow line (7835) and status 602 about 5 s after zone-in for vsBought 1 and vsReact 1 on both clients; vsReact 2 and a clean character get neither. Evidence docs/escha-vorseal-survey-131d-w121-20261206.json.",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "event-overlay (needs a zone-entry hook)",
@@ -2175,9 +2176,9 @@
    },
    "bundle": "kuluu-next-9mxi",
    "scorecard_rows": [
-    "content: Escha Ru'Aun Vorseal: glow line and status 602 on zone entry with vsReact 1, free reactivation after the status is removed (synthetic provider)"
-   ],
-   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p96-20261206.json"
+    "content: Escha Ru'Aun Vorseal: glow line and status 602 about 5 s after zone entry for a purchased vorseal (synthetic provider)",
+    "content: Escha Ru'Aun Vorseal: free reactivation after expiry on re-entry (synthetic provider)"
+   ]
   }
  ]
 }

@@ -263,9 +263,9 @@
    "existing_row": null,
    "basis": "Residual of the scoreboard gate: the static contract hides 0x28..0x2B and draws 2..0x63; !setallegiance accepts only 0 to 6.",
    "reachability": "synthetic-provider: render ballista-0x037-self-gatebreach-on-team3 --base <captured 0x037> with --set 0x34:u32 carrying allegiance bits 21-28 (docs/synthetic-provider.md run-time values), then ballista-0x0e6-mode2-scoreboard.",
-   "state": "scored survey-67d9-p92 2026-12-05 (local slot 0, docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json): reference hides 0x28-0x2B and 0x65, draws 0x27, 0x2C and 0x62-0x64 (Scoreboard[0..1]=0); Kuluu draws no HUD (missing needs-fix kuluu-next-f6s0.27.2.4)",
+   "state": "scored survey-131d-w118 2026-12-05 (local slot 0, docs/ballista-survey-131d-w118-20261205.json): rendered self 0x037 allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63, 0x64 hides the HUD in the reference (drawn only for 2, 3, 4; also hidden at 5-10, 16, 34, 38, 43-45, 98); Kuluu draws no HUD, so hidden states match. The static range 2..0x63 is wrong for this zone | Earlier: scored survey-67d9-p92 2026-12-05 (local slot 0, docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json): reference hides 0x28-0x2B and 0x65, draws 0x27, 0x2C and 0x62-0x64 (Scoreboard[0..1]=0); Kuluu draws no HUD (missing needs-fix kuluu-next-f6s0.27.2.4)",
    "scorecard_rows": [
-    "instances: Ballista: scoreboard HUD gate at allegiance 0x27 to 0x2C and 0x62 to 0x65 through a rendered self 0x037: hidden at 0x28 to 0x2B and 0x65, drawn at 0x27, 0x2C and 0x62 to 0x64 (synthetic provider, not LSB-produced behaviour)"
+    "instances: Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)"
    ],
    "evidence": "docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json"
   },
@@ -293,11 +293,30 @@
    "existing_row": null,
    "basis": "The parent title names results. Only zone texts 7379-7416 have fixtures (zone-msg-ballista-104-*); the point totals, closing ceremony, rewards, set lines and Petra alerts are unpaired.",
    "reachability": "synthetic-provider: render zone-msg-ballista-104-7416 --set 26:u16=<0x8000+id> in Jugner Forest (104), with a nonzero num[0].",
-   "state": "scored survey-67d9-p92 2026-12-05 (local slot 0): reference prints entry N for all 66 ids; Kuluu prints another entry for 64 (different needs-fix kuluu-next-f6s0.27.2.2.1)",
+   "state": "scored survey-131d-w118 2026-12-05 (local slot 0): 66 ids paired; 50 equal with zero parameters, Kuluu differs for nonzero num[0] (kuluu-next-f6s0.27.2.30), raw tokens (.31) and choice menus (.32); valid nation, item and key item parameters split out | Earlier: scored survey-67d9-p92 2026-12-05 (local slot 0): reference prints entry N for all 66 ids; Kuluu prints another entry for 64 (different needs-fix kuluu-next-f6s0.27.2.2.1)",
    "scorecard_rows": [
-    "instances: Ballista: zone 104 results, ceremony, reward and temporary-item texts 7417-7467 and 7494-7508 print the indexed entry (synthetic provider, not LSB-produced behaviour)"
+    "instances: Ballista: zone texts 7417-7467 and 7494-7508 injected with all parameters zero print the same text for 50 of 66 ids (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: zone texts 7417-7467 and 7494-7508 injected with num[0] nonzero: Kuluu prints another message for 53 of 66 ids (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: zone texts 7449, 7451, 7453-7456 with zero parameters: Kuluu prints raw placeholder tokens (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: temporary-item texts 7496-7498 and 7503-7506 with item parameter 0: Kuluu prints 'a .' where the reference prints empty name and no article (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: choice-menu zone texts 7499, 7501 and 7502 print the choice lines in the reference and the 7500 line in Kuluu (synthetic provider, not LSB-produced behaviour)"
    ],
    "evidence": "docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone texts 7417-7467 and 7494-7508 with valid nation, item and key item parameters",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "instances: Ballista: match results, ceremony and reward zone texts 7417-7467 and 7494-7508",
+   "existing_row": null,
+   "basis": "Residual of the zone text pair (survey-131d-w118 2026-12-05): parameters were zero or the arbitrary 11, 22, 33, 44, so nation names, item names and key item names were not exercised with valid ids.",
+   "reachability": "synthetic-provider: render w118-style zone-msg-ballista-104-7416 with --set 8:i32 (nation 0 to 2, item id, key item id) after kuluu-next-f6s0.27.2.30 lands, since a nonzero num[0] changes the Kuluu text today.",
+   "reason": "Pair the nation-name, item-name and key-item slots with valid parameter ids on both clients.",
+   "state": "open: reachable after the num[0] fix",
+   "needs": "kuluu-next-f6s0.27.2.30",
+   "blocker_note": "A nonzero num[0] makes Kuluu print another message, so valid parameters cannot be paired yet."
   }
  ]
 }

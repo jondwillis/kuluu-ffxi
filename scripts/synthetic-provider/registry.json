@@ -29456,6 +29456,46 @@
       "expected_reference": "Linkshell rows redraw from current state.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "trials": []
+    },
+    {
+      "id": "synpin-target-mob",
+      "kind": "command-overlay",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-dwfc.5.25",
+      "zone": {
+        "id": 100,
+        "name": "West Ronfaure"
+      },
+      "overlay": {
+        "file": "fixtures/synpin-target-mob/synpin.lua",
+        "mount": "/server/scripts/commands/synpin.lua"
+      },
+      "commands": [
+        "!zone 100 then !pos 147 -49.7 116 100 and a second !pos (any zone works; mob ids carry the zone)",
+        "!synpin 17187262    # Forest Funguar pinned 4 yalms in front of the GM, unkillable, no drops",
+        "!synpin 17187262 6    # same at 6 yalms",
+        "!synpin free 17187262    # restore movement and kill rules, despawn"
+      ],
+      "layout_source": "Observed need: docs/effects-particle-survey-131d-w117-20261205.json (after !mobhere the reference mob left view within 2 s and Tab never targeted it). The earlier working recipe is docs/effects-particle-survey-131d-w117-20261205.json fixture Forest Funguar 17187262: NO_MOVE, NO_DESPAWN, setUnkillable, clearPath, setAutoAttackEnabled(false), setPos, lookAt. The command applies that recipe before the spawn and in one tick. Static only; unrun.",
+      "staging": {
+        "zone": 100,
+        "pos": [
+          147.0,
+          -49.7,
+          116.0,
+          100
+        ],
+        "note": "Face the open view first: the mob appears 4 yalms along the GM heading, facing the GM. The command loads at map start, so a map restart follows `stage`."
+      },
+      "limits": "Runtime state only: nothing persists past a map restart. One mob per call; call it again for a second mob. The mob has no hostile actions (auto attacks off, no aggro), so it never strikes back. Use it only under server:lock.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py stage, then docker compose -p xi-survey restart map (the command file loads at map start)",
+        "!synpin 17187262",
+        "/targetnpc then /ma \"Holy II\" <t> in each client; Tab also targets it while it is in the camera cone",
+        "!synpin free 17187262 before the lock release"
+      ]
     }
   ],
   "gaps": [
