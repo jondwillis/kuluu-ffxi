@@ -921,46 +921,14 @@ impl MzbCollisionGeometry {
     /// from one with no up-facing surface. The reference keeps the placed height and
     /// refuses travel there (62.5 under the Gustaberg plateau), so that floor does not
     /// catch it. A nearer surface above the seed still wins, within `GROUND_SEED_UP_REACH`.
-    ///
-    /// Surfaces of deferred collision objects (contact flag bit 1) count only when no
-    /// non-deferred surface resolves the seed. The reference ignored a deferred 4.024
-    /// sloped top and a deferred 1.9998 platform over non-deferred floors at 3.0 and
-    /// 0.0, for seeds up to 1.3 and 2.3 above them (zones 234 and 231). Deferred floors
-    /// remain the placement surface where the column has no other floor, as in Bastok
-    /// Markets and southern San d'Oria. The rule is observed on those two columns only.
     pub fn ground_seed_resolution(&self, x: f32, y: f32, z: f32) -> SeedResolution {
-        match self.seed_resolution_where(x, y, z, |deferred| !deferred) {
-            floor @ SeedResolution::Floor(_) => floor,
-            _ => self.seed_resolution_where(x, y, z, |_| true),
-        }
-    }
-
-    /// Seed resolution over the surfaces whose contact `deferred` flag `admit` accepts.
-    /// A surface with no contact record counts as not deferred.
-    fn seed_resolution_where(
-        &self,
-        x: f32,
-        y: f32,
-        z: f32,
-        admit: impl Fn(bool) -> bool,
-    ) -> SeedResolution {
         let seed_y = -z;
         let mut above: Option<f32> = None;
         let mut fall: Option<f32> = None;
         let mut far_fall: Option<f32> = None;
         let mut any = false;
-        self.for_each_hit_in_column(Vec2::new(x, -y), |slot, tri, height, normal| {
+        self.for_each_hit_in_column(Vec2::new(x, -y), |_, _, height, normal| {
             if !height.is_finite() || !normal.is_finite() || normal.y <= 0.0 {
-                return;
-            }
-            let deferred = self
-                .block(slot)
-                .tri_contacts
-                .get(tri)
-                .copied()
-                .flatten()
-                .is_some_and(|contact| contact.deferred);
-            if !admit(deferred) {
                 return;
             }
             any = true;

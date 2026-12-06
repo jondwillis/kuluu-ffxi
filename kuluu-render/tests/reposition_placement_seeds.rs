@@ -48,36 +48,3 @@ fn la_theine_slope_seed_lands_on_the_slope() {
 fn mhaura_path_seed_lands_on_the_path() {
     assert_lands_near(249, [-27.2, 50.9, -15.9], -15.774);
 }
-
-/// Landing held to the recorded reference height, tighter than `assert_lands_near`.
-fn assert_lands_exactly(zone: u16, x: f32, y: f32, height: f32, floor_height: f32) {
-    let Some(geom) = collision(zone) else {
-        return;
-    };
-    let resolution = geom.ground_seed_resolution(x, y, -height);
-    let SeedResolution::Floor(landed) = resolution else {
-        panic!("zone {zone} seed height {height} must land on a floor, got {resolution:?}");
-    };
-    assert!(
-        (landed + floor_height).abs() < 0.01,
-        "zone {zone} seed height {height} landed at wire z {landed}, reference height {floor_height}"
-    );
-}
-
-/// Bastok Mines, `!pos -9.8 H -31.2 234`. A deferred sloped wall top at height
-/// 4.024 shadows the floor at 3.0. The reference read height 3.0 for every seed.
-#[test]
-fn bastok_mines_seeds_skip_the_deferred_wall_top() {
-    for height in [4.30, 4.0153, 3.5, 3.0] {
-        assert_lands_exactly(234, -9.8, -31.2, height, 3.0);
-    }
-}
-
-/// Northern San d'Oria, `!pos 31.8 H 6.4 231`. A deferred platform at height
-/// 1.9998 shadows the floor at 0.0. The reference read height 0.0 for every seed.
-#[test]
-fn north_san_doria_seeds_skip_the_deferred_platform() {
-    for height in [2.30, 2.0, 1.0] {
-        assert_lands_exactly(231, 31.8, 6.4, height, 0.0);
-    }
-}
