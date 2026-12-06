@@ -168,3 +168,56 @@ Next: a client observation pass or a name table is needed to resolve the 270 unk
 - 10 groups run (the nine listed plus twitherym). 9 matched (lapinion, green_mantid, chapuli, leafkin, heartwing, blue_velkk, twitherym, bztavian, blossom). Evidence: `docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json`.
 - wasp_nest (unclassified, Wasp_Nest 17846604) differs: a gradient quad behind the nest and no removal after death. Needs-fix beads `kuluu-next-fk50.122` and `kuluu-next-fk50.123`.
 - The client names mobs from its own zone table, so nameplates differ from the server template names for four groups, the same in both clients.
+
+## 10. abyssea_tahrongi (survey-67d9-p130, 2026-12-06)
+
+- All 7 groups spawned and ran. 4 matched (sandworm, black_wyrm, adamantoise, weeper). Evidence: `docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json`.
+- 3 differ, all needs-fix: titan body tone (`kuluu-next-fk50.126`), corse stance (`kuluu-next-fk50.125`), qutrub half-disc quad (`kuluu-next-fk50.124`).
+- Large mobs need 14 yalms of room: the camera looks down the slope and frames only their feet closer in.
+
+## 11. abyssea_vunkerl (survey-67d9-p131, 2026-12-06)
+
+- 5 of 6 groups spawned and ran. 4 matched (pugil, taurus, soulflayer, vampyr). Evidence: `docs/monster-family-abyssea-vunkerl-paired-observations-20261206-survey-67d9-p131.json`.
+- Monoceros (Karkadann 17666502) differs: Kuluu draws a black rectangle behind the mob (needs-fix, `kuluu-next-fk50.127`). The reference draws the monoceros model here, so the Uleguerand Indrik no-model result (`kuluu-next-fk50.121`) is specific to that actor.
+- Ramuh (Fulmotondro 17666474) has no mob on the local server, so it stays in the remaining list.
+- Stand on flat ground. The first position sat below a ridge and the mob stood on the ridge in the reference; that run was discarded.
+
+## 12. Replacement actors for unspawnable groups (survey-67d9-w49, 2026-12-06)
+
+Method: read-only `SELECT` through `python3 scripts/synthetic_provider.py local 1 sql` on the local stack's `xidb` (the same data the lock server loads). No client, staging or lease. The actor ids in sections 8 to 11 come from the client's zone DAT through the inventory, as `spawn_type: scripted`, not from server rows.
+
+### Finding: no real mob exists for these three models
+
+| Group | Inventory model indices (skeleton, variants) | Zone (id) | `mob_spawn_points` rows in zone | `mob_groups` rows in zone | Pools with the same model |
+| --- | --- | --- | --- | --- | --- |
+| shiva (Chione 17813932) | 22, 797 (skeleton `73686562`, 2 motion variants) | abyssea_uleguerand (253) | 0 | 0 | 4586 `Pet_Shiva` (model bytes 2-3 = 22) |
+| ramuh (Fulmotondro 17666474) | 23, 798 (skeleton `72616d75`, 2 variants) | abyssea_vunkerl (217) | 0 | 0 | 4587 `Pet_Ramuh` (model 23) |
+| diabolos (Maere 17818070) | 25, 1145 (skeleton `64696162`, 1 variant) | abyssea_grauberg (254) | 0 | 0 | 4590 `Pet_Diabolos` (model 25) |
+
+- Sources: inventory `monster-animation-resource-inventory-20261127.json` (`representative_fixture`, `model_indices`); `xidb` tables `mob_spawn_points`, `mob_groups`, `mob_pools` (`modelid` bytes 2 and 3, little endian, hold the model id, as `scripts/synthetic_provider.py` `synmob_statements` documents).
+- The three Abyssea zones have no spawn rows at all. This is why Chione, Maere and Fulmotondro give "GetMobByID Mob doesn't exist".
+- Each model index matches exactly one pool: the avatar pet pool (`Pet_Shiva`, `Pet_Ramuh`, `Pet_Diabolos`). Each of those pools has 0 `mob_groups` rows, so 0 spawn points in any zone. The variant indices 797, 798 and 1145 match no pool.
+- `npc_list` has no row named like these avatars or the three NMs.
+- Result: no alternative real mob in `mob_spawn_points` shares these model families. No zone or open ground can be named for a `!spawnmob` route.
+
+### Viable route: dynamic entity through `synmob`
+
+Commit 476a9d41 (`kuluu-next-w7r7.17`) adds `synmob` for exactly this case: a zone without spawn rows and a chosen model. Docs: `docs/synthetic-provider.md#dynamic-mob-with-a-chosen-model-synmob-dynamic-mob-kuluu-next-w7r7.17`. Overlay: `scripts/synthetic-provider/fixtures/synmob-dynamic-mob/synmob.lua`. It copies a pool (default 2385) to `990000+Z` with model `M`, adds group `990000+Z` in zone `Z`, restarts the map, then `!synmob` calls `zone:insertDynamicEntity` and spawns an aggressive level 1 mob 4 yalms east of the GM.
+
+| Group | Zone | Command after `local N lock acquire` | Model evidence |
+| --- | --- | --- | --- |
+| shiva | abyssea_uleguerand, `--zone 253` | `synmob --zone 253 --model 22` | Pool 4586 `Pet_Shiva`, model 22 = inventory index 22 |
+| ramuh | abyssea_vunkerl, `--zone 217` | `synmob --zone 217 --model 23` | Pool 4587 `Pet_Ramuh`, model 23 = inventory index 23 |
+| diabolos | abyssea_grauberg, `--zone 254` | `synmob --zone 254 --model 25` | Pool 4590 `Pet_Diabolos`, model 25 = inventory index 25 |
+
+- Use the same zone as the earlier hold: the flat standing positions found in sections 8 to 11 apply (14 yalms of room for large mobs, flat ground). Zone changes need no spawn rows, so any open zone also works.
+- Run `!zone Z` before `!synmob`. Run `!synmob off` before the lock release, which restores the baseline.
+- Second pass per group with `--model 797`, `798` or `1145` if the first shows the other variant; the group counts as paired only for the variants both clients draw.
+- Caveats: `synmob` is lock-server only and was "not run live yet" at commit time. The first worker must confirm the mob chases and dies in both clients. The mob is named `Synmob` on the server; the client takes nameplates from its own zone table, so the plate may differ and must be noted. Skill list and behaviour are the Leech base, not Chione, Maere or Fulmotondro, so scripted skills are not scored. Label `synthetic provider (not LSB-produced behaviour)`.
+- Alternative not taken: `!spawnmob` with a new `mob_spawn_points` row needs the same `mob_groups` and `mob_pools` inserts that `synmob` already does, plus a map restart, with no gain.
+
+## 13. abyssea_la_theine (survey-67d9-p129, 2026-12-06)
+
+- 7 of 7 groups matched (ram, gnole, green_poroggo, opo_opo, toad, gigas, elasmoth). Evidence: `docs/monster-family-abyssea-la-theine-paired-observations-20261206-survey-67d9-p129.json`.
+- No difference found, so no needs-fix Bead is filed. Ram and elasmoth bodies are larger than the crop, so those two compare on the visible part.
+- Setup lessons for later zone holds: set `setMobLevel(1)` on the mob, because level 80 mobs kill the characters despite `setUnkillable`. Re-enter the Abyssea zone before each group, because the 5-minute visitant eject still applies with GM level 7. Reset the Kuluu camera yaw before each group.

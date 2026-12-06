@@ -1,0 +1,51 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p131",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54740",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55, main 51e2faee, --graphics-profile saved, key-drive 54741",
+  "accounts": "xssvref1111 (Surveyref) and xssvnat1111 (Surveynat), leased pair svref1111 and svnat1111",
+  "zone": "Abyssea - Vunkerl (217), !togglegm matched on both then !pos into 217; zone ids read back before every group",
+  "notes": [
+   "A first attempt stood both characters at (-158,-32,118). The ground there rises into a ridge, so the mob stood on the ridge in the reference and Kuluu drew nothing at idle. That run (ramuh, pugil, taurus) was discarded and the groups re-run at (-434,-48,-350), open ground with ruins about 12 yalms ahead.",
+   "Natives were cleared with DisallowRespawn and setHP(0) over the zone id range with a nil guard. Mobs were set to level 1 and NO_MOVE, then placed ahead of both characters: 5 yalms pugil, 6 soulflayer and vampyr, 8 taurus, 9 monoceros.",
+   "Camera framing differs between clients (Kuluu frames mobs a little larger); scoring used shape, pose, tone and behaviour.",
+   "Both clients ended with /shutdown and the PIDs were confirmed gone."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, setMobLevel 1, NO_MOVE and setUnkillable, setPos ahead of the character, idle 3 s at 2 fps, chase 10 s, damage (engage) 8 s and death 16 s at 10 fps, both windows at once with capture_windows.py. Composites cropped per window (build/survey-67d9-p131/<group>/comp2.jpg, git-ignored); the mob was visible in both crops before scoring.",
+ "dropped_already_paired": [],
+ "groups": {
+  "ramuh (Fulmotondro 17666474)": {
+   "result": "not spawned",
+   "observation": "Actor 17666474 has no mob in the local server (map log: GetMobByID Mob doesn't exist (17666474)), so !spawnmob spawned nothing and neither client drew a model. It is scripted (spawn_type scripted) and stays in the remaining list."
+  },
+  "pugil (Hrosshvalur 17666514)": {
+   "result": "matched",
+   "observation": "Same pale pink pugil with orange spines: idle, approach, melee, damage and death (lies flat, fades) in both clients. The Kuluu camera frames it a little larger."
+  },
+  "taurus (Aestutaur 17666234)": {
+   "result": "matched",
+   "observation": "Same grey-blue clawed insectoid: idle with tail, approach, melee with damage numbers, death (sprawls flat) in both clients."
+  },
+  "soulflayer (Pneumaflayer 17666416)": {
+   "result": "matched",
+   "observation": "Same purple-robed mage with staff: idle, cast during approach (ring effect in both), melee, damage and death (lies on its side, fades) in both clients."
+  },
+  "vampyr (Lord_Varney 17666513)": {
+   "result": "matched",
+   "observation": "Same dark red winged vampyr: stands at idle, approach and melee, death and fade in both clients. Kuluu camera frames the body larger."
+  },
+  "monoceros (Karkadann 17666502)": {
+   "result": "different",
+   "observation": "Both clients draw the same purple-white horned beast with dark mane; idle, approach, melee, damage and death match. Kuluu draws a black opaque rectangle behind the mob centre in every phase; the reference draws none. Bead kuluu-next-fk50.127 (needs-fix). Unlike Indrik in Uleguerand (kuluu-next-fk50.121, where the reference drew no model), the reference draws the Vunkerl monoceros model."
+  }
+ },
+ "summary": "6 groups, 4 matched (pugil, taurus, soulflayer, vampyr), 1 different (monoceros, black rectangle, fk50.127), 1 not spawnable (ramuh, no mob 17666474 on the server)."
+}
