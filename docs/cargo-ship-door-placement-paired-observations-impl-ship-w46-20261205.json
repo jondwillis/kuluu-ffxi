@@ -1,0 +1,42 @@
+{
+ "bead": "kuluu-next-dwfc.5.18",
+ "actor": "impl-ship-w46",
+ "date": "2026-12-05",
+ "setup": "Local server slot 1 (synthetic_provider local 1, ports 57441/57440/57011), zone 47 Open sea route to Mhaura. Reference pin 4cb22de baseline profile, --skip-agreement, FFXI_MOTIONLOG on, char Surveyref (9). Kuluu target/debug/kuluu built from 9db80b52 (sha256 fd5c8098b7697a8b...), char Surveynat (10). Both driven by scripts/pair_drive.py. Each '!pos x y z 47' re-zones both clients. The server has no door entity for _1b0, so its RID box counts as closed in both clients.",
+ "door_box": "Zone 47 RID rect _1b0 (file 147 ROM4/0/1.DAT): centre x 0.345174, height -8.694463, depth -0.5; size 2.804 x 3.12991 x 0.175; rot 0. So it spans x -1.057..1.747 and depth -0.5875..-0.4125. Zone collision has a door frame around it: jamb walls at x -1.06 and 1.75 over depth -0.77..-0.40, floor at height -7.16, lintel at -10.27. North (+depth) is open deck; south (-depth) is the cargo hold.",
+ "trial_centre": {
+  "input": "!pos 0.345 -8.0 -0.5 47 (run twice, with byte-identical results in both clients)",
+  "server_position": "x 0.345, height -8.0, depth -0.5",
+  "reference": {
+   "player": "x 0.345, height -7.1634, depth -0.5, heading 0 (not pushed; the player is at the box centre)",
+   "eye_motionlog": "frame 0 eye (-3.655, -10.0, -0.5), look (0.345, -8.5, -0.5). Frame 1, 6 ms later: eye (0.2091, -8.551, -0.4625). From frame 2: eye x 0.305, depth -0.4025 (0.01 north of the box's north face), eye height = look height. The eye ends 0.105 from the look point, north of it, looking south-southeast.",
+   "view": "build/impl-ship-w46/s3/pair_ref.png: dark jamb wall on the left, a near vertical strip at the centre, cargo hold with hatch and lantern on the right. The player model is not visible."
+  },
+  "kuluu": {
+   "player": "x 0.345, height -7.16345, depth -0.5, heading 0 (equal to the reference)",
+   "camera": "chase_yaw -pi/2, pitch 0. view_translation (-0.557, 8.3035, 0.5) Bevy, so the eye is 0.90 west of the look point at depth -0.5, looking east (+x).",
+   "view": "build/impl-ship-w46/s3/pair_kuluu.png: player back at centre, outdoor deck and sea on the left, dark wall on the right."
+  },
+  "verdict": "Placement and ground height match. The 'inside vs outdoors' gap is the camera. The reference eye ends 0.01 outside the closed door box, 0.105 from the look point, and looks into the hold. Kuluu's eye stays on the west boom at 0.90 and looks along the door frame. Kuluu's camera does not test door RID boxes, and its 0.5 minimum boom (CAMERA_MIN_DISTANCE) is unverified."
+ },
+ "trial_offset": {
+  "input": "!pos 0.345 -8.0 -0.7 47 (player inside the door frame, 0.1125 south of the box)",
+  "reference": {
+   "player": "In the first frame the reference moves the player to depth -1.1872, which is 0.6 south of the box's south face. Height settles to -7.1634. The server sent depth -0.7.",
+   "eye_motionlog": "frame 1 eye (-0.5893, -8.8504, -0.7383): the west ray hits the jamb 1.5 out and the eye stops 0.5 short, as Kuluu's meet_terrain models. The eye then stays near (-0.39, -0.81) while the look point eases south to the new body position."
+  },
+  "kuluu": {
+   "player": "x 0.345, height -7.16345, depth -0.7 (not moved out of the box)",
+   "camera": "eye 0.90 west, looking east, as in the centre trial"
+  },
+  "verdict": "A second difference: the reference pushes a placed player out of a closed door box to 0.6 beyond the nearest face. Kuluu keeps the server position. One data point; the rule for other boxes and radii is not established."
+ },
+ "cause": "Camera collision response, not zone geometry selection, transport model placement, or position application. The zone 47 camera triangle set has no geometry that Kuluu lacks near the doorway: a ray fan from the head gives the same hits for all MZB triangles and for the camera subset. The reference evidence fits a rule where the eye is pushed out of a closed door RID box to its nearest face + 0.01. But frame 1 (eye 0.15 from the look point, shifted 0.0375 north) is not explained by that rule or by the rules Kuluu models. The camera segment test (FFXiMain 0x1016c7a0) calls only the MZB grid and Mog House model actors. The door-box test sits elsewhere in the camera update, which is not yet traced.",
+ "fix": "None. The evidence does not yet specify the reference response. Pushing a Kuluu eye out of the box alone would leave it 0.9 west, looking east. Kuluu would still show the deck, so the gap would stay open.",
+ "next": [
+  "Static research: trace the door RID box test in the reference camera update. Record the eye response (push axis, 0.01 margin, and what pulls the eye to 0.15 on frame 1). Then implement it in kuluu/src/view_native/camera_collision.rs against ZoneDoors::collision_rects filtered by closed state.",
+  "Placement: the reference pushes a placed player 0.6 beyond the nearest face of a closed door box (depth -0.7 to -1.1872). Kuluu does not. Needs more poses to fix the rule before a walker or placement change."
+ ],
+ "artifacts": "build/impl-ship-w46/ (s3 and s5 centre pairs, s6 offset pair, ref-motion.log, door-rays.txt, kuluu1.log). Not in Git.",
+ "cleanup": "Both clients exited through /shutdown; local slot 1 released (its database volume is removed, so no character restore was needed); leases and host reservation released."
+}
