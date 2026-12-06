@@ -15,7 +15,7 @@ use kuluu_render::mouse::{
     CAMERA_EYE_RISE_YALMS_PER_SEC,
 };
 
-use super::collision_bvh::{CollisionBvh, ZoneCollisionBvh};
+use super::collision_bvh::{CameraDoorBoxes, CollisionBvh, ZoneCollisionBvh};
 use super::locked_camera::{
     follow_share, lock_focal, short_of_wall, LockedCamera, LockedWorld, PLAYER_POINT_SLOT,
     TARGET_POINT_SLOT, WALL_RAY_RISE,
@@ -334,10 +334,42 @@ pub fn camera_collides_with_mmb(source: CameraCollisionSource, in_mog_house: boo
     source.uses_mmb() || in_mog_house
 }
 
+/// Geometry a camera segment test can hit. `ray_cast` takes a unit `dir` and returns the distance
+/// to the nearest two-sided hit short of `max_t`.
+trait CameraGeometry {
+    fn ray_cast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32>;
+}
+
+impl CameraGeometry for CollisionBvh {
+    fn ray_cast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+        CollisionBvh::ray_cast(self, origin, dir, max_t)
+    }
+}
+
+/// Everything the free and locked camera tests hit: the zone's collision mesh and the closed RID
+/// door boxes ([`CameraDoorBoxes`]).
+#[derive(Clone, Copy)]
+struct CameraWorld<'a> {
+    zone: &'a CollisionBvh,
+    doors: Option<&'a CollisionBvh>,
+}
+
+impl CameraGeometry for CameraWorld<'_> {
+    fn ray_cast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+        let zone = self.zone.ray_cast(origin, dir, max_t);
+        let door = self
+            .doors
+            .and_then(|doors| doors.ray_cast(origin, dir, zone.unwrap_or(max_t)));
+        door.or(zone)
+    }
+}
+
 // An eye that hits a wall stops this far short of it, but never closer than
 // CAMERA_MIN_DISTANCE to the anchor (tiny interiors like the Mog House would otherwise
 // collapse it inside the character model). Both values are unverified against the
-// reference; an unobstructed reference eye keeps its full distance.
+// reference, and the reference's free camera has no such step. So they shape only the locked
+// rig and frames without the free terrain test; a free eye that passed that test is drawn where
+// the test left it, however close to the look point.
 const WALL_PAD: f32 = 0.25;
 
 const CAMERA_MIN_DISTANCE: f32 = 0.5;
@@ -355,8 +387,16 @@ const EYE_HIT_STANDOFF: f32 = 0.5;
 /// the look point, yalms.
 const EYE_FINAL_STANDOFF: f32 = 0.2;
 
-/// A moved free eye stays this far above the floor and below the ceiling at its spot, yalms.
+/// A moved free eye stays this far above the floor, below the ceiling and from geometry at its
+/// sides, yalms.
 const EYE_CLEARANCE: f32 = 0.17;
+
+/// Two side hits closer together than this are one surface, which the side test skips, yalms.
+const EYE_SIDE_SAME_HIT: f32 = 1e-4;
+
+/// A free frame that ends with the eye nearer than this to where it started puts it back there,
+/// yalms.
+const EYE_STILL: f32 = 1e-4;
 
 /// How far above and below the eye the clearance looks for a floor or ceiling, yalms.
 const EYE_CLEARANCE_REACH: f32 = 10.0;
@@ -433,8 +473,9 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 /// snap_to_anchor (zone/warp) resets the leash to the exact position.
 ///
 /// The collision pull-in: a ray from the pivot along the boom, where walls
-/// block and mobs do not — the same solid world the walker sweeps (the door
-/// triangles join this ray when the obstacle set lands). The nearest hit
+/// block and mobs do not. Closed RID door boxes block it as the zone mesh does,
+/// the boxes the walker sweeps too; door leaves without a RID box do not. A free
+/// eye that passed the reference's terrain test skips it. The nearest hit
 /// shortens the boom so the camera does not clip through geometry; cast from
 /// the pivot (the player), not the glide origin, so wall pull-in is measured
 /// from where the camera is actually looking. The BVH rebuilds ~1 s after
@@ -456,7 +497,7 @@ pub fn resolve_camera(
     time: Res<Time>,
     scene_state: Res<SceneState>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
-    zone_bvh: Res<ZoneCollisionBvh>,
+    (zone_bvh, door_boxes): (Res<ZoneCollisionBvh>, Option<Res<CameraDoorBoxes>>),
     self_q: Query<
         (&Transform, Option<&BakedActor>, Option<&Children>),
         (With<IsSelf>, Without<OperatorCamera>),
@@ -519,6 +560,11 @@ pub fn resolve_camera(
         );
     }
 
+    // Without zone collision there is no camera terrain at all, door boxes included.
+    let terrain = zone_bvh.0.as_ref().map(|zone| CameraWorld {
+        zone,
+        doors: door_boxes.as_deref().and_then(CameraDoorBoxes::bvh),
+    });
     let player_pos = self_t.translation;
     let anchor_rise = third_person_anchor_y(baked);
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
@@ -692,12 +738,12 @@ pub fn resolve_camera(
             let mut view = turned.step(&world, dt);
             // Retail's wall test runs from just above the player's feet to the eye and keeps the eye
             // short of a hit (`FFXiMain.dll retail-2026-09` RVA 0x20651..0x20765).
-            if let Some(bvh) = zone_bvh.0.as_ref() {
+            if let Some(terrain) = terrain {
                 let origin = player_pos + Vec3::Y * WALL_RAY_RISE;
                 let to_eye = view.eye - origin;
                 let reach = to_eye.length();
                 if reach > f32::EPSILON {
-                    if let Some(hit) = bvh.ray_cast(origin, to_eye / reach, reach) {
+                    if let Some(hit) = terrain.ray_cast(origin, to_eye / reach, reach) {
                         view.eye = short_of_wall(origin, view.eye, hit);
                     }
                 }
@@ -809,6 +855,11 @@ pub fn resolve_camera(
     if trail.recovering && (tilted || zoomed || manual_yaw != 0.0 || held_off) {
         trail.clear();
     }
+    // Where the free eye starts this frame, for the settle at the end of it.
+    let start = match (eye_prev, previous_focus) {
+        (Some(e), Some(_)) if !zoomed && !locked => Some(e),
+        _ => None,
+    };
     let eye = match (eye_prev, previous_focus) {
         (Some(e), Some(previous)) if !zoomed => {
             if locked {
@@ -837,8 +888,8 @@ pub fn resolve_camera(
                     &mut freeze,
                 );
                 eye_holdoff = height.holdoff;
-                if let Some(bvh) = zone_bvh.0.as_ref() {
-                    meet_terrain(e, eye, pivot, eye_holdoff, freeze > 0.0, &mut trail, bvh)
+                if let Some(terrain) = terrain {
+                    meet_terrain(e, eye, pivot, eye_holdoff, freeze > 0.0, &mut trail, &terrain)
                 } else {
                     let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
                     if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
@@ -849,9 +900,9 @@ pub fn resolve_camera(
                     let height = (eye.y - pivot.y).max(-EYE_FLOOR_BELOW_PIVOT);
                     pivot + Vec3::new(ground.x, height, ground.y)
                 }
-            } else if let (true, Some(bvh)) = (trail.recovering, zone_bvh.0.as_ref()) {
+            } else if let (true, Some(terrain)) = (trail.recovering, terrain) {
                 // Recovery replaces the band for the frame. The terrain test waits until it ends.
-                keep_clearance(e, trail.recover(e, pivot, dt), bvh)
+                keep_clearance(e, trail.recover(e, pivot, dt), pivot, &terrain)
             } else {
                 let (eye, height) = follow_free_eye(
                     e,
@@ -863,9 +914,9 @@ pub fn resolve_camera(
                     &mut freeze,
                 );
                 eye_holdoff = height.holdoff;
-                match zone_bvh.0.as_ref() {
-                    Some(bvh) => {
-                        meet_terrain(e, eye, pivot, eye_holdoff, freeze > 0.0, &mut trail, bvh)
+                match terrain {
+                    Some(terrain) => {
+                        meet_terrain(e, eye, pivot, eye_holdoff, freeze > 0.0, &mut trail, &terrain)
                     }
                     None => eye,
                 }
@@ -873,9 +924,12 @@ pub fn resolve_camera(
         }
         _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
     };
-    let eye = match zone_bvh.0.as_ref() {
-        Some(bvh) if !locked && freeze <= 0.0 => hold_in_front(eye, pivot, bvh),
-        _ => eye,
+    // A free frame that ran the terrain test ends on its last steps, and the eye they leave is the
+    // view: no pull-in or minimum distance follows.
+    let settled = terrain.filter(|_| !locked && freeze <= 0.0);
+    let eye = match settled {
+        Some(terrain) => finish_free_eye(start, eye, pivot, &terrain),
+        None => eye,
     };
     let to_eye = eye - pivot;
     if !locked {
@@ -887,12 +941,16 @@ pub fn resolve_camera(
     let dir = to_eye
         .try_normalize()
         .unwrap_or_else(|| boom_dir(chase.yaw, chase.pitch));
-    let wanted = to_eye.length().max(CAMERA_MIN_DISTANCE);
+    let wanted = if settled.is_some() {
+        to_eye.length()
+    } else {
+        to_eye.length().max(CAMERA_MIN_DISTANCE)
+    };
 
     let mut hit_t = wanted;
     // A frozen eye skips the pull-in as well as the terrain test.
-    if let Some(bvh) = zone_bvh.0.as_ref().filter(|_| freeze <= 0.0) {
-        if let Some(t) = bvh.ray_cast(pivot, dir, wanted) {
+    if let Some(terrain) = terrain.filter(|_| freeze <= 0.0 && settled.is_none()) {
+        if let Some(t) = terrain.ray_cast(pivot, dir, wanted) {
             hit_t = t.min(hit_t);
         }
     }
@@ -988,49 +1046,94 @@ fn meet_terrain(
     holdoff: f32,
     frozen: bool,
     trail: &mut EyeTrail,
-    bvh: &CollisionBvh,
+    world: &impl CameraGeometry,
 ) -> Vec3 {
     let to_eye = eye - look;
     let reach = to_eye.length();
     if frozen {
         trail.push(look);
     } else if reach > 0.0 {
-        match bvh.ray_cast(look, to_eye / reach, reach) {
+        match world.ray_cast(look, to_eye / reach, reach) {
             None => trail.push(look),
             Some(_) if holdoff <= 0.0 && trail.is_long() => trail.recovering = true,
             Some(t) => eye = look + to_eye / reach * (t - EYE_HIT_STANDOFF),
         }
     }
-    keep_clearance(start, eye, bvh)
+    keep_clearance(start, eye, look, world)
 }
 
-/// The reference's last terrain test on the free eye, on every unfrozen frame, recovery included.
-/// An eye that the ray from `look` finds behind geometry moves to the first hit plus
-/// [`EYE_FINAL_STANDOFF`] toward `look`, and keeps that position.
-fn hold_in_front(eye: Vec3, look: Vec3, bvh: &CollisionBvh) -> Vec3 {
+/// The end of every unfrozen free frame, recovery included: [`hold_in_front`], then an eye that
+/// ended nearer than [`EYE_STILL`] to `start` goes back to `start`. `start` is `None` on a frame
+/// that seats the eye afresh.
+fn finish_free_eye(
+    start: Option<Vec3>,
+    eye: Vec3,
+    look: Vec3,
+    world: &impl CameraGeometry,
+) -> Vec3 {
+    let eye = hold_in_front(eye, look, world);
+    match start {
+        Some(start) if eye.distance(start) < EYE_STILL => start,
+        _ => eye,
+    }
+}
+
+/// The reference's last terrain test on the free eye. An eye that the ray from `look` finds behind
+/// geometry moves to the first hit plus [`EYE_FINAL_STANDOFF`] toward `look`. A hit nearer than
+/// that carries the eye past `look`, as the reference's does.
+fn hold_in_front(eye: Vec3, look: Vec3, world: &impl CameraGeometry) -> Vec3 {
     let to_eye = eye - look;
     let reach = to_eye.length();
     if reach <= 0.0 {
         return eye;
     }
-    match bvh.ray_cast(look, to_eye / reach, reach) {
-        Some(t) => look + to_eye / reach * (t - EYE_FINAL_STANDOFF).max(0.0),
+    match world.ray_cast(look, to_eye / reach, reach) {
+        Some(t) => look + to_eye / reach * (t - EYE_FINAL_STANDOFF),
         None => eye,
     }
 }
 
 /// An eye that moved from `start` keeps [`EYE_CLEARANCE`] off the floor and ceiling straight above
-/// and below it.
-fn keep_clearance(start: Vec3, mut eye: Vec3, bvh: &CollisionBvh) -> Vec3 {
+/// and below it, then off geometry at its sides ([`clear_sides`]).
+fn keep_clearance(start: Vec3, mut eye: Vec3, look: Vec3, world: &impl CameraGeometry) -> Vec3 {
     if eye.distance(start) > EYE_CLEARANCE_MOVED {
-        if let Some(t) = bvh.ray_cast(eye, Vec3::NEG_Y, EYE_CLEARANCE_REACH) {
+        if let Some(t) = world.ray_cast(eye, Vec3::NEG_Y, EYE_CLEARANCE_REACH) {
             eye.y = eye.y.max(eye.y - t + EYE_CLEARANCE);
         }
-        if let Some(t) = bvh.ray_cast(eye, Vec3::Y, EYE_CLEARANCE_REACH) {
+        if let Some(t) = world.ray_cast(eye, Vec3::Y, EYE_CLEARANCE_REACH) {
             eye.y = eye.y.min(eye.y + t - EYE_CLEARANCE);
         }
+        eye = clear_sides(eye, look, world);
     }
     eye
+}
+
+/// The reference's side test. It spans [`EYE_CLEARANCE`] either side of the eye along the camera's
+/// right, the horizontal perpendicular to the line toward `look`. A hit going left puts the eye
+/// [`EYE_CLEARANCE`] right of it. A hit going right puts the eye that far left of it and wins.
+/// When both find the same point, one surface crosses the span and the eye stays.
+fn clear_sides(eye: Vec3, look: Vec3, world: &impl CameraGeometry) -> Vec3 {
+    let Some(right) = (look - eye).cross(Vec3::Y).try_normalize() else {
+        return eye;
+    };
+    let span = 2.0 * EYE_CLEARANCE;
+    let right_end = eye + right * EYE_CLEARANCE;
+    let left_end = eye - right * EYE_CLEARANCE;
+    let going_left = world
+        .ray_cast(right_end, -right, span)
+        .map(|t| right_end - right * t);
+    let going_right = world
+        .ray_cast(left_end, right, span)
+        .map(|t| left_end + right * t);
+    if let (Some(a), Some(b)) = (going_left, going_right) {
+        if a.distance(b) < EYE_SIDE_SAME_HIT {
+            return eye;
+        }
+    }
+    let shift = going_right
+        .map(|hit| (hit - eye).dot(right) - EYE_CLEARANCE)
+        .or(going_left.map(|hit| (hit - eye).dot(right) + EYE_CLEARANCE));
+    eye + right * shift.unwrap_or(0.0)
 }
 
 /// How far above `feet` the posed skeleton reference `slot` of an entity's render actor sits; None while

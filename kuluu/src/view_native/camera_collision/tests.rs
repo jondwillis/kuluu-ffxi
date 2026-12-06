@@ -598,6 +598,153 @@ fn a_hidden_eye_is_held_just_in_front_of_the_wall() {
     assert!(held.distance(Vec3::new(0.0, 1.0, 0.8)) < 1e-4, "{held}");
     let clear = Vec3::new(0.0, 1.0, 0.5);
     assert_eq!(hold_in_front(clear, look, &wall), clear);
+    let past = hold_in_front(Vec3::new(0.0, 1.0, 3.0), Vec3::new(0.0, 1.0, 0.9), &wall);
+    assert!(
+        past.distance(Vec3::new(0.0, 1.0, 0.8)) < 1e-4,
+        "a hit nearer than the standoff carries the eye past the look point: {past}"
+    );
+}
+
+/// The RID door box `_1b0` on the Cargo Ship (zone 47): FFXI centre (0.345174, -8.694463, -0.5),
+/// 2.804 wide, 3.12991 tall and 0.175 thick, unrotated.
+fn cargo_ship_door_box() -> ffxi_dat::zone_interaction::ZoneInteraction {
+    ffxi_dat::zone_interaction::ZoneInteraction {
+        position: [0.345174, -8.694463, -0.5],
+        rect_class: 0,
+        orientation: [0.0; 3],
+        size: [2.804, 3.12991, 0.175],
+        source_id: ffxi_dat::datid::DatId(*b"_1b0"),
+        dest_id: None,
+        param: 0,
+        terrain_flags: 0,
+        map_id: 0,
+        elevator_bottom_y: 0.0,
+        elevator_top_y: 0.0,
+    }
+}
+
+/// An FFXI zone point (y down) in Bevy space, as the zone mesh and RID boxes are placed.
+fn from_ffxi(x: f32, y: f32, z: f32) -> Vec3 {
+    kuluu_render::scene::mzb_to_bevy(kuluu_snapshot::Vec3 { x, y, z })
+}
+
+/// Reference: Cargo Ship at `!pos 0.345 -8.0 -0.5 47`, heading 0 (FFXiMain recomp 4cb22de, motion
+/// log of docs/cargo-ship-door-placement-paired-observations-impl-ship-w46-20261205.json). The
+/// look point sits inside the closed door box `_1b0`. Frame 1 runs no band ticks and later frames
+/// two. The first terrain hit puts the eye 0.5 inside the box's west face. The side test moves it
+/// 0.17 beyond the north face, and the last hit leaves it 0.15 from the look point. From then on
+/// the band's push and the terrain pull balance 0.01 outside the north face.
+#[test]
+fn a_closed_door_box_settles_the_eye_just_outside_its_face() {
+    // (look FFXI y, reference eye FFXI x, y, z) per 30 FPS frame; the look's x and z stay
+    // (0.345, -0.5).
+    const FRAMES: [(f32, [f32; 3]); 11] = [
+        (-8.5, [-3.655, -10.0, -0.5]),
+        (-8.5, [0.2091, -8.551, -0.4625]),
+        (-8.6285, [0.3053, -8.6197, -0.4031]),
+        (-8.6506, [0.3051, -8.6444, -0.4028]),
+        (-8.6244, [0.3051, -8.6284, -0.4026]),
+        (-8.5803, [0.3053, -8.5897, -0.4032]),
+        (-8.5329, [0.3054, -8.5440, -0.4035]),
+        (-8.4889, [0.3054, -8.4997, -0.4034]),
+        (-8.4510, [0.3053, -8.4606, -0.4032]),
+        (-8.4195, [0.3052, -8.4276, -0.4030]),
+        (-8.3940, [0.3052, -8.4007, -0.4028]),
+    ];
+    // The reference's rest once the look point holds still.
+    const SETTLED_LOOK_Y: f32 = -8.3034;
+    const SETTLED_EYE: [f32; 3] = [0.3050, -8.3035, -0.4025];
+    let tick = 1.0 / super::super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let doors = CameraDoorBoxes::from_closed(vec![cargo_ship_door_box()]);
+    let zone = CollisionBvh::from_world_triangles(Vec::new());
+    let world = CameraWorld {
+        zone: &zone,
+        doors: doors.bvh(),
+    };
+    let mut eye = from_ffxi(FRAMES[0].1[0], FRAMES[0].1[1], FRAMES[0].1[2]);
+    let mut height = None;
+    let mut trail = EyeTrail::default();
+    let mut frame = |eye: &mut Vec3, look_y: f32, ticks: f32| {
+        let look = from_ffxi(0.345, look_y, -0.5);
+        let start = *eye;
+        let (next, held) =
+            follow_free_eye(start, look, ticks * tick, Vec3::Z, height, false, &mut 0.0);
+        let met = meet_terrain(start, next, look, held.holdoff, false, &mut trail, &world);
+        *eye = finish_free_eye(Some(start), met, look, &world);
+        height = Some(EyeHeight {
+            gap: (eye.y - look.y).abs(),
+            ..held
+        });
+    };
+    for (index, &(look_y, [x, y, z])) in FRAMES.iter().enumerate().skip(1) {
+        frame(&mut eye, look_y, if index == 1 { 0.0 } else { 2.0 });
+        let reference = from_ffxi(x, y, z);
+        assert!(
+            eye.distance(reference) < 2e-4,
+            "frame {index}: {eye} against {reference}"
+        );
+    }
+    for _ in 0..60 {
+        frame(&mut eye, SETTLED_LOOK_Y, 2.0);
+    }
+    let settled = from_ffxi(SETTLED_EYE[0], SETTLED_EYE[1], SETTLED_EYE[2]);
+    assert!(
+        eye.distance(settled) < 2e-4,
+        "rest {eye} against {settled}"
+    );
+}
+
+/// One surface across the side test's span finds the same point from both ends, so the eye stays.
+#[test]
+fn the_side_test_skips_a_single_surface() {
+    let wall = CollisionBvh::from_world_triangles(vec![
+        [
+            Vec3::new(0.05, -50.0, -50.0),
+            Vec3::new(0.05, 50.0, -50.0),
+            Vec3::new(0.05, -50.0, 50.0),
+        ],
+        [
+            Vec3::new(0.05, 50.0, -50.0),
+            Vec3::new(0.05, 50.0, 50.0),
+            Vec3::new(0.05, -50.0, 50.0),
+        ],
+    ]);
+    let eye = Vec3::new(0.0, 1.0, 3.0);
+    assert_eq!(clear_sides(eye, Vec3::new(0.0, 1.0, 0.0), &wall), eye);
+}
+
+/// The rendered free eye is the one the terrain test leaves, even nearer the look point than the
+/// pull-in's minimum distance, and an open door's box no longer holds it.
+#[test]
+fn a_closed_door_box_holds_the_rendered_eye_and_an_open_one_does_not() {
+    let player = from_ffxi(0.345, -7.1634, -0.5);
+    let rest = |closed: bool| {
+        let (mut app, _me, cam) = lock_app(false, player, player + Vec3::Z * 50.0);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs_f64(1.0 / 30.0),
+        ))
+        .insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+            Vec::new(),
+        ))))
+        .insert_resource(CameraDoorBoxes::from_closed(
+            closed.then(cargo_ship_door_box).into_iter().collect(),
+        ));
+        for _ in 0..120 {
+            app.update();
+        }
+        let look = player + Vec3::Y * third_person_anchor_y(None);
+        camera_of(&app, cam).translation.distance(look)
+    };
+    let closed = rest(true);
+    assert!(
+        closed < CAMERA_MIN_DISTANCE * 0.5,
+        "the closed box holds the eye {closed} from the look point"
+    );
+    let open = rest(false);
+    assert!(
+        open > FREE_INNER_DISTANCE - 0.1,
+        "with the door open the band carries the eye out to {open}"
+    );
 }
 
 #[test]
