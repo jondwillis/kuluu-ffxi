@@ -1914,6 +1914,50 @@ class TransportAndEinherjarFixtures(unittest.TestCase):
         self.assertEqual(item['staging']['zone'], 78)
 
 
+class EinherjarEntryGateOverlay(unittest.TestCase):
+    """Entry Gate event 3 reply overlay (kuluu-next-f6s0.27.69.5)."""
+
+    SCRIPT = ROOT / 'scripts/synthetic-provider/fixtures/einherjar-entry-hazhalm/_260.lua'
+
+    def test_registry_entry_mounts_the_overlay_over_the_gate_script(self):
+        item = provider.fixture(provider.load_registry(), 'einherjar-entry-hazhalm')
+        self.assertEqual(item['actor']['id'], 17097343)
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua')
+        self.assertTrue((provider.PROVIDER / item['overlay']['file']).is_file())
+        self.assertTrue(any('synEin3' in step for step in item['recipe']))
+        for line in item['recipe']:
+            if line.startswith('!'):
+                self.assertLess(len(line.encode()), 120)
+
+    def test_overlay_differs_from_stock_only_by_the_event_3_reply(self):
+        stock = LSB_SOURCE / 'scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua'
+        if not stock.is_file():
+            self.skipTest('pinned LSB checkout not present')
+        keep = lambda text: [l for l in text.splitlines() if not l.startswith('--')]
+        added = [l for l in keep(self.SCRIPT.read_text()) if l not in keep(stock.read_text())]
+        self.assertTrue(any('updateEvent(p0' in l for l in added))
+        self.assertLess(len(added), 12)
+
+    def reply(self, var, csid):
+        lua = require_lua(self)
+        mock = (
+            f"local V={{synEin3={var}}} local out={{}} "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,"
+            "updateEvent=function(_,...) out[#out+1]=table.concat({...},',') end} "
+            "xi={zone={HAZHALM_TESTING_GROUNDS=78},einherjar={settings={}}} zones={[78]={}} bit={} "
+            f"local e=dofile('{self.SCRIPT}') e.onEventUpdate(player,{csid},1,nil) "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip()
+
+    def test_event_3_reply_follows_the_switch(self):
+        self.assertEqual(self.reply(1, 3), '39,0,0,0,0,0,0,1')
+        self.assertEqual(self.reply(2, 3), '0,0,0,0,0,0,0,2')
+        self.assertEqual(self.reply(3, 3), '0,0,0,0,0,0,0,3')
+        self.assertEqual(self.reply(0, 3), '')
+
+
 class LimbusCofferAndTroveFixtures(unittest.TestCase):
     """Tally coffer route (kuluu-next-f6s0.27.41.1) and A.M.A.N. Trove content overlay (kuluu-next-f6s0.27.22.2)."""
 

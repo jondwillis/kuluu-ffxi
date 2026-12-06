@@ -22461,6 +22461,55 @@
       ]
     },
     {
+      "id": "einherjar-entry-hazhalm",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Einherjar: key item line 8059, event 3 re-entry row and chamber expiry lines after Glowing Lamp entry"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.69.5",
+      "zone": {
+        "id": 78,
+        "name": "Hazhalm Testing Grounds"
+      },
+      "actor": {
+        "id": 17097343,
+        "name": "Entry Gate",
+        "script": "_260",
+        "source": "vendor/server data/zones/hazhalm_testing_grounds/npcs.yaml"
+      },
+      "overlay": {
+        "file": "fixtures/einherjar-entry-hazhalm/_260.lua",
+        "mount": "/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua"
+      },
+      "events": {
+        "trigger": "Glowing Lamp trade starts event 3; the client update then gets a reply only while the local var synEin3 is 1 to 3",
+        "params": "Reply p0 39 and p7 1 for synEin3 1 (key item line 8059); p7 2 for synEin3 2 (line 8069); p7 3 for synEin3 3 (line 8081)"
+      },
+      "layout_source": "LSB 73e01519 scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua (stock script, one added onEventUpdate branch for event 3). Reply meaning from docs/einherjar-events-overlay-research-20261202.md (event 3 outcomes by p7: 0 line 8073, 1 proceed or 8059 for p0 39, 2 line 8069, 3 line 8081) and docs/einherjar-expiry-survey-67d9-p100-20261205.json.",
+      "staging": {
+        "zone": 78,
+        "pos": [
+          486.0,
+          -227.6,
+          -20.0
+        ],
+        "note": "Same gate position as einherjar-runtime-enable; run its commands first (EINHERJAR_ENABLED, level, ToAU mission, Smoldering Lamp)."
+      },
+      "limits": "Stock behaviour with synEin3 at 0. The reply values are probes from the client event decode; retail server logic that chooses them is unknown. Local vars reset on zoning, so set synEin3 after !zone 78.",
+      "probe_variant": "synEin3 1 is the 8059 path. synEin3 2 and 3 probe the other p7 branches. The 8075 warning is sent with one GM command without the overlay.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c",
+        "Both clients: run the einherjar-runtime-enable commands, then !zone 78 and !pos 486 -227.6 -20 78",
+        "Trade the Smoldering Lamp, pick Rossweisse's Chamber, receive the Glowing Lamp",
+        "!exec player:setLocalVar('synEin3', 1)",
+        "Trade the Glowing Lamp, answer Yes on event 3: capture line 8059 and what follows (the chamber entry still runs)",
+        "8075 warning: inside the chamber, !exec player:messageSpecial(zones[78].text.TIMEOUT_WARNING_SECONDS, 30); capture mode 141 text on both clients",
+        "python3 scripts/synthetic_provider.py lock release"
+      ]
+    },
+    {
       "id": "marker-gate-0x00e-std-2423-s0",
       "kind": "packet-injection",
       "census_gaps": [
