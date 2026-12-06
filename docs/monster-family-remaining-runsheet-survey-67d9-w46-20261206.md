@@ -145,3 +145,9 @@ Result file: [classification](monster-family-nofixture-classification-survey-67d
 The file lists 428 families with no representative fixture, not 423. The 5-group difference is the paired groups that section 0 removes. The pairing match was not reproducible from the files here, so those 5 are not identified.
 Counts (428): player-race 71, npc 24, pet 6, object 34, monster 23, unknown 270.
 Next: a client observation pass or a name table is needed to resolve the 270 unknown groups.
+
+## 7. escha_ruaun re-run (survey-67d9-p122 residue)
+
+- phuabo (Eschan_Phuabo 17961012, model 1155): Kuluu drew the body at idle, the reference only the name label. Repeat with a 10 s settle after spawn before idle capture. Its row stays undecided until this run.
+- zdei (17960961) and black_waktza (Palila 17961415): both clients refuse the attack. Find an attackable state (for example a different mob id or a scripted trigger) to reach approach, melee, damage and death.
+- hpemde: in the zone fixture list but not in the 13-group hold.

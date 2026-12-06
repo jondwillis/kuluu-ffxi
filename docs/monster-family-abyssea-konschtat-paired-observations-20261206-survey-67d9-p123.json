@@ -27,7 +27,7 @@
  "groups": {
   "Pavan_Large (16838674, garuda, models 21,796)": {
    "result": "different",
-   "observation": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and removes it in about 4 s. Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs."
+   "observation": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and fades the body out by about 2.8 s (entity and nameplate stay until about 17 s; see docs/garuda-dead-routine-spell-effect-research-20261206.md). Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs."
   },
   "Shadow_Lizard (16838679, ash_lizard, models 328-331,2242)": {
    "result": "matched",
@@ -74,6 +74,6 @@
    "observation": "Same large winged dragon model. In both clients it is out of frame at idle, then arrives through the chase, attacks, takes hits and falls and vanishes on death. A chest from the earlier tonberry kill is drawn in both."
   }
  },
- "decision": "11 of 12 abyssea_konschtat groups matched. The garuda group matched on model, idle, approach, melee and damage and differs on death: Kuluu keeps the corpse standing for 8 s or more where the reference fades it in about 4 s. Reason class needs-fix. Skill and spell effect colours were not scored.",
+ "decision": "11 of 12 abyssea_konschtat groups matched. The garuda group matched on model, idle, approach, melee and damage and differs on death: Kuluu keeps the corpse standing for 8 s or more where the reference fades the body out by about 2.8 s. Reason class needs-fix. Skill and spell effect colours were not scored.",
  "cleanup": "Both clients ended with /shutdown and both PIDs (23052, 23053) confirmed gone. Local slot 2 is ephemeral and was released with lock release (database reset from baseline, so no row restore was needed). Port leases, the pair and the reservation were released."
 }

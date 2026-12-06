@@ -1,0 +1,82 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p122",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54520",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (same executable as survey-67d9-p117), main dcbcc40c, --graphics-profile saved, key-drive 54521",
+  "accounts": "xsjwref1102 (Shadecheck, charid 7) and xsjwnat1102 (Shadenative, charid 8) from synthetic_provider.py local 1 creds",
+  "zone": "Escha - Ru'Aun (289), both characters on the circular platform at x -292, y -42.6, z -400",
+  "notes": [
+   "The first Kuluu launch stayed at the launcher after the 0x00A line, so it was ended with SIGTERM of its own PID and relaunched after 88 s.",
+   "Escha Ru'Aun shows a Time Left timer (about 60 min from entry, KO timer shown after a KO). No ejection happened in the run, which lasted about 65 min from zone entry.",
+   "Wild Eschan mobs aggro and killed both characters in the first staging spot, and setUnkillable did not stop that. Runs from that spot were discarded (build/survey-67d9-p122/contaminated). All mobs in the zone were killed with DisallowRespawn, both characters were raised (!raise from the partner, then Enter on the revive prompt) and the pairs were re-taken on the platform.",
+   "setMobLevel(1) was applied to every staged mob to keep melee damage small. Mob level, so mob hit values, differ from retail and are not scored.",
+   "Slot 1 had no mob_spawn_points rows for zone 289. !spawnmob worked for every group by actor id.",
+   "Escha mobs are casters or keep range, so several groups hold at the platform edge in both clients. Kuluu draws the zone with black rock and grass blocks (zone render, not scored here); the camera in Kuluu sits closer than in the reference."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, NO_MOVE, setUnkillable and setMobLevel(1) on the mob, setPos 9 yalms ahead of the Kuluu character, 9 s settle, idle capture at 2 fps for 3 s, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Contact sheets and per-group comp.jpg composites (full window, 4 sample frames per phase, reference row above Kuluu row) are in build/survey-67d9-p122/ (git-ignored).",
+ "dropped_already_paired": [
+  "Eschan_Hpemde (hpemde) is in the fixture list but not in the 13-group hold and was not sampled"
+ ],
+ "groups": {
+  "Duke_Vepar (17961529, gnat, models 516,2930)": {
+   "result": "matched",
+   "observation": "Same large winged insect model, hover, approach to melee, bite hits and collapse on death in both clients."
+  },
+  "Ark_Angel_EV (17961607, elvaan, models 785,1431,1468,3114)": {
+   "result": "matched",
+   "observation": "Same elvaan model, idle not yet drawn in either client in the 3 s idle sample (model load), then approach, Flash cast effect, melee and kneeling death match."
+  },
+  "Ark_Angel_MR (17961598, mithra, models 786,1434,1471,3115)": {
+   "result": "matched",
+   "observation": "Same mithra model, approach, melee with Miss and damage numbers, hit lines and fall on death in both clients."
+  },
+  "Ark_Angel_TT (17961595, tarutaru, models 787,3116)": {
+   "result": "matched",
+   "observation": "Small tarutaru figure at the platform edge in both clients (the caster keeps range), same Blaze Spikes, Water and Poison cast effects on the player, same kneeling death. A rerun with the mob nearer (tarutaru4) gave the same range-keeping behaviour."
+  },
+  "Ark_Angel_GK (17961610, galks, models 788,3117)": {
+   "result": "matched",
+   "observation": "Same galka model with sword and shield, approach to melee, overhead swings with Miss and hits, and collapse on death in both clients. Kuluu camera is closer, which is not a behaviour difference."
+  },
+  "Eschan_Yovra (17961052, yovra, model 1149)": {
+   "result": "matched",
+   "observation": "Same name label and same cast effects on the player in both clients. The flying body is not drawn in either at this framing until death, when the same blue winged dissolve effect appears in both. Body model itself not compared."
+  },
+  "Eschan_Phuabo (17961012, phuabo, model 1155)": {
+   "result": "undecided",
+   "observation": "Mob refuses melee ('You cannot attack that target') and is gone within 3 s in both clients, so approach, melee, damage and death are not reached. At idle Kuluu draws the large cyan winged body while the reference shows only the name label in the same frames; the reference drew the body in an earlier contaminated run, so this may be model load timing. Needs a repeat with a longer settle."
+  },
+  "Eschan_Zdei (17960961, zdei, models 1157,1158)": {
+   "result": "partial",
+   "observation": "Idle matched: same dark urn-like object at the same place in both clients. The object is not attackable ('You cannot attack that target') and vanishes at the same time in both, so approach, melee, damage and death are not reachable."
+  },
+  "Hanbi (17961436, gallu, models 1933,2059)": {
+   "result": "matched",
+   "observation": "Same large horned gallu model, Blaze Spikes and Stone casts with matching earth effect, melee with Miss and hits, and collapse on death in both clients."
+  },
+  "Palila (17961415, black_waktza, models 2580,2581,2582)": {
+   "result": "partial",
+   "observation": "Idle matched: same large black winged bird with the same wing flap in both clients. The target is then refused ('You cannot attack that target') and the bird is gone in both, so approach, melee, damage and death are not reachable."
+  },
+  "Balamor_ER (17961637, defiant, models 2630-2633,3099)": {
+   "result": "matched",
+   "observation": "Same armoured flying figure with a large hammer, same hover at range in both clients (no approach in either), same damage reaction and the same drop to the ground on death."
+  },
+  "Eschan_Porxie (17961376, porxie, model 2928)": {
+   "result": "matched",
+   "observation": "Same small winged porxie, hover, cast effects on the player, damage lines and fall on death in both clients."
+  },
+  "Ark_Angel_HM (17961592, humes, models 83,110,111,112,150,152,222-226,242 and others)": {
+   "result": "matched",
+   "observation": "Same hume model, approach, melee swings with Miss and damage lines, Dokumori and Utsusemi casts with matching effects, and kneeling death with the death line in both clients."
+  }
+ }
+}
