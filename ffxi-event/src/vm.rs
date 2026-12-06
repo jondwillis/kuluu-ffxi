@@ -618,6 +618,40 @@ const INDEXED_CALL: u8 = 0x07;
 const INDEXED_CALL_TABLE_OFS: usize = 2;
 const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
+/// 0xAA: split the seconds operand at +1 into seven calendar fields, written
+/// to the work operands at +3, +5, ... +15.
+const OP_CALENDAR_SPLIT: u8 = 0xAA;
+const CALENDAR_SECONDS_OFS: usize = 1;
+const CALENDAR_FIELDS_OFS: usize = 3;
+const CALENDAR_SPLIT_SIZE: usize = 17;
+/// Earth seconds per Vana'diel hour, day, 8-day week, 30-day month and
+/// 360-day year.
+const VANA_HOUR_SECS: u32 = 144;
+const VANA_DAY_SECS: u32 = 24 * VANA_HOUR_SECS;
+const VANA_WEEK_SECS: u32 = 8 * VANA_DAY_SECS;
+const VANA_MONTH_SECS: u32 = 30 * VANA_DAY_SECS;
+const VANA_YEAR_SECS: u32 = 12 * VANA_MONTH_SECS;
+/// The Vana'diel year at the epoch.
+const VANA_EPOCH_YEAR: u32 = 886;
+/// Days per moon step; the cycle has 12 steps.
+const VANA_MOON_STEP_DAYS: u32 = 7;
+const VANA_MOON_STEPS: u32 = 12;
+
+/// 0xAA's fields for `seconds`, Earth seconds since the Vana'diel epoch, in
+/// operand order: year, month (1-12), day (1-30), weekday (0-7), hour, minute
+/// and moon step (0-11). Every division rounds down
+/// (docs/chocobo-raising-research-20261202.md section 10).
+fn vana_calendar(seconds: u32) -> [u32; 7] {
+    [
+        seconds / VANA_YEAR_SECS + VANA_EPOCH_YEAR,
+        seconds % VANA_YEAR_SECS / VANA_MONTH_SECS + 1,
+        seconds % VANA_MONTH_SECS / VANA_DAY_SECS + 1,
+        seconds % VANA_WEEK_SECS / VANA_DAY_SECS,
+        seconds % VANA_DAY_SECS / VANA_HOUR_SECS,
+        seconds % VANA_HOUR_SECS * 60 / VANA_HOUR_SECS,
+        seconds / VANA_DAY_SECS / VANA_MOON_STEP_DAYS % VANA_MOON_STEPS,
+    ]
+}
 /// The trigger packet's num fields land in Work_Zone at this offset: Selbina's
 /// Lucia event 221 reads num[0] as Work_Zone[2] and Southern San d'Oria event
 /// 599 reads num[1..2] as Work_Zone[3..4], both in the retail event DATs.
@@ -2214,6 +2248,15 @@ impl EventVm {
                     };
                     self.setworkofs(1, value, 0);
                     self.exec_pointer += 7;
+                }
+                // The seconds operand is read once, unsigned; each field goes
+                // to its own work operand in order.
+                OP_CALENDAR_SPLIT => {
+                    let seconds = self.getworkofs(CALENDAR_SECONDS_OFS, 0) as u32;
+                    for (n, field) in vana_calendar(seconds).into_iter().enumerate() {
+                        self.setworkofs(CALENDAR_FIELDS_OFS + 2 * n, field as i32, 0);
+                    }
+                    self.exec_pointer += CALENDAR_SPLIT_SIZE;
                 }
                 OP_SETBITWORK => {
                     self.op_bitwork(true);
@@ -7071,6 +7114,30 @@ mod tests {
         assert_eq!(e.work_zone(3), 0, "entry 0 does not run");
         assert_eq!(e.work_zone(4), 1, "entry 1 runs");
         assert_eq!(e.actor_state.lock().unwrap().jump_index, 0);
+    }
+
+    /// 0xAA at the epoch, and at year 888, month 4, day 5, 05:30 (day 814,
+    /// weekday 814 mod 8 = 6, moon step 814 / 7 mod 12 = 8).
+    #[test]
+    fn calendar_split_writes_the_seven_fields_and_steps_17() {
+        assert_eq!(vana_calendar(0), [886, 1, 1, 0, 0, 0, 0]);
+        let seconds =
+            2 * VANA_YEAR_SECS + 3 * VANA_MONTH_SECS + 4 * VANA_DAY_SECS + 5 * VANA_HOUR_SECS + 72;
+        assert_eq!(vana_calendar(seconds), [888, 4, 5, 6, 5, 30, 8]);
+        assert_eq!(vana_calendar(VANA_DAY_SECS - 1)[4..6], [23, 59]);
+
+        let work_zone = |slot: u16| (WORK_ZONE_BASE as u16 + slot).to_le_bytes();
+        let mut data = vec![OP_CALENDAR_SPLIT];
+        data.extend_from_slice(&REF0);
+        for slot in 3..10 {
+            data.extend_from_slice(&work_zone(slot));
+        }
+        data.push(OP_END);
+        assert_eq!(data.len(), CALENDAR_SPLIT_SIZE + 1);
+        let mut e = vm(data, vec![seconds]);
+        assert_eq!(e.step(), StepResult::Done);
+        let fields: Vec<i32> = (3..10).map(|slot| e.work_zone(slot)).collect();
+        assert_eq!(fields, [888, 4, 5, 6, 5, 30, 8]);
     }
 
     /// 0x9D case 7 shares 0x1A's jump stack: a full stack yields in place
