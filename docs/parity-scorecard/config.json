@@ -2856,6 +2856,15 @@
    "reason_class": "needs-fix",
    "reason": "Injected s2c 0x0C8 (kind 5, two peers) plus 0x0DD self, Surveyalla and Surveyallb and 0x076 Protect and Shell for peer A. Reference: 0x0C8 drops the party list to Solo, 0x0DD self restores the own party box only, no peer row or alliance box, no icons. Kuluu: draws Party B and Party C boxes with both peers and HP and MP bars, no icons. Re-trial with peers staged as actors (survey-67d9-p109): the fake-PC crowd never entered the reference actor list; with peer A the other client's real character and peer B fake, and in either packet order, the reference still shows Solo or the own box only, no peer row and no icons. The missing-actor cause is excluded. Kuluu draws the peer rows from the same packets (peer A row carries a 'New' tag). Party Icon Display OFF and ON could not be captured: the reference has no peer row to toggle. The real-alliance route already paired the peer with no lower-left panel (kuluu-next-nuba).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane 25, 20, 15, 12 and 0 keep or drop a distant East Ronfaure hill at a fixed camera",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.15",
+   "reason": "The hill is drawn at positions 25 and 20 and removed at 15, 12 and 0 on both clients; slider ranges are 0 to 25 on both. Camera pitch, frame height and clock differ and the cutoff inside 15 to 20 was not bisected, which is inside tolerance for presence versus absence.",
+   "evidence": "docs/config-clipping-distance-paired-survey-67d9-p114-20261206.json (survey-67d9-p114; reference baseline pin 4cb22de1, Kuluu target/debug/kuluu e73dae38dabc6b55, game 30261102_0, xi-trial, host load 7 to 11.6)",
+   "identity": "december-survey-p114"
   }
  ]
 }

@@ -1,0 +1,83 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-67d9-p114",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-vxne.15",
+  "kuluu-next-vxne.6"
+ ],
+ "identity": {
+  "host": "JonathaMini8044.lan (xi-trial shared server)",
+  "host_load": "1-minute load average 7.0 to 11.6 during captures (8.0 at start); recorded per capture group; visual comparison only, no timing claim",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, launcher baseline profile; control port 54710",
+  "kuluu": "target/debug/kuluu built 2026-12-05 22:46 (sha256 prefix e73dae38dabc6b55), graphics profile saved, menu profile baseline; key-drive 54711",
+  "characters": "reference Shadecheck (charid 7, jwref1102), Kuluu Shadenative (charid 8, jwnat1102)",
+  "scratch": "build/survey-67d9-p114/ (git-ignored); frames copied to artifacts/survey-67d9-p114/ (git-ignored)"
+ },
+ "scene": {
+  "zone": "East Ronfaure (101), both characters staged by UPDATE of chars before launch, then `!pos 381 -38 45 101` in zone (river bed with forest; the first staging spot -200,-10,-100 put both cameras under the terrain and was abandoned)",
+  "camera": "zone-in heading 0. Reference raised by one right-drag of -120 px after +35 px (camera_view.py drag, open loop, no motion log); Kuluu default chase view (pitch 0.02 after clamp). Views are close, not identical: the reference frame is 1280x720 and Kuluu 1280x800.",
+  "landmark": "one distant bare hill centred on the horizon between the trunks, about the same screen position on both clients (crops crop_ref_*.png and crop_k_*.png in the scratch directory)",
+  "clock": "unmatched: reference showed 16:08 to 16:30 (I-7), Kuluu 17:03 to 17:31; the sky colour differs but the hill is separable from it"
+ },
+ "method": {
+  "reference": "chat line /localsettings distance N sets option 0x3e = 2.5 x N (N 10, 8, 6, 5, 0). Readback of 0x3c 50 and 0x3e 25 at end through reference_readback (restored value).",
+  "kuluu": "Config > Misc. 2 > Clipping Plane: Enter grabs the slider, Left or Right steps one position. Readback key-drive model_draws clipping_plane and clipping_factors for every capture.",
+  "pairing": "The same numeric position 0..25 on both sliders. Reference 0x3e value equals the Kuluu position."
+ },
+ "observations": {
+  "slider_range": "Both sliders span Min to Max with positions 0 to 25 (reference option 0x3e 0..25; Kuluu clipping_plane 0..25 with actors and world factors 0.50 to 1.00 in steps of 0.02). Default and restore value 25 on both.",
+  "hill_visible": {
+   "reference": {
+    "0x3e 25": true,
+    "0x3e 20": true,
+    "0x3e 15": false,
+    "0x3e 12": false,
+    "0x3e 0": false
+   },
+   "kuluu": {
+    "25": true,
+    "20": true,
+    "15": false,
+    "12": false,
+    "6": false,
+    "0": false
+   }
+  },
+  "kuluu_factors": {
+   "25": 1.0,
+   "20": 0.9,
+   "15": 0.8,
+   "12": 0.74,
+   "6": 0.62,
+   "0": 0.5
+  },
+  "summary": "The distant hill is drawn at 25 and 20 and is gone at 15, 12 and 0 on both clients. The reference cutoff for this landmark lies between 0x3e 15 and 20, and Kuluu's lies between positions 15 and 20 (factor 0.80 to 0.90). The finer cutoff within that five-step interval was not bisected; the first reference run at 0x3e 12 also lost the hill, and so did the Kuluu 12 crop (a first look at the full Kuluu 12 frame suggested a faint patch, the crop shows none). Near forest geometry and trees within about 40 yalms stay on both clients at 0.",
+  "scale": "Kuluu's factor never goes below 0.50 and still drops this landmark, so min removal does not depend on the slider reaching zero."
+ },
+ "not_covered": [
+  "Exact yalm distance of the cutoff on either side and a second landmark nearer than the hill (needs a view with measured landmark positions or the reference clipping value).",
+  "Whether the reference scales actors by the same factor: no actor was beyond 40 yalms here (earlier p60 run found no actor leaves the set at Min).",
+  "Terrain tile or zone-placement draw distance behind the slider versus fog end; fog was not isolated."
+ ],
+ "restored": "Reference option 0x3e 25 and 0x3c 50 read back. Kuluu Clipping Plane 25 (key-drive clipping_plane 25). Menus closed (depth 0). Chars 7 and 8 restored by UPDATE to the saved zone, prevzone, position and rotation (saved in build/survey-67d9-p114/orig_rows.txt). Both clients shut down with /shutdown and process exit confirmed.",
+ "frames": {
+  "reference": [
+   "ref_d10b_ref.png",
+   "ref_d8_ref.png",
+   "ref_d6_ref.png",
+   "ref_d5_ref.png",
+   "ref_d0_ref.png"
+  ],
+  "kuluu": [
+   "k_c25b_kuluu.png",
+   "k_c20_kuluu.png",
+   "k_c15_kuluu.png",
+   "k_c12_kuluu.png",
+   "k_c6_kuluu.png",
+   "k_c0_kuluu.png"
+  ],
+  "dir": "artifacts/survey-67d9-p114/"
+ }
+}
