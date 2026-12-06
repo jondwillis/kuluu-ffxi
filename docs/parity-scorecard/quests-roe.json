@@ -228,12 +228,11 @@
   {
    "family": "quests-roe",
    "scenario": "Quests > Vana'Bout objective list with progress bars",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w32-20261205.json; artifacts/impl-mlvb-w32/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 50dafe5d sha256 abeacac068a30446bb6fa5dfc78313461dad2f551ee9aca59a8ff8be0ab44217",
+   "evidence": "docs/vanabout-list-retrial-impl-vb-w34-20261205.json; build/impl-vb-w34/cap (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main ade974b9 sha256 2bf8f434cd6616f02b8c396c7a60404f1a978a6c442bdebb6dfc52fe275a1893",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial on 50dafe5d: Up on the first row now wraps to the last row on both. Remaining: after the wrap, Kuluu scrolls the window one row on every Up so the cursor stays on the bottom row; the reference keeps the 8-row window fixed and the cursor walks up through it. Art (count text over gauge, orbs, arrows, scrollbar) is presentation within tolerance."
+   "reason": "Paired re-trial on ade974b9: 8 rows, first scroll on the 9th Down, Down wrap, Up wrap, and a fixed 8-row window with the cursor walking up through it all match the reference. Art differences (count text, orbs, arrows, scrollbar, chrome) are presentation within tolerance."
   },
   {
    "family": "quests-roe",

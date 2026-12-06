@@ -1,0 +1,26 @@
+{
+ "actor": "impl-vb-w34",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.21.4.4"],
+ "row": "quests-roe: Quests > Vana'Bout objective list with progress bars",
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 1; fixture roe-activelog-0x111-slots-43-62 via !inject on both clients",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720",
+  "kuluu": "detached worktree of origin/kuluu-main ade974b9 (sticky-window fix), target/debug/kuluu sha256 2bf8f434cd6616f02b8c396c7a60404f1a978a6c442bdebb6dfc52fe275a1893, menu-profile baseline, fps cap 15, PROTOCOL_VERSION 108",
+  "zone": 230,
+  "characters": "Surveysixr (ref, charid 20), Surveysixn (kuluu, charid 21); both moved with !zone 230"
+ },
+ "scenario": "Commands page 2, Quests, Enter, Down x4 to Vana'Bout, Enter. Down x7, x1, x5 (first row to last), Down (wrap), then Up x1,2,3,4,7,8,9,14,15 with a paired capture after each (13 pairs). Frames in build/impl-vb-w34/cap (not tracked).",
+ "result": "matched for list scroll and wrap behaviour",
+ "observed": [
+  "Both draw 8 rows after opening (Thanks and Come Again! to Domain Invasion).",
+  "Down x7 keeps the first window on both; the 8th Down (9th row) is the first scroll on both (window starts at Here We Go Again).",
+  "Down x5 more reaches Lizard Skins (14th row) with the window A Time for Dominion to Lizard Skins on both; one more Down wraps to Thanks and Come Again! with the first window on both.",
+  "Up on the first row wraps to Lizard Skins with the window A Time for Dominion to Lizard Skins on both.",
+  "Further Up presses keep that 8-row window fixed on both and walk the cursor up The Darksmith, Donations, Materiel Storm (Up x2 to x4), then A Time for Dominion (Up x8, window still fixed). Up x9 from the top row of the window scrolls both by one row (Mighty Sortie at the top, cursor on it). Up x14 reaches the first row; Up x15 wraps to Lizard Skins.",
+  "Partial-fill gauges (1/3, 1/2) draw pink on both; 6/1000 and 1/80 tracks draw grey-blue on both."
+ ],
+ "remaining_presentation": "Count text beside the gauge versus italic count over the gauge, orb art, cursor arrow art, header arrow colour, scrollbar art and window chrome differ in Kuluu-owned scalable art; judged within the 0.9 tolerance (same rows, order, placement and emphasis).",
+ "menu_state_golden": "None recorded. The Kuluu key-drive world_input menu path reads null while the reference reads a menu name, so the paths do not match on both clients.",
+ "cleanup": "/shutdown on both; reference (control port 54300) and Kuluu PID 61044 confirmed exited; local server slot 1 and host reservation released at hand-back; detached worktree build/impl-vb-w34/wt removed."
+}
