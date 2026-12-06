@@ -2708,6 +2708,38 @@
    "bead": "kuluu-next-f6s0.27.17.8",
    "evidence": "docs/escha-vorseal-survey-131d-w121-20261206.json; survey-131d-w121 2026-12-06: ref pin baseline game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin sha256 fd30afc6 (main aa9aaf27), --menu-profile baseline, local lock server slot 3 with fixture dremi-talk-9700-9704 at b366c615 (synthetic provider Zone.lua overlay, not LSB-produced behaviour), pair Surveysixr/Surveysixn. vsReact 1 (vsBought 0), status 602 removed (both clients print the wears-off line), then !zone 288 and !zone 289: both clients print the glow line again and show the icon with no purchase.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 2 Confirm re-entry conditions: 8109-8111 lines and return to the menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-conditions-survey-67d9-p95-20261205.json (survey-67d9-p95; local lock slot, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event2_reentry_conditions",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 2 Confirm battle conditions: 8112-8114 and 8116, no 8115 line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-conditions-survey-67d9-p95-20261205.json (survey-67d9-p95; local lock slot, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event2_battle_conditions",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 3 Confirm battle conditions: five lines with 8115 and 0 minutes (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-conditions-survey-67d9-p95-20261205.json (survey-67d9-p95; local lock slot, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event3_battle_conditions",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar Cancel recording sends 0x05B option 0x40000000 (Kuluu Escape the same) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-conditions-survey-67d9-p95-20261205.json (survey-67d9-p95; local lock slot, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.cancel_value",
+   "identity": "november"
   }
  ]
 }
