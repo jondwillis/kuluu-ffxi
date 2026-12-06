@@ -1,0 +1,19 @@
+{
+ "trial": "impl-lamp-w71",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-fk50.98"],
+ "builds": {
+  "kuluu": "detached worktree of main 3d2037b9 (includes 8270ef0c), debug, native-window, --menu-profile baseline, 30 fps cap",
+  "reference": "run-reference.py baseline profile, --skip-agreement, pin 4cb22de, game 30261102_0"
+ },
+ "servers": "local slot 2 (first run), then local slot 0 (second run); synthetic provider, accounts xssv3ref1114 / xssv3nat1114",
+ "clock": "!addtime 1148 (slot 2) and !addtime 3346-class offset for 20:00 (slot 0); client clock follows only at zone-in (a !pos from Valkurm 103). Clients read 20:18 to 22:22. Offsets restored with !addtime 0 and SetTimeOffset(0).",
+ "result": "unverified",
+ "observation": "From !pos -112 -1.2 -171.1 245, then setPos(-112,-1.2,-171.1,128,245), NPC 17780881 read back at (-118.14,-171.104) animation 8. Sequences 9 then 8, plus a 2.5 yalm closer pose, plus !setweather 1 (slot 2). Neither client changed the arched tower window: tower crop mean RGB 69.8/62.5/70.2 (9) vs 68.5/61.4/69.3 (8, 9 s) in the reference, 74.0/65.6/73.6 vs 73.0/64.8/72.8 in Kuluu. Same result on slot 2 and slot 0, so the slot is not the cause. Reference did not light here, as in impl-lamp-w31, but survey-131d-w125 (slot 0, 8 then 9 with no setPos after !pos, no weather change) saw the reference light. Open difference from w125: this run sent a second setPos after zone-in and sent 9 before 8.",
+ "side_findings": [
+  "A !pos to zone 244 on a local slot times out the client (FFXI-4001); only zones the slot serves can be targets. Use 103 as the staging zone.",
+  "A reference at the FFXI-4001 dialog needs reference_stop.py; then reset char_flags.disconnecting."
+ ],
+ "frames": "build/impl-lamp-w71/c (scratch, not committed)",
+ "cleanup": "both clients exited by /shutdown (PIDs confirmed gone); local slots 2 and 0 released; reservation released; worktree removed"
+}

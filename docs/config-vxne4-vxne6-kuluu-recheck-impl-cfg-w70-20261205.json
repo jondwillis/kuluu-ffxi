@@ -1,0 +1,23 @@
+{
+ "actor": "impl-cfg-w70",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-vxne.4", "kuluu-next-vxne.6"],
+ "commits_under_check": ["889198d5", "6752e5d7"],
+ "scope": "Kuluu half only; reference half reused from stored observations (pin 4cb22de1, game 30261102_0, baseline). No golden: pair_drive golden needs the Kuluu key-drive config query (kuluu-next-j48h), which does not exist, and no existing golden covers these rows.",
+ "identity": {
+  "kuluu_source": "detached worktree at main 3d2037b9",
+  "kuluu_binary_sha256_prefix": "e27d69e2a44d079b",
+  "launch": "run-client.py --menu-profile baseline, minimal-ui, fps cap 15, hidden window",
+  "game": "build/game-installs/30261102_0",
+  "server": "local lock-server slot 3 (synthetic provider), char Surveythrn charid 14, Southern San d'Oria area (beach start zone)",
+  "host": "MacBookPro"
+ },
+ "checks": {
+  "chat_filters_page": "Config > Chat Filters opens on the remembered category when Config is reopened. First Enter enters the page without toggling; the list shows Say, Tell (sound mark), Party, Linkshell, Linkshell 2, Assist J ON, Assist E ON, Unity, Emotes, Shout, Yell ON, Special actions... in the recorded order, with ON blue and Hold green (artifacts/impl-cfg-w70/cf1, cf3).",
+  "chat_filters_server_words": "chars.chatfilters_1/chatfilters_2 read: start 0/1638400; Say ON -> 1/1638400; Say Hold -> 0/1638400; Say OFF -> 0/1638400. Matches the stored reference words (ON 1, Hold 0, chatfilters_2 unchanged).",
+  "effects_page": "Effects page lists All effects during battle then You/Monster/Party/Non-party PC to you/monster/party/non-party PC, all OFF, in the recorded order (artifacts/impl-cfg-w70/ef1, ef2).",
+  "character_models_slider": "Misc. Character Models Displayed opens full (50). Fill after 6 Left taps about 0.76, after 13 taps (37) about 0.47 (half), after 27 taps (25) empty; 28 Right taps restore full. Matches the stored reference fills (empty 25, half 37, full 50). Misc. 2 Clipping Plane stayed full (artifacts/impl-cfg-w70/m1, s37, s25, r50, misc2). Slider needs Enter to start editing; Left/Right do nothing before it.",
+  "not_run": "Effects relation battle trials, All-effects scope, screen shake, multi-window ON/Hold, renderer consumers of Shadows, Weather, Clipping, Footsteps, Frame Rate, Weapon Effect, Armor, Aspect Ratio (owned by vxne.4.1-4.7, vxne.6.x, vxne.15)."
+ },
+ "restoration": "Say returned to OFF, slider returned to 50, local slot 3 released (database reset), client /shutdown confirmed exit of PID 80967."
+}

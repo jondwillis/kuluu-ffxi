@@ -2828,6 +2828,24 @@
    "bead": "kuluu-next-vxne.26",
    "reason_class": null,
    "reason": "Reference with Monster->you OFF: red damage numbers over the player plus blood bursts; ON: numbers stay, bursts gone. Kuluu with OFF: popup events and blood bursts (a Dust Cloud skill cloud also drawn); ON: popup events stay (7 in 30 s) and bursts gone. Lines present in both."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed slider has 26 positions, opens full, empty at 25, half at 37, full at 50, and leaves Clipping Plane unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6",
+   "evidence": "docs/config-vxne4-vxne6-kuluu-recheck-impl-cfg-w70-20261205.json; artifacts/impl-cfg-w70/ (Kuluu main 3d2037b9 binary e27d69e2, local slot 3, baseline menus); reference half reused from stored w35/w36 observations (pin 4cb22de1, game 30261102_0)",
+   "identity": "november",
+   "reason": "Kuluu fills match the stored reference fills at 25, 37 and 50. The renderer consumer is scored in separate rows."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: reopening Config returns to the last category; page opens on Say without toggling; Say ON writes chatfilters_1 1 and Hold writes 0",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4",
+   "evidence": "docs/config-vxne4-vxne6-kuluu-recheck-impl-cfg-w70-20261205.json; artifacts/impl-cfg-w70/ (Kuluu main 3d2037b9 binary e27d69e2, local slot 3, baseline menus); reference half reused from stored w35/w36 observations (pin 4cb22de1, game 30261102_0)",
+   "identity": "november",
+   "reason": "Kuluu server words 0/1/0/0 for OFF/ON/Hold/OFF with chatfilters_2 held at 1638400, same as the stored reference words; defaults and row order match the stored reference list."
   }
  ]
 }
