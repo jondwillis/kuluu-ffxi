@@ -6238,23 +6238,22 @@ pub fn tick_cutscene_transpar(
     }
 }
 
-/// Draws the self body and its ridden mount at the camera's [`crate::camera::SelfBodyFade`]
-/// opacity. Their parts blend while the fade is partial and return to the alpha-tested materials
-/// once it is opaque. A partial fade draws each part after a depth-only sibling, so the far
-/// side of the body stays hidden behind the near side.
+/// Draws the self body, its ridden mount and any actor near the camera eye at a partial opacity.
+/// The self body and mount follow the camera's [`crate::camera::SelfBodyFade`]; every actor also
+/// multiplies its [`crate::near_camera_fade::NearCameraFade`]. Parts blend while the opacity is
+/// partial and return to the alpha-tested materials once it is opaque. A partial fade draws each
+/// part after a depth-only sibling, so the far side of the body stays hidden behind the near side.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn apply_self_body_fade(
     mut commands: Commands,
     fade: Res<crate::camera::SelfBodyFade>,
-    mut applied: Local<Option<f32>>,
-    q_self: Query<
-        (&FfxiRenderRoot, Option<&crate::components::WorldEntity>),
-        With<crate::components::IsSelf>,
-    >,
-    q_mounts: Query<
-        (&crate::components::WorldEntity, &FfxiRenderRoot),
-        Without<crate::components::IsSelf>,
-    >,
+    mut applied: Local<HashMap<Entity, f32>>,
+    q_actors: Query<(
+        &FfxiRenderRoot,
+        Option<&crate::components::WorldEntity>,
+        Option<&crate::near_camera_fade::NearCameraFade>,
+        Has<crate::components::IsSelf>,
+    )>,
     q_children: Query<&Children>,
     mut q_parts: Query<
         (
@@ -6272,20 +6271,28 @@ pub fn apply_self_body_fade(
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
 ) {
-    let opacity = fade.opacity;
-    // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
-    if opacity >= 1.0 && applied.is_none_or(|last| last >= 1.0) {
-        *applied = Some(opacity);
-        return;
-    }
-    *applied = Some(opacity);
-    let fading = opacity < 1.0;
-    let self_id = q_self.iter().find_map(|(_, world)| world.map(|world| world.id));
-    let mount_roots = q_mounts.iter().filter_map(|(world, root)| {
-        let rider = crate::scene::mount_actor_rider(world.id)?;
-        (Some(rider) == self_id).then_some(root)
-    });
-    for root in q_self.iter().map(|(root, _)| root).chain(mount_roots) {
+    let self_id = q_actors
+        .iter()
+        .find_map(|(_, world, _, is_self)| world.filter(|_| is_self).map(|world| world.id));
+    applied.retain(|root, _| q_children.contains(*root));
+    for (root, world, near, is_self) in &q_actors {
+        let rides_self = !is_self
+            && world
+                .and_then(|world| crate::scene::mount_actor_rider(world.id))
+                .is_some_and(|rider| Some(rider) == self_id);
+        let camera = if is_self || rides_self { fade.opacity } else { 1.0 };
+        let opacity = camera * near.map_or(1.0, |near| near.0);
+        // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
+        let last = applied.get(&root.0).copied().unwrap_or(1.0);
+        if opacity >= 1.0 && last >= 1.0 {
+            continue;
+        }
+        if opacity >= 1.0 {
+            applied.remove(&root.0);
+        } else {
+            applied.insert(root.0, opacity);
+        }
+        let fading = opacity < 1.0;
         let Ok(children) = q_children.get(root.0) else {
             continue;
         };
@@ -6456,6 +6463,59 @@ mod self_body_fade_tests {
                 .0,
             opaque
         );
+    }
+
+    #[test]
+    fn the_near_camera_factor_multiplies_the_self_fade_and_fades_other_actors() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<FfxiSkinnedMaterial>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<FfxiSkinnedMaterialCache>()
+            .init_resource::<crate::camera::SelfBodyFade>()
+            .add_systems(Update, apply_self_body_fade);
+        let world = app.world_mut();
+        let opaque = world.resource_scope(|world, mut cache: Mut<FfxiSkinnedMaterialCache>| {
+            cache.get_or_create(
+                None,
+                &mut world.resource_mut::<Assets<FfxiSkinnedMaterial>>(),
+            )
+        });
+        let mut actor = |world: &mut World, is_self: bool, near: f32| {
+            let root = world.spawn_empty().id();
+            let slot = world
+                .resource_mut::<FfxiSkinRegistry>()
+                .alloc_instance(FfxiInstance {
+                    opacity: 1.0,
+                    ..Default::default()
+                });
+            world.spawn((
+                Mesh3d::default(),
+                MeshMaterial3d(opaque.clone()),
+                FfxiInstanceSlot(slot),
+                FfxiActorMeshChild,
+                ChildOf(root),
+            ));
+            let mut wire = world.spawn((
+                FfxiRenderRoot(root),
+                crate::near_camera_fade::NearCameraFade(near),
+            ));
+            if is_self {
+                wire.insert(crate::components::IsSelf);
+            }
+            slot
+        };
+        let self_slot = actor(world, true, 0.5);
+        let npc_slot = actor(world, false, 0.25);
+        let far_slot = actor(world, false, 1.0);
+        world
+            .resource_mut::<crate::camera::SelfBodyFade>()
+            .opacity = 0.5;
+        app.update();
+        let registry = app.world().resource::<FfxiSkinRegistry>();
+        assert_eq!(registry.instance_opacity(self_slot), 0.25);
+        assert_eq!(registry.instance_opacity(npc_slot), 0.25);
+        assert_eq!(registry.instance_opacity(far_slot), 1.0);
     }
 }
 
