@@ -2340,7 +2340,7 @@
    "family": "world-render",
    "scenario": "Breakga (spell 365) cast by a monster: particle generators started during the cast (census by id, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.7",
+   "bead": "kuluu-next-dwfc.4.19",
    "evidence": "docs/world-render-breakga-particle-census-paired-observations-survey-131d-w208-20261206.json | local lock server slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu main, survey-131d-w208 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Same cast, polled in both clients. Sparkles gn10-gn13, ge30, ge31, the large ge32 burst, dis0, st00, st01, gr00, km00 and km01 start in the same order with matching counts. The reference also runs ge34 (about 8.0-9.2 s, up to 2 live), ge33 (about 8.9-9.3 s, 3 live) and vib0 (about 9.3-10.3 s, 1 live); Kuluu never starts them. ge33 and ge34 begin with the bright white mass inside the slab ring seen in the w163 pair. The violet sphere phase has its generator (ge30) in both clients, so that part is a draw difference, not a missing start.",
