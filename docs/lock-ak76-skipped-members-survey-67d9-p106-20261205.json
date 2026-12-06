@@ -1,0 +1,80 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p106",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "runsheet": "docs/lock-bundle-ak76-skipped-members-runsheet-survey-67d9-w43-20261205.md",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "server": "local lock server slot 1, ports 57441,57440,57011,57012 (LSB 73e01519 lock baseline), one hold, released with the baseline reset",
+  "reference": "pin 4cb22de1, baseline profile, in-tree reference/xi-on-anything, game 30261102_0, window 1280x720, control port 54360",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (includes f8b93b2a and the Vana'Bout list commits of 2026-12-05; not cfbc6d5e), --menu-profile baseline --chat-keep-visible, key-drive 54361",
+  "characters": "Surveyref (id 9, reference) and Surveynat (id 10, Kuluu), accounts svref1111 and svnat1111; staged by UPDATE to zone 230 at -86 2 -31 before launch",
+  "restoration": "both clients exited on /shutdown; the local slot database is discarded by lock release, so no shared character row was changed"
+ },
+ "method": "scripts/pair_drive.py: each GM or inject line sent to both clients 3 s apart; frames from pair_drive capture (git-ignored under build/survey-67d9-p106). Reference text from the control chat log; Kuluu text from screenshots (no Kuluu chat_log query). Fixtures rendered with synthetic_provider.py local 1 render. Member ids and indexes patched per client.",
+ "setup_note": "The first Kuluu launch showed 'Login failed: Disconnected from server' because the first debug zone-in took more than the 60 s pending-session window. After a SIGTERM of the own PID and a 75 s wait the second launch zoned in. No other fixture failure.",
+ "members_run": {
+  "kuluu-next-vxne.20.1": "run (A1 to A4)",
+  "kuluu-next-okwg": "run (B1)",
+  "kuluu-next-n3wy": "run (N1): git log shows Kuluu gained a Vana'Bout list and Quests RoE window after the w10 and w46 holds, so the earlier 'no Quests window' leg is stale",
+  "kuluu-next-0ott": "not run: no crate commit since the w10 hold (2026-12-04) touches Trust Ascension, the Celestite registration or the Alter Ego Points display (the only related change is kuluu-render/src/hud/equipment_screen.rs); the earlier hold stands"
+ },
+ "scenarios": [
+  {
+   "id": "A1",
+   "bead": "kuluu-next-vxne.20.1",
+   "scenario": "Zone 230, inject alliance-group-tbl-0x0c8-two-peers (own id patched at offset 8, own targid at 12; ref 9/1024, Kuluu 10/1025 assumed from the order of login)",
+   "reference": "Party list drops to 'Solo' with the own bars at 0 and draws no alliance block",
+   "kuluu": "Party list shows the own party plus 'Party B' and 'Party C' boxes",
+   "status": "different"
+  },
+  {
+   "id": "A2",
+   "bead": "kuluu-next-vxne.20.1",
+   "scenario": "Then inject alliance-group-list-0x0dd-self, -peer-a (Surveyalla) and -peer-b (Surveyallb)",
+   "reference": "Only the own party box returns (title 'Party', HP 1200, MP 400 from the injected self entry). No peer row, no alliance box. Re-injecting 0x0C8 afterwards sends it back to 'Solo'",
+   "kuluu": "Party B box shows Surveyalla and Party C box shows Surveyallb with HP 1200, MP 400 bars",
+   "status": "different"
+  },
+  {
+   "id": "A3",
+   "bead": "kuluu-next-vxne.20.1",
+   "scenario": "Party Icon Display left at its default ON, inject alliance-group-effects-0x076-peer-a (Protect, Shell) after the list is rebuilt",
+   "reference": "No peer row and no icons",
+   "kuluu": "Peer rows drawn, no status icons on the peer rows",
+   "status": "different"
+  },
+  {
+   "id": "A4",
+   "bead": "kuluu-next-vxne.20.1",
+   "scenario": "Party Icon Display OFF then ON captures",
+   "reference": "not run: the reference draws no peer row to toggle",
+   "kuluu": "not run",
+   "status": "not-run"
+  },
+  {
+   "id": "A-cause",
+   "note": "Whether the reference ignores the peers because the fixture lacks a field it needs (the peers are not spawned actors; the 0x0DD peer entries have no entity) or because it never draws injected alliance rows is not established. Earlier four-character real-alliance trials (docs/alliance-paired-observations-survey-5ef9-w65-20261204.json) matched the alliance list, so the reference does draw alliance rows for real members. Next check: stage the peers as actors (synthetic_provider.py crowd with ids that match the table) or use four leased characters."
+  },
+  {
+   "id": "B1",
+   "bead": "kuluu-next-okwg",
+   "scenario": "West Ronfaure, held Forest Funguar 17187262 beside the player (!gotoid 17187262), inject breakga-0x028-mob-cast with --field 40:32=17187262 and --field 150:32=<own id>",
+   "reference": "Mode 57 text 'The Forest Funguar casts Breakga.' then 'Surveyref is petrified.'; frames show a translucent sphere with a ring of stone slabs around the player",
+   "kuluu": "'The Forest Funguar casts Breakga.' then 'Surveynat is petrified.'; frames show cast sparkles on the mob and the ring of stone slabs around the player",
+   "status": "matched",
+   "note": "Same line order and the same visual stages as the real-mob route (obdg2 w17). Frame timing not measured. The runsheet expected message 236 with value 7; the observed lines are the cast line and the petrified line."
+  },
+  {
+   "id": "N1",
+   "bead": "kuluu-next-n3wy",
+   "scenario": "West Ronfaure, inject roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62; press the menu key twice, Quests, Vana'Bout; Enter on the first row; reference Left then 4 s hold of Enter on Yes; inject roe-activelog-0x111-vanabout-removed-slot43 and vanabout-plaudits-0x110",
+   "reference": "Quests window with Plaudits 789, Sparks 1234, Deeds 56; Vana'Bout list of 14 rows; Enter opens the detail pane, a second Enter opens the 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' prompt with cursor on No; after the hold the list shows 13 rows starting with 'Here We Go Again (VB)'",
+   "kuluu": "Quests window is a five-row menu (Current, Completed, Current, Objective List, Vana'Bout; no Plaudits, Sparks or Deeds header); Vana'Bout list shows the same 8 visible rows; Enter on the first row does nothing, so no detail pane, no prompt and no c2s 0x10D; after the injected removed 0x111 the list shows the same first rows without 'Thanks and Come Again! (VB)'",
+   "status": "different (Enter, detail, prompt, hold); matched (list rebuild without the slot)",
+   "c2s": "c2s 0x10D was not re-recorded in this hold (w10 recorded size 8, 0x0BAB at bytes 4-5)"
+  }
+ ],
+ "frames": "build/survey-67d9-p106/{p1a,p1b,p2,p2b,p3on,o1,bkr1,bkr3,bkk2,bkk3,bkk4,v1,v1k,v2,v4,v6,v7,v7k,v8,v8k}_{ref,kuluu}.png (git-ignored)"
+}

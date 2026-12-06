@@ -4216,6 +4216,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference spawns Nuria and keeps the player at the start while the scene waits; Kuluu shows no Nuria and the pinned player leaves the map and falls under the floor; the opcode at fault is not isolated.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Breakga (spell 365) cast by a monster, injected s2c 0x028 route: cast line, petrified line and stone-slab ring (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-okwg",
+   "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05",
+   "reason_class": null,
+   "reason": "Held Forest Funguar beside the player, breakga-0x028-mob-cast rendered with the mob and own ids. Both clients print 'The Forest Funguar casts Breakga.' then '<name> is petrified.' and draw the ring of stone slabs around the player; Kuluu adds cast sparkles on the mob, the reference frame shows the translucent sphere. Same stages as the real-mob route (obdg2 w17). Frame timing not measured.",
+   "identity": "november"
   }
  ]
 }

@@ -296,12 +296,12 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.21.4",
-   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t2 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "status": "different",
+   "bead": "kuluu-next-v9hf",
+   "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: Quests page 2 > Vana'Bout > slot 43 detail > Remove > Yes, hold Enter about 2.5 s (gauge 46 percent at about 1.2 s) sends 8-byte c2s 0x10D 0d058a01 ab0b0000; the -removed-slot43 inject drops that row. Kuluu Quests opens no window and sends no 0x10D."
+   "reason": "Re-walked with the Kuluu Quests window now present. Reference: Enter on the first Vana'Bout row opens the detail pane, a second Enter the 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' prompt, and a 4 s hold on Yes returns a list rebuilt without the slot (c2s 0x10D recorded by w10). Kuluu: Enter on the row does nothing (no detail, no prompt, no hold, no 0x10D). The injected -removed-slot43 0x111 rebuilds the Kuluu list without 'Thanks and Come Again! (VB)' identically to the reference."
   },
   {
    "family": "quests-roe",

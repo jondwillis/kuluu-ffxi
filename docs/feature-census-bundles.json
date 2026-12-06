@@ -170,7 +170,7 @@
     "kuluu-next-yxn4.78"
    ],
    "acceptance_met": false,
-   "acceptance_note": "2026-12-05 survey-67d9-w43: flag withdrawn. p103 paired yxn4.73 and yxn4.78 (docs/lock-ak76-survey-67d9-p103-20261205.json), but members kuluu-next-vxne.20.1, kuluu-next-0ott, kuluu-next-n3wy and kuluu-next-okwg never ran in that hold; run sheet docs/lock-bundle-ak76-skipped-members-runsheet-survey-67d9-w43-20261205.md. The bundle stays open."
+   "acceptance_note": "2026-12-05 survey-67d9-p106: three of the four skipped members were paired in one hold (kuluu-next-vxne.20.1, kuluu-next-okwg, kuluu-next-n3wy; docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json) and commented. kuluu-next-0ott was not re-run because no Kuluu change touches Trust Ascension since its w10 hold, so the flag stays false. Earlier: 2026-12-05 survey-67d9-w43: flag withdrawn. p103 paired yxn4.73 and yxn4.78 (docs/lock-ak76-survey-67d9-p103-20261205.json), but members kuluu-next-vxne.20.1, kuluu-next-0ott, kuluu-next-n3wy and kuluu-next-okwg never ran in that hold; run sheet docs/lock-bundle-ak76-skipped-members-runsheet-survey-67d9-w43-20261205.md. The bundle stays open."
   },
   "kuluu-next-jo28": {
    "acceptance": "See the bundle Bead acceptance field.",
