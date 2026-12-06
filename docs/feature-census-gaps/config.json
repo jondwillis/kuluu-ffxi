@@ -2254,6 +2254,18 @@
     "config: Main menu row position survives a zone change and reopens on page 1",
     "config: Main menu closed on page 1 reopens on the same row"
    ]
+  },
+  {
+   "family": "config",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "owner_bead": "kuluu-next-vxne.15",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Misc. 2: Clipping Plane cutoff distance in yalms for a measured landmark, and fog versus draw distance",
+   "reachability": "LSB trial; needs a measured landmark position",
+   "state": "open: found by survey-67d9-p114 (2026-12-06). Presence at 25 and 20 and absence at 15, 12 and 0 match on both clients for one East Ronfaure hill. The yalm cutoff, a nearer landmark and fog isolation are unpaired.",
+   "reason": "The paired run shows the same presence and absence but cannot give the distance at which each client drops geometry.",
+   "residual": "Place both characters at a measured distance from a known placement, step the slider from 15 to 20, and record the first position where it returns."
   }
  ]
 }
