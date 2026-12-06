@@ -7538,6 +7538,166 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Ealdnarche_Apoc_Nigh model 779): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Same navy robe, blond head and stance in both clients, but Kuluu draws a pink and purple aura with radial rays around the body that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.26"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Ealdnarche_Apoc_Nigh model 779): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Same fall and body removal in both clients. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture; the reference drops it with the body. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Same armoured shape, shield, sword and sparkles in both clients, but the reference lights the armour teal-grey and Kuluu draws it cream and white with gold trim; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.28"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Same fall and body removal in both clients; Kuluu dropped its nameplate with the corpse in this run. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Same armoured body as model 799 in both clients with the same tone difference (reference teal-grey, Kuluu cream with gold); synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.28"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Same fall and body removal in both clients. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture; the reference drops it with the body. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family promathia (Promathia_3205 model 1072): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "The giant is framed from the legs down in both clients and the pale cyan-seamed legs and blade wings match, but Kuluu draws one idle frame with the whole screen washed pink and white that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.27"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family promathia (Promathia_3205 model 1072): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Body removed at death in both clients and the Kuluu nameplate went with it in this run. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family promathia (Promathia_5106 model 1073): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Legs, blade wings and pink ring effects match in both clients, but Kuluu draws a full-screen pink-white wash frame in melee and the camera dips to the floor for about 2 frames; the reference does neither; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.27"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family promathia (Promathia_5106 model 1073): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Body removed in both clients. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture; the reference drops it with the body. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family promathia (Promathia_5106 model 2466): model, idle, melee and death (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Kuluu draws black clawed legs, red-pink sphere clusters and blade wings; the reference draws only the Synmob nameplate and no body from idle to death, while models 1072, 1073 and 2939 drew in the reference; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.31"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family promathia (Promathia_5106 model 2939): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Black legs, pink sphere clusters and blade wings match in both clients, but Kuluu draws one frame with the screen washed pink and white that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.27"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family promathia (Promathia_5106 model 2939): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
+   "reason": "Body removed at death in both clients and the Kuluu nameplate went with it in this run. Kuluu shows the body faintly for one frame longer; the corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": null
   }
  ]
 }

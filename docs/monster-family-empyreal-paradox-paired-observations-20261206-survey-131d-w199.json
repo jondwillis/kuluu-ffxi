@@ -1,0 +1,36 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.26",
+  "kuluu-next-w7r7.27",
+  "kuluu-next-w7r7.28",
+  "kuluu-next-w7r7.31"
+ ],
+ "actor": "survey-131d-w199",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 2; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Empyreal Paradox (36), reached directly (no stand-in). synmob seeded one model at a time with a map restart, both clients relogged, hop to zone 230 and back, then both characters player:setPos(-520,-120,520,0), HP mod raised to 30000, and !synmob spawned a level 1 aggressive Synmob 4 yalms east. Six idle captures, then setHP(0) on the dynamic id range (the reference entity list does not show the Synmob, so a loop over ids 16926720 to 16926740 killed it), then 15 death captures to about 30 s. Contact sheets build/survey-131d-w199/keep/<model>_ref.jpg, _kuluu.jpg and _crop.jpg (git-ignored).",
+ "results": {
+  "humes 779": "body matches; Kuluu pink-purple aura (w7r7.26); nameplate lingers (w7r7.18)",
+  "humes 799": "armour tone differs (w7r7.28); death matched",
+  "humes 1309": "armour tone differs (w7r7.28); nameplate lingers (w7r7.18)",
+  "promathia 1072": "legs and wings match; Kuluu full-screen pink wash frame (w7r7.27); death matched",
+  "promathia 1073": "rings match; pink wash and camera dip (w7r7.27); nameplate lingers (w7r7.18)",
+  "promathia 2466": "Kuluu draws a body, reference draws none (w7r7.31)",
+  "promathia 2939": "matches except a pink wash frame (w7r7.27); death matched"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "corpse fade": "not resolvable at 2 s spacing (w7r7.12)",
+  "forced skill": "not run",
+  "promathia framing": "the giants are framed from the legs down, so head and upper body are not compared"
+ },
+ "cleanup": "reported by survey-131d-w199"
+}
