@@ -135,6 +135,7 @@
     "world-render: Lower Jeuno door-type streetlamp NPC with closed animation is dark by day and night",
     "world-render: Mhaura Laughing Bison ferry sign board and its name label",
     "world-render: Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana",
+    "world-render: Valkurm Dunes qm2 hour-gated actor (visible 18:00 to 05:00) draws nothing in either client",
     "world-render: Valkurm Dunes qm2 hour-gated actor (visible 18:00 to 05:00) draws nothing in either client"
    ],
    "needs": "kuluu-next-fk50.98",

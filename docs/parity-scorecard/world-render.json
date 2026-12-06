@@ -4607,6 +4607,16 @@
    "reason_class": null,
    "reason": "survey-131d-w162 2026-12-06, synthetic provider (not LSB-produced behaviour): qm2 status read 2 at 07:xx and 0 at 18:xx after a paired !addtime crossing 18:00. Both clients drew no mesh or label for the all-zero-model actor in either state at three poses. The 05:00 leg and a drawn time-gated prop remain open.",
    "evidence": "docs/world-render-valkurm-qm2-clock-survey-131d-w162-20261206.json; ref 4cb22de1 baseline game 30261102_0"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Valkurm Dunes qm2 hour-gated actor (visible 18:00 to 05:00) draws nothing in either client",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "survey-131d-w162 2026-12-06, synthetic provider (not LSB-produced behaviour): qm2 status read 2 at 07:xx and 0 at 18:xx after a paired !addtime crossing 18:00. Both clients drew no mesh or label for the all-zero-model actor in either state at three poses. The 05:00 leg and a drawn time-gated prop remain open.",
+   "evidence": "docs/world-render-valkurm-qm2-clock-survey-131d-w162-20261206.json; ref 4cb22de1 baseline game 30261102_0"
   }
  ]
 }

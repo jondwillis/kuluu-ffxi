@@ -1,0 +1,19 @@
+{
+ "actor": "survey-131d-w162",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-fk50.15.1",
+ "bundle": "kuluu-next-8nbt",
+ "label": "synthetic provider (not LSB-produced behaviour): clock and NPC status GM-staged",
+ "fixture": "Valkurm Dunes (103) qm2, entity 17199727, position (-715.882, 65.982, height -10.636), LSB Valkurm_Dunes/Zone.lua onGameHour: status DISAPPEAR at Vana 05:00, NORMAL at 18:00 (visible 18:00 to 05:00), init by real hour. Local slot 3, reference 4cb22de1 baseline, game 30261102_0, Kuluu --graphics-profile saved, characters Surveyfivr and Surveyfivn.",
+ "method": "scripts/pair_drive.py script with both clients logged in: !pos -715 -10.75 63.5 103, !addtime 1418 (Vana 17:31 at send, boundary 18:00 crossed during 16 paired captures at about 5 s), !time and !exec readback, compare and golden steps. The compare on zone.id stopped the script because Kuluu has no zone.id key (Kuluu entities and zone queries do not reply, kuluu-next-j48h). Then status toggled by !exec setStatus(0/2) at three poses (at the NPC, 6 yalms away, !pos pose) with paired captures.",
+ "readbacks": {
+  "before": "!exec read qm2 st=2 at Vana hour 7 (hidden)",
+  "after_18:00": "qm2 st=0 at Vana hour 18 (shown); server onGameHour fired through !addtime",
+  "reference_entities": "reference entity list holds id 17199727 name '???' model race 0 look all zero, anim idl, in both status 0 and status 2 (4 s after the change)"
+ },
+ "frames": "scratch build/survey-131d-w162/f/ (not in Git): pre1, a00..a15, a_after, n0, n2, m0, k0, q0, q2",
+ "result": "Neither client draws any mesh or label for qm2 in either state at any of the poses: the actor has an all-zero model and its '???' label is not shown. The question marks next to names in every frame are the player nameplate icons of the two characters. The 17:31 to 18:05 sequence shows no frame change attributable to qm2 in either client.",
+ "verdict": "matched (nothing drawn in both clients in both states); no visible time-gated NPC or prop appearance was captured, so the gap stays open",
+ "not_done": "05:00 disappearance leg; a time-gated actor with a drawn model or sparkle (candidates: Beaucedine mirror pond, Gusgen/Ordelles RSE QMs, Vunkerl/Meriphataud Indescript Markings) is still needed",
+ "cleanup": "!addtime 0, !setweather 0, /shutdown both clients, ports closed, local slot 3 released, leases and host reservation released"
+}
