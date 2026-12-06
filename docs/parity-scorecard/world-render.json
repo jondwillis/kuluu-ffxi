@@ -477,7 +477,7 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.14",
    "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json); artifacts/fk50.23-c7a1/n1-wsp-sheet.png, ref-r1-wsp-sheet.png",
-   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence \u2014 white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
+   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence — white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
    "identity": "november-instrumented-audio"
   },
   {
@@ -4265,6 +4265,56 @@
    "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; packet tap 380a....69f10b01 69f10b01 6b616e31 received twice; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
    "reason_class": "needs-fix",
    "reason": "Reference receives the 0x038 with all handler gate bits passing (entity 361 Flags0 0x40400200, Flags1 0x800, ActorPointer set, globals 0) and starts no kan1 routine or skan/wave generator; Kuluu starts a routine from the same packet (kmn1 routine row appears, census). Kuluu starts routines the reference does not from a bare 0x038 on a blank NPC.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Jailer of Justice (xzomit variant, model 529, zone 33): idle, approach, melee, player-hit damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p108 2026-12-06",
+   "reason_class": null,
+   "reason": "Pink squid pose, approach, melee, hit lines and the fall to the ground match in both clients (contact sheets, 10 fps).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Jailer of Prudence (hpemde variant, model 1152, zone 33): idle, approach, melee, player-hit damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p108 2026-12-06",
+   "reason_class": null,
+   "reason": "Ribbon body pose, approach, melee, hit lines and the death settle match in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Absolute Virtue (model 1378, zone 33): idle, melee, spell casts and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p108 2026-12-06",
+   "reason_class": null,
+   "reason": "Hover pose, melee swings, Aero II and Firaga casts and the fall with the spear beside the body match. Approach and player damage not reached (the mob casts at range); the Slowga spear is scored in its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family Absolute Virtue Slowga cast: polearm drawn during the cast (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p108 2026-12-06",
+   "reason_class": "undecided",
+   "reason": "Reference draws a red polearm swept to the left for about 3 s during the Slowga cast; Kuluu draws none in 31 sampled frames of the same cast, yet draws the spear in other casts and in the melee dive. Question: is the spear a cast-specific prop that Kuluu omits, or a timing difference? A repeat capture with a different cast (Slowga forced with !mobskill/spell) decides it. No needs-fix Bead until decided.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bomb (La Theine Grenade, model 280): player-hit damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p108 2026-12-06",
+   "reason_class": null,
+   "reason": "Player hits are recorded in both clients; the bomb then lies as a flat red clump after setHP(0), alike in both. Dusk scene judged on brightened crops.",
    "identity": "november"
   }
  ]
