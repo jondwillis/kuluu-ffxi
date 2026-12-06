@@ -8748,6 +8748,69 @@
    "evidence": "docs/monster-family-variants-paired-observations-20261206-survey-67d9-p143.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p143 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Same light-robed humanoid body, chase, melee and fall. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family alexander (Alzadaal Undersea Ruins Alexander_Strange_Happenings 17072277, synmob model 27, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.12",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large black armoured Alexander body with purple canisters at 12 yalms. Same body, chase arrival and melee burst in both clients. At death the reference fades the body with a blue light shaft and has removed it within 16 s; Kuluu keeps the opaque body for the whole 16 s (kuluu-next-w7r7.12, corpse lifecycle)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family alexander (Alzadaal Undersea Ruins Alexander_Strange_Happenings 17072277, synmob model 1834, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "reason_class": null,
+   "reason": "A large dark Alexander body with a round amber core at 12 yalms. Same body, chase arrival, melee with the red burst and a pale fade frame at death in both clients; both keep the body through the 16 s window. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family qiqirn (Alzadaal Undersea Ruins Qiqirn_Poulterer 17072130, synmob model 1581, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "reason_class": null,
+   "reason": "A small brown qiqirn at 6 yalms. Same body, chase, melee with damage numbers, and the same body left at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family triple_cog (Alzadaal Undersea Ruins Apex_Archaic_Cogs 17072191, synmob model 1820, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "reason_class": null,
+   "reason": "Three dark cogs with cyan caps at 9 yalms. Same cogs, chase, melee with the blue hit burst and the same collapsed cogs at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family dvergr (Rakaznar Inner Court Powercrazed_Dvergr 17907838, synmob model 1839, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "reason_class": null,
+   "reason": "A horned ogre-like body on a gold striped throne with orbiting skulls at 8 yalms. Same body, chase, melee and the same toppled pose at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family naraka (Rakaznar Inner Court Disheveled_Naraka 17908008, synmob model 2065, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "reason_class": null,
+   "reason": "A dark green four-armed swordsman at 8 yalms. Same body, chase with the purple aura, melee burst and the same crouched collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family iron_giant (Rakaznar Inner Court Ironclad_Animus 17908120, synmob model 2138, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.12",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A small blue winged armoured body at 10 yalms. Same body, chase, melee burst and collapse pose in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground (kuluu-next-w7r7.12, corpse lifecycle)."
   }
  ]
 }

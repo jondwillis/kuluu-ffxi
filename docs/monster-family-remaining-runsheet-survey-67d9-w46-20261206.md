@@ -418,3 +418,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Different, `kuluu-next-w7r7.32` (white hit silhouette): wamoura 1809, snapweed 2551, mosquito 2922, craklaw 2556 and 2557, shadow 64 and 200.
 - Not run: p140 variants 2506, 2507, 1384, 1385, 2611, 2103, 2541, 2561 and other variants listed in section 23.
 - The first Kuluu session dropped to the launcher ("no server packets for 60s") on the first zone hop. Kuluu alone was relaunched after 90 s.
+
+## 27. Alzadaal and Rakaznar Inner Court groups (survey-67d9-p144, 2026-12-06)
+
+- Evidence: `docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 7 groups paired through synmob in Cirdas Caverns 270 on local slot 0, one seed and one restart: alexander 27 and 1834, qiqirn 1581, triple_cog 1820, dvergr 1839, naraka 2065, iron_giant 2138. Drop them from the remaining list.
+- Matched: alexander 1834, qiqirn 1581, triple_cog 1820, dvergr 1839, naraka 2065.
+- Different, needs-fix `kuluu-next-w7r7.12`: alexander 27 and iron_giant 2138. The reference removes the body by 16 s after death; Kuluu keeps it opaque.
+- Skipped: destroyer 1784. It is already paired as the Al Zahbi troll 1784 row.
+- Fixture stop: dimensional tether 2823 (rakaznar_inner_court unclassified) was not scored. The reference showed FFXI-4001 in the chase phase, then again after one relaunch (both clients shut down, 90 s wait). Re-run it with a fresh reference session.
+- Not run: rakaznar_inner_court iron_giant 2395, naraka variants 2105, 2111, 2946, dvergr 1840, 2070, 2751, qiqirn 1735 to 1737, triple_cog 3630. Sealion's Den and the zones above belong to survey-131d.
