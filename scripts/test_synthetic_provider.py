@@ -3799,5 +3799,36 @@ class NpcAwayAndShabiPurchaseState(unittest.TestCase):
             self.assertIn(needle, text)
 
 
+class PinnedMobFixtures(unittest.TestCase):
+    """kuluu-next-dwfc.5.25 synpin command and the third-PC runsheet (kuluu-next-vxne.53)."""
+
+    def test_synpin_is_a_short_command_overlay(self):
+        item = provider.fixture(provider.load_registry(), 'synpin-target-mob')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/synpin.lua')
+        self.assertEqual(item['owner_bead'], 'kuluu-next-dwfc.5.25')
+        self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+        for command in item['commands'] + item['trial_commands']:
+            for part in command.split('!')[1:]:
+                gm = '!' + part.split('   #')[0].split(' then')[0].split(',')[0].split(' (')[0].strip()
+                self.assertLess(len(gm.encode()), 115, gm)
+        # The mob id carries the zone in bits 12 and up.
+        self.assertEqual((17187262 >> 12) & 0x3FF, item['zone']['id'])
+
+    def test_synpin_pins_before_the_spawn_in_one_tick(self):
+        text = (provider.PROVIDER / 'fixtures/synpin-target-mob/synpin.lua').read_text()
+        for needle in ('NO_MOVE', 'NO_DESPAWN', 'setUnkillable(true)', 'setAutoAttackEnabled(false)', 'clearPath', 'free'):
+            self.assertIn(needle, text)
+        self.assertLess(text.index('setMobMod(xi.mobMod.NO_MOVE, 1)'), text.index('SpawnMob(mobId)'))
+        self.assertLess(text.index('SpawnMob(mobId)'), text.index('mob:setPos('))
+
+    def test_third_pc_runsheet_names_existing_tools(self):
+        text = (ROOT / 'docs/damage-display-third-pc-runsheet-survey-131d-t27-20261206.md').read_text()
+        for needle in ('headless_partner.py', 'provision_trial_pair.py', '!synpin', 'kuluu-next-vxne.53'):
+            self.assertIn(needle, text)
+        self.assertTrue((ROOT / 'scripts/headless_partner.py').is_file())
+        self.assertTrue((ROOT / 'scripts/provision_trial_pair.py').is_file())
+
+
 if __name__ == '__main__':
     unittest.main()
