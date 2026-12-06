@@ -1,0 +1,61 @@
+{
+ "actor": "impl-nam4-w90",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-fk50.111",
+ "kind": "paired check (reference and Kuluu), s2c 0x039 MAPSCHEDULOR via !entityvisual nam4/nam3, kil4/kil3",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile (build/reference-november), game 30261102_0, --skip-agreement, FFXI_MOTIONLOG set",
+  "kuluu": "detached worktree of main ad43b178 (contains 7de6e343), cargo build -p kuluu --features native-window, minimal-ui profile, 30 fps cap; worktree removed after the run, exe hash not kept",
+  "game": "FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0",
+  "server": "local slot 2 synthetic provider on MacBook, accounts xssv4ref1114 (Surveyfour, reference) and xssv4nat1114 (Surveyfoun, Kuluu); released"
+ },
+ "scenario_notes": [
+  "'!pos ... rot 43' is not accepted by this server (rot read as player name); used '!pos x y z 262' with no rot. Cameras set with camera_view.py (pitch 0.1, look-rot 20); reference pitch did not converge (readback -0.39 to 1.03), so frames are not matched cameras.",
+  "Census: reference_particle_census.py --routines --elements (reference) and key-drive particle_census id,elements (Kuluu). Scratch in build/impl-nam4-w90/ (untracked)."
+ ],
+ "anchor_answer": {
+  "result": "World, not player. A nil-actor routine started by 0x039 spawns its position-track generators at zone coordinates independent of the player.",
+  "reference": "Player at (-487,-367.88): new 4bl1 element at age 10 frames x -479.97, y -380 (base -480,-0.1,-380). Player at (-300,-250): new element at age 28 frames x -479.74, y -380. 4os1 same (-484.96/-484.67, y -380). Same y/z both times, so no player offset.",
+  "kuluu": "Player at (-487,-367.88): first sample x -480.0,y -380 (4bl1). Player at (-300,-250): first sample x -475.1,y -380 at 0.0 s. World anchored too, so the player host assumption in the spec is harmless for these routines.",
+  "extra": "The reference also runs nam1..nam4 as an ambient zone loop from zone-in (pre-trigger census: routines nam1-4 present, 4os1/4bl1/3os1/3bl1 each with 2 instances). Kuluu has no ambient nam routines and no 4os1/4bl1/3os1/3bl1 rows before a trigger."
+ },
+ "cases": [
+  {
+   "id": "nam4 start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "detail": "Both start 4os1 and 4bl1 at once (matched: generators appear, base (-480,-0.1,-380), lifetime 1000 frames). Motion differs. Reference 4bl1 x vs age (frames): 10:-479.97, 46:-479.29, 168:-470.5, 282:-456.3, 356:-450.85, 392:-449.55, 472:-449.2 (slow S-curve, ends near -449). Kuluu: x -480 at age 0, -439.9 at age 34, -246 at age 196, -52 at age 358, reaches +30.5 at age ~400 then drifts to 28.9 by age 830. Kuluu moves about 16x too far and ends near +30. 4os1 behaves alike (Kuluu to +30.8, reference ends near -454).",
+   "files": "build/impl-nam4-w90/ref/nam4a_*.json, kul/nam4a.json, ref/anchorB_*.json, kul/anchorB.json"
+  },
+  {
+   "id": "kil4 stop",
+   "status": "matched",
+   "detail": "After '!entityvisual kil4' 3 s after nam4 neither client removed the live elements. Reference 4bl1/4os1 element continued (age 282 then 472, x -456.3/-449.2). Kuluu continued (age 307 then 502). Both only stop new spawns; elements run out their 1000-frame life. The Kuluu positions are still wrong per the row above."
+  },
+  {
+   "id": "nam3 start (3os1, 3bl1)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "detail": "Player at !pos 73.52 2.07 -466.49 262. Both start 3os1/3bl1 at x 60. Reference y: age 60:-468.6/-473.9, 164:-458.9/-466.0, 268:-444.9/-452.8, 430:-439.3/-444.2 (3os1/3bl1). Kuluu y: age 73:-374.6/-385.7, 179:-236.8/-260.7, 287:-96.6/-133.1, 452:+30.5/+30.8. Same wrong-track pattern as nam4; Kuluu begins about 90 yalms off the reference base.",
+   "files": "nam3_samples.json (build/impl-nam4-w90/), ref census per sample"
+  },
+  {
+   "id": "kil3 stop",
+   "status": "matched",
+   "detail": "Same as kil4: elements continue in both (reference ages 304,418,608; Kuluu 193,311,504)."
+  },
+  {
+   "id": "ambient nam1-4 zone loop",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "detail": "Reference runs nam1..nam4 from zone-in; Kuluu does not and shows no 4os1/4bl1/3os1/3bl1 generators before a trigger. Not covered by 0x039 alone; likely the ambient zone scheduler start (zone loop routine)."
+  },
+  {
+   "id": "visible frames",
+   "status": "unverified",
+   "detail": "Frames build/impl-nam4-w90/fr/{base,t3,t6}_{ref,kuluu}.png (contact sheets base_sheet.png, trig_sheet.png). Neither client shows a visible wave at 2.5 s or 4.5 s. Scene, light and camera differ (reference shows cliff and trees, Kuluu a flat plain at night), so the pair is not usable for a visual match."
+  }
+ ],
+ "golden": "none recorded; census values are timing dependent and the wave positions differ.",
+ "cleanup": "Reference and Kuluu closed with /shutdown, both PIDs exited. Released: local-server:2, reference-port:54390, accounts sv4ref1114 and sv4nat1114, host reservation impl-nam4-w90. Another worker's reference (pid 64980) was left alone."
+}
