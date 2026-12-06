@@ -33,6 +33,7 @@ pub mod delivery;
 pub mod detail_badges;
 pub mod diagnostics;
 pub mod dialog;
+pub mod event_input_bar;
 pub mod event_query;
 pub mod event_subtitle;
 pub mod digit_spinner;

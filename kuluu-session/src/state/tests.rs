@@ -3479,6 +3479,31 @@ fn zone_scoped_interactions_clear_on_zone_change_and_disconnect() {
     }
 }
 
+/// An open event text-entry frame reaches the snapshot as an event frame, and
+/// a zone change closes it, which clears the input bar.
+#[test]
+fn a_zone_change_clears_the_event_text_entry_frame() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EventDialog {
+        dialog: DialogState {
+            event_id: 1005,
+            npc_id: 0x0100_0636,
+            prompt: Some("Enter number:".into()),
+            text_entry: true,
+            ..Default::default()
+        },
+    });
+    let open = crate::wire_translate::state_to_snapshot(&s);
+    assert!(open.dialog.as_ref().is_some_and(|d| d.event_text_entry()));
+    assert!(s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(101),
+        to: 102,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    assert!(crate::wire_translate::state_to_snapshot(&s).dialog.is_none());
+}
+
 /// A 0x067 master index reaches the snapshot; a zero index or the pet's
 /// removal ends it.
 #[test]

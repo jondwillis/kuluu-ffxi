@@ -1360,9 +1360,56 @@ fn ferry_and_bootstrap_contracts_hold() {
     super::super::tests::bootstrap_enterzone_contract();
 }
 
+/// `71 12` opens a number request and the poll `71 11` stores the reply in
+/// `Work_Zone[1]`, the end parameter. The request publishes a text-entry
+/// frame, the reply resumes the script, and an empty reply cancels as 0.
+async fn text_input_contract() {
+    let program = vec![0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, OP_EXECEND];
+    for (reply, end_para) in [("47", 47), ("", 0), ("12ab", 12)] {
+        let dat = EventDat {
+            blocks: vec![block(program.clone(), vec![0, 3])],
+        };
+        let mut host = Host::new(dat, FARE).await;
+        let frame = std::iter::from_fn(|| host.receiver.try_recv().ok())
+            .find_map(|event| match event {
+                AgentEvent::EventDialog { dialog } => Some(dialog),
+                _ => None,
+            })
+            .expect("the request publishes a frame");
+        assert!(frame.text_entry && frame.choices.is_empty());
+        assert_eq!(frame.prompt.as_deref(), Some("Enter number:"));
+        assert!(host.dialog.text_input_target().is_some());
+
+        let held = host.step(Drive::Tick(TICK));
+        assert!(matches!(held.advance, Advance::Waiting));
+        assert!(host.dialog.text_input_target().is_some());
+
+        let answered = host.step(Drive::Text(reply.into()));
+        assert!(matches!(answered.advance, Advance::Waiting));
+        assert!(host.dialog.text_input_target().is_none());
+        assert!(
+            host.dialog.take_frame_closed(),
+            "the answer closes the input bar"
+        );
+        let end = host.step(Drive::Tick(0.0));
+        assert!(matches!(
+            end.advance,
+            Advance::Ended { end_para: got, error: None, .. } if got == end_para
+        ));
+    }
+
+    let dat = EventDat {
+        blocks: vec![block(program, vec![0, 3])],
+    };
+    let mut host = Host::new(dat, FARE).await;
+    host.dialog.clear();
+    assert!(host.dialog.text_input_target().is_none());
+}
+
 #[tokio::test]
 async fn event_state_contract() {
     numeric_contract().await;
+    text_input_contract().await;
     nested_player_position_contract().await;
     timed_prompt_nested_movement_contract().await;
     acknowledgement_contract().await;

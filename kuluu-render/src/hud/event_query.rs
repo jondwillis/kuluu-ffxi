@@ -7,7 +7,8 @@
 //! window at the lower left, just above the chat log, with a title line and
 //! three row slots.
 //!
-//! [`BaselineEventDialogPlugin`] owns those two frame kinds. It narrows
+//! [`BaselineEventDialogPlugin`] owns those two frame kinds and the event
+//! number input bar ([`crate::hud::event_input_bar`]). It narrows
 //! [`CentredDialogScope`] so the centred panel keeps only the frame kinds the
 //! reference was not observed to present. Input stays with the dialog input
 //! owner; this module reads the snapshot frame and the `InputMode::Dialog`
@@ -90,6 +91,9 @@ impl Plugin for BaselineEventDialogPlugin {
         app.insert_resource(CentredDialogScope::UnobservedKinds)
             .add_plugins(
                 crate::hud::event_subtitle::BaselineEventSubtitlePlugin::new(self.spawn_schedule),
+            )
+            .add_plugins(
+                crate::hud::event_input_bar::BaselineEventInputBarPlugin::new(self.spawn_schedule),
             )
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
@@ -624,10 +628,19 @@ mod tests {
             ("selection", selection("What will you do?", &MENU)),
             ("grid", grid),
             (
-                "text entry",
+                "recipient entry",
                 DialogState {
                     text_entry: true,
+                    npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
                     ..message("Who will you send it to?")
+                },
+            ),
+            (
+                "event number entry",
+                DialogState {
+                    text_entry: true,
+                    npc_id: 0x0100_0636,
+                    ..message("Enter number:")
                 },
             ),
             (
@@ -672,9 +685,17 @@ mod tests {
                 let chat_and_query = baseline && chat_and_query_frame(frame);
                 // Only the diagnostics plugin draws the raw packet fields.
                 let drawable = raw_frames || !dialog::undecoded_frame(frame);
+                // The baseline input bar owns event text entry.
+                let bar = baseline && frame.event_text_entry();
+                assert_eq!(
+                    display::<crate::hud::event_input_bar::EventInputBar>(&mut app)
+                        == Some(Display::Flex),
+                    bar,
+                    "{kind}, baseline {baseline}, raw frames {raw_frames}: input bar"
+                );
                 assert_eq!(
                     panel,
-                    !chat_and_query && drawable,
+                    !chat_and_query && !bar && drawable,
                     "{kind}, baseline {baseline}, raw frames {raw_frames}: centred panel"
                 );
                 assert_eq!(

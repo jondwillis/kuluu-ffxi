@@ -2402,6 +2402,13 @@ impl DialogState {
             .into_iter()
             .find(|level| level.prompt() == prompt)
     }
+
+    /// Whether an event script opened this text-entry frame, such as the
+    /// 'Enter number:' bar. The Mog House recipient prompt is also a
+    /// text-entry frame, but the client owns it.
+    pub fn event_text_entry(&self) -> bool {
+        self.text_entry && self.npc_id != MOG_MENU_NPC_ID
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
