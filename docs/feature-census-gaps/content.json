@@ -104,7 +104,8 @@
     "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)"
    ],
    "bundle": "kuluu-next-ak76",
-   "blocker_note": "carriers identified (219: s2c 0x0C9 Params, paired; 227: s2c 0x009 string2, fixture ballista-sysmes227-0x009-checks-data); the paired 227 line runs in kuluu-next-f6s0.27.2.20"
+   "blocker_note": "carriers identified (219: s2c 0x0C9 Params, paired; 227: s2c 0x009 string2, fixture ballista-sysmes227-0x009-checks-data); the paired 227 line runs in kuluu-next-f6s0.27.2.20",
+   "needs": "kuluu-next-f6s0.27.2.29"
   },
   {
    "family": "content",
