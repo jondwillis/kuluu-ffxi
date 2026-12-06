@@ -3046,12 +3046,41 @@
   {
    "family": "config",
    "identity": "november",
-   "scenario": "Config > Misc.: Damage Display with a player-vs-player damage event (Party->you, Party->party, Party->non-party PC, Non-party PC->you) shows popup and line by relation",
-   "status": "missing",
+   "scenario": "Config > Misc.: Damage Display Both shows a player-vs-player hit's lines by relation (Party->you, Party->party, Party->non-party PC, Non-party PC->you) and the victim's own popup",
+   "status": "matched",
    "bead": "kuluu-next-vxne.54",
-   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Unobserved. GM takeDamage from a third PC changes HP but sends no battle action, so neither client shows a popup or line. An LSB duel route is unknown; needs a PC-vs-PC action fixture (kuluu-next-vxne.54: no local LSB route; Ballista or Conflict, or a synthetic 0x028 from the third PC). Reason class undecided until a PC-vs-PC route reaches the consumer.",
-   "reason_class": "undecided"
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
+   "reason": "Both clients print the same line modes for each relation (28/29 you as victim, 25/26 party member as victim, 40/41 non-party victim seen by an observer) and draw a red number or Miss! over the victim when it is the observer."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Both shows a damage number over another player hit by a player-vs-player melee action",
+   "status": "different",
+   "bead": "kuluu-next-ts5s",
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a white number over the other PC (5 yalms ahead) and Miss! for a miss. Kuluu draws sparks, the line and Miss! but no number in 12 consecutive frames, although it emits combat_popups Damage for that target."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Log shows a player-vs-player hit's lines and no popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Log: lines only, no number or Miss! in any cell. Kuluu Log: lines plus red number and Miss! over the victim. Same Log popup gate defect as the other Log rows."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Screen shows a player-vs-player hit's popups and keeps its lines out of the log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Screen: popups only, chat_log unchanged across the cell. Kuluu Screen: popups and four hit and miss lines. Same missing Screen log consumer as the other Screen rows."
   }
  ]
 }

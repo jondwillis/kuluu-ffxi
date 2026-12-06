@@ -503,7 +503,7 @@ Recipe for the Damage Display relation cells (third PC H as attacker, R and K as
    Party->you: attacker is a party member, victim is the observer. Non-party PC->you: attacker is not in the observer's party.
 4. Read the popup and the line on both clients under each Damage Display and Effects setting.
 
-Status: registered and syntax-checked (`luac -p`), staged on a local slot and confirmed mounted at `/server/scripts/commands/synpvp.lua`.
-The action reaching two clients is not yet seen live: the survey-131d-w222 session did not start clients.
-The next paired worker should check that (a) the line and popup appear on both clients, and (b) the 0x028 actor id is the attacker.
-If the client drops the packet, check the reaction byte and the message ids 1 and 15 against a captured reference melee action.
+Status: seen live on both clients 2026-12-06 (survey-131d-w224, local slot 0, kuluu-next-vxne.54).
+The reference tap shows one 0x028 (size 36) with actor id 20 (H). The Kuluu agent shows `action_started` with `actor_id` 20 and a `combat_popups` Damage event.
+The damage is the fourth word: `!synpvp A V hit 7`. A number as third word is ignored (damage 5).
+Evidence: `docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json`.
