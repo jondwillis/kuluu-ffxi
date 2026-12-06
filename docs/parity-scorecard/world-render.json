@@ -2328,6 +2328,16 @@
   },
   {
    "family": "world-render",
+   "scenario": "Breakga (spell 365) cast by a monster: stage timing and sphere phase at 25-30 fps (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/world-render-breakga-timing-paired-observations-survey-131d-w163-20261206.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu main, survey-131d-w163 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Stage timing matches within about 0.1 s: pillar and sphere start at 6.0 s, first stone slab 7.79 s reference against 7.81 s Kuluu, ring gone at about 10 s. The reference then draws a growing violet-white translucent sphere with a faint larger shell around the target from 7.0 to 7.6 s and a bright white mass inside the slab ring at 8.0 s. Kuluu ends the cyan pillar at 7.0 s and shows only small pink sparkles, with no violet sphere and no white mass. Cause not isolated; likely the same particle handler gap as kuluu-next-dwfc.4.7.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Monster family bomb (West Ronfaure Bomb 17187061): model and engaged-hold pose",
    "status": "matched",
    "bead": "kuluu-next-w7r7",

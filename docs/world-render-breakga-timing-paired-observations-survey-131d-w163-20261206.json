@@ -1,0 +1,36 @@
+{
+ "bead": "kuluu-next-dwfc.4.7",
+ "worker": "survey-131d-w163",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "server": "local slot 0 (lock baseline), West Ronfaure zone 100",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, window 1280x720",
+  "kuluu": "target/debug/kuluu HEAD 29db24e3, baseline menu profile, minimal-ui, --fps-cap 60",
+  "pair": "Surveysevr / Surveysevn (sv7 accounts), both at one position"
+ },
+ "method": "Forest Funguar 17187262 held (NO_MOVE, NO_DESPAWN, unkillable, NO_SPELL_COST) 5 yalms in front of both characters; cast sent with !exec ...castSpell(365,player) (97 bytes). Reference: capture_windows via burst_capture.py (runA, 25 fps, 21.6 changing fps, send stamp t0). Kuluu: key-drive capture_burst at 30.0 fps, 450 of 450 frames, max gap 67 ms (window raised first; occluded window gave all-black frames); send stamp from the same host clock, burst request 1.5 s earlier. Kuluu SCK window frames were stale and unused. Reference capture fell to 11 fps in two repeat runs (D, E) so run A is the reference leg; reference cast on the reference character, Kuluu cast on the Kuluu character.",
+ "timing_s_after_send": {
+  "reference": {
+   "cast_start_sparkles": "about 0.5-1.0 (starts casting line)",
+   "pillar_and_sphere_start": 6.0,
+   "violet_sphere_peak": "7.0-7.5",
+   "first_stone_slab": 7.79,
+   "ring_full_screen": 7.99,
+   "ring_gone": "by 9.99"
+  },
+  "kuluu": {
+   "cast_start_sparkles": "about 0.5-1.0",
+   "pillar_and_sphere_start": 6.0,
+   "cyan_cylinder_end": 7.04,
+   "first_stone_slab": 7.81,
+   "ring_full": 8.03,
+   "ring_gone": "by 10.01"
+  }
+ },
+ "result": "Stage timing matches within about 0.1 s (frame step 0.04 s): cast start, pillar at 6.0 s, first slab 7.79 vs 7.81 s, ring gone at about 10 s. The visible difference is the middle phase: the reference draws a growing violet-white translucent sphere with a faint larger shell around the mob from 7.0 to 7.6 s, and a bright white mass inside the slab ring at 8.0 s; Kuluu shows the cyan pillar until 7.04 s, then only small pink sparkles, no violet sphere and no white mass.",
+ "artifacts_local": "build/survey-131d-w163/ (runA, kdC, ref_zoom.png, kul_zoom.png, sphere_cmp.png; untracked)",
+ "not_done": "golden step: Kuluu entities query does not reply (kuluu-next-j48h), so no entity golden was written. Reference chat last lines: 'The Forest Funguar casts Breakga.' / '<name> is petrified.'",
+ "cleanup": "both clients exited, local slot 0 released, leases and host reservation released"
+}
