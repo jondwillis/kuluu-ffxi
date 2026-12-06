@@ -3,42 +3,48 @@
 //! The treasure-box model's `open` routine ends on a Motion stage with a loop count of 0,
 //! which an event routine holds without a limit. The model also carries a `clos` routine
 //! whose Motion blends back to idle. The Shami's Trove events (Port Jeuno 452 and 453) emit
-//! only the `open` cue, and the reference closes the lid again within about 12 s, so the
-//! `open` routine's end has to start `clos` or the lid stays open for the rest of the visit.
-//! Whether the reference starts `clos` at the routine's end or on a timer is not yet
-//! observed; the routine's own length is about 7 s.
+//! only the `open` cue. In the paired trial the reference starts the close about 3.1 to
+//! 3.4 s after the Talk and the lid is shut by 3.3 to 3.8 s, well before the roughly 7 s
+//! `open` routine finishes. Kuluu's event ends 2.4 to 3.2 s after the Talk, so the close
+//! follows the event's end, not the routine's end. The reference code path that calls
+//! `clos` has not been read; the event-end trigger is the best fit to those timings.
 
 use super::*;
 
-/// The routine an event cue starts to open an object.
-const OPEN: [u8; 4] = *b"open";
 /// The routine that returns an opened object to its closed idle pose.
 const CLOSE: [u8; 4] = *b"clos";
 
-/// Starts the actor's own `clos` routine when its event-started `open` routine finishes
-/// while the open pose is still held. An actor with no `clos` routine, or whose hold already
-/// ended, is left alone.
+/// Starts the `clos` routine on every tracked actor that still holds an event-held open pose
+/// when the event ends. An actor with no `clos` routine, or whose hold already ended, is left
+/// alone.
+///
+/// Runs before `release_cutscene_actors`: that system drops the held pose of an actor with no
+/// running event routine, so the close has to be in place first. It is queued as an event
+/// routine so the release leaves it running and its start marker releases the hold itself.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn close_opened_objects(
-    mut done: MessageReader<CutsceneMotionDone>,
+    events: Res<crate::snapshot::EventLog>,
     tracked: Res<crate::scene::TrackedEntities>,
-    table: Res<crate::entity_table::EntityTable>,
     q_children: Query<&Children>,
     q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
+    mut cursor: Local<u64>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
 ) {
-    for finished in done.read() {
-        if finished.key != OPEN {
-            continue;
-        }
-        let Some(actor_id) = cutscene_actor_server_id(table.self_id(), finished.actor) else {
-            continue;
-        };
-        let Some(&entity) = tracked.by_id.get(&actor_id) else {
-            continue;
-        };
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    let ended = ((*cursor).max(first_global)..total).any(|g| {
+        matches!(
+            events.recent[(g - first_global) as usize],
+            kuluu_snapshot::ViewerEvent::CutsceneEnded
+        )
+    });
+    *cursor = total;
+    if !ended {
+        return;
+    }
+    for (&server_id, &entity) in &tracked.by_id {
         let holds_open_pose = q_children.get(entity).is_ok_and(|children| {
             children.iter().any(|child| {
                 q_render
@@ -59,7 +65,7 @@ pub fn close_opened_objects(
         };
         // An event routine, so its start marker releases the open hold. Its finish is not a
         // cue the event waits on.
-        close.cutscene_motion_actor = Some(finished.actor);
+        close.cutscene_motion_actor = Some(kuluu_snapshot::CutsceneActor::Entity { server_id });
         close.done_reported = true;
         queue_active_scheduler(entity, close, &mut q_scheds, &mut pending_inserts);
     }
@@ -73,9 +79,7 @@ mod tests {
     use ffxi_dat::scheduler::{SchedulerStage, StageKind, TimedStage};
 
     const CHEST_ID: u32 = 17_784_992;
-    const CHEST: kuluu_snapshot::CutsceneActor = kuluu_snapshot::CutsceneActor::Entity {
-        server_id: CHEST_ID,
-    };
+    const OPEN: [u8; 4] = *b"open";
     const OPEN_HOLD: [u8; 4] = *b"op1?";
 
     fn marker() -> TimedStage {
@@ -130,8 +134,7 @@ mod tests {
 
     fn chest_app(routines: &[[u8; 4]], holding: bool) -> (App, Entity) {
         let mut app = App::new();
-        app.add_message::<CutsceneMotionDone>()
-            .init_resource::<crate::entity_table::EntityTable>()
+        app.init_resource::<crate::snapshot::EventLog>()
             .init_resource::<crate::scene::TrackedEntities>()
             .add_systems(Update, close_opened_objects);
         let mut render = crate::ffxi_actor_render::render_actor_with_routines_for_test(
@@ -169,10 +172,10 @@ mod tests {
         (app, chest)
     }
 
-    fn finish(app: &mut App, key: [u8; 4]) {
+    fn push(app: &mut App, event: kuluu_snapshot::ViewerEvent) {
         app.world_mut()
-            .resource_mut::<Messages<CutsceneMotionDone>>()
-            .write(CutsceneMotionDone { actor: CHEST, key });
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(event);
         app.update();
     }
 
@@ -184,32 +187,46 @@ mod tests {
     }
 
     #[test]
-    fn a_finished_open_routine_starts_clos_on_the_held_chest() {
+    fn the_event_end_starts_clos_on_the_held_chest() {
         let (mut app, chest) = chest_app(&[OPEN, CLOSE], true);
-        finish(&mut app, OPEN);
+        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
         assert_eq!(running(&app, chest), [CLOSE]);
         let close = &app.world().get::<ActiveSchedulers>(chest).unwrap().routines[0];
         assert!(close.cutscene_motion_actor.is_some(), "an event routine");
     }
 
     #[test]
-    fn other_finished_routines_start_nothing() {
+    fn the_close_waits_for_the_event_to_end() {
         let (mut app, chest) = chest_app(&[OPEN, CLOSE], true);
-        finish(&mut app, *b"s000");
+        app.update();
+        push(&mut app, kuluu_snapshot::ViewerEvent::EntityRemoved { id: 1 });
+        assert!(running(&app, chest).is_empty());
+    }
+
+    #[test]
+    fn an_event_end_is_consumed_once() {
+        let (mut app, chest) = chest_app(&[OPEN, CLOSE], true);
+        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.world_mut()
+            .get_mut::<ActiveSchedulers>(chest)
+            .unwrap()
+            .routines
+            .clear();
+        app.update();
         assert!(running(&app, chest).is_empty());
     }
 
     #[test]
     fn a_model_with_no_clos_routine_is_left_alone() {
         let (mut app, chest) = chest_app(&[OPEN], true);
-        finish(&mut app, OPEN);
+        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
         assert!(running(&app, chest).is_empty());
     }
 
     #[test]
     fn a_hold_that_already_ended_starts_nothing() {
         let (mut app, chest) = chest_app(&[OPEN, CLOSE], false);
-        finish(&mut app, OPEN);
+        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
         assert!(running(&app, chest).is_empty());
     }
 }
