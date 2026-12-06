@@ -110,9 +110,9 @@
    "bead": "kuluu-next-dwfc.5.24",
    "scenario": "Near-camera actor fade: partial opacity with the eye 0.35 to 0.4 from the player (zone 47 !pos -1.7 -8.0 -1.3 and -1.2 -8.0 -1.3)",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "evidence": "docs/near-camera-actor-fade-paired-retrial-impl-fade-w64-20261205.json cases partial_wall and full_wall (impl-fade-w64, 2026-12-05)",
-   "reason": "Reference factor read live 0.600 at eye distance 0.380 (formula 0.600). Kuluu eye distance 0.388 gives 0.627 by the formula, within 0.05, but Kuluu exposes no opacity readout and the Kuluu camera yaw differs from the reference at the pose (Kuluu looks at the wall, reference through the hold), so the frames are not like for like. The opaque case matches. NPC case (Sheadon) not reached."
+   "reason": "Reference factor read live 0.600 at eye distance 0.380 (formula 0.600). Kuluu eye distance 0.388 gives 0.627 by the formula, within 0.05, but Kuluu exposes no opacity readout and the Kuluu camera yaw differs from the reference at the pose (Kuluu looks at the wall, reference through the hold), so the frames are not like for like. The opaque case matches. NPC case (Sheadon) not reached. Decided needs-fix (survey-67d9, 2026-12-06): the fade is unproven on Kuluu until it exposes an opacity readout and the camera yaw at the pose matches; dwfc.5.24 owns both."
   }
  ]
 }
