@@ -4211,7 +4211,7 @@ pub(crate) mod ground_tests {
 
     #[test]
     fn a_placed_seed_over_only_a_far_floor_is_floorless() {
-        let far = slabs(&[(-62.0, Vec3::Y)]);
+        let far = slabs(&[(-70.0, Vec3::Y)]);
         assert_eq!(
             far.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floorless
@@ -4221,7 +4221,7 @@ pub(crate) mod ground_tests {
             high_plateau.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floorless
         );
-        let near_above = two_floors(-62.0, 4.0);
+        let near_above = two_floors(-70.0, 4.0);
         assert!(matches!(
             near_above.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floor(_)
