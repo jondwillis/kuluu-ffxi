@@ -4083,6 +4083,15 @@
    "evidence": "docs/floorless-hold-threshold-kuluu-impl-thr-w65-20261206.json (Kuluu, main c9efd458 with f0b0f842, 2026-12-06); reference half docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json",
    "reason": "Kuluu snaps to the floor at 8.03, 13.03 and 13.93 yalm above it and holds at 14.03 and 14.53, as the reference does. GROUND_SEED_UP_REACH 14.49 moved the threshold into the reference band (13.93 to 14.03).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cargo Ship Door _1b0 (zone 47) opens on target and Enter, then closes by itself: scheduler routine names open then clos",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.26",
+   "evidence": "docs/effects-particle-survey-67d9-p99-20261206.json (reference 4cb22de scheduler name probe ref-sched.jsonl; Kuluu zone_doors info log; local server slot 0)",
+   "identity": "november",
+   "reason": "Both clients run open then clos. Close delay 8.27 s on the reference and 7.05 s on Kuluu from one sample each, server-driven. The arrival routine into, which holds the negative-delay stage, is not covered."
   }
  ]
 }

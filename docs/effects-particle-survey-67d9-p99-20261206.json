@@ -1,0 +1,33 @@
+{
+ "worker": "survey-67d9-p99",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-dwfc.5.26", "kuluu-next-dwfc.5.8"],
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de, game 30261102_0, control port 54990, run-reference.py --reference-root reference/xi-on-anything (the baseline-profile build path is absent on this host)",
+  "kuluu": "build/survey-67d9-p99/kuluu copied from target/debug/kuluu (built 2026-12-05 20:40, after the last source commit 262007ef 20:36), run-client.py --menu-profile baseline --graphics-profile saved, RUST_LOG=info,kuluu_render::zone_doors=info",
+  "server": "synthetic provider local slot 0, characters Surveythrr (ref, id 13) and Surveythrn (Kuluu, id 14), staged by UPDATE chars to zone 47 pos 0.345 -8.0 -0.5"
+ },
+ "probe_validation_dwfc_5_26": {
+  "result": "works",
+  "command": "reference_scheduler_names.py --port 54990 --reference-root <abs reference root> --seconds 25 --interval 0.05 --out build/survey-67d9-p99/ref-sched.jsonl (the script needs --reference-root when the baseline build is absent)",
+  "idle_start": "first poll lists @scd, lop2, s000, s001, s002 with present_at_start true (acceptance 1)",
+  "door_press": "reference_target.py --port 54990 --index 40 then pair_drive key enter",
+  "reference_events": [
+   "open start t=841.139 end 842.375 (1.236 s, task e8824e0)",
+   "clos start t=849.407 end 850.644 (1.237 s, task e882350); 8.27 s after open start"
+  ],
+  "interval": "0.05 s caught both 1.2 s routines; no shorter interval needed (poll error 0.02 to 0.027 s)"
+ },
+ "kuluu": {
+  "action": "agent action talk target_id 16969768 target_index 40 sent after the NPC list arrived (an action sent 8 s earlier, before 0x00E spawns, did nothing)",
+  "log": "05:05:24.117 'zone_doors: _1b0 runs open', 05:05:31.162 'zone_doors: _1b0 runs clos' (7.05 s later)",
+  "also": "05:04:54.55 'zone_doors: _1b0 runs clos' fired once on the 0x00E burst that spawned the NPCs, a non-arrival animation 9 update"
+ },
+ "result": {
+  "routine": "both clients run open then clos for the target+Enter press; neither runs into",
+  "into": "into runs only for a door that arrives with animation 8, 26, 29 or 45 (kuluu zone_doors routine_for on_arrival). Kuluu snaps that pose and logs it at debug 'arrives at'; the reference walks the routine, so the negative-delay stage is only reachable on arrival. It stays unpaired.",
+  "close_delay": "reference open to clos 8.27 s, Kuluu 7.05 s, server-driven (close timer plus network), not a client routine length; one sample each"
+ },
+ "cleanup": "both clients /shutdown; leases, local slot 0 and reservation released"
+}
