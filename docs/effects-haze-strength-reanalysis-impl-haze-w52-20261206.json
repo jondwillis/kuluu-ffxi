@@ -1,0 +1,51 @@
+{
+ "actor": "impl-haze-w52",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-fk50.99",
+ "kind": "re-analysis of existing draw logs and static reading of the original binary; no new client session",
+ "sources": {
+  "draw_logs": "build/impl-haze-w50/west_1..8.txt and dl_1..6.txt (not tracked); identity and scenario in docs/effects-haze-aligned-camera-paired-impl-haze-w50-20261206.json (reference 4cb22de1 baseline, game 30261102_0, 1280x720, West Ronfaure night bonfire, Vana 22:50-23:44)",
+  "binary": "build/reference-november/generated/FFXiMain.unpacked.dll (.rdata state tables) and the recomp instruction comments, read as evidence only",
+  "dat": "ROM/0/120.DAT (zone DAT 200) f_ro/mode/ligh/taki/dis1 and its 'kota' track",
+  "draw_log_format": "build/reference-november runtime/portable/d3d8.c cap_draw: 'blend en src/dst op', 'tss0 cOP(arg1,arg2) aOP(arg1,arg2)'; vertex colours print only for FVF 0x144 with stride 28"
+ },
+ "dat_dis1": {
+  "sec2": "0x0F scale (1.7, 2, 2); 0x16 colour 0x80808080; 0x32 haze offset 0.02; 0x63 alpha time-of-day track 'kota'; 0x02 velocity (0, -0.1, 0)",
+  "sec3": "0x0E, 0x02, 0x3F only (no distance fade opcode)",
+  "kota": "(0, 1), (0.1823, 1), (0.187, 0), (0.876, 0), (0.8875, 1), (1, 1): 1.0 at every capture time"
+ },
+ "displacement": {
+  "method": "The copy quad UVs bound the footprint projected before the shift (draw 0x100426F0 adds element +0x194 to the copied matrix translation x and y at 0x10042C17..0x10042C2C, after the copy at return 0x10042AFC). The fan 'world t' is the shifted centre in view space (view translation 0). Unshifted view centre = box-centre NDC x depth / projection; shift = fan translation minus that.",
+  "check": "Every frame recovers half extents 1.700 x 2.000 (DAT scale 1.7 x 2.0) from the box, so the box and depth reading is consistent.",
+  "frames": [
+   {"frame": "west_1", "depth": 8.90, "shift": [0.0212, 0.0191]},
+   {"frame": "west_2", "depth": 8.88, "shift": [0.0238, 0.0201]},
+   {"frame": "west_3", "depth": 9.25, "shift": [0.0188, 0.0166]},
+   {"frame": "west_4", "depth": 9.29, "shift": [0.0186, 0.0215]},
+   {"frame": "west_5", "depth": 9.05, "shift": [0.0201, 0.0226]},
+   {"frame": "west_6", "depth": 9.91, "shift": [0.0224, 0.0231]},
+   {"frame": "west_7", "depth": 9.12, "shift": [0.0227, 0.0227]},
+   {"frame": "west_8", "depth": 8.81, "shift": [0.0200, 0.0186]},
+   {"frame": "dl_1", "depth": 9.70, "shift": [0.0211, 0.0175]},
+   {"frame": "dl_2", "depth": 9.62, "shift": [0.0170, 0.0175]},
+   {"frame": "dl_3", "depth": 9.66, "shift": [0.0235, 0.0236]},
+   {"frame": "dl_4", "depth": 9.29, "shift": [0.0214, 0.0246]},
+   {"frame": "dl_5", "depth": 9.57, "shift": [0.0230, 0.0159]},
+   {"frame": "dl_6", "depth": 9.46, "shift": [0.0184, 0.0243]}
+  ],
+  "uncertainty": "fan translation is logged to 0.01, so each shift is +-0.005",
+  "result": "mean +0.021 on view x and +0.021 on view y = the authored 0.02, equal on both axes although the footprint is 1.7 x 2.0. A footprint-scaled shift would be +0.034 and +0.040.",
+  "rule": "The drawn fan shifts by haze_offset world units along camera right and up. The footprint scale does not multiply it. Sampling stays on the unshifted footprint.",
+  "kuluu_before": "build_fan multiplied the offset by the half extent, giving 0.034 x 0.040 for dis1: the w50 2.2-2.9 px against about 1.4 px.",
+  "spell_fields": "Every 0x22 element uses draw 0x100426F0 (docs/screen-distortion-research-20261202.md F1, F3), and Kuluu's build_fan serves spell and zone fields alike, so spell haze shares the error and takes the same fix. No spell displacement row was matched before this change."
+ },
+ "alpha": {
+  "finding": "The w50 alpha comparison (copy-quad vertex alpha 0x40-0x64) is a measurement artefact, not the fan opacity.",
+  "copy_quad": "The haze draw writes offsets 0x0-0xC (position, rhw) and 0x14-0x18 (UV) of each 28-byte copy vertex and never the diffuse at 0x10. Its stage is colour SELECTARG1(TEXTURE) and alpha SELECTARG2(TFACTOR), so the vertex diffuse is unused. The logged colours are stale contents of the shared quad buffer [0x1047CD58]. They differ per vertex (64808080 64808080 3c404080 3c404080; 40808064 40808064 64808080 64808080), which one element colour cannot produce. The w34 'fan colour 0x40808064' is the same stale field.",
+  "fan": "Centre diffuse = [0x1047CDBC] = authored alpha 0x80 times (+0x138 x +0x134) through 0x1003E330 (colour unchanged when the factor is >= 1); rim diffuse 0x00808080. Fan stage table 0x10354108: colour MODULATE2X(TEXTURE, CURRENT), alpha MODULATE4X(DIFFUSE, TFACTOR). TFACTOR is 0x80808080 from the copy table 0x103540D0; the fan table 0x10354178 does not set it. Fan blend SRCALPHA/INVSRCALPHA.",
+  "static_value": "At kota 1.0 the centre alpha is 4 x 128/255 x 128/255 = 1.008, clamped to 1.0. Kuluu's half-scale mapping gives 254/255. No alpha change is made.",
+  "not_observed": "The fan's own vertex colour (FVF 0x142, stride 24, colour at +0xC) and render state 60 are not in the draw log. The +0x138 x +0x134 factor at the capture time is read statically, not observed.",
+  "next_check": "Add a draw-log line for FVF 0x142 vertex colours and TFACTOR, then re-pair the bonfire with a pixel comparison of the patch."
+ },
+ "tolerance_for_repair": "centre displacement within 0.4 px of 0.02 / depth x projection at 1280x720; fan count 1 vs 1; footprint within 10 percent; alpha decided by the next_check capture."
+}
