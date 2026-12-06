@@ -774,6 +774,14 @@ pub struct HostControlRequests<'w, 's> {
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     models: model_draws::Scene<'w, 's>,
+    near_fades: Query<
+        'w,
+        's,
+        (
+            &'static kuluu_render::components::WorldEntity,
+            &'static kuluu_render::near_camera_fade::NearCameraFade,
+        ),
+    >,
     zone_camera: Query<
         'w,
         's,
