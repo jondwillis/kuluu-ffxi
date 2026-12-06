@@ -1,0 +1,34 @@
+{
+ "worker": "survey-67d9-p83",
+ "date": "2026-12-06",
+ "host": "JonathaMini8044 (Mac mini)",
+ "label": "local lock-server copy, slot 0 (ports 57431,57430,57001,57002); synthetic provider fixture dremi-talk-9700-9704 (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54330",
+  "kuluu": "copy of target/debug/kuluu built 2026-12-05 08:25 (stale against main; no difference below is scored needs-fix), fps cap 15; first runs used the default menu profile, later runs --menu-profile baseline",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), zone 289 (-10,-34,-457)"
+ },
+ "members": [
+  {
+   "id": "Dremi vsScen 10 effect pages",
+   "setup": "vsScen 10, vsReset 1; Talk, intro 9700 plus two lines, menu row 7 'Check vorseal effects.'",
+   "reference": "Lead line, then pages of 4, 4, 4, 3 and 3 lines each waiting on Enter, 18 lines: HP+, MP+ 1; Acc.+, Eva.+ 2; Def.+ 3; Atk.+, Rng. Atk.+ 1; Mag. Atk, Mag. Eva. 2; Mag. Def.+ 3; Mag. Atk.+ 1; DEX+, AGI+ 2; STR+, VIT+ 3; INT+, MND+, CHR+ 1; Occ. ignore damage 2; Killer+ 3; Dmg. taken- 1; Rare enemy+ 3; Luck+ 0; Regen+ 0; Refresh+ 0; Acc.++ 0 (no Spoils+ line); then 'Anything else you need to check?'. Frames c2, d1-d5 (git-ignored).",
+   "kuluu": "Agent event stream: the same lead line, the same five pages (4, 4, 4, 3, 3 lines) with identical text and order, then 'Anything else you need to check?'. Baseline-profile frames show the lines as chat-log text with the lower-left menu window.",
+   "verdict": "matched (text, order, page grouping and the Spoils+ omission)"
+  },
+  {
+   "id": "Dremi vsScen 11 temporary item purchase",
+   "setup": "vsScen 11, menu row 8 'Receive temporary items.', first row Scroll of Instant Reraise, Yes.",
+   "reference": "Item line 'A brand new scroll of Instant Reraise can be all yours for the low, low price of just 30 silt.' (item name green), 'Pay silt? (current silt: 200000)' with Yes. (pay 30 silt) and Maybe not. defaulting to Maybe not., then 'Nice doing business with you! Here's your scroll of Instant Reraise.', then the list reopens with the bought row still listed.",
+   "kuluu": "Same lines, same item highlight, same prompt rows and default, same receipt line, list reopens with the bought row still listed. Frames from the default (enhanced) menu profile; the profile draws centred titled windows. Placement is covered by the matched row yxn4.82.",
+   "verdict": "matched for the purchase flow text and defaults"
+  }
+ ],
+ "not_run": "vsScen 9 return completion, vsScen 7 purchase-to-reactivation chain. The fixture applies the status only through vsStatus, so zone re-entry reactivation is unreachable.",
+ "incidents": [
+  "Default run-client menu profile is enhanced; add --menu-profile baseline for layout comparisons.",
+  "A Kuluu login within about 90 s of a previous Kuluu exit gets no server packets and returns to the launcher.",
+  "Local-server accounts need `synthetic_provider.py local 0 creds survey-ref-login.json OUT`; leased credentials fail."
+ ],
+ "restored": "Clients exited; local server database reset on release."
+}

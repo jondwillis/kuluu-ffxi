@@ -3055,6 +3055,22 @@
    "reason_class": null,
    "reason": "synH 2 Talk prints \"They're real hard to come across, y'see?\" only, on both clients. Overlay probe; retail form unknown.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "identity": "november",
+   "scenario": "Dremi vorseal effect pages: five pages of 4, 4, 4, 3 and 3 lines, 18 category lines and the Spoils+ omission (vsScen 10) (synthetic provider)",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p83-20261206.json; vsScen 10 effect pages paired. Local synthetic server slot 0, reference 4cb22de1 game 30261102_0, Kuluu stale 08:25 build (text only)."
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "identity": "november",
+   "scenario": "Dremi temporary item purchase: item line, Pay silt prompt defaulting to Maybe not., receipt line and reopened list (vsScen 11) (synthetic provider)",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p83-20261206.json; vsScen 11 purchase paired. Local synthetic server slot 0, reference 4cb22de1 game 30261102_0, Kuluu stale 08:25 build (text only)."
   }
  ]
 }

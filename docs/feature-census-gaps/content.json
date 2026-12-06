@@ -832,7 +832,9 @@
     "npc: Dremi vorseal effects lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' (vsScen 10) (synthetic provider)",
     "npc: Dremi vsStatus: glows 7835, status icon, wanes 7829",
     "npc: Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant",
-    "content: Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)"
+    "content: Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)",
+    "npc: Dremi vorseal effect pages: five pages of 4, 4, 4, 3 and 3 lines, 18 category lines and the Spoils+ omission (vsScen 10) (synthetic provider)",
+    "npc: Dremi temporary item purchase: item line, Pay silt prompt defaulting to Maybe not., receipt line and reopened list (vsScen 11) (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi"
   },
