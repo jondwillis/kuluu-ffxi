@@ -5162,6 +5162,114 @@
    "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
    "reason_class": null,
    "reason": "Same spider idle, approach, melee, damage and death (legs fold, body tips over) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and removes it in about 4 s. Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ash_lizard (Abyssea - Konschtat Shadow_Lizard 16838679, models 328-331,2242): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same lizard model, idle, approach, bite, damage reaction and death (curls and falls) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bugard (Abyssea - Konschtat Ypotryll 16838963, model 1351): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same horned bugard model, approach, charge melee, damage and death (collapses) in both clients. The reference model loads about 1 s after spawn, so its first idle frames show no mob."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family clot (Abyssea - Konschtat Fistule 16838913, model 293): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same large red slime model, drift, damage reaction and death (vanishes) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family flan (Abyssea - Konschtat Licorice 16838900, models 1799-1801,2234-2236,2935,3595,3661): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same dark flan model, idle, cast and melee, damage and death (flattens, then vanishes) in both clients. Spell effect colours not scored."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family goobbue (Abyssea - Konschtat Hoary_Ragwort 16838768, models 296,3068): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same goobbue model, idle sway, trunk and bite melee, damage and death (collapses with the plants) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family imp (Abyssea - Konschtat Dapifer_Imp 16839034, models 1726-1728,2236,2237,2935,3662): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same winged imp model. In both clients it hovers at range and casts, does not close to melee, takes damage and vanishes on death."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family morbol (Abyssea - Konschtat Morboling 16838928, models 378-383,2230,2384,2923,3599): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same morbol model with tentacles and eye stalks, idle, approach, bite melee, damage and death in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family psychopomp (Abyssea - Konschtat Dybbuk 16839008, models 1841,2069,2215,2418): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same floating skull model, hover idle, cast, damage and death (drops and vanishes) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family rafflesia (Abyssea - Konschtat Highland_Rafflesia 16838838, models 2024-2026): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same rafflesia model with stalks, idle sway, vine attacks, damage and death (collapses) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tonberry (Abyssea - Konschtat Tonberry_Bedeviler 16839046, models 1177-1262,2379): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same tonberry model with knife and lantern, idle, approach, stab melee, damage and death (falls) in both clients. A chest drops in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family amphiptere (Abyssea - Konschtat Turul 16838668, model 2222 (models 2222,2391)): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "reason_class": null,
+   "reason": "Same large winged dragon model. In both clients it is out of frame at idle, then arrives through the chase, attacks, takes hits and falls and vanishes on death. A chest from the earlier tonberry kill is drawn in both."
   }
  ]
 }
