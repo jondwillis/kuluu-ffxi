@@ -1,0 +1,22 @@
+{
+ "beads": ["kuluu-next-w7r7", "kuluu-next-w7r7.12", "kuluu-next-w7r7.17", "kuluu-next-w7r7.18"],
+ "actor": "survey-67d9-p135",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (not LSB-produced behaviour); no live run in this session",
+ "decision": "Hold cirdas_caverns dropped. All 5 groups (acuex, dullahan, funguar, marolith, umbril) were already paired by survey-131d-w190 through model, idle, melee, fall and body removal. The runsheet list of w46 predates that pairing.",
+ "prior_evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json",
+ "groups": {
+  "acuex (2570)": "paired by w190: model, idle, melee matched; death row different (nameplate lingers, kuluu-next-w7r7.18)",
+  "dullahan (2605)": "paired by w190: model, idle, melee matched; death row different (nameplate lingers, kuluu-next-w7r7.18)",
+  "funguar (2775)": "paired by w190: model, idle, melee matched; death row different (nameplate lingers, kuluu-next-w7r7.18)",
+  "marolith (1939)": "paired by w190: model, idle, melee and death matched; nameplate not in frame, so w7r7.18 is unobserved for this model",
+  "umbril (2566)": "paired by w190: model, idle, melee matched; death row different (nameplate lingers, kuluu-next-w7r7.18)"
+ },
+ "open_residue": [
+  "chase-in is not separately observed (synmob spawns the mob attacking)",
+  "marolith nameplate lifetime after death",
+  "umbril models 2565, 2567 and 2743 unpaired",
+  "corpse fade needs capture spacing under 2 s (kuluu-next-w7r7.12)"
+ ],
+ "cleanup": "No client, server or lease started. Host reservation released."
+}

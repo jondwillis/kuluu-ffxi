@@ -240,3 +240,9 @@ Commit 476a9d41 (`kuluu-next-w7r7.17`) adds `synmob` for exactly this case: a zo
 - Voidwalker actors spawn invisible. Send `setStatus(xi.status.UPDATE)` and `setUntargetable(false)` after `!spawnmob`, plus NO_DESPAWN. The w184 "no body" and 3 s despawn results came from this. `kuluu-next-w7r7.14` fixture is solved for Batallia.
 - Run chase then engage as separate stagings: the mob is gone after the chase phase.
 - The baseline reference hides mob nameplates. Kuluu plates are not a model difference. Kuluu draws a ground ring in the damage phase that the reference frames lack; undecided.
+
+## 17. cirdas_caverns (survey-67d9-p135, 2026-12-06)
+
+- All 5 groups (acuex, dullahan, funguar, marolith, umbril) were already paired by survey-131d-w190 through the synmob route. No live run; the hold is dropped from the remaining list. Evidence: `docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-67d9-p135.json`.
+- Known differences stay linked: the lingering Synmob nameplate for four groups (`kuluu-next-w7r7.18`).
+- Residue for a later run: chase-in, the marolith nameplate, umbril 2565, 2567 and 2743, and the corpse fade at finer capture spacing (`kuluu-next-w7r7.12`).
