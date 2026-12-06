@@ -107,6 +107,7 @@ pub mod mouse;
 pub mod motion_facing;
 pub mod nameplate;
 pub mod nameplate_billboard;
+pub mod near_camera_fade;
 pub mod nameplate_color;
 pub mod nameplate_final_pass;
 pub mod launcher_filter;
@@ -307,6 +308,7 @@ impl PluginGroup for WorldPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(camera::CameraPresentationPlugin)
+            .add(near_camera_fade::NearCameraFadePlugin)
             .add_group(NameplatePlugins)
             .add(target_cursor::TargetCursorPlugin)
             .add(target_ring::TargetRingPlugin)

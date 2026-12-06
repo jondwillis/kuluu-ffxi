@@ -828,6 +828,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .after(collision_bvh::ZoneCollisionBvhSystems::Rebuild)
             .after(kuluu_render::camera::camera_transition_system)
             .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
+            .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
             .run_if(in_state(AppPhase::InGame)),
     );
 
@@ -835,6 +836,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         Update,
         kuluu_render::cutscene_camera::advance_cutscene_camera_task
             .after(camera_collision::resolve_camera)
+            .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
             .run_if(in_state(AppPhase::InGame)),
     );
 
