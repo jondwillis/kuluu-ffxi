@@ -1,0 +1,287 @@
+{
+ "title": "Fishing release delay after the 8e213eca release table: Tarutaru M, Elvaan M, Elvaan F, Mithra line break paired",
+ "date": "2026-12-06",
+ "actor": "survey-131d-w223",
+ "bead": "kuluu-next-dwfc.2.5",
+ "identity": {
+  "reference": "build/reference-november (pin 4cb22de baseline, game 30261102_0); reference_fishing_arrow_clock.py c150, Enter 3.0 s after the hook (early mode); status from s2c 0x037 via reference_packet_tap.py",
+  "kuluu": "build/survey-131d-w223/kuluu-bin, copy of the w209 binary (descendant of 8e213eca), sha256 895d5bdb4025fc5d69db0e5ba1be34afa65a029ad9f9621dda87c189aa9ed18e, minimal-ui 30 FPS, Standard keyboard, scripts/kuluu_fish_bot.py, times from agent self_server_status receipt clock",
+  "server": "ephemeral local slot 1, pair chars 13 (reference) and 14 (Kuluu), race set by UPDATE char_look (5 Tarutaru M, 3 Elvaan M, 4 Elvaan F, 7 Mithra), clients restarted per race; skill 48=200, worm x60, rod equipped on both; zone 2 Carpenters' Landing bank (-184.10 -0.837 109.79 rot 16). Race and fixture edits discarded by lock release (database reset); race also set back to 1 before release. Character model race not checked by screenshot.",
+  "host": "MacBookPro.lan; 1-min load 5.8-15.5 during samples (gate 15, not the preferred 5; other workers building). Both clients concurrent. Every delay is in the 3.5-5.3 s band of earlier low-load runs; no 7-14 s stall."
+ },
+ "results_by_race": {
+  "Tarutaru M": {
+   "reference": {
+    "60": {
+     "n": 5,
+     "mean_s": 4.93,
+     "samples": [
+      {
+       "delay_s": 4.94,
+       "load1": 14.4
+      },
+      {
+       "delay_s": 4.74,
+       "load1": 13.9
+      },
+      {
+       "delay_s": 4.99,
+       "load1": 11.4
+      },
+      {
+       "delay_s": 4.87,
+       "load1": 15.5
+      },
+      {
+       "delay_s": 5.11,
+       "load1": 12.9
+      }
+     ]
+    },
+    "62": {
+     "n": 3,
+     "mean_s": 3.6,
+     "samples": [
+      {
+       "delay_s": 3.62,
+       "load1": 11.4
+      },
+      {
+       "delay_s": 3.69,
+       "load1": 11.4
+      },
+      {
+       "delay_s": 3.48,
+       "load1": 12.9
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 5,
+     "mean_s": 5.06,
+     "samples": [
+      {
+       "delay_s": 5.19,
+       "load1": 13.4
+      },
+      {
+       "delay_s": 5.22,
+       "load1": 14.0
+      },
+      {
+       "delay_s": 5.25,
+       "load1": 13.4
+      },
+      {
+       "delay_s": 4.8,
+       "load1": 12.1
+      },
+      {
+       "delay_s": 4.82,
+       "load1": 11.4
+      }
+     ]
+    }
+   }
+  },
+  "Elvaan M": {
+   "reference": {
+    "60": {
+     "n": 5,
+     "mean_s": 4.86,
+     "samples": [
+      {
+       "delay_s": 4.92,
+       "load1": 8.4
+      },
+      {
+       "delay_s": 4.74,
+       "load1": 8.8
+      },
+      {
+       "delay_s": 4.91,
+       "load1": 9.6
+      },
+      {
+       "delay_s": 4.88,
+       "load1": 8.0
+      },
+      {
+       "delay_s": 4.84,
+       "load1": 7.4
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 5,
+     "mean_s": 4.94,
+     "samples": [
+      {
+       "delay_s": 4.78,
+       "load1": 8.5
+      },
+      {
+       "delay_s": 5.11,
+       "load1": 8.7
+      },
+      {
+       "delay_s": 5.24,
+       "load1": 9.8
+      },
+      {
+       "delay_s": 4.8,
+       "load1": 8.3
+      },
+      {
+       "delay_s": 4.79,
+       "load1": 7.3
+      }
+     ]
+    }
+   }
+  },
+  "Elvaan F": {
+   "reference": {
+    "60": {
+     "n": 5,
+     "mean_s": 4.85,
+     "samples": [
+      {
+       "delay_s": 4.92,
+       "load1": 5.8
+      },
+      {
+       "delay_s": 4.92,
+       "load1": 7.6
+      },
+      {
+       "delay_s": 4.79,
+       "load1": 7.9
+      },
+      {
+       "delay_s": 4.86,
+       "load1": 8.0
+      },
+      {
+       "delay_s": 4.75,
+       "load1": 7.0
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 4,
+     "mean_s": 4.99,
+     "samples": [
+      {
+       "delay_s": 4.78,
+       "load1": 5.7
+      },
+      {
+       "delay_s": 5.1,
+       "load1": 7.3
+      },
+      {
+       "delay_s": 4.99,
+       "load1": 8.3
+      },
+      {
+       "delay_s": 5.07,
+       "load1": 7.2
+      }
+     ]
+    },
+    "62": {
+     "n": 1,
+     "mean_s": 3.61,
+     "samples": [
+      {
+       "delay_s": 3.61,
+       "load1": 7.1
+      }
+     ]
+    }
+   }
+  },
+  "Mithra": {
+   "reference": {
+    "60": {
+     "n": 5,
+     "mean_s": 4.8,
+     "samples": [
+      {
+       "delay_s": 4.94,
+       "load1": 9.2
+      },
+      {
+       "delay_s": 4.7,
+       "load1": 8.5
+      },
+      {
+       "delay_s": 4.86,
+       "load1": 7.9
+      },
+      {
+       "delay_s": 4.75,
+       "load1": 8.0
+      },
+      {
+       "delay_s": 4.76,
+       "load1": 8.3
+      }
+     ]
+    },
+    "62": {
+     "n": 1,
+     "mean_s": 3.62,
+     "samples": [
+      {
+       "delay_s": 3.62,
+       "load1": 8.1
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 6,
+     "mean_s": 5.02,
+     "samples": [
+      {
+       "delay_s": 5.3,
+       "load1": 9.3
+      },
+      {
+       "delay_s": 4.77,
+       "load1": 8.8
+      },
+      {
+       "delay_s": 4.85,
+       "load1": 8.1
+      },
+      {
+       "delay_s": 4.83,
+       "load1": 7.4
+      },
+      {
+       "delay_s": 5.19,
+       "load1": 8.3
+      },
+      {
+       "delay_s": 5.19,
+       "load1": 8.4
+      }
+     ]
+    }
+   }
+  }
+ },
+ "not_scored": [
+  "natural 59 and 61 did not occur in 21 casts; fsh7-9 nudge motions unrun; status 59 release table entry still implementation work"
+ ]
+}

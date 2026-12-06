@@ -90,7 +90,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
+   "reason": "On the Selbina transect at z \u221244.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
    "identity": "november"
   },
   {
@@ -800,12 +800,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Tarutaru M",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pair Tarutaru M, survey-fish-w16 2026-12-04. Earlier: docs/fishing-paired-observations-survey-5ef9-w73-20261204.json case R2",
-   "reason": "Reference 5.00 s mean (5.26, 4.81, 4.94; n=3), Kuluu 3.63 s (3.57, 3.62, 3.70; n=3); 1.4 s apart at 0.04 s resolution. Kuluu releases after the same time as a status 62 result; the reference follows the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w223-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w223/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 1, Carpenters' Landing bank, MacBookPro load 5.8-15.5, survey-131d-w223 2026-12-06. Earlier: docs/fishing-paired-observations-survey-fish-w16-20261204.json case R3-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu main b0caa957 base, xi-trial Selbina bank, sv3 pai",
+   "reason": "Re-trial after 8e213eca: reference 4.93 s (4.74-5.11; n=5), Kuluu 5.06 s (4.80-5.25; n=5), 0.13 s apart at 1-min load 5.8-15.5 (load caveat in the evidence file). Was Kuluu about 3.6 s against reference about 5 s.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -828,12 +827,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Elvaan",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Elvaan-linebreak; identity in file, survey-fish-w19 2026-12-04",
-   "reason": "Reference 4.92 s (n=3), Kuluu 3.54 s (n=3). Same as Tarutaru M: Kuluu uses the status 62 release time.  needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w223-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w223/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 1, Carpenters' Landing bank, MacBookPro load 5.8-15.5, survey-131d-w223 2026-12-06. Earlier: docs/fishing-paired-observations-survey-fish-w19-20261204.json case Elvaan-linebreak; identity in file, survey-fish-w19 2026-12-04",
+   "reason": "Re-trial after 8e213eca: reference 4.86 s (4.74-4.92; n=5), Kuluu 4.94 s (4.78-5.24; n=5), 0.08 s apart at 1-min load 5.8-15.5 (load caveat in the evidence file). Was Kuluu about 3.6 s against reference about 5 s.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -883,12 +881,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Mithra",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-fish-w24-20261204.json case Mithra-linebreak (supersedes survey-fish-w19 load-inflated samples); ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-03 22:30, xi-trial Selbina bank, sv7 pair (chars 22 ref, 23 Kuluu) Mithra, host load 1.95-4.91, survey-fish-w24 2026-12-04",
-   "reason": "Reference 5.05 s mean (4.85, 5.58, 5.15, 4.94, 5.05, 4.73; n=6), Kuluu 3.61 s (3.60, 3.62, 3.63, 3.57, 3.61, 3.61; n=6); 1.44 s apart at 0.04 s resolution, with a status 62 control of 3.75 s (reference) and 3.60 s (Kuluu) in the same run at host load under 5. Same difference as Tarutaru M, Galka and Elvaan: Kuluu releases after the status 62 time, the reference follows the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w223-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w223/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 1, Carpenters' Landing bank, MacBookPro load 5.8-15.5, survey-131d-w223 2026-12-06. Earlier: docs/fishing-paired-observations-survey-fish-w24-20261204.json case Mithra-linebreak (supersedes survey-fish-w19 load-inflated samples); ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/k",
+   "reason": "Re-trial after 8e213eca: reference 4.80 s (4.70-4.94; n=5), Kuluu 5.02 s (4.77-5.30; n=6), 0.22 s apart at 1-min load 5.8-15.5 (load caveat in the evidence file). Was Kuluu about 3.6 s against reference about 5 s.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -967,12 +964,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Elvaan F",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-67d9-p11-20261205.json case ElvaanF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 21:13, xi-trial Selbina bank, sv4 pair (chars 15 ref, 16 Kuluu), survey-67d9-p11 2026-12-05",
-   "reason": "Reference 5.05 s (n=3), Kuluu 3.80 s (4.06, 3.74, 3.61; n=3). Same as the other races: Kuluu releases on the status 62 time, the reference after the longer line-break motion. needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w223-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w223/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 1, Carpenters' Landing bank, MacBookPro load 5.8-15.5, survey-131d-w223 2026-12-06. Earlier: docs/fishing-paired-observations-survey-67d9-p11-20261205.json case ElvaanF-linebreak; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu built 2026-12-04 21:13, xi-trial Selbina bank",
+   "reason": "Re-trial after 8e213eca: reference 4.85 s (4.75-4.92; n=5), Kuluu 4.99 s (4.78-5.10; n=4), 0.14 s apart at 1-min load 5.8-15.5 (load caveat in the evidence file). Was Kuluu about 3.6 s against reference about 5 s.",
+   "identity": "november"
   },
   {
    "family": "craft",
