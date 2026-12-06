@@ -173,6 +173,20 @@ pub struct EventTrigger {
 /// The low bits of an entity id are its index in the zone's actor table.
 const ACTOR_INDEX_MASK: u32 = 0x0FFF;
 
+/// The menu opcode whose cases 0x10 and 0x12 open a text-input window.
+const TEXT_INPUT_OPCODE: u8 = 0x71;
+
+/// The opcode a stopping outcome reports. The event panel has no text-input
+/// bar yet, so a text-input request stops the event as an unsupported 0x71
+/// did before the VM ran it. Remove that case when the panel answers with
+/// [`DialogRunner::submit_text`].
+fn stopped_opcode(step: &DialogStep) -> u8 {
+    match step {
+        DialogStep::Stopped(op) => *op,
+        _ => TEXT_INPUT_OPCODE,
+    }
+}
+
 pub struct DialogSession {
     /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
     submission_scope: u64,
@@ -545,10 +559,10 @@ impl DialogSession {
                 self.finish();
                 Begin::Ended { end_para }
             }
-            DialogStep::Stopped(op) => {
+            DialogStep::Stopped(_) | DialogStep::TextInput(_) => {
                 self.finish();
                 Begin::Undriveable {
-                    stopped_op: Some(op),
+                    stopped_op: Some(stopped_opcode(&step)),
                     reason: UndriveableReason::StoppedOnOpcode,
                 }
             }
@@ -891,7 +905,10 @@ impl DialogSession {
         if !runner.frame_displayed()
             || matches!(
                 outcome,
-                DialogStep::Frame(_) | DialogStep::Ended { .. } | DialogStep::Stopped(_)
+                DialogStep::Frame(_)
+                    | DialogStep::Ended { .. }
+                    | DialogStep::Stopped(_)
+                    | DialogStep::TextInput(_)
             )
         {
             self.cancel_policy_update = None;
@@ -942,7 +959,8 @@ impl DialogSession {
                 final_position,
                 error: None,
             },
-            DialogStep::Stopped(op) => {
+            DialogStep::Stopped(_) | DialogStep::TextInput(_) => {
+                let op = stopped_opcode(&outcome);
                 tracing::warn!(
                     op = format!("0x{op:02X}"),
                     zone,
