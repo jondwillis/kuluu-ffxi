@@ -1,0 +1,16 @@
+{
+ "actor": "survey-131d-w170",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-fk50.15.1",
+ "label": "synthetic provider (not LSB-produced behaviour): clock GM-staged with !addtime plus !exec SetTimeOffset",
+ "fixture": "Lower Jeuno (245) Streetlamp NPC _l11 id 17780892 at (-9.631, -1.2, 13.43), look all zero (zone-DAT door-type object). LSB Zone.lua onGameHour: hour 1 sends Vhana Ehgaklywha along lampPath, she calls setAnimation(OPEN_DOOR=8) on each lamp as she reaches it; hour 5 calls setAnimation(CLOSE_DOOR=9) on lamps 0..11. Local slot 1, reference 4cb22de1 baseline game 30261102_0, Kuluu --graphics-profile saved, characters Surveyfour (ref) and Surveyfoun (Kuluu), poses on the plaza facing the lamp, matched camera.",
+ "legs": {
+  "forced_anim": "anim 9 then 8 by !exec on _l11 at dusk 16:3x: both clients draw the lantern dark at 9 and lit (glass glow, wall halo) at 8. Frames build/survey-131d-w170/f/closed_*, open2_*.",
+  "into_window_01:00": "!addtime lands Vana 00:55, lamp set to 9 first. 16 paired captures (in00..in15): both clients show _l11 dark until Vhana Ehgaklywha walks into view, then lit in both at the same capture index (in13). Server readback an=9 before, lit after.",
+  "out_of_window_05:00": "not observed. Four attempts: attempt 1 both clients dropped (session cleanup) before the frames showed a change and a later readback gave an=9 at h6; attempts 2-4 reached server hour 5 (readback h5) and the lamp stayed an=8 and lit in both clients for 2 to 5 real minutes. The clients' HUD clock did not follow the server jump in those runs."
+ },
+ "result": "into-window leg matched (lamp lit by the 01:00 trigger in both clients); out-of-window leg unverified (server-side trigger did not fire or was not observed in the capture span).",
+ "finding_for_gap": "Lower Jeuno streetlamps are the only drawn LSB time-gated prop pairable by the clock; their state is server animation 8/9 and Kuluu draws it (the earlier 'Kuluu draws no lit lamp' note is stale, rows for fk50.98 are matched).",
+ "frames": "build/survey-131d-w170/f (not in Git), lampsheet_in_ref.png, lampsheet_in_kuluu.png, p3..p6 sheets",
+ "cleanup": "!addtime 0 and SetTimeOffset(0) sent, both clients shut down (reference_stop /shutdown path, Kuluu SIGTERM to own PID), local slot 1 released, leases and host reservation released"
+}

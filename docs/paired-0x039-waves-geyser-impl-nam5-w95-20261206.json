@@ -1,0 +1,86 @@
+{
+ "actor": "impl-nam5-w95",
+ "date": "2026-12-06",
+ "kind": "paired re-check (reference and Kuluu); case C Kuluu only",
+ "beads": [
+  "kuluu-next-fk50.118",
+  "kuluu-next-fk50.111",
+  "kuluu-next-dwfc.5.32"
+ ],
+ "prior_run": "docs/kuluu-check-0x039-fk50111-impl-nam4-w90-20261206.json",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, build/reference-november, game 30261102_0, --skip-agreement, FFXI_MOTIONLOG set",
+  "kuluu": "clean detached worktree of main 162bceac (cargo.py build -p kuluu --features native-window, debug); exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; --menu-profile baseline, minimal-ui, 30 fps cap",
+  "game": "FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0",
+  "server": "local slot 2 synthetic provider (not LSB-produced behaviour); accounts xssv5ref1114 (Surveyfivr, reference, control port 54395) and xssv5nat1114 (Surveyfivn, Kuluu, key-drive 57995)"
+ },
+ "artifacts": "build/impl-nam5-w95/ (untracked): ref/nam4b_*.json, ref/nam3_*.json, kul/nam4.json, kul/nam3.json, b/ref_*.json, b/kul_*.json, ck.py output",
+ "cases": {
+  "A_nam4": {
+   "status": "matched",
+   "method": "Position !pos -487.0 2.04 -367.88 262, '!entityvisual nam4' on each client in turn; new 4bl1 element picked by age_frames from the census (reference --elements, Kuluu key-drive particle_census elements:true).",
+   "reference_x": {
+    "age12": -479.95,
+    "age164": -470.91,
+    "age168": -470.46,
+    "age354": -450.95,
+    "age500ish": -449.2,
+    "age700": -450.46
+   },
+   "kuluu_x": {
+    "age8": -479.98,
+    "age167": -470.55,
+    "age354": -450.93,
+    "age501": -449.21,
+    "age700": -450.43,
+    "age900": -451.82
+   },
+   "note": "Targets -479.97/-470.5/-450.85 met within 0.1 yalm; y -0.1, z -380 same. Prior run was linear and reached +30. Reference had 2 ambient instances of 4bl1 before the trigger (ages like 440/704 in the census); Kuluu had no 4bl1 row before the trigger, so the ambient nam1-4 zone loop row stays different (needs-fix, separate)."
+  },
+  "A_nam3": {
+   "status": "matched",
+   "method": "Position !pos 73.52 2.07 -466.49 262, '!entityvisual nam3'.",
+   "reference_y_3bl1": {
+    "58": -473.94,
+    "164": -466.0,
+    "266": -453.02,
+    "428": -444.2
+   },
+   "kuluu_y_3bl1": {
+    "59": -473.91,
+    "165.3": -465.85,
+    "266.8": -452.94,
+    "429.5": -444.2
+   },
+   "reference_y_3os1": {
+    "58": -468.71,
+    "164": -458.9,
+    "266": -445.12,
+    "428": -439.27
+   },
+   "kuluu_y_3os1": {
+    "61.1": -468.56,
+    "163.2": -459.01,
+    "268.8": -444.85,
+    "431.6": -439.28
+   },
+   "note": "x 60, y -0.1 on both. Ref range -468.6..-439.3 reproduced by Kuluu."
+  },
+  "B_e1cl": {
+   "status": "matched",
+   "method": "!pos 0 0 0 267, '!entityvisual e1cl' sent once from the reference, then Kuluu in a separate run; census of generators (ids not zone-lit).",
+   "reference": "routine e1cl step km22 at 1.5 s; generators km23,km24 (1.5 s); km20,km22,km27,kh21,kh22 (4 s); none after 8 s.",
+   "kuluu": "km23 at 0.6 s, km23+km24 at 1.1 s, kh21,kh22,km22,km24,km27 at 2.2 s, plus km20,km25 at 4.3 s, decaying to kh22 at 7.0 s, none from 7.5 s.",
+   "note": "Same generator family started and ended by about 8 s on both. The census routine list is a reference-only field. The ref census also lists many ambient sun/moon/star/l**_ generators absent from Kuluu before the trigger, which is a separate lighting/ambient difference, not this row. Timing offsets of one generator within about 1 s are inside tolerance (sample jitter 0.5 s)."
+  },
+  "C_kan1": {
+   "status": "matched (Kuluu half only; reference half stored in docs/geyser-paired-dwfc532-impl-gys2-w87-20261206.json: no kan1/kyd/kmn1 rows)",
+   "method": "!pos -426.21 4.1 -4.3 191, one !exec GetNPCByID(17559913):entityAnimationPacket('kan1'); census every 0.4 s for 32 s. Kuluu logged an inbound 0x00e 0x00e 0x038 packet at the exec time.",
+   "kuluu": "No kan1, kyd*, knk (non-combat) or kmn1 routine rows. Only routine rows were a Goblin Conjurer's spell effects (gn10-gn13, ge30/31, bp/br/pp/uz/wa effects, g020-g023) and no row before or after.",
+   "caveat": "0x038 receipt is inferred from the map_client log at the same time; no packet tap on Kuluu. A goblin attacked the character again (godmode on), so hit-effect rows are confounders."
+  }
+ },
+ "golden": "none recorded; census values are timing dependent and were decided by age-matched element positions above.",
+ "scorecard": "Updated docs/parity-scorecard/world-render.json: row for e1cl (matched), row for Dangruf kan1 (matched); added two rows for nam4 and nam3 (matched) because none existed.",
+ "cleanup": "Both clients exited via /shutdown (Kuluu pid 62121 exited; reference process gone and port 54395 closed). Leases released: see report."
+}

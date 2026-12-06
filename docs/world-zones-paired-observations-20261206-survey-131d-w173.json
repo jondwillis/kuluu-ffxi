@@ -1,0 +1,28 @@
+{
+ "beads": ["kuluu-next-w7r7", "kuluu-next-w7r7.2"],
+ "actor": "survey-131d-w173",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54373, 1280x720",
+  "kuluu": "target/debug/kuluu saved profile, key-drive 9573",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (private local-slot copies)"
+ },
+ "method": "Method of survey-131d-w172 (spawn ids from the La Theine Plateau mobs.yaml; both characters !pos to zone 102, setPos beside the mob at heading 64). Skeleton Warrior 17195047 chase and melee: 10 capture steps about 2.9 s apart. Blood Saber 485 forced with useMobAbility, mob held 5 yalms, reference scripts/burst_capture.py (achieved 30.0 fps), Kuluu capture_keydrive --burst (29.8 fps), window raised. Walk legs: mob held 10 yalms, NO_MOVE cleared, then m:pathTo(x+8) with no enmity, 9 s at 30 fps; the mob is re-staged between the reference and Kuluu legs. Death legs: mob held 5 yalms, setUnkillable(false) and NO_DESPAWN cleared, m:setHP(0), 28 s at 30 fps. Kuluu camera set with camera_view (pitch -0.1, look-rot 64); reference camera set open loop in the walk and death legs. Kuluu offsets are estimated from request stamps (about 1 s), so timing is judged by presence and order.",
+ "results": {
+  "skeleton_chase_melee": "matched",
+  "skeleton_blood_saber_485": "different: reference shows a strong purple aura and floating damage 18 at about 4.5 to 6 s; Kuluu shows the orange ring then only a faint pink tint (kuluu-next-w7r7.2)",
+  "orc_walk": "matched (reference camera closer, player out of frame)",
+  "skeleton_walk": "matched (reference camera pitched down, skeleton near the top edge)",
+  "orc_death": "matched (body gone at about 19 to 20 s in both)",
+  "skeleton_death": "matched (bone pile gone at about 19 to 20 s in both)"
+ },
+ "observations": [
+  "pathTo with the default flags moves the mob at walk speed 40; a line with three getLocalVar reads exceeds the 115 byte GM limit.",
+  "A first reference run of the skeleton skill leg ran at 11 fps under host load and was redone at 30 fps.",
+  "The first walk run left the skeleton from the chase leg alive and fighting; it was despawned and the leg repeated."
+ ],
+ "not_run": "walk and death reactions for other families, damage-only reactions, Kuluu entity readback (kuluu-next-j48h), additional families beyond La Theine.",
+ "cleanup": "Both clients ended with /shutdown (PIDs 55509 and 55511 confirmed exited), local slot 0, ports and leases released."
+}

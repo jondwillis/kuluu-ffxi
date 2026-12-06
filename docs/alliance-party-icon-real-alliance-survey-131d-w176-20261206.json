@@ -1,0 +1,49 @@
+{
+ "title": "Party Icon Display ON and OFF with a held other-party alliance member, real alliance on an ephemeral local server (survey-131d-w176)",
+ "date": "2026-12-06",
+ "worker": "survey-131d-w176",
+ "gap": "config: Config > Misc. 3: Party Icon Display for an alliance peer",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile via scripts/run-reference.py, 1280x720, control port 54376",
+  "kuluu": "target/debug/kuluu built 2026-12-05 23:18 local, repo HEAD 1cc96f3e, run-client.py baseline menu profile, fps cap 20, key-drive 55876",
+  "server": "ephemeral local server slot 0 (LSB image 73e01519), host MacBookPro, synthetic_provider.py local any lock acquire; lock-server work, no shared state touched"
+ },
+ "fixture": {
+  "characters": "Party A: Surveyfour (reference client, party and alliance leader, charid 15) + Lobbyrone (headless Kuluu partner, charid 26). Party B: Lobbykone (headless Kuluu partner, leader, charid 28) + Surveyfoun (Kuluu window, charid 16). Private xs copies of the trial accounts; pair lease sv4ref1114/sv4nat1114 taken for the observers.",
+  "formation": "Real LSB protocol, no injection: reference /pcmd add Lobbyrone, partner party_respond accept; Lobbykone party_invite Surveyfoun, Kuluu party_respond accept; reference /acmd add Lobbykone, Lobbykone party_respond accept. The headless partner then received party_table_reset with party_no 0 (Surveyfour leader and alliance leader, Lobbyrone) and party_no 1 (Surveyfoun, Lobbykone leader).",
+  "staging": "!pos 159 -2 159 230 style positions within 5 yalms in Southern San d'Oria (230); !addeffect 40 Surveyfour, 41 Lobbyrone, 42 Lobbykone, 43 Surveyfoun (1800 s). Held target through '/target Lobbykone' (reference) and '/target Lobbyrone' (Kuluu), each an other-party alliance member.",
+  "restore": "Local slot removed with lock release; no shared database change. Clients ended by /shutdown, partners by pid SIGTERM, exit confirmed."
+ },
+ "cases": [
+  {
+   "id": "on",
+   "setting": "Party Icon Display ON on both (read from the Config > Misc. 3 page: red underline under ON; both opened ON on this launch)",
+   "reference": "Target panel (name Lobbykone, HP bar) at the lower right; the alliance list at the right holds the other party; no lower-left panel or name for the held allied member; no effect icons on any list row.",
+   "kuluu": "Target panel (Lobbyrone) at the lower right, alliance list 'Party B' above the own-party list, same rows and order; additionally a plain name label 'Lobbyrone' at the lower left; no effect icons.",
+   "frames": [
+    "artifacts/survey-131d-w176/t1_ref.png",
+    "t1_kuluu.png"
+   ]
+  },
+  {
+   "id": "off",
+   "setting": "Party Icon Display set OFF on both through the page (cursor on OFF, Enter; both pages read OFF with the red underline; help line 'Hide party member status icons.'), all Config levels left with Escape, target re-held.",
+   "reference": "Same as ON: Target panel and alliance list unchanged, no lower-left panel.",
+   "kuluu": "Same as ON: Target panel and alliance list unchanged, lower-left 'Lobbyrone' label still drawn.",
+   "frames": [
+    "off2_ref.png",
+    "off2_kuluu.png",
+    "c6_ref.png",
+    "c6_kuluu.png"
+   ]
+  }
+ ],
+ "verdict": "ON and OFF both paired. The setting changes nothing on the allied-peer surfaces in either client (ON and OFF crops of the Target panel and alliance list are identical per client). Reference draws no lower-left name label for the held allied member; Kuluu draws one in both states: different, needs-fix, kuluu-next-nuba (same as the 2026-12-02 and 2026-12-03 rows). Party and Target panel layout otherwise matches.",
+ "not_observed": [
+  "Effect icons for an alliance peer: neither client drew status icons on any party row, own party included, within this session (effects were added after the alliance formed); icon content and timers remain with kuluu-next-vxne.31.",
+  "Own-party held target with ON/OFF was not repeated here."
+ ],
+ "leads": [
+  "Real alliance formation on a local slot needs 4 characters: two headless partners via scripts/headless_partner.py; party_respond via the agent socket takes a second send when the first lands before the invite; the agent socket stream never closes, so read it with a deadline."
+ ]
+}
