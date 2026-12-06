@@ -1,0 +1,17 @@
+{
+ "actor": "survey-131d-w146",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.27.2.29",
+ "server": "local slot 0 (ephemeral LSB lock copy, synthetic provider), baseline database",
+ "reference": "build/reference-november (pin 4cb22de1), baseline game 30261102_0, --accept-agreement, character Surveyref (charid 9, gmlevel 5)",
+ "recipe": "A: UPDATE chars SET pos_zone=286,pos_prevzone=286,pos_x=0,pos_y=0,pos_z=0 WHERE charid IN (9,10), then a normal login",
+ "observation": {
+  "client_state": "Control state reported zone.id 286, player hp 0, level 0, menu ok. The client stayed alive at low CPU.",
+  "screen": "Error dialog: 'Error code: FFXI-2003 Failed to read data.' with an OK button; the rest of the frame is black. Capture kept in build/survey-131d-w146/z286-ffxi-2003.png (not committed).",
+  "map_log": "Player <Surveyref> logging in to zone <286>, IncreaseZoneCounter, then 'Clearing map server session' 65 s later, DecreaseZoneCounter. No 0x037 reached a client that could process it.",
+  "cause_lead": "Area files 83921 and 85621 are missing from game 30261102_0 (survey-131d-w141 static research). The dialog confirms a failed data read, but the failing file id was not read."
+ },
+ "result": "Recipe A fails in the reference: a real zone-in to 286 does not reach a playable state, so 0x037 allegiance 8 and 9 and the 0x0E6 scoreboard cannot be rendered with client zone value 286. No scoreboard observation and no non-286 control were run. Kuluu was not launched.",
+ "next": "Recipe B on kuluu-next-f6s0.27.2.34 (map-server shim that keeps ZoneNo 286 and gives an installed MapNumber).",
+ "stopped": "Reference client stopped by PID 39070 and the first reference PID 32629 (the first launch lacked --accept-agreement and stayed in the lobby); both exits confirmed."
+}
