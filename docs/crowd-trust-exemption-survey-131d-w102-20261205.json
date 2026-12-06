@@ -1,0 +1,31 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-131d-w102",
+ "date": "2026-12-05",
+ "question": "Is a summoned Trust exempt from Config > Misc. Character Models Displayed?",
+ "identity": {
+  "reference": "xi-ref-modeldraw 4b0789e (pin 4cb22de plus model-draws.patch), baseline profile, --skip-agreement, game 30261102_0; read with scripts/reference_model_draws.py (option 0x3c)",
+  "kuluu": "build/impl-crowd-w27/target/debug/kuluu (main e44bd642, contains kuluu-next-agai), run-client.py --menu-profile baseline, key-drive model_draws query",
+  "server": "local lock-server slot 0 (synthetic provider), released at end; host Mac with the reservation survey-131d-w102",
+  "characters": "Surveyref (charid 9, reference) and Surveynat (charid 10, Kuluu), Trust Shantotto from !exec player:spawnTrust(896) on each",
+  "fixture": "zone 115; !pos 320 -4 -85 (reference) and 320 -4 -200 (Kuluu) i.e. state y -85 and -200; crowd layout of w27 (40 bodies, depth 6.0 to 26.5 yalms, layout.py 320 -85 -4 0 / 320 -200 -4 0). Order: !pos, spawnTrust, then crowd injection. The Trust spawns on the player position."
+ },
+ "setup_notes": "!pos takes x, height, horizontal: a first attempt with 320 -85 -4 left the player 85 yalms up in the sky and the crowd was not in range. A !pos in the zone removes the Trust. The reference Trust got no model call when summoned after the crowd; summoned before the crowd it is called normally. Kuluu Misc. menu cursor memory differs between entries; the grabbed slider row was reached by menu-goto and single key taps (the first script's batched downs missed the slider).",
+ "results": {
+  "limit_25": {
+   "reference": {"calls": {"exempt": 1, "admitted": 23}, "trust_class": "admitted", "hidden_crowd": "Crowd023..040 (18)"},
+   "kuluu": {"submitted": 24, "trust_submitted": true, "hidden_crowd": "Crowd023..040 (18)"},
+   "baseline_without_trust": "Crowd024..040 (17) on both clients (w27 and w98)"
+  },
+  "limit_50_control": {
+   "reference": {"calls": {"exempt": 1, "admitted": 41}, "trust_class": "admitted", "hidden_crowd": 0},
+   "kuluu": {"submitted": 42, "trust_submitted": true, "hidden_crowd": 0}
+  },
+  "repeat": "limit 25 sampled every 3 s for more than 60 s on each client, unchanged; 25 to 50 to 25 repeated"
+ },
+ "verdict": "matched: a Trust is not exempt. On both clients it takes one counted slot at limit 25 and pushes Crowd023 into the hidden set, and it is drawn at limit 50. An exempt Trust would have left the hidden set at Crowd024..040.",
+ "limits": "The Trust spawns on the player and so ranks nearest; the strict form where the Trust ranks beyond the limit and is hidden was not reached. The count-displacement test separates exempt from counted without it. The reference class reading for Trust is 'admitted', the same class as crowd bodies.",
+ "goldens": ["docs/trial-goldens/crowd-trust-menus-closed-limit25.json", "docs/trial-goldens/crowd-trust-menus-closed-limit50.json"],
+ "evidence_files": "scratch build/survey-131d-w102/ (samples.jsonl, script3.jsonl); not committed",
+ "cleanup": "Kuluu exited after /shutdown; reference PID 15733 stopped with reference_stop.py (exited); local server slot 0 released."
+}

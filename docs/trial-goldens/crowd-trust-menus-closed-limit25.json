@@ -1,0 +1,14 @@
+{
+ "name": "crowd-trust-menus-closed-limit25",
+ "specs": [
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796517553,
+ "ref": {
+  "menu_stack.depth": 0
+ },
+ "ref_missing": []
+}

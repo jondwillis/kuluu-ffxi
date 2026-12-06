@@ -1256,7 +1256,7 @@
    "confidence": "exists",
    "scenario": "Config > Misc. Character Models Displayed threshold changes named crowd membership",
    "reachability": "LSB caps the PC spawn list at 32 within 45 yalms (zone_entities.cpp CHARACTER_SYNC_LIMIT_MAX, checked 2026-11-29), and the trial pool has about 15 accounts. A crowd of more than 26 identifiable bodies needs about 6 characters with 5 Trusts each (only if Trusts count) or a synthetic 0x00D spawn replay.",
-   "state": "scored 2026-12-05 (survey-67d9-p77): 80-body synthetic crowd in West Ronfaure, local slot 1, Kuluu with the agai budget: both clients submit limit minus 1 actors (24, 36, 49) at Min, mid and Max; membership differs by 1 to 2 tie bodies per limit (matched). Lower Jeuno natural-scene row stays different, needs-fix (vxne.6.13, vxne.6.14). Open: NPC and event actors in the budget, exemption list beyond the local player.",
+   "state": "scored 2026-12-05 (survey-131d-w102): all branches paired. 80-body crowd (w77/p77): limit minus 1 actors at Min, mid, Max. 40-body crowd: same hidden bodies at 25, 30, 37, 50. Target and party member ranked last stay hidden (w98); Trust is not exempt, counts a slot (w102). Only the local player is exempt. Lower Jeuno natural-scene row stays different, needs-fix (vxne.6.13, vxne.6.14); NPC and event actors under the budget remain (vxne.6.14).",
    "reason": "The classified row establishes threshold ranges and missing renderer consumers. Compare named crowd inclusion and exclusion at multiple thresholds.",
    "residual_of": "Config > Misc.: Clipping Plane and Character Models Displayed change draw distance and how many characters are drawn",
    "related_rows": [
@@ -1272,6 +1272,8 @@
     "client_contract": "The setting ranges 25-50 in steps of 1. A per-pass counter is compared with the threshold on one model branch; some actors at or above it are exempt and other branches bypass it (docs/config-field-consumer-trials-20261120.json, vxne.15). Which actor classes count and the drop order are unknown; getConfig in the 2026-11-02 generated code is 0x10194e20.",
     "staging_recipe_w22": "crowd-fixture (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
+   "bundle": "kuluu-next-4y3c",
+   "blocker_note": "Remaining: NPC (35 yalm, vxne.6.14) and event actors under the budget; Lower Jeuno natural-scene re-pair after vxne.6.13 and vxne.6.14 land.",
    "scorecard_rows": [
     "config: Config > Misc.: Character Models Displayed 25 versus 37 and 50 in Lower Jeuno changes the actors the main view submits",
     "config: Config > Misc.: Character Models Displayed 25 versus 50 with five candidates in Upper Jeuno leaves the submitted actors unchanged",
@@ -1280,10 +1282,9 @@
     "config: Config > Misc.: name plate of a body hidden by Character Models Displayed stays drawn",
     "config: Config > Misc.: Character Models Displayed 25 with the current target among the hidden farthest bodies keeps that body hidden",
     "config: Config > Misc.: Character Models Displayed 25 with a party member ranked last hides that member",
-    "config: Config > Misc.: Character Models Displayed Min, mid and Max with an 80-body synthetic crowd (50 counted candidates) submits limit minus 1 actors on both clients"
-   ],
-   "bundle": "kuluu-next-4y3c",
-   "blocker_note": "Remaining: NPC (35 yalm, vxne.6.14) and event actors under the budget; Lower Jeuno natural-scene re-pair after vxne.6.13 and vxne.6.14 land."
+    "config: Config > Misc.: Character Models Displayed Min, mid and Max with an 80-body synthetic crowd (50 counted candidates) submits limit minus 1 actors on both clients",
+    "config: Config > Misc.: Character Models Displayed 25 with a summoned Trust counts toward the limit and displaces the farthest admitted body"
+   ]
   },
   {
    "family": "config",

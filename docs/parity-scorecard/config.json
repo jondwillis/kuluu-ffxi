@@ -2769,6 +2769,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference with Log and You->monster OFF: lines printed, no popup in about 150 frames (hit effects only). Kuluu prints the lines and draws own hit numbers (10, 11, 16, 18) and Miss! popups. Same defect as the default-Effects Log row.",
    "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14)"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Models Displayed 25 with a summoned Trust counts toward the limit and displaces the farthest admitted body",
+   "status": "matched",
+   "bead": "kuluu-next-agai",
+   "reason": "Trust Shantotto next to the player: both clients draw it at 25 and 50, and at 25 both hide Crowd023..040 (18) against Crowd024..040 (17) without a Trust. The Trust is not exempt; reference class admitted. Strict rank-last form not reached (Trust spawns on the player).",
+   "evidence": "docs/crowd-trust-exemption-survey-131d-w102-20261205.json (survey-131d-w102; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0)",
+   "identity": "november-instrumented-modeldraw"
   }
  ]
 }
