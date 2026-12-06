@@ -78,7 +78,6 @@
    "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
    "reachability": "xi-trial has one world; request 0x21 forwards to it. Needs a provider that answers 0x21 and 0x22 for a fake world (kuluu-next-q8gx).",
    "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not producible on the single-world xi-trial; waits for kuluu-next-q8gx. | survey-2xn8-w41 2026-12-04: reference reaches the world stage (both worlds) and the Gold World Pass stage on the two-worlds provider; Enter there shows FFXI-3322 with no 0x22 at the provider (and the same with no provider). Creation not completed; see kuluu-next-f6s0.32.15.",
-   "needs": "kuluu-next-q8gx",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider",
